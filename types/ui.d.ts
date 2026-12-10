@@ -114,6 +114,8 @@ export interface DrawView {
   reduced?: boolean;
   /** 遊戲特效設成「關」時略過背景光效。 */
   bgFxOff?: boolean;
+  /** 畫在背景上、角色與粒子下的場景專屬效果。 */
+  backgroundLayer?: (g: CanvasRenderingContext2D, bg: NonNullable<ReturnType<Sprites['frame']>>, area: import('./content').Rect) => void;
   objects?: SceneObject[];
   /** 重播中的畫法（`features/replay.js` 填） */
   replay?: any;

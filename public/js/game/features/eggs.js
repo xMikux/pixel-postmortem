@@ -21,6 +21,7 @@ import { drawEggHints, runnerArmed, runnerFor, runnerHit } from './egg-hints.js'
 import { toWorldPoint } from '../../engine/render.js';
 import { roomUnlocked, DRAGON_KIND, playerKind } from '../progress.js';
 import { unlock } from './achievements.js';
+import { festivalLit, PLAZA } from './plaza.js';
 
 export { hintFrame, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
 
@@ -85,6 +86,11 @@ export function loadState(raw) {
     hat: typeof data.hat === 'string' ? data.hat : null,
     title: data.title === true,
   };
+}
+
+/** 準備中的廣場（還沒點燈）沒有開放，小蟲不出來。 @param {string} sceneId @param {Set<string>} inspected */
+export function runnerPaused(sceneId, inspected) {
+  return sceneId === PLAZA && !festivalLit(inspected);
 }
 
 /**
@@ -756,7 +762,7 @@ export default defineFeature({
     if (st.enteredAt === null) st.enteredAt = now;
     const rules = ctx.content.eggs?.runner;
     const caught = rules ? found(ctx).has(rules.id) : false;
-    st.runner = rules && !caught && !ctx.replaying() ? runnerFor(ctx.content, ctx.game.scene, ctx.game.sceneId, now, st.spawn) : null;
+    st.runner = rules && !caught && !runnerPaused(ctx.game.sceneId, ctx.game.inspected) && !ctx.replaying() ? runnerFor(ctx.content, ctx.game.scene, ctx.game.sceneId, now, st.spawn) : null;
     if (rules && st.runner && !frozen && runnerArmed(ctx.content, now, st.enteredAt) && runnerHit(st.runner, ctx.game.player.pos, rules.touch)) {
       st.runner = null;
       discover(ctx, rules.id);

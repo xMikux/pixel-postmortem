@@ -5,6 +5,7 @@
     "minorFirst": "quick",
     "skipGuardMs": 300,
     "pulseMs": 700,
+    "extraStations": {"plaza": "epilogue", "sanctum": "epilogue"},
     "full": {"fadeMs": 250, "walkFrom": 400, "walkMs": 1800, "hopMs": 350, "maxWalkMs": 2800, "holdMs": 2000},
     "quick": {"fadeMs": 200, "walkFrom": 250, "walkMs": 900, "hopMs": 150, "maxWalkMs": 1400, "holdMs": 1100},
     "still": {"fadeMs": 120, "fullMs": 3600, "quickMs": 2400},
@@ -20,7 +21,9 @@
       "octcluster": "travelmap.line.octcluster",
       "platformdb": "travelmap.line.platformdb",
       "causes": "travelmap.line.causes",
-      "defend": "travelmap.line.defend"
+      "defend": "travelmap.line.defend",
+      "plaza": "travelmap.line.plaza",
+      "sanctum": "travelmap.line.sanctum"
     },
     "notes": {
       "interlude": {"text": "travelmap.note.interlude", "card": "ev-parcel"}

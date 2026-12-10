@@ -7,29 +7,11 @@
 /** @import { MenuItem, SettingsPanel } from '../../../types/feature' */
 import { $, el } from '../engine/dom.js';
 import { spawnPoint } from '../engine/world.js';
-import { cardOrder, chapters, doorOpen, flowEntry, roomSolved, roomUnlocked } from '../game/progress.js';
+import { cardOrder, chapters, flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from '../game/progress.js';
+export { offFlowUnlocked } from '../game/progress.js';
 
 /** 不在 flow 裡的房間（例如祭典廣場）放在最後這一組。 */
 export const EPILOGUE = 'epilogue';
-
-/**
- * 不在 flow 裡的房間能不能進：有一扇通往它的門開著，而且那扇門所在的房間也進得去。
- * @param {Content} content @param {Iterable<string>} cards @param {string} room
- */
-export function offFlowUnlocked(content, cards, room) {
-  const have = [...cards];
-  const seen = new Set();
-  // 從入口倒查到主線，避免兩個尾聲房間互相解鎖。
-  /** @param {string} target @returns {boolean} */
-  function hasRoute(target) {
-    if (seen.has(target)) return false;
-    seen.add(target);
-    return Object.entries(content.scenes ?? {}).some(([id, scene]) =>
-      (scene.objects ?? []).some((obj) => obj.door?.to === target && doorOpen(content, have, obj.door))
-      && (id === content.start.scene || (flowEntry(content, id) ? roomUnlocked(content, have, id) : hasRoute(id))));
-  }
-  return hasRoute(room);
-}
 
 /**
  * 地圖要列的房間：序章（起點）＋ flow 的各章＋最後一組（不在 flow 裡、但有門通往的房間）。

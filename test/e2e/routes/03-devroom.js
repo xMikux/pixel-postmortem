@@ -8,7 +8,7 @@ import { tapCenter } from '../../helpers/spacing.js';
 async function checkEmaOnMobile(browser, url) {
   const ema = content.scenes.plaza.objects.find((obj) => obj.id === 'ema');
   const save = makeSave({ scene: 'plaza', pos: [252, 213], cards: 'all', lang: 'en',
-    inspected: ['plaza/__enter', 'sanctum/finale', 'devroom/door-found'],
+    inspected: ['plaza/__enter', 'sanctum/finale', 'plaza/festival-lit', 'devroom/door-found'],
     ext: { achievements: { finale: 1765400000000 }, eggs: { found: ['bug'] }, mobilehints: { touchHint: true } },
   });
   const { page, context, errors } = await openGame(browser, url, { save, mobile: true, lang: 'en' });
@@ -38,7 +38,7 @@ export default {
   async run({ browser, url, outDir }) {
     const save = makeSave({
       scene: 'plaza', pos: [380, 260], cards: 'all',
-      inspected: ['lobby/guide', 'visited/plaza', 'sanctum/finale'],
+      inspected: ['lobby/guide', 'visited/plaza', 'sanctum/finale', 'plaza/festival-lit'],
       ext: { achievements: { finale: 1765400000000 } },
     });
     const { page, context, errors } = await openGame(browser, url, { save });

@@ -35,6 +35,27 @@ describe('路線', () => {
     expect(route[0]).toBe('lobby');
     expect(route.slice(1, 10)).toEqual(['services', 'cache', 'mgmt', 'cluster', 'proddb', 'interlude', 'octgate', 'octcluster', 'platformdb']);
   });
+
+  it('廣場與神域同屬尾聲且延續蛇行路線，不列後台或新增證據卡', () => {
+    const route = routeOf(content);
+    expect(route.slice(-4)).toEqual(['causes', 'defend', 'plaza', 'sanctum']);
+    expect(route).not.toContain('devroom');
+    expect(content.flow.some(({ room }) => room === 'plaza' || room === 'sanctum')).toBe(false);
+    const unopened = stationStates(content, { visited: [] }).slice(-2);
+    expect(unopened).toMatchObject([
+      { room: 'plaza', chapter: 'epilogue', chapterStart: true, open: false },
+      { room: 'sanctum', chapter: 'epilogue', chapterStart: false, open: false },
+    ]);
+    const cards = content.flow.flatMap((entry) => entry.cards);
+    expect(stationStates(content, { visited: [], cards }).slice(-2).every(({ open }) => open)).toBe(true);
+    for (const lang of ['zh-TW', 'en']) {
+      const t = createI18n(dicts, lang).t;
+      for (const room of route.slice(-2)) {
+        const key = content.travelmap.lines[room];
+        expect(t(key)).not.toBe(key);
+      }
+    }
+  });
 });
 
 describe('什麼時候播（travelPlan）', () => {
@@ -96,6 +117,17 @@ describe('什麼時候播（travelPlan）', () => {
     expect(travelPlan(content, 'cache', 'services', { visited }).mode).toBe('fade');
     expect(travelPlan(content, 'platformdb', 'services', { visited }).mode).toBe('quick');
   });
+
+  it('尾聲遵守原規則：跨章初訪完整、同章初訪快速、已到過的鄰站只淡入淡出', () => {
+    const checked = (from, to, visited = []) => travelPlan(content, from, to, { visited }).mode;
+    expect(checked('causes', 'defend')).toBe('quick');
+    expect(checked('causes', 'defend', ['defend'])).toBe('fade');
+    expect(checked('defend', 'plaza')).toBe('full');
+    expect(checked('defend', 'plaza', ['plaza'])).toBe('quick');
+    expect(checked('plaza', 'sanctum')).toBe('quick');
+    expect(checked('sanctum', 'plaza', ['plaza'])).toBe('fade');
+    expect(checked('plaza', 'devroom')).toBe('fade');
+  });
 });
 
 describe('去過的站（visitedStations）', () => {
@@ -103,6 +135,7 @@ describe('去過的站（visitedStations）', () => {
     expect([...visitedStations(mini)]).toEqual(['lobby']);
     expect([...visitedStations(mini, { here: 'a2' })]).toEqual(['lobby', 'a2']);
     expect([...visitedStations(mini, { inspected: [seenKey('a1'), 'a1/sign'] })]).toEqual(['lobby', 'a1']);
+    expect([...visitedStations(content, { inspected: ['visited/plaza', 'visited/sanctum', 'visited/devroom'] })]).toEqual(['lobby', 'plaza', 'sanctum']);
     expect([...visitedStations(mini, { cards: ['c1', 'c2'] })]).toEqual(['lobby', 'a1', 'a2']);
   });
 });

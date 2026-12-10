@@ -291,7 +291,7 @@ describe('大廳與廣場的內容', () => {
     expect(fish.hitRect).toBeUndefined();
     expect(fish.solid).not.toBe(false);
     const omikuji = byId(plaza, 'stall-omikuji');
-    expect(omikuji).toMatchObject({ sprite: 'egg-spot', solid: false, hitRect: [302, 144, 36, 40] });
+    expect(omikuji).toMatchObject({ sprite: 'egg-spot', x: 320, solid: false, hitRect: [304, 153, 32, 27], labelOffset: [0, -8] });
     // 在圖的中心和兩側都點得到金魚桶。
     const all = [...plaza.objects, ...sceneEggObjects(content, 'plaza')];
     for (const pt of [[118, 210], [104, 206], [132, 206], [118, 194], [118, 222]]) {
@@ -307,7 +307,8 @@ describe('大廳與廣場的內容', () => {
     const omikuji = byId(plaza, 'stall-omikuji');
     expect(pickObject([320, 117], all, content.world.tapRadius, heightOf)).toBe(gate);
     expect(pickObject([320, 143], all, content.world.tapRadius, heightOf)).toBe(gate);
-    expect(pickObject([320, 144], all, content.world.tapRadius, heightOf)).toBe(omikuji);
+    expect(pickObject([320, 148], all, content.world.tapRadius, heightOf)).toBeNull();
+    expect(pickObject([320, 153], all, content.world.tapRadius, heightOf)).toBe(omikuji);
     expect(canStand([320, 151], plaza, blockers({ objects: all }))).toBe(true);
     expect(canStand([320, 190], plaza, blockers({ objects: all }))).toBe(true);
     expect(nearestInteractable([320, 151], all, content.world.reach)).toBe(gate);

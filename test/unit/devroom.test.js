@@ -295,20 +295,24 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     expect(devroomFeature.snapshot(fakeCtx({ found: true }), {}).devroom).toMatchObject({ unlocked: false, door: 'hidden' });
   });
 
-  it('提示只跳一次：謝幕後在廣場待一下，toast 一句燈籠的提示並記下', () => {
+  it('提示只跳一次：廣場點燈後待一下，toast 一句燈籠的提示並記下', () => {
     const ctx = fakeCtx({ finale: true });
+    ctx.game.inspected.add('sanctum/finale');
     ctx.sheet = { isOpen: false };
     ctx.visible = [];
     const hooks = mounted(ctx);
     hooks.emit('onStart');
     hooks.emit('onEnterScene', { sceneId: 'plaza' });
     hooks.objects([]);
-    hooks.emit('tick', { now: performance.now() + 600, dt: 0.016, frozen: false });
-    expect(ctx.showToast).not.toHaveBeenCalled(); // 剛進來還不跳
     hooks.emit('tick', { now: performance.now() + 5000, dt: 0.016, frozen: false });
+    expect(ctx.showToast).not.toHaveBeenCalled();
+    ctx.game.inspected.add('plaza/festival-lit');
+    hooks.emit('tick', { now: performance.now() + 6000, dt: 0.016, frozen: false });
+    expect(ctx.showToast).not.toHaveBeenCalled();
+    hooks.emit('tick', { now: performance.now() + 9000, dt: 0.016, frozen: false });
     expect(ctx.showToast).toHaveBeenCalledWith(zh.t('devroom.door.hint'));
     expect(ctx.game.inspected.has(R.DOOR_HINT)).toBe(true);
-    hooks.emit('tick', { now: performance.now() + 9000, dt: 0.016, frozen: false });
+    hooks.emit('tick', { now: performance.now() + 14000, dt: 0.016, frozen: false });
     expect(ctx.showToast).toHaveBeenCalledTimes(1);
   });
 

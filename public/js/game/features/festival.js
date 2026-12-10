@@ -1,78 +1,150 @@
 // @ts-check
-// 功能模組：祭典開始（Task FX17，RV1 R3）。
-// 謝幕之前，祭典廣場只突顯主線：場景檔裡標了 `lateLabel: true` 的玩具、攤位不畫標籤（物件照樣在，走近仍可以調查、
-// 焦點箭頭與下方動作列的名字照常）。神域謝幕時提示祭典開始，回廣場後就看得到全部標籤。
-// 舊存檔已經謝幕的，一進廣場就是全亮。標籤藏起來用核心 render.js 的 `hideLabel`。字在 i18n 的 festival 命名空間。
-/** @import { Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
+// 廣場先準備中，謝幕後從神域的台階下山才點燈。
+/** @import { Ctx, SceneObject } from '../../../../types/ctx' */
+/** @import { EnterDialogue, EnterSceneInfo } from '../../../../types/feature' */
+/** @import { DrawView } from '../../../../types/ui' */
 import { defineFeature } from '../registry.js';
-import { registerToastBlocker } from './achievements.js';
-import { FINALE_FLAG, PLAZA, SANCTUM } from './plaza.js';
+import { inspectKey } from '../save.js';
+import { continueKey } from '../travelmap.js';
+import { FESTIVAL_LIT, festivalLit, FINALE_FLAG, PLAZA, SANCTUM } from './plaza.js';
+import { drawFestivalNight, LIGHTUP_MS, stallBrightness } from './festival-light.js';
 
-export { FINALE_FLAG } from './plaza.js';
+const ADMIN = 'festival-admin';
+const DURING_LIGHTUP = 'festival-arrival';
+const ARRIVAL_FLAG = inspectKey(PLAZA, DURING_LIGHTUP);
+const PREP_OBJECTS = new Set([ADMIN, 'door-defend', 'door-sanctum']);
 
-export const FESTIVAL = 'festival';
+let tookShrineDoor = false;
+/** @type {number | null} */
+let lightAt = null;
+/** @type {AbortController | null} */
+let skipInput = null;
 
-// ── 純函式 ──
-
-/** 祭典開始了沒（謝幕過了）。 @param {Iterable<string> | null | undefined} inspected */
-export function festivalStarted(inspected) {
-  return new Set(inspected ?? []).has(FINALE_FLAG);
-}
-
-/**
- * 這一刻的物件清單：謝幕前把 `lateLabel` 的標籤藏起來（hideLabel），之後原樣。不改傳進來的物件。
- * @param {SceneObject[]} list @param {boolean} started
- */
-export function withLateLabels(list, started) {
-  if (started) return list;
-  return list.map((obj) => (obj?.lateLabel && obj.label ? { ...obj, hideLabel: true } : obj));
-}
-
-/** 現在藏著標籤的物件 id。 @param {SceneObject[]} list */
-export const hiddenLabels = (list) => list.filter((obj) => obj?.hideLabel).map((obj) => obj.id);
-
-// ── 模組狀態 ──
-
-/** 上一幀看到的「祭典開始了沒」；null＝還沒看過（剛進遊戲，不算「剛開始」）。 @type {boolean | null} */
-let seen = null;
-
-// 謝幕旗標剛記下、tick 還沒跳「祭典開始了！」的那一刻，成就提示（解開成就：謝幕）先等，免得蓋在這條提示條上（Task FX24）
 /** @param {Ctx} ctx */
-const inEpilogue = (ctx) => ctx.game.sceneId === PLAZA || ctx.game.sceneId === SANCTUM;
-registerToastBlocker((ctx) => seen !== null && inEpilogue(ctx) && festivalStarted(ctx.game.inspected) !== seen);
+function reset(ctx) {
+  if (lightAt !== null) ctx.busy = false;
+  skipInput?.abort();
+  skipInput = null;
+  lightAt = null;
+  tookShrineDoor = false;
+}
+
+/** @param {Ctx} ctx */
+function finish(ctx) {
+  reset(ctx);
+  ctx.game.inspected.delete(ARRIVAL_FLAG);
+  ctx.markInspected(FESTIVAL_LIT);
+  ctx.refreshObjects();
+  ctx.showToast(ctx.t('festival.start'));
+}
+
+/** @param {Ctx} ctx @param {number} now */
+function begin(ctx, now) {
+  if (ctx.reduced()) { finish(ctx); return; }
+  lightAt = now;
+  ctx.busy = true;
+  ctx.held.clear();
+  skipInput = new AbortController();
+  const options = { capture: true, signal: skipInput.signal };
+  /** @param {Event} event */
+  const skip = (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    finish(ctx);
+  };
+  globalThis.addEventListener('keydown', (event) => {
+    if (continueKey(event)) skip(event);
+  }, options);
+  ctx.canvas.addEventListener('pointerdown', skip, options);
+}
+
+/** @param {SceneObject[]} list */
+export function preparingObjects(list) {
+  return list.filter((obj) => PREP_OBJECTS.has(obj.id)).map((obj) => obj.id === ADMIN
+    ? { ...obj, verb: 'talk', toy: undefined, lines: ['festival.admin'] }
+    : obj);
+}
+
+/** @param {Ctx} ctx */
+function hasArrived(ctx) {
+  return ctx.game.inspected.has(ARRIVAL_FLAG) && ctx.game.inspected.has(FINALE_FLAG);
+}
 
 export default defineFeature({
-  id: FESTIVAL,
-  order: { after: ['plaza', 'devroom'] }, // objects 看得到它們給的物件
-  scenes: { objects: [PLAZA] },
+  id: 'festival',
+  order: { after: ['plaza', 'eggs', 'devroom', 'devroom-door', 'lies'], before: ['doors'] },
+  scenes: {
+    onEnterScene: [PLAZA, SANCTUM], onInteract: [PLAZA, SANCTUM],
+    objects: [PLAZA], enterDialogue: [PLAZA], tick: [PLAZA], drawOptions: [PLAZA],
+  },
 
-  /** @param {Ctx} ctx */
-  onStart(ctx) {
-    seen = festivalStarted(ctx.getSave().inspected);
+  onStart: reset,
+  onStop: reset,
+
+  /** @param {Ctx} ctx @param {SceneObject} obj */
+  onInteract(ctx, obj) {
+    if (ctx.game.sceneId === SANCTUM && obj.door?.to === PLAZA) {
+      tookShrineDoor = true;
+    }
+    if (ctx.game.sceneId !== PLAZA || festivalLit(ctx.game.inspected) || obj.id !== ADMIN) return false;
+    const line = ctx.game.inspected.has(FINALE_FLAG) ? 'festival.returnBySteps' : 'festival.admin';
+    ctx.say([ctx.t(line)], ctx.t('stalls.admin.label'));
+    return true;
+  },
+
+  /** @param {Ctx} ctx @param {EnterSceneInfo} info */
+  onEnterScene(ctx, { from, reason }) {
+    if (ctx.game.sceneId === PLAZA && reason === 'travel' && from === SANCTUM && tookShrineDoor
+      && ctx.game.inspected.has(FINALE_FLAG) && !festivalLit(ctx.game.inspected)) {
+      ctx.markInspected(DURING_LIGHTUP);
+    }
+    tookShrineDoor = false;
   },
 
   /** @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
-    if (ctx.replaying?.()) return list;
-    return withLateLabels(list, festivalStarted(ctx.game.inspected));
+    return festivalLit(ctx.game.inspected) ? list : preparingObjects(list);
   },
 
-  /** 謝幕剛記下來：重算物件（標籤亮起來）＋提示一句。 @param {Ctx} ctx */
-  tick(ctx) {
-    const now = festivalStarted(ctx.game.inspected);
-    if (seen === null) seen = now;
-    if (now === seen) return;
-    seen = now;
-    if (!now || !inEpilogue(ctx)) return;
-    if (ctx.game.sceneId === PLAZA) ctx.refreshObjects();
-    ctx.showToast?.(ctx.t('festival.start'));
+  /** @param {Ctx} ctx @param {EnterDialogue} dialogue */
+  enterDialogue(ctx, dialogue) {
+    if (festivalLit(ctx.game.inspected)) return dialogue;
+    if (hasArrived(ctx)) return { ...dialogue, lines: [] };
+    if (ctx.game.inspected.has(FINALE_FLAG)) return { id: '__enter-festival-ready', lines: ['festival.returnBySteps'] };
+    return { id: '__enter-preparing', lines: ['festival.preparing'] };
   },
 
-  /** 自動化測試用。 @param {Ctx} ctx @param {Snapshot} snap */
-  snapshot(ctx, snap) {
+  /** @param {Ctx} ctx @param {{now: number, frozen: boolean}} info */
+  tick(ctx, { now, frozen }) {
+    if (lightAt !== null) {
+      if (now - lightAt >= LIGHTUP_MS || ctx.reduced()) finish(ctx);
+      return;
+    }
+    if (!frozen && hasArrived(ctx) && !festivalLit(ctx.game.inspected)) begin(ctx, now);
+  },
+
+  /** @param {Ctx} ctx @param {DrawView} view */
+  drawOptions(ctx, view) {
+    if (festivalLit(ctx.game.inspected)) return view;
+    const elapsed = lightAt === null ? -1 : view.now - lightAt;
+    const alpha = stallBrightness(elapsed);
+    // 先只畫淡入的攤位，直到點燈結束才把物件加回互動清單和碰撞。
+    const objects = [...(view.objects ?? ctx.visible)];
+    if (alpha > 0) {
+      objects.push(...ctx.game.scene.objects.filter((obj) => !PREP_OBJECTS.has(obj.id))
+        .map((obj) => ({ ...obj, alpha, hideLabel: true })));
+    }
     return {
-      ...snap,
-      [FESTIVAL]: { started: festivalStarted(ctx.game.inspected), hidden: ctx.game.sceneId === PLAZA ? hiddenLabels(ctx.visible ?? []) : [] },
+      ...view, objects, bgFxOff: true, focus: lightAt === null ? view.focus : null,
+      backgroundLayer: (g, bg, area) => drawFestivalNight(g, bg, area, elapsed),
     };
+  },
+
+  /** @param {Ctx} ctx @param {Record<string, any>} snap */
+  snapshot(ctx, snap) {
+    return { ...snap, festival: {
+      started: ctx.game.inspected.has(FINALE_FLAG),
+      phase: festivalLit(ctx.game.inspected) ? 'lit' : lightAt === null ? 'preparing' : 'lighting',
+    } };
   },
 });

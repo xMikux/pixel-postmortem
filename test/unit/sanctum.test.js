@@ -110,6 +110,7 @@ describe('山頂神域的證據門檻', () => {
       expect(migrated).toMatchObject({ scene: 'plaza', pos: base.pos, ext: base.ext });
       const expected = ['visited/plaza', 'plaza/monument', ...before.map((key) => key.replace('plaza/', 'sanctum/'))];
       if (addStone) expected.push('sanctum/conclusion-stone');
+      if (before.includes('plaza/finale')) expected.push('plaza/festival-lit');
       expect(migrated.inspected).toEqual(expected);
       const ctx = context(migrated);
       expect(plaza.objects(featureContext(ctx), scene.objects).some(({ id }) => id === stone?.id)).toBe(ready);

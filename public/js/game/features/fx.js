@@ -13,6 +13,7 @@ import {
 } from './fx-level.js';
 import { el } from '../../engine/dom.js';
 import { objectHeight } from '../../engine/render.js';
+import { festivalLit, PLAZA } from './plaza.js';
 
 const ID = 'fx';
 const DOOR_CHECK_MS = 300;
@@ -31,6 +32,7 @@ export function createFxFeature() {
     last: /** @type {[number, number] | null} */ (null),
     actor: { x: 0, y: 0, vx: 0, vy: 0, moving: false, stillMs: 0 },
     sceneAt: 0,
+    ambient: /** @type {string | undefined} */ (undefined),
     doorAt: 0,
     doors: /** @type {Map<string, boolean>} */ (new Map()),
     replayStatus: /** @type {string | null} */ (null),
@@ -51,6 +53,12 @@ export function createFxFeature() {
 
   /** @param {Ctx} ctx */
   const reducedNow = (ctx) => Boolean(ctx.reduced?.());
+
+  /** @param {Ctx} ctx */
+  function ambientFor(ctx) {
+    if (ctx.game.sceneId === PLAZA && !festivalLit(ctx.game.inspected)) return undefined;
+    return ctx.game.scene.ambient;
+  }
 
   /** 算出現在的等級並套用。 @param {Ctx} ctx */
   function apply(ctx) {
@@ -330,7 +338,8 @@ export function createFxFeature() {
         engine.replayEnd(gx, gy, x, y);
         return;
       }
-      engine.setScene(ctx.game.scene.ambient, ctx.world);
+      S.ambient = ambientFor(ctx);
+      engine.setScene(S.ambient, ctx.world);
       S.sceneAt = performance.now();
       S.last = null;
       S.doorAt = 0;
@@ -366,6 +375,10 @@ export function createFxFeature() {
     tick(ctx, { now, dt }) {
       const engine = S.engine;
       if (!engine) return;
+      if (ctx.game.sceneId === PLAZA && ambientFor(ctx) !== S.ambient) {
+        S.ambient = ambientFor(ctx);
+        engine.setScene(S.ambient, ctx.world);
+      }
       const t0 = performance.now();
       if (S.lastFrame && now > S.lastFrame) record(S.frames, now - S.lastFrame);
       S.lastFrame = now;

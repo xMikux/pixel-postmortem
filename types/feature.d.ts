@@ -21,6 +21,12 @@ export interface LeaveSceneInfo {
   to: string;
 }
 
+export interface EnterDialogue {
+  /** 場景內用來記錄這段對話已播放的 id。 */
+  id: string;
+  lines: string[];
+}
+
 /** `tick` 的資訊。 */
 export interface TickInfo {
   now: number;
@@ -105,6 +111,8 @@ export interface Hooks {
   onInteract(ctx: Ctx, obj: SceneObject, info: { now: number }): Flag;
   /** pipe：這個場景看得到、擋路的物件。回傳 undefined＝不改。 */
   objects(ctx: Ctx, list: SceneObject[]): SceneObject[] | void;
+  /** pipe：進場對話的旗標與 i18n 鍵；空陣列會略過對話。 */
+  enterDialogue(ctx: Ctx, dialogue: EnterDialogue): EnterDialogue | void;
   /** pipe：每一幀畫場景前改傳給 `drawScene` 的選項。 */
   drawOptions(ctx: Ctx, opts: DrawView): DrawView | void;
   /** pipe：打開背包時改要顯示的資料。 */
@@ -133,7 +141,7 @@ export type HookArgs<K extends HookName> = Hooks[K] extends (ctx: Ctx, ...args: 
 export type EmitHook = 'init' | 'onStart' | 'onReady' | 'onStop' | 'onEnterScene' | 'onLeaveScene' | 'onRenderText'
   | 'onCards' | 'freezes' | 'tick' | 'draw' | 'drawOverlay';
 export type ClaimHook = 'onInteract';
-export type PipeHook = 'objects' | 'drawOptions' | 'bag' | 'menu' | 'settings' | 'snapshot' | 'onSave';
+export type PipeHook = 'objects' | 'enterDialogue' | 'drawOptions' | 'bag' | 'menu' | 'settings' | 'snapshot' | 'onSave';
 export type TakeoverHook = 'intro' | 'transition';
 
 /** pipe 掛鉤傳下去的值的型別（第一個參數）。 */
@@ -143,7 +151,7 @@ export type PipeRest<K extends PipeHook> = HookArgs<K> extends [any, ...infer R]
 
 /** 可以用 `scenes` 限定場景的掛鉤（跟 `registry.js` 的 SCENE_HOOKS 一致）。 */
 export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'onInteract' | 'freezes' | 'tick' | 'objects' | 'drawOptions'
-  | 'draw' | 'drawOverlay';
+  | 'enterDialogue' | 'draw' | 'drawOverlay';
 
 /** 呼叫順序的宣告：排在哪些模組後面、前面（模組 id；清單裡沒有的不管）。 */
 export interface FeatureOrder {

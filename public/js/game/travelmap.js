@@ -1,9 +1,9 @@
 // @ts-check
 // 走地圖過場的規則（純函式，不碰 DOM）：什麼時候播、播多久、跳過、地圖怎麼排、鏡頭在哪。
 // 畫面與接線在 features/travelmap.js。從 zeabur-rpg 的 public/js/travel.js 搬來，改成單人：
-// 路線是「大廳 → flow 的每一間房間」，走的是玩家自己的角色，隨時可以跳過。
+// 路線是「大廳 → flow → 尾聲站點」，走的是玩家自己的角色，隨時可以跳過。
 /** @import { Content } from '../../../types/ctx' */
-import { flowEntry, roomSolved, roomUnlocked } from './progress.js';
+import { flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from './progress.js';
 
 /** 「去過這一站」的旗標，放在 game.inspected（存檔的 inspected）。 */
 export const SEEN_PREFIX = 'travelmap/';
@@ -61,15 +61,16 @@ export function stationNote(config, room, cards = []) {
 
 // ── 路線與播放規則 ──
 
-/** 地圖上的站，照走的順序：起點（大廳）＋ flow 的房間。 @param {Content} content @returns {string[]} */
+/** 地圖上的站依序是起點、主線與額外站點。 @param {Content} content @returns {string[]} */
 export function routeOf(content) {
-  const rooms = [content?.start?.scene, ...(content?.flow ?? []).map((/** @type {any} */ entry) => entry.room)];
+  const rooms = [content?.start?.scene, ...(content?.flow ?? []).map((entry) => entry.room),
+    ...Object.keys(content.travelmap?.extraStations ?? {})];
   return [...new Set(rooms.filter((room) => typeof room === 'string' && content.scenes?.[room]))];
 }
 
 /** 這一站屬於哪一章（地圖用的分組 id）。 @param {Content} content @param {string} room */
 export function chapterOf(content, room) {
-  return flowEntry(content, room)?.chapter ?? PROLOGUE;
+  return flowEntry(content, room)?.chapter ?? content.travelmap?.extraStations?.[room] ?? PROLOGUE;
 }
 
 /**
@@ -81,7 +82,7 @@ export function visitedStations(content, { inspected = [], cards = [], here } = 
   const flags = new Set(inspected);
   const have = [...cards];
   const route = routeOf(content);
-  return new Set(route.filter((room, index) => index === 0 || room === here || flags.has(seenKey(room))
+  return new Set(route.filter((room, index) => index === 0 || room === here || flags.has(seenKey(room)) || flags.has(`visited/${room}`)
     || (flowEntry(content, room) && roomSolved(content, have, room))));
 }
 
@@ -425,12 +426,14 @@ export function stationStates(content, { visited, cards = [], to }) {
   const have = [...cards];
   return routeOf(content).map((room, index, route) => {
     const chapter = chapterOf(content, room);
+    const unlocked = content.travelmap?.extraStations?.[room]
+      ? offFlowUnlocked(content, have, room) : roomUnlocked(content, have, room);
     return {
       room,
       chapter,
       chapterStart: index === 0 || chapterOf(content, route[index - 1]) !== chapter,
       visited: seen.has(room),
-      open: seen.has(room) || room === to || roomUnlocked(content, have, room),
+      open: seen.has(room) || room === to || unlocked,
       target: room === to,
     };
   });

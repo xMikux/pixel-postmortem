@@ -339,10 +339,6 @@ export interface SceneObject {
    * 小龍才找得到的線索
    */
   dragon?: boolean;
-  /**
-   * 謝幕前不畫標籤
-   */
-  lateLabel?: boolean;
   toy?: Toy;
   /**
    * 調查時打開哪一份紀錄（目前只有 `event1208`）
@@ -1911,6 +1907,9 @@ export interface TravelmapData {
     minorFirst: string;
     skipGuardMs: number;
     pulseMs: number;
+    extraStations?: {
+      [k: string]: string;
+    };
     full: {
       fadeMs: number;
       walkFrom: number;

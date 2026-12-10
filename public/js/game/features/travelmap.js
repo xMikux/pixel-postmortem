@@ -11,6 +11,8 @@ import { COLORS } from '../../engine/palette.js';
 import { fadeTransition } from '../travel.js';
 import { playerKind } from '../progress.js';
 import { musicCues } from './music.js';
+import { festivalNight } from './festival-light.js';
+import { festivalLit, PLAZA } from './plaza.js';
 import {
   continueKey, createRun, mapCamera, mapScale, routeLayout, routeOf, routeTrack, seenKey, stationNote, stationStates,
   stillFocus, stillTimeline, travelConfig, travelPlan, travelTimeline, visitedStations, walkerAt,
@@ -80,9 +82,10 @@ function build() {
 /** @param {KeyboardEvent} event */
 const pickKey = (event) => ({ key: event.key, ctrlKey: event.ctrlKey, metaKey: event.metaKey, altKey: event.altKey });
 
-/** 把房間背景縮成名牌上的小圖。 @param {HTMLCanvasElement} thumb @param {Sprites | null} sprites @param {string | undefined} bg */
-function paintThumb(thumb, sprites, bg) {
-  const img = bg ? sprites?.image?.(bg) : null;
+/** 把房間背景縮成名牌上的小圖。 @param {HTMLCanvasElement} thumb @param {Sprites | null} sprites @param {string | undefined} bg @param {boolean} night */
+function paintThumb(thumb, sprites, bg, night) {
+  const frame = bg && night ? sprites?.frame(bg) : null;
+  const img = frame ? festivalNight(frame).night : bg ? sprites?.image?.(bg) : null;
   thumb.hidden = !img;
   if (!img) return;
   const g = /** @type {CanvasRenderingContext2D} */ (thumb.getContext('2d'));
@@ -301,7 +304,7 @@ function play(ctx, info, plan, visited, swap) {
     view.hint.textContent = still ? skipHint : '';
     view.hint.hidden = !still;
     view.bar.hidden = still;
-    paintThumb(view.thumb, ctx.sprites, target.bg);
+    paintThumb(view.thumb, ctx.sprites, target.bg, info.to === PLAZA && !festivalLit(ctx.game.inspected));
 
     function mount() {
       const cssW = innerWidth;

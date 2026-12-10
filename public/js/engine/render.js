@@ -439,6 +439,7 @@ function drawBackground(f) {
   const bh = Math.round(wy(world.h)) - by0;
   if (bg) {
     ctx.drawImage(bg.img, bg.sx, bg.sy, bg.sw, bg.sh, bx0, by0, bw, bh);
+    f.view.backgroundLayer?.(ctx, bg, [bx0, by0, bw, bh]);
     if (scene.bgFx?.length) drawBackgroundEffects(ctx, scene.bgFx, bg, [bx0, by0, bw, bh], f);
   } else {
     ctx.fillStyle = COLORS.slate;

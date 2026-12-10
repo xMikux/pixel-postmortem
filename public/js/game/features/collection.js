@@ -24,6 +24,7 @@ import { cleanSeen, PAGES } from './event1208.js';
 import { loadDragonData } from '../lies.js';
 import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../devroom.js';
 import { featProgress, PROGRESS_IDS } from './feats.js';
+import { festivalLit, PLAZA } from './plaza.js';
 
 export const COLLECTION_ID = 'collection';
 export const COLLECT_ALL = 'collect-all';
@@ -389,6 +390,9 @@ export function collectionSummary(ctx, opts = {}) {
   const head = el('summary', 'col-title');
   head.append(el('span', 'col-summary-name', t('collection.summary')), el('span', 'col-sum', t('collection.count', sum)));
   box.append(head, progressBar(sum.n, sum.total));
+  if (rows.some((row) => row.rooms.includes(PLAZA)) && !festivalLit(new Set(liveSave(ctx).inspected))) {
+    box.append(el('p', 'col-where', t('festival.collectLater')));
+  }
   for (const row of mergePrizeRows(ctx.content, rows)) box.append(collectionRow(ctx, row));
   return box;
 }
@@ -403,7 +407,11 @@ export function renderPrizes(ctx, body) {
   const save = liveSave(ctx);
   const have = savedPrizes(ctx.content, save.ext?.stalls);
   body.append(el('p', 'sheet-note', t('collection.prizes.note')));
-  for (const pool of prizePools(ctx.content)) {
+  const pools = prizePools(ctx.content);
+  if (pools.some((pool) => pool.scene === PLAZA) && !festivalLit(new Set(save.inspected))) {
+    body.append(el('p', 'sheet-note', t('festival.collectLater')));
+  }
+  for (const pool of pools) {
     const got = new Set(have[pool.key] ?? []);
     const n = pool.items.filter((it) => got.has(it.id)).length;
     const section = el('section', 'prize-group');

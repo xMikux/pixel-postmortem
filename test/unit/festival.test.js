@@ -1,26 +1,33 @@
 // 祭典廣場整理（RV1 R3、R10、R12、R16、R17、N10）。
-// 謝幕前藏玩具標籤（features/festival.js＋render.js 的 hideLabel）、柱子標籤畫在角色之上（labelOnTop）、
+// 謝幕前關閉攤位與彩蛋、走下台階才點燈、柱子標籤畫在角色之上（labelOnTop）、
 // 刪告示牌、紀念碑併計數石、第一次謝幕只留「下一頁」、回防守房間的門標籤不被焦點箭頭蓋住。
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { drawScene } from '../../public/js/engine/render.js';
-import festival, { FINALE_FLAG, festivalStarted, hiddenLabels, withLateLabels } from '../../public/js/game/features/festival.js';
-import plaza, { pillarBreath } from '../../public/js/game/features/plaza.js';
+import festival, { preparingObjects } from '../../public/js/game/features/festival.js';
+import plaza, { FESTIVAL_LIT_FLAG, FINALE_FLAG, pillarBreath } from '../../public/js/game/features/plaza.js';
+import { LIGHTUP_MS } from '../../public/js/game/features/festival-light.js';
+import { collectionProgress } from '../../public/js/game/features/collection.js';
+import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { savedUnlocks } from '../../public/js/game/features/feats.js';
+import { snackObject } from '../../public/js/game/lies.js';
+import { parseSave } from '../../public/js/game/save.js';
 import { GATHER_MS, RISE_MS } from '../../public/js/game/features/plaza-effects.js';
-import { blockers, canStand, pickObject } from '../../public/js/engine/world.js';
+import { blockers, canStand, nearestInteractable, pickObject } from '../../public/js/engine/world.js';
 import event1208 from '../../public/js/game/features/event1208.js';
 import features from '../../public/js/game/features/index.js';
 import { createRegistry, sortFeatures } from '../../public/js/game/registry.js';
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
+import { sceneObjects, heightOf } from '../helpers/spacing.js';
 
 const scene = content.scenes.plaza;
 const sanctum = content.scenes.sanctum;
 const shrineObj = (id) => sanctum.objects.find((o) => o.id === id);
 const byId = (id) => scene.objects.find((o) => o.id === id);
 const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot',
-  'festival-chest', 'festival-admin', 'festival-cloud', 'ema', 'monument'];
-const KEEP = ['door-sanctum', 'door-defend'];
+  'festival-chest', 'festival-cloud', 'ema', 'monument'];
+const KEEP = ['festival-admin', 'door-sanctum', 'door-defend'];
 const PILLARS = sanctum.objects.filter((obj) => obj.zt);
 
 /** 假的 localStorage。 */
@@ -48,6 +55,8 @@ function fakeCtx({ inspected = [], ext = {}, reduced = false, sceneId = 'plaza' 
     t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
     game: { sceneId, scene: content.scenes[sceneId], inspected: new Set(inspected), cards },
     visible: [],
+    canvas: new EventTarget(),
+    held: new Set(),
     getSave: () => save,
     featureData: (id) => save.ext?.[id],
     setFeatureData: (id, value) => { save = { ...save, ext: { ...save.ext, [id]: value } }; },
@@ -85,16 +94,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   globalThis.document = savedDocument;
+  vi.unstubAllGlobals();
 });
 
-describe('場景檔：謝幕前藏哪些標籤、刪掉與合併的物件', () => {
-  it('玩具、攤位、繪馬架、紀念碑標了 lateLabel；廣場的通道沒有', () => {
-    for (const id of LATE) expect(byId(id)?.lateLabel, id).toBe(true);
-    for (const id of KEEP) expect(byId(id)?.lateLabel, id).toBeUndefined();
-    // 沒漏：除了 KEEP，廣場上有標籤的都標了
-    for (const obj of scene.objects) if (obj.label && !KEEP.includes(obj.id)) expect(obj.lateLabel, obj.id).toBe(true);
-  });
-
+describe('場景檔：廣場與神域的物件', () => {
   it('三根柱子和結論碑的標籤畫在角色之上（labelOnTop）', () => {
     for (const obj of sanctum.objects) expect(Boolean(obj.labelOnTop), obj.id).toBe(Boolean(obj.zt || obj.id === 'conclusion-stone'));
     expect(scene.objects.some((obj) => obj.zt || obj.id === 'conclusion-stone')).toBe(false);
@@ -139,13 +142,26 @@ describe('場景檔：謝幕前藏哪些標籤、刪掉與合併的物件', () =
     expect(arrowBottom).toBeLessThanOrEqual(door.y - 12); // 箭頭在地墊上方
   });
 
-  it('字兩種語言都有：祭典開始的提示', () => {
+  it('準備中、管理員、下山與點燈提示都有雙語', () => {
     expect(lookup(dicts['zh-TW'], 'festival.start')).toContain('祭典開始');
     expect(lookup(dicts.en, 'festival.start')).toMatch(/festival has begun/i);
+    for (const lang of ['zh-TW', 'en']) for (const key of ['preparing', 'admin', 'returnBySteps', 'collectLater']) {
+      expect(lookup(dicts[lang], `festival.${key}`)).toBeTypeOf('string');
+    }
   });
 });
 
-describe('features/festival.js：謝幕前藏標籤、謝幕後全亮', () => {
+function arriveFromShrine(ctx, { door = true } = {}) {
+  ctx.game.sceneId = 'sanctum';
+  ctx.game.scene = sanctum;
+  if (door) festival.onInteract(ctx, shrineObj('door-plaza'));
+  ctx.game.sceneId = 'plaza';
+  ctx.game.scene = scene;
+  ctx.refreshObjects();
+  festival.onEnterScene(ctx, { from: 'sanctum', reason: 'travel' });
+}
+
+describe('祭典廣場的準備與點燈', () => {
   it('模組在清單裡，排在 plaza、devroom 後面（看得到它們給的物件）', () => {
     const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
     expect(ids).toContain('festival');
@@ -153,54 +169,108 @@ describe('features/festival.js：謝幕前藏標籤、謝幕後全亮', () => {
     expect(ids.indexOf('festival')).toBeGreaterThan(ids.indexOf('devroom'));
   });
 
-  it('withLateLabels：謝幕前 lateLabel 的加上 hideLabel（標籤留著，動作列照樣顯示名字）；謝幕後原樣；不改原物件', () => {
-    const list = [...scene.objects];
-    const before = withLateLabels(list, false);
-    expect(hiddenLabels(before).sort()).toEqual([...LATE].sort());
-    for (const obj of before.filter((o) => o.hideLabel)) expect(obj.label).toBeTruthy();
-    expect(scene.objects.some((o) => o.hideLabel)).toBe(false);
-    expect(withLateLabels(list, true)).toBe(list);
-    expect(festivalStarted([FINALE_FLAG])).toBe(true);
-    expect(festivalStarted(['plaza/pillar-verify'])).toBe(false);
+  it('準備中只保留管理員和兩扇門，攤位、圖鑑彩蛋、小龍線索與謊言都選不到', () => {
+    const dragonSnack = snackObject(content.lies.items.find((it) => it.scene === 'plaza'));
+    const list = [...sceneObjects('plaza'), dragonSnack, { ...dragonSnack, id: 'clue-example', dragon: true }];
+    const visible = preparingObjects(list);
+    expect(visible.map(({ id }) => id)).toEqual(KEEP);
+    expect(visible.find(({ id }) => id === 'festival-admin')).toMatchObject({ verb: 'talk', toy: undefined, lines: ['festival.admin'] });
+    expect(byId('festival-admin').toy).toBeDefined();
+    expect(sceneEggObjects(content, 'plaza').length).toBeGreaterThan(0);
+    expect(pickObject([320, 165], visible, content.world.tapRadius, heightOf)).toBeNull();
+    expect(nearestInteractable([320, 218], visible, content.world.reach)).toBeNull();
+    expect(canStand([320, 153], scene, blockers({ objects: visible }))).toBe(true);
+    const legacy = parseSave(JSON.stringify({ v: 3, scene: 'plaza', pos: [320, 284], inspected: ['visited/plaza'] }), content);
+    const ctx = fakeCtx({ inspected: legacy.inspected });
+    expect(legacy.pos).toEqual([320, 284]);
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('preparing');
+    expect(festival.onInteract(ctx, visible[0])).toBe(true);
+    expect(ctx.said[0].lines).toEqual(['festival.admin']);
+    expect(ctx.game.inspected.has('plaza/festival-admin')).toBe(false);
   });
 
-  it('objects 掛鉤：只動祭典廣場、重播中不動', () => {
+  it('物件與進場台詞只在廣場切換，點亮後回復原資料', () => {
     const ctx = fakeCtx();
-    const reg = createRegistry([festival]); // 「只在祭典廣場」是 scenes 宣告，由掛載點過濾（Task RF4）
+    const reg = createRegistry([festival]);
+    const dialogue = { id: '__enter', lines: scene.enterLines };
     reg.setContext(ctx);
-    expect(hiddenLabels(reg.pipe('objects', scene.objects))).toHaveLength(LATE.length);
+    expect(reg.pipe('objects', scene.objects)).toHaveLength(3);
+    expect(reg.pipe('enterDialogue', dialogue)).toEqual({ id: '__enter-preparing', lines: ['festival.preparing'] });
     ctx.game.sceneId = 'lobby';
     expect(reg.pipe('objects', scene.objects)).toBe(scene.objects);
+    expect(reg.pipe('enterDialogue', dialogue)).toBe(dialogue);
     ctx.game.sceneId = 'plaza';
-    ctx.replaying = () => true;
+    ctx.game.inspected.add(FINALE_FLAG).add(FESTIVAL_LIT_FLAG);
     expect(reg.pipe('objects', scene.objects)).toBe(scene.objects);
+    expect(reg.pipe('enterDialogue', dialogue)).toBe(dialogue);
   });
 
-  it('謝幕那一刻：重算物件、提示一句「祭典開始」，標籤全亮；只提示一次', () => {
-    const ctx = fakeCtx();
-    festival.onStart(ctx);
-    ctx.refreshObjects();
-    expect(hiddenLabels(ctx.visible)).toHaveLength(LATE.length);
-    festival.tick(ctx);
-    expect(ctx.toasts).toEqual([]);
-    ctx.game.inspected.add(FINALE_FLAG);
-    festival.tick(ctx);
-    expect(ctx.toasts).toEqual(['festival.start']);
-    expect(hiddenLabels(ctx.visible)).toEqual([]);
-    festival.tick(ctx);
-    expect(ctx.toasts).toHaveLength(1);
-    expect(festival.snapshot(ctx, {}).festival).toEqual({ started: true, hidden: [] });
-  });
-
-  it('舊存檔已經謝幕：一進廣場就全亮，不提示', () => {
+  it('謝幕不會立刻開放；走門返回、過場結束後播點燈，完成才存旗標並開放', () => {
+    const keys = new EventTarget();
+    vi.stubGlobal('addEventListener', keys.addEventListener.bind(keys));
     const ctx = fakeCtx({ inspected: [FINALE_FLAG] });
-    ctx.game.inspected.clear(); // onStart 比核心套用存檔旗標早
     festival.onStart(ctx);
-    ctx.game.inspected.add(FINALE_FLAG);
-    ctx.refreshObjects();
-    festival.tick(ctx);
-    expect(hiddenLabels(ctx.visible)).toEqual([]);
+    arriveFromShrine(ctx, { door: false });
+    festival.tick(ctx, { now: 0, frozen: false });
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('preparing');
+    arriveFromShrine(ctx);
+    festival.tick(ctx, { now: 100, frozen: true });
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('preparing');
+    festival.tick(ctx, { now: 500, frozen: false });
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('lighting');
+    expect(ctx.visible.map(({ id }) => id)).toEqual(KEEP);
+    expect(ctx.game.inspected.has(FESTIVAL_LIT_FLAG)).toBe(false);
     expect(ctx.toasts).toEqual([]);
+    festival.tick(ctx, { now: 500 + LIGHTUP_MS, frozen: true });
+    expect(ctx.busy).toBe(false);
+    expect(ctx.game.inspected.has(FESTIVAL_LIT_FLAG)).toBe(true);
+    expect(ctx.game.inspected.has('plaza/festival-arrival')).toBe(false);
+    expect(ctx.visible).toEqual(scene.objects);
+    expect(ctx.toasts).toEqual(['festival.start']);
+    arriveFromShrine(ctx);
+    festival.tick(ctx, { now: 5000, frozen: false });
+    expect(ctx.toasts).toHaveLength(1);
+  });
+
+  it('減少動態時下山直接點亮；更新前已謝幕的存檔直接保留開放的廣場', () => {
+    const ctx = fakeCtx({ inspected: [FINALE_FLAG], reduced: true });
+    festival.onStart(ctx);
+    arriveFromShrine(ctx);
+    festival.tick(ctx, { now: 0, frozen: false });
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('lit');
+    expect(ctx.game.inspected.has(FESTIVAL_LIT_FLAG)).toBe(true);
+    const save = parseSave(JSON.stringify({ v: 3, scene: 'plaza', inspected: [FINALE_FLAG] }), content);
+    const returning = fakeCtx({ inspected: save.inspected });
+    festival.onStart(returning);
+    festival.tick(returning, { now: 0, frozen: false });
+    expect(festival.snapshot(returning, {}).festival.phase).toBe('lit');
+    expect(returning.toasts).toEqual([]);
+    const interrupted = fakeCtx({ inspected: [FINALE_FLAG, 'plaza/festival-arrival'], reduced: true });
+    festival.onStart(interrupted);
+    festival.tick(interrupted, { now: 0, frozen: false });
+    expect(interrupted.game.inspected.has(FESTIVAL_LIT_FLAG)).toBe(true);
+    expect(interrupted.toasts).toEqual(['festival.start']);
+  });
+
+  it('舊版未謝幕的玩家仍保有彩蛋、籤與成就進度，待點燈後能補齊', () => {
+    const inspected = ['visited/plaza', ...content.feats.plazaStalls.slice(0, -1).map((id) => `plaza/${id}`)];
+    const before = { v: 3, scene: 'plaza', inspected, cards: [], ext: {
+      achievements: { finale: 1 }, eggs: { found: ['thanks'] }, stalls: { prizes: { omikuji: ['daikichi'] } },
+    } };
+    const save = parseSave(JSON.stringify(before), content);
+    const ctx = fakeCtx({ inspected: save.inspected, ext: save.ext });
+    festival.onStart(ctx);
+    ctx.refreshObjects();
+    expect(festival.snapshot(ctx, {}).festival.phase).toBe('preparing');
+    expect(save.inspected).toEqual(inspected);
+    expect(save.ext).toEqual(before.ext);
+    const progress = collectionProgress(content, save);
+    expect(progress.find((row) => row.id === 'omikuji')).toMatchObject({ n: 1, total: 10, rooms: ['plaza'] });
+    const after = { ...save, inspected: new Set([...save.inspected, FINALE_FLAG, FESTIVAL_LIT_FLAG]) };
+    expect(collectionProgress(content, after)).toEqual(progress);
+    expect(savedUnlocks(content, after)).not.toContain('plaza-stalls');
+    after.inspected.add(`plaza/${content.feats.plazaStalls.at(-1)}`);
+    expect(savedUnlocks(content, after)).toContain('plaza-stalls');
   });
 });
 
@@ -268,9 +338,9 @@ describe('render.js：hideLabel 不畫、labelOnTop 畫在名牌之上', () => {
     ctx.refreshObjects();
     const revealed = draw(ctx.visible, { room: sanctum }).map((t) => t.text);
     expect(revealed).toContain(stone.label);
-    const before = draw(withLateLabels([...scene.objects], false), { pos: [320, 200] }).map((t) => t.text);
+    const before = draw(preparingObjects(scene.objects), { pos: [320, 200] }).map((t) => t.text);
     for (const id of LATE) expect(before, id).not.toContain(byId(id).label);
-    const after = draw(withLateLabels([...scene.objects], true), { pos: [320, 200] }).map((t) => t.text);
+    const after = draw(scene.objects, { pos: [320, 200] }).map((t) => t.text);
     for (const id of LATE) expect(after, id).toContain(byId(id).label);
   });
 

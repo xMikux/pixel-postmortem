@@ -26,6 +26,7 @@ export const HOOKS = /** @type {const} @satisfies {HookKinds} */ ({
   drawOverlay: 'emit',
   onInteract: 'claim',
   objects: 'pipe',
+  enterDialogue: 'pipe',
   drawOptions: 'pipe',
   bag: 'pipe',
   menu: 'pipe',
@@ -44,7 +45,7 @@ const ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
  * @type {readonly SceneHook[]}
  */
 export const SCENE_HOOKS = Object.freeze(/** @type {SceneHook[]} */ ([
-  'onEnterScene', 'onLeaveScene', 'onInteract', 'freezes', 'tick', 'objects', 'drawOptions', 'draw', 'drawOverlay',
+  'onEnterScene', 'onLeaveScene', 'onInteract', 'freezes', 'tick', 'objects', 'enterDialogue', 'drawOptions', 'draw', 'drawOverlay',
 ]));
 
 /** 模組物件上不是掛鉤的欄位（宣告）。 */

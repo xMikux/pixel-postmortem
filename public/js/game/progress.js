@@ -80,6 +80,22 @@ export function doorOpen(content, cards, door) {
   return true;
 }
 
+/** 不在 flow 裡的房間能不能進：從可用的門倒查回主線，避免尾聲房間彼此解鎖。
+ * @param {Content} content @param {Iterable<string>} cards @param {string} room */
+export function offFlowUnlocked(content, cards, room) {
+  const have = [...cards];
+  const seen = new Set();
+  /** @param {string} target @returns {boolean} */
+  function hasRoute(target) {
+    if (seen.has(target)) return false;
+    seen.add(target);
+    return Object.entries(content.scenes ?? {}).some(([id, scene]) =>
+      (scene.objects ?? []).some((obj) => obj.door?.to === target && doorOpen(content, have, obj.door))
+      && (id === content.start.scene || (flowEntry(content, id) ? roomUnlocked(content, have, id) : hasRoute(id))));
+  }
+  return hasRoute(room);
+}
+
 /** 所有證據卡依 flow 的順序（背包用）。 @param {Content} content @returns {string[]} */
 export function cardOrder(content) {
   return (content.flow ?? []).flatMap((/** @type {any} */ entry) => entry.cards);

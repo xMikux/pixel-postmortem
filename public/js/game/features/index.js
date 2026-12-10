@@ -55,7 +55,7 @@ export default [
   analytics,
   joystickSettings,
   mobilehints, // 手機直式：第一次進大廳的操作提示、重播 HUD 縮成一行（Task FX21）
-  festival, // 祭典開始（Task FX17）：謝幕前廣場的玩具、攤位不畫標籤，謝幕後提示一句、全部亮起來
+  festival, // 廣場準備中與謝幕後的點燈
   pacing, // 重播的節奏回饋（Task FX20）：叢集服務的私有網路字牌、偵測器轉過來看、平台資料庫下緣那一行字；只看不接手
   doors, // 往下一間的門：流程完成前藏起來，出現時閃一下（Task FX5）（last）
 ];

@@ -61,6 +61,7 @@
     "public/js/game/features/event1208.js",
     "public/js/game/features/feats.js",
     "public/js/game/features/festival.js",
+    "public/js/game/features/festival-light.js",
     "public/js/game/features/fx-engine.js",
     "public/js/game/features/fx-engine/ambient.js",
     "public/js/game/features/fx-engine/cards.js",

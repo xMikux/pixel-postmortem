@@ -8,7 +8,7 @@ import { cleanName, DEFAULT_KIND, isKind } from './progress.js';
 
 export const SAVE_KEY = 'pixel-postmortem-save';
 /** 現在的存檔版本（存在存檔的 `v` 欄位）。改存檔格式時加一，並在 MIGRATIONS 最後面加一個轉換步驟。 */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** 每個功能模組在 ext 裡最多存多少字（JSON）。 */
 export const EXT_MAX_CHARS = 4000;
@@ -114,6 +114,13 @@ function v2to3(data) {
   return { ...data, v: 3, inspected: [...inspected] };
 }
 
+/** 舊版已經看完謝幕的玩家直接保留開放的祭典。 @param {Record<string, any>} data */
+function v3to4(data) {
+  const inspected = new Set(strings(data.inspected));
+  if (inspected.has('sanctum/finale')) inspected.add('plaza/festival-lit');
+  return { ...data, v: 4, inspected: [...inspected] };
+}
+
 /**
  * 存檔格式的轉換步驟：`MIGRATIONS[n - 1]` 把第 n 版轉成第 n + 1 版。讀到舊版本就從它的版本依序轉到 SAVE_VERSION。
  * **改存檔格式時**：SAVE_VERSION 加一、在最後面加一個函式（舊的步驟不要改），
@@ -121,7 +128,7 @@ function v2to3(data) {
  * 每一步拿到的是 JSON.parse 出來、還沒檢查過的物件，欄位可能缺、可能是壞的；只轉自己知道的，其他照原樣傳下去。
  * @type {readonly ((data: Record<string, any>, content: any) => Record<string, any>)[]}
  */
-export const MIGRATIONS = Object.freeze([v1to2, v2to3]);
+export const MIGRATIONS = Object.freeze([v1to2, v2to3, v3to4]);
 
 /**
  * 把 JSON.parse 出來的存檔轉成最新版本。

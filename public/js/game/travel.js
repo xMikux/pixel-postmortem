@@ -56,8 +56,8 @@ export function createTravel(ctx) {
 
   /** 第一次走進有 enterLines 的場景（後巷）說一段話。 */
   function maybeEnterLines() {
-    const lines = game.scene.enterLines;
-    const key = inspectKey(game.sceneId, '__enter');
+    const { id, lines } = ctx.features.pipe('enterDialogue', { id: '__enter', lines: game.scene.enterLines ?? [] });
+    const key = inspectKey(game.sceneId, id);
     if (!lines?.length || game.inspected.has(key) || ctx.dialog.open) return;
     game.inspected.add(key);
     ctx.persist();

@@ -15,6 +15,10 @@ export const PLAZA = 'plaza';
 export const SANCTUM = 'sanctum';
 const FINALE = 'finale';
 export const FINALE_FLAG = inspectKey(SANCTUM, FINALE);
+export const FESTIVAL_LIT = 'festival-lit';
+export const FESTIVAL_LIT_FLAG = inspectKey(PLAZA, FESTIVAL_LIT);
+/** @param {ReadonlySet<string>} inspected */
+export const festivalLit = (inspected) => inspected.has(FINALE_FLAG) && inspected.has(FESTIVAL_LIT_FLAG);
 const STONE = 'conclusion-stone';
 const RISING_STONE = `${STONE}@rise`;
 const RUN_SAVE_MS = 5000;
@@ -608,7 +612,7 @@ export default defineFeature({
     }
     if (!lit) return;
     unlock(ctx, 'lanterns');
-    if (!litToastShown) {
+    if (festivalLit(ctx.game.inspected) && !litToastShown) {
       litToastShown = true;
       ctx.showBanner?.(ctx.t('plaza.lanterns'), false, 2600);
     }
@@ -641,7 +645,7 @@ export default defineFeature({
   /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
     if (ctx.game.sceneId === PLAZA) {
-      if (lit) drawLanterns(g, view, Boolean(view.reduced));
+      if (lit && festivalLit(ctx.game.inspected)) drawLanterns(g, view, Boolean(view.reduced));
       drawMarks(ctx, g, view);
       return;
     }

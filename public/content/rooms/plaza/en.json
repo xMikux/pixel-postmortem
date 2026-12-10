@@ -283,6 +283,10 @@
     }
   },
   "festival": {
+    "preparing": "The festival is still getting ready. Take the shrine steps at the north end to see the three Zero Trust pillars at the Hilltop Sanctuary.",
+    "admin": "We haven't lit the lanterns yet. Follow the path through the plaza and take the steps up to the Hilltop Sanctuary.",
+    "returnBySteps": "The lanterns are ready. Come down the shrine steps from the Hilltop Sanctuary to see them light up.",
+    "collectLater": "Plaza collectibles become available once the lanterns are lit.",
     "start": "The festival has begun! The stalls and toys are all lit up. Go take a look around."
   }
 }

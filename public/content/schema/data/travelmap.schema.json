@@ -16,6 +16,7 @@
         "minorFirst": {"type": "string"},
         "skipGuardMs": {"type": "number"},
         "pulseMs": {"type": "number"},
+        "extraStations": {"type": "object", "additionalProperties": {"type": "string"}},
         "full": {
           "type": "object",
           "additionalProperties": false,

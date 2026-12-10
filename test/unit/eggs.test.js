@@ -9,10 +9,11 @@ import { dist } from '../../public/js/engine/geom.js';
 import { labelOf } from '../../public/js/ui/hud.js';
 import eggs, {
   bareTitle, bookGroups, dragonOnlyIds, earnsTitle, foundAll, eggCounts, eggText, foundIds, itemMissing, loadState, newlyUnlocked,
-  pickNewHat, runnerHit, sceneEggObjects, toggleHat, unlockedItems, wornItem,
+  pickNewHat, runnerHit, runnerPaused, sceneEggObjects, toggleHat, unlockedItems, wornItem,
   HIDDEN_LABEL, hintFrame, runnerArmed, runnerFor,
 } from '../../public/js/game/features/eggs.js';
 import { eggPulse, runnerAt } from '../../public/js/engine/motion.js';
+import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/features/plaza.js';
 import features from '../../public/js/game/features/index.js';
 import { sortFeatures } from '../../public/js/game/registry.js';
 
@@ -530,5 +531,14 @@ describe('整合修正（Task I3）：名字、減少動態、小蟲的保護時
       expect(labelOf({ id: 'gate', act: true, cleared: true, label: 'a', clearedLabel: 'b' })).toBe('b');
       expect(eggs.drawOverlay).toBeUndefined(); // 以前的暫補拿掉了，名字只由 hud.js 寫
     });
+  });
+});
+
+describe('runnerPaused：準備中的廣場不出小蟲', () => {
+  it('廣場還沒點燈時暫停，點燈後恢復；其他場景不受影響', () => {
+    expect(runnerPaused('plaza', new Set())).toBe(true);
+    expect(runnerPaused('plaza', new Set([FINALE_FLAG]))).toBe(true);
+    expect(runnerPaused('plaza', new Set([FINALE_FLAG, FESTIVAL_LIT_FLAG]))).toBe(false);
+    expect(runnerPaused('lobby', new Set())).toBe(false);
   });
 });

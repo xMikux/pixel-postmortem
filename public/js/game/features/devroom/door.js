@@ -5,6 +5,7 @@
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { defineFeature } from '../../registry.js';
 import { COLORS } from '../../../engine/palette.js';
+import { festivalLit } from '../plaza.js';
 import * as R from '../../devroom.js';
 import { renderAbout } from './about.js';
 import { viewport } from './draw.js';
@@ -76,8 +77,8 @@ export default defineFeature({
   scenes: [R.PLAZA],
   order: { before: ['festival'] }, // festival 的 objects 要看得到這裡加的石板與門（features/festival.js 的 order.after）
 
-  onEnterScene() {
-    S.plazaAt = now();
+  onEnterScene(ctx) {
+    S.plazaAt = festivalLit(ctx.game.inspected) ? now() : Infinity;
   },
 
   /** 離開廣場：燈籠提示的計時歸零（進廣場時重新算）。 */
@@ -107,8 +108,9 @@ export default defineFeature({
 
   /** 謝幕了沒（門要不要換樣子）；謝幕之後第一次在廣場：一句提示（只說一次）。 @param {Ctx} ctx @param {{ now: number }} info */
   tick(ctx, { now: at }) {
-    if (!room(ctx) || at - S.lastUnlockCheck <= UNLOCK_CHECK_MS) return;
+    if (!room(ctx) || !festivalLit(ctx.game.inspected) || at - S.lastUnlockCheck <= UNLOCK_CHECK_MS) return;
     S.lastUnlockCheck = at;
+    if (S.plazaAt === Infinity) S.plazaAt = at;
     const state = doorState(ctx);
     if (S.door !== null && state !== S.door) ctx.refreshObjects();
     if (state === 'clue' && !ctx.game.inspected.has(R.DOOR_HINT) && !ctx.dialog.open && !ctx.sheet.isOpen && at - S.plazaAt > HINT_MS) {
@@ -129,7 +131,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
-    if (!room(ctx)) return;
+    if (!room(ctx) || !festivalLit(ctx.game.inspected)) return;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     try {

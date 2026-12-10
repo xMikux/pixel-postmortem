@@ -25,7 +25,9 @@
       "octcluster": "Run read commands in every region until you hit 865.",
       "platformdb": "Get into the database and watch the data being downloaded.",
       "causes": "See what the two incidents cost, then place each evidence card on the right root-cause pedestal.",
-      "defend": "You can afford three of the six defenses. See where they stop the attacker."
+      "defend": "You can afford three of the six defenses. See where they stop the attacker.",
+      "plaza": "The shrine steps at the north end lead to the Hilltop Sanctuary.",
+      "sanctum": "Read the three Zero Trust pillars, then investigate the final stone."
     },
     "note": {
       "interlude": "How the token and key were obtained: not confirmed in public sources"

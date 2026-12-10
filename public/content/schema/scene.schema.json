@@ -82,7 +82,6 @@
         "fragment": {"description": "紀錄碎片：調查開始重播", "type": "boolean"},
 
         "dragon": {"$ref": "scene/dragon.schema.json#/definitions/dragon"},
-        "lateLabel": {"$ref": "scene/festival.schema.json#/definitions/lateLabel"},
         "toy": {"$ref": "scene/stalls.schema.json#/definitions/toy"},
         "record": {"$ref": "scene/event1208.schema.json#/definitions/record"},
         "plaza": {"$ref": "scene/plaza.schema.json#/definitions/plaza"},

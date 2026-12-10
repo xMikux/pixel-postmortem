@@ -175,7 +175,8 @@
    "octcluster",
    "platformdb",
    "causes",
-   "defend"
+   "defend",
+   "plaza"
   ]
  },
  "v1-fx21-pre-visits.json": {
@@ -309,7 +310,8 @@
   "stations": [
    "lobby",
    "services",
-   "cache"
+   "cache",
+   "plaza"
   ]
  },
  "v1-fx9-devroom-data-only.json": {
@@ -431,7 +433,8 @@
    }
   ],
   "stations": [
-   "lobby"
+   "lobby",
+   "plaza"
   ]
  },
  "v1-fx9-devroom.json": {
@@ -561,7 +564,8 @@
   "stations": [
    "lobby",
    "services",
-   "cache"
+   "cache",
+   "plaza"
   ]
  },
  "v1-fx9-door-only.json": {
@@ -683,7 +687,8 @@
    }
   ],
   "stations": [
-   "lobby"
+   "lobby",
+   "plaza"
   ]
  },
  "v1-latest.json": {
@@ -821,7 +826,8 @@
   "stations": [
    "lobby",
    "services",
-   "cache"
+   "cache",
+   "plaza"
   ]
  },
  "v1-task1.json": {
@@ -1085,7 +1091,8 @@
   ],
   "stations": [
    "lobby",
-   "services"
+   "services",
+   "plaza"
   ]
  },
  "v3-finale.json": {
@@ -1227,7 +1234,164 @@
   ],
   "stations": [
    "lobby",
-   "services"
+   "services",
+   "plaza"
+  ]
+ },
+ "v4-festival-pending.json": {
+  "lang": "zh-TW",
+  "scene": "sanctum",
+  "pos": [
+   320,
+   296
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+   "ev-nextchat",
+   "ev-adminkey",
+   "ev-rootkey",
+   "ev-cleanup",
+   "ev-proddb",
+   "ev-aug-alarm",
+   "ev-report",
+   "ev-norotate",
+   "ev-parcel",
+   "ev-oct14",
+   "ev-gate",
+   "ev-regions",
+   "ev-secrets",
+   "ev-node",
+   "ev-platformdb",
+   "ev-shutdown",
+   "ev-rootcause",
+   "ev-afterfix"
+  ],
+  "achievements": {
+   "finale": 1765400000000
+  },
+  "collection": {
+   "cards": "18/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "0/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/23"
+  },
+  "devroomVisited": false,
+  "prizes": {},
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u+s",
+     "cluster+u+s",
+     "proddb+u+s"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude+u+s"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate+u+s",
+     "octcluster+u+s",
+     "platformdb+u+s"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes+u+s",
+     "defend+u+s"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+u+s",
+     "sanctum+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u+s",
+     "cluster+u+s",
+     "proddb+u+s"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude+u+s"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate+u+s",
+     "octcluster+u+s",
+     "platformdb+u+s"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes+u+s",
+     "defend+u+s"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+u+s",
+     "sanctum+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services",
+   "cache",
+   "mgmt",
+   "cluster",
+   "proddb",
+   "interlude",
+   "octgate",
+   "octcluster",
+   "platformdb",
+   "causes",
+   "defend",
+   "plaza",
+   "sanctum"
   ]
  }
 }
