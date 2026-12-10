@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DragonData",
+  "description": "`shared/data/dragon.json`：暱稱觸發的小龍（`features/dragon.js`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dragon"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "dragon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "card", "murmurs", "murmurEveryMs", "murmurMs", "sniff", "sniffRadius"],
+      "properties": {
+        "kind": {"type": "string"},
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "body"],
+          "properties": {"title": {"type": "string"}, "body": {"type": "string"}}
+        },
+        "murmurs": {"type": "array", "items": {"type": "string"}},
+        "murmurEveryMs": {"type": "number"},
+        "murmurMs": {"type": "number"},
+        "sniff": {"type": "string"},
+        "sniffRadius": {"type": "number"}
+      }
+    }
+  }
+}

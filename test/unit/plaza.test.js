@@ -1,0 +1,219 @@
+import { describe, expect, it } from 'vitest';
+import { lookup } from '../../public/js/engine/i18n.js';
+import { validateContent } from '../../public/js/game/content.js';
+import plaza, {
+  addTime, cleanRun, fakeNow, finishRun, formatCount, formatDuration, isFastRun, isLanternTime, pillarsSeen,
+  runFor, runIsFast, splitDuration, stoneCount,
+} from '../../public/js/game/features/plaza.js';
+import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
+import { content, dicts } from '../helpers/content.js';
+import { DENY, DENY_CREDITS } from '../helpers/privacy.js';
+
+const MIN = 60_000;
+
+/** 假的 localStorage。 */
+function memoryStorage(initial = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => { map.set(key, String(value)); },
+    removeItem: (key) => { map.delete(key); },
+  };
+}
+
+/** 假的遊戲 ctx（只有 plaza 模組會用到的部分）。 */
+function fakeCtx({ save = {}, storage = memoryStorage(), scene = 'plaza' } = {}) {
+  let current = { lang: 'zh-TW', scene, pos: null, inspected: [], kind: 'robot', name: '', cards: [], ...save };
+  const toasts = [];
+  const said = [];
+  const ctx = {
+    content,
+    keepStorage: storage,
+    t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
+    game: { sceneId: scene, inspected: new Set(current.inspected), cards: [...current.cards] },
+    getSave: () => current,
+    setSave: (next) => { current = next; },
+    featureData: (id) => current.ext?.[id],
+    setFeatureData: (id, value) => { current = { ...current, ext: { ...current.ext, [id]: value } }; },
+    markInspected: (id, sceneId = scene) => ctx.game.inspected.add(`${sceneId}/${id}`),
+    replaying: () => false,
+    say: (lines, speaker) => said.push({ lines, speaker }),
+    showToast: (text) => toasts.push(text),
+    addFloat: () => {},
+    toasts,
+    said,
+  };
+  return ctx;
+}
+
+describe('主線計時與 17 分鐘', () => {
+  it('17 分鐘以內（含）算快，超過、0、不是數字都不算', () => {
+    expect(isFastRun(16 * MIN + 59_000)).toBe(true);
+    expect(isFastRun(17 * MIN)).toBe(true);
+    expect(isFastRun(17 * MIN + 1)).toBe(false);
+    expect(isFastRun(0)).toBe(false);
+    expect(isFastRun(Number.NaN)).toBe(false);
+    expect(isFastRun(20 * MIN, 25)).toBe(true);
+  });
+
+  it('新遊戲（起點、沒有卡）從 0 開始；中途接舊存檔記成不計時；存檔裡有計時就接著算', () => {
+    expect(runFor({ scene: 'lobby', cards: [] }, content)).toEqual({ ms: 0 });
+    expect(runFor({ scene: null, cards: [] }, content)).toEqual({ ms: 0 });
+    expect(runFor({ scene: 'platformdb', cards: ['ev-nextchat'] }, content)).toEqual({ ms: 0, untimed: true });
+    expect(runFor({ scene: 'plaza', cards: [], ext: { plaza: { run: { ms: 1234 } } } }, content)).toEqual({ ms: 1234 });
+    expect(runFor({ ext: { plaza: { run: { ms: -1 } } }, scene: 'lobby', cards: [] }, content)).toEqual({ ms: 0 });
+  });
+
+  it('時間一直加，謝幕停表後就不再加；不計時的不算快', () => {
+    let run = { ms: 0 };
+    for (let i = 0; i < 60; i += 1) run = addTime(run, 16_000); // 16 分鐘
+    expect(run.ms).toBe(16 * MIN);
+    expect(addTime(run, Number.NaN)).toBe(run);
+    run = finishRun(run);
+    expect(run.done).toBe(true);
+    expect(addTime(run, 5 * MIN).ms).toBe(16 * MIN);
+    expect(runIsFast(run)).toBe(true);
+    expect(runIsFast({ ...run, ms: 18 * MIN })).toBe(false);
+    expect(runIsFast({ ...run, untimed: true })).toBe(false);
+    expect(runIsFast({ ms: 10 * MIN })).toBe(false); // 還沒走到謝幕
+    expect(finishRun(run)).toBe(run);
+  });
+
+  it('存檔讀回來的計時只留對的欄位', () => {
+    expect(cleanRun({ ms: 5, done: true, untimed: 'x', extra: 1 })).toEqual({ ms: 5, done: true });
+    expect(cleanRun(null)).toBeNull();
+    expect(cleanRun([1])).toBeNull();
+    expect(cleanRun({ ms: 'a' })).toBeNull();
+  });
+
+  it('時間的寫法：分:秒，超過一小時加時', () => {
+    expect(formatDuration(0)).toBe('0:00');
+    expect(formatDuration(16 * MIN + 59_400)).toBe('16:59');
+    expect(formatDuration(3 * 3600_000 + 2 * MIN + 3000)).toBe('3:02:03');
+    expect(splitDuration(-5)).toEqual({ h: 0, m: 0, s: 0 });
+  });
+
+  it('掛鉤：tick 累積時間、onSave 帶上計時、謝幕前不停', () => {
+    const ctx = fakeCtx({ save: { scene: 'lobby' } });
+    plaza.onStart(ctx);
+    plaza.tick(ctx, { now: 0, dt: 0.5 });
+    plaza.tick(ctx, { now: 16, dt: 0.25 });
+    const saved = plaza.onSave(ctx, { ...ctx.getSave(), ext: { music: { muted: true } } });
+    expect(saved.ext.plaza.run).toEqual({ ms: 750 });
+    expect(saved.ext.music).toEqual({ muted: true });
+  });
+});
+
+describe('12 月 8 日 16:01 的燈籠', () => {
+  it('只有 12/8 16:01:00–16:01:59（本機時間，哪一年都算）', () => {
+    expect(isLanternTime(new Date(2026, 11, 8, 16, 1, 0))).toBe(true);
+    expect(isLanternTime(new Date(2026, 11, 8, 16, 1, 59, 999))).toBe(true);
+    expect(isLanternTime(new Date(2031, 11, 8, 16, 1, 30))).toBe(true);
+    expect(isLanternTime(new Date(2026, 11, 8, 16, 0, 59))).toBe(false);
+    expect(isLanternTime(new Date(2026, 11, 8, 16, 2, 0))).toBe(false);
+    expect(isLanternTime(new Date(2026, 11, 8, 4, 1, 0))).toBe(false);
+    expect(isLanternTime(new Date(2026, 11, 9, 16, 1, 0))).toBe(false);
+    expect(isLanternTime(new Date(2026, 10, 8, 16, 1, 0))).toBe(false);
+    expect(isLanternTime(new Date('invalid'))).toBe(false);
+  });
+
+  it('時間點可以從內容檔改', () => {
+    expect(isLanternTime(new Date(2026, 0, 2, 3, 4), { month: 1, day: 2, hour: 3, minute: 4 })).toBe(true);
+    expect(content.plaza.lantern).toEqual({ month: 12, day: 8, hour: 16, minute: 1 });
+  });
+
+  it('?now= 可以假裝現在的時間；格式不對就不理', () => {
+    const date = fakeNow('?now=2026-12-08T16:01:30');
+    expect(date && isLanternTime(date)).toBe(true);
+    expect(fakeNow('?now=garbage')).toBeNull();
+    expect(fakeNow('')).toBeNull();
+  });
+});
+
+describe('計數石', () => {
+  it('從 34,978 開始，點一下加一', () => {
+    expect(content.plaza.stoneStart).toBe(34978);
+    expect(stoneCount(34978, 0)).toBe(34978);
+    expect(stoneCount(34978, 3)).toBe(34981);
+    expect(stoneCount(34978, -2)).toBe(34978);
+    expect(stoneCount(34978, Number.NaN)).toBe(34978);
+    expect(formatCount(34978)).toBe('34,978');
+    expect(formatCount(1234567)).toBe('1,234,567');
+    expect(formatCount(42)).toBe('42');
+  });
+
+  it('點的次數存在本機（pixel-postmortem-keep），點到 100 下解開成就', () => {
+    const storage = memoryStorage();
+    const ctx = fakeCtx({ storage });
+    plaza.onStart(ctx);
+    const stone = content.scenes.plaza.objects.find((obj) => obj.plaza === 'monument'); // Task FX17：計數石併進紀念碑
+    for (let i = 0; i < 99; i += 1) expect(plaza.onInteract(ctx, stone)).toBe(true);
+    expect(JSON.parse(storage.getItem(KEEP_KEY)).stone).toBe(99);
+    expect(ctx.getSave().ext.achievements).toBeUndefined();
+    expect(ctx.said).toHaveLength(1); // 第一次才說明，之後只加一
+    plaza.onInteract(ctx, stone);
+    expect(Object.keys(ctx.getSave().ext.achievements)).toEqual(['stone-100']);
+    expect(plaza.snapshot(ctx, {}).plaza.stone).toBe(34978 + 100);
+  });
+});
+
+describe('祭典廣場的內容', () => {
+  it('場景檢查通過，門通回防守房間', () => {
+    expect(validateContent(content).filter((p) => p.startsWith('plaza'))).toEqual([]);
+    const door = content.scenes.plaza.objects.find((obj) => obj.door);
+    expect(door.door.to).toBe('defend');
+  });
+
+  it('三根柱子：明確驗證、最低權限、假設入侵，各連到存在的防線與證據卡', () => {
+    const pillars = content.plaza.pillars;
+    expect(pillars.map((p) => p.id)).toEqual(['verify', 'least', 'assume']);
+    for (const p of pillars) {
+      expect(content.scenes.plaza.objects.find((obj) => obj.id === p.object)?.zt).toBe(p.id);
+      expect(p.measures.length).toBeGreaterThan(0);
+      for (const m of p.measures) expect(content.plaza.measures).toContain(m);
+      for (const id of p.cards) expect(content.cards[id], id).toBeTruthy();
+    }
+    expect(new Set(pillars.flatMap((p) => p.measures)).size).toBe(6);
+    expect(pillarsSeen(['plaza/pillar-verify', 'plaza/pillar-assume', 'lobby/pillar-least'], pillars)).toBe(2);
+  });
+
+  it('用到的字兩種語言都有', () => {
+    const keys = [
+      'scene.plaza.name', 'plaza.fast', 'plaza.lanterns', 'plaza.next',
+      ...['verify', 'least', 'assume'].flatMap((id) => ['label', 'title', 'en', 'principle', 'seen'].map((k) => `plaza.pillar.${id}.${k}`)),
+      ...['seenTitle', 'measuresTitle', 'cardsTitle', 'youBuilt', 'progress', 'ok'].map((k) => `plaza.pillar.${k}`),
+      ...content.plaza.measures.map((m) => `plaza.measure.${m}`),
+      'plaza.monument.label', 'plaza.monument.l1', 'plaza.monument.l2', 'plaza.monument.count', 'plaza.monument.now',
+      'plaza.board.before', 'plaza.board.after',
+      'plaza.conclusion.title', 'plaza.conclusion.lead', 'plaza.conclusion.l1', 'plaza.conclusion.l2', 'plaza.conclusion.l3',
+      ...['title', 'question', 'yours', 'ours', 'a1', 'a2', 'whyLabel', 'why'].map((k) => `plaza.reflection.${k}`),
+      ...['title', 'by', 'unofficial', 'time', 'sourcesTitle', 'assetsTitle', 'art', 'font', 'license', 'musicNote', 'thanks', 'back']
+        .map((k) => `plaza.credits.${k}`),
+      ...content.plaza.refs.map((r) => r.name), ...content.plaza.music.map((m) => m.name),
+      'ui.original', 'ui.archive', 'ui.cardMissing',
+    ];
+    for (const key of keys) {
+      expect(lookup(dicts['zh-TW'], key), `zh-TW ${key}`).toBeTypeOf('string');
+      expect(lookup(dicts.en, key), `en ${key}`).toBeTypeOf('string');
+    }
+  });
+
+  it('碑文是 42 位旅人；參考文獻都有原文與 Wayback 備份', () => {
+    expect(content.plaza.travelers).toBe(42);
+    expect(dicts['zh-TW'].plaza.monument.l1).toContain('42 位旅人曾在這裡');
+    for (const ref of content.plaza.refs) {
+      expect(ref.url).toMatch(/^https:\/\//);
+      expect(ref.archive).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
+    }
+  });
+
+  it('謝幕不寫人名、組別、課名、學校（只寫「一組學生」）', () => {
+    for (const lang of ['zh-TW', 'en']) {
+      const text = JSON.stringify(dicts[lang].plaza.credits);
+      for (const banned of [...DENY, ...DENY_CREDITS, '組員', '講義', 'Efina']) {
+        expect(text, `${lang} ${banned}`).not.toContain(banned);
+      }
+    }
+    expect(dicts['zh-TW'].plaza.credits.by).toBe('一組學生的期末報告作品。');
+  });
+});

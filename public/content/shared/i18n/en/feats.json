@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "feats": {
+    "lobbyHomework": {
+      "title": "Did the reading",
+      "body": "Did your homework before earning a single card: the guide, all four notices (Zeabur, Cloud & VMs, Containers & Clusters, Env Vars & Keys), and the public terminal, all before leaving the lobby."
+    },
+    "lobbyGacha": {
+      "title": "Full capsule set",
+      "body": "Got all {total} capsules from the lobby's capsule machine, golden one included."
+    },
+    "servicesNohint": {
+      "title": "Spotted it right away",
+      "body": "In the User Services replay, took down NextChat before the hint showed up."
+    },
+    "servicesAll": {
+      "title": "Knocked on every door",
+      "body": "In the User Services replay, hit all 12 services at least once (across as many replays as you like)."
+    },
+    "cacheOnein42": {
+      "title": "1 in 42",
+      "body": "Found the door with the green light and the chalk graffiti in the Routing Cache. On December 8, each was found by just 1 of the 42 travelers."
+    },
+    "mgmtNote": {
+      "title": "It was on the note",
+      "body": "Read the note by the manager's chair first, then dug up the AWS root key (on December 8, 5 of 42 people found that chair)."
+    },
+    "clusterTour": {
+      "title": "Cluster tour",
+      "body": "In the Tokyo Shared Cluster replay, uncovered all 11 service descriptions (across as many replays as you like)."
+    },
+    "proddbClean": {
+      "title": "Clean getaway",
+      "body": "On your very first try at the Production Database replay, stayed out of sight all the way to the full sweep."
+    },
+    "alleyAll": {
+      "title": "Every corner of the alley",
+      "body": "Found all 8 Easter eggs in the back alley. On December 8, the alley was where people found the most eggs: 102 finds in all."
+    },
+    "alleyCats": {
+      "title": "Two cats",
+      "body": "Found the alley cat, and the other one asleep in the cardboard box."
+    },
+    "gateWave": {
+      "title": "Waving at the detectors",
+      "body": "In the gate replay, walked right up to both detectors before heading in. Neither one lit up."
+    },
+    "gateGong": {
+      "title": "The guard sleeps on",
+      "body": "Kept striking the gate's alarm gong until it said \"The guards are still asleep.\""
+    },
+    "octoUnseen": {
+      "title": "Never spotted",
+      "body": "In the Shared Clusters in 9 Regions replay, reached the internal network node without being caught by a single scan."
+    },
+    "pdbFork": {
+      "title": "The crowd favorite",
+      "body": "Found the fork in the corner of the Platform Database. On December 8, 23 of 42 people found it, more than any other egg."
+    },
+    "pdbStill": {
+      "title": "Didn't flinch",
+      "body": "In the Platform Database replay, never stepped off the round platform once the download began, all the way to 100%."
+    },
+    "causesPerfect": {
+      "title": "Right the first time",
+      "body": "Lit all five pedestals in Impact & Root Causes without a single wrong card."
+    },
+    "causesOctober": {
+      "title": "Same five, seven weeks later",
+      "body": "Lit all five pedestals in Impact & Root Causes using only cards from the back alley and Chapter 2."
+    },
+    "defendFirst": {
+      "title": "Held on the first try",
+      "body": "In Your Turn to Defend, stopped all three attack routes the very first time the attacker ran."
+    },
+    "defend1208": {
+      "title": "Just like that day",
+      "body": "Built the three defenses everyone chose on December 8 (keys in a vault, SSH gate shut, least-privilege database) and let the attacker run again."
+    },
+    "plazaStalls": {
+      "title": "The whole festival",
+      "body": "Tried all 10 stalls and odds and ends in the Festival Plaza."
+    },
+    "plazaOmikuji": {
+      "title": "Every fortune",
+      "body": "Drew all {total} fortune slips at the festival. Even the great curse."
+    },
+    "countdown": {
+      "title": "Kept pace with the stage",
+      "body": "Cleared all six timed replays within the countdowns used on stage on December 8: User Services 70 s, Routing Cache 65 s, Internal Admin Service 50 s, Tokyo Shared Cluster 35 s, Public Internet: Cluster Admin 20 s, and Shared Clusters in 9 Regions 80 s."
+    }
+  }
+}

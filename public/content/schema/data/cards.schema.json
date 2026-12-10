@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CardsData",
+  "description": "`shared/data/cards.json`：各房間的證據卡與出處。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cards", "sources"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "cards": {"description": "證據卡 id → 證據卡", "type": "object", "additionalProperties": {"$ref": "#/definitions/card"}},
+    "sources": {"description": "出處 id → 出處", "type": "object", "additionalProperties": {"$ref": "#/definitions/source"}}
+  },
+  "definitions": {
+    "card": {
+      "title": "Card",
+      "description": "證據卡。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body", "sources"],
+      "properties": {
+        "title": {"type": "string", "description": "i18n 鍵"},
+        "body": {"type": "string", "description": "i18n 鍵"},
+        "sources": {"type": "array", "items": {"type": "string"}, "description": "`sources` 的 id"}
+      }
+    },
+    "source": {
+      "title": "Source",
+      "description": "證據卡的出處。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": {"type": "string", "description": "i18n 鍵"},
+        "url": {"type": "string"},
+        "archive": {"type": "string", "description": "Wayback Machine 的備份"},
+        "en": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"url": {"type": "string"}, "archive": {"type": "string"}},
+          "description": "英文版的網址（沒有就用中文版的）"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+/dist/
+.wrangler/
+.dev.vars*
+.DS_Store
+__pycache__/
+# 不能散布的音樂（魔王魂、甘茶、OpenTracks）不要放進 public/audio/ 根目錄；只有 cc0/、ccby/ 與 CREDITS.md 可以進
+public/audio/*
+!public/audio/cc0/
+!public/audio/ccby/
+!public/audio/original/
+!public/audio/CREDITS.md
+test/e2e/out/
+
+# 開發文件與美術原圖只放私有 repo（zeabur-rpg 的 single-player/）
+/art/
+/docs/

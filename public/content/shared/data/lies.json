@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/data/lies.schema.json",
+  "lies": {
+    "achievement": "dragon-snacks",
+    "nearPx": 60,
+    "sweet": ["lies.sweet.1", "lies.sweet.2", "lies.sweet.3", "lies.sweet.4"],
+    "bitter": ["lies.bitter.1", "lies.bitter.2", "lies.bitter.3"],
+    "clueLines": {
+      "clue-scale": "lies.clue.scale",
+      "clue-bitten": "lies.clue.bitten",
+      "clue-fork": "lies.clue.fork"
+    },
+    "items": [
+      {"id": "cache-quiet", "kind": "lie", "scene": "cache", "x": 240, "y": 284, "sprite": "lie-blob", "source": "show.json cards.c-adminkey；書面報告〈八月事件〉橫向移動"},
+      {"id": "config-unread", "kind": "lie", "scene": "mgmt", "x": 452, "y": 206, "sprite": "lie-ghost", "source": "show.json cards.c-rootkey、items.rootkey；書面報告〈八月事件〉提權"},
+      {"id": "no-public", "kind": "lie", "scene": "cluster", "x": 440, "y": 232, "sprite": "lie-flame", "source": "show.json cards.c-cleanup、items.cronid；書面報告〈八月事件〉資料外洩"},
+      {"id": "no-alarm", "kind": "truth", "scene": "proddb", "x": 530, "y": 214, "sprite": "truth", "source": "show.json causes[3]（偵測器沒亮：約 24 小時、約 36 小時）；書面報告摘要與〈偵測情形〉"},
+      {"id": "all-rotated", "kind": "lie", "scene": "interlude", "x": 392, "y": 250, "sprite": "lie-horn", "source": "show.json cards.c-alley-board、causes[4]；書面報告〈根因〉第 5 點（十月報告更正八月的說法不完整）"},
+      {"id": "old-token", "kind": "lie", "scene": "octgate", "x": 452, "y": 262, "sprite": "lie-blob", "source": "show.json items.token、cards.c-gate"},
+      {"id": "inner-net", "kind": "lie", "scene": "octcluster", "x": 360, "y": 232, "sprite": "lie-ghost", "source": "show.json cards.c-node、items.netcred；書面報告〈十月事件〉橫向移動與外洩"},
+      {"id": "employee", "kind": "lie", "scene": "platformdb", "x": 420, "y": 244, "sprite": "lie-flame", "source": "書面報告〈十月事件〉（冒用兩個帳號，偽造方式為官方研判）"},
+      {"id": "same-keys", "kind": "truth", "scene": "causes", "x": 244, "y": 186, "sprite": "truth", "source": "show.json reflection.why、reveal.missing[0]"},
+      {"id": "lesson", "kind": "truth", "scene": "plaza", "x": 379, "y": 319, "sprite": "truth", "source": "show.json conclusion[0]；書面報告摘要"}
+    ]
+  }
+}

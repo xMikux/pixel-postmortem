@@ -1,0 +1,168 @@
+/* 方形成就圖（Task ACH4，features/achicons.js 在 init 時自己載入）。建議者：Luz。
+   框由程式畫：深色底＋細金邊，底色照章節／分組；困難級＝金框＋偶爾掃過的光澤；傳說級＝彩虹流動的框。
+   減少動態效果時 tokens.css 全域關掉動畫：光澤不出現、彩虹停在靜態漸層、提示不彈跳、沒有彩紙。 */
+
+.ach-icon {
+  --ach-bg: #22243a;
+  --ach-edge: var(--gold-dark);
+  --ach-box: 40px;
+  --ach-img: 32px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--ach-box);
+  height: var(--ach-box);
+  background: var(--ach-bg);
+  box-shadow: inset 0 0 0 1px var(--ach-edge), 0 0 0 1px var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+.ach-icon img { width: var(--ach-img); height: var(--ach-img); image-rendering: pixelated; display: block; position: relative; z-index: 1; }
+
+/* 章節／分組的底色（都很深，圖示才看得清楚） */
+.ach-icon.theme-prologue { --ach-bg: #20304a; }
+.ach-icon.theme-ch1 { --ach-bg: #1d3a44; }
+.ach-icon.theme-interlude { --ach-bg: #2c2544; }
+.ach-icon.theme-ch2 { --ach-bg: #3a2438; }
+.ach-icon.theme-review { --ach-bg: #2a3320; }
+.ach-icon.theme-epilogue { --ach-bg: #3d2a1e; }
+.ach-icon.theme-cross { --ach-bg: #262b44; }
+.ach-icon.theme-dragon { --ach-bg: #34264a; }
+.ach-icon.theme-collect { --ach-bg: #3a3218; }
+.ach-icon.theme-platinum { --ach-bg: #1c2236; }
+
+/* 一般：細金邊 */
+.ach-icon.tier-normal { --ach-edge: var(--gold); }
+
+/* 困難：粗一點的金框＋偶爾掃過的光澤 */
+.ach-icon.tier-hard { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 3px var(--gold-dark), 0 0 0 1px var(--ink); }
+.ach-icon.tier-hard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 244, 214, .55) 48%, transparent 60%);
+  transform: translateX(-130%);
+  animation: ach-sheen 7s ease-in-out infinite;
+}
+@keyframes ach-sheen {
+  0%, 82% { transform: translateX(-130%); }
+  94%, 100% { transform: translateX(130%); }
+}
+
+/* 傳說：彩虹流動的框（框是底下的漸層，中間蓋一塊深色底） */
+.ach-icon.tier-legendary {
+  background: linear-gradient(90deg, #ff6b6b, #ffcd75, #a7f070, #73eff7, #8a7bff, #ff7bd5, #ff6b6b);
+  background-size: 300% 100%;
+  box-shadow: 0 0 0 1px var(--ink);
+  animation: ach-rainbow 4s linear infinite;
+}
+.ach-icon.tier-legendary::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--ach-bg);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+@keyframes ach-rainbow {
+  from { background-position: 0% 0; }
+  to { background-position: 300% 0; }
+}
+
+/* 沒解開：灰階＋變暗（Steam 的做法），框也不動 */
+.ach-icon.is-locked { filter: grayscale(1) brightness(.62); }
+.ach-icon.is-locked, .ach-icon.is-locked::after { animation: none; }
+.ach-icon.is-locked::after { display: none; }
+
+/* 面板：每列左邊一張圖，字照舊在右邊 */
+.ach-item.has-icon { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.ach-item.has-icon .ach-text { display: grid; gap: 4px; min-width: 0; }
+.ach-platinum { display: grid; }
+.ach-platinum .ach-item { background: var(--navy); box-shadow: inset 4px 0 0 var(--gold); }
+.ach-platinum .ach-item.is-locked { background: var(--slate); box-shadow: inset 4px 0 0 var(--steel); }
+.ach-platinum .ach-item.is-locked h3 { color: var(--paper); }
+
+/* 手機：圖縮成 24px（框 30px），每列不要變高太多 */
+@media (max-width: 520px) {
+  .ach-icon { --ach-box: 30px; --ach-img: 24px; }
+  .ach-icon img { image-rendering: auto; }
+  .ach-item.has-icon { column-gap: 10px; }
+}
+
+/* ── 解鎖提示：大一點的方形圖＋照舊的字 ── */
+#ach-toast {
+  position: absolute;
+  left: 50%;
+  top: var(--toast-top, 96px);
+  z-index: 5;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px 8px 8px;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: calc(15px * var(--k, 1));
+  line-height: 1.35;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink);
+  pointer-events: none;
+}
+#ach-toast[hidden] { display: none; }
+#app.is-whole #ach-toast { top: calc(60px + 100px * var(--k, 1)); }
+/* 手機橫放（兩條列併在最下面一條）：場景上方沒有東西，提示貼在最上面，不要壓在場景正中間（Task FX24） */
+#app.is-compact #ach-toast { top: 8px; }
+#ach-toast .ach-icon { --ach-box: 72px; --ach-img: 64px; }
+#ach-toast .ach-toast-text { min-width: 0; }
+#ach-toast.is-in { animation: ach-toast-pop 420ms cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes ach-toast-pop {
+  from { transform: translateX(-50%) scale(.7); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+/* 困難：金色的光 */
+#ach-toast.tier-hard { box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink), 0 0 18px 4px rgba(255, 205, 117, .55); }
+/* 傳說：彩虹框 */
+#ach-toast.tier-legendary {
+  border: 3px solid transparent;
+  background: linear-gradient(var(--ink), var(--ink)) padding-box,
+    linear-gradient(90deg, #ff6b6b, #ffcd75, #a7f070, #73eff7, #8a7bff, #ff7bd5, #ff6b6b) border-box;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 22px 4px rgba(167, 240, 112, .35);
+}
+
+/* 白金：一次彩紙（1.6 秒內結束；減少動態效果時不放） */
+.ach-confetti { position: absolute; left: 44px; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 6; }
+.ach-confetti i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  opacity: 0;
+  background: var(--gold);
+  animation: ach-confetti 1400ms cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both;
+}
+.ach-confetti i[data-c="1"] { background: #ff6b6b; }
+.ach-confetti i[data-c="2"] { background: var(--lime); }
+.ach-confetti i[data-c="3"] { background: var(--cyan); }
+.ach-confetti i[data-c="4"] { background: #8a7bff; }
+.ach-confetti i[data-c="5"] { background: #ff7bd5; width: 4px; height: 8px; }
+@keyframes ach-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 24px)) rotate(200deg); }
+}
+
+@media (max-width: 520px) {
+  #ach-toast { left: 10px; right: 10px; max-width: none; transform: none; font-size: 14px; }
+  #ach-toast.is-in { animation-name: ach-toast-pop-m; }
+}
+@keyframes ach-toast-pop-m {
+  from { transform: scale(.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 減少動態效果：tokens.css 的全域規則管不到 ::after，光澤這裡另外關掉；彩虹停在靜態漸層 */
+@media (prefers-reduced-motion: reduce) {
+  .ach-icon::after { display: none; }
+  .ach-confetti { display: none; }
+}

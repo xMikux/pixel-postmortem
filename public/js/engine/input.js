@@ -1,0 +1,149 @@
+// @ts-check
+// 鍵盤、觸控、滑鼠與上下兩條列上的按鈕。走路的按鍵記在 ctx.held，遊戲迴圈每一幀讀。
+/** @import { Ctx } from '../../../types/ctx' */
+import { $ } from './dom.js';
+import { approachPoint, floorTarget, pickObject, withinReach } from './world.js';
+import { objectHeight, toWorldPoint } from './render.js';
+
+export const KEY_DIRS = /** @type {Record<string, [number, number]>} */ ({
+  ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+  KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0],
+});
+
+const ACTIVATE_KEYS = new Set(['Space', 'Enter', 'NumpadEnter']);
+const CONTROLS = 'button, a[href], input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="tab"], [role="radio"], [role="button"]';
+const TEXT_FIELDS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+
+/** 事件目標是不是（或在）某種元素裡。 @param {EventTarget | null} target @param {string} selector */
+function within(target, selector) {
+  return target instanceof Element && Boolean(target.closest(selector));
+}
+
+/** 這顆按鈕是不是用鍵盤（Tab）移過去的；滑鼠點過留下的焦點不算。 @param {EventTarget | null} target */
+function keyboardFocused(target) {
+  if (!(target instanceof Element)) return false;
+  try {
+    return target.matches(':focus-visible');
+  } catch {
+    return true; // 不支援 :focus-visible 的瀏覽器：照舊交給按鈕
+  }
+}
+
+/**
+ * 空白鍵／Enter 要不要交給聚焦的元素自己處理（而不是在遊戲裡調查、翻對話）。
+ * - 文字欄位（例如取名）一律交給欄位。
+ * - 遊戲畫面上的按鈕（上方列、下方動作列）：用鍵盤移過去的才交給按鈕；滑鼠點過留下的焦點不算（試玩回饋第 2 項）。
+ * - 其他按鈕、連結照舊交給它們，免得按一次觸發兩次。
+ * @param {EventTarget | null} target
+ */
+export function keyBelongsToControl(target) {
+  if (within(target, TEXT_FIELDS)) return true;
+  if (!within(target, CONTROLS)) return false;
+  if (within(target, '#tipbar, #dock')) return keyboardFocused(target);
+  return true;
+}
+
+/** @param {Ctx} ctx createGame 的 ctx */
+export function bindInput(ctx) {
+  const { canvas, game, sheet, world } = ctx;
+  const held = ctx.held;
+
+  /** @param {[number, number]} point */
+  function objectAt(point) {
+    return pickObject(point, ctx.visible, world.tapRadius, (obj) => objectHeight(obj, ctx.sprites, world.spriteScale));
+  }
+
+  canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
+    if (!ctx.running || ctx.busy || sheet.isOpen) return;
+    event.preventDefault();
+    if (ctx.dialog.open) {
+      ctx.dialog.advance(performance.now());
+      return;
+    }
+    const point = toWorldPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), ctx.view());
+    const player = game.player;
+    const obj = objectAt(point);
+    if (obj) {
+      if (withinReach(player.pos, obj, world.reach)) {
+        ctx.interact(obj);
+        return;
+      }
+      player.target = approachPoint(player.pos, obj, world.standOff, game.scene);
+      player.targetObj = obj;
+      player.marker = null;
+    } else {
+      player.target = floorTarget(point, game.scene);
+      player.targetObj = null;
+      player.marker = player.target;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
+    if (!ctx.running || event.pointerType !== 'mouse') return;
+    const point = toWorldPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), ctx.view());
+    canvas.classList.toggle('is-pointer', Boolean(objectAt(point)));
+  });
+
+  $('dialogue').addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    ctx.dialog.advance(performance.now());
+  });
+  $('act-btn').addEventListener('click', (event) => {
+    ctx.interact(ctx.focus);
+    /** @type {HTMLElement} */ (event.currentTarget).blur(); // 之後的空白鍵交給對話框
+  });
+  $('menu-btn').addEventListener('click', (event) => {
+    ctx.openMenu(); // 選單面板：成就、設定、回標題（panels.js）
+    /** @type {HTMLElement} */ (event.currentTarget).blur();
+  });
+  $('map-btn').addEventListener('click', (event) => {
+    ctx.openMap();
+    /** @type {HTMLElement} */ (event.currentTarget).blur();
+  });
+  $('bag-btn').addEventListener('click', (event) => {
+    ctx.openBag();
+    /** @type {HTMLElement} */ (event.currentTarget).blur();
+  });
+
+  addEventListener('keydown', (event) => {
+    if (!ctx.running) return;
+    if (sheet.isOpen) {
+      held.clear();
+      if (event.code === 'Escape') sheet.dismiss();
+      else if (ACTIVATE_KEYS.has(event.code) && !event.defaultPrevented
+        && !(within(event.target, '#sheet') && within(event.target, CONTROLS))) {
+        // 面板裡沒有聚焦任何控制項（例如點過卡片的字）：空白鍵／Enter 按底下的預設按鈕（彩蛋卡的「關閉」、證據卡的「收下」）。
+        // 沒有預設按鈕的面板（地圖、背包）不攔，空白鍵照樣可以捲動。
+        if (!event.repeat && sheet.activateDefault?.()) event.preventDefault();
+      }
+      return;
+    }
+    if (ACTIVATE_KEYS.has(event.code)) {
+      if (event.defaultPrevented || keyBelongsToControl(event.target)) return;
+      // 遊戲層優先：滑鼠點過的 HUD 按鈕還留著焦點時，不讓它再被空白鍵按一次
+      if (event.target instanceof HTMLElement && event.target !== document.body) event.target.blur();
+      event.preventDefault();
+      if (event.repeat) return;
+      if (ctx.dialog.open) ctx.dialog.advance(performance.now());
+      else ctx.interact(ctx.focus);
+      return;
+    }
+    if (event.code === 'Escape' && ctx.dialog.open) {
+      ctx.dialog.close();
+      return;
+    }
+    if (event.code === 'KeyM' && !ctx.dialog.open) { ctx.openMap(); return; }
+    if ((event.code === 'KeyB' || event.code === 'KeyI') && !ctx.dialog.open) { ctx.openBag(); return; }
+    if (KEY_DIRS[event.code]) {
+      event.preventDefault();
+      held.add(event.code);
+    }
+  });
+  addEventListener('keyup', (event) => held.delete(event.code));
+  addEventListener('blur', () => held.clear());
+  addEventListener('resize', () => ctx.resize());
+  addEventListener('pagehide', () => { if (ctx.running) ctx.persist(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && ctx.running) ctx.persist();
+  });
+}

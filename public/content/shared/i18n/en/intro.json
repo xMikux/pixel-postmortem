@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "intro": {
+    "logo": {
+      "title": "PIXEL POSTMORTEM",
+      "titleStacked": "PIXEL\nPOSTMORTEM",
+      "tag": "CASE FILE 2026"
+    },
+    "start": "CASE OPEN",
+    "resume": "Back to {room}",
+    "skipKeys": "Press any key to skip",
+    "spoken": "{title}: {subtitle}. {start}",
+    "skipTouch": "Tap to skip"
+  }
+}

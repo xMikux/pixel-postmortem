@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ContentIndex",
+  "description": "`content/index.json`：世界設定、起點、章節順序，以及要載入的房間、資料檔及共用字典。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "world", "start", "player", "ghost", "flow", "data", "rooms", "i18n"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"type": "number"},
+    "world": {"$ref": "#/definitions/world"},
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene", "at"],
+      "properties": {"scene": {"type": "string"}, "at": {"$ref": "common.schema.json#/definitions/vec"}}
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "hue"],
+      "properties": {"kind": {"type": "string"}, "hue": {"type": "number"}}
+    },
+    "ghost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "alpha"],
+      "properties": {"kind": {"type": "string"}, "alpha": {"type": "number"}}
+    },
+    "flow": {"description": "章節順序與每間房間的證據卡", "type": "array", "items": {"$ref": "#/definitions/flowEntry"}},
+    "credits": {"description": "素材授權相對於 content/ 的路徑（不含 .json）", "type": "string"},
+    "data": {
+      "description": "資料檔相對於 content/ 的路徑，照順序合併進 content",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^(?:shared/data|rooms/[a-z0-9-]+)/[a-z0-9-]+\\.json$"}
+    },
+    "rooms": {
+      "description": "房間 id，對應 rooms/<id>/scene.json 與雙語字典",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}
+    },
+    "i18n": {
+      "description": "共用命名空間，對應 shared/i18n/<語言>/<命名空間>.json",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}
+    }
+  },
+  "definitions": {
+    "world": {
+      "title": "WorldConfig",
+      "description": "`index.json` 的 `world`。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w", "h", "speed", "reach", "tapRadius", "standOff"],
+      "properties": {
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "speed": {"description": "走路速度（世界像素／秒）", "type": "number"},
+        "reach": {"description": "多近算「面對」可以調查", "type": "number"},
+        "tapRadius": {"description": "點選中心多近算點到", "type": "number"},
+        "standOff": {"description": "點物件時走到離它多遠的地方停", "type": "number"},
+        "spriteScale": {"type": "number"},
+        "labelPx": {"type": "number"},
+        "labelRadius": {"description": "寬螢幕以外只畫多近的標籤（場景沒有 `labels` 時用這個）", "type": "number"}
+      }
+    },
+    "flowEntry": {
+      "title": "FlowEntry",
+      "description": "`index.json` 的 `flow`：章節順序與每間房間的證據卡。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room", "chapter", "cards"],
+      "properties": {
+        "room": {"type": "string"},
+        "chapter": {"type": "string"},
+        "cards": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

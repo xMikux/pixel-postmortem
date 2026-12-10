@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.platformdb.name",
+  "bg": "room-platformdb",
+  "walk": [[70, 214, 499, 109], [286, 200, 68, 14]],
+  "ambient": "shards",
+  "entry": [320, 310],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 200, "y": 290, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.platformdb.intro1", "replay.platformdb.intro2"]},
+    {"id": "door-octcluster", "sprite": "none", "x": 320, "y": 340, "mark": "exit", "dir": "down", "label": "obj.doorOctcluster2.label", "labelOffset": [0, -40], "verb": "enter", "door": {"to": "octcluster", "at": [524, 252]}},
+    {"id": "door-impact", "sprite": "none", "x": 556, "y": 262, "mark": "mat", "markSprite": "door-mark-scifi-pad", "dir": "right", "tint": "cyan", "label": "obj.doorImpact.label", "verb": "enter", "door": {"to": "causes", "at": [320, 300], "requires": "platformdb"}},
+    {"id": "clue-fork", "sprite": "twinkle", "x": 470, "y": 300, "label": "dragon.clues.fork.label", "solid": false, "dragon": true, "speaker": "dragon.clues.fork.label", "lines": ["dragon.clues.fork.body"]}
+  ],
+  "replay": {
+    "kind": "download",
+    "title": "replay.platformdb.title",
+    "goal": "replay.platformdb.goal",
+    "spawn": [200, 290],
+    "outro": ["replay.platformdb.outro1", "replay.platformdb.outro2", "replay.platformdb.outro3"],
+    "objects": [],
+    "zone": [282, 200, 76, 44],
+    "seconds": 15,
+    "edgeNote": "replay.platformdb.edge",
+    "counts": [3218965, 321810],
+    "timeLimit": 60
+  }
+}

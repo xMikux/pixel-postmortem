@@ -1,0 +1,586 @@
+// @ts-check
+// 功能模組：成就（最小版）。清單在 content/shared/data/achievements.json，解開的記在存檔的 ext.achievements（{ 成就 id: 解開的時間 }）。
+// 「從頭開始」會清掉 ext，所以另外抄一份到 localStorage 的 pixel-postmortem-keep（計數石的次數也放這裡），開始遊戲時再併回 ext。
+// 別的模組要解開成就：import { unlock } from './achievements.js'; unlock(ctx, 'walls');
+// 防守房間（defend）放在 ext.defend 的資料，這裡也會自己讀：試過的組合（20 種都試過）、三道牆蓋完。
+// 面板（Task ACH3）：最上面是別的模組登記的區塊（registerSection，收集進度）；成就照章節分組，沒 room 的放「跨關」；
+// 沒解開的顯示 room 當線索、有登記進度（registerProgress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
+/** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
+import { defineFeature } from '../registry.js';
+import { $, el } from '../../engine/dom.js';
+import { browserStorage } from '../save.js';
+import { DRAGON_KIND, playerKind } from '../progress.js';
+import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
+
+export const ACH_ID = 'achievements';
+export const KEEP_KEY = 'pixel-postmortem-keep';
+/** 防守房間的六種防線。 */
+export const MEASURES = /** @type {const} */ (['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+/** 六選三的組合數。 */
+export const COMBO_COUNT = 20;
+const AUTO_CHECK_MS = 1000;
+const TOAST_GAP_MS = 2200;
+
+// ── 本機的「留著」資料（不跟著從頭開始清掉） ──
+
+/** @param {any} value */
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/** @param {Storage | null | undefined} storage @returns {Record<string, any>} */
+export function readKeep(storage) {
+  try {
+    const raw = storage?.getItem(KEEP_KEY);
+    const value = raw ? JSON.parse(raw) : {};
+    return isObject(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+/** 併進去再寫回；寫不進去（無痕、被擋）回傳 false。 @param {Storage | null | undefined} storage @param {Record<string, any>} patch */
+export function writeKeep(storage, patch) {
+  try {
+    if (!storage) return false;
+    storage.setItem(KEEP_KEY, JSON.stringify({ ...readKeep(storage), ...patch }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** @param {Ctx} ctx @returns {Storage | null} 測試可以在 ctx.keepStorage 放假的 */
+export function keepStorage(ctx) {
+  return ctx?.keepStorage !== undefined ? ctx.keepStorage : browserStorage();
+}
+
+// ── 解開的清單（純函式） ──
+
+/**
+ * 只留認得的成就 id 與正的時間。
+ * @param {unknown} raw @param {Iterable<string>} [known] 不給就不檢查 id
+ * @returns {Record<string, number>}
+ */
+export function cleanUnlocked(raw, known) {
+  if (!isObject(raw)) return {};
+  const ids = known ? new Set(known) : null;
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const [id, at] of Object.entries(/** @type {Record<string, unknown>} */ (raw))) {
+    if (ids && !ids.has(id)) continue;
+    if (typeof at === 'number' && Number.isFinite(at) && at > 0) out[id] = at;
+  }
+  return out;
+}
+
+/** 兩份併起來，同一個成就留比較早的時間。 @param {Record<string, number>} a @param {Record<string, number>} b */
+export function mergeUnlocked(a, b) {
+  const out = { ...a };
+  for (const [id, at] of Object.entries(b)) out[id] = id in out ? Math.min(out[id], at) : at;
+  return out;
+}
+
+/**
+ * 解開一個：不認得或已經解開就不變。
+ * @param {Record<string, number>} unlocked @param {string} id @param {Iterable<string>} known @param {number} at
+ */
+export function addUnlock(unlocked, id, known, at) {
+  if (!new Set(known).has(id) || id in unlocked) return { unlocked, added: false };
+  return { unlocked: { ...unlocked, [id]: at }, added: true };
+}
+
+// ── 防守房間的資料（ext.defend）：寬鬆地讀，欄位名稱與格式有幾種都接受 ──
+
+/**
+ * 一個組合正規化成 "m1+m4+m5"：三道不重複、都認得才算，否則 null。
+ * 接受陣列（["m4", "m1", "m5"]）或字串（"m1+m4+m5"、"m1,m4,m5"、"m1 m4 m5"）。
+ * @param {unknown} value
+ */
+export function comboKey(value) {
+  const parts = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[^a-z0-9]+/i) : null;
+  if (!parts) return null;
+  const ids = [...new Set(parts.filter((id) => typeof id === 'string' && id !== ''))];
+  if (ids.length !== 3 || !ids.every((id) => /** @type {readonly string[]} */ (MEASURES).includes(id))) return null;
+  return ids.sort().join('+');
+}
+
+const TRIED_FIELDS = ['tried', 'combos', 'triedCombos', 'history', 'seen'];
+const BUILT_FIELDS = ['built', 'last', 'lastCombo', 'chosen', 'picked', 'combo', 'current', 'selected'];
+
+/** 試過的組合（不重複）。 @param {unknown} defend ext.defend @returns {Set<string>} */
+export function triedCombos(defend) {
+  const out = new Set();
+  if (!isObject(defend)) return out;
+  const data = /** @type {Record<string, any>} */ (defend);
+  for (const field of TRIED_FIELDS) {
+    const value = data[field];
+    const items = Array.isArray(value) ? value : isObject(value) ? Object.keys(value) : [];
+    for (const item of items) {
+      const key = comboKey(item);
+      if (key) out.add(key);
+    }
+  }
+  return out;
+}
+
+/** 玩家最後蓋的三道（照存的順序），沒有就是 null。 @param {unknown} defend @returns {string[] | null} */
+export function lastBuilt(defend) {
+  if (!isObject(defend)) return null;
+  const data = /** @type {Record<string, any>} */ (defend);
+  for (const field of BUILT_FIELDS) {
+    const value = data[field];
+    if (!comboKey(value)) continue;
+    return Array.isArray(value) ? [...value] : String(value).split(/[^a-z0-9]+/i).filter(Boolean);
+  }
+  return null;
+}
+
+/** 三道沒蓋完的牆都蓋完了沒（98／83／147 of 200）。 @param {unknown} defend */
+export function wallsDone(defend) {
+  if (!isObject(defend)) return false;
+  const data = /** @type {Record<string, any>} */ (defend);
+  if (data.wallsDone === true) return true;
+  const walls = data.walls;
+  if (isObject(walls) && walls.done === true) return true;
+  const values = Array.isArray(walls) ? walls : isObject(walls) ? Object.values(walls).filter((v) => typeof v === 'number') : [];
+  return values.length >= 3 && values.every((v) => typeof v === 'number' && v >= 200);
+}
+
+/**
+ * 看存檔就知道該解開的成就（防守房間的）。
+ * @param {{ ext?: Record<string, any> }} save @param {number} [combos]
+ * @returns {string[]}
+ */
+export function autoUnlocks(save, combos = COMBO_COUNT) {
+  const defend = save?.ext?.defend;
+  /** @type {string[]} */
+  const ids = [];
+  if (triedCombos(defend).size >= combos) ids.push('all-combos');
+  if (wallsDone(defend)) ids.push('walls');
+  return ids;
+}
+
+// ── 給別的模組用 ──
+
+/** @param {Ctx} ctx */
+const knownIds = (ctx) => (ctx.content?.achievements ?? []).map((/** @type {any} */ a) => a.id);
+
+/** 目前解開的（存檔與本機那份併起來）。 @param {Ctx} ctx @returns {Record<string, number>} */
+export function unlockedOf(ctx) {
+  const known = knownIds(ctx);
+  return mergeUnlocked(cleanUnlocked(ctx.featureData?.(ACH_ID), known), cleanUnlocked(readKeep(keepStorage(ctx)).achievements, known));
+}
+
+/** @type {{ text: string, def: any }[]} */
+const toastQueue = [];
+let toastBusy = false;
+/** @type {ReturnType<typeof setTimeout> | undefined} 提示被擋住時，下一次回頭看的計時 */
+let toastRetry;
+/** 被擋住時每隔多久回頭看一次（毫秒）。 */
+export const TOAST_RETRY_MS = 250;
+/** 真的有畫面時，解開後先等一下再看有沒有擋著：同一個動作裡後面才跳的別的提示（找到彩蛋）要來得及先出現。 */
+export const TOAST_SETTLE_MS = 60;
+/** @type {((ctx: Ctx) => boolean)[]} */
+const blockers = [];
+
+/**
+ * 登記一個「這一刻成就提示先別出來」的規則（回傳 true＝先等）。給「下一幀才會跳提示條」這種看 DOM 看不到的情況用，
+ * 例如祭典廣場：謝幕旗標剛記下，「祭典開始了！」要等 tick 才出現。規則丟錯就當作不擋。
+ * @param {(ctx: Ctx) => boolean} fn
+ */
+export function registerToastBlocker(fn) {
+  if (typeof fn === 'function' && !blockers.includes(fn)) blockers.push(fn);
+}
+/**
+ * 畫面上這些元素顯示著，成就提示就先等（Task FX24）：核心的上方提示條（#toast，例如「祭典開始了！」）、
+ * 找到彩蛋的右上提示（#egg-toast）、大字橫幅（#banner）、開場動畫（#intro）、走地圖過場（#travelmap）。
+ * 成就提示跟它們都在畫面上方，疊在一起會蓋住字，所以排在它們後面。
+ */
+const BLOCKING_NODES = ['toast', 'egg-toast', 'banner', 'intro', 'travelmap'];
+
+/** @param {string} id */
+function nodeShown(id) {
+  if (typeof globalThis.document?.getElementById !== 'function') return false;
+  const node = document.getElementById(id);
+  return Boolean(node) && !node?.hidden;
+}
+
+/**
+ * 現在有什麼擋著、成就提示該先排隊（Task FX24）；沒有就是 null。
+ * - `sheet`：面板開著（卡片、背包、地圖、選單、設定、圖鑑、謝幕、開發者房間的告示板與小遊戲…全部走 `ctx.sheet`）。
+ * - `busy`：換場景的過場中（淡出淡入、走地圖）。
+ * - 上面 BLOCKING_NODES 的其中一個正顯示著，或登記的規則（registerToastBlocker）說先等。
+ * 底部的對話框不算：提示在畫面上方，對話框在下方，量過各種尺寸都不重疊。
+ * @param {Ctx} ctx @returns {string | null}
+ */
+export function toastBlocker(ctx) {
+  if (ctx.sheet?.isOpen) return 'sheet';
+  if (ctx.busy) return 'busy';
+  const node = BLOCKING_NODES.find(nodeShown);
+  if (node) return node;
+  const custom = blockers.findIndex((fn) => {
+    try {
+      return fn(ctx) === true;
+    } catch (err) {
+      console.error('[achievements] toast blocker', err);
+      return false;
+    }
+  });
+  return custom >= 0 ? `custom-${custom}` : null;
+}
+
+/** 還在排隊、沒顯示的提示有幾個（測試用）。 */
+export const pendingToasts = () => toastQueue.length;
+
+/** 清掉排隊與計時（測試用）。 */
+export function resetToasts() {
+  toastQueue.length = 0;
+  toastBusy = false;
+  clearTimeout(toastRetry);
+  toastRetry = undefined;
+}
+
+/**
+ * 把排隊的提示一個一個放出來。有東西擋著就不丟、只是晚點再看（解鎖與存檔的時間點不變，只延後「顯示」）。
+ * @param {Ctx} ctx
+ */
+function pump(ctx) {
+  if (toastBusy || !toastQueue.length) return;
+  if (toastBlocker(ctx)) {
+    clearTimeout(toastRetry);
+    toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_RETRY_MS);
+    return;
+  }
+  const item = /** @type {{ text: string, def: any }} */ (toastQueue.shift());
+  toastBusy = true;
+  showAchToast(ctx, item.def, item.text);
+  setTimeout(() => {
+    toastBusy = false;
+    pump(ctx);
+  }, TOAST_GAP_MS);
+}
+
+/**
+ * 一次解開好幾個時，提示一個一個出來。提示帶方形成就圖（Task ACH4，achicons.js 的 showAchToast）；
+ * 沒有提示元素（測試）時退回核心的 showToast，只有字。面板開著等擋住畫面的東西（toastBlocker）還在時先排隊（Task FX24）。
+ * @param {Ctx} ctx @param {string} text @param {any} [def] 成就條目
+ */
+function announce(ctx, text, def) {
+  if (typeof ctx.showToast !== 'function') return;
+  toastQueue.push({ text, def });
+  if (typeof globalThis.document?.getElementById !== 'function') {
+    pump(ctx);
+    return;
+  }
+  if (!toastBusy && toastRetry === undefined) toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_SETTLE_MS);
+}
+
+/**
+ * 白金（Task ACH4）：其他每一個成就（含小龍專屬）都解開了就解開。條件從清單算，之後新增的成就自動算進去；
+ * 解開其他成就時、開始遊戲時、每秒的檢查都會看一次，所以舊存檔也會補發。
+ * @param {Ctx} ctx
+ */
+export function checkPlatinum(ctx) {
+  const list = ctx.content?.achievements ?? [];
+  for (const id of platinumDue(list, unlockedOf(ctx))) unlock(ctx, id);
+}
+
+/**
+ * 解開一個成就：存進 ext.achievements 與本機那份，跳提示。不認得或已經解開回傳 false。
+ * @param {Ctx} ctx @param {string} id @param {number} [at]
+ */
+export function unlock(ctx, id, at = Date.now()) {
+  const found = (ctx.content?.achievements ?? []).find((a) => a.id === id);
+  const { unlocked, added } = addUnlock(unlockedOf(ctx), id, knownIds(ctx), at);
+  if (!added) return false;
+  const def = /** @type {NonNullable<typeof found>} */ (found); // 只有 achievements 裡有的 id 會加成功（knownIds）
+  ctx.setFeatureData(ACH_ID, unlocked);
+  writeKeep(keepStorage(ctx), { achievements: unlocked });
+  announce(ctx, ctx.t('ach.toast', { name: ctx.t(def.title) }), def);
+  if (!def.platinum) checkPlatinum(ctx);
+  return true;
+}
+
+// ── 進度與面板上的區塊（Task ACH3）：別的模組登記，面板打開時才算 ──
+
+/** @typedef {{ n: number, total: number }} Progress */
+/** @type {Map<string, (ctx: any) => Progress | null | undefined>} */
+const progressFns = new Map();
+/** @type {((ctx: any, info: { dragon: boolean }) => Node | null | undefined)[]} */
+const sections = [];
+
+/**
+ * 登記一個成就的進度：沒解開時，面板在說明的位置顯示「進度 n / total」與進度條。同一個 id 後登記的蓋過前面的。
+ * @param {string} id @param {(ctx: any) => Progress | null | undefined} fn
+ */
+export function registerProgress(id, fn) {
+  if (typeof id === 'string' && typeof fn === 'function') progressFns.set(id, fn);
+}
+
+/** 面板最上面多一塊（例如收集進度）。 @param {(ctx: any, info: { dragon: boolean }) => Node | null | undefined} fn */
+export function registerSection(fn) {
+  if (typeof fn === 'function' && !sections.includes(fn)) sections.push(fn);
+}
+
+/** @type {((ctx: any, a: any) => boolean)[]} */
+const hiders = [];
+/** @type {Map<string, (ctx: any) => string | null | undefined>} */
+const clueFns = new Map();
+
+/**
+ * 登記「現在整個不顯示」的規則（Task FX10 N1）：回傳 true 的成就不出現在面板上，也不算進「解開了 n / total」與組內的總數。
+ * 例如還沒進過開發者的小房間時，房間裡的成就整個藏起來（不是 ？？？）。
+ * @param {(ctx: any, a: any) => boolean} fn
+ */
+export function registerHidden(fn) {
+  if (typeof fn === 'function' && !hiders.includes(fn)) hiders.push(fn);
+}
+
+/**
+ * 沒解開時的線索換成自己的一句（取代「線索：房間名／任一關都算」）。回傳 null 就照原本的。同一個 id 後登記的蓋過前面的。
+ * @param {string} id @param {(ctx: any) => string | null | undefined} fn
+ */
+export function registerClue(id, fn) {
+  if (typeof id === 'string' && typeof fn === 'function') clueFns.set(id, fn);
+}
+
+/** 現在要顯示的成就（扣掉登記為藏起來的；規則丟錯就當作不藏）。 @param {Ctx} ctx @param {any[]} list */
+export function visibleAchievements(ctx, list) {
+  return list.filter((a) => !hiders.some((fn) => {
+    try {
+      return fn(ctx, a) === true;
+    } catch (err) {
+      console.error(`[achievements] hidden ${a?.id}`, err);
+      return false;
+    }
+  }));
+}
+
+/** 登記的線索；沒有或出錯就是 null。 @param {Ctx} ctx @param {string} id */
+export function customClue(ctx, id) {
+  const fn = clueFns.get(id);
+  if (!fn) return null;
+  try {
+    const text = fn(ctx);
+    return typeof text === 'string' && text ? text : null;
+  } catch (err) {
+    console.error(`[achievements] clue ${id}`, err);
+    return null;
+  }
+}
+
+/** 某個成就現在的進度；沒登記、算錯或不合理就是 null。 @param {Ctx} ctx @param {string} id @returns {Progress | null} */
+export function progressOf(ctx, id) {
+  const fn = progressFns.get(id);
+  if (!fn) return null;
+  try {
+    const p = fn(ctx);
+    if (!p || !Number.isFinite(p.n) || !Number.isFinite(p.total) || p.total <= 0) return null;
+    return { n: Math.max(0, Math.min(p.n, p.total)), total: p.total };
+  } catch (err) {
+    console.error(`[achievements] progress ${id}`, err);
+    return null;
+  }
+}
+
+/**
+ * 一般與小龍專屬分開數（Task ACH3）：一般玩家的「n / total」不算 dragon: true 的。
+ * @param {any[]} list @param {Record<string, number>} unlocked
+ */
+export function achievementCounts(list, unlocked) {
+  // 白金（Task ACH4）不算進一般的「n / total」：它要連小龍專屬一起解開，一般玩家拿不到，不該讓總數永遠差一個
+  const general = list.filter((a) => !a.dragon && !a.platinum);
+  const dragon = list.filter((a) => a.dragon);
+  const got = (/** @type {any[]} */ l) => l.filter((a) => a.id in unlocked).length;
+  return { n: got(general), total: general.length, dragonN: got(dragon), dragonTotal: dragon.length };
+}
+
+/** 細長的進度條。 @param {number} n @param {number} total */
+export function progressBar(n, total) {
+  const bar = el('span', 'col-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = el('span', 'col-bar-fill');
+  fill.style.width = `${Math.round((100 * Math.min(n, total)) / Math.max(1, total))}%`;
+  bar.append(fill);
+  return bar;
+}
+
+/** 沒有 room 的成就（跨關）放的組。 */
+export const CROSS = 'cross';
+
+/**
+ * 面板的分組：照地圖的章節（序章、第一章、間奏、第二章、事後、尾聲），沒有 room 的放「跨關」。組裡照清單順序。
+ * @param {Content} content @param {any[]} list
+ * @returns {{ id: string, items: any[] }[]}
+ */
+export function achievementGroups(content, list) {
+  /** @type {Map<string, string>} 場景 → 章節 */
+  const chapterOf = new Map();
+  const start = content.start?.scene;
+  if (start) chapterOf.set(start, 'prologue');
+  for (const e of content.flow ?? []) if (!chapterOf.has(e.room)) chapterOf.set(e.room, e.chapter);
+  for (const id of Object.keys(content.scenes ?? {})) if (!chapterOf.has(id)) chapterOf.set(id, 'epilogue');
+  const order = [...new Set(chapterOf.values()), CROSS];
+  /** @type {Map<string, any[]>} */
+  const groups = new Map();
+  for (const a of list) {
+    const id = (typeof a.room === 'string' && chapterOf.get(a.room)) || CROSS;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id)?.push(a);
+  }
+  return order.filter((id) => groups.has(id)).map((id) => ({ id, items: groups.get(id) ?? [] }));
+}
+
+/** 現在是不是小龍（看暱稱）。 @param {Ctx} ctx */
+function dragonPlayer(ctx) {
+  return playerKind(ctx.getSave?.() ?? {}) === DRAGON_KIND;
+}
+
+/**
+ * 解開後顯示的說明：`body` 可以用 `{n}`、`{total}`（例如幕後花絮的件數），由登記的進度帶入，不寫死在字典裡。
+ * @param {Ctx} ctx @param {{ id: string, body: string }} a
+ */
+export function achBody(ctx, a) {
+  return ctx.t(a.body, progressOf(ctx, a.id) ?? undefined);
+}
+
+/**
+ * 一個成就的格子。左邊是方形成就圖（Task ACH4，achicons.js）：解開的彩色，沒解開的灰階＋變暗，標題是 ？？？ 的用問號圖。
+ * 沒解開的：標題 ？？？；有登記進度就顯示進度條，有 room 就顯示房間當線索（不說在哪個位置）。
+ * hide：一般玩家看小龍區塊，沒解開的只給 ？？？。group：面板的分組 id（框的底色）。
+ * @param {Ctx} ctx @param {any} a @param {boolean} got @param {boolean} [hide] @param {string} [group]
+ */
+function achItem(ctx, a, got, hide = false, group = undefined) {
+  const t = ctx.t;
+  const box = el('article', `ach-item has-icon${got ? '' : ' is-locked'}`);
+  box.dataset.ach = a.id;
+  // 白金沒解開時也看得到標題與條件（Task ACH4）：說明它為什麼大部分人拿不到
+  const reveal = !got && !hide && Boolean(a.platinum);
+  box.append(iconNode(ctx, a, { got, reveal, group }));
+  const text = el('div', 'ach-text');
+  box.append(text);
+  if (got) {
+    text.append(el('h3', '', t(a.title)), el('p', '', achBody(ctx, a)));
+    return box;
+  }
+  text.append(el('h3', '', reveal ? t(a.title) : t('ach.locked')));
+  const progress = hide ? null : progressOf(ctx, a.id);
+  if (progress) {
+    const row = el('p', 'ach-progress', t('collection.progress', progress));
+    text.append(row, progressBar(progress.n, progress.total));
+    box.dataset.progress = `${progress.n}/${progress.total}`;
+  } else if (hide) {
+    text.append(el('p', '', t('ach.locked')));
+  }
+  if (hide) return box;
+  const clue = customClue(ctx, a.id);
+  if (clue) {
+    text.append(el('p', 'ach-clue', clue));
+    box.dataset.room = '*';
+    return box;
+  }
+  const scene = typeof a.room === 'string' ? ctx.content?.scenes?.[a.room] : null;
+  text.append(el('p', 'ach-clue', t('collection.clue', { room: scene ? t(scene.name) : t('collection.anyRoom') })));
+  box.dataset.room = scene ? a.room : '*';
+  return box;
+}
+
+/**
+ * 成就面板：最上面是白金（Task ACH4），再來登記的區塊（收集進度）、一般的成就，最後是小龍專屬的區塊。
+ * 一般玩家：小龍區塊摺起來、沒解開的只有 ？？？，上面的「n / total」不算它們。小龍玩家：區塊打開，每一條都有進度。
+ * @param {Ctx} ctx
+ */
+export function openAchievements(ctx) {
+  const t = ctx.t;
+  const all = ctx.content?.achievements ?? [];
+  const list = visibleAchievements(ctx, all);
+  const unlocked = unlockedOf(ctx);
+  const dragon = dragonPlayer(ctx);
+  const counts = achievementCounts(list, unlocked);
+  /** @type {HTMLElement[]} */
+  const nodes = [el('p', 'sheet-note', t('ach.count', { n: counts.n, total: counts.total }))];
+  for (const a of list.filter((/** @type {any} */ x) => x.platinum)) {
+    const box = el('section', 'ach-platinum');
+    box.append(achItem(ctx, a, a.id in unlocked));
+    nodes.push(box);
+  }
+  for (const fn of sections) {
+    try {
+      const node = fn(ctx, { dragon });
+      if (node) nodes.push(/** @type {HTMLElement} */ (node));
+    } catch (err) {
+      console.error('[achievements] section', err);
+    }
+  }
+  for (const group of achievementGroups(ctx.content, list.filter((/** @type {any} */ a) => !a.dragon && !a.platinum))) {
+    const box = el('section', 'ach-group');
+    box.dataset.group = group.id;
+    const got = group.items.filter((/** @type {any} */ a) => a.id in unlocked).length;
+    const head = el('h3', 'ach-group-title', group.id === CROSS ? t('collection.group.cross') : t(`ui.chapter.${group.id}`));
+    head.append(el('span', 'ach-group-count', `${got} / ${group.items.length}`));
+    box.append(head, ...group.items.map((/** @type {any} */ a) => achItem(ctx, a, a.id in unlocked, false, group.id)));
+    nodes.push(box);
+  }
+  const special = list.filter((/** @type {any} */ a) => a.dragon);
+  if (special.length) {
+    const box = el('details', `ach-dragon${dragon ? ' is-dragon' : ''}`);
+    box.open = dragon;
+    const summary = el('summary', '', t('collection.dragon.title'));
+    if (dragon) summary.append(el('span', 'ach-dragon-count', t('collection.dragon.count', { n: counts.dragonN, total: counts.dragonTotal })));
+    box.append(summary);
+    for (const a of special) box.append(achItem(ctx, a, a.id in unlocked, !dragon));
+    nodes.push(box);
+  }
+  ctx.sheet.showPanel({ kind: 'achievements', title: t('ach.title'), nodes, className: 'ach-list', buttons: [{ label: t('ui.close') }] });
+}
+
+const BUTTON_ID = 'btn-achievements';
+let lastCheck = 0;
+
+export default defineFeature({
+  id: ACH_ID,
+
+  /** 標題畫面（選單）多一個「成就」按鈕。 @param {Ctx} ctx */
+  init(ctx) {
+    ensureIconStyles(); // 方形成就圖的框（Task ACH4）
+    ensureToast();
+    registerClue('platinum', (c) => c.t('ach.platinum.clue'));
+    const about = $('btn-about');
+    if (!about || $(BUTTON_ID)) return;
+    const btn = el('button', 'plain-btn');
+    btn.type = 'button';
+    btn.id = BUTTON_ID;
+    btn.textContent = ctx.t('ach.title');
+    btn.addEventListener('click', () => openAchievements(ctx));
+    about.before(btn);
+  },
+
+  /**
+   * 遊戲中選單（panels.js）的第一顆：成就。
+   * @param {Ctx} ctx @param {import('../../../../types/feature').MenuItem[]} items
+   */
+  menu(ctx, items) {
+    return [{ id: ACH_ID, label: ctx.t('ach.title'), onClick: () => openAchievements(ctx) }, ...items];
+  },
+
+  /** 換語言時按鈕的字跟著換。 @param {Ctx} ctx */
+  onRenderText(ctx) {
+    const btn = $(BUTTON_ID);
+    if (btn) btn.textContent = ctx.t('ach.title');
+  },
+
+  /** 從頭開始時 ext 被清掉了：把本機那份併回來。 @param {Ctx} ctx */
+  onStart(ctx) {
+    const merged = unlockedOf(ctx);
+    if (Object.keys(merged).length) ctx.setFeatureData(ACH_ID, merged);
+    lastCheck = 0;
+    checkPlatinum(ctx); // 舊存檔：其他都解開了就補發白金
+  },
+
+  /** 每秒看一次存檔，防守房間的成就自己解開（不用防守模組來呼叫）。 @param {Ctx} ctx @param {{ now: number }} info */
+  tick(ctx, { now }) {
+    if (now - lastCheck < AUTO_CHECK_MS) return;
+    lastCheck = now;
+    for (const id of autoUnlocks(ctx.getSave(), ctx.content?.plaza?.combos ?? COMBO_COUNT)) unlock(ctx, id);
+    checkPlatinum(ctx);
+  },
+});

@@ -1,0 +1,72 @@
+/* 成就面板的收集進度、分組、線索、小龍區塊（features/collection.js 在 init 時自己載入；面板本身是 achievements.js 的 openAchievements）。 */
+
+/* 收集：每類一行，名字・數字・細長進度條 */
+.col-block { padding: 10px 14px 12px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--steel); display: grid; gap: 6px; }
+.col-title, .ach-group-title { margin: 0; color: var(--gold); font-size: 17px; font-weight: normal; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.col-sum, .ach-group-count, .ach-dragon-count { color: var(--mist); font-size: 14px; }
+.col-row { display: grid; }
+.col-row > summary, .col-row.is-full { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; row-gap: 3px; padding: 4px 6px; font-size: 15px; }
+.col-row > summary { cursor: pointer; list-style: none; }
+.col-row > summary::-webkit-details-marker { display: none; }
+.col-row > summary .col-name::before { content: "▸ "; color: var(--steel); }
+.col-row[open] > summary .col-name::before { content: "▾ "; }
+.col-row > summary:hover, .col-row > summary:focus-visible { background: var(--slate); outline: none; }
+.col-row > summary:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.col-row .col-bar { grid-column: 1 / -1; }
+.col-count { color: var(--paper); font-variant-numeric: tabular-nums; }
+.col-row.is-full .col-count { color: var(--lime); }
+.col-row.is-full .col-name { color: var(--mist); }
+.col-where { margin: 0 6px 4px !important; padding: 6px 10px; background: var(--slate); color: var(--cyan); font-size: 14px !important; }
+
+/* 細長的進度條（收集與成就共用） */
+.col-bar { display: block; height: 4px; background: var(--slate); box-shadow: inset 0 0 0 1px var(--steel); }
+.col-bar-fill { display: block; height: 100%; background: var(--gold); }
+.col-row.is-full .col-bar-fill { background: var(--lime); }
+.ach-item .col-bar { margin-top: 2px; }
+
+/* 章節分組 */
+.ach-group { display: grid; gap: 6px; }
+.ach-group-title { margin-top: 6px; padding-bottom: 2px; border-bottom: 2px solid var(--slate); font-size: 16px; }
+.ach-item .ach-progress { color: var(--paper); }
+.ach-item .ach-clue { color: var(--cyan); font-size: 13px !important; }
+
+/* 只有某位特別的旅人拿得到 */
+.ach-dragon { display: grid; gap: 6px; padding: 8px 10px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--navy); }
+.ach-dragon > summary { cursor: pointer; color: var(--mist); font-size: 16px; display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px; }
+.ach-dragon > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }
+.ach-dragon.is-dragon > summary { color: var(--gold); }
+.ach-dragon[open] > summary { margin-bottom: 4px; }
+.ach-dragon > .ach-item + .ach-item { margin-top: 6px; }
+
+/* Task FX18：成就面板的收集縮成一行，「打開圖鑑」在右邊 */
+.col-line { grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+.col-line .col-line-text { margin: 0; color: var(--gold); font-size: 16px; }
+.col-line .col-open { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.col-line .col-bar { grid-column: 1 / -1; }
+
+/* 圖鑑最上面的收集進度（摺起來） */
+.col-summary > summary.col-title { cursor: pointer; list-style: none; font-size: 16px; }
+.col-summary > summary::-webkit-details-marker { display: none; }
+.col-summary > summary .col-summary-name::before { content: "▸ "; color: var(--steel); }
+.col-summary[open] > summary .col-summary-name::before { content: "▾ "; }
+.col-summary > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }
+.egg-book .col-summary { margin-bottom: 10px; }
+
+/* 圖鑑的「祭典獎品」頁：四段，每段一排格子 */
+.prize-group { display: grid; gap: 6px; }
+.prize-group .map-chapter { margin: 6px 0 0; }
+.prize-where { margin: 0; color: var(--cyan); font-size: 13px; }
+.prize-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.prize-cell { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; background: var(--slate); color: var(--mist); text-align: center; min-height: 48px; }
+.prize-cell img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.prize-cell strong { font-weight: normal; font-size: 13px; line-height: 1.3; }
+.prize-cell:not(.is-found) img { filter: brightness(0) opacity(.5); }
+.prize-cell.is-found { box-shadow: inset 0 -3px 0 var(--lime); }
+.prize-cell.is-found strong { color: var(--gold); }
+.prize-cell.no-art { align-content: center; }
+.prize-detail { display: grid; justify-items: center; width: 100%; }
+.prize-detail > summary { cursor: pointer; list-style: none; display: grid; justify-items: center; gap: 4px; }
+.prize-detail > summary::-webkit-details-marker { display: none; }
+.prize-detail > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gold); }
+.prize-quip { display: block; margin-top: 4px; padding: 0 4px; color: var(--paper); font-size: 12px; line-height: 1.5; text-align: left; }
+.prize-cell:has(.prize-detail[open]) { grid-column: 1 / -1; background: var(--navy); }

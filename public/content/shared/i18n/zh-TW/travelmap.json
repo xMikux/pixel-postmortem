@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "travelmap": {
+    "go": "前往",
+    "arrived": "抵達",
+    "station": "第 {n} 站",
+    "start": "起點",
+    "skip": "跳過",
+    "skipHint": "點一下或按空白鍵跳過",
+    "continue": "繼續",
+    "continueHint": "點一下或按任意鍵繼續",
+    "continueHintTouch": "點一下繼續",
+    "from": "出發：{room}",
+    "markFrom": "出發",
+    "markTo": "抵達",
+    "line": {
+      "lobby": "跟導覽員聊聊，熟悉走路和調查",
+      "services": "一個一個打服務，找出打得進去的那個",
+      "cache": "撿金鑰拿去試，試到能用的為止",
+      "mgmt": "翻內部設定，每份要多點幾下",
+      "cluster": "一個一個查服務，找能走進私有網路的那個",
+      "proddb": "走進正式環境資料庫，地板閃紅就躲開",
+      "interlude": "七週後。把後巷的四個線索看完",
+      "octgate": "拿權杖，從公網直接進叢集",
+      "octcluster": "到每個區域下指令，衝到 865",
+      "platformdb": "進到資料庫，看資料被下載",
+      "causes": "看這兩次的代價，把證據卡放上對的根因展示台",
+      "defend": "六道防線只蓋得起三道，看攻擊者被擋在哪裡"
+    },
+    "note": {
+      "interlude": "權杖與金鑰的取得方式：公開資料尚未確認"
+    }
+  }
+}

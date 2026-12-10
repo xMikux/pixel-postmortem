@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/data/motion.schema.json",
+  "motion": {
+    "faces": "left",
+    "hopPx": 3,
+    "stepPx": 14,
+    "squash": 0.1,
+    "breathe": 0.04,
+    "breatheMs": 1600,
+    "idleActMs": [4000, 9000],
+    "sleepMs": 20000,
+    "lungePx": 5,
+    "lungeMs": 140,
+    "jumpPx": 8,
+    "jumpMs": 320,
+    "shakePx": 2,
+    "shakeMs": 300,
+    "dropPx": 24,
+    "dropMs": 260,
+    "maxParticles": 220,
+    "ambient": {
+      "phoneDraws": 12,
+      "types": {
+        "motes": [
+          {"kind": "motes", "n": 52, "phone": 7, "size": [2, 3], "alpha": 0.7, "colors": ["#ffcd75", "#f4f4f4"], "ms": [16000, 24000], "over": true, "sway": 6, "glow": 2.5}
+        ],
+        "steam": [
+          {"kind": "steam", "n": 46, "phone": 7, "size": [6, 10], "alpha": 0.35, "colors": ["#f4f4f4", "#94b0c2"], "ms": [5000, 8000], "over": false, "sway": 3, "rise": 40, "band": [0.55, 0.97]}
+        ],
+        "bits": [
+          {"kind": "bits", "n": 54, "phone": 7, "size": [2, 3], "alpha": 0.65, "colors": ["#73eff7", "#41a6f6"], "ms": [5000, 8000], "over": true, "trail": 2}
+        ],
+        "paper": [
+          {"kind": "paper", "n": 48, "phone": 7, "size": [3, 4], "alpha": 0.65, "colors": ["#f4e3c3", "#f4f4f4"], "ms": [11000, 16000], "over": true, "sway": 10, "drift": 20}
+        ],
+        "petalRain": [
+          {"kind": "petals", "n": 28, "phone": 4, "size": [2, 3], "alpha": 0.7, "colors": ["#ff77a8"], "ms": [9000, 14000], "over": true, "sway": 6, "drift": 60},
+          {"kind": "rain", "n": 26, "phone": 3, "size": [6, 8], "alpha": 0.25, "colors": ["#94b0c2"], "ms": [900, 1300], "over": true, "drift": -110}
+        ],
+        "fog": [
+          {"kind": "fog", "n": 45, "phone": 6, "size": [18, 30], "alpha": 0.34, "colors": ["#566c86", "#94b0c2"], "ms": [50000, 80000], "over": false, "band": [0.55, 0.95], "flat": 0.22}
+        ],
+        "fireflies": [
+          {"kind": "fireflies", "n": 48, "phone": 10, "size": [2, 3], "alpha": 0.75, "colors": ["#a7f070"], "ms": [7000, 11000], "over": true, "sway": 10, "band": [0.2, 0.95], "glow": 3}
+        ],
+        "embers": [
+          {"kind": "embers", "n": 56, "phone": 7, "size": [2, 3], "alpha": 0.75, "colors": ["#ff9b4a", "#ffcd75", "#ef7d57"], "ms": [7000, 11000], "over": true, "sway": 5, "trail": 2}
+        ],
+        "sparks": [
+          {"kind": "sparks", "n": 60, "phone": 24, "size": [5, 8], "alpha": 0.75, "colors": ["#ffcd75", "#ef7d57"], "ms": [1300, 2300], "over": true, "on": 0.42, "band": [0.15, 0.95]}
+        ],
+        "shards": [
+          {"kind": "shards", "n": 50, "phone": 7, "size": [2, 3], "alpha": 0.6, "colors": ["#b9a7ff", "#73eff7"], "ms": [6000, 9000], "over": true, "trail": 2}
+        ]
+      }
+    }
+  },
+  "emotes": {
+    "order": ["bang", "ask", "note", "heart", "star", "dots", "zz", "no", "sweat", "smile", "laugh", "flower", "sparkle"],
+    "showMs": 1600
+  }
+}

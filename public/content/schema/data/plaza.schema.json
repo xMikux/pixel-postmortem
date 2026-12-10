@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PlazaData",
+  "description": "`rooms/plaza/plaza.json`：祭典廣場（`features/plaza.js`）：紀念碑、零信任的三根柱子、參考資料與音樂出處。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plaza"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "plaza": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "travelers",
+        "stoneStart",
+        "stoneGoal",
+        "fastMinutes",
+        "lantern",
+        "combos",
+        "pillars",
+        "measures",
+        "refs",
+        "music"
+      ],
+      "properties": {
+        "travelers": {"type": "number"},
+        "stoneStart": {"type": "number"},
+        "stoneGoal": {"type": "number"},
+        "fastMinutes": {"type": "number"},
+        "lantern": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["month", "day", "hour", "minute"],
+          "properties": {
+            "month": {"type": "number"},
+            "day": {"type": "number"},
+            "hour": {"type": "number"},
+            "minute": {"type": "number"}
+          }
+        },
+        "combos": {"type": "number"},
+        "pillars": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "object", "color", "measures", "cards"],
+            "properties": {
+              "id": {"type": "string"},
+              "object": {"type": "string"},
+              "color": {"type": "string"},
+              "measures": {"type": "array", "items": {"type": "string"}},
+              "cards": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "measures": {"type": "array", "items": {"type": "string"}},
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "url", "archive"],
+            "properties": {"name": {"type": "string"}, "url": {"type": "string"}, "archive": {"type": "string"}}
+          }
+        },
+        "music": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "license", "url"],
+            "properties": {"name": {"type": "string"}, "license": {"type": "string"}, "url": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

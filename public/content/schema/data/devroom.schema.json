@@ -1,0 +1,487 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DevroomData",
+  "description": "`rooms/devroom/devroom.json`：開發者小房間的展示、筆記、時間軸、謊言小生物、木箱（`features/devroom.js`、`devroom.js`）。字都是 i18n 鍵（`devroom` 命名空間）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["devroom"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "devroom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "assetBase",
+        "unlock",
+        "images",
+        "exhibits",
+        "quotes",
+        "spot",
+        "rejects",
+        "papers",
+        "timeline",
+        "boardSegments",
+        "making",
+        "achievements",
+        "corner",
+        "lies",
+        "crate",
+        "extras",
+        "efina"
+      ],
+      "properties": {
+        "version": {"type": "number"},
+        "assetBase": {"type": "string"},
+        "unlock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["achievement"],
+          "properties": {"achievement": {"type": "string"}}
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "size"],
+            "properties": {"file": {"type": "string"}, "size": {"$ref": "../common.schema.json#/definitions/pair"}}
+          },
+          "description": "圖名 → 檔案（`assetBase` 底下）與大小"
+        },
+        "exhibits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "panel", "flag", "name", "intro", "sets"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"type": "string"},
+              "panel": {"type": "string"},
+              "flag": {"type": "string"},
+              "name": {"type": "string"},
+              "intro": {"type": "string"},
+              "sets": {"type": "array", "items": {"$ref": "#/definitions/set"}},
+              "spot": {"type": "string"},
+              "anim": {"type": "string"},
+              "footer": {"type": "string"},
+              "back": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sprites", "title", "caption", "quote", "date", "time", "source"],
+                "properties": {
+                  "sprites": {"type": "array", "items": {"type": "string"}},
+                  "title": {"type": "string"},
+                  "caption": {"type": "string"},
+                  "quote": {"type": "string"},
+                  "date": {"type": "string"},
+                  "time": {"type": "string"},
+                  "source": {"type": "string"}
+                }
+              },
+              "rejects": {"type": "string"},
+              "peek": {"type": "string"},
+              "timeline": {"type": "string"},
+              "making": {"type": "string"},
+              "papers": {"type": "string"},
+              "empty": {"type": "string"},
+              "dragonLine": {"type": "string"}
+            }
+          },
+          "description": "展示（畫架、污漬、告示板…）：場景物件的 `exhibit` 指到這裡的 `id`"
+        },
+        "quotes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "text", "by", "lang", "source"],
+            "properties": {
+              "date": {"type": "string"},
+              "text": {"type": "string"},
+              "by": {"type": "string"},
+              "lang": {"type": "string"},
+              "source": {"type": "string"}
+            }
+          },
+          "description": "引用的對話 id → 內容"
+        },
+        "spot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["set", "before", "after", "size", "title", "prompt", "miss", "done", "spots", "neutral"],
+          "properties": {
+            "set": {"type": "string"},
+            "before": {"type": "string"},
+            "after": {"type": "string"},
+            "size": {"$ref": "../common.schema.json#/definitions/pair"},
+            "title": {"type": "string"},
+            "prompt": {"type": "string"},
+            "miss": {"type": "string"},
+            "done": {"type": "string"},
+            "spots": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "rect", "center", "label"],
+                "properties": {
+                  "id": {"type": "string"},
+                  "rect": {"$ref": "../common.schema.json#/definitions/rect"},
+                  "center": {"$ref": "../common.schema.json#/definitions/pair"},
+                  "label": {"type": "string"}
+                }
+              }
+            },
+            "neutral": {"type": "array", "items": {"$ref": "../common.schema.json#/definitions/rect"}}
+          }
+        },
+        "rejects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "img", "walk", "frames", "date", "source", "name", "reason", "peek"],
+            "properties": {
+              "id": {"type": "string"},
+              "img": {"type": ["string", "null"]},
+              "walk": {"type": ["string", "null"]},
+              "frames": {"type": "number"},
+              "date": {"type": "string"},
+              "source": {"type": "string"},
+              "name": {"type": "string"},
+              "reason": {"type": "string"},
+              "peek": {"type": "boolean"},
+              "line": {"type": "string"},
+              "imgs": {"type": "array", "items": {"type": "string"}},
+              "quote": {"type": "string"},
+              "cut": {"type": "string"}
+            }
+          }
+        },
+        "papers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "date", "source", "text"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"type": "string"},
+              "date": {"type": "string"},
+              "source": {"type": "string"},
+              "text": {"type": "string"},
+              "quote": {"type": "string"},
+              "img": {"type": "string"}
+            }
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "at", "showTime", "milestone", "title", "body", "quote", "source", "exhibit"],
+            "properties": {
+              "id": {"type": "string"},
+              "at": {"type": "string"},
+              "showTime": {"type": "boolean"},
+              "milestone": {"type": "string"},
+              "title": {"type": "string"},
+              "body": {"type": "string"},
+              "quote": {"type": ["null", "string"]},
+              "source": {"type": "string"},
+              "exhibit": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "boardSegments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "phase", "labelKey", "start", "end"],
+            "properties": {
+              "id": {"type": "string"},
+              "phase": {"type": "string"},
+              "labelKey": {"type": "string"},
+              "start": {"type": "string"},
+              "end": {"type": "null"}
+            }
+          }
+        },
+        "making": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["showCost", "costNote", "revisions", "revTitle", "revLast"],
+          "properties": {
+            "showCost": {"type": "boolean"},
+            "costNote": {"type": "string"},
+            "revisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["date", "time", "hours", "humanHours", "tasks", "commits"],
+                "properties": {
+                  "date": {"type": "string"},
+                  "time": {"type": "string"},
+                  "hours": {"type": ["string", "null"]},
+                  "humanHours": {"type": ["null", "string"]},
+                  "tasks": {"type": ["number", "null"]},
+                  "commits": {"type": "number"}
+                }
+              }
+            },
+            "revTitle": {"type": "string"},
+            "revLast": {"type": "string"}
+          }
+        },
+        "achievements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "body", "rule"],
+            "properties": {
+              "id": {"type": "string"},
+              "title": {"type": "string"},
+              "body": {"type": "string"},
+              "rule": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {"type": "string"},
+                  "flags": {"type": "array", "items": {"type": "string"}},
+                  "exhibit": {"type": "string"},
+                  "set": {"type": "string"},
+                  "flag": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "corner": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "panel", "flag", "name", "intro", "dragonLine"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"type": "string"},
+              "panel": {"type": "string"},
+              "flag": {"type": "string"},
+              "name": {"type": "string"},
+              "intro": {"type": "string"},
+              "dragonLine": {"type": "string"},
+              "nap": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["seconds", "achievement", "wake", "zz"],
+                "properties": {
+                  "seconds": {"type": "number"},
+                  "achievement": {"type": "string"},
+                  "wake": {"type": "string"},
+                  "zz": {"type": "string"}
+                }
+              }
+            }
+          },
+          "description": "小龍的角落：場景物件的 `corner` 指到這裡的 `id`"
+        },
+        "lies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "eat", "achievement", "items", "sob"],
+          "properties": {
+            "label": {"type": "string"},
+            "eat": {"type": "string"},
+            "achievement": {"type": "string"},
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "sprite", "lie", "truth", "vars"],
+                "properties": {
+                  "id": {"type": "string"},
+                  "sprite": {"type": "string"},
+                  "lie": {"type": "string"},
+                  "truth": {"type": "string"},
+                  "vars": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {"type": "array", "items": {"type": "string"}},
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["path", "add"],
+                          "properties": {"path": {"type": "array", "items": {"type": "string"}}, "add": {"type": "number"}}
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "sob": {"type": "string"}
+          }
+        },
+        "crate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pool", "cut", "notes", "achievement"],
+          "properties": {
+            "pool": {"type": "array", "items": {"type": "string"}},
+            "cut": {"type": "array", "items": {"type": "string"}},
+            "notes": {"type": "array", "items": {"type": "string"}},
+            "achievement": {"type": "string"}
+          }
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "panel", "flag", "name", "intro"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"type": "string"},
+              "panel": {"type": "string"},
+              "flag": {"type": "string"},
+              "name": {"type": "string"},
+              "intro": {"type": "string"},
+              "footer": {"type": "string"},
+              "sets": {"type": "array", "items": {"$ref": "#/definitions/set"}},
+              "caption": {"type": "string"},
+              "note": {"type": "string"},
+              "dirs": {"type": "array", "items": {"type": "string"}},
+              "dirNames": {"type": "array", "items": {"type": "string"}},
+              "run": {"type": "string"},
+              "runFrames": {"type": "number"},
+              "date": {"type": "string"},
+              "source": {"type": "string"},
+              "turn": {"type": "string"},
+              "running": {"type": "string"},
+              "hats": {"type": "string"},
+              "hatsTitle": {"type": "string"},
+              "dragonLine": {"type": "string"},
+              "plainLine": {"type": "string"},
+              "wear": {"type": "string"},
+              "unwear": {"type": "string"},
+              "worn": {"type": "string"},
+              "unworn": {"type": "string"},
+              "achievement": {"type": "string"}
+            }
+          },
+          "description": "額外展示（素描本、書架、藍圖、衣櫃）：場景物件的 `extra` 指到這裡的 `id`"
+        },
+        "jukebox": {
+          "title": "DevroomJukebox",
+          "description": "街機點唱機（Task MU1）：落選的自製音樂、被換掉的舊音效，點了播、再點停。不算進「幕後花絮」與落選名冊。",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "intro", "footer", "groups"],
+          "properties": {
+            "name": {"type": "string"},
+            "intro": {"type": "string"},
+            "footer": {"type": "string"},
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "verdict", "tracks"],
+                "properties": {
+                  "id": {"type": "string"},
+                  "title": {"type": "string"},
+                  "verdict": {"description": "最後選了哪版、為什麼", "type": "string"},
+                  "tracks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "status", "name", "note", "parts"],
+                      "properties": {
+                        "id": {"type": "string"},
+                        "status": {"description": "`chosen` 遊戲裡用的；`reject` 落選的候選；`old` 換掉的舊音效", "enum": ["chosen", "reject", "old"]},
+                        "name": {"type": "string"},
+                        "note": {"description": "一句講它的特色", "type": "string"},
+                        "parts": {
+                          "description": "依序播的段落；有 `loopMs` 的段落循環播這麼久再接下一段（過場的循環段＋抵達）",
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["file"],
+                            "properties": {
+                              "file": {"description": "`/audio/` 底下的音檔", "type": "string"},
+                              "loopMs": {"type": "number", "exclusiveMinimum": 0}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "efina": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "murmurs", "talk", "sleep", "nestSleeping"],
+          "properties": {
+            "label": {"type": "string"},
+            "murmurs": {"type": "array", "items": {"type": "string"}},
+            "talk": {"type": "array", "items": {"type": "string"}},
+            "sleep": {"type": "string"},
+            "nestSleeping": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "set": {
+      "title": "DevroomSet",
+      "description": "一組頁（展示的分頁）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "pages"],
+      "properties": {
+        "id": {"type": "string"},
+        "label": {"type": ["null", "string"]},
+        "pages": {"type": "array", "items": {"$ref": "#/definitions/page"}},
+        "book": {"type": "string"}
+      }
+    },
+    "page": {
+      "title": "DevroomPage",
+      "description": "展示裡的一頁（圖、日期、說明、出處）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "img", "date", "time", "tag", "caption", "source"],
+      "properties": {
+        "id": {"type": "string"},
+        "img": {"type": ["string", "null"]},
+        "date": {"type": "string"},
+        "time": {"type": ["null", "string"]},
+        "tag": {"type": "string"},
+        "caption": {"type": "string"},
+        "source": {"type": "string"},
+        "quote": {"type": "string"},
+        "spot": {"type": "boolean"},
+        "note": {"type": "string"},
+        "more": {"type": "string"},
+        "dragon": {"type": "string"}
+      }
+    }
+  }
+}

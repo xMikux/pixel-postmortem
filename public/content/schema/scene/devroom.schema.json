@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DevroomSceneFields",
+  "description": "開發者小房間（`features/devroom.js`）放在場景物件上的欄位。由 `scene.schema.json` 的 `sceneObject` 逐欄引用。",
+  "definitions": {
+    "hl": {
+      "title": "Highlight",
+      "description": "背景裡畫好的東西，走近時亮起來。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rect", "mode"],
+      "properties": {
+        "rect": {"$ref": "../common.schema.json#/definitions/rect"},
+        "mode": {"description": "`edge`：描邊；`glow`：整塊發亮", "enum": ["edge", "glow"]}
+      }
+    },
+    "prop": {
+      "title": "Prop",
+      "description": "小房間擺的實體物件。`at` 是圖的腳底。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sprite", "at"],
+      "properties": {
+        "sprite": {"description": "manifest key", "type": "string"},
+        "at": {"$ref": "../common.schema.json#/definitions/vec"},
+        "open": {"description": "打開時換的圖（衣櫃）", "type": "string"}
+      }
+    },
+    "pins": {
+      "title": "Pins",
+      "description": "告示板的點選框跟著玩家左右移動。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "near", "follow"],
+      "properties": {
+        "x": {"$ref": "../common.schema.json#/definitions/pair"},
+        "y": {"type": "number"},
+        "near": {"type": "number"},
+        "follow": {"$ref": "../common.schema.json#/definitions/pair"}
+      }
+    },
+    "exhibit": {"description": "打開 `devroom.json` 的哪個展示（`exhibits[].id`）", "type": "string"},
+    "extra": {"description": "打開 `devroom.json` 的哪個額外展示（`extras[].id`）", "type": "string"},
+    "corner": {"description": "小龍的角落（`devroom.json` 的 `corner[].id`）", "type": "string"},
+    "cut": {"description": "動畫小品的圖（manifest key）", "type": "string"},
+    "jukebox": {"description": "街機點唱機（Task MU1）：打開 `devroom.json` 的 `jukebox`", "type": "boolean"},
+    "zone": {"description": "小龍窩的範圍（睡午覺的判斷）", "$ref": "../common.schema.json#/definitions/rect"},
+    "glow": {"description": "污漬發光的中心", "$ref": "../common.schema.json#/definitions/vec"}
+  }
+}

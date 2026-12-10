@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PrizesData",
+  "description": "`shared/data/prizes.json`：獎品池（`prizes.js`、`features/stalls.js`）。鍵是獎池名稱（場景物件 `toy.prize` 引用），`legacy` 是舊存檔的換算（Task FX15）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prizes"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "prizes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "weight"],
+              "properties": {
+                "id": {"type": "string"},
+                "sprite": {"type": "string"},
+                "weight": {"type": "number"},
+                "quip": {"type": "boolean"},
+                "jackpot": {"type": "boolean"},
+                "legacy": {"type": "number"}
+              }
+            }
+          },
+          "legacy": {"type": "string"}
+        }
+      }
+    }
+  }
+}

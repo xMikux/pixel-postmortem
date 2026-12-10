@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "octcluster": {
+      "name": "Shared Clusters in 9 Regions"
+    }
+  },
+  "obj": {
+    "wetsign": {
+      "label": "Sign",
+      "l1": "Caution: wet floor. Just mopped."
+    },
+    "holo": {
+      "label": "Globe",
+      "l1": "Round and round it goes.",
+      "l2": "It stops on an ocean.",
+      "l3": "This region is lit up.",
+      "l4": "Huh, there's an extra satellite."
+    },
+    "doorOctgate2": {
+      "label": "Back to Cluster Admin"
+    }
+  },
+  "replay": {
+    "octcluster": {
+      "title": "Replay: Shared clusters in 9 regions",
+      "intro1": "Behind the gate are shared clusters in 9 regions, where every service's settings and secrets can be read.",
+      "intro2": "First, run read commands in the regions until the count hits 865: the attacker ran commands in 865 database containers.",
+      "intro3": "Then the admins start scanning while they shut things down. Get through one sweep first, then break through to the internal node on the right. Getting caught just sends you back to the entrance.",
+      "goal": "Run read commands in the regions ({n} / 865)",
+      "goal2": "Dodge the scans and break through to the internal node (hits left: {hp})",
+      "region": "Region",
+      "node": "Internal Node",
+      "bigkey": "Zeabur's assessment: there was another over-privileged key in the cluster",
+      "backup": "Zeabur's assessment: it was used to read an old cluster backup",
+      "secrets": "About 53 production secrets read, including the internal network admin credential. The admins are scanning now!",
+      "caught": "Caught by the scan. Back to the entrance",
+      "outro1": "The node has joined Zeabur's internal network, and the network rules let nodes like it reach the platform database.",
+      "float": {
+        "needs": "Needs the network admin credential",
+        "busy": "Still reading. Try another region",
+        "done": "Done. Head for the internal node",
+        "read1": "Reading n8n",
+        "read2": "Reading new-api",
+        "read3": "Reading PostgreSQL",
+        "read4": "Reading env vars",
+        "read5": "Command failed",
+        "wait": "The admins are watching. Dodge this sweep first"
+      },
+      "goalWait": "The admins are scanning. Get through one sweep, then go for the internal node",
+      "unlock": "You got through a sweep! Hit the internal node before the next one"
+    }
+  }
+}

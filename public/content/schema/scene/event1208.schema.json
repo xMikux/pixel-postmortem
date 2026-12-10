@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Event1208SceneFields",
+  "description": "12/8 的紀錄（`features/event1208.js`）放在場景物件上的欄位。",
+  "definitions": {
+    "record": {"description": "調查時打開哪一份紀錄（目前只有 `event1208`）", "type": "string"}
+  }
+}

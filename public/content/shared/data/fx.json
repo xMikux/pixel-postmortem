@@ -1,0 +1,102 @@
+{
+  "$schema": "../../schema/data/fx.schema.json",
+  "fx": {
+    "levels": {
+      "off": {"ambient": 0, "burst": 0, "glow": false, "trail": 0, "react": false, "screen": 0},
+      "low": {"ambient": 0.4, "burst": 0.5, "glow": false, "trail": 0, "react": true, "screen": 0},
+      "std": {"ambient": 1, "burst": 1, "glow": true, "trail": 1, "react": true, "screen": 1},
+      "high": {"ambient": 1.8, "burst": 1.5, "glow": true, "trail": 1, "react": true, "screen": 1}
+    },
+    "auto": {"warmupMs": 800, "windowMs": 2500, "minSamples": 30, "slowMs": 22, "fastMs": 17.5, "strikes": 2, "ignoreMs": 250},
+    "maxBursts": 420,
+    "react": {
+      "bodyUp": 10,
+      "fleeR": 28, "fleeK": 520, "fleeIdle": 0.35,
+      "wakeR": 40, "wakeK": 760, "wakeLift": 0.85, "wakeCurl": 0.7,
+      "gatherR": 96, "gatherRing": 13, "gatherK": 10, "gatherSwirl": 150, "gatherMs": 1000,
+      "curiousAfterMs": 2500, "curiousR": 96, "curiousRing": 18, "curiousK": 3.2,
+      "damp": 2.6, "home": 0.8, "maxOffset": 80, "maxSpeed": 170
+    },
+    "ambient": {
+      "motes": [
+        {"kind": "drift", "shape": "px", "n": 70, "size": [1, 1], "alpha": 0.5, "colors": ["#f4e3c3", "#94b0c2"], "ms": [9000, 15000], "over": false, "speed": 3, "twinkle": 0.6, "wake": 0.7},
+        {"kind": "rise", "shape": "px", "n": 110, "size": [1, 2], "alpha": 0.85, "colors": ["#ffcd75", "#f4f4f4", "#ffcd75"], "ms": [16000, 24000], "over": true, "sway": 6, "glow": 3, "twinkle": 0.35, "add": true},
+        {"kind": "rise", "shape": "plus", "n": 12, "size": [2, 3], "alpha": 0.8, "colors": ["#f4f4f4", "#ffcd75"], "ms": [22000, 30000], "over": true, "sway": 9, "glow": 3, "twinkle": 0.7, "add": true}
+      ],
+      "steam": [
+        {"kind": "puff", "shape": "blob", "n": 80, "size": [7, 13], "alpha": 0.4, "colors": ["#f4f4f4", "#94b0c2"], "ms": [5000, 8000], "over": false, "sway": 3, "rise": 44, "band": [0.5, 0.98], "flee": 1.5, "wake": 1.7},
+        {"kind": "puff", "shape": "blob", "n": 22, "size": [5, 9], "alpha": 0.2, "colors": ["#f4f4f4"], "ms": [6000, 9000], "over": true, "sway": 4, "rise": 56, "band": [0.5, 0.92], "flee": 1.5, "wake": 1.7},
+        {"kind": "rise", "shape": "px", "n": 70, "size": [1, 1.5], "alpha": 0.6, "colors": ["#f4f4f4", "#73eff7"], "ms": [6500, 9500], "over": true, "sway": 4, "band": [0.3, 1.0], "twinkle": 0.5}
+      ],
+      "bits": [
+        {"kind": "slide", "shape": "dash", "n": 50, "size": [1, 2], "alpha": 0.5, "colors": ["#41a6f6", "#3b5dc9"], "ms": [9000, 14000], "over": false, "band": [0.08, 0.96], "trail": 2, "flee": 0.6},
+        {"kind": "rise", "shape": "px", "n": 120, "size": [1, 3], "alpha": 0.75, "colors": ["#73eff7", "#41a6f6", "#73eff7"], "ms": [5000, 8000], "over": true, "trail": 3, "add": true, "flee": 1.3},
+        {"kind": "rise", "shape": "plus", "n": 10, "size": [2, 2], "alpha": 0.9, "colors": ["#f4f4f4"], "ms": [3400, 4800], "over": true, "trail": 4, "glow": 3, "add": true}
+      ],
+      "paper": [
+        {"kind": "drift", "shape": "px", "n": 70, "size": [1, 1.5], "alpha": 0.5, "colors": ["#f4e3c3", "#ffcd75"], "ms": [9000, 15000], "over": false, "speed": 2.5, "twinkle": 0.5},
+        {"kind": "fall", "shape": "sheet", "n": 100, "size": [3, 6], "alpha": 0.85, "colors": ["#f4e3c3", "#f4f4f4"], "ms": [11000, 16000], "over": true, "sway": 10, "drift": 20, "wake": 1.9, "flee": 1.2}
+      ],
+      "petalRain": [
+        {"kind": "streak", "shape": "line", "n": 70, "size": [6, 9], "alpha": 0.45, "colors": ["#94b0c2"], "ms": [900, 1300], "over": true, "drift": -110, "land": [0.5, 1.0], "splash": 0.5},
+        {"kind": "fall", "shape": "petal", "n": 90, "size": [3, 5], "alpha": 0.85, "colors": ["#ff77a8", "#ff77a8", "#ffc2d6"], "ms": [9000, 14000], "over": true, "sway": 6, "drift": 60, "wake": 1.7}
+      ],
+      "fog": [
+        {"kind": "fog", "shape": "blob", "n": 60, "size": [20, 34], "alpha": 0.34, "colors": ["#566c86", "#94b0c2"], "ms": [50000, 80000], "over": false, "band": [0.5, 0.96], "flat": 0.24, "flee": 2.2, "wake": 1.5, "home": 0.5},
+        {"kind": "fog", "shape": "blob", "n": 16, "size": [26, 40], "alpha": 0.15, "colors": ["#94b0c2"], "ms": [40000, 60000], "over": true, "band": [0.62, 0.98], "flat": 0.2, "flee": 2.6, "wake": 1.5, "home": 0.5},
+        {"kind": "drift", "shape": "px", "n": 70, "size": [1, 1.5], "alpha": 0.6, "colors": ["#566c86", "#94b0c2", "#f4f4f4"], "ms": [9000, 15000], "over": true, "speed": 2, "twinkle": 0.7}
+      ],
+      "fireflies": [
+        {"kind": "wander", "shape": "px", "n": 50, "size": [1, 1], "alpha": 0.55, "colors": ["#38b764"], "ms": [9000, 14000], "over": false, "sway": 7, "band": [0.15, 0.95], "blink": true, "flee": 1.4, "home": 1},
+        {"kind": "wander", "shape": "px", "n": 110, "size": [1.5, 2.5], "alpha": 1, "colors": ["#a7f070", "#ffcd75", "#a7f070", "#f4f4f4"], "ms": [7000, 11000], "over": true, "sway": 12, "band": [0.2, 0.95], "glow": 4, "add": true, "blink": true, "flee": 2.4, "curious": true, "home": 1}
+      ],
+      "embers": [
+        {"kind": "fall", "shape": "px", "n": 50, "size": [1, 1.5], "alpha": 0.5, "colors": ["#566c86", "#94b0c2"], "ms": [14000, 20000], "over": false, "sway": 8, "drift": -14},
+        {"kind": "rise", "shape": "px", "n": 120, "size": [1, 2], "alpha": 0.85, "colors": ["#ff9b4a", "#ffcd75", "#ef7d57"], "ms": [7000, 11000], "over": true, "sway": 5, "trail": 2, "glow": 3, "twinkle": 0.5, "add": true},
+        {"kind": "rise", "shape": "plus", "n": 10, "size": [2, 3], "alpha": 0.9, "colors": ["#ffcd75"], "ms": [9000, 13000], "over": true, "sway": 7, "glow": 4, "twinkle": 0.6, "add": true}
+      ],
+      "sparks": [
+        {"kind": "spark", "shape": "bolt", "n": 64, "size": [5, 9], "alpha": 0.95, "colors": ["#ffcd75", "#ef7d57", "#f4f4f4"], "ms": [1300, 2300], "over": true, "on": 0.42, "band": [0.15, 0.95], "drops": 2, "shadow": "#29366f"},
+        {"kind": "rise", "shape": "px", "n": 70, "size": [1, 1.5], "alpha": 0.8, "colors": ["#ffcd75", "#ef7d57"], "ms": [9000, 14000], "over": true, "sway": 4, "twinkle": 0.85, "shadow": "#29366f"}
+      ],
+      "shards": [
+        {"kind": "drift", "shape": "px", "n": 70, "size": [1, 1.5], "alpha": 0.6, "colors": ["#3b5dc9", "#b9a7ff", "#73eff7"], "ms": [9000, 15000], "over": false, "speed": 2.5, "twinkle": 0.75},
+        {"kind": "fall", "shape": "shard", "n": 110, "size": [2, 3], "alpha": 0.8, "colors": ["#b9a7ff", "#3b5dc9", "#73eff7", "#5d275d"], "ms": [6000, 9000], "over": true, "sway": 2, "trail": 2},
+        {"kind": "rise", "shape": "plus", "n": 10, "size": [2, 3], "alpha": 0.9, "colors": ["#f4f4f4", "#3b5dc9"], "ms": [18000, 26000], "over": true, "glow": 3, "twinkle": 0.8}
+      ],
+      "patch": [
+        {"kind": "rise", "shape": "px", "n": 120, "size": [1, 2], "alpha": 0.82, "colors": ["#a7f070", "#38b764", "#a7f070"], "ms": [9000, 14000], "over": true, "sway": 5, "glow": 3, "twinkle": 0.4, "add": true},
+        {"kind": "rise", "shape": "plus", "n": 12, "size": [2, 3], "alpha": 0.85, "colors": ["#f4f4f4", "#a7f070"], "ms": [14000, 20000], "over": true, "glow": 3, "twinkle": 0.7, "add": true}
+      ],
+      "confetti": [
+        {"kind": "fall", "shape": "bar", "n": 110, "size": [2, 3], "alpha": 0.85, "colors": ["#b13e53", "#ef7d57", "#ffcd75", "#a7f070", "#73eff7", "#ff77a8"], "ms": [5000, 8000], "over": true, "sway": 8, "drift": 16, "wake": 1.6}
+      ],
+      "fireworks": [
+        {"kind": "firework", "n": 1, "rays": 24, "every": [4, 8], "band": [0.06, 0.2], "colors": ["#b13e53", "#ef7d57", "#ffcd75", "#ff77a8", "#73eff7"], "over": true},
+        {"kind": "fall", "shape": "petal", "n": 70, "size": [3, 5], "alpha": 0.8, "colors": ["#ff77a8", "#ffc2d6"], "ms": [9000, 14000], "over": true, "sway": 6, "drift": 50, "wake": 1.7},
+        {"kind": "rise", "shape": "px", "n": 60, "size": [1, 1.5], "alpha": 0.7, "colors": ["#ffcd75", "#ef7d57"], "ms": [10000, 16000], "over": true, "sway": 5, "twinkle": 0.6, "add": true}
+      ]
+    },
+    "steps": {
+      "default": {"n": 4, "colors": ["#f4e3c3", "#c9b28f", "#f4f4f4"], "size": [3, 1], "speed": 18, "up": 10, "g": 0, "life": [300, 460], "alpha": 0.9},
+      "steam": {"n": 4, "colors": ["#f4f4f4", "#94b0c2"], "size": [3, 6], "speed": 9, "up": 16, "g": -20, "life": [420, 620], "alpha": 0.5, "shape": "blob"},
+      "bits": {"n": 5, "colors": ["#73eff7", "#41a6f6", "#f4f4f4"], "size": [2, 1], "speed": 22, "up": 24, "g": 0, "life": [260, 400], "alpha": 0.95},
+      "paper": {"n": 4, "colors": ["#f4e3c3", "#f4f4f4"], "size": [3, 1], "speed": 18, "up": 10, "g": 0, "life": [300, 460], "alpha": 0.85},
+      "petalRain": {"n": 5, "colors": ["#73eff7", "#d8fbff", "#94b0c2"], "size": [1.5, 1], "speed": 26, "up": 36, "g": 150, "life": [280, 400], "alpha": 0.9, "ripple": "#94b0c2"},
+      "fog": {"n": 4, "colors": ["#94b0c2", "#566c86"], "size": [4, 8], "speed": 12, "up": 4, "g": 0, "life": [520, 780], "alpha": 0.4, "shape": "blob"},
+      "fireflies": {"n": 4, "colors": ["#94b0c2", "#566c86"], "size": [3, 1], "speed": 16, "up": 8, "g": 0, "life": [300, 440], "alpha": 0.75},
+      "embers": {"n": 5, "colors": ["#ffcd75", "#ff9b4a", "#f4f4f4"], "size": [2, 1], "speed": 20, "up": 32, "g": -14, "life": [400, 680], "alpha": 1},
+      "sparks": {"n": 5, "colors": ["#ffcd75", "#f4f4f4", "#ef7d57"], "size": [2, 1], "speed": 32, "up": 28, "g": 120, "life": [240, 360], "alpha": 1},
+      "shards": {"n": 4, "colors": ["#b9a7ff", "#3b5dc9", "#f4f4f4"], "size": [2.5, 1], "speed": 22, "up": 22, "g": 60, "life": [300, 440], "alpha": 0.95},
+      "patch": {"n": 4, "colors": ["#a7f070", "#38b764"], "size": [3, 1], "speed": 18, "up": 14, "g": 0, "life": [300, 440], "alpha": 0.9},
+      "fireworks": {"n": 4, "colors": ["#ffcd75", "#ff77a8", "#f4e3c3"], "size": [3, 1], "speed": 18, "up": 12, "g": 0, "life": [300, 440], "alpha": 0.9},
+      "ghost": {"n": 4, "colors": ["#f4f4f4", "#b9a7ff", "#94b0c2"], "size": [2.5, 1], "speed": 6, "up": 22, "g": -10, "life": [420, 620], "alpha": 0.6}
+    },
+    "shadows": {"sparks": "#29366f", "shards": "#29366f", "fog": "#333c57"},
+    "colors": {
+      "gold": "#ffcd75", "paper": "#f4f4f4", "lime": "#a7f070", "cyan": "#73eff7", "red": "#b13e53", "orange": "#ef7d57",
+      "steel": "#566c86", "mist": "#94b0c2", "violet": "#b9a7ff", "plum": "#5d275d", "pink": "#ff77a8"
+    },
+    "confetti": ["#b13e53", "#ef7d57", "#ffcd75", "#a7f070", "#73eff7", "#ff77a8"]
+  }
+}

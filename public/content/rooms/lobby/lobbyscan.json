@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schema/data/lobbyscan.schema.json",
+  "lobbyscan": {
+    "scene": "lobby",
+    "rect": [378, 250, 179, 74],
+    "countMs": 2000,
+    "flashMs": 450
+  }
+}

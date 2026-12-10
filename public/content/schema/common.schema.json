@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Common",
+  "description": "各內容檔共用的小型別。用 \"$ref\": \"common.schema.json#/definitions/vec\" 引用（路徑相對於引用它的 schema 檔）。",
+  "definitions": {
+    "vec": {
+      "title": "Vec",
+      "description": "世界座標的一點 [x, y]。跟 `public/js/engine/geom.js` 的 `Vec` 一樣。",
+      "type": "array",
+      "items": [{"type": "number"}, {"type": "number"}],
+      "minItems": 2,
+      "maxItems": 2,
+      "additionalItems": false
+    },
+    "rect": {
+      "title": "Rect",
+      "description": "長方形 [左, 上, 寬, 高]。跟 `public/js/engine/geom.js` 的 `Rect` 一樣。",
+      "type": "array",
+      "items": [{"type": "number"}, {"type": "number"}, {"type": "number"}, {"type": "number"}],
+      "minItems": 4,
+      "maxItems": 4,
+      "additionalItems": false
+    },
+    "pair": {
+      "title": "Pair",
+      "description": "兩個數字：範圍 [最小, 最大]、大小 [寬, 高]、座標 [x, y] 之類。",
+      "type": "array",
+      "items": [{"type": "number"}, {"type": "number"}],
+      "minItems": 2,
+      "maxItems": 2,
+      "additionalItems": false
+    },
+    "localized": {
+      "title": "Localized",
+      "description": "直接寫兩種語言的字（不走 i18n 鍵的地方，例如素材授權）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh-TW", "en"],
+      "properties": {
+        "zh-TW": {"type": "string"},
+        "en": {"type": "string"}
+      }
+    }
+  }
+}

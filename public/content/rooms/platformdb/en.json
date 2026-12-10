@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "platformdb": {
+      "name": "Zeabur Platform Database"
+    }
+  },
+  "obj": {
+    "doorOctcluster2": {
+      "label": "Back to Shared Clusters in 9 Regions"
+    },
+    "doorImpact": {
+      "label": "To Impact & Root Causes"
+    }
+  },
+  "replay": {
+    "platformdb": {
+      "title": "Replay: The platform database",
+      "intro1": "The platform database only accepts internal connections, and the node that just joined can reach it.",
+      "intro2": "Stand on the round platform in front of the crystal and wait for the download to finish.",
+      "goal": "Downloading {p}%: {env} env vars, {accounts} accounts",
+      "outro1": "3,218,965 environment variables and 321,810 accounts were read.",
+      "outro2": "The second breach in seven weeks, using the very credentials left unrotated in August. On October 17, Zeabur announced it was shutting down.",
+      "outro3": "That's the end of Chapter 2. The door to Impact & Root Causes is on the right side of the room.",
+      "edge": "(In reality, this read set off no alerts.)"
+    }
+  }
+}

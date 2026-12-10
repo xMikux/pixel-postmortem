@@ -1,0 +1,183 @@
+// @ts-check
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build, transform } from 'esbuild';
+import { LANGS } from '../public/js/engine/i18n.js';
+import { encodeText } from '../public/js/engine/text-codec.js';
+import { dictionaryPaths } from '../public/js/game/content.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const source = join(root, 'public');
+const entry = 'js/main.js';
+const notes = {
+  'zh-TW': '你找到藏在字典裡的留言了。城裡還有更多驚喜，等你親自發現。',
+  en: 'You found a note tucked into the dictionary. There are more surprises waiting in the city.',
+};
+
+/** @param {string} dir */
+function filesIn(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((file) => file.isFile())
+    .map((file) => relative(dir, join(file.parentPath, file.name)).split(sep).join('/'))
+    .filter((file) => !file.split('/').some((part) => part === '.wrangler' || part === '.DS_Store'))
+    .sort();
+}
+
+/** @param {Map<string, Record<string, any>>} content */
+function encodeAchievements(content) {
+  const { achievements } = /** @type {import('../types/content').AchievementsData} */ (content.get('content/shared/data/achievements.json'));
+  const index = /** @type {import('../types/content').ContentIndex} */ (content.get('content/index.json'));
+  const phrases = new Set();
+  for (const lang of LANGS) {
+    const dictionaries = dictionaryPaths(index, lang).map((path) => content.get(`content/${path}`));
+    /** @param {string} key */
+    const encodeKey = (key) => {
+      const path = key.split('.');
+      const leaf = /** @type {string} */ (path.pop());
+      for (const dict of dictionaries) {
+        const parent = path.reduce((node, segment) => node?.[segment], dict);
+        if (!parent) continue;
+        const value = parent[leaf];
+        if (typeof value !== 'string') continue;
+        parent[leaf] = encodeText(value);
+        return value;
+      }
+      throw new Error(`成就缺字：${lang} ${key}`);
+    };
+    for (const item of achievements) {
+      phrases.add(encodeKey(item.title));
+      phrases.add(encodeKey(item.body));
+    }
+    phrases.add(encodeKey('ach.platinum.clue'));
+    const dictionary = content.get(`content/shared/i18n/${lang}/achievements.json`);
+    if (dictionary) dictionary._note = notes[lang];
+  }
+  return [...phrases].filter(Boolean);
+}
+
+/**
+ * 相同用語也可能出現在一般台詞或活動資料，例如「謝幕」與活動開始時間。
+ * 以 JSON 的跳脫字元寫這些用語，JSON.parse 仍會還原原字。
+ * @param {Record<string, any>} data
+ * @param {RegExp} phrasePattern
+ */
+function stringifyContent(data, phrasePattern) {
+  return JSON.stringify(data).replace(/"(?:[^"\\]|\\.)*"/g, (token) => {
+    const value = /** @type {string} */ (JSON.parse(token));
+    const parts = value.split(phrasePattern);
+    if (parts.length === 1) return token;
+    const escaped = parts.map((part, index) => index % 2 === 0
+      ? JSON.stringify(part).slice(1, -1)
+      : part.split('').map((ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
+    return `"${escaped.join('')}"`;
+  });
+}
+
+/** @param {string} dir @param {string[]} files */
+function sizes(dir, files) {
+  const totals = { JS: 0, CSS: 0, JSON: 0, 總計: 0 };
+  for (const file of files) {
+    const bytes = statSync(join(dir, file)).size;
+    totals.總計 += bytes;
+    if (file.endsWith('.js')) totals.JS += bytes;
+    if (file.endsWith('.css')) totals.CSS += bytes;
+    if (file.startsWith('content/') && file.endsWith('.json')) totals.JSON += bytes;
+  }
+  return totals;
+}
+
+/** @param {string} html */
+function minifyHtml(html) {
+  // 保留原樣顯示的文字與標籤間的分隔空白。
+  return html.replace(/<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|>[ \t\r\n]+(?=<)/gi,
+    (token) => token.startsWith('<!--') ? '' : token.startsWith('>') ? '> ' : token).trim();
+}
+
+/** @param {string} out */
+export async function buildSite(out = join(root, 'dist')) {
+  const sourceFiles = filesIn(source);
+  mkdirSync(dirname(out), { recursive: true });
+  const stage = mkdtempSync(join(dirname(out), '.pixel-postmortem-build-'));
+  /** @param {string} file @param {string | Uint8Array} [contents] */
+  function write(file, contents) {
+    const destination = join(stage, file);
+    mkdirSync(dirname(destination), { recursive: true });
+    if (contents === undefined) copyFileSync(join(source, file), destination);
+    else writeFileSync(destination, contents);
+  }
+  /** @param {string} file @param {string | Uint8Array} contents */
+  function writeHashed(file, contents) {
+    const ext = extname(file);
+    const hash = createHash('sha256').update(contents).digest('hex').slice(0, 12);
+    const output = `${file.slice(0, -ext.length)}-${hash}${ext}`;
+    write(output, contents);
+    return `/${output}`;
+  }
+
+  try {
+    /** @type {Map<string, Record<string, any>>} */
+    const content = new Map();
+    for (const file of sourceFiles) {
+      if (file.startsWith('content/schema/') || file === 'audio/CREDITS.md') continue;
+      if (file === 'index.html' || file.startsWith('js/') || file.startsWith('css/')) continue;
+      if (file.startsWith('content/') && file.endsWith('.json')) {
+        const { $schema, ...data } = JSON.parse(readFileSync(join(source, file), 'utf8'));
+        content.set(file, data);
+      } else write(file);
+    }
+    const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
+    const phrasePattern = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+    for (const [file, data] of content) write(file, stringifyContent(data, phrasePattern));
+
+    const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
+      const { code } = await transform(readFileSync(join(source, file), 'utf8'), { loader: 'css', sourcefile: file, minify: true });
+      return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
+    })));
+    /** @param {string} text */
+    const updateCssPaths = (text) => text.replace(/(['"])(\/css\/[^'"\n]+\.css)\1/g, (match, quote, url) => {
+      const hashed = cssPaths.get(url);
+      return hashed ? `${quote}${hashed}${quote}` : match;
+    });
+
+    const { outputFiles } = await build({
+      absWorkingDir: source,
+      entryPoints: [entry],
+      bundle: true,
+      minify: true,
+      format: 'esm',
+      splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
+      sourcemap: false,
+      write: false,
+      plugins: [{
+        name: 'hashed-stylesheets',
+        setup(builder) {
+          // 有些樣式由功能模組在執行中載入，和 HTML 使用同一份路徑對照。
+          builder.onLoad({ filter: /\.js$/ }, ({ path }) => ({ contents: updateCssPaths(readFileSync(path, 'utf8')), loader: 'js' }));
+        },
+      }],
+    });
+    const jsPath = writeHashed(entry, outputFiles[0].contents);
+    const html = readFileSync(join(source, 'index.html'), 'utf8');
+    write('index.html', minifyHtml(updateCssPaths(html).replace(`src="/${entry}"`, `src="${jsPath}"`)));
+    if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));
+
+    const before = sizes(source, sourceFiles);
+    const after = sizes(stage, filesIn(stage));
+    rmSync(out, { recursive: true, force: true });
+    renameSync(stage, out);
+    return { before, after };
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { before, after } = await buildSite();
+  console.log('建置完成：dist/（位元組）');
+  for (const name of /** @type {const} */ (['JS', 'CSS', 'JSON', '總計'])) {
+    const saved = ((1 - after[name] / before[name]) * 100).toFixed(1);
+    console.log(`${name.padEnd(4)} ${before[name].toLocaleString('en-US')} → ${after[name].toLocaleString('en-US')}（−${saved}%）`);
+  }
+}

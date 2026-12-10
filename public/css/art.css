@@ -1,0 +1,46 @@
+/* Task G：證據卡圖示（/assets/ui/icon-evidence.png，18×18）用在三個地方：
+   上方列的背包鈕（HUD）、背包的「證據」分頁、每張證據卡的標題（拿到卡的面板放大一倍）。
+   只用整數倍率，圖才不會糊。字都不在這裡，這個檔只有圖示。 */
+
+#bag-btn::before,
+.tab-btn[data-page="evidence"]::before,
+.ev-card[data-card] h3::before,
+.ev-card.is-missing:not(.is-egg) h3::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: url("/assets/ui/icon-evidence.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* HUD：背包鈕。有新卡還沒看的時候（.has-new，actions.js 加的）圖示跳一下。 */
+#bag-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#bag-btn.has-new::before { animation: ev-hop 640ms steps(2) infinite; }
+@keyframes ev-hop { 50% { transform: translateY(-3px); } }
+
+/* 背包的「證據」分頁 */
+.tab-btn[data-page="evidence"] { display: inline-flex; align-items: center; gap: 6px; }
+.tab-btn[data-page="evidence"][aria-selected="false"]::before { opacity: .6; }
+
+/* 證據卡：標題前面一個圖示；還沒拿到的卡用灰的 */
+.ev-card[data-card] h3,
+.ev-card.is-missing:not(.is-egg) h3 { display: flex; align-items: center; gap: 8px; }
+.ev-card.is-missing:not(.is-egg) h3::before { filter: grayscale(1); opacity: .45; }
+
+/* 拿到卡的面板（面板裡只有這一張卡）：圖示放大一倍，出現時彈一下 */
+#sheet-body > .ev-card[data-card]:only-child h3 { gap: 12px; }
+#sheet-body > .ev-card[data-card]:only-child h3::before {
+  width: 36px;
+  height: 36px;
+  animation: ev-pop 320ms steps(4) 1;
+}
+@keyframes ev-pop {
+  0% { transform: scale(.5); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 520px) {
+  #bag-btn { gap: 4px; }
+}

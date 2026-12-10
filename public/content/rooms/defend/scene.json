@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.defend.name",
+  "bg": "room-defend",
+  "walk": [68, 158, 524, 168],
+  "ambient": "patch",
+  "entry": [240, 250],
+  "enterLines": ["scene.defend.enter1", "scene.defend.enter2", "scene.defend.enter3"],
+  "objects": [
+    {"id": "wall-m1", "sprite": "def-m1", "x": 157, "y": 212, "foot": [30, 8], "label": "defense.m1.short", "lines": ["defense.m1.title"], "measure": "m1"},
+    {"id": "wall-m2", "sprite": "def-m2", "x": 318, "y": 212, "foot": [30, 8], "label": "defense.m2.short", "lines": ["defense.m2.title"], "measure": "m2"},
+    {"id": "wall-m3", "sprite": "def-m3", "x": 480, "y": 212, "foot": [30, 8], "label": "defense.m3.short", "lines": ["defense.m3.title"], "measure": "m3"},
+    {"id": "wall-m4", "sprite": "def-m4", "x": 157, "y": 301, "foot": [30, 8], "label": "defense.m4.short", "lines": ["defense.m4.title"], "measure": "m4"},
+    {"id": "wall-m5", "sprite": "def-m5", "x": 318, "y": 301, "foot": [30, 8], "label": "defense.m5.short", "lines": ["defense.m5.title"], "measure": "m5"},
+    {"id": "wall-m6", "sprite": "def-m6", "x": 480, "y": 301, "foot": [30, 8], "label": "defense.m6.short", "lines": ["defense.m6.title"], "measure": "m6"},
+    {"id": "attacker", "sprite": "char-shadow", "x": 104, "y": 270, "foot": [18, 8], "label": "scene.defend.attacker.label", "lines": ["scene.defend.attacker.l1"], "rerun": true},
+    {"id": "wall-98", "sprite": "wall-unfinished", "x": 36, "y": 222, "foot": [50, 10], "label": "scene.defend.wall.label", "lines": ["scene.defend.wall.l1"], "unfinished": "wall-98", "gray": true, "alpha": 0.7},
+    {"id": "wall-83", "sprite": "wall-unfinished", "x": 604, "y": 196, "foot": [50, 10], "label": "scene.defend.wall.label", "lines": ["scene.defend.wall.l1"], "unfinished": "wall-83", "gray": true, "alpha": 0.7},
+    {"id": "wall-147", "sprite": "wall-unfinished", "x": 604, "y": 334, "foot": [50, 10], "label": "scene.defend.wall.label", "lines": ["scene.defend.wall.l1"], "unfinished": "wall-147", "gray": true, "alpha": 0.7},
+    {"id": "db-entry", "sprite": "rack", "x": 604, "y": 252, "solid": false, "label": "scene.defend.db.label", "labelOffset": [0, -26], "focusLabel": "scene.defend.db.label", "speaker": "scene.defend.db.label", "lines": ["scene.defend.db.l1"]},
+    {"id": "door-causes", "sprite": "none", "x": 205, "y": 152, "mark": "exit", "dir": "up", "label": "obj.doorCauses.label", "verb": "enter", "door": {"to": "causes", "at": [320, 206]}},
+    {"id": "door-plaza", "sprite": "none", "x": 435, "y": 152, "mark": "exit", "dir": "up", "label": "obj.doorPlaza.label", "verb": "enter", "door": {"to": "plaza", "at": [320, 284], "requires": "defend"}, "lines": ["obj.doorPlaza.soon"]}
+  ]
+}

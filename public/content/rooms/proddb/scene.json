@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.proddb.name",
+  "bg": "room-proddb",
+  "walk": [90, 189, 461, 80],
+  "ambient": "fog",
+  "entry": [320, 205],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 200, "y": 240, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.proddb.intro1", "replay.proddb.intro2", "replay.proddb.intro3"]},
+    {"id": "door-cluster", "sprite": "none", "x": 320, "y": 182, "mark": "exit", "dir": "up", "label": "obj.doorCluster2.label", "verb": "enter", "door": {"to": "cluster", "at": [516, 206]}},
+    {"id": "door-interlude", "sprite": "none", "x": 320, "y": 262, "mark": "mat", "markSprite": "door-mark-steel-grate", "dir": "down", "label": "obj.doorInterlude.label", "verb": "enter", "door": {"to": "interlude", "at": [284, 300], "requires": "proddb"}}
+  ],
+  "replay": {
+    "kind": "scan",
+    "title": "replay.proddb.title",
+    "goal": "replay.proddb.goal",
+    "spawn": [320, 230],
+    "outro": ["replay.proddb.outro1"],
+    "objects": [],
+    "sensors": [[106, 202], [534, 202]],
+    "adminAt": [320, 179],
+    "zones": [
+      {"id": "db-q1", "rect": [90, 189, 115, 80]},
+      {"id": "db-q2", "rect": [205, 189, 115, 80]},
+      {"id": "db-q3", "rect": [320, 189, 115, 80]},
+      {"id": "db-q4", "rect": [435, 189, 116, 80]}
+    ],
+    "waves": [
+      {"at": 3, "zones": 1, "delay": 2200},
+      {"at": 7, "zones": 1, "delay": 2200},
+      {"at": 10.5, "zones": 2, "delay": 2200},
+      {"at": 14, "zones": 2, "delay": 2200},
+      {"at": 17, "zones": 2, "delay": 2000},
+      {"at": 20.5, "zones": 3, "delay": 2000},
+      {"at": 24, "zones": 3, "delay": 2000},
+      {"at": 27.5, "zones": 3, "delay": 1800},
+      {"at": 31, "zones": 3, "delay": 1800},
+      {"at": 34.5, "zones": "all", "delay": 2000, "banner": "replay.proddb.final"}
+    ],
+    "onCaught": "lose",
+    "floats": {
+      "caught": "replay.proddb.caught"
+    }
+  }
+}

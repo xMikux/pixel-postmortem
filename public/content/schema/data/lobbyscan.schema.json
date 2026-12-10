@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LobbyscanData",
+  "description": "`rooms/lobby/lobbyscan.json`：大廳的掃描區（`features/lobbyscan.js`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lobbyscan"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "lobbyscan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene", "rect", "countMs", "flashMs"],
+      "properties": {
+        "scene": {"type": "string"},
+        "rect": {"$ref": "../common.schema.json#/definitions/rect"},
+        "countMs": {"type": "number"},
+        "flashMs": {"type": "number"}
+      }
+    }
+  }
+}

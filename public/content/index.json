@@ -1,0 +1,78 @@
+{
+  "$schema": "schema/index.schema.json",
+  "version": 2,
+  "world": {
+    "w": 640,
+    "h": 360,
+    "speed": 112,
+    "reach": 48,
+    "tapRadius": 26,
+    "standOff": 30,
+    "spriteScale": 1,
+    "labelPx": 8,
+    "labelRadius": 80
+  },
+  "start": {
+    "scene": "lobby",
+    "at": [256, 292]
+  },
+  "player": {
+    "kind": "robot",
+    "hue": 0
+  },
+  "ghost": {
+    "kind": "shadow",
+    "alpha": 0.6
+  },
+  "flow": [
+    {"room": "services", "chapter": "ch1", "cards": ["ev-nextchat"]},
+    {"room": "cache", "chapter": "ch1", "cards": ["ev-adminkey"]},
+    {"room": "mgmt", "chapter": "ch1", "cards": ["ev-rootkey"]},
+    {"room": "cluster", "chapter": "ch1", "cards": ["ev-cleanup"]},
+    {"room": "proddb", "chapter": "ch1", "cards": ["ev-proddb", "ev-aug-alarm"]},
+    {"room": "interlude", "chapter": "interlude", "cards": ["ev-report", "ev-norotate", "ev-parcel", "ev-oct14"]},
+    {"room": "octgate", "chapter": "ch2", "cards": ["ev-gate"]},
+    {"room": "octcluster", "chapter": "ch2", "cards": ["ev-regions", "ev-secrets", "ev-node"]},
+    {"room": "platformdb", "chapter": "ch2", "cards": ["ev-platformdb", "ev-shutdown"]},
+    {"room": "causes", "chapter": "review", "cards": ["ev-rootcause"]},
+    {"room": "defend", "chapter": "review", "cards": ["ev-afterfix"]}
+  ],
+  "credits": "shared/credits",
+  "data": [
+    "shared/data/motion.json",
+    "shared/data/cards.json",
+    "shared/data/dragon.json",
+    "shared/data/audio.json",
+    "rooms/causes/causes.json",
+    "rooms/defend/defense.json",
+    "shared/data/travelmap.json",
+    "shared/data/achievements.json",
+    "rooms/plaza/plaza.json",
+    "shared/data/eggs.json",
+    "shared/data/fx.json",
+    "rooms/plaza/event1208.json",
+    "rooms/devroom/making.json",
+    "rooms/devroom/devroom.json",
+    "shared/data/lies.json",
+    "shared/data/feats.json",
+    "shared/data/prizes.json",
+    "rooms/lobby/lobbyscan.json"
+  ],
+  "rooms": [
+    "lobby",
+    "services",
+    "cache",
+    "mgmt",
+    "cluster",
+    "proddb",
+    "interlude",
+    "octgate",
+    "octcluster",
+    "platformdb",
+    "causes",
+    "defend",
+    "plaza",
+    "devroom"
+  ],
+  "i18n": ["core", "cards", "dragon", "music", "intro", "travelmap", "achievements", "eggs", "fx", "lies", "feats", "collection", "display", "prizes", "save"]
+}

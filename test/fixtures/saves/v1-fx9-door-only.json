@@ -1,0 +1,5 @@
+{
+  "v": 1, "lang": "en", "scene": "plaza", "pos": [300, 250],
+  "inspected": ["plaza/__enter", "devroom/door-open", "devroom/door-found", "devroom/door-hint"],
+  "kind": "robot", "name": "", "cards": []
+}

@@ -1,0 +1,141 @@
+// @ts-check
+// 標題畫面：選語言、選角色、填暱稱、開始／繼續、設定、關於。
+// 「設定」打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋音量），標題上不另外放音量與特效。
+/** @import { Translate } from '../../../types/ctx' */
+import { $ } from '../engine/dom.js';
+import { DEFAULT_LANG } from '../engine/i18n.js';
+import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
+
+/**
+ * 頭上名牌顯示的名字：有填暱稱就用暱稱；沒填就用所選角色的預設名（title.defaultName.<角色>，試玩回饋第 27 項）。
+ * @param {{ kind?: string, name?: string }} save @param {Translate} t
+ */
+export function playerName(save, t) {
+  const name = cleanName(save?.name);
+  if (name) return name;
+  const key = `title.defaultName.${playerKind(save)}`;
+  const fallback = t(key);
+  return fallback === key ? '' : fallback;
+}
+
+/**
+ * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
+ *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void },
+ *   game: { renderText: () => void, ctx?: any }, onEnter: (fresh: boolean) => void, notice?: string }} opts
+ * notice：標題畫面下方要一直顯示的提示（i18n 鍵），例如存檔來自比較新的版本（Task RF12）。
+ */
+export function createTitle({ i18n, dicts, store, game, onEnter, notice = '' }) {
+  // ── 選角色 ──
+  const grid = $('kind-grid');
+  for (const kind of KINDS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kind-btn';
+    btn.dataset.kind = kind;
+    btn.setAttribute('role', 'radio');
+    const img = document.createElement('img');
+    img.src = `/assets/sprites/characters/char-${kind}.png`;
+    img.alt = '';
+    btn.append(img);
+    btn.addEventListener('click', () => {
+      store.set({ ...store.get(), kind });
+      renderWho();
+    });
+    grid.append(btn);
+  }
+  const nickname = /** @type {HTMLInputElement} */ ($('nickname'));
+  nickname.value = store.get().name;
+  nickname.addEventListener('input', () => {
+    store.set({ ...store.get(), name: cleanName(nickname.value) });
+    renderWho();
+  });
+
+  function renderWho() {
+    const t = i18n.t;
+    const save = store.get();
+    const kind = playerKind(save);
+    const dragon = kind === DRAGON_KIND;
+    /** @type {HTMLImageElement} */ ($('who-preview')).src = `/assets/sprites/characters/char-${kind}.png`;
+    $('who-preview').setAttribute('alt', t(`kinds.${kind}`));
+    $('nickname-note').textContent = dragon ? t('title.dragonNote') : t('title.nicknameNote');
+    nickname.placeholder = t('title.nicknameDefault', { name: playerName({ kind: save.kind }, t) });
+    $('nickname-note').classList.toggle('is-dragon', dragon);
+    grid.classList.toggle('is-dragon', dragon);
+    for (const btn of grid.querySelectorAll('.kind-btn')) {
+      const k = /** @type {HTMLElement} */ (btn).dataset.kind ?? '';
+      btn.setAttribute('aria-checked', String(k === save.kind));
+      btn.setAttribute('aria-label', t(`kinds.${k}`));
+      btn.setAttribute('title', t(`kinds.${k}`));
+    }
+  }
+
+  // ── 標題畫面 ──
+  function render() {
+    const t = i18n.t;
+    document.documentElement.lang = t('meta.htmlLang');
+    document.title = t('game.title');
+    $('title-name').textContent = t('game.title');
+    $('title-sub').textContent = t('game.subtitle');
+    const tentative = t('game.tentative');
+    $('title-tentative').textContent = tentative;
+    $('title-tentative').hidden = !tentative; // 空字串就不佔高度
+    $('title-lang-label').textContent = t('title.language');
+    for (const btn of document.querySelectorAll('.lang-btn')) {
+      const lang = /** @type {HTMLElement} */ (btn).dataset.lang ?? '';
+      btn.textContent = dicts[lang]?.meta?.name ?? lang;
+      btn.setAttribute('aria-pressed', String(lang === i18n.lang));
+    }
+    $('nickname-label').textContent = t('title.nickname');
+    $('kind-label').textContent = t('title.character');
+    renderWho();
+    const hasProgress = Boolean(store.get().scene);
+    $('btn-continue').hidden = !hasProgress;
+    $('btn-continue').textContent = t('title.continue');
+    $('btn-start').textContent = hasProgress ? t('title.newGame') : t('title.start');
+    $('btn-settings').textContent = t('ui.settings');
+    $('btn-about').textContent = t('title.about');
+    $('about-title').textContent = t('title.aboutTitle');
+    $('about-body').textContent = t('title.aboutBody');
+    $('btn-about-back').textContent = t('title.back');
+    if (notice) $('loading').textContent = t(notice);
+    game.renderText();
+  }
+
+  for (const btn of document.querySelectorAll('.lang-btn')) {
+    btn.addEventListener('click', () => {
+      i18n.setLang(/** @type {HTMLElement} */ (btn).dataset.lang ?? DEFAULT_LANG);
+      store.set({ ...store.get(), lang: i18n.lang });
+      render();
+    });
+  }
+  $('btn-about').addEventListener('click', () => {
+    $('about').hidden = false;
+    $('btn-about').hidden = true;
+    $('btn-about-back').focus();
+  });
+  $('btn-about-back').addEventListener('click', () => {
+    $('about').hidden = true;
+    $('btn-about').hidden = false;
+    $('btn-about').focus();
+  });
+  $('btn-settings').addEventListener('click', () => game.ctx?.openSettings?.({ fromTitle: true }));
+  // 標題畫面上打開的面板（設定、成就）：遊戲還沒在跑，input.js 不處理按鍵，Esc 在這裡關
+  addEventListener('keydown', (event) => {
+    const sheet = game.ctx?.sheet;
+    if (event.code !== 'Escape' || $('title').hidden || !sheet?.isOpen) return;
+    event.preventDefault();
+    sheet.dismiss();
+  });
+  $('btn-start').addEventListener('click', () => onEnter(true));
+  $('btn-continue').addEventListener('click', () => onEnter(false));
+
+  /** 從遊戲回到標題。 */
+  function show() {
+    $('app').hidden = true;
+    $('title').hidden = false;
+    render();
+    $(store.get().scene ? 'btn-continue' : 'btn-start').focus();
+  }
+
+  return { render, show };
+}

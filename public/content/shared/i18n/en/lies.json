@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "lies": {
+    "label": {
+      "lie": "A Drifting Lie",
+      "truth": "A Glowing Truth"
+    },
+    "says": "(The lie sniffles: \"{claim}\")",
+    "busted": "Later proven wrong: {fact}",
+    "truthIs": "The truth: {fact}",
+    "sweet": {
+      "1": "(munch munch) Sweet! Like cotton candy.",
+      "2": "Mmm, melts in your mouth. Lies really are sweet.",
+      "3": "Crispy outside, soft inside… another one, please!",
+      "4": "Sweet, with a hint of caramel. Busted lies taste the best."
+    },
+    "bitter": {
+      "1": "So bitter…",
+      "2": "Ugh, that's what truth tastes like…",
+      "3": "(frowns) Bitter enough to cry… but worth remembering."
+    },
+    "tab": "Lies eaten",
+    "head": "{kind} ({taste})",
+    "headClaim": "{head}: \"{claim}\"",
+    "count": "Eaten {n} / {total} ({lies} lies, {truths} truths)",
+    "note": "Only the little dragon can see the lies. They're scattered along the whole journey. Walk up and investigate to eat one.",
+    "kind": {
+      "lie": "Lie",
+      "truth": "Truth"
+    },
+    "missing": "Not eaten yet: probably somewhere around \"{scene}\"",
+    "unknownScene": "???",
+    "taste": {
+      "lie": "sweet",
+      "truth": "bitter"
+    },
+    "clue": {
+      "scale": "(Dragon: …Wait, is that my scale? When did that fall off?)",
+      "bitten": "(Dragon: One bite was enough. \"We'll rotate the keys next month, for sure\"… that one wasn't fresh.)",
+      "fork": "(Dragon: My fork! \"Lies are best eaten hot.\" That's my line.)"
+    },
+    "item": {
+      "cache-quiet": {
+        "claim": "The cache only holds routing info. Nothing worth stealing in here…",
+        "fact": "The routing cache was holding several platform keys. One of them, a team admin's Legacy API Key, still worked, and it had no scope (permission limits) and no expiry date."
+      },
+      "config-unread": {
+        "claim": "Nobody ever reads what's in the config…",
+        "fact": "With the admin key from the routing cache, the attacker read the internal admin service's config. Sitting in it was a long-lived AWS root key, the most powerful key in the whole cloud account."
+      },
+      "no-public": {
+        "claim": "The production database has no public entrance, so it must be safe…",
+        "fact": "A scheduled cleanup job in the cluster had both a private network connection and over-privileged database credentials. Borrowing its identity was enough to get in."
+      },
+      "no-alarm": {
+        "fact": "Both times, the attacker used valid credentials and came in through official channels. Roughly 24 hours passed the first time, and 36 the second, without a single alert. Both breaches were found only after outside reports."
+      },
+      "all-rotated": {
+        "claim": "Every key got changed after August. Nothing to worry about now…",
+        "fact": "After August, only the keys confirmed as leaked and the GitHub App private key were rotated. The plaintext admin token and AWS keys in the config repository stayed the same. Zeabur's October report also admitted that its earlier line, \"all internal admin keys have been disabled or rotated,\" was incomplete."
+      },
+      "old-token": {
+        "claim": "That token is from 2024. Surely it doesn't work anymore…",
+        "fact": "The cluster admin token was created in January 2024, had no expiry date, and wasn't rotated after August. The admin interface was open to the internet too, so the attacker walked straight in."
+      },
+      "inner-net": {
+        "claim": "Any node that joins the internal network must be one of us…",
+        "fact": "Using the internal network admin credential it had stolen, the attacker joined its own node to Zeabur's internal network. The network rules let nodes like that reach the platform database."
+      },
+      "employee": {
+        "claim": "I'm an employee account, honest. Let me in…",
+        "fact": "It was impersonation. The attacker called the API as two accounts, one of them an employee's. Zeabur's assessment: the login credentials were forged with a signing key the attacker had read."
+      },
+      "same-keys": {
+        "fact": "October used the very keys August never changed. Rotation has to cover every secret the attacker could have touched, not just the ones confirmed as leaked."
+      },
+      "lesson": {
+        "fact": "The biggest problem was admin credentials: they weren't stored or scoped properly. Long-lived, over-privileged credentials kept in plaintext turned one compromised service into a platform-wide leak."
+      }
+    },
+    "ach": {
+      "title": "Lie gourmet",
+      "body": "The little dragon ate every lie along the way, and swallowed the bitter truths too."
+    }
+  }
+}

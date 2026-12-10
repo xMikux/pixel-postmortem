@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.causes.name",
+  "bg": "room-ending",
+  "walk": [[60, 196, 520, 128], [196, 162, 248, 40], [284, 320, 72, 30]],
+  "ambient": "motes",
+  "entry": [320, 300],
+  "enterLines": ["scene.causes.enter1", "scene.causes.enter2", "scene.causes.enter3"],
+  "objects": [
+    {"id": "impact-big", "sprite": "notice-board", "x": 122, "y": 226, "foot": [40, 8], "label": "scene.causes.impactBig.label", "lines": ["scene.causes.impactBig.l1"], "impact": "big"},
+    {"id": "impact-list", "sprite": "notice-board", "x": 518, "y": 226, "foot": [40, 8], "label": "scene.causes.impactList.label", "lines": ["scene.causes.impactList.l1"], "impact": "list"},
+    {"id": "pedestal-1", "sprite": "pedestal", "x": 160, "y": 290, "foot": [34, 10], "label": "scene.causes.cause1.label", "lines": ["scene.causes.cause1.title"], "pedestal": 1},
+    {"id": "pedestal-2", "sprite": "pedestal", "x": 240, "y": 268, "foot": [34, 10], "label": "scene.causes.cause2.label", "lines": ["scene.causes.cause2.title"], "pedestal": 2},
+    {"id": "pedestal-3", "sprite": "pedestal", "x": 320, "y": 256, "foot": [34, 10], "label": "scene.causes.cause3.label", "lines": ["scene.causes.cause3.title"], "pedestal": 3},
+    {"id": "pedestal-4", "sprite": "pedestal", "x": 400, "y": 268, "foot": [34, 10], "label": "scene.causes.cause4.label", "lines": ["scene.causes.cause4.title"], "pedestal": 4},
+    {"id": "pedestal-5", "sprite": "pedestal", "x": 480, "y": 290, "foot": [34, 10], "label": "scene.causes.cause5.label", "lines": ["scene.causes.cause5.title"], "pedestal": 5},
+    {"id": "door-platformdb", "sprite": "none", "x": 320, "y": 346, "mark": "exit", "dir": "down", "labelOffset": [0, -40], "label": "obj.doorPlatformdb.label", "verb": "enter", "door": {"to": "platformdb", "at": [516, 262]}},
+    {"id": "door-defend", "sprite": "none", "x": 320, "y": 168, "mark": "exit", "dir": "up", "label": "obj.doorDefend.label", "verb": "enter", "door": {"to": "defend", "at": [394, 250], "requires": "causes"}}
+  ]
+}

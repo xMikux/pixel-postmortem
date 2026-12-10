@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FestivalSceneFields",
+  "description": "謝幕（`features/festival.js`）看的場景物件欄位。",
+  "definitions": {
+    "lateLabel": {"description": "謝幕前不畫標籤", "type": "boolean"}
+  }
+}

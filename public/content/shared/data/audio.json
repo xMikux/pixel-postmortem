@@ -1,0 +1,57 @@
+{
+  "$schema": "../../schema/data/audio.schema.json",
+  "audio": {
+    "volume": 0.25,
+    "sfxVolume": 0.25,
+    "fadeMs": 1200,
+    "title": "oboro",
+    "tracks": {
+      "oboro": "/audio/ccby/peritune-oboro2-loop.mp3",
+      "stageSelect": "/audio/cc0/junkala-stage-select.mp3",
+      "nighttide": "/audio/ccby/avgvsta-nighttide-waltz.mp3",
+      "rebels": "/audio/ccby/avgvsta-rebels-be.mp3",
+      "build": "/audio/cc0/junkala-level1.mp3",
+      "stage1": "/audio/cc0/junkala-stage-1.mp3",
+      "emperor": "/audio/ccby/avgvsta-enter-the-emperor.mp3",
+      "rerun": "/audio/cc0/junkala-level3.mp3",
+      "dungeon": "/audio/ccby/avgvsta-dungeon.mp3",
+      "battle": "/audio/cc0/junkala-boss-fight.mp3",
+      "finale": "/audio/ccby/avgvsta-finale.mp3",
+      "victory": "/audio/ccby/avgvsta-victory.mp3",
+      "festival": "/audio/ccby/peritune-ohayashi2a-loop.mp3"
+    },
+    "scenes": {
+      "lobby": "oboro",
+      "services": "stageSelect",
+      "cache": "nighttide",
+      "mgmt": "rebels",
+      "cluster": "build",
+      "proddb": "stage1",
+      "interlude": "emperor",
+      "octgate": "rerun",
+      "octcluster": "dungeon",
+      "platformdb": "battle",
+      "causes": "finale",
+      "defend": "victory",
+      "plaza": "festival",
+      "devroom": "nighttide"
+    },
+    "replay": {
+      "default": "rerun",
+      "octgate": "battle"
+    },
+    "sfx": {
+      "select": "/audio/cc0/sfx-select1.wav",
+      "card": "/audio/cc0/sfx-coin1.wav",
+      "clear": "/audio/original/jingle-clear.wav",
+      "fail": "/audio/original/jingle-fail.wav",
+      "replay": "/audio/cc0/sfx-powerup1.wav"
+    },
+    "cues": {
+      "intro": "/audio/original/intro-noir.wav",
+      "introResume": "/audio/original/intro-resume.wav",
+      "travelLoop": "/audio/original/travel-loop.wav",
+      "travelArrive": "/audio/original/travel-arrive.wav"
+    }
+  }
+}

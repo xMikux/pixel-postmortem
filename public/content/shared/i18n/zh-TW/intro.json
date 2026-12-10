@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "intro": {
+    "logo": {
+      "title": "PIXEL POSTMORTEM",
+      "titleStacked": "PIXEL\nPOSTMORTEM",
+      "tag": "調查檔案 2026"
+    },
+    "start": "調查開始",
+    "resume": "回到「{room}」",
+    "skipKeys": "按任意鍵跳過",
+    "spoken": "{title}：{subtitle}。{start}",
+    "skipTouch": "點一下跳過"
+  }
+}

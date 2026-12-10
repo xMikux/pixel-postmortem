@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "dragon": {
+    "murmur1": "(munch munch)",
+    "murmur2": "(sniff sniff)",
+    "murmur3": "Any lies to eat today?",
+    "sniff": "…I smell a lie around here.",
+    "card": {
+      "title": "Easter egg: The lie-eating dragon is here",
+      "body": "Word is she only eats lies. This whole city is about security incidents, so there should be plenty to go around."
+    },
+    "clues": {
+      "scale": {
+        "label": "Silver Scale",
+        "body": "A silver scale on the floor, still warm to the touch. Rumor has it a little lie-eating dragon has been seen around here lately."
+      },
+      "bitten": {
+        "label": "Nibbled Note",
+        "body": "The note says \"We'll rotate the keys next month, for sure.\" A tiny bite is missing from the corner. Looks like that line wasn't fresh enough."
+      },
+      "fork": {
+        "label": "Little Fork",
+        "body": "A tiny silver fork, next to a note that reads: \"Lies are best eaten hot.\""
+      }
+    }
+  }
+}

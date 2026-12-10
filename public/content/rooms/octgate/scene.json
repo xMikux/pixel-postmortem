@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.octgate.name",
+  "bg": "room-octgate",
+  "walk": [58, 224, 525, 83],
+  "ambient": "embers",
+  "entry": [320, 296],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 200, "y": 270, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.octgate.intro1", "replay.octgate.intro2"]},
+    {"id": "gong", "sprite": "prop-gong", "x": 84, "y": 296, "label": "obj.gong.label", "lines": ["obj.gong.l1", "obj.gong.l2", "obj.gong.l3", "obj.gong.l4"], "cycle": true},
+    {"id": "scarecrow", "sprite": "prop-scarecrow", "x": 556, "y": 296, "label": "obj.scarecrow.label", "lines": ["obj.scarecrow.l1"]},
+    {"id": "door-interlude", "sprite": "none", "x": 320, "y": 330, "mark": "exit", "dir": "down", "label": "obj.doorInterlude2.label", "labelOffset": [0, -40], "verb": "enter", "door": {"to": "interlude", "at": [356, 300]}},
+    {"id": "door-octcluster", "sprite": "none", "x": 323, "y": 198, "mark": "exit", "dir": "up", "label": "obj.doorOctcluster.label", "verb": "enter", "door": {"to": "octcluster", "at": [206, 296], "requires": "octgate"}}
+  ],
+  "replay": {
+    "kind": "reach",
+    "title": "replay.octgate.title",
+    "goal": "replay.octgate.goal",
+    "spawn": [100, 300],
+    "outro": ["replay.octgate.outro1"],
+    "objects": [
+      {"id": "gate", "sprite": "none", "x": 323, "y": 198, "label": "replay.octgate.gate", "target": true}
+    ],
+    "sensors": [[240, 211], [406, 211]],
+    "sensorsOff": true,
+    "sensorLook": {"radius": 60, "float": "replay.octgate.float.look"},
+    "timeLimit": 40
+  }
+}

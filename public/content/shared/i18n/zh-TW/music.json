@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "music": {
+    "settings": "音量",
+    "music": "音樂",
+    "sfx": "音效",
+    "mute": "靜音",
+    "rowLabel": "{kind}：{action}",
+    "unmute": "取消靜音",
+    "percent": "{n}%",
+    "hint": "第一次點一下或按任一鍵之後才會有聲音。",
+    "aboutHeading": "音樂與音效",
+    "aboutNote": "音樂與音效的作者和授權列在下面，要另外使用請照各自的授權。",
+    "by": "作者：",
+    "license": "授權：",
+    "source": "來源：",
+    "trackSep": "、",
+    "changes": "更動：",
+    "fontHeading": "字型",
+    "fromCollection": "（專輯《{name}》）",
+    "unchanged": "沒有更動",
+    "copyright": "著作權：",
+    "name": "名稱："
+  }
+}

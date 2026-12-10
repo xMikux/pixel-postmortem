@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.services.name",
+  "bg": "room-services",
+  "walk": [112, 142, 419, 184],
+  "ambient": "steam",
+  "entry": [264, 292],
+  "enterLines": ["scene.services.enter1"],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 320, "y": 262, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.services.intro1", "replay.services.intro2", "replay.services.intro3"]},
+    {"id": "svc-sign", "sprite": "sign-b", "x": 320, "y": 206, "label": "obj.svcSign.label", "lines": ["obj.svcSign.l1"]},
+    {"id": "forklift", "sprite": "prop-forklift", "x": 186, "y": 268, "label": "obj.forklift.label", "lines": ["obj.forklift.l1"], "foot": [36, 10]},
+    {"id": "barrel", "sprite": "prop-barrel", "x": 422, "y": 272, "label": "obj.barrel.label", "lines": ["obj.barrel.l1", "obj.barrel.l2", "obj.barrel.l3", "obj.barrel.l4"], "cycle": true},
+    {"id": "crate-1", "sprite": "crate", "x": 122, "y": 262, "label": "obj.crate.label", "lines": ["obj.crate.l1"]},
+    {"id": "crate-2", "sprite": "crate", "x": 484, "y": 252, "label": "obj.crate.label", "lines": ["obj.crate.l1"]},
+    {"id": "door-lobby", "sprite": "none", "x": 320, "y": 334, "mark": "exit", "dir": "down", "labelOffset": [0, -40], "label": "obj.doorLobby.label", "verb": "enter", "door": {"to": "lobby", "at": [328, 252]}},
+    {"id": "door-cache", "sprite": "none", "x": 390, "y": 150, "mark": "mat", "dir": "up", "label": "obj.doorCache.label", "verb": "enter", "door": {"to": "cache", "at": [318, 280], "requires": "services"}}
+  ],
+  "replay": {
+    "kind": "hp",
+    "title": "replay.services.title",
+    "goal": "replay.services.goal",
+    "spawn": [320, 262],
+    "outro": ["replay.services.outro1"],
+    "objects": [
+      {"id": "svc-a", "sprite": "service", "x": 134, "y": 202, "label": "replay.services.svc.sshd", "immune": true},
+      {"id": "svc-b", "sprite": "service-b", "x": 205, "y": 202, "label": "replay.services.svc.nginx", "hp": 5},
+      {"id": "svc-c", "sprite": "service-c", "x": 275, "y": 202, "label": "replay.services.svc.cron", "immune": true},
+      {"id": "svc-d", "sprite": "service-d", "x": 365, "y": 202, "label": "replay.services.svc.journald", "immune": true},
+      {"id": "svc-e", "sprite": "service-c", "x": 506, "y": 202, "label": "replay.services.svc.postgresql", "hp": 5},
+      {"id": "svc-f", "sprite": "service-b", "x": 134, "y": 320, "label": "replay.services.svc.containerd", "immune": true},
+      {"id": "svc-g", "sprite": "service", "x": 275, "y": 320, "label": "replay.services.svc.coredns", "hp": 5},
+      {"id": "svc-nextchat", "sprite": "service-d", "x": 435, "y": 320, "label": "replay.services.svc.nodejs", "hp": 8, "target": true, "clearedSprite": "nextchat", "clearedLabel": "replay.services.svc.nextchat"},
+      {"id": "svc-h", "sprite": "service", "x": 435, "y": 202, "label": "replay.services.svc.kubelet", "immune": true},
+      {"id": "svc-i", "sprite": "service-c", "x": 205, "y": 320, "label": "replay.services.svc.kubeproxy", "immune": true},
+      {"id": "svc-j", "sprite": "service-b", "x": 365, "y": 320, "label": "replay.services.svc.apiserver", "hp": 5},
+      {"id": "svc-k", "sprite": "service", "x": 506, "y": 320, "label": "replay.services.svc.redis", "hp": 5}
+    ],
+    "shuffle": true,
+    "timeLimit": 90,
+    "hintAfter": 2,
+    "hintAfterMs": 30000,
+    "hintToast": "replay.services.hint",
+    "floats": {
+      "immune": "replay.services.float.immune",
+      "noexec": "replay.services.float.noexec"
+    }
+  }
+}

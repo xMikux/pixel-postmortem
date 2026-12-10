@@ -1,0 +1,107 @@
+// @ts-check
+// 手機直式的兩個小調整（Task FX21，RV1 審查的 R19、R20）。
+//   R19：直式手機上方資訊列放不下「點地板走路，點東西調查」（#tip 在窄螢幕藏起來）。
+//        第一次進大廳、對話與面板都關掉之後，跳一次 toast（字沿用 core 的 ui.hintTouch，中英都有）。
+//        跳過就記在存檔 ext.mobilehints.touchHint，之後不再跳；「從頭開始」清掉 ext，新的一輪會再跳一次。
+//   R20：直式手機重播時，HUD 只留一行（標題＋倒數＋離開），目標搬到下方動作列（#dock-goal，取代面對的物件名稱）。
+//        #app 加上 has-replay-hud，版面規則在 css/mobilehints.css；寬螢幕（is-whole）與手機橫放（is-compact）不變。
+// 「手機直式」＝觸控裝置（pointer: coarse）、縮放是鏡頭跟著角色（layout.whole 是 false）、不是橫放的併列（compact）。
+/** @import { Ctx } from '../../../../types/ctx' */
+import { defineFeature } from '../registry.js';
+import { $, coarse } from '../../engine/dom.js';
+
+const ID = 'mobilehints';
+const CSS_HREF = '/css/mobilehints.css';
+export const HINT_KEY = 'ui.hintTouch';
+export const HINT_SCENE = 'lobby';
+export const REPLAY_CLASS = 'has-replay-hud';
+
+/**
+ * 是不是手機直式（純函式）。
+ * @param {{ whole?: boolean, compact?: boolean } | null | undefined} layout @param {boolean} touch @param {number} w @param {number} h
+ */
+export function isPhonePortrait(layout, touch, w, h) {
+  return Boolean(touch && layout && !layout.whole && !layout.compact && h > w);
+}
+
+/**
+ * 這一幀要不要跳操作提示（純函式）。
+ * @param {{ pending: boolean, shown: boolean, portrait: boolean, sceneId: string, blocked: boolean }} s
+ */
+export function shouldShowHint({ pending, shown, portrait, sceneId, blocked }) {
+  return pending && !shown && portrait && sceneId === HINT_SCENE && !blocked;
+}
+
+let pending = false;
+let lastGoal = '';
+
+/** @param {Ctx} ctx */
+function portrait(ctx) {
+  return isPhonePortrait(ctx.layout, coarse(), globalThis.innerWidth ?? 0, globalThis.innerHeight ?? 0);
+}
+
+/** @param {Ctx} ctx */
+function hintShown(ctx) {
+  return Boolean(ctx.featureData?.(ID)?.touchHint);
+}
+
+export default defineFeature({
+  id: ID,
+  order: { after: ['replay'] }, // drawOverlay 抄 replay 剛寫好的目標
+
+  init() {
+    const doc = globalThis.document;
+    if (!doc) return;
+    if (!doc.querySelector(`link[href="${CSS_HREF}"]`)) {
+      const link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = CSS_HREF;
+      doc.head.append(link);
+    }
+    const focus = doc.getElementById('dock-focus');
+    if (focus && !doc.getElementById('dock-goal')) {
+      const goal = doc.createElement('span');
+      goal.id = 'dock-goal';
+      goal.setAttribute('aria-hidden', 'true'); // 同一句在 #hud-goal 裡已經有了
+      focus.after(goal);
+    }
+  },
+
+  onStart() {
+    pending = false;
+    lastGoal = '';
+  },
+
+  /** @param {Ctx} ctx @param {{ sceneId: string, reason: string }} info */
+  onEnterScene(ctx, { sceneId, reason }) {
+    if (sceneId === HINT_SCENE && (reason === 'start' || reason === 'travel') && !hintShown(ctx)) pending = true;
+  },
+
+  /** @param {Ctx} ctx */
+  tick(ctx) {
+    if (!pending) return;
+    const blocked = Boolean(ctx.busy || ctx.dialog?.open || ctx.sheet?.isOpen || ctx.game?.replay);
+    if (!shouldShowHint({ pending, shown: hintShown(ctx), portrait: portrait(ctx), sceneId: ctx.game?.sceneId ?? '', blocked })) {
+      if (ctx.game?.sceneId !== HINT_SCENE) pending = false; // 離開大廳就等下次進來
+      return;
+    }
+    pending = false;
+    ctx.showToast?.(ctx.t(HINT_KEY));
+    ctx.setFeatureData?.(ID, { ...(ctx.featureData?.(ID) ?? {}), touchHint: true });
+  },
+
+  /** 每一幀：重播 HUD 開著時，#app 加 has-replay-hud，目標抄到 #dock-goal（有變才改 DOM）。 @param {Ctx} ctx */
+  drawOverlay(ctx) {
+    const hud = $('replay-hud');
+    const app = $('app');
+    if (!hud || !app) return;
+    const on = Boolean(ctx.game?.replay) && !hud.hidden;
+    app.classList.toggle(REPLAY_CLASS, on);
+    const text = on ? ($('hud-goal')?.textContent ?? '') : '';
+    if (text !== lastGoal) {
+      lastGoal = text;
+      const goal = $('dock-goal');
+      if (goal) goal.textContent = text;
+    }
+  },
+});

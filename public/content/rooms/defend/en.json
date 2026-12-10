@@ -1,0 +1,212 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "defend": {
+      "name": "Your Turn to Defend",
+      "enter1": "Now you're Zeabur's security lead. The attacker is about to come back the same way.",
+      "enter2": "There are six defenses you could build, but the budget covers only three: the same number the whole class managed to finish on December 8.",
+      "enter3": "Walk up to a defense to read about it, then build it or tear it down. Once three are up, find the attacker's shadow on the left and let it try again.",
+      "attacker": {
+        "label": "Attacker's Shadow",
+        "l1": "The attacker is waiting."
+      },
+      "wall": {
+        "label": "Unfinished Wall from Dec 8",
+        "l1": "A wall the class left half-built on December 8. Tap it to help finish it."
+      },
+      "db": {
+        "label": "Database Entrance",
+        "l1": "The way into the database. If none of your defenses stop the attacker's shadow, this is where it ends up."
+      }
+    }
+  },
+  "obj": {
+    "doorCauses": {
+      "label": "Back to Impact & Root Causes"
+    },
+    "doorPlaza": {
+      "label": "To the Festival Plaza",
+      "soon": "The Festival Plaza is still under construction."
+    }
+  },
+  "defense": {
+    "m1": {
+      "title": "No platform credentials in the routing cache",
+      "short": "Clear Cached Credentials",
+      "step": "August, lateral movement",
+      "tool": "",
+      "toolNote": ""
+    },
+    "m2": {
+      "title": "No keys in configs; scoped keys",
+      "short": "Lock Keys in a Vault",
+      "step": "August, privilege escalation",
+      "tool": "Key Vault",
+      "toolNote": "Secrets stay out of config files and are fetched at runtime (scopes still need their own authorization design)"
+    },
+    "m3": {
+      "title": "Logs into Sentinel with analytics rules; endpoint detection on servers",
+      "short": "Install Alarms",
+      "step": "August, privilege escalation; October, path B",
+      "tool": "Sentinel, Defender XDR",
+      "toolNote": "Sentinel analytics rules query the logs on a schedule; Defender for Endpoint, part of Defender XDR, watches behavior on the servers. Suspicious activity raises an alert"
+    },
+    "m4": {
+      "title": "Admin interface off the public internet",
+      "short": "Lock the Admin Interface",
+      "step": "October, path A",
+      "tool": "Entra ID Conditional Access, PIM",
+      "toolNote": "The admin interface signs in with Microsoft Entra accounts and allows only trusted IP ranges and compliant devices; admin rights must be activated before use; old tokens still have to be revoked separately"
+    },
+    "m5": {
+      "title": "Close public SSH",
+      "short": "Shut the SSH Gate",
+      "step": "October, path B",
+      "tool": "Defender for Cloud",
+      "toolNote": "Keeps checking configurations and recommends restricting SSH from the internet"
+    },
+    "m6": {
+      "title": "Least privilege for database accounts",
+      "short": "Least Privilege for the DB",
+      "step": "Data theft, both times",
+      "tool": "Use least privilege access",
+      "toolNote": "A Zero Trust principle: only the access the job needs"
+    },
+    "stepLabel": "Works on: {step}",
+    "toolLabel": "Tools that could help: {tool}",
+    "toolAssume": "These tools are hypothetical: the official reports don't say Zeabur used any of them. This only imagines how they could have helped.",
+    "build": "Build this ({n} / 3)",
+    "unbuild": "Tear it down",
+    "full": "No slots left (3 / 3). Tear one down first to build this one.",
+    "builtTag": "Built",
+    "count": "Built {n} / 3",
+    "builtToast": "Built: {name} ({n} / 3)",
+    "removedToast": "Torn down: {name} ({n} / 3)",
+    "ready": "All three are up. Find the attacker's shadow and let it try again.",
+    "notReady": "Only {n} / 3 built. The budget covers three, so use it all.",
+    "go": "Let the attacker try again",
+    "runBanner": "The attacker tries again",
+    "initial": "The initial access can't be stopped either time: in August the flaw was in a service a user deployed, and in October Zeabur couldn't determine how the credentials leaked.",
+    "lane": {
+      "aug": "August",
+      "octA": "October, path A",
+      "octB": "October, path B"
+    },
+    "laneStop": "{lane}: stopped at step {n}, \"{step}.\"",
+    "laneLeak": "{lane}: made it all the way to the database.",
+    "laneLeakLimit": "{lane}: reached the database, but could read less of it.",
+    "stamp": {
+      "block": "Blocked!",
+      "limit": "Limited",
+      "detect": "Alarm!",
+      "none": "Walked through",
+      "db": "Reached the DB"
+    },
+    "steps": {
+      "s1": {
+        "when": "August",
+        "title": "Lateral movement"
+      },
+      "s2": {
+        "when": "August",
+        "title": "Privilege escalation"
+      },
+      "s3": {
+        "when": "October, path A",
+        "title": "Into the shared cluster"
+      },
+      "s4": {
+        "when": "October, path B",
+        "title": "Logging into GCP servers"
+      },
+      "s5": {
+        "when": "Both times",
+        "title": "Data theft"
+      }
+    },
+    "script": {
+      "s1": {
+        "block": "Step one, August's lateral movement: you cleared the keys out of the cache. Blocked.",
+        "none": "Step one, August's lateral movement: the keys are still in the cache, and the attacker walks right through."
+      },
+      "s2": {
+        "limit": "Step two, privilege escalation: the key is in the vault, but other AWS keys are still in the config, so this only limits the damage.",
+        "detect": "Step two, privilege escalation: not stopped, but the alarm goes off, so it's caught early.",
+        "none": "Step two, privilege escalation: no vault, no alarm. Straight through."
+      },
+      "s3": {
+        "block": "Step three, October path A into the shared cluster: the admin interface is locked, so even with the token the attacker can't connect. Blocked.",
+        "none": "Step three, October path A into the shared cluster: the admin interface is still open to the internet, and the attacker walks in with the token."
+      },
+      "s4": {
+        "block": "Step four, path B into the GCP servers: public SSH is closed, so even the password won't get them in. Blocked.",
+        "detect": "Step four, path B into the GCP servers: SSH is still open and the attacker logs in, but the alarm goes off, so it's caught early.",
+        "none": "Step four, path B into the GCP servers: SSH is open and there's no alarm. Straight through."
+      },
+      "s5": {
+        "limit": "Last step, data theft: the database account has least privilege, so less can be read. But it can't stop the theft.",
+        "none": "Last step, data theft: the database account was never trimmed down, so the attacker can read everything."
+      }
+    },
+    "sum": {
+      "lead": "Across the five steps, your three defenses ",
+      "block": "blocked {n}",
+      "limit": "limited {n}",
+      "detect": "caught {n} early",
+      "none": "left {n} undefended",
+      "sep": ", ",
+      "pairSep": " and ",
+      "lastSep": ", and ",
+      "end": "."
+    },
+    "mine": {
+      "block": "Stopped the attacker!",
+      "limit": "Limited the damage.",
+      "detect": "Caught it early.",
+      "idle": "Didn't come into play: another defense stopped the attacker before or at its step."
+    },
+    "outcome": {
+      "safe": "All three routes were blocked. The attacker never reached the database.",
+      "leak": "The attacker still reached the database."
+    },
+    "resultTitle": "The attacker tried again: results",
+    "stepsTitle": "The five steps, one by one",
+    "lanesTitle": "The three routes",
+    "mineTitle": "Your three defenses",
+    "mineRow": "{name}: {verdict}",
+    "continue": "Continue",
+    "rechoose": "You can go back and choose again to see what other combinations do.",
+    "tried": "Combinations tried: {n} / 20",
+    "reveal": {
+      "l1": "The answer: the three that actually block are clearing keys from the cache, taking the admin interface off the internet, and closing public SSH.",
+      "hits3": "You picked all three.",
+      "hits2": "You picked two of them.",
+      "hits1": "You picked only one of them.",
+      "hits0": "You picked none of them.",
+      "l2": "Zeabur did all three in the end, but only after the incidents.",
+      "l3": "So what was missing wasn't tools. It was management: rotate widely enough, rotate systems that are being retired too, and give every known issue an owner and a deadline.",
+      "doneTitle": "The three that work: done only after the fact",
+      "done1": "No platform credentials in the routing cache",
+      "done1When": "Old cached credentials cleared only after the August incident",
+      "done2": "Admin interface off the public internet",
+      "done2When": "Restricted from 14:43 UTC on October 15, after the investigation began",
+      "done3": "Close public SSH",
+      "done3When": "Blocked only at 20:36 UTC on October 15",
+      "missingTitle": "What was always missing: management",
+      "missing1": "Rotate every secret the attacker might have touched",
+      "missing2": "Rotate credentials for systems being retired, too",
+      "missing3": "Give every known issue an owner and a deadline",
+      "doorOpen": "The door to the Festival Plaza is open. You can also stay and try other combinations."
+    },
+    "lockedDoor": "Still locked. Build three defenses, let the attacker try again, and see the results first.",
+    "wall": {
+      "progress": "{n} / {total}",
+      "add": "+{n}",
+      "done98": "200 / 200. That day it stopped at 98 bricks. The other 102 are yours.",
+      "done83": "200 / 200. On December 8 it only got to 83 bricks, the shortest of the three.",
+      "done147": "200 / 200. This was the closest to done that day, just 53 bricks short.",
+      "allDone": "All three are finished. Too bad real budgets don't grow just because you tap a few more times.",
+      "finished": "This one's done: 200 / 200."
+    }
+  }
+}

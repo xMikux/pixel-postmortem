@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.cache.name",
+  "bg": "room-cache",
+  "walk": [44, 147, 552, 149],
+  "ambient": "bits",
+  "entry": [318, 280],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 320, "y": 226, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.cache.intro1", "replay.cache.intro2"]},
+    {"id": "router", "sprite": "router", "x": 83, "y": 230, "label": "obj.router.label", "lines": ["obj.router.l1"]},
+    {"id": "rack", "sprite": "rack", "x": 557, "y": 234, "label": "obj.rack.label", "lines": ["obj.rack.l1"]},
+    {"id": "ups", "sprite": "prop-ups", "x": 162, "y": 232, "label": "obj.ups.label", "lines": ["obj.ups.l1"]},
+    {"id": "cables", "sprite": "prop-cables", "x": 478, "y": 232, "label": "obj.cables.label", "lines": ["obj.cables.l1", "obj.cables.l2", "obj.cables.l3", "obj.cables.l4"], "cycle": true},
+    {"id": "door-services", "sprite": "none", "x": 318, "y": 318, "mark": "exit", "dir": "down", "labelOffset": [0, -40], "label": "obj.doorServices2.label", "verb": "enter", "door": {"to": "services", "at": [398, 220]}},
+    {"id": "door-mgmt", "sprite": "none", "x": 76, "y": 150, "mark": "exit", "dir": "up", "label": "obj.doorMgmt.label", "verb": "enter", "door": {"to": "mgmt", "at": [320, 300], "requires": "cache"}}
+  ],
+  "replay": {
+    "kind": "lottery",
+    "title": "replay.cache.title",
+    "goal": "replay.cache.goal",
+    "spawn": [320, 226],
+    "outro": ["replay.cache.outro1"],
+    "objects": [
+      {"id": "key-1", "sprite": "chest", "x": 96, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-2", "sprite": "chest", "x": 160, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-3", "sprite": "chest", "x": 224, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-4", "sprite": "chest", "x": 288, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-5", "sprite": "chest", "x": 352, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-6", "sprite": "chest", "x": 416, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-7", "sprite": "chest", "x": 480, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-8", "sprite": "chest", "x": 544, "y": 170, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-9", "sprite": "chest", "x": 96, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-10", "sprite": "chest", "x": 160, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-11", "sprite": "chest", "x": 224, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-12", "sprite": "chest", "x": 288, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-13", "sprite": "chest", "x": 352, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-14", "sprite": "chest", "x": 416, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-15", "sprite": "chest", "x": 480, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]},
+      {"id": "key-16", "sprite": "chest", "x": 544, "y": 282, "label": "replay.cache.key", "solid": true, "foot": [30, 8]}
+    ],
+    "timeLimit": 90,
+    "winAt": [11, 13],
+    "aliveAt": [0.3, 0.65],
+    "cooldownMs": 1500,
+    "floats": {
+      "dead": "replay.cache.float.dead",
+      "alive": "replay.cache.float.alive",
+      "again": "replay.cache.float.again",
+      "busy": "replay.cache.float.busy"
+    }
+  }
+}

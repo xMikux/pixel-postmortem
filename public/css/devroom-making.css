@@ -1,0 +1,260 @@
+/* 開發者小房間的水晶球：製作紀錄面板（features/devroom-making.js，Task DR-4）。
+   面板本身是 sheet.js 的 showPanel，這裡只管裡面的三屏。翻頁列的樣子沿用 event1208.css。
+   配色用 tokens.css 的變數；長條一格一格的，不用圓角與漸層模糊。
+   數字從霧裡浮出來（.dm-rise）；系統「減少動態效果」或 ctx.reduced() 時（.dm.is-still）直接顯示。
+   手機直式（寬 ≤ 560px）面板佔滿整個畫面。 */
+
+.sheet-panel:has(.dm) {
+  width: min(100%, 760px);
+  /* 三屏一樣高，翻頁時面板不會跳 */
+  height: min(700px, 100vh - 32px);
+  height: min(700px, 100dvh - 32px);
+}
+.sheet-panel:has(.dm) #sheet-body { flex: 1; }
+
+.dm {
+  --dm-page-h: min(560px, 100dvh - 134px);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-height: var(--dm-page-h);
+  min-width: 0;
+}
+.dm-title { margin: 0; color: var(--paper); font-size: 18px; font-weight: normal; line-height: 1.3; }
+.dm-page { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.dm-page p { margin: 0; }
+.dm-h { margin: 0 0 6px; color: var(--gold); font-size: 15px; font-weight: normal; }
+
+/* ── 從霧裡浮出來 ── */
+.dm-rise { animation: dm-emerge 900ms steps(6, end) both; animation-delay: calc(var(--i, 0) * 220ms + 150ms); }
+@keyframes dm-emerge {
+  0% { opacity: 0; filter: blur(5px); transform: translateY(8px); }
+  60% { opacity: .7; filter: blur(2px); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+.dm.is-still .dm-rise,
+.dm.is-still .dm-mist,
+.dm.is-still .dm-bar-fill { animation: none; }
+
+/* ── 第一屏：水晶球 ── */
+.dm-orb { --size: min(330px, 82vw, var(--dm-page-h) - 200px); display: grid; justify-items: center; padding-top: 4px; }
+.dm-glass {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  min-width: 220px;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  /* 一圈一圈的硬邊：像素畫的球，不用平滑漸層 */
+  background: radial-gradient(circle at 50% 50%,
+    #2f4590 0 34%, var(--navy) 34% 52%, #222c5c 52% 66%, #1d2347 66% 80%, var(--ink) 80% 100%);
+  box-shadow: 0 0 0 3px var(--steel), 0 0 0 6px var(--ink), 0 0 0 9px rgba(115, 239, 247, .18);
+}
+/* 霧：一格一格的點，打開時從濃到淡、慢慢飄 */
+.dm-mist {
+  position: absolute;
+  inset: -10%;
+  background:
+    repeating-linear-gradient(0deg, rgba(148, 176, 194, .16) 0 4px, transparent 4px 12px),
+    repeating-linear-gradient(90deg, rgba(148, 176, 194, .16) 0 4px, transparent 4px 16px);
+  opacity: .35;
+  animation: dm-clear 1600ms steps(8, end) both;
+  pointer-events: none;
+}
+@keyframes dm-clear {
+  0% { opacity: 1; transform: translate(-4%, 3%); background-color: rgba(148, 176, 194, .45); }
+  100% { opacity: .35; transform: none; background-color: transparent; }
+}
+/* 左上的反光：兩塊小方塊 */
+.dm-shine {
+  position: absolute;
+  left: 22%;
+  top: 16%;
+  width: 18px;
+  height: 10px;
+  background: rgba(244, 244, 244, .55);
+  box-shadow: -10px 12px 0 -2px rgba(244, 244, 244, .35);
+  pointer-events: none;
+}
+/* 底座：兩層台階 */
+.dm-stand {
+  width: calc(var(--size, 300px) * .5);
+  min-width: 120px;
+  height: 22px;
+  margin-top: 4px;
+  background: var(--gold-dark);
+  clip-path: polygon(14% 0, 86% 0, 86% 40%, 100% 40%, 100% 100%, 0 100%, 0 40%, 14% 40%);
+  box-shadow: inset 0 4px 0 var(--gold);
+}
+.dm-bigs { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; text-align: center; }
+.dm-big { display: grid; gap: 2px; }
+.dm-big strong { color: var(--gold); font-size: 36px; font-weight: normal; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 var(--ink); }
+.dm-big span { color: var(--mist); font-size: 13px; }
+.dm-line { color: var(--paper); font-size: 15px; line-height: 1.6; text-align: center; }
+.dm-note { text-align: center; font-size: 12px; }
+
+/* ── 橫條 ── */
+.dm-bar { display: block; height: 14px; background: rgba(86, 108, 134, .22); min-width: 0; }
+.dm-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: repeating-linear-gradient(90deg, var(--bar, var(--gold)) 0 3px, transparent 3px 4px);
+  transform-origin: left center;
+  animation: dm-grow 700ms steps(7, end) both;
+  animation-delay: 250ms;
+}
+@keyframes dm-grow { from { transform: scaleX(0); } to { transform: none; } }
+.dm-bar.is-gold { --bar: var(--gold); }
+.dm-bar.is-lime { --bar: var(--lime); }
+.dm-bar.is-cyan { --bar: var(--cyan); }
+.dm-bar.is-steel { --bar: var(--mist); }
+
+/* ── 第二屏：兩個版本 ── */
+.dm-phases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dm-phase { display: grid; gap: 4px; padding: 8px 12px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); }
+.dm-phase-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; line-height: 1.4; }
+.dm-phase-name { color: var(--paper); }
+.dm-phase-meta { color: var(--cyan); font-variant-numeric: tabular-nums; }
+.dm-phase-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.dm-phase-row .dm-bar { height: 18px; }
+.dm-phase-hours { color: var(--gold); font-size: 16px; white-space: nowrap; min-width: 4.5em; text-align: end; font-variant-numeric: tabular-nums; }
+
+.dm-miles { min-width: 0; }
+.dm-group { margin: 0 0 2px; color: var(--mist); font-size: 12px; font-weight: normal; }
+.dm-mile-list { list-style: none; margin: 0 0 8px; padding: 0 0 0 8px; display: grid; gap: 2px; box-shadow: inset 3px 0 0 var(--gold-dark); }
+.dm-mile-list[data-phase="public"] { box-shadow: inset 3px 0 0 var(--lime); }
+.dm-mile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 4.2em;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dm-mile:nth-child(odd) { background: rgba(51, 60, 87, .45); }
+.dm-mile-name { color: var(--paper); overflow-wrap: anywhere; }
+.dm-mile-when { color: var(--mist); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dm-mile-hours { color: var(--gold); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ── 第三屏：依模型 ── */
+.dm-models, .dm-models-head {
+  --cols: minmax(0, 38%) minmax(24px, 1fr) 4.4em 4.6em;
+}
+.dm-models.is-nocost, .dm-models-head.is-nocost { --cols: minmax(0, 40%) minmax(24px, 1fr) 4.4em; }
+.dm-models { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.dm-models-head, .dm-model { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 8px; }
+.dm-models-head { color: var(--mist); font-size: 12px; margin-bottom: -4px; }
+.dm-models-head span:nth-child(n+3) { text-align: end; }
+.dm-model { font-size: 14px; line-height: 1.35; }
+.dm-model-name { color: var(--paper); overflow-wrap: anywhere; }
+.dm-model[data-agent="codex"] .dm-model-name { color: var(--cyan); }
+.dm-model[data-agent="gemini"] .dm-model-name { color: var(--lime); }
+.dm-model-tokens, .dm-model-cost { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dm-model-tokens { color: var(--paper); }
+.dm-model-cost { color: var(--gold); }
+
+.dm-cost { display: grid; gap: 6px; padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--gold); }
+.dm-cost-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; color: var(--paper); font-size: 15px; }
+.dm-cost-total strong { color: var(--gold); font-size: 24px; font-weight: normal; font-variant-numeric: tabular-nums; }
+.dm-caveat { color: var(--paper); font-size: 14px; line-height: 1.5; }
+.dm-sources { font-size: 12px; }
+.dm-sources a { color: var(--cyan); text-underline-offset: 2px; }
+.dm-sources a:hover { color: var(--paper); }
+.dm-revs { color: var(--steel); font-size: 12px; line-height: 1.5; }
+
+/* ── 翻頁列：黏在面板底部，右下角是更新日期 ── */
+.dm-nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 2px 2px;
+  background: var(--ink);
+  box-shadow: 0 -2px 0 var(--slate);
+}
+.dm-nav .px-btn { min-height: 44px; min-width: 96px; padding: 0 16px; font-size: 17px; margin-bottom: 4px; }
+.dm-nav .plain-btn { min-width: 84px; }
+.dm-nav .plain-btn:disabled { color: var(--steel); background: var(--ink); }
+.dm-where { display: grid; justify-items: center; gap: 4px; color: var(--mist); font-size: 13px; min-width: 0; }
+.dm-dots { display: flex; gap: 5px; }
+.dm-dots i { width: 10px; height: 10px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); }
+.dm-dots i.is-on { background: var(--gold); box-shadow: none; }
+.dm-count { color: var(--paper); }
+.dm-keys { font-size: 12px; }
+.dm-updated { grid-column: 1 / -1; justify-self: end; color: var(--steel); font-size: 11px; }
+.dm-updated:empty { display: none; }
+@media (hover: none), (max-width: 560px) {
+  .dm-keys { display: none; }
+}
+
+/* ── 手機直式：面板佔滿整個畫面 ── */
+@media (max-width: 560px) {
+  .sheet:has(.dm) { padding: 0; }
+  .sheet-panel:has(.dm) {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding: 12px 14px;
+    box-shadow: none;
+  }
+  .dm { --dm-page-h: calc(100dvh - 80px); }
+  .dm-orb { --size: min(300px, 78vw); }
+  .dm-big strong { font-size: 32px; }
+  .dm-mile { grid-template-columns: minmax(0, 1fr) 4em; row-gap: 0; }
+  .dm-mile-when { grid-column: 1; grid-row: 2; }
+  .dm-mile-hours { grid-row: 1 / span 2; align-self: center; }
+  .dm-models, .dm-models-head { --cols: minmax(0, 1fr) 4.2em 4.6em; }
+  .dm-models.is-nocost, .dm-models-head.is-nocost { --cols: minmax(0, 1fr) 4.2em; }
+  .dm-models-head span:nth-child(2) { display: none; }
+  .dm-model .dm-bar { grid-column: 1 / -1; grid-row: 2; height: 10px; }
+  .dm-models { gap: 8px; }
+  .dm-model { row-gap: 3px; }
+  .dm-nav .px-btn { min-width: 84px; padding: 0 12px; }
+  .dm-nav .plain-btn { min-width: 76px; padding: 0 10px; }
+}
+
+/* ── 手機橫放（高度很小）：球小一點 ── */
+@media (max-height: 480px) {
+  .sheet:has(.dm) { padding: 8px; }
+  .sheet-panel:has(.dm) { height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); padding: 10px 16px; gap: 6px; }
+  .dm { --dm-page-h: calc(100dvh - 92px); gap: 6px; }
+  .dm-orb { --size: max(200px, 100dvh - 170px); }
+  .dm-glass { min-width: 200px; min-height: 200px; }
+  .dm-big strong { font-size: 26px; }
+  .dm-bigs { gap: 6px; }
+  .dm-nav { padding-top: 4px; }
+  .dm-nav .px-btn, .dm-nav .plain-btn { min-height: 40px; }
+  .dm-where { display: flex; justify-content: center; align-items: center; gap: 10px; }
+}
+
+/* MK1：費用區塊多了「PixelLab 實付」那行；預估與實付分開 */
+.dm-cost-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--paper); font-size: 14px; }
+.dm-cost-row strong { font-weight: normal; font-variant-numeric: tabular-nums; }
+.dm-cost-row.is-actual strong { color: var(--cyan); }
+.dm-cost-sub { display: block; color: var(--mist); font-size: 12px; }
+.dm-cost-row + .dm-cost-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); }
+
+/* MK1：公開版的時間（Agent 時數、使用者實測、合計） */
+.dm-time { display: grid; gap: 4px; padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--lime); }
+.dm-time-row, .dm-time-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--paper); font-size: 14px; }
+.dm-time-row strong, .dm-time-total strong { font-weight: normal; font-variant-numeric: tabular-nums; }
+.dm-time-row.is-user strong { color: var(--cyan); }
+.dm-time-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); font-size: 15px; }
+.dm-time-total strong { color: var(--gold); font-size: 22px; }
+
+/* Task FX13：大數字是「Agent 工作時數＋製作者實際試玩＝合計」，經過時間退到下面一行小字 */
+.dm-big[data-op] strong { font-size: 30px; }
+.dm-line.dm-elapsed { color: var(--mist); font-size: 13px; }
+@media (max-width: 520px) {
+  .dm-big[data-op] strong { font-size: 24px; }
+}

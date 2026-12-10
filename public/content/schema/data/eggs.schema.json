@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EggsData",
+  "description": "`shared/data/eggs.json`：彩蛋（`features/eggs.js`）。`list` 是每個彩蛋的位置，`items` 是集到幾個換到的帽子。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eggs"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "eggs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "dayKinds",
+        "titleAt",
+        "achievement",
+        "achievementAll",
+        "spot",
+        "twinkle",
+        "hintEveryMs",
+        "reducedHintPx",
+        "runner",
+        "toys",
+        "scenes",
+        "list",
+        "items"
+      ],
+      "properties": {
+        "total": {"type": "number"},
+        "dayKinds": {"type": "number"},
+        "titleAt": {"type": "number"},
+        "achievement": {"type": "string"},
+        "achievementAll": {"type": "string"},
+        "spot": {"type": "string"},
+        "twinkle": {"type": "string"},
+        "hintEveryMs": {"type": "number"},
+        "reducedHintPx": {"type": "number"},
+        "runner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "sprite", "everyMs", "speed", "tapRadius", "touch", "graceMs", "clearPx"],
+          "properties": {
+            "id": {"type": "string"},
+            "sprite": {"type": "string"},
+            "everyMs": {"type": "number"},
+            "speed": {"type": "number"},
+            "tapRadius": {"type": "number"},
+            "touch": {"type": "number"},
+            "graceMs": {"type": "number"},
+            "clearPx": {"type": "number"}
+          }
+        },
+        "toys": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sprite", "ms", "sink"],
+            "properties": {"sprite": {"type": "string"}, "ms": {"type": "number"}, "sink": {"type": "number"}}
+          }
+        },
+        "scenes": {"type": "array", "items": {"type": "string"}},
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": {"type": "string"},
+              "scene": {"type": "string"},
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "toy": {"type": "string"},
+              "hint": {"type": "string"},
+              "ref": {"type": "string"},
+              "group": {"type": "string"},
+              "runner": {"type": "boolean"},
+              "flag": {"type": "string"},
+              "title": {"type": "string"},
+              "body": {"type": "string"}
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "sprite", "at"],
+            "properties": {
+              "id": {"type": "string"},
+              "sprite": {"type": "string"},
+              "at": {"type": "number"},
+              "scene": {"type": "string"},
+              "sink": {"type": "number", "description": "舉在頭上時往下沉幾 px（features/eggs.js 的 drawOptions；沒寫是 -1）"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "save": {
+    "newer": "Your save on this device is from a newer version of the game, and this page can't read it. To keep it safe, progress you make now won't be saved. Reload the page to get the newer version."
+  }
+}

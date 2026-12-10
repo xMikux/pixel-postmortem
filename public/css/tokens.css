@@ -1,0 +1,46 @@
+/* 設計代幣：三個頁面共用。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。
+   規格見 docs/spec/2026-12-06-art-ui.md，畫面範例見 docs/ui/mock.html。 */
+@font-face {
+  font-family: "Cubic 11";
+  src: url("/fonts/Cubic_11.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink: #1a1c2c;     /* 底色、外框 */
+  --slate: #333c57;   /* 次一層的面 */
+  --steel: #566c86;   /* 線、停用 */
+  --mist: #94b0c2;    /* 次要文字 */
+  --paper: #f4f4f4;   /* 主要文字、對話框內框 */
+  --gold: #ffcd75;    /* 找到、進度、主要按鈕 */
+  --gold-dark: #b9893f;
+  --lime: #a7f070;    /* 安全、自己、血量 */
+  --cyan: #73eff7;    /* 課程工具名稱、補充說明 */
+  --navy: #29366f;    /* 強調的面（亮起的卡片、頭像底） */
+  --red: #b13e53;     /* 只用在偵測：掃描、警告 */
+  --red-dark: #7d2a3c;
+  --orange: #ef7d57;  /* 只用在偵測：亮起的偵測器光暈 */
+
+  --font-pixel: "Cubic 11", ui-monospace, monospace;
+  --font-tool: system-ui, "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); }
+body { font-family: var(--font-pixel); line-height: 1.25; -webkit-font-smoothing: none; }
+canvas, img { image-rendering: pixelated; }
+
+/* 像素外框：兩層實心邊，不用圓角、不用陰影模糊 */
+.px-frame { background: var(--ink); box-shadow: 0 0 0 var(--b, 3px) var(--paper), 0 0 0 calc(var(--b, 3px) * 2) var(--ink); }
+.px-frame.is-found { box-shadow: 0 0 0 var(--b, 3px) var(--gold), 0 0 0 calc(var(--b, 3px) * 2) var(--ink); }
+/* 圖畫的外框（對話框、字卡）：九宮格，四角各切 24 個圖上的像素（含鉚釘），--fs 是一個圖上像素佔幾個 CSS px。
+   內容從外緣往內 12 × --fs 開始，四個角落的鉚釘會稍微伸進內容區 */
+.px-art { border: calc(12px * var(--fs, 2)) solid transparent; border-image: url("/assets/ui/ui-frame.png") 24 fill / calc(24px * var(--fs, 2)) stretch; image-rendering: pixelated; background: none; }
+.px-art.is-found { border-image-source: url("/assets/ui/ui-frame-gold.png"); }
+.px-pill { background: var(--gold); color: var(--ink); display: inline-flex; align-items: center; padding: 0 .4em; }
+.px-btn { background: var(--gold); color: var(--ink); border: 0; font: inherit; box-shadow: 0 4px 0 var(--gold-dark); }
+.px-btn:active { transform: translateY(4px); box-shadow: none; }
+.hatch-red { background: repeating-linear-gradient(135deg, rgba(177, 62, 83, .72) 0 12px, rgba(177, 62, 83, .45) 12px 24px); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

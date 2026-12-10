@@ -1,0 +1,10 @@
+{
+  "v": 1, "lang": "zh-TW", "scene": "devroom", "pos": [320, 280],
+  "inspected": ["lobby/guide", "plaza/__enter", "devroom/door-open", "devroom/door-found", "devroom/easel", "devroom/wardrobe"],
+  "kind": "dragon", "name": "Efina",
+  "cards": ["ev-nextchat", "ev-adminkey"],
+  "ext": {
+    "devroom": { "eaten": ["cache-quiet", "no-public"], "drawn": ["admin-human"], "spot": [], "crate": { "order": [], "seen": [] }, "dressed": true },
+    "achievements": { "finale": 1765180000000 }
+  }
+}

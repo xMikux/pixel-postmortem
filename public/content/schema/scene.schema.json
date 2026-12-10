@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Scene",
+  "description": "一個場景（`content/rooms/<id>/scene.json`）。功能模組自己的欄位寫在 `scene/<模組>.schema.json`，這裡逐欄引用；加新欄位要先寫進 schema，不然 `test/content/schema.test.js` 會報「未知欄位」。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "bg", "walk", "objects"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "name": {"description": "i18n 鍵", "type": "string"},
+    "bg": {"description": "背景圖（manifest key）", "type": "string"},
+    "walk": {
+      "description": "可走範圍：一個或好幾個長方形",
+      "anyOf": [
+        {"$ref": "common.schema.json#/definitions/rect"},
+        {"type": "array", "items": {"$ref": "common.schema.json#/definitions/rect"}}
+      ]
+    },
+    "ambient": {"description": "氣氛粒子（`fx.json` 的 `ambient`、`motion.json` 的 `ambient.types`）", "type": "string"},
+    "entry": {"$ref": "common.schema.json#/definitions/vec"},
+    "objects": {"type": "array", "items": {"$ref": "#/definitions/sceneObject"}},
+    "replay": {"$ref": "scene/replay.schema.json#/definitions/replay"},
+    "enterLines": {"description": "第一次走進來說的話（i18n 鍵）", "type": "array", "items": {"type": "string"}},
+    "labels": {
+      "description": "只畫靠近的標籤（Task FX2）",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"radius": {"type": "number"}, "max": {"type": "number"}}
+    }
+  },
+  "definitions": {
+    "door": {
+      "title": "Door",
+      "description": "物件的 `door`：往別的場景的門。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to"],
+      "properties": {
+        "to": {"description": "目的場景 id", "type": "string"},
+        "at": {"description": "抵達點", "$ref": "common.schema.json#/definitions/vec"},
+        "requires": {"description": "這間房間解完才開", "type": "string"},
+        "soon": {"description": "下一版才做的門，一律鎖著", "type": "boolean"}
+      }
+    },
+    "sceneObject": {
+      "title": "SceneObject",
+      "description": "場景裡的一件物件（內容檔寫的欄位）。核心看得懂的欄位見 docs/architecture.md「場景的選填欄位」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y"],
+      "properties": {
+        "id": {"type": "string"},
+        "sprite": {"description": "manifest key；`none` 表示不畫圖（門墊、出口）", "type": "string"},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "label": {"description": "i18n 鍵", "type": "string"},
+        "focusLabel": {"description": "畫面上不畫標籤、只在下方動作列顯示的名字（i18n 鍵）", "type": "string"},
+        "lines": {"description": "調查時說的話（i18n 鍵）", "type": "array", "items": {"type": "string"}},
+        "card": {"description": "調查後拿到的證據卡 id", "type": "string"},
+        "speaker": {"description": "i18n 鍵", "type": "string"},
+        "portrait": {"type": ["string", "null"]},
+        "verb": {"description": "動作列的動詞：`enter`、`talk`；沒寫是調查", "type": "string"},
+        "door": {"$ref": "#/definitions/door"},
+        "solid": {"type": "boolean"},
+        "foot": {"description": "擋路的腳印 [寬, 高]", "$ref": "common.schema.json#/definitions/pair"},
+        "hitRect": {"description": "世界座標的點選框（Task FX8）", "$ref": "common.schema.json#/definitions/rect"},
+        "labelOffset": {"description": "標籤從腳下挪到 (x + dx, y + 2 + dy)（Task FX2）", "$ref": "common.schema.json#/definitions/vec"},
+        "labelOnTop": {"description": "主線的東西：標籤畫在角色之上（Task FX17）", "type": "boolean"},
+        "mark": {"description": "門墊／出口的畫法", "enum": ["exit", "mat"]},
+        "markSprite": {"description": "門墊的圖（manifest key）", "type": "string"},
+        "dir": {"description": "出口箭頭的方向", "enum": ["up", "down", "left", "right"]},
+        "alpha": {"type": "number"},
+        "gray": {"type": "boolean"},
+        "tint": {"type": "string"},
+        "cycle": {"description": "調查時照順序說 `lines`", "type": "boolean"},
+        "fragment": {"description": "紀錄碎片：調查開始重播", "type": "boolean"},
+
+        "dragon": {"$ref": "scene/dragon.schema.json#/definitions/dragon"},
+        "lateLabel": {"$ref": "scene/festival.schema.json#/definitions/lateLabel"},
+        "toy": {"$ref": "scene/stalls.schema.json#/definitions/toy"},
+        "record": {"$ref": "scene/event1208.schema.json#/definitions/record"},
+        "plaza": {"$ref": "scene/plaza.schema.json#/definitions/plaza"},
+        "zt": {"$ref": "scene/plaza.schema.json#/definitions/zt"},
+        "measure": {"$ref": "scene/defense.schema.json#/definitions/measure"},
+        "unfinished": {"$ref": "scene/defense.schema.json#/definitions/unfinished"},
+        "rerun": {"$ref": "scene/defense.schema.json#/definitions/rerun"},
+        "impact": {"$ref": "scene/causes.schema.json#/definitions/impact"},
+        "pedestal": {"$ref": "scene/causes.schema.json#/definitions/pedestal"},
+        "hl": {"$ref": "scene/devroom.schema.json#/definitions/hl"},
+        "prop": {"$ref": "scene/devroom.schema.json#/definitions/prop"},
+        "pins": {"$ref": "scene/devroom.schema.json#/definitions/pins"},
+        "exhibit": {"$ref": "scene/devroom.schema.json#/definitions/exhibit"},
+        "extra": {"$ref": "scene/devroom.schema.json#/definitions/extra"},
+        "corner": {"$ref": "scene/devroom.schema.json#/definitions/corner"},
+        "cut": {"$ref": "scene/devroom.schema.json#/definitions/cut"},
+        "jukebox": {"$ref": "scene/devroom.schema.json#/definitions/jukebox"},
+        "zone": {"$ref": "scene/devroom.schema.json#/definitions/zone"},
+        "glow": {"$ref": "scene/devroom.schema.json#/definitions/glow"},
+        "target": {"$ref": "scene/replay.schema.json#/definitions/target"},
+        "node": {"$ref": "scene/replay.schema.json#/definitions/node"},
+        "net": {"$ref": "scene/replay.schema.json#/definitions/net"},
+        "immune": {"$ref": "scene/replay.schema.json#/definitions/immune"},
+        "hp": {"$ref": "scene/replay.schema.json#/definitions/hp"},
+        "clearedLabel": {"$ref": "scene/replay.schema.json#/definitions/clearedLabel"},
+        "clearedSprite": {"$ref": "scene/replay.schema.json#/definitions/clearedSprite"}
+      }
+    }
+  }
+}

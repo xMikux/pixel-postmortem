@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DefenseData",
+  "description": "`rooms/defend/defense.json`：換你防守（`features/defense.js`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["defense"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "defense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limit", "measures", "best", "steps", "lanes", "walls", "brick"],
+      "properties": {
+        "limit": {"type": "number"},
+        "measures": {"type": "array", "items": {"type": "string"}},
+        "best": {"type": "array", "items": {"type": "string"}},
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n", "effects", "at"],
+            "properties": {
+              "n": {"type": "number"},
+              "effects": {"type": "object", "additionalProperties": {"type": "string"}},
+              "at": {"$ref": "../common.schema.json#/definitions/pair"}
+            }
+          }
+        },
+        "lanes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "steps", "path"],
+            "properties": {
+              "id": {"type": "string"},
+              "steps": {"type": "array", "items": {"type": "number"}},
+              "path": {
+                "type": "array",
+                "items": {"anyOf": [{"$ref": "../common.schema.json#/definitions/pair"}, {"type": "string"}]}
+              }
+            }
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "start", "total"],
+            "properties": {"id": {"type": "string"}, "start": {"type": "number"}, "total": {"type": "number"}}
+          }
+        },
+        "brick": {"type": "number"}
+      }
+    }
+  }
+}

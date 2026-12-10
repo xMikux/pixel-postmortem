@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MakingData",
+  "description": "`rooms/devroom/making.json`：製作紀錄的統計（`features/devroom-making.js`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["making"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "making": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "updated",
+        "timezone",
+        "calendar",
+        "time",
+        "claude",
+        "tokensAllAgents",
+        "otherAgents",
+        "costUsd",
+        "pricing",
+        "counts",
+        "phases",
+        "milestones",
+        "notesKey"
+      ],
+      "properties": {
+        "version": {"type": "number"},
+        "updated": {"type": "string"},
+        "timezone": {"type": "string"},
+        "calendar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end", "days", "activeDays"],
+          "properties": {
+            "start": {"type": "string"},
+            "end": {"type": "string"},
+            "days": {"type": "number"},
+            "activeDays": {"type": "number"}
+          }
+        },
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["activeHours", "agentHours", "gapMinutes", "public"],
+          "properties": {
+            "activeHours": {"type": "number"},
+            "agentHours": {"type": "number"},
+            "gapMinutes": {"type": "number"},
+            "public": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["agentHours", "userTestHours", "totalHours", "userTestSegments", "userTestEstimated"],
+              "properties": {
+                "agentHours": {"type": "number"},
+                "userTestHours": {"type": "number"},
+                "totalHours": {"type": "number"},
+                "userTestSegments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["start", "end"],
+                    "properties": {"start": {"type": "string"}, "end": {"type": "string"}}
+                  }
+                },
+                "userTestEstimated": {"type": "boolean"}
+              }
+            }
+          }
+        },
+        "claude": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "output", "cacheWrite", "cacheRead", "total", "costUsd", "byModel"],
+          "properties": {
+            "input": {"type": "number"},
+            "output": {"type": "number"},
+            "cacheWrite": {"type": "number"},
+            "cacheRead": {"type": "number"},
+            "total": {"type": "number"},
+            "costUsd": {"type": "number"},
+            "byModel": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["model", "agent", "labelKey", "input", "output", "cacheWrite", "cacheRead", "total", "costUsd"],
+                "properties": {
+                  "model": {"type": "string"},
+                  "agent": {"type": "string"},
+                  "labelKey": {"type": "string"},
+                  "input": {"type": "number"},
+                  "output": {"type": "number"},
+                  "cacheWrite": {"type": "number"},
+                  "cacheRead": {"type": "number"},
+                  "total": {"type": "number"},
+                  "costUsd": {"type": "number"}
+                }
+              }
+            }
+          }
+        },
+        "tokensAllAgents": {"type": "number"},
+        "otherAgents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "labelKey", "sessions", "total", "input", "output", "cacheRead", "costUsd", "models"],
+            "properties": {
+              "id": {"type": "string"},
+              "labelKey": {"type": "string"},
+              "sessions": {"type": "number"},
+              "total": {"type": "number"},
+              "input": {"type": "number"},
+              "output": {"type": "number"},
+              "cacheRead": {"type": "number"},
+              "costUsd": {"type": "number"},
+              "models": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "costUsd": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["claude", "codex", "gemini", "all", "pixellab", "actual", "allWithArt"],
+          "properties": {
+            "claude": {"type": "number"},
+            "codex": {"type": "number"},
+            "gemini": {"type": "number"},
+            "all": {"type": "number"},
+            "pixellab": {"type": "number"},
+            "actual": {"type": "array", "items": {"type": "string"}},
+            "allWithArt": {"type": "number"}
+          }
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checked", "currency", "noteKey", "sources"],
+          "properties": {
+            "checked": {"type": "string"},
+            "currency": {"type": "string"},
+            "noteKey": {"type": "string"},
+            "sources": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sessions", "subagents", "workers", "commits", "pixellabGenerations", "pixellabTrial", "pixellabChecked"],
+          "properties": {
+            "sessions": {"type": "number"},
+            "subagents": {"type": "number"},
+            "workers": {"type": "number"},
+            "commits": {"type": "number"},
+            "pixellabGenerations": {"type": "number", "description": "PixelLab 帳號查到的生成次數（含試用額度）；不是對話裡呼叫工具的次數，一次呼叫可能用掉好幾次生成"},
+            "pixellabTrial": {"type": "number", "description": "上面那個數字裡，試用額度用掉的次數"},
+            "pixellabChecked": {"type": "string", "description": "查帳號用量的日期（YYYY-MM-DD）"}
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "labelKey",
+              "start",
+              "end",
+              "days",
+              "activeHours",
+              "agentHours",
+              "claude",
+              "byModel",
+              "tokensAllAgents",
+              "costUsdAllAgents",
+              "workers",
+              "commits"
+            ],
+            "properties": {
+              "id": {"type": "string"},
+              "labelKey": {"type": "string"},
+              "start": {"type": "string"},
+              "end": {"type": "string"},
+              "days": {"type": "number"},
+              "activeHours": {"type": "number"},
+              "agentHours": {"type": "number"},
+              "claude": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["input", "output", "cacheWrite", "cacheRead", "total", "costUsd"],
+                "properties": {
+                  "input": {"type": "number"},
+                  "output": {"type": "number"},
+                  "cacheWrite": {"type": "number"},
+                  "cacheRead": {"type": "number"},
+                  "total": {"type": "number"},
+                  "costUsd": {"type": "number"}
+                }
+              },
+              "byModel": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["model", "agent", "labelKey", "input", "output", "cacheWrite", "cacheRead", "total", "costUsd"],
+                  "properties": {
+                    "model": {"type": "string"},
+                    "agent": {"type": "string"},
+                    "labelKey": {"type": "string"},
+                    "input": {"type": "number"},
+                    "output": {"type": "number"},
+                    "cacheWrite": {"type": "number"},
+                    "cacheRead": {"type": "number"},
+                    "total": {"type": "number"},
+                    "costUsd": {"type": "number"}
+                  }
+                }
+              },
+              "tokensAllAgents": {"type": "number"},
+              "costUsdAllAgents": {"type": "number"},
+              "workers": {"type": "number"},
+              "commits": {"type": ["number", "null"]}
+            }
+          }
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "phase",
+              "labelKey",
+              "start",
+              "end",
+              "activeHours",
+              "agentHours",
+              "commits",
+              "claude",
+              "tokensAllAgents",
+              "costUsdAllAgents"
+            ],
+            "properties": {
+              "id": {"type": "string"},
+              "phase": {"type": "string"},
+              "labelKey": {"type": "string"},
+              "start": {"type": "string"},
+              "end": {"type": "string"},
+              "activeHours": {"type": "number"},
+              "agentHours": {"type": "number"},
+              "commits": {"type": ["number", "null"]},
+              "claude": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["input", "output", "cacheWrite", "cacheRead", "total", "costUsd"],
+                "properties": {
+                  "input": {"type": "number"},
+                  "output": {"type": "number"},
+                  "cacheWrite": {"type": "number"},
+                  "cacheRead": {"type": "number"},
+                  "total": {"type": "number"},
+                  "costUsd": {"type": "number"}
+                }
+              },
+              "tokensAllAgents": {"type": "number"},
+              "costUsdAllAgents": {"type": "number"}
+            }
+          }
+        },
+        "notesKey": {"type": "string"}
+      }
+    }
+  }
+}

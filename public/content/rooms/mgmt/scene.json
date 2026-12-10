@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.mgmt.name",
+  "bg": "room-mgmt",
+  "walk": [70, 166, 499, 157],
+  "ambient": "paper",
+  "entry": [320, 300],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 240, "y": 265, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.mgmt.intro1", "replay.mgmt.intro2"]},
+    {"id": "plant", "sprite": "plant", "x": 320, "y": 269, "label": "obj.plant.label", "lines": ["obj.plant.l1"]},
+    {"id": "coffee", "sprite": "prop-coffee", "x": 132, "y": 270, "label": "obj.coffee.label", "lines": ["obj.coffee.l1"]},
+    {"id": "shredder", "sprite": "prop-shredder", "x": 506, "y": 270, "label": "obj.shredder.label", "lines": ["obj.shredder.l1", "obj.shredder.l2", "obj.shredder.l3", "obj.shredder.l4"], "cycle": true},
+    {"id": "door-cache", "sprite": "none", "x": 320, "y": 345, "mark": "exit", "dir": "down", "label": "obj.doorCache2.label", "labelOffset": [0, -40], "verb": "enter", "door": {"to": "cache", "at": [80, 184]}},
+    {"id": "door-cluster", "sprite": "none", "x": 568, "y": 296, "mark": "mat", "markSprite": "door-mark-doormat", "dir": "right", "label": "obj.doorCluster.label", "verb": "enter", "door": {"to": "cluster", "at": [152, 178], "requires": "mgmt"}},
+    {"id": "clue-bitten", "sprite": "twinkle", "x": 400, "y": 265, "label": "dragon.clues.bitten.label", "solid": false, "dragon": true, "speaker": "dragon.clues.bitten.label", "lines": ["dragon.clues.bitten.body"]}
+  ],
+  "replay": {
+    "kind": "search",
+    "title": "replay.mgmt.title",
+    "goal": "replay.mgmt.goal",
+    "spawn": [240, 265],
+    "outro": ["replay.mgmt.outro1"],
+    "objects": [
+      {"id": "cfg-1", "sprite": "config", "x": 99, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-2", "sprite": "terminal", "x": 173, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-3", "sprite": "config", "x": 246, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-4", "sprite": "config", "x": 394, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-5", "sprite": "terminal", "x": 541, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-6", "sprite": "terminal", "x": 99, "y": 320, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-7", "sprite": "config", "x": 173, "y": 320, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-8", "sprite": "config", "x": 320, "y": 320, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-root", "sprite": "config", "x": 467, "y": 320, "label": "replay.mgmt.cfg", "target": true, "clearedLabel": "replay.mgmt.found"},
+      {"id": "cfg-10", "sprite": "config", "x": 541, "y": 320, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-11", "sprite": "terminal", "x": 320, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-12", "sprite": "config", "x": 467, "y": 208, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-13", "sprite": "config", "x": 246, "y": 320, "label": "replay.mgmt.cfg"},
+      {"id": "cfg-14", "sprite": "terminal", "x": 394, "y": 320, "label": "replay.mgmt.cfg"}
+    ],
+    "shuffle": true,
+    "timeLimit": 90,
+    "clicks": 3,
+    "gate": 4,
+    "hintToast": "replay.mgmt.hint",
+    "floats": {
+      "still": "replay.mgmt.float.still",
+      "useless": "replay.mgmt.float.useless",
+      "locked": "replay.mgmt.float.locked",
+      "done": "replay.mgmt.float.done"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+/* 影響與根因、換你防守（features/causes.js、defense.js）的面板。配色只用 tokens.css 的代幣。 */
+.rv-panel { display: grid; gap: 10px; }
+.rv-panel .rv-h { margin: 6px 0 0; color: var(--gold); font-size: 16px; font-weight: normal; }
+.rv-cause { margin: 0; color: var(--paper); font-size: 16px; line-height: 1.5; }
+.rv-warn { color: var(--orange); }
+.rv-assume { font-size: 12px; }
+.rv-tool { padding: 8px 10px; background: var(--slate); box-shadow: inset 4px 0 0 var(--cyan); display: grid; gap: 4px; }
+.rv-tool-name { margin: 0; color: var(--cyan); font-family: var(--font-tool); font-size: 14px; }
+
+/* 告示：三個大數字 */
+.rv-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.rv-big-item { padding: 10px; background: var(--slate); box-shadow: inset 0 -4px 0 var(--red); display: grid; gap: 4px; }
+.rv-big-n { color: var(--gold); font-size: 24px; font-weight: normal; line-height: 1.1; }
+.rv-big-label { color: var(--paper); font-size: 13px; line-height: 1.4; }
+.rv-list { margin: 0; padding: 0 0 0 1.2em; display: grid; gap: 4px; font-size: 14px; line-height: 1.5; }
+.rv-list li.is-block, .rv-list li.is-limit { color: var(--lime); }
+.rv-list li.is-detect { color: var(--gold); }
+.rv-list li.is-none, .rv-list li.is-idle { color: var(--mist); }
+.rv-list strong { font-weight: normal; color: var(--paper); }
+.rv-when { display: block; color: var(--mist); font-size: 13px; }
+
+/* 展示台選卡 */
+.rv-picks { display: grid; gap: 6px; }
+.rv-pick { display: flex; justify-content: space-between; gap: 8px; align-items: center; min-height: 44px; padding: 6px 10px;
+  border: 0; background: var(--slate); color: var(--paper); font: inherit; font-size: 15px; text-align: start;
+  box-shadow: inset 4px 0 0 var(--gold); cursor: pointer; }
+.rv-pick:hover:not(:disabled), .rv-pick:focus-visible { background: var(--navy); }
+.rv-pick:disabled { color: var(--steel); box-shadow: inset 4px 0 0 var(--steel); cursor: default; }
+.rv-pick-state { flex: none; font-size: 12px; color: var(--mist); }
+
+/* 重跑結果 */
+.rv-outcome { margin: 0; padding: 8px 10px; font-size: 16px; line-height: 1.5; }
+.rv-outcome.is-safe { background: var(--navy); box-shadow: inset 4px 0 0 var(--lime); }
+.rv-outcome.is-leak { background: var(--red-dark); box-shadow: inset 4px 0 0 var(--red); }
+.rv-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+.rv-steps li { display: flex; gap: 8px; align-items: baseline; }
+.rv-stamp { flex: none; min-width: 5.5em; padding: 0 .4em; text-align: center; background: var(--slate); color: var(--mist); }
+.rv-steps .is-block .rv-stamp { background: var(--red); color: var(--paper); }
+.rv-steps .is-limit .rv-stamp { background: var(--gold); color: var(--ink); }
+.rv-steps .is-detect .rv-stamp { background: var(--orange); color: var(--ink); }
+.rv-sum { margin: 0; color: var(--gold); font-size: 15px; line-height: 1.5; }
+
+/* 長的面板（重跑結果）的高度限制用 game.css 共用的 .sheet-panel（視窗高度），這裡不另外設 */

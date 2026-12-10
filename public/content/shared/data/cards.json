@@ -1,0 +1,137 @@
+{
+  "$schema": "../../schema/data/cards.schema.json",
+  "cards": {
+    "ev-nextchat": {
+      "title": "card.nextchat.title",
+      "body": "card.nextchat.body",
+      "sources": ["aug", "nvd"]
+    },
+    "ev-adminkey": {
+      "title": "card.adminkey.title",
+      "body": "card.adminkey.body",
+      "sources": ["aug"]
+    },
+    "ev-rootkey": {
+      "title": "card.rootkey.title",
+      "body": "card.rootkey.body",
+      "sources": ["aug"]
+    },
+    "ev-cleanup": {
+      "title": "card.cleanup.title",
+      "body": "card.cleanup.body",
+      "sources": ["aug"]
+    },
+    "ev-proddb": {
+      "title": "card.proddb.title",
+      "body": "card.proddb.body",
+      "sources": ["aug", "phaseOut"]
+    },
+    "ev-aug-alarm": {
+      "title": "card.aug_alarm.title",
+      "body": "card.aug_alarm.body",
+      "sources": ["aug", "statusAug"]
+    },
+    "ev-report": {
+      "title": "card.report.title",
+      "body": "card.report.body",
+      "sources": ["aug", "securityUpdate"]
+    },
+    "ev-norotate": {
+      "title": "card.norotate.title",
+      "body": "card.norotate.body",
+      "sources": ["oct", "aug"]
+    },
+    "ev-parcel": {
+      "title": "card.parcel.title",
+      "body": "card.parcel.body",
+      "sources": ["oct"]
+    },
+    "ev-oct14": {
+      "title": "card.oct14.title",
+      "body": "card.oct14.body",
+      "sources": ["oct"]
+    },
+    "ev-gate": {
+      "title": "card.gate.title",
+      "body": "card.gate.body",
+      "sources": ["oct"]
+    },
+    "ev-regions": {
+      "title": "card.regions.title",
+      "body": "card.regions.body",
+      "sources": ["oct"]
+    },
+    "ev-secrets": {
+      "title": "card.secrets.title",
+      "body": "card.secrets.body",
+      "sources": ["oct"]
+    },
+    "ev-node": {
+      "title": "card.node.title",
+      "body": "card.node.body",
+      "sources": ["oct", "statusOct"]
+    },
+    "ev-platformdb": {
+      "title": "card.platformdb.title",
+      "body": "card.platformdb.body",
+      "sources": ["oct"]
+    },
+    "ev-shutdown": {
+      "title": "card.shutdown.title",
+      "body": "card.shutdown.body",
+      "sources": ["shutdown", "oct"]
+    },
+    "ev-rootcause": {"title": "card.rootcause.title", "body": "card.rootcause.body", "sources": ["oct", "aug"]},
+    "ev-afterfix": {"title": "card.afterfix.title", "body": "card.afterfix.body", "sources": ["aug", "oct"]}
+  },
+  "sources": {
+    "aug": {
+      "name": "source.aug",
+      "url": "https://zeabur.com/zh-TW/blogs/august-2026-security-incident",
+      "archive": "https://web.archive.org/web/20261203054405/https://zeabur.com/zh-TW/blogs/august-2026-security-incident",
+      "en": {
+        "url": "https://zeabur.com/blogs/august-2026-security-incident",
+        "archive": "https://web.archive.org/web/20261202033916/https://zeabur.com/blogs/august-2026-security-incident"
+      }
+    },
+    "oct": {
+      "name": "source.oct",
+      "url": "https://zeabur.com/zh-TW/blogs/october-2026-security-incident",
+      "archive": "https://web.archive.org/web/20261203054348/https://zeabur.com/zh-TW/blogs/october-2026-security-incident",
+      "en": {
+        "url": "https://zeabur.com/blogs/october-2026-security-incident",
+        "archive": "https://web.archive.org/web/20261203160352/https://zeabur.com/blogs/october-2026-security-incident"
+      }
+    },
+    "shutdown": {
+      "name": "source.shutdown",
+      "url": "https://zeabur.com/zh-TW/blogs/zeabur-is-shutting-down",
+      "archive": "https://web.archive.org/web/20261201120128/https://zeabur.com/zh-TW/blogs/zeabur-is-shutting-down"
+    },
+    "statusAug": {
+      "name": "source.statusAug",
+      "url": "https://status.zeabur.com/incident/1037896",
+      "archive": "https://web.archive.org/web/20261201110857/https://status.zeabur.com/incident/1037896"
+    },
+    "statusOct": {
+      "name": "source.statusOct",
+      "url": "https://status.zeabur.com/incident/1091243",
+      "archive": "https://web.archive.org/web/20261201110904/https://status.zeabur.com/incident/1091243"
+    },
+    "securityUpdate": {
+      "name": "source.securityUpdate",
+      "url": "https://zeabur.com/zh-TW/changelogs/security-update",
+      "archive": "https://web.archive.org/web/20261201121414/https://zeabur.com/zh-TW/changelogs/security-update"
+    },
+    "phaseOut": {
+      "name": "source.phaseOut",
+      "url": "https://zeabur.com/zh-TW/changelogs/phasing-out-shared-cluster",
+      "archive": "https://web.archive.org/web/20261201121508/https://zeabur.com/zh-TW/changelogs/phasing-out-shared-cluster"
+    },
+    "nvd": {
+      "name": "source.nvd",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-7644",
+      "archive": "https://web.archive.org/web/20260614051422/https://nvd.nist.gov/vuln/detail/CVE-2026-7644"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "v": 1, "lang": "zh-TW", "scene": "plaza", "pos": [320, 260],
+  "inspected": ["lobby/guide", "lobby/gacha", "plaza/__enter", "plaza/stall-omikuji", "plaza/stall-goldfish", "travelmap/services", "travelmap/cache"],
+  "kind": "cat", "name": "小明",
+  "cards": ["ev-nextchat", "ev-adminkey", "ev-rootkey", "ev-cleanup", "ev-proddb", "ev-aug-alarm", "ev-report", "ev-norotate", "ev-parcel", "ev-oct14", "ev-gate", "ev-regions", "ev-secrets", "ev-node", "ev-platformdb", "ev-shutdown", "ev-rootcause", "ev-afterfix"],
+  "ext": {
+    "stalls": { "collected": { "gacha": [0, 2, 3], "omikuji": [0, 1, 2, 3, 4] }, "prizes": { "goldfish": ["red", "usb"], "omikuji": ["kyo", "kichi", "hankichi", "sueshokichi", "shokyo", "daikyo"] } },
+    "achievements": { "finale": 1765180000000, "lobby-gacha": 1765180001000, "plaza-omikuji": 1765180002000 },
+    "eggs": { "found": ["lamp", "vending"] },
+    "music": { "muted": true }
+  }
+}

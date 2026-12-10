@@ -1,0 +1,29 @@
+/* 祭典廣場（features/plaza.js）與成就面板（features/achievements.js）用的樣式。面板本身是 sheet.js 的 showPanel。 */
+.sheet-panel-body { display: grid; gap: 10px; }
+.sheet-panel-body p { margin: 0; font-size: 15px; line-height: 1.6; }
+
+.plaza-en { color: var(--mist); font-size: 13px !important; }
+.plaza-h { margin: 6px 0 0; color: var(--gold); font-size: 15px; font-weight: normal; }
+.plaza-list { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 6px; font-size: 15px; line-height: 1.6; }
+.plaza-question { color: var(--paper); font-size: 18px !important; }
+
+.plaza-credits { text-align: center; }
+.plaza-credits .plaza-list, .plaza-credits .ev-sources { text-align: start; }
+.credits-lead { color: var(--gold); font-size: 20px !important; margin-top: 6px !important; }
+.credits-time { color: var(--paper); }
+.credits-fast { color: var(--lime); font-size: 18px !important; }
+.credits-thanks { color: var(--gold); margin-top: 8px !important; }
+.credits-assets a { color: var(--cyan); text-underline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .plaza-credits { animation: plaza-credits-in 900ms ease-out both; }
+}
+@keyframes plaza-credits-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ach-item { padding: 10px 14px; background: var(--slate); box-shadow: inset 4px 0 0 var(--lime); display: grid; gap: 4px; }
+.ach-item h3 { margin: 0; color: var(--gold); font-size: 17px; font-weight: normal; }
+.ach-item p { font-size: 14px !important; }
+.ach-item.is-locked { box-shadow: inset 4px 0 0 var(--steel); color: var(--mist); }
+.ach-item.is-locked h3 { color: var(--mist); }

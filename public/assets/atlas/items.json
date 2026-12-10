@@ -1,0 +1,33 @@
+{
+ "frames": {
+  "fragment#0": {"frame": {"x": 138, "y": 0, "w": 22, "h": 24}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 1, "y": 6, "w": 22, "h": 24}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "fragment#1": {"frame": {"x": 113, "y": 0, "w": 24, "h": 26}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 0, "y": 4, "w": 24, "h": 26}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "fragment#2": {"frame": {"x": 63, "y": 0, "w": 24, "h": 27}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 0, "y": 3, "w": 24, "h": 27}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "fragment#3": {"frame": {"x": 63, "y": 0, "w": 24, "h": 27}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 0, "y": 3, "w": 24, "h": 27}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "fragment#4": {"frame": {"x": 113, "y": 0, "w": 24, "h": 26}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 0, "y": 4, "w": 24, "h": 26}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "fragment#5": {"frame": {"x": 138, "y": 0, "w": 22, "h": 24}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 1, "y": 6, "w": 22, "h": 24}, "sourceSize": {"w": 24, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 12, "y": 30}},
+  "item-cronid": {"frame": {"x": 88, "y": 0, "w": 24, "h": 26}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 24, "h": 26}, "sourceSize": {"w": 24, "h": 26}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 12, "y": 26}},
+  "item-data": {"frame": {"x": 161, "y": 0, "w": 18, "h": 22}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 18, "h": 22}, "sourceSize": {"w": 18, "h": 22}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 22}},
+  "item-exec": {"frame": {"x": 180, "y": 0, "w": 20, "h": 20}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 20, "h": 20}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 20}},
+  "item-goldfish-black": {"frame": {"x": 218, "y": 0, "w": 16, "h": 18}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 1, "w": 16, "h": 18}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 19}},
+  "item-goldfish-calico": {"frame": {"x": 268, "y": 0, "w": 15, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 2, "w": 15, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 18}},
+  "item-goldfish-gold": {"frame": {"x": 201, "y": 0, "w": 16, "h": 18}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 1, "w": 16, "h": 18}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 19}},
+  "item-goldfish-red": {"frame": {"x": 235, "y": 0, "w": 15, "h": 18}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 1, "w": 15, "h": 18}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 19}},
+  "item-goldfish-redwhite": {"frame": {"x": 251, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 2, "w": 16, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "item-key": {"frame": {"x": 48, "y": 0, "w": 14, "h": 30}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 30}, "sourceSize": {"w": 14, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 30}},
+  "item-key-orange": {"frame": {"x": 18, "y": 0, "w": 14, "h": 30}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 30}, "sourceSize": {"w": 14, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 30}},
+  "item-key-silver": {"frame": {"x": 33, "y": 0, "w": 14, "h": 30}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 30}, "sourceSize": {"w": 14, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 30}},
+  "item-token": {"frame": {"x": 0, "y": 0, "w": 17, "h": 30}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 17, "h": 30}, "sourceSize": {"w": 17, "h": 30}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 30}}
+ },
+ "meta": {
+  "app": "pixel-postmortem scripts/art-pack.py",
+  "version": "1",
+  "image": "items.png",
+  "format": "RGBA8888",
+  "size": {"w": 283, "h": 30},
+  "scale": "1",
+  "frameTags": [
+   {"name": "fragment", "from": 0, "to": 5, "direction": "forward", "fps": 6}
+  ]
+ }
+}

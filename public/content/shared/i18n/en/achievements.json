@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "ach": {
+    "title": "Achievements",
+    "count": "{n} / {total} unlocked",
+    "locked": "???",
+    "toast": "Achievement unlocked: {name}",
+    "fastRun": {"title": "Just as fast as that day", "body": "Reached the credits within 17 minutes of starting."},
+    "allCombos": {"title": "20 combos", "body": "Tried all 20 defense combinations in Your Turn to Defend."},
+    "walls": {"title": "Finish the walls", "body": "Finished the three half-built walls in the corner of Your Turn to Defend."},
+    "stone100": {"title": "A hundred taps", "body": "Tapped the monument in the Festival Plaza 100 times."},
+    "finale": {"title": "Curtain call", "body": "Visited the three Zero Trust pillars, then saw the conclusion and credits."},
+    "lanterns": {"title": "16:01", "body": "Opened the game at 16:01 on December 8 and saw the festival lanterns."},
+    "record1208": {"title": "The record of that day", "body": "Read every page of the December 8 record on the ema rack."},
+    "eggs37": {"title": "Matched the best that day", "body": "Found 37 Easter eggs (on December 8, the most anyone found was 37)."},
+    "eggsAll": {"title": "Didn't miss a single one", "body": "Found every egg in the Collection (except the dragon-only one)."},
+    "devroomAll": {"title": "Behind the scenes", "body": "Looked at all {total} things in the Developer's Den."},
+    "devroomCrate": {"title": "Everyone's here", "body": "Let every rejected character out of the crate in the Developer's Den at least once and looked at the cut props in the room."},
+    "devroomDress": {"title": "Trying it on", "body": "As the little dragon, put on the other outfit from the wardrobe in the Developer's Den."},
+    "devroomSpot": {"title": "Spot the difference", "body": "On the easel's wall page, found both differences between the second and third versions."},
+    "devroomNap": {"title": "Nap time", "body": "As the little dragon, curled up for a nap in the nest in the Developer's Den."},
+    "devroomFed": {"title": "All full", "body": "As the little dragon, ate all four little lies in the Developer's Den."},
+    "platinum": {"title": "All achievements", "body": "Unlocked every other achievement, even the ones only a certain special traveler can earn.", "clue": "Unlock every other achievement, even the ones only a certain special traveler can earn. Most travelers never will, and that's fine."},
+    "tier": {"hard": "Hard", "legendary": "Legendary"}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "v": 1, "lang": "en", "scene": "plaza", "pos": [300, 250],
+  "inspected": ["plaza/__enter", "devroom/door-found", "devroom/door-hint"],
+  "kind": "robot", "name": "",
+  "cards": [],
+  "ext": { "devroom": { "crate": { "order": ["a", "b"], "seen": ["a"] } } }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LiesData",
+  "description": "`shared/data/lies.json`：小龍吃的謊言與真相（`features/lies.js`、`lies.js`）。`source` 是查證出處的備註，不會顯示。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lies"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "lies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["achievement", "nearPx", "sweet", "bitter", "clueLines", "items"],
+      "properties": {
+        "achievement": {"type": "string"},
+        "nearPx": {"type": "number"},
+        "sweet": {"type": "array", "items": {"type": "string"}},
+        "bitter": {"type": "array", "items": {"type": "string"}},
+        "clueLines": {"type": "object", "additionalProperties": {"type": "string"}},
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "scene", "x", "y", "sprite", "source"],
+            "properties": {
+              "id": {"type": "string"},
+              "kind": {"type": "string"},
+              "scene": {"type": "string"},
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "sprite": {"type": "string"},
+              "source": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

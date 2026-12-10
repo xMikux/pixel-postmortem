@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Credits",
+  "description": "`content/shared/credits.json`：素材的作者與授權（「關於」頁）。`license` 是 `licenses` 的鍵。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "licenses", "items"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"type": "number"},
+    "licenses": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {"name": {"type": "string"}, "url": {"type": "string"}}
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "file", "title", "author", "url", "license", "modified", "changes"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["music", "sfx", "font"]},
+          "file": {"type": "string"},
+          "title": {
+            "description": "作品名；有翻譯就寫兩種語言",
+            "anyOf": [{"type": "string"}, {"$ref": "common.schema.json#/definitions/localized"}]
+          },
+          "author": {"type": "string"},
+          "url": {"type": "string"},
+          "license": {"type": "string", "description": "`licenses` 的鍵"},
+          "modified": {"type": "boolean"},
+          "changes": {
+            "description": "改了什麼（CC BY 要寫）；沒改是 null",
+            "anyOf": [{"$ref": "common.schema.json#/definitions/localized"}, {"type": "null"}]
+          },
+          "collection": {"type": "string"},
+          "licenseFile": {"type": "string"},
+          "copyright": {"type": "string"},
+          "note": {
+            "description": "補充說明（MU1：自製音檔怎麼做的、只在開發者小房間播放）；「關於」裡接在授權後面",
+            "$ref": "common.schema.json#/definitions/localized"
+          }
+        }
+      }
+    }
+  }
+}

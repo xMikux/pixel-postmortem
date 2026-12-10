@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/data/defense.schema.json",
+  "defense": {
+    "limit": 3,
+    "measures": ["m1", "m2", "m3", "m4", "m5", "m6"],
+    "best": ["m1", "m4", "m5"],
+    "steps": [
+      {"n": 1, "effects": {"m1": "block"}, "at": [157, 222]},
+      {"n": 2, "effects": {"m2": "limit", "m3": "detect"}, "at": [318, 222]},
+      {"n": 3, "effects": {"m4": "block"}, "at": [157, 318]},
+      {"n": 4, "effects": {"m5": "block", "m3": "detect"}, "at": [318, 318]},
+      {"n": 5, "effects": {"m6": "limit"}, "at": [480, 262]}
+    ],
+    "lanes": [
+      {"id": "aug", "steps": [1, 2, 5], "path": [[76, 222], "s1", "s2", [400, 240], "s5", [584, 262]]},
+      {"id": "octA", "steps": [3, 5], "path": [[76, 318], "s3", [240, 290], [400, 280], "s5", [584, 262]]},
+      {"id": "octB", "steps": [4, 5], "path": [[76, 290], [240, 300], "s4", [400, 284], "s5", [584, 262]]}
+    ],
+    "walls": [
+      {"id": "wall-98", "start": 98, "total": 200},
+      {"id": "wall-83", "start": 83, "total": 200},
+      {"id": "wall-147", "start": 147, "total": 200}
+    ],
+    "brick": 17
+  }
+}

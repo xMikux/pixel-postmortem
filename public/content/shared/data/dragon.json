@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schema/data/dragon.schema.json",
+  "dragon": {
+    "kind": "dragon",
+    "card": {
+      "title": "dragon.card.title",
+      "body": "dragon.card.body"
+    },
+    "murmurs": ["dragon.murmur1", "dragon.murmur2", "dragon.murmur3"],
+    "murmurEveryMs": 9000,
+    "murmurMs": 1800,
+    "sniff": "dragon.sniff",
+    "sniffRadius": 80
+  }
+}

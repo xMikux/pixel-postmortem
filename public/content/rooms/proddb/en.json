@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "proddb": {
+      "name": "Production Database"
+    }
+  },
+  "obj": {
+    "doorCluster2": {
+      "label": "Back to Tokyo Shared Cluster"
+    },
+    "doorInterlude": {
+      "label": "To the Back Alley (Seven Weeks Later)"
+    }
+  },
+  "replay": {
+    "proddb": {
+      "title": "Replay: Spotted",
+      "intro1": "Borrowing the cleanup job's identity, the attacker got into the production database and started bulk-reading users' project environment variables.",
+      "intro2": "By now they'd been active for about 24 hours, without a single alert from the platform.",
+      "intro3": "Only when a user reported a stolen key did the admins start scanning. When the floor flashes red, get out of the way. The scans get denser.",
+      "goal": "Stay out of the red zones ({s}s to go)",
+      "final": "Full sweep: nowhere left to hide",
+      "caught": "Caught by the scan",
+      "outro1": "At 02:34 UTC on August 28, a user reported a stolen key to Zeabur. Only then was the breach discovered."
+    }
+  }
+}

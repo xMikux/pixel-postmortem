@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CausesData",
+  "description": "`rooms/causes/causes.json`：事故原因的台座（`features/causes.js`）。`causes.cards` 是證據卡 id → 跟哪幾個原因有關（`list[].n`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["causes"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "causes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["list", "cards"],
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n", "id", "avoidable"],
+            "properties": {"n": {"type": "number"}, "id": {"type": "string"}, "avoidable": {"type": "boolean"}}
+          }
+        },
+        "cards": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "number"}}}
+      }
+    }
+  }
+}

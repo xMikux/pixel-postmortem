@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MotionData",
+  "description": "`shared/data/motion.json`：角色動作（`motion.js`）、表情（`emotes`）與舊版的氣氛粒子設定（`ambient.types`，`fx.json` 沒有的才用）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["motion", "emotes"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "faces",
+        "hopPx",
+        "stepPx",
+        "squash",
+        "breathe",
+        "breatheMs",
+        "idleActMs",
+        "sleepMs",
+        "lungePx",
+        "lungeMs",
+        "jumpPx",
+        "jumpMs",
+        "shakePx",
+        "shakeMs",
+        "dropPx",
+        "dropMs",
+        "maxParticles",
+        "ambient"
+      ],
+      "properties": {
+        "faces": {"type": "string"},
+        "hopPx": {"type": "number"},
+        "stepPx": {"type": "number"},
+        "squash": {"type": "number"},
+        "breathe": {"type": "number"},
+        "breatheMs": {"type": "number"},
+        "idleActMs": {"$ref": "../common.schema.json#/definitions/pair"},
+        "sleepMs": {"type": "number"},
+        "lungePx": {"type": "number"},
+        "lungeMs": {"type": "number"},
+        "jumpPx": {"type": "number"},
+        "jumpMs": {"type": "number"},
+        "shakePx": {"type": "number"},
+        "shakeMs": {"type": "number"},
+        "dropPx": {"type": "number"},
+        "dropMs": {"type": "number"},
+        "maxParticles": {"type": "number"},
+        "ambient": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phoneDraws", "types"],
+          "properties": {
+            "phoneDraws": {"type": "number"},
+            "types": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "n", "phone", "size", "alpha", "colors", "ms", "over"],
+                  "properties": {
+                    "kind": {"type": "string"},
+                    "n": {"type": "number"},
+                    "phone": {"type": "number"},
+                    "size": {"$ref": "../common.schema.json#/definitions/pair"},
+                    "alpha": {"type": "number"},
+                    "colors": {"type": "array", "items": {"type": "string"}},
+                    "ms": {"$ref": "../common.schema.json#/definitions/pair"},
+                    "over": {"type": "boolean"},
+                    "sway": {"type": "number"},
+                    "glow": {"type": "number"},
+                    "rise": {"type": "number"},
+                    "band": {"$ref": "../common.schema.json#/definitions/pair"},
+                    "trail": {"type": "number"},
+                    "drift": {"type": "number"},
+                    "flat": {"type": "number"},
+                    "on": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "emotes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order", "showMs"],
+      "properties": {"order": {"type": "array", "items": {"type": "string"}}, "showMs": {"type": "number"}}
+    }
+  }
+}

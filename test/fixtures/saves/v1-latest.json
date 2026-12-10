@@ -1,0 +1,11 @@
+{
+  "v": 1, "lang": "zh-TW", "scene": "cache", "pos": [300, 260],
+  "inspected": ["lobby/guide", "visited/lobby", "visited/services", "visited/cache", "travelmap/services", "travelmap/cache", "visited/plaza", "plaza/__enter", "visited/devroom", "devroom/entered"],
+  "kind": "robot", "name": "",
+  "cards": ["ev-nextchat"],
+  "ext": {
+    "stalls": { "collected": {}, "prizes": { "gacha": ["padlock", "mfa"], "omikuji": ["daikichi"] } },
+    "devroom": { "eaten": [], "drawn": ["npc"], "spot": [], "crate": { "order": [], "seen": [] }, "dressed": false },
+    "achievements": { "lanterns": 1765300000000 }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "display": {
+    "label": "Screen size",
+    "pixelPerfect": "Pixel-perfect (whole-number scaling)",
+    "on": "On",
+    "off": "Off",
+    "note": {
+      "fill": "The game stretches to fill the window, kept at 16:9. Some pixels may be a hair wider than their neighbors.",
+      "on": "Scales by whole numbers only, so every pixel is the same size. Leaves a border when the window can't fit the next size up.",
+      "small": "This window is small, so the camera follows your character and this setting has no effect right now.",
+      "camera": "The window can't fit the whole scene at a whole-number size, so the camera follows your character for now. Turn this off to see the whole scene."
+    }
+  }
+}

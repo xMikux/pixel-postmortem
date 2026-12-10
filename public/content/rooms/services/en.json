@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "services": {
+      "name": "User Services",
+      "enter1": "This is where everyone's deployed services run. The investigation starts here."
+    }
+  },
+  "obj": {
+    "forklift": {
+      "label": "Forklift",
+      "l1": "The key's still in the ignition. Anyone could drive off with it."
+    },
+    "doorLobby": {
+      "label": "Back to Public Lobby"
+    },
+    "barrel": {
+      "label": "Water Barrel",
+      "l1": "Splash!",
+      "l2": "Soaked.",
+      "l3": "The water ripples.",
+      "l4": "Something seems to be in there."
+    },
+    "crate": {
+      "label": "Crate",
+      "l1": "It's empty."
+    },
+    "doorCache": {
+      "label": "To Routing Cache"
+    }
+  },
+  "replay": {
+    "services": {
+      "title": "Replay: Find the way in",
+      "intro1": "This is a log fragment. Inspect it to replay what the attacker did here. You'll control their see-through shadow.",
+      "intro2": "First stop: services that users deployed themselves. The way in is an old NextChat with a known vulnerability.",
+      "intro3": "Find the service you can break into, then keep hitting it until its health bar hits zero.",
+      "goal": "Find the service you can break into and hit it until it's down",
+      "hint": "Clue: this Node.js is running an old NextChat, v2.16.1",
+      "outro1": "You're in. Though in reality nobody beat it down: NextChat's MCP feature never checked permissions, so the attacker simply ran their own code inside the container.",
+      "float": {
+        "immune": "Won't budge",
+        "noexec": "Got in, but can't run any code"
+      },
+      "svc": {
+        "sshd": "sshd",
+        "nginx": "Nginx",
+        "cron": "cron",
+        "journald": "journald",
+        "postgresql": "PostgreSQL",
+        "containerd": "containerd",
+        "coredns": "CoreDNS",
+        "nodejs": "Node.js",
+        "kubelet": "kubelet",
+        "kubeproxy": "kube-proxy",
+        "apiserver": "kube-apiserver",
+        "redis": "Redis",
+        "nextchat": "NextChat v2.16.1"
+      }
+    }
+  }
+}

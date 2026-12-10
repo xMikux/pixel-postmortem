@@ -1,0 +1,30 @@
+{
+  "name": "pixel-postmortem",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && wrangler dev --assets dist --port 8788",
+    "test": "vitest run",
+    "art": "uv run --with pillow python scripts/art-build.py",
+    "art:pack": "uv run --with pillow python scripts/art-pack.py",
+    "art:clean": "uv run --with pillow python scripts/art-clean.py",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json && tsc -p tsconfig.strict-build.json",
+    "lint": "eslint .",
+    "e2e": "node test/e2e/run.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

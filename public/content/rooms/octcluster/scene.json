@@ -1,0 +1,78 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.octcluster.name",
+  "bg": "room-octcluster",
+  "walk": [64, 160, 512, 166],
+  "ambient": "sparks",
+  "entry": [100, 243],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 110, "y": 300, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.octcluster.intro1", "replay.octcluster.intro2", "replay.octcluster.intro3"]},
+    {"id": "wetsign", "sprite": "prop-wetsign", "x": 240, "y": 324, "label": "obj.wetsign.label", "lines": ["obj.wetsign.l1"]},
+    {"id": "holo", "sprite": "prop-holo", "x": 538, "y": 324, "label": "obj.holo.label", "lines": ["obj.holo.l1", "obj.holo.l2", "obj.holo.l3", "obj.holo.l4"], "cycle": true},
+    {"id": "door-octgate", "sprite": "none", "x": 170, "y": 316, "mark": "mat", "markSprite": "door-mark-scifi-pad", "dir": "down", "tint": "cyan", "labelOffset": [0, -46], "label": "obj.doorOctgate2.label", "verb": "enter", "door": {"to": "octgate", "at": [323, 232]}},
+    {"id": "door-platformdb", "sprite": "none", "x": 566, "y": 252, "mark": "mat", "markSprite": "door-mark-scifi-pad", "dir": "right", "tint": "cyan", "label": "obj.doorPlatformdb.label", "verb": "enter", "door": {"to": "platformdb", "at": [320, 310], "requires": "octcluster"}}
+  ],
+  "replay": {
+    "kind": "octo",
+    "title": "replay.octcluster.title",
+    "goal": "replay.octcluster.goal",
+    "spawn": [100, 243],
+    "outro": ["replay.octcluster.outro1"],
+    "objects": [
+      {"id": "region-1", "sprite": "region", "x": 179, "y": 202, "label": "replay.octcluster.region"},
+      {"id": "region-2", "sprite": "region", "x": 301, "y": 202, "label": "replay.octcluster.region"},
+      {"id": "region-3", "sprite": "region", "x": 422, "y": 202, "label": "replay.octcluster.region"},
+      {"id": "region-4", "sprite": "region", "x": 179, "y": 262, "label": "replay.octcluster.region"},
+      {"id": "region-5", "sprite": "region", "x": 301, "y": 262, "label": "replay.octcluster.region"},
+      {"id": "region-6", "sprite": "region", "x": 422, "y": 262, "label": "replay.octcluster.region"},
+      {"id": "region-7", "sprite": "region", "x": 179, "y": 323, "label": "replay.octcluster.region"},
+      {"id": "region-8", "sprite": "region", "x": 301, "y": 323, "label": "replay.octcluster.region"},
+      {"id": "region-9", "sprite": "region", "x": 422, "y": 323, "label": "replay.octcluster.region"},
+      {"id": "node", "sprite": "node", "x": 538, "y": 262, "label": "replay.octcluster.node", "node": true, "hp": 8}
+    ],
+    "goal2": "replay.octcluster.goal2",
+    "goalWait": "replay.octcluster.goalWait",
+    "nodeAfterWaves": 1,
+    "unlockToast": "replay.octcluster.unlock",
+    "timeLimit": 120,
+    "total": 865,
+    "readStep": [120, 160],
+    "regionCooldownMs": 2500,
+    "milestones": [
+      {"at": 0.4, "toast": "replay.octcluster.bigkey"},
+      {"at": 0.75, "toast": "replay.octcluster.backup"}
+    ],
+    "connectToast": "replay.octcluster.secrets",
+    "sensors": [[83, 170], [557, 170]],
+    "adminAt": [320, 160],
+    "onCaught": "respawn",
+    "zones": [
+      {"id": "oc-q1", "rect": [64, 160, 256, 83]},
+      {"id": "oc-q2", "rect": [320, 160, 256, 83]},
+      {"id": "oc-q3", "rect": [64, 243, 256, 83]},
+      {"id": "oc-q4", "rect": [320, 243, 256, 83]}
+    ],
+    "waves": [
+      {"at": 2, "zones": 1, "delay": 2000},
+      {"at": 7, "zones": 1, "delay": 2000},
+      {"at": 12, "zones": 2, "delay": 2000},
+      {"at": 17, "zones": 2, "delay": 2000},
+      {"at": 22, "zones": 2, "delay": 1800},
+      {"at": 27, "zones": 3, "delay": 1800},
+      {"at": 32, "zones": 3, "delay": 1800},
+      {"at": 37, "zones": 3, "delay": 1600},
+      {"at": 42, "zones": 3, "delay": 1600},
+      {"at": 47, "zones": 3, "delay": 1600},
+      {"at": 52, "zones": 3, "delay": 1600},
+      {"at": 57, "zones": 3, "delay": 1600}
+    ],
+    "floats": {
+      "needs": "replay.octcluster.float.needs",
+      "wait": "replay.octcluster.float.wait",
+      "busy": "replay.octcluster.float.busy",
+      "done": "replay.octcluster.float.done",
+      "caught": "replay.octcluster.caught",
+      "reads": ["replay.octcluster.float.read1", "replay.octcluster.float.read2", "replay.octcluster.float.read3", "replay.octcluster.float.read4", "replay.octcluster.float.read5"]
+    }
+  }
+}

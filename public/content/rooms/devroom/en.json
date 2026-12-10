@@ -1,0 +1,1351 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "devroom": {
+    "name": "The Developer's Den",
+    "door": {
+      "name": "Backstage Door",
+      "locked": "A sign on the door says \"Not ready yet.\" Come back after the curtain call.",
+      "unlocked": "The backstage door by the shrine is open now.",
+      "enter": "You push the door open. Inside is a small study lit by an oil lamp.",
+      "exit": "Back to Festival Plaza",
+      "lantern": "Paving Stone by the Lanterns",
+      "loose": "Between the two stone lanterns, one paving stone is loose.",
+      "push": "You step on it. A wooden panel beside it slides inward, revealing a small door.",
+      "found": "You found the backstage door.",
+      "hint": "Since the curtain call, one of the lanterns seems to flicker differently."
+    },
+    "about": {
+      "shortcut": "The Developer's Den",
+      "locked": "Unlocks once you find the backstage door",
+      "hidden": "???"
+    },
+    "dragon": {
+      "enter": "…This place smells like me.",
+      "plaque": "That plaque is about me. Hm. Not a bad likeness."
+    },
+    "ui": {
+      "prev": "Previous",
+      "next": "Next",
+      "close": "Close",
+      "page": "{n} / {total}",
+      "sep": " · ",
+      "gap": " · ",
+      "source": "Source: {text}",
+      "quote": "\"{text}\"",
+      "hold": "Hold Space to see the previous version",
+      "swipe": "Swipe left or right to switch",
+      "flip": "Tap to flip it over",
+      "date": "{mon} {d}",
+      "month": {
+        "12": "Dec"
+      },
+      "inspectAll": "You've looked at all {total} things in this room."
+    },
+    "src": {
+      "v1": "First version, drawn with PixelLab trial credits (400×224)",
+      "v2": "Redrawn at 640×360 using the first version as a reference",
+      "v3": "Redrawn on Dec 7 with the Easter eggs painted into the scene",
+      "remasterSample": "Full-redraw sample from Dec 7",
+      "edo": "The \"castle town\" redesign test from early Dec 7, never used",
+      "edoLight": "The same gate relit by code, never used",
+      "firstTest": "The first PixelLab test, Dec 6",
+      "fail640": "A failed attempt to draw 640×360 directly",
+      "spare": "A spare from the Dec 7 character batch",
+      "hatTrial": "The first hat tests from Dec 8 (the \"worn\" version)",
+      "stone": "The counting stone for the public version, Dec 9",
+      "dragonRaw": "The original dragon sprite from Dec 7",
+      "commits": "Commit history of the stage version",
+      "chat": "Chat logs with the AI during development",
+      "notes": "Development notes",
+      "design": "Design doc of the stage version",
+      "publicDesign": "Design doc of the public version",
+      "artNotes": "Art notes for the public version",
+      "ideas": "The idea list written on the morning of Dec 8",
+      "charReport": "Report on the Dec 7 character batch",
+      "making": "Development stats",
+      "efinaDrafts": "Candidates drawn for the little dragon on the morning of Dec 7 (a separate chat)",
+      "efinaOwn": "A character the maker made in PixelLab",
+      "round2": "Second round of character drafts, Dec 6",
+      "round3": "Third round of character drafts (the cute one), Dec 6",
+      "v9Props": "Rejected drafts from redrawing the props, Dec 7",
+      "lieTrial": "Drafts of the little lies, Dec 9",
+      "devroomTrial": "Drafts of this very room, Dec 9",
+      "fileNames": "File names in the art folder",
+      "playtest": "The maker's playtest notes, Dec 9",
+      "reports": "Task reports from the public version",
+      "dress": "Outfit walking-sprite tests, evening of Dec 9",
+      "achIcons": "Achievement icon tests, Dec 10",
+      "goldfish": "Goldfish tub and prize tests, evening of Dec 9",
+      "devroomProps": "Furniture tests for this room, Dec 9",
+      "mapTool": "A sample made with PixelLab's map tool, early Dec 7",
+      "alleyProps": "Alley prop drafts, Dec 7"
+    },
+    "quote": {
+      "notHuman": {
+        "text": "Stealing keys, breaking in: none of it is really done by people. It all happens in a virtual world.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "allGame": {
+        "text": "I think it'd be better to make the whole thing a game.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "magicIn": {
+        "text": "How they got it could be shown with some kind of magic.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "redraw": {
+        "text": "We could redo the maps too. Maybe they'd come out better?",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "walkBackwards": {
+        "text": "The characters walk one way but face the other.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "japanese": {
+        "text": "I like Japanese-style places. Maybe we could put everyone there.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "messy": {
+        "text": "The explanation part at the very end is a bit too messy.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "pointless": {
+        "text": "This screen feels kind of pointless… it's only there to explain things.",
+        "by": "The maker, Dec 6 (translated)"
+      },
+      "theme": {
+        "text": "The whole environment has to fit the theme much better.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "allIn": {
+        "text": "Ship all 8 new characters. Leave the maps alone for now.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "onlyEnding": {
+        "text": "That style was too rigid. I only said the final group-photo scene needed a Japanese shrine.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "realObjects": {
+        "text": "Turn the weak ones into real objects.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "sakura": {
+        "text": "Apart from the cherry blossoms in the Japanese-style ending, nothing else seems to have any effects?",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "magicOut": {
+        "text": "I did originally say it appears as if by magic, but maybe we could do it another way.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "towerCorner": {
+        "text": "The corner of the tower looks a bit off, and the torch egg is hard to notice.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "hatHeld": {
+        "text": "Not worn. Held up in their hands (over their heads).",
+        "by": "The maker, Dec 8 (translated)"
+      },
+      "efIdea": {
+        "text": "I want to design an Easter egg of my own: type in the name Efina and a one-of-a-kind avatar of me shows up.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "efPureDragon": {
+        "text": "The dragon in LiEat is a dragon girl, not a pure dragon.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "efMoreStyles": {
+        "text": "Make a few more cute dragon girls in different styles.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "efStyle2": {
+        "text": "Style-2, the silver hair with lavender, is nice. Build up the details from that one.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "efBright": {
+        "text": "The eyes could be a bit brighter, lively and cute like the wiki says.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "efEyes": {
+        "text": "Eyes-e. And let's lock in the colors; I like them.",
+        "by": "The maker, Dec 7 (translated)"
+      },
+      "playtestMore": {
+        "text": "This is what I've spotted so far. There's probably more.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "spacing": {
+        "text": "Some objects are too close together, so a click doesn't always land on the other one. The objects need a little distance between them (and shouldn't overlap).",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "feats": {
+        "text": "Maybe each level could get a few achievements based on its game? And collecting everything (the collection, the menus, the hats, and more) could be one more achievement.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "devotee": {
+        "text": "All of the little dragon's achievements could roll up into one more, and it can be called Dragon devotee.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "hiddenRoom": {
+        "text": "I don't think the Developer's Den should be this easy to find.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "proofread": {
+        "text": "We could send a proofreading agent, but it should probably start with the Chinese: grammar, anything that sounds like AI, mainland usage, phrasing only non-Traditional-Chinese users would write, and so on.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "portrait": {
+        "text": "I remember one that put Efina straight into the dialogue box. That looked really out of place.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "dressRedo": {
+        "text": "None of them work. Draw again.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "goldfishTub": {
+        "text": "Just noticed the goldfish tub isn't where you actually scoop. Maybe make it its own object; otherwise it's weird.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "prizes": {
+        "text": "It doesn't have to be goldfish. You could scoop up silly things too, not just living ones. Same for the shooting stall: it's a festival, so there should be cute prizes.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "extraDesign": {
+        "text": "One last thing: the extra design ideas I actually brought up can all become part of the Developer's Den. They're extra design work too.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "rejectsAll": {
+        "text": "The rejected drafts can all go into the Developer's Den.",
+        "by": "The maker, Dec 10 (translated)"
+      }
+    },
+    "set": {
+      "lobby": "Public Lobby",
+      "interlude": "Back Alley (once a magic circle)",
+      "cluster": "Tokyo Shared Cluster",
+      "services": "User Services",
+      "octgate": "Cluster Admin (the wall)",
+      "handbook": "The making-of handbook",
+      "spells": "The book of spells",
+      "names": "Old room names",
+      "cache": "Routing Cache",
+      "mgmt": "Internal Admin Service",
+      "proddb": "Production Database",
+      "octcluster": "Shared Clusters in 9 Regions",
+      "platformdb": "Zeabur Platform Database",
+      "defend": "Your Turn to Defend"
+    },
+    "page": {
+      "lobby-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "Drawn on the first afternoon with PixelLab trial credits. The room was only 400×224."
+      },
+      "lobby-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "The room grew to 640×360, because nearly 50 people would pile up in the small one."
+      },
+      "lobby-v3": {
+        "tag": "v3 · Dec 7 redraw",
+        "caption": "Easter eggs used to be invisible click zones. This version paints them in: the stone steps, the street lamp, the potted plant."
+      },
+      "interlude-v1": {
+        "tag": "v1 · Green magic circle",
+        "caption": "The interlude started as a green magic circle in a forest, where the October credential \"appears out of thin air.\""
+      },
+      "interlude-v2": {
+        "tag": "v2 · Magic circle, 640×360",
+        "caption": "Redrawn larger. Still a magic circle."
+      },
+      "interlude-v3": {
+        "tag": "v3 · Night alley",
+        "caption": "The magic circle was replaced by a night alley you can walk around. The credential became a parcel of unknown origin."
+      },
+      "cluster-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "Torii gate, paper lanterns, falling petals. The kana on the signs are AI gibberish, not real words."
+      },
+      "cluster-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "The 640×360 version added racks and screens, but kept the torii and petals."
+      },
+      "cluster-r1": {
+        "tag": "Redraw sample 1",
+        "caption": "The only room redrawn from scratch: from torii gate to a back-alley server room."
+      },
+      "cluster-r2": {
+        "tag": "Redraw sample 2",
+        "caption": "The second sample moves the signs and machines around."
+      },
+      "cluster-v3": {
+        "tag": "Sample 3 · chosen",
+        "caption": "The third one was chosen. It's the room you just walked through."
+      },
+      "services-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first room of Chapter 1: a container yard."
+      },
+      "services-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. The crate and container in the lower right turned out to overlap the service blocks."
+      },
+      "services-v3": {
+        "tag": "v3 · Dec 7 redraw",
+        "caption": "The lower-right corner was cleared. Easter eggs used to be invisible click zones on the background; this version turned them into objects painted into the scene."
+      },
+      "octgate-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The wall at sunset, the entrance to Chapter 2."
+      },
+      "octgate-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "The 640×360 version. The next one changes only two things. Can you spot them?"
+      },
+      "octgate-v3": {
+        "tag": "v3 · Dec 7 redraw",
+        "caption": "A small door at the foot of the tower, and the left torch has gone out and is smoking."
+      },
+      "stain-1": {
+        "tag": "Dec 6 · Enter the magic circle",
+        "caption": "The official reports never said how the October credential was obtained. An unconfirmed detail couldn't be acted out as fact, so it simply \"appeared\" from a magic circle, and the card said \"How it was obtained: not confirmed in public sources.\""
+      },
+      "stain-2": {
+        "tag": "Dec 7 · Exit the magic circle",
+        "caption": "Later the magic circle gave way to a night alley, and the credential became a parcel of unknown origin. This green stain on the floor is what it left behind."
+      },
+      "edo-before": {
+        "tag": "Before · Container yard",
+        "caption": "User Services, as it looked at the time."
+      },
+      "edo-services": {
+        "tag": "Castle-town test · Canal-side depot",
+        "caption": "The whole city almost became old Edo: the container yard turned into a canal-side depot at night, and services into cloth-wrapped bundles."
+      },
+      "edo-gate-night": {
+        "tag": "August · Cold night",
+        "caption": "One gate, relit by code into four times of day, so the two breaches would feel like different moments."
+      },
+      "edo-gate-dusk": {
+        "tag": "October · Warm dusk",
+        "caption": "For October, the warm red of dusk."
+      },
+      "edo-gate-dawn": {
+        "tag": "Defense · Early morning",
+        "caption": "By the time you defend, it is morning."
+      },
+      "edo-gate-festival": {
+        "tag": "Ending · Festival night",
+        "caption": "The finale was a festival night. Only the finale kept the Japanese style in the end, and this lighting was never used."
+      },
+      "first-avatar": {
+        "tag": "Dec 6 · The first character",
+        "caption": "The very first PixelLab test: a person in a hoodie with a backpack, in five directions."
+      },
+      "first-room": {
+        "tag": "Dec 6 · The first server room",
+        "caption": "The first server room, from the same test."
+      },
+      "parchment-plan": {
+        "tag": "Dec 6 · The three-act plan"
+      },
+      "parchment-after": {
+        "tag": "Afterwards"
+      },
+      "plaque": {
+        "tag": "Dec 7 · Enter the dragon"
+      },
+      "ef01": {
+        "tag": "The idea",
+        "caption": "It started as one sentence: type Efina as your nickname and a different you shows up."
+      },
+      "ef02": {
+        "tag": "The direction",
+        "caption": "Rather than copy the original directly, the maker drew an original take on her."
+      },
+      "ef03": {
+        "tag": "Full-dragon mascots",
+        "caption": "Round one: four chubby little dragons. Not picked, because the dragon in the original is a girl."
+      },
+      "ef04": {
+        "tag": "Mint-green dragon girls",
+        "caption": "Girls with horns and tails this time. But the mint green was too close to the ghost character's color, so more styles were drawn."
+      },
+      "ef05": {
+        "tag": "Six styles",
+        "caption": "Onesie, silver hair with lavender, chef, yellow raincoat, starry, white hair. The second one won: silver hair with lavender."
+      },
+      "ef06": {
+        "tag": "Refining the silver one",
+        "caption": "Four more drawn from the second one. The third had the clearest purple horns and tail."
+      },
+      "ef07": {
+        "tag": "The \"livelier\" redraw",
+        "caption": "To make her livelier, four full redraws were tried, but her face changed along with them. In the end only the eyes were touched."
+      },
+      "ef08": {
+        "tag": "Just the eyes",
+        "caption": "No redraw, just new pupil colors and highlights, five ways. The last one was chosen."
+      },
+      "ef09": {
+        "tag": "Walking",
+        "caption": "A walk cycle from the final drawing, picking the set whose eyes matched."
+      },
+      "ef10": {
+        "why": "Why her: a dragon girl, not a copy of the original, with bright eyes, \"lively and cute,\" just like the wiki says.",
+        "dragon": "…So I was almost a green dragon.",
+        "tag": "Final",
+        "caption": "Silver hair, small purple horns, a white dress. The very one wandering around this room."
+      },
+      "ef12": {
+        "tag": "Another outfit",
+        "caption": "Later the maker made another outfit in PixelLab. It's in the wardrobe."
+      },
+      "handbook-screen": {
+        "tag": "How to build the visuals",
+        "caption": "Several ways to build the visuals were compared. A game engine plus a ready-made asset pack was rated \"the riskiest for a two-day build.\" In the end the screen was hand-coded and the art made with AI."
+      },
+      "spells-prompts": {
+        "tag": "Character spells",
+        "caption": "The prompts written for PixelLab characters kept repeating these lines: \"kawaii … mascot\", \"chibi, simple rounded shapes\", \"not a human, no face skin\". The last one guards the \"characters aren't people\" rule."
+      },
+      "spells-red": {
+        "tag": "The color rule",
+        "caption": "The next page has the color rule: in this game, red is saved for the detectors."
+      },
+      "names-list": {
+        "tag": "These rooms used to be called…",
+        "caption": "World Map Hall → Shared Clusters in 9 Regions\nWar Room → Your Turn to Defend\nCrystal Data Core → Zeabur Platform Database\nAdmin's Office → Internal Admin Service\nVault → Production Database\nServer Room → Routing Cache\nMagic Circle → Public Internet: Back Alley"
+      },
+      "trial-plan2-a": {
+        "tag": "Plan 2: a late-night studio",
+        "caption": "First idea: a studio late at night, dark, with only a few lamps on."
+      },
+      "trial-plan2-b": {
+        "tag": "Plan 2: a late-night studio",
+        "caption": "Another take on the same plan."
+      },
+      "trial-plan1-a": {
+        "tag": "Plan 1: a soft, cozy room",
+        "caption": "Leaning toward the warm, soft rooms of LiEat: wooden floors, cream walls, furniture along the walls."
+      },
+      "trial-plan1-b": {
+        "tag": "Plan 1: a soft, cozy room",
+        "caption": "Another take on the same plan."
+      },
+      "trial-fantasy-a": {
+        "tag": "Fantasy study (1)",
+        "caption": "A more fantasy-style, old-fashioned study. Its building made it into the final room."
+      },
+      "trial-fantasy-b": {
+        "tag": "Fantasy study (2)",
+        "caption": "Another take in the same direction."
+      },
+      "trial-fantasy-c": {
+        "tag": "Fantasy study (3)",
+        "caption": "A wizard's study: sketches pinned all over the wall and a dragon figurine on the shelf. The sketch wall and figurine made it in too."
+      },
+      "trial-room-v1": {
+        "tag": "This room",
+        "caption": "In the end: the house from the first study, the sketch wall and figurine from the third, plus the little dragon's corner. The crate drawn in the top-left corner later moved under the desk."
+      },
+      "cache-v1": {
+        "tag": "v1 · The first test, Dec 6",
+        "caption": "The server room from the very first PixelLab test. It later became the Routing Cache."
+      },
+      "cache-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Redrawn at 640×360 using the first version as a reference. In the Dec 7 redraw, the racks and the graffiti moved around."
+      },
+      "mgmt-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first Internal Admin Service. Back then it was called \"the admin's office.\""
+      },
+      "mgmt-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. In the Dec 7 redraw, the steel cabinet got a chain and a note with a bite taken out of it appeared on the desk."
+      },
+      "proddb-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first Production Database. Back then it was called \"the vault.\""
+      },
+      "proddb-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. It was redrawn once more on the evening of Dec 7."
+      },
+      "octcluster-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first Shared Clusters in 9 Regions. Back then it was called \"the world map hall.\""
+      },
+      "octcluster-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. The Dec 7 redraw changed only a little: the vents and the duty roster on the wall."
+      },
+      "platformdb-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first Platform Database. Back then it was called \"the crystal data core.\""
+      },
+      "platformdb-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. The Dec 7 redraw left it alone, so this is the final version."
+      },
+      "defend-v1": {
+        "tag": "v1 · 400×224",
+        "caption": "The first Your Turn to Defend. Back then it was called \"the war room.\""
+      },
+      "defend-v2": {
+        "tag": "v2 · 640×360",
+        "caption": "Enlarged to 640×360. In the Dec 7 redraw, the round platform with footprints in the middle was taken out: the maker found it out of place and couldn't tell what it meant."
+      },
+      "cluster-planb": {
+        "tag": "Plan B · not used",
+        "caption": "Another direction: an industrial look with a whole wall of server racks. It wasn't used."
+      },
+      "interlude-pillar": {
+        "tag": "The redrawn magic circle",
+        "caption": "The magic circle was actually redrawn once. A fallen stone pillar was added in the top left as an Easter egg, but at a glance it looked a bit like a barrel. The same day, the magic circle was replaced by the alley."
+      },
+      "alley-sample-a": {
+        "tag": "Alley sample A · chosen",
+        "caption": "Four samples were drawn for the alley. This one, A, was used."
+      },
+      "alley-sample-b": {
+        "tag": "Alley sample B",
+        "caption": "The wall was too tall, leaving only 145 px of floor."
+      },
+      "alley-sample-c": {
+        "tag": "Alley sample C",
+        "caption": "The things on the wall were shrunk too small."
+      },
+      "alley-sample-d": {
+        "tag": "Alley sample D",
+        "caption": "The trash can on the left was cut in half."
+      },
+      "defend-disc": {
+        "tag": "The platform · before and after",
+        "caption": "Your Turn to Defend used to have a round platform with footprints in the middle as an Easter egg. The maker found it out of place and couldn't tell what its card meant, so it was taken out entirely on the evening of Dec 7. Left: before. Right: after."
+      },
+      "map-sample": {
+        "tag": "Map tool sample",
+        "caption": "User Services made with PixelLab's map tool. It came out rougher than the original and wasn't used. But trying the tool is what made the whole city's look seem changeable."
+      },
+      "chars-lineup": {
+        "tag": "From 4 to 12",
+        "caption": "The cast went from 4 characters to 12. The four on the left are the originals (robot, bug, packet, ghost); the eight on the right were added on Dec 7."
+      }
+    },
+    "spot": {
+      "title": "Spot the difference",
+      "prompt": "The second and third versions differ in only two places. Tap them.",
+      "miss": "Looks the same here.",
+      "done": "You found both!",
+      "door": "The little door at the foot of the tower",
+      "torch": "The torch that went out"
+    },
+    "exhibit": {
+      "scroll": {
+        "footer": "The whole city very nearly turned into old Edo.",
+        "name": "Scroll: the castle town that never was",
+        "intro": "A half-finished map. Unrolled, it shows a different city."
+      },
+      "frame": {
+        "backTitle": "Flip side: the 12 little creatures today",
+        "backCaption": "Three minutes after this test, the characters stopped being people. Stealing keys and breaking in all happen in a virtual world, so the characters became things from that world: first a robot, a bug, a packet, and a ghost, then eight more on Dec 7.",
+        "name": "Picture frame: the first test drawing",
+        "intro": "The frame holds a picture of a person in a hoodie."
+      },
+      "crate": {
+        "peek": "Something is moving inside the crate.",
+        "name": "The crate of rejects",
+        "intro": "A wooden crate where the characters that didn't make it live. Each time you open it, one hops out."
+      },
+      "parchment": {
+        "plan": "The unrolled parchment shows the second plan: the show split into three acts, switching between the game and the slides three times. A big red line runs through it.",
+        "after": "In the end the whole show became the game. Quiz buzzers, hand-raising, and physical cards had been considered even earlier; what won out was \"let everyone walk into the incident.\"",
+        "name": "Parchment: the crossed-out plan",
+        "intro": "An unrolled parchment. The plan on it has been crossed out in red."
+      },
+      "basket": {
+        "empty": "The basket is empty.",
+        "draw": "Pull out a crumpled note",
+        "name": "Wicker basket: the drafts",
+        "intro": "The basket is stuffed with crumpled notes. Pull one out at a time."
+      },
+      "plaque": {
+        "text": "The little dragon is a fan-made character the maker drew, inspired by Efina from LiEat (Miwashiba). Enter \"Efina\" as your nickname on the title screen and you become the dragon.",
+        "note": "This is a fan tribute and is not affiliated with the original work.",
+        "history": "In the stage version, becoming the dragon took a special link plus a key. In the public version, a nickname is enough.",
+        "name": "Tribute plaque: the little dragon",
+        "intro": "A small wooden plaque, with a little dragon figurine on the shelf beside it.",
+        "footer": "The sketchbook next to the crate has her older looks."
+      },
+      "easel": {
+        "name": "Easel: three generations",
+        "intro": "The first, second, and third versions of the same rooms. Switch between them to see what changed."
+      },
+      "stain": {
+        "name": "A green stain on the floor",
+        "intro": "A faded green ring on the floorboards."
+      },
+      "board": {
+        "name": "Notice board: the timeline",
+        "intro": "Notes pinned across the wooden board on the back wall: the {n} changes this game went through, from the first night until now."
+      },
+      "orb": {
+        "name": "Crystal ball: how it was made",
+        "intro": "Numbers rise inside the crystal ball: how much time and how many tokens this game took."
+      }
+    },
+    "reject": {
+      "cloud-b": {
+        "name": "Cloud (first version)",
+        "reason": "The cutest face and just the right size, but it is one round blob. Tinted pink or green, it looks just like the ghost.",
+        "line": "I look too much like the ghost."
+      },
+      "envelope": {
+        "name": "Envelope",
+        "reason": "Too big. Its square body looked too much like the packet and the lock, and it came with a baked-in shadow.",
+        "line": "I was too big…"
+      },
+      "usb": {
+        "name": "USB stick",
+        "reason": "It looks like a potion bottle, and the face is blurry.",
+        "line": "I am not a potion!"
+      },
+      "battery": {
+        "name": "Battery",
+        "reason": "Rectangular, so it looked too much like the lock and the packet, and it also had a baked-in shadow.",
+        "line": "Too boxy. Too much like the others."
+      },
+      "satellite": {
+        "name": "Satellite",
+        "reason": "Four tries, and none looked like a satellite. The best one looked like a berry with wings.",
+        "line": "A berry with wings? Me?"
+      },
+      "hats-worn": {
+        "name": "Hats, worn",
+        "reason": "The first six hats were worn on the head. Later they were held up high instead, like a game hero showing off a treasure they just found."
+      },
+      "count-stone": {
+        "name": "Counting stone (first version)",
+        "reason": "It looked like a green slime, so it was redrawn."
+      },
+      "fail-640": {
+        "name": "Drawing big from the start",
+        "reason": "When PixelLab was asked for 640×360 straight away, fences and pillars sprouted in the middle of the floor. The fix was to redraw using the small old picture as a reference."
+      },
+      "g01-robot": {
+        "name": "Round two: dark robot",
+        "reason": "One of four characters from the second round on Dec 6. The maker asked for something cuter, so the whole round was redrawn into today's round little critters.",
+        "line": "They said I wasn't cute enough…"
+      },
+      "g01-bug": {
+        "name": "Round two: red-eyed bug",
+        "reason": "One of four characters from the second round on Dec 6. The maker asked for something cuter, so the whole round was redrawn into today's round little critters.",
+        "line": "Are red eyes not cute?"
+      },
+      "g01-packet": {
+        "name": "Round two: ice-cube packet",
+        "reason": "One of four characters from the second round on Dec 6. The maker asked for something cuter, so the whole round was redrawn into today's round little critters.",
+        "line": "Too chilly. Rejected."
+      },
+      "g01-ghost": {
+        "name": "Round two: hooded ghost",
+        "reason": "One of four characters from the second round on Dec 6. The maker asked for something cuter, so the whole round was redrawn into today's round little critters.",
+        "line": "Was the hood too dark?"
+      },
+      "g02-face-ghost": {
+        "name": "The ghost with a human face",
+        "reason": "The first third-round ghost came out as a hooded human face. That broke the \"characters aren't people\" rule, so it was redrawn.",
+        "line": "I grew a human face."
+      },
+      "ef03-1": {
+        "name": "Dragon mascot (1)",
+        "reason": "The first round for the little dragon on Dec 7: round, full dragons. Not picked, because the dragon in the original is a girl.",
+        "line": "I'm a full dragon."
+      },
+      "ef03-2": {
+        "name": "Dragon mascot (2)",
+        "reason": "The first round for the little dragon on Dec 7: round, full dragons. Not picked, because the dragon in the original is a girl.",
+        "line": "Tiny wings weren't enough?"
+      },
+      "ef03-3": {
+        "name": "Dragon mascot (3)",
+        "reason": "The first round for the little dragon on Dec 7: round, full dragons. Not picked, because the dragon in the original is a girl.",
+        "line": "No girl form, so no."
+      },
+      "ef03-4": {
+        "name": "Dragon mascot (4)",
+        "reason": "The first round for the little dragon on Dec 7: round, full dragons. Not picked, because the dragon in the original is a girl.",
+        "line": "I even brought a fork."
+      },
+      "ef04": {
+        "name": "Mint-green dragon girls",
+        "reason": "Round two switched to girls with horns and tails. The mint green was too close to the ghost character's color, and the maker wanted to see other styles.",
+        "line": "Same color as the ghost."
+      },
+      "ef05-1": {
+        "name": "Dragon onesie hoodie",
+        "reason": "One of six styles. The one picked in the end was \"silver hair with lavender.\"",
+        "line": "The AI recommended me!"
+      },
+      "ef05-3": {
+        "name": "Little chef",
+        "reason": "One of six styles. The orange-ish hair was too close to the original's colors, so it wasn't recommended.",
+        "line": "My hair was too close to the original."
+      },
+      "ef05-4": {
+        "name": "Yellow raincoat",
+        "reason": "One of six styles. The one picked in the end was \"silver hair with lavender.\"",
+        "line": "The AI liked me too!"
+      },
+      "ef05-5": {
+        "name": "Starry",
+        "reason": "One of six styles. The one picked in the end was \"silver hair with lavender.\"",
+        "line": "They picked the one next to me."
+      },
+      "ef05-6": {
+        "name": "White-haired pastel",
+        "reason": "One of six styles. The one picked in the end was \"silver hair with lavender.\"",
+        "line": "So close."
+      },
+      "ef06": {
+        "name": "Almost her",
+        "reason": "After the silver-and-lavender pick came four refined drafts and four \"livelier\" redraws. The third refined one was chosen; the other seven missed by a hair.",
+        "line": "I was almost her."
+      },
+      "g04-guard": {
+        "name": "The scarecrow guard",
+        "reason": "The first scarecrow came out as a real guard holding a spear. Same problem as \"characters aren't people,\" so it was redrawn.",
+        "line": "I'm not a scarecrow. I'm a person."
+      },
+      "g17-attacker": {
+        "name": "The retired attacker",
+        "reason": "The stage version's attacker (purple hood, red eyes). The public version uses a see-through shadow instead, so it won't be mistaken for players who pick the ghost.",
+        "line": "Retired. The shadow works now."
+      },
+      "g09-legs": {
+        "name": "Lies with legs",
+        "reason": "The first little lies had legs. The maker wanted no legs, a small ghostly blob, and a teary face, and it took several more rounds to get there.",
+        "line": "We used to have legs…"
+      },
+      "dress-r1": {
+        "name": "Outfit walking sprites, round 1",
+        "reason": "32 px walking sprites for after the wardrobe change. Round one had three, and the maker turned down all of them.",
+        "line": "All three of us, out."
+      },
+      "dress-r2": {
+        "name": "Outfit walking sprites, round 2",
+        "reason": "Round two had four more. F was picked, and these three stayed in the crate. Why, nobody wrote down.",
+        "line": "So close."
+      },
+      "ach-baby": {
+        "name": "Baby dragon achievement icons",
+        "reason": "An icon for every achievement was Luz's suggestion. The first round of the little dragon's icons showed a baby dragon. The maker said the little dragon is a dragon girl, not a baby, so they were redrawn.",
+        "line": "I'm just a baby."
+      },
+      "ach-girl": {
+        "name": "Dragon girl icons that didn't make it",
+        "reason": "After the switch to a dragon girl, the big icon and the nap icon each got one more round. These are the ones that weren't picked. Why, nobody wrote down.",
+        "line": "We're dragon girls too."
+      },
+      "lie-cry": {
+        "name": "Crying-face tests",
+        "reason": "Once the little lies became legless, ghostly blobs with teary faces, six tests came first. In the end a different method drew 64 at once, and four were picked from those.",
+        "line": "Not enough tears?"
+      },
+      "cut-datacart": {
+        "name": "Data cart",
+        "reason": "Made during the Dec 7 prop redraw. Its floating text was going to be \"A cart full of data, and nobody asked where it's going,\" which was too close to the real incident, so it was cut.",
+        "line": "Data cart"
+      },
+      "cut-drone": {
+        "name": "Drone",
+        "reason": "Made during the Dec 7 prop redraw for the Tokyo Shared Cluster. That room was already too crowded. That round cut the props from 19 to 17, and the two cut were this drone and the data cart.",
+        "line": "Drone"
+      },
+      "lie-pro": {
+        "name": "64 crying faces",
+        "reason": "64 candidates PixelLab drew in one go. Four were picked, and they're the four floating around this room.",
+        "line": "64 crying faces"
+      },
+      "efina-bust": {
+        "name": "The outfit's dialogue portrait",
+        "reason": "After changing in the wardrobe, the dialogue portrait in this room used to switch to this half-length picture. The maker found it out of place, so it was removed and the walking sprite changes instead.",
+        "line": "The outfit's dialogue portrait"
+      },
+      "tub-blue": {
+        "name": "The blue goldfish tub",
+        "reason": "Two tubs were drawn when the goldfish tub became its own object. The dark one won because its colors suit the night scene.",
+        "line": "The blue goldfish tub"
+      },
+      "old-goldfish": {
+        "name": "The old goldfish",
+        "reason": "In the stage version, this one little fish was all you could scoop. On Dec 9 it was replaced by five kinds of goldfish in bags, plus some odd things.",
+        "line": "The old goldfish"
+      },
+      "room-props": {
+        "name": "Furniture candidates for this room",
+        "reason": "The crate, the tribute plaque, the sketchbook, and the wardrobe each had two versions, and one of each was picked. Two \"full crate\" versions were drawn too and never used. Why, nobody wrote down.",
+        "line": "Furniture candidates for this room"
+      },
+      "door-marks": {
+        "name": "Door markers",
+        "reason": "Markers drawn for the doors in the scenes. These two weren't used; those doors kept the glowing mat drawn by code.",
+        "line": "Door markers"
+      },
+      "truth-a": {
+        "name": "The other truth",
+        "reason": "Two truth orbs were drawn for the little dragon to eat, and the other one was used. Why not this one, nobody wrote down.",
+        "line": "The other truth"
+      },
+      "alley-parcels": {
+        "name": "Alley parcels, mailboxes, and boxes",
+        "reason": "The \"parcel of unknown origin\" in the alley had four versions, plus three mailboxes and two boxes. The parcel in the game looks most like the third version, later redrawn to glow. Why the others weren't picked, nobody wrote down.",
+        "line": "Sender: unknown."
+      }
+    },
+    "paperKind": {
+      "idea": "Idea we never built",
+      "story": "Behind the scenes"
+    },
+    "paper": {
+      "admin-human": "Let a few players act as the platform engineers, closing doors and rotating keys from their phones, as an asymmetric match.",
+      "red-blue": "Red team vs. blue team: half attack, half defend, and the defenders patch holes on the fly within a budget.",
+      "npc": "An NPC who answers questions, using only the archived official reports, with sources.",
+      "heatmap": "A heat map afterwards: where everyone walked, who found what first, how long each step took.",
+      "budget": "Defenses with price tags: choose between \"cheap but only limits the damage\" and \"expensive but actually stops it.\"",
+      "sandbox": "A real sandbox: the key you pick up is a real read-only token in a practice setup, rotated live so everyone sees it stop working.",
+      "portraits": "Dialog portraits: the presenter, the attacker, and the admin each get a talking face.",
+      "retheme": "Turn the lobby into a station square, the interlude into wilderness ruins, and the defense room into a blueprint studio. The maker said to keep the themes, so it was dropped.",
+      "walk": "The first playtest: characters walked left while facing right.",
+      "drain": "The alley drain cover and the container-yard drain had the same id, egg-drain. The alley one was renamed egg-alley-drain.",
+      "fence": "Drawing 640×360 directly grew a row of pillars in the middle of the vault floor.",
+      "side": "An egg card said a sticker was \"on the side of the rack,\" but the picture showed it on the front. Four eggs had cards that didn't match their art.",
+      "strength": "Defense build strength: 2 was too fast (done in 5 to 15 seconds), 12 was too slow, and it ended at 8.",
+      "veto": "The maker's rule for the AI: if something can't be done, say no outright instead of agreeing to everything.",
+      "trial": "PixelLab's 40 free trial generations ran out on the first afternoon, so it was time for a paid plan.",
+      "festival-patch": "The Easter egg bits pasted onto the original Festival Plaza background (the goldfish basin, the fortune box, the little fork) didn't match in color or perspective. On Dec 9 those spots were redrawn with PixelLab and only those patches were put back. This is the background before the redraw.",
+      "festival-tub": "The goldfish tub was painted into the background, away from where you could tap. On the evening of Dec 9 it was painted out and made into an object of its own. This is the background before that."
+    },
+    "making": {
+      "revTitle": "The development numbers in the credits changed {n} times on show day",
+      "revLast": "These numbers will keep changing too.",
+      "costNote": "Dollar amounts are estimates at API list prices, not actual bills."
+    },
+    "tl": {
+      "start": {
+        "title": "The start",
+        "body": "Design begins. A pixel RPG everyone plays live together, instead of a quiz, a show of hands, or physical cards: rather than racing to answer, let everyone walk into the incident."
+      },
+      "first-test": {
+        "title": "The first test drawing",
+        "body": "The first PixelLab test: a human character and the first server room."
+      },
+      "not-human": {
+        "title": "Characters are not people",
+        "body": "The characters became little non-human creatures, four kinds to start."
+      },
+      "all-game": {
+        "title": "All game, all the way",
+        "body": "The second plan, three acts switching between the game and slides, was dropped. The whole show became the game."
+      },
+      "magic-in": {
+        "title": "Enter the magic circle",
+        "body": "The official reports never said how the October credential was obtained, so it \"appeared\" out of a magic circle."
+      },
+      "first-commit": {
+        "title": "The first line of code",
+        "body": "The first commit, then seven more within 20 minutes to stand up the skeleton."
+      },
+      "trial-out": {
+        "title": "40 tries, all gone",
+        "body": "The 40 PixelLab trial generations ran out. After upgrading, every room background was redrawn."
+      },
+      "bigger": {
+        "title": "Bigger rooms",
+        "body": "Rooms grew from 400×224 to 640×360, because nearly 50 people would crowd the small ones. Drawing 640×360 directly was tried first, and fences grew out of the floor."
+      },
+      "walk-backwards": {
+        "title": "Walking backwards",
+        "body": "The first playtest found characters walking one way while facing the other. Once that was fixed, they got movement and expressions, and the scenes got more Easter eggs."
+      },
+      "festival": {
+        "title": "Festival Plaza is born",
+        "body": "The ending moved to a Japanese-style festival plaza."
+      },
+      "build-walls": {
+        "title": "From voting to building",
+        "body": "The second half changed from voting by standing in one of six zones to building defenses together, replaying the attacker, then a group photo. In the first rules, 19 of 20 choices stopped at the very first step."
+      },
+      "strength": {
+        "title": "2, 12, 8",
+        "body": "Defense build strength started at 2, and 50 players finished in 5 to 15 seconds. 12 was too slow, so it settled at 8."
+      },
+      "regions": {
+        "title": "9 regions",
+        "body": "The Shared Clusters in 9 Regions room became everyone sending read commands together, pushing the counter up to 865, the number of database containers the attacker ran commands in."
+      },
+      "edo": {
+        "title": "Almost old Edo",
+        "body": "The \"castle town\" test: the container yard became an Edo depot, the gate a castle gatehouse, with four times of day."
+      },
+      "twelve": {
+        "title": "12 little creatures",
+        "body": "All eight new characters went in, making 12; five others were left out. The castle town was put on hold."
+      },
+      "dragon": {
+        "title": "Enter the dragon",
+        "body": "The maker wanted an Easter egg of their own: a dragon you could only become with a special link and key."
+      },
+      "only-ending": {
+        "title": "Only the ending is Japanese",
+        "body": "The castle-town direction was dropped: only the ending is Japanese, and every other room keeps its own theme."
+      },
+      "particles": {
+        "title": "Only cherry blossoms",
+        "body": "At first only the ending had falling cherry blossoms. Later, every scene got its own ambient particles."
+      },
+      "eggs-visible": {
+        "title": "Easter eggs you can see",
+        "body": "In all, 11 backgrounds were redrawn so the eggs went from invisible click zones to things painted into the scene. The Tokyo Shared Cluster was redrawn from scratch three times."
+      },
+      "magic-out": {
+        "title": "Exit the magic circle",
+        "body": "The magic circle became a night alley you can walk through, and the credential a parcel of unknown origin. Five more backgrounds were touched up, and the round platform in Your Turn to Defend was removed."
+      },
+      "numbers": {
+        "title": "The numbers kept changing",
+        "body": "The development numbers in the credits changed 11 times between 00:13 and 14:24: from 46 hours and 99 tasks to 56+ hours, 137 tasks, and 160 commits."
+      },
+      "intro": {
+        "title": "Opening and transitions",
+        "body": "Added the opening logo, the map-walk transitions, and the ema battle reports. The opening felt flat, and there was no time to explain each room when moving on."
+      },
+      "hats": {
+        "title": "Hats held high",
+        "body": "Easter-egg hats became items held over the head, 23 in all."
+      },
+      "stage": {
+        "title": "Show day",
+        "body": "The show ran that afternoon: the presenter pressed \"Next\" 42 times. Afterwards came the decision to make a single-player public version. The record of that day hangs on the ema rack in Festival Plaza."
+      },
+      "public": {
+        "title": "This version",
+        "body": "The public version: single-player, fully static, multilingual. You went from attacker to investigator, and the dragon now appears when you enter the nickname Efina."
+      },
+      "slime": {
+        "title": "The slime stone",
+        "body": "The first counting stone for the public version looked like a green slime, so it was redrawn."
+      },
+      "seg": {
+        "playtest": "Public version: after the playtest"
+      },
+      "playtest28": {
+        "title": "28 notes from a playtest",
+        "body": "The maker played the whole thing through for the first time and listed 28 notes in one go: two close buttons on the Easter egg panel, doors on the map from the start, too much HP to click through, this room being too easy to find… The fixes were split into more than ten tasks running at once."
+      },
+      "spacing": {
+        "title": "The spacing rule",
+        "body": "Some things sat so close that a tap often hit the neighbor. From then on, any two interactive things keep their tap centers at least 52 px apart, their pictures don't overlap, and each one has to be reachable 70% of the time by keyboard and 90% by tap."
+      },
+      "feats": {
+        "title": "Level achievements and the Collector",
+        "body": "Every level got achievements of its own, 22 new ones in all, and collecting everything earns one more: Collector."
+      },
+      "devotee": {
+        "title": "Dragon devotee",
+        "body": "Doing all five things only the little dragon can do unlocks Dragon devotee. The maker picked the name."
+      },
+      "doors-hidden": {
+        "title": "The doors hide",
+        "body": "Doors to the next room used to be on the map the moment you walked in. Now they appear only once the room's task is done. They also match the scene: if the background already has an exit, that's the door; if not, a glowing mat is laid down."
+      },
+      "hidden-room": {
+        "title": "The den goes into hiding",
+        "body": "This room used to open right after the finale. Now you have to find the loose stone slab between the two stone lanterns in the Festival Plaza. The circles inside were all removed, so everything here is an object you can see, and the crate lets out one rejected character at a time."
+      },
+      "proofread": {
+        "title": "Proofreading",
+        "body": "Chinese first, then English: 150 notes for the Chinese and 207 for the English, which also settled the terms, how numbers are written, and the ellipses."
+      },
+      "dress-walk": {
+        "title": "Changing clothes, not portraits",
+        "body": "After changing in the wardrobe, the dialogue portrait used to switch to a half-length picture of the outfit, which the maker found out of place. Now the walking sprite changes instead: once the little dragon puts it on, she wears it in every scene. The 32 px walking sprite took two rounds; all three from round one were turned down, and F won round two."
+      },
+      "goldfish": {
+        "title": "The goldfish tub and festival prizes",
+        "body": "The goldfish tub used to be painted into the background, away from where you could actually tap, so it became an object of its own. You can scoop five kinds of goldfish, plus a water-balloon yo-yo, a rubber duck, a USB stick, and a sock, and the shooting stall has six prizes."
+      },
+      "this-room": {
+        "title": "This room itself",
+        "body": "The maker said every extra design idea they brought up could go into this room. That's why the board has this second side, and the crate, the wastebasket, and the easel picked up the public version's rejects."
+      },
+      "ach-icons": {
+        "title": "Achievement icons: Luz's idea",
+        "body": "Luz suggested giving every achievement a square, Steam-style icon that pops up when you unlock it, with a rainbow frame for the hardest ones."
+      },
+      "game-name": {
+        "title": "The game's name: Pixel Postmortem",
+        "body": "Alex suggested the name Pixel Postmortem and picked template A from several opening-logo mock-ups: \"CASE FILE 2026\" on top, with the two gold lines stacked below it."
+      },
+      "original-music": {
+        "title": "Home-made 8-bit music",
+        "body": "Intro, travel and level-clear music: candidates synthesized in code, then picked: the noir intro, the detective-steps travel theme, and the \"solved\" clear jingle (with a matching fail jingle). The ones that didn't make it are in the jukebox."
+      }
+    },
+    "obj": {
+      "easel": "Easel",
+      "stain": "Green Stain",
+      "scroll": "Scroll",
+      "frame": "Frame",
+      "crate": "Crate",
+      "board": "Notice Board",
+      "orb": "Crystal Ball",
+      "parchment": "Parchment",
+      "basket": "Basket",
+      "plaque": "Plaque",
+      "nest": "Dragon's Nest",
+      "shinies": "Shiny Pile",
+      "candy": "Candy Jar",
+      "wardrobe": "Wardrobe",
+      "books": "Books Sticking Out",
+      "sketchbook": "Sketchbook",
+      "blueprint": "Blueprint Sign",
+      "datacart": "Data Cart",
+      "drone": "Drone",
+      "jukebox": "Jukebox"
+    },
+    "corner": {
+      "nest": {
+        "name": "The dragon's nest",
+        "line": "A round, squishy cushion with a dent in the middle, just the right size for something curled up.",
+        "dragon": "My spot. The dent is exactly my shape.",
+        "wake": "…Yawn. That was a good nap.",
+        "zz": "zZ"
+      },
+      "shinies": {
+        "name": "The shiny collection",
+        "line": "A little heap of glittering things: glass marbles, buttons, and a gem from who knows where. Dragons are said to love anything that catches the light.",
+        "dragon": "Don't touch. I counted every one. …Fine, you can look."
+      },
+      "candy": {
+        "name": "The candy jar on the desk",
+        "line": "A glass jar of round candies that glow faintly. Lean in and it smells sweet, as if someone just told a little lie.",
+        "dragon": "Shh, that's my snack. Lies taste the sweetest."
+      }
+    },
+    "lies": {
+      "label": "Little Lie",
+      "eat": "Mm… this lie is a little sweet.",
+      "sob": "Sniff… I-I'm not lying…"
+    },
+    "lie": {
+      "one-day": {
+        "lie": "Sniff… this game was made in one day…",
+        "truth": "Truth: it took {days} days, about {hours} hours of actual work."
+      },
+      "one-ai": {
+        "lie": "O-one single AI made all of it… sniff.",
+        "truth": "Truth: {workers} workers were sent out, using AI from {ais} companies (Claude, GPT, Gemini)."
+      },
+      "hand-drawn": {
+        "lie": "Every bit of the art was drawn by hand… really…",
+        "truth": "Truth: PixelLab generated {calls} times (trial included), and the keepers were hand-picked and touched up one by one."
+      },
+      "never-changed": {
+        "lie": "This game never changed. Not even once… waah…",
+        "truth": "Truth: the notice board has {nodes} changes pinned up, and the curtain-call numbers alone changed {revs} times."
+      }
+    },
+    "room": {
+      "pending": "The numbers in the crystal ball are still being sorted out. Come back later.",
+      "drawAgain": "Draw another",
+      "drawn": "Papers you've drawn",
+      "drawnCount": "Papers you've drawn ({n} / {total})",
+      "spotStart": "Spot the difference",
+      "spotBack": "Back to versions",
+      "spotFound": "Found {n} / {total}",
+      "flipBack": "Flip it back",
+      "related": "Related: {name}",
+      "boardHint": "Walk along the notice board, and the pin for each stretch lights up as you pass.",
+      "rooms": "Pick a room",
+      "holdBtn": "Hold for previous",
+      "reason": "Why it was cut",
+      "enterSegment": "{name} · {date}",
+      "segHours": "{n} h elapsed",
+      "faceCount": "{n} notes"
+    },
+    "crate": {
+      "title": "The reject roster",
+      "left": "{n} still in the crate",
+      "progress": "{n} / {total} have come out",
+      "done": "Everyone's here.",
+      "unknown": "?",
+      "fresh": "Just hopped out",
+      "again": "Everyone has been out already. This time a random one popped up to say hi.",
+      "hint": "Tap a square to read why it was rejected.",
+      "notes": "Notes at the bottom of the crate",
+      "notesIntro": "{n} sheets of paper are stuck at the bottom. What's on them can't hop out.",
+      "locked": "Hasn't come out yet",
+      "leftRoom": "{n} still somewhere in the room",
+      "notesCount": "Notes at the bottom of the crate ({n})"
+    },
+    "extra": {
+      "sketchbook": {
+        "name": "The little dragon's sketchbook",
+        "intro": "An open sketchbook beside the crate. Every page shows the little dragon before she became who she is now.",
+        "footer": "Some of the ones that weren't picked still live in the crate next to it."
+      },
+      "books": {
+        "name": "Books sticking out of the shelf",
+        "intro": "Three books weren't pushed all the way in."
+      },
+      "blueprint": {
+        "name": "Blueprint: the room before",
+        "intro": "A little sign stands by the door, a blueprint rolled up on it."
+      },
+      "wardrobe": {
+        "name": "Wardrobe: another outfit",
+        "intro": "A small wardrobe. Through the gap you can see a black dress.",
+        "caption": "A second outfit: a LiEat III look the maker made in PixelLab."
+      }
+    },
+    "wardrobe": {
+      "dir": {
+        "south": "Front",
+        "east": "Right",
+        "north": "Back",
+        "west": "Left"
+      },
+      "turn": "Turning around",
+      "running": "Running",
+      "hats": "Top shelf: the very first hats",
+      "dragon": "This one… is it what I'll wear when I grow up?",
+      "plain": "The size looks just right for a little dragon.",
+      "wear": "Put it on",
+      "unwear": "Change back",
+      "worn": "Changed. You'll wear this outfit everywhere now. Come back to the wardrobe to change back.",
+      "unworn": "Back in your usual clothes."
+    },
+    "efina": {
+      "talk1": "My old looks are in the crate. Want to open it?",
+      "talk2": "The sketchbook by the crate has the story of how I became me.",
+      "sleep": "(Zzz… zzz…)",
+      "nestSleeping": "The little dragon is curled up asleep in her nest.",
+      "guide": "On the left: how everyone used to look. The back wall: how this game was made. On the right: things that never got used. Take your time!",
+      "liesHint": "Those are lies. Only I can eat them."
+    },
+    "jukebox": {
+      "name": "8-bit Jukebox",
+      "intro": "An old arcade cabinet turned jukebox, loaded with the candidates for the intro, travel and stage-clear music. The developer synthesized every note in code, with no samples of existing recordings. Pick a track to play it; pick it again to stop.",
+      "footer": "The rejected tracks never play in the game; they live only in this jukebox. Playback follows the Music volume in Settings.",
+      "mutedHint": "No sound: music is turned off in Settings, or the browser hasn't let this page play audio yet (click the page first).",
+      "nowPlaying": "Now playing: {name}",
+      "idle": "Pick a track.",
+      "play": "Play",
+      "stop": "Stop",
+      "playLabel": "Play {name}",
+      "stopLabel": "Stop {name}",
+      "status": {
+        "chosen": "In the game",
+        "reject": "Rejected",
+        "old": "Replaced"
+      },
+      "group": {
+        "intro": {
+          "title": "Intro",
+          "verdict": "Picked C: it ends on an unresolved chord, as if the investigation has only just begun."
+        },
+        "travel": {
+          "title": "Travel (map walk)",
+          "verdict": "Picked steps: the same bass line and tempo as the intro, so the whole game sounds like one piece."
+        },
+        "clear": {
+          "title": "Stage clear",
+          "verdict": "Picked solved: the last note flips to major, like a mystery cracking open. The developer felt the old Kenney jingle sounded like failing, so the fail sound was replaced too, with an original one that pairs with it."
+        },
+        "fail": {
+          "title": "Fail",
+          "verdict": "Replaced along with the clear jingle: both use the same arpeggio, one climbing and one falling, so you can hear they're a pair."
+        }
+      },
+      "track": {
+        "intro-c": {
+          "name": "C · Noir",
+          "note": "A walking bass line; the falling letters, the landing and the hero's entrance all hit the beat, and it stops on an unresolved chord."
+        },
+        "intro-a": {
+          "name": "A · Case Opened",
+          "note": "Starts in minor and turns to major for a short fanfare at the end, like a call to set out."
+        },
+        "intro-b": {
+          "name": "B · Minimal",
+          "note": "Just the falling letters, the landing and a ding-dong, with almost no melody."
+        },
+        "travel-steps": {
+          "name": "steps · Detective Steps",
+          "note": "The intro's walking bass at 145 BPM; one bar loops seamlessly. Here it loops twice, then plays the arrival tag."
+        },
+        "travel-tick": {
+          "name": "tick · Map Ticks",
+          "note": "Clock- or radar-like ticking, with three rising notes on arrival. (A full travel demo.)"
+        },
+        "travel-hop": {
+          "name": "hop · Light Trot",
+          "note": "Bouncy major staccato, with a bright ding-dong on arrival. (A full travel demo.)"
+        },
+        "clear-solved": {
+          "name": "solved · Case Solved",
+          "note": "The intro's minor line climbs and flips to major on the last note."
+        },
+        "clear-fanfare": {
+          "name": "fanfare · Fanfare",
+          "note": "A classic 8-bit stage clear: four notes shooting up, a triplet, and a major finish."
+        },
+        "clear-chime": {
+          "name": "chime · Sparkle",
+          "note": "A quick rising arpeggio and a bell, the shortest of the three."
+        },
+        "clear-old": {
+          "name": "Old clear jingle (Kenney nes00)",
+          "note": "The CC0 jingle the game used before."
+        },
+        "fail-new": {
+          "name": "Fail, paired with Case Solved",
+          "note": "The same arpeggio walking down, ending on a low minor slide."
+        },
+        "fail-old": {
+          "name": "Old fail sound (negative1)",
+          "note": "The CC0 sound the game used before."
+        }
+      }
+    }
+  },
+  "scene": {
+    "devroom": {
+      "name": "The Developer's Den"
+    }
+  },
+  "making": {
+    "title": "How this game was made",
+    "updated": "Numbers as of {date}",
+    "field": {
+      "calendar": "Calendar time",
+      "days": "{n} days",
+      "activeHours": "Elapsed time (overlaps counted once)",
+      "agentHours": "Agent hours",
+      "hours": "{n} h",
+      "tokens": "Tokens",
+      "tokensAllAgents": "All-agent tokens",
+      "input": "Input",
+      "output": "Output",
+      "cacheWrite": "Cache writes",
+      "cacheRead": "Cache reads",
+      "total": "Total",
+      "cost": "Estimated cost",
+      "sessions": "Conversations",
+      "subagents": "Subagents",
+      "workers": "Workers dispatched",
+      "commits": "Commits",
+      "pixellabGenerations": "PixelLab generations",
+      "costAllAgents": "All-agent est. cost",
+      "userTest": "Maker playtesting (est.)",
+      "userTestExact": "Maker playtesting",
+      "totalHours": "Total"
+    },
+    "phase": {
+      "staged": "Stage version (multiplayer, shown on December 8)",
+      "public": "Public version (single-player, this one)"
+    },
+    "milestone": {
+      "design": "Concept and design spec",
+      "skeleton": "Skeleton and core rules",
+      "screens": "Art and the three screens (host, phone, big screen)",
+      "backhalf": "Second-half rework: shared defense and group photo",
+      "scan": "Scans, search, and multiplayer load testing",
+      "features": "Characters, eggs, and phone features",
+      "remaster": "Repainted rooms and ambience",
+      "script": "Presenter script, back alley, and music",
+      "polish": "Final polish: intro, transitions, and battle reports",
+      "stage": "The show and the archive",
+      "engine": "Single-player engine and lobby",
+      "chapters": "Chapters 1 and 2",
+      "split": "Splitting the code",
+      "tasks": "Features built in parallel",
+      "integrate": "Integration and records"
+    },
+    "model": {
+      "fable52": "Claude Fable 5.2",
+      "opus55": "Claude Opus 5.5",
+      "opus5": "Claude Opus 5",
+      "opus48": "Claude Opus 4.8",
+      "sonnet55": "Claude Sonnet 5.5",
+      "fable51": "Claude Fable 5.1",
+      "haiku55": "Claude Haiku 5.5",
+      "other": "Other models",
+      "gpt62sol": "GPT-6.2 Sol (Codex)",
+      "gemini4neon": "Gemini 4 Neon (Antigravity)"
+    },
+    "agent": {
+      "codex": "Codex",
+      "gemini": "Antigravity (Gemini)"
+    },
+    "price": {
+      "note": "Costs are the tokens priced at each vendor's official API rates (checked {date}: Anthropic for Claude, OpenAI for Codex, Google for Antigravity). That's not what was actually paid; the work ran on subscription plans."
+    },
+    "notes": {
+      "time": "Agent hours count each conversation's time on its own, then add them all up: three workers running for 1 hour count as 3 hours. The maker's own playtesting is tracked separately and added to the total. The stage version didn't keep a separate playtest record, so only this version's is included. Elapsed time, on the line below, lays every conversation on one timeline and counts overlapping work once: the same three workers for 1 hour count as 1 hour. Neither includes time away from the computer.",
+      "tokens": "Tokens are de-duplicated by message ID, so a message that reappears in a resumed, compacted, or branched conversation counts once. Most of them are cache reads: each turn reads the earlier conversation again.",
+      "scope": "Only the game itself counts; work on the written report, the slides, and the backup video does not.",
+      "milestones": "Milestones are time spans cut from the commit history and task lists; work that ran in parallel falls into the same span.",
+      "pixellab": "PixelLab generations is the count shown on the PixelLab account, including the 40 free trial generations. One request can produce several at once (an 8-direction character, for example), so it is more than the number of requests made."
+    },
+    "panel": {
+      "screen": {
+        "numbers": "How long it took",
+        "versions": "Two versions",
+        "models": "Who used how much"
+      },
+      "line": {
+        "tokens": "{n} tokens in all",
+        "pixellab": "{n} PixelLab generations (40 of them trial)",
+        "pixellabAsOf": "{n} PixelLab generations (40 of them trial, checked {date})",
+        "commits": "{n} commits",
+        "workers": "{n} workers dispatched",
+        "calendar": "{n} calendar days",
+        "elapsed": "{n} h elapsed (overlaps counted once)"
+      },
+      "tokens": "{n} tokens",
+      "costAbout": "about {usd}",
+      "costShort": "Est. cost",
+      "barNote": "Bar length is elapsed time (overlaps counted once).",
+      "milestones": "Milestones",
+      "sources": "Price sources: ",
+      "checked": " (checked {date})",
+      "vendor": {
+        "claude": "Anthropic",
+        "codex": "OpenAI",
+        "gemini": "Google"
+      },
+      "revChain": "(as revised: {list})",
+      "empty": "The orb is all mist. No numbers yet.",
+      "nav": {
+        "label": "Pages",
+        "prev": "Previous",
+        "next": "Next",
+        "done": "Done",
+        "pageOf": "{n} / {total}",
+        "keys": "← → Turn pages · Esc Close"
+      },
+      "caveat": "Dollar amounts are estimates at each vendor's API prices, not actual bills. The work ran on subscription plans.",
+      "costArt": "PixelLab art generation (actually paid)",
+      "costWithArt": "Total (estimate + paid)",
+      "caveatActual": "AI conversation costs are estimates at each vendor's API prices, not actual bills; the work ran on subscription plans. The PixelLab art cost is what was actually paid.",
+      "timeTitle": "Time on this version (single-player)",
+      "timeAgent": "Agent hours",
+      "timeUser": "Maker playtesting (est.)",
+      "timeUserExact": "Maker playtesting",
+      "timeTotal": "Total",
+      "timeNote": "Playtesting time is estimated: from when the local server started to when the maker sent feedback. Page 1 covers both the stage version and this one; this box counts this version only.",
+      "sep": ", "
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PlazaSceneFields",
+  "description": "祭典廣場（`features/plaza.js`）放在場景物件上的欄位。",
+  "definitions": {
+    "plaza": {"description": "廣場的紀念碑、告示板（`monument`、`board`）", "type": "string"},
+    "zt": {"description": "零信任的三個原則（`plaza.json` 的 `pillars[].id`）", "type": "string"}
+  }
+}

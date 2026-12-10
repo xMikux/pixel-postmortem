@@ -1,0 +1,30 @@
+/* 音樂與音效：設定面板裡的音量段落、「關於」裡的音樂來源。對應 js/features/music.js。 */
+.music-settings { display: grid; gap: 6px; text-align: start; }
+.music-heading { margin: 0; color: var(--mist); font-size: 12px; }
+.music-row {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 3em auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.music-row label { color: var(--paper); }
+.music-row output { text-align: end; color: var(--gold); }
+.music-row input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--gold); }
+.music-mute { min-height: 32px; padding: 0 8px; font-size: 12px; }
+.music-mute[aria-pressed="true"] { color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+.music-hint { margin: 0; color: var(--steel); font-size: 12px; }
+
+.about-music { display: grid; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 2px solid var(--steel); }
+.about-music h3 { margin: 0; color: var(--gold); font-size: 16px; font-weight: normal; }
+.about-music h4 { margin: 4px 0 0; color: var(--mist); font-size: 13px; font-weight: normal; }
+#about .about-music p { font-size: 12px; line-height: 1.5; }
+#about .about-music .about-music-note { color: var(--mist); }
+.music-credit { display: grid; gap: 2px; }
+#about .music-credit .music-credit-by { color: var(--paper); font-size: 14px; }
+.about-music a { color: var(--cyan); }
+.about-music a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+@media (max-width: 380px) {
+  .music-row { grid-template-columns: 4em minmax(0, 1fr) 2.6em auto; gap: 6px; }
+}

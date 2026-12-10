@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "collection": {
+    "title": "收集",
+    "line": "收集 {n} / {total}",
+    "open": "打開圖鑑",
+    "summary": "收集進度",
+    "prizes": {
+      "note": "在攤位和扭蛋機拿到的東西。拿過的點一下，看它附的那一句。",
+      "where": "地點：{room}"
+    },
+    "count": "{n} / {total}",
+    "progress": "進度 {n} / {total}",
+    "clue": "線索：{room}",
+    "anyRoom": "任一關都算",
+    "missingIn": "還沒找到的在：{rooms}",
+    "sep": "、",
+    "where": {
+      "roaming": "到處亂跑的那一隻",
+      "anywhere": "多找幾個彩蛋（哪裡都可以）"
+    },
+    "group": {
+      "cross": "跨關"
+    },
+    "cat": {
+      "cards": "證據卡",
+      "eggs": "彩蛋圖鑑",
+      "items": "道具",
+      "gacha": "扭蛋",
+      "omikuji": "抽籤",
+      "goldfish": "撈金魚",
+      "shoot": "射擊攤獎品",
+      "prizes": "祭典獎品",
+      "record": "12 月 8 日的紀錄",
+      "crate": "小房間：落選的角色",
+      "papers": "小房間：紙簍裡的草稿",
+      "dragon-card": "圖鑑的「小龍」格",
+      "dragon-snacks": "路上的謊言與真相",
+      "dragon-devroom": "小房間的小謊言",
+      "dragon-nap": "在窩裡午睡",
+      "dragon-dress": "在衣櫃換上另一套"
+    },
+    "dragon": {
+      "title": "只有某位特別的旅人拿得到",
+      "count": "解開了 {n} / {total} 個"
+    },
+    "ach": {
+      "all": {"title": "收藏家", "body": "同一份存檔裡，把圖鑑最上面「收集進度」列出的每一類都收齊。", "clue": "線索：全部收齊（有些東西藏得比較深）"},
+      "devotee": {"title": "龍龍愛好者", "body": "變成小龍時，把只有小龍做得到的事全部做完：圖鑑的「小龍」格、路上的謊言與真相、小房間的小謊言、午睡、試穿。"}
+    }
+  }
+}

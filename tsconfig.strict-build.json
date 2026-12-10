@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.strict.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["scripts/build.mjs", "test/unit/build.test.js", "test/e2e/routes/05-scene-editor.js", "test/helpers/png.js"]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "platformdb": {
+      "name": "Zeabur 平台資料庫"
+    }
+  },
+  "obj": {
+    "doorOctcluster2": {
+      "label": "回 9 個區域的共享叢集"
+    },
+    "doorImpact": {
+      "label": "往影響與根因"
+    }
+  },
+  "replay": {
+    "platformdb": {
+      "title": "重播：平台資料庫",
+      "intro1": "平台資料庫只接受內網連線，剛加入的節點連得上。",
+      "intro2": "站到水晶前面的圓台上，等下載跑完。",
+      "goal": "下載中 {p}%：環境變數 {env} 筆、帳號 {accounts} 個",
+      "outro1": "3,218,965 筆環境變數、321,810 個帳號被讀走。",
+      "outro2": "七週內第二次，用的就是八月沒換掉的憑證。10 月 17 日，Zeabur 宣布停止營運。",
+      "outro3": "第二章到這裡結束。往「影響與根因」的門，在房間右邊。",
+      "edge": "（現實中，這次讀取沒有觸發任何警示）"
+    }
+  }
+}

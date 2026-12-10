@@ -1,0 +1,181 @@
+/* 12 月 8 日的紀錄（features/event1208.js）。面板本身是 sheet.js 的 showPanel，這裡只管裡面的分頁。
+   配色用 tokens.css 的變數；長條一格一格的，不用圓角與漸層。
+   三種尺寸都不橫向捲動：桌機、手機直式 390×844、手機橫放 844×390（內容太長就在面板裡上下捲，翻頁列黏在底下）。 */
+
+/* 這個面板比一般面板寬一點，放得下合照與兩欄排行 */
+.sheet-panel:has(.ev1208) {
+  width: min(100%, 780px);
+  /* 高度限制用 game.css 共用的 .sheet-panel（視窗高度），內容太長就在裡面捲 */
+}
+
+.ev1208 {
+  --ev-page-h: min(600px, 100dvh - 134px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-height: var(--ev-page-h);
+  min-width: 0;
+}
+.ev1208-title { margin: 0; color: var(--paper); font-size: 18px; font-weight: normal; line-height: 1.3; }
+.ev1208-page { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.ev1208-page p { margin: 0; }
+.ev1208-lead { color: var(--paper); font-size: 15px; line-height: 1.6; }
+.ev1208-h { margin: 0 0 6px; color: var(--gold); font-size: 15px; font-weight: normal; }
+.ev1208-block { min-width: 0; }
+.ev1208-block > .sheet-note { margin-top: 6px; }
+.ev1208-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-items: start; }
+
+/* ── 翻頁列：黏在面板底部 ── */
+.ev1208-nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px 2px;
+  background: var(--ink);
+  box-shadow: 0 -2px 0 var(--slate);
+}
+.ev1208-nav .px-btn { min-height: 44px; min-width: 96px; padding: 0 16px; font-size: 17px; margin-bottom: 4px; }
+.ev1208-nav .plain-btn { min-width: 84px; }
+.ev1208-nav .plain-btn:disabled { color: var(--steel); background: var(--ink); }
+.ev1208-where { display: grid; justify-items: center; gap: 4px; color: var(--mist); font-size: 13px; min-width: 0; }
+.ev1208-dots { display: flex; gap: 5px; }
+.ev1208-dots i { width: 10px; height: 10px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); }
+.ev1208-dots i.is-on { background: var(--gold); box-shadow: none; }
+.ev1208-count { color: var(--paper); }
+.ev1208-keys { font-size: 12px; }
+@media (hover: none), (max-width: 560px) {
+  .ev1208-keys { display: none; } /* 觸控裝置沒有鍵盤提示；滑動與按鈕就夠了 */
+}
+
+/* ── 第一頁：合照 ── */
+.ev1208-photo { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.ev1208-photo-frame {
+  /* 高度留給標題、說明與翻頁列；橫放的手機至少 180px，放不下就上下捲 */
+  --photo-h: max(180px, var(--ev-page-h) - 200px);
+  width: min(100% - 12px, var(--photo-h) * 2016 / 1320);
+  aspect-ratio: var(--photo-ratio, 2016 / 1320);
+  display: grid;
+  place-items: center;
+  background: var(--slate);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink);
+  margin: 6px;
+}
+.ev1208-photo-frame img { width: 100%; height: 100%; display: block; object-fit: contain; image-rendering: auto; }
+.ev1208-photo-frame.is-pending {
+  background:
+    repeating-linear-gradient(135deg, rgba(86, 108, 134, .28) 0 12px, transparent 12px 24px),
+    var(--slate);
+  box-shadow: 0 0 0 3px var(--steel), 0 0 0 6px var(--ink);
+}
+.ev1208-photo-pending { padding: 6px 12px; background: var(--ink); color: var(--mist); font-size: 16px; box-shadow: 0 0 0 2px var(--steel); }
+.ev1208-caption { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; text-align: center; color: var(--paper); font-size: 14px; line-height: 1.6; }
+.ev1208-photo-open { color: var(--cyan); text-underline-offset: 2px; white-space: nowrap; }
+
+/* ── 數字卡 ── */
+.ev1208-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ev1208-stat { display: grid; gap: 2px; align-content: start; padding: 8px 12px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); min-width: 0; }
+.ev1208-stat strong { color: var(--lime); font-size: 28px; font-weight: normal; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ev1208-stat-label { color: var(--paper); font-size: 15px; }
+.ev1208-stat-sub { color: var(--mist); font-size: 12px; line-height: 1.5; }
+
+/* ── 排行的列：名字、長條、數字 ── */
+.ev1208-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ev1208-row {
+  display: grid;
+  grid-template-columns: minmax(0, var(--name-w, 46%)) minmax(24px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+  min-width: 0;
+}
+.ev1208-row-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.ev1208-row-value { color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; min-width: 3.2em; }
+.ev1208-row-extra { grid-column: 3; color: var(--mist); font-size: 12px; white-space: nowrap; text-align: end; margin-top: -4px; }
+.ev1208-row.is-hidden .ev1208-row-name { color: var(--mist); }
+.ev1208-row.is-mine .ev1208-row-name { color: var(--gold); } /* 你也找到了 */
+.ev1208-lead-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ev1208-reveal { min-height: 36px; font-size: 14px; }
+.ev1208-row.is-gone .ev1208-row-name { color: var(--mist); }
+.ev1208-bar { display: block; height: 12px; background: rgba(86, 108, 134, .22); min-width: 0; }
+.ev1208-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: repeating-linear-gradient(90deg, var(--bar, var(--cyan)) 0 3px, transparent 3px 4px);
+}
+.ev1208-bar.is-gold { --bar: var(--gold); }
+.ev1208-bar.is-lime { --bar: var(--lime); }
+.ev1208-bar.is-steel { --bar: var(--mist); }
+.ev1208-icon { width: 24px; height: 24px; flex: none; object-fit: contain; image-rendering: pixelated; }
+.ev1208-icon.is-big { width: 32px; height: 32px; }
+.ev1208-rank { flex: none; width: 1.6em; color: var(--mist); text-align: end; font-variant-numeric: tabular-nums; }
+.ev1208-top .ev1208-row[data-rank="1"] .ev1208-rank { color: var(--gold); }
+.ev1208-top .ev1208-row { --name-w: 52%; }
+.ev1208[data-page="eggs"] .ev1208-row { --name-w: 54%; }
+
+/* 防線：多一個「蓋好了／沒蓋完」的標籤 */
+.ev1208-walls .ev1208-row { grid-template-columns: minmax(0, 40%) minmax(24px, 1fr) auto auto; }
+.ev1208-tag { padding: 1px 6px; background: var(--slate); color: var(--mist); font-size: 12px; white-space: nowrap; }
+.ev1208-tag.is-built { background: var(--lime); color: var(--ink); }
+
+/* 場景發現率：一欄、名字寬一點 */
+.ev1208-scenes .ev1208-row { --name-w: 44%; grid-template-columns: minmax(0, var(--name-w)) minmax(24px, 1fr) 3.4em 5.2em; }
+.ev1208-scenes .ev1208-row-extra { grid-column: auto; margin-top: 0; }
+
+/* ── 分布的直條 ── */
+.ev1208-hist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); gap: 4px; }
+.ev1208-hist-col { display: grid; grid-template-rows: auto 120px auto; gap: 3px; justify-items: stretch; text-align: center; min-width: 0; }
+.ev1208-hist-n { color: var(--paper); font-size: 12px; white-space: nowrap; }
+.ev1208-hist-well { display: flex; align-items: flex-end; box-shadow: inset 0 -2px 0 var(--steel); }
+.ev1208-hist-bar {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  background: repeating-linear-gradient(0deg, var(--cyan) 0 5px, transparent 5px 7px);
+}
+.ev1208-hist-x { color: var(--mist); font-size: 11px; white-space: nowrap; }
+
+/* ── 角色 ── */
+.ev1208-kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.ev1208-kind { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; background: var(--slate); font-size: 13px; text-align: center; min-width: 0; }
+.ev1208-kind span { color: var(--mist); }
+.ev1208-kind strong { color: var(--lime); font-size: 18px; font-weight: normal; }
+
+/* ── 手機直式 ── */
+@media (max-width: 560px) {
+  .ev1208-cols { grid-template-columns: minmax(0, 1fr); }
+  .ev1208-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ev1208-stat strong { font-size: 26px; }
+  .ev1208-row { font-size: 13px; }
+  .ev1208-hist-col { grid-template-rows: auto 96px auto; }
+  .ev1208-hist-n { font-size: 11px; }
+  .ev1208-walls .ev1208-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ev1208-walls .ev1208-row .ev1208-bar { grid-column: 1 / -1; grid-row: 2; }
+  .ev1208-scenes .ev1208-row { grid-template-columns: minmax(0, 1fr) 3.4em 5em; }
+  .ev1208-scenes .ev1208-row .ev1208-bar { grid-column: 1 / -1; grid-row: 2; }
+  .ev1208-nav .px-btn { min-width: 84px; padding: 0 12px; }
+  .ev1208-nav .plain-btn { min-width: 76px; padding: 0 10px; }
+}
+
+/* ── 手機橫放（高度很小）：標題與間距縮一點，數字卡排成一列三個 ── */
+@media (max-height: 480px) {
+  .sheet:has(.ev1208) { padding: 8px; }
+  .sheet-panel:has(.ev1208) { max-height: calc(100dvh - 16px); padding: 10px 16px; gap: 6px; }
+  .ev1208 { --ev-page-h: calc(100dvh - 92px); gap: 6px; }
+  .ev1208-title { font-size: 16px; }
+  .ev1208[data-page="photo"] .ev1208-title { display: none; } /* 合照那頁把高度都留給照片 */
+  .ev1208-photo-frame { --photo-h: max(140px, 100dvh - 196px); margin: 6px; }
+  .ev1208-photo { gap: 4px; }
+  .ev1208-caption { font-size: 13px; line-height: 1.4; }
+  .ev1208-hist-col { grid-template-rows: auto 72px auto; }
+  .ev1208-stat { padding: 6px 10px; }
+  .ev1208-stat strong { font-size: 24px; }
+  .ev1208-nav { padding-top: 4px; }
+  .ev1208-nav .px-btn { min-height: 40px; }
+  .ev1208-nav .plain-btn { min-height: 40px; }
+  .ev1208-where { display: flex; justify-content: center; align-items: center; gap: 10px; }
+}

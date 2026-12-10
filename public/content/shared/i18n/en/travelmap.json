@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "travelmap": {
+    "go": "Heading to",
+    "arrived": "Arrived",
+    "station": "Stop {n}",
+    "start": "Start",
+    "skip": "Skip",
+    "skipHint": "Tap or press Space to skip",
+    "continue": "Continue",
+    "continueHint": "Tap or press any key to continue",
+    "continueHintTouch": "Tap to continue",
+    "from": "From: {room}",
+    "markFrom": "From",
+    "markTo": "To",
+    "line": {
+      "lobby": "Chat with the guide and get used to walking and looking around.",
+      "services": "Hit the services until you find the one that lets you in.",
+      "cache": "Pick up keys and try them until one works.",
+      "mgmt": "Dig through the internal settings. Each one takes a few tries.",
+      "cluster": "Check the services one by one. Find the one that reaches the private network.",
+      "proddb": "Walk into the production database. Move when the floor flashes red.",
+      "interlude": "Seven weeks later. Check all four clues in the alley.",
+      "octgate": "Take the token and walk into the cluster straight from the public internet.",
+      "octcluster": "Run read commands in every region until you hit 865.",
+      "platformdb": "Get into the database and watch the data being downloaded.",
+      "causes": "See what the two incidents cost, then place each evidence card on the right root-cause pedestal.",
+      "defend": "You can afford three of the six defenses. See where they stop the attacker."
+    },
+    "note": {
+      "interlude": "How the token and key were obtained: not confirmed in public sources"
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Event1208Data",
+  "description": "`rooms/plaza/event1208.json`：12/8 活動的統計（`features/event1208.js`）。只放統計數字與匿名排名，不放個別資料。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event1208"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "event1208": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "start",
+        "end",
+        "minutes",
+        "travelers",
+        "records",
+        "host",
+        "taps",
+        "cards",
+        "eggsFound",
+        "eggKinds",
+        "flags",
+        "built",
+        "walls",
+        "eggBins",
+        "zeroEggs",
+        "top",
+        "topTied",
+        "kinds",
+        "eggs",
+        "scenes",
+        "objects",
+        "photo"
+      ],
+      "properties": {
+        "date": {"type": "string"},
+        "start": {"type": "string"},
+        "end": {"type": "string"},
+        "minutes": {"type": "number"},
+        "travelers": {"type": "number"},
+        "records": {"type": "number"},
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["records", "eggs", "cards"],
+          "properties": {"records": {"type": "number"}, "eggs": {"type": "number"}, "cards": {"type": "number"}}
+        },
+        "taps": {"type": "number"},
+        "cards": {"type": "number"},
+        "eggsFound": {"type": "number"},
+        "eggKinds": {"type": "number"},
+        "flags": {"type": "number"},
+        "built": {"type": "array", "items": {"type": "string"}},
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "hp", "max", "built"],
+            "properties": {
+              "id": {"type": "string"},
+              "hp": {"type": "number"},
+              "max": {"type": "number"},
+              "built": {"type": "boolean"}
+            }
+          }
+        },
+        "eggBins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size", "counts"],
+          "properties": {"size": {"type": "number"}, "counts": {"type": "array", "items": {"type": "number"}}}
+        },
+        "zeroEggs": {"type": "number"},
+        "top": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rank", "no", "kind", "eggs"],
+            "properties": {
+              "rank": {"type": "number"},
+              "no": {"type": "number"},
+              "kind": {"type": "string"},
+              "eggs": {"type": "number"}
+            }
+          }
+        },
+        "topTied": {"type": "number"},
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "n"],
+            "properties": {"kind": {"type": "string"}, "n": {"type": "number"}}
+          }
+        },
+        "eggs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "n"],
+            "properties": {"id": {"type": "string"}, "n": {"type": "number"}}
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "eggs", "finds"],
+            "properties": {"id": {"type": "string"}, "eggs": {"type": "number"}, "finds": {"type": "number"}}
+          }
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "scene", "n"],
+            "properties": {
+              "id": {"type": "string"},
+              "scene": {"type": "string"},
+              "n": {"type": "number"},
+              "measure": {"type": "string"}
+            }
+          }
+        },
+        "photo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["w", "h", "files"],
+          "properties": {
+            "w": {"type": "number"},
+            "h": {"type": "number"},
+            "files": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

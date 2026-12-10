@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "I18nNamespace",
+  "description": "房間及共用字典：值是字串，或再一層物件（鍵名用「.」接起來，例如 `scene.cache.name`）。",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"}
+  },
+  "additionalProperties": {"$ref": "#/definitions/node"},
+  "definitions": {
+    "node": {
+      "title": "I18nNode",
+      "description": "一個字串，或再一層鍵。",
+      "anyOf": [
+        {"type": "string"},
+        {"type": "object", "additionalProperties": {"$ref": "#/definitions/node"}}
+      ]
+    }
+  }
+}

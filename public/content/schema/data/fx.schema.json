@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FxData",
+  "description": "`shared/data/fx.json`：粒子與特效（`features/fx.js`、`fx-engine.js`、`fx-level.js`）。`ambient` 是場景 `ambient` 名稱 → 粒子層，`steps` 是地面種類 → 腳步揚塵。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fx"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "fx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["levels", "auto", "maxBursts", "react", "ambient", "steps", "shadows", "colors", "confetti"],
+      "properties": {
+        "levels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ambient", "burst", "glow", "trail", "react", "screen"],
+            "properties": {
+              "ambient": {"type": "number"},
+              "burst": {"type": "number"},
+              "glow": {"type": "boolean"},
+              "trail": {"type": "number"},
+              "react": {"type": "boolean"},
+              "screen": {"type": "number"}
+            }
+          }
+        },
+        "auto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["warmupMs", "windowMs", "minSamples", "slowMs", "fastMs", "strikes", "ignoreMs"],
+          "properties": {
+            "warmupMs": {"type": "number"},
+            "windowMs": {"type": "number"},
+            "minSamples": {"type": "number"},
+            "slowMs": {"type": "number"},
+            "fastMs": {"type": "number"},
+            "strikes": {"type": "number"},
+            "ignoreMs": {"type": "number"}
+          }
+        },
+        "maxBursts": {"type": "number"},
+        "react": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bodyUp",
+            "fleeR",
+            "fleeK",
+            "fleeIdle",
+            "wakeR",
+            "wakeK",
+            "wakeLift",
+            "wakeCurl",
+            "gatherR",
+            "gatherRing",
+            "gatherK",
+            "gatherSwirl",
+            "gatherMs",
+            "curiousAfterMs",
+            "curiousR",
+            "curiousRing",
+            "curiousK",
+            "damp",
+            "home",
+            "maxOffset",
+            "maxSpeed"
+          ],
+          "properties": {
+            "bodyUp": {"type": "number"},
+            "fleeR": {"type": "number"},
+            "fleeK": {"type": "number"},
+            "fleeIdle": {"type": "number"},
+            "wakeR": {"type": "number"},
+            "wakeK": {"type": "number"},
+            "wakeLift": {"type": "number"},
+            "wakeCurl": {"type": "number"},
+            "gatherR": {"type": "number"},
+            "gatherRing": {"type": "number"},
+            "gatherK": {"type": "number"},
+            "gatherSwirl": {"type": "number"},
+            "gatherMs": {"type": "number"},
+            "curiousAfterMs": {"type": "number"},
+            "curiousR": {"type": "number"},
+            "curiousRing": {"type": "number"},
+            "curiousK": {"type": "number"},
+            "damp": {"type": "number"},
+            "home": {"type": "number"},
+            "maxOffset": {"type": "number"},
+            "maxSpeed": {"type": "number"}
+          }
+        },
+        "ambient": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "n", "colors", "over"],
+              "properties": {
+                "kind": {"type": "string"},
+                "shape": {"type": "string"},
+                "n": {"type": "number"},
+                "size": {"$ref": "../common.schema.json#/definitions/pair"},
+                "alpha": {"type": "number"},
+                "colors": {"type": "array", "items": {"type": "string"}},
+                "ms": {"$ref": "../common.schema.json#/definitions/pair"},
+                "over": {"type": "boolean"},
+                "speed": {"type": "number"},
+                "twinkle": {"type": "number"},
+                "wake": {"type": "number"},
+                "sway": {"type": "number"},
+                "glow": {"type": "number"},
+                "add": {"type": "boolean"},
+                "rise": {"type": "number"},
+                "band": {"$ref": "../common.schema.json#/definitions/pair"},
+                "flee": {"type": "number"},
+                "trail": {"type": "number"},
+                "drift": {"type": "number"},
+                "land": {"$ref": "../common.schema.json#/definitions/pair"},
+                "splash": {"type": "number"},
+                "flat": {"type": "number"},
+                "home": {"type": "number"},
+                "blink": {"type": "boolean"},
+                "curious": {"type": "boolean"},
+                "on": {"type": "number"},
+                "drops": {"type": "number"},
+                "shadow": {"type": "string"},
+                "rays": {"type": "number"},
+                "every": {"$ref": "../common.schema.json#/definitions/pair"}
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n", "colors", "size", "speed", "up", "g", "life", "alpha"],
+            "properties": {
+              "n": {"type": "number"},
+              "colors": {"type": "array", "items": {"type": "string"}},
+              "size": {"$ref": "../common.schema.json#/definitions/pair"},
+              "speed": {"type": "number"},
+              "up": {"type": "number"},
+              "g": {"type": "number"},
+              "life": {"$ref": "../common.schema.json#/definitions/pair"},
+              "alpha": {"type": "number"},
+              "shape": {"type": "string"},
+              "ripple": {"type": "string"}
+            }
+          }
+        },
+        "shadows": {"type": "object", "additionalProperties": {"type": "string"}},
+        "colors": {"type": "object", "additionalProperties": {"type": "string"}},
+        "confetti": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

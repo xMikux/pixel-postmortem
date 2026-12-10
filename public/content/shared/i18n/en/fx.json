@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "fx": {
+    "label": "Effects",
+    "choice": {
+      "auto": "Auto",
+      "off": "Off",
+      "low": "Low",
+      "std": "Normal",
+      "high": "High"
+    },
+    "note": {
+      "off": "No particles, no flashes.",
+      "low": "Fewer particles, no flashes or screen shake.",
+      "std": "Full ambience and interaction effects in every room.",
+      "high": "Even more particles. Switch back to Normal if it stutters."
+    },
+    "noteAuto": "Adjusts to how fast this device is. Right now: {level}.",
+    "noteReduced": "Your system asks for reduced motion, so Auto keeps effects off. Pick Low or higher for particles; the screen still won't flash or shake."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/data/causes.schema.json",
+  "causes": {
+    "list": [
+      {"n": 1, "id": "rotate", "avoidable": false},
+      {"n": 2, "id": "plaintext", "avoidable": true},
+      {"n": 3, "id": "privilege", "avoidable": true},
+      {"n": 4, "id": "detect", "avoidable": false},
+      {"n": 5, "id": "response", "avoidable": false}
+    ],
+    "cards": {
+      "ev-nextchat": [],
+      "ev-adminkey": [1, 2],
+      "ev-rootkey": [2],
+      "ev-cleanup": [3],
+      "ev-proddb": [3],
+      "ev-aug-alarm": [4],
+      "ev-report": [5],
+      "ev-norotate": [1, 2, 5],
+      "ev-parcel": [1, 2, 5],
+      "ev-oct14": [1, 5],
+      "ev-gate": [1, 2, 3],
+      "ev-regions": [3, 4],
+      "ev-secrets": [2, 3],
+      "ev-node": [3, 4],
+      "ev-platformdb": [3],
+      "ev-shutdown": [1, 5]
+    }
+  }
+}

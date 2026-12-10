@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "services": {
+      "name": "使用者的服務",
+      "enter1": "這裡跑著大家部署的服務。調查就從這裡開始。"
+    }
+  },
+  "obj": {
+    "forklift": {
+      "label": "堆高機",
+      "l1": "鑰匙還插在上面，誰都能開走。"
+    },
+    "doorLobby": {
+      "label": "回公網大廳"
+    },
+    "barrel": {
+      "label": "水桶",
+      "l1": "嘩啦！",
+      "l2": "濺了一身。",
+      "l3": "水面晃了一下。",
+      "l4": "裡面好像有東西。"
+    },
+    "crate": {
+      "label": "木箱",
+      "l1": "空箱子。"
+    },
+    "doorCache": {
+      "label": "往路由快取"
+    }
+  },
+  "replay": {
+    "services": {
+      "title": "重播：找進得去的服務",
+      "intro1": "這是一塊紀錄碎片。調查它，就會重播攻擊者當時做的事；你會操控他半透明的影子。",
+      "intro2": "第一站是使用者自己部署的服務。入口是一個有已知漏洞的舊版 NextChat。",
+      "intro3": "找出哪個服務打得進去，打到它的血條歸零。",
+      "goal": "找出打得進去的服務，一直打到它倒下",
+      "hint": "線索：這個 Node.js 跑的是舊版 NextChat v2.16.1",
+      "outro1": "打通了。不過實際上攻擊者不是用打的：NextChat 的 MCP 功能沒有檢查權限，他就在容器裡執行了自己的程式。",
+      "float": {
+        "immune": "打不動",
+        "noexec": "進去了，但拿不到程式執行權"
+      },
+      "svc": {
+        "sshd": "sshd",
+        "nginx": "Nginx",
+        "cron": "cron",
+        "journald": "journald",
+        "postgresql": "PostgreSQL",
+        "containerd": "containerd",
+        "coredns": "CoreDNS",
+        "nodejs": "Node.js",
+        "kubelet": "kubelet",
+        "kubeproxy": "kube-proxy",
+        "apiserver": "kube-apiserver",
+        "redis": "Redis",
+        "nextchat": "NextChat v2.16.1"
+      }
+    }
+  }
+}

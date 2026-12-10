@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "prizes": {
+    "withQuip": "{got}{quip}",
+    "goldfish": {
+      "got": "撈到了{name}！（{n} / {total}）",
+      "all": "{total} 種都撈到過了！",
+      "red": {"name": "紅和金"},
+      "black": {"name": "黑出目金"},
+      "redwhite": {"name": "紅白琉金"},
+      "calico": {"name": "三色金魚"},
+      "gold": {"name": "金色金魚", "quip": "金光閃閃，今晚運氣真好。"},
+      "yoyo": {"name": "水球溜溜球", "quip": "不是魚，但很會彈。"},
+      "duck": {"name": "橡皮小鴨", "quip": "呱。牠好像很想聽你講一遍程式碼。"},
+      "usb": {"name": "隨身碟", "quip": "來路不明的隨身碟……千萬別插。"},
+      "sock": {"name": "襪子", "quip": "誰的襪子？"}
+    },
+    "shoot": {
+      "got": "打到了{name}！（{n} / {total}）",
+      "all": "{total} 種獎品都拿過了！",
+      "dragon": {"name": "小龍娃娃", "quip": "大獎！老闆依依不捨地遞過來。"},
+      "cat": {"name": "招財貓"},
+      "daruma": {"name": "達摩"},
+      "candy": {"name": "糖果盒"},
+      "robot": {"name": "發條機器人"},
+      "ramune": {"name": "彈珠汽水"}
+    },
+    "gacha": {
+      "got": "轉到：{name}（{n} / {total}）",
+      "all": "{total} 種扭蛋都轉到過了！",
+      "padlock": {"name": "鎖頭吊飾", "quip": "附贈強密碼一組，長到吊飾上刻不下。"},
+      "oldcert": {"name": "過期的憑證", "quip": "去年就過期了……瀏覽器已經在尖叫。"},
+      "mfa": {"name": "驗證碼手機", "quip": "多重要素驗證。驗證碼每 30 秒換一次，比你換密碼還勤。"},
+      "hwkey": {"name": "硬體安全金鑰", "quip": "插上去、按一下，釣魚網站就拿你沒辦法。"},
+      "firewall": {"name": "防火牆小磚牆", "quip": "預設全部擋下，連扭蛋殼都打不開。"},
+      "floppy": {"name": "備份磁片", "quip": "1.44 MB 的備份。至少比沒有備份好。"},
+      "shadow": {"name": "攻擊者影子公仔", "quip": "擺在桌上提醒自己：他們也很努力。"},
+      "golden": {"name": "金色扭蛋", "quip": "金色的！裡面是……一張『記得輪替金鑰』的紙條。"}
+    },
+    "omikuji": {
+      "got": "{name}：{quip}（{n} / {total}）",
+      "all": "{total} 種籤都抽過了！",
+      "daikichi": {"name": "大吉", "quip": "今天不會點到釣魚信。"},
+      "kichi": {"name": "吉", "quip": "密碼交給密碼管理器記，腦袋留給晚餐吃什麼。"},
+      "chukichi": {"name": "中吉", "quip": "開了多重要素驗證，心安。"},
+      "shokichi": {"name": "小吉", "quip": "該換密碼了，別再用生日。"},
+      "hankichi": {"name": "半吉", "quip": "更新裝了一半，重開機才算數。"},
+      "suekichi": {"name": "末吉", "quip": "你的金鑰還躺在設定檔裡嗎？"},
+      "sueshokichi": {"name": "末小吉", "quip": "權限開大一點比較方便……方便的不只是你。"},
+      "kyo": {"name": "凶", "quip": "備份很久沒有試著還原了。"},
+      "shokyo": {"name": "小凶", "quip": "那條「先關掉一下」的防火牆規則，到現在還沒開回去。"},
+      "daikyo": {"name": "大凶", "quip": "金鑰推上公開的儲存庫了。快去輪替，現在。"}
+    }
+  }
+}

@@ -1,0 +1,1075 @@
+{
+ "v1-fx14-stalls.json": {
+  "lang": "zh-TW",
+  "scene": "plaza",
+  "pos": [
+   320,
+   260
+  ],
+  "kind": "robot",
+  "name": "小明",
+  "cards": [
+   "ev-nextchat",
+   "ev-adminkey",
+   "ev-rootkey",
+   "ev-cleanup",
+   "ev-proddb",
+   "ev-aug-alarm",
+   "ev-report",
+   "ev-norotate",
+   "ev-parcel",
+   "ev-oct14",
+   "ev-gate",
+   "ev-regions",
+   "ev-secrets",
+   "ev-node",
+   "ev-platformdb",
+   "ev-shutdown",
+   "ev-rootcause",
+   "ev-afterfix"
+  ],
+  "achievements": {
+   "finale": 1765180000000,
+   "lobby-gacha": 1765180001000,
+   "plaza-omikuji": 1765180002000
+  },
+  "collection": {
+   "cards": "18/18",
+   "eggs": "2/58",
+   "items": "1/23",
+   "gacha": "2/8",
+   "goldfish": "2/9",
+   "shoot": "0/6",
+   "omikuji": "10/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": false,
+  "prizes": {
+   "goldfish": [
+    "red",
+    "usb"
+   ],
+   "omikuji": [
+    "kyo",
+    "kichi",
+    "hankichi",
+    "sueshokichi",
+    "shokyo",
+    "daikyo",
+    "daikichi",
+    "chukichi",
+    "shokichi",
+    "suekichi"
+   ],
+   "gacha": [
+    "padlock",
+    "mfa"
+   ]
+  },
+  "feats": [
+   "plaza-omikuji"
+  ],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u+s",
+     "cluster+u+s",
+     "proddb+u+s"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude+u+s"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate+u+s",
+     "octcluster+u+s",
+     "platformdb+u+s"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes+u+s",
+     "defend+u+s"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u+s",
+     "cluster+u+s",
+     "proddb+u+s"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude+u+s"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate+u+s",
+     "octcluster+u+s",
+     "platformdb+u+s"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes+u+s",
+     "defend+u+s"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services",
+   "cache",
+   "mgmt",
+   "cluster",
+   "proddb",
+   "interlude",
+   "octgate",
+   "octcluster",
+   "platformdb",
+   "causes",
+   "defend"
+  ]
+ },
+ "v1-fx21-pre-visits.json": {
+  "lang": "en",
+  "scene": "lobby",
+  "pos": [
+   320,
+   280
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+   "ev-nextchat",
+   "ev-adminkey"
+  ],
+  "achievements": null,
+  "collection": {
+   "cards": "2/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "2/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": true,
+  "prizes": {
+   "gacha": [
+    "padlock",
+    "golden"
+   ]
+  },
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services",
+   "cache"
+  ]
+ },
+ "v1-fx9-devroom-data-only.json": {
+  "lang": "en",
+  "scene": "plaza",
+  "pos": [
+   300,
+   250
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [],
+  "achievements": null,
+  "collection": {
+   "cards": "0/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "0/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": true,
+  "prizes": {},
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby"
+  ]
+ },
+ "v1-fx9-devroom.json": {
+  "lang": "zh-TW",
+  "scene": "devroom",
+  "pos": [
+   320,
+   280
+  ],
+  "kind": "robot",
+  "name": "Efina",
+  "cards": [
+   "ev-nextchat",
+   "ev-adminkey"
+  ],
+  "achievements": {
+   "finale": 1765180000000
+  },
+  "collection": {
+   "cards": "2/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "0/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "1/17"
+  },
+  "devroomVisited": true,
+  "prizes": {},
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u+s",
+     "mgmt+u",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services",
+   "cache"
+  ]
+ },
+ "v1-fx9-door-only.json": {
+  "lang": "en",
+  "scene": "plaza",
+  "pos": [
+   300,
+   250
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [],
+  "achievements": null,
+  "collection": {
+   "cards": "0/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "0/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": false,
+  "prizes": {},
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby"
+  ]
+ },
+ "v1-latest.json": {
+  "lang": "zh-TW",
+  "scene": "cache",
+  "pos": [
+   300,
+   260
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+   "ev-nextchat"
+  ],
+  "achievements": {
+   "lanterns": 1765300000000
+  },
+  "collection": {
+   "cards": "1/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "2/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "1/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "1/17"
+  },
+  "devroomVisited": true,
+  "prizes": {
+   "gacha": [
+    "padlock",
+    "mfa"
+   ],
+   "omikuji": [
+    "daikichi"
+   ]
+  },
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services",
+   "cache"
+  ]
+ },
+ "v1-task1.json": {
+  "lang": "en",
+  "scene": "services",
+  "pos": [
+   300,
+   200
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [],
+  "achievements": null,
+  "collection": {
+   "cards": "0/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "0/8",
+   "goldfish": "0/9",
+   "shoot": "0/6",
+   "omikuji": "0/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": false,
+  "prizes": {},
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u",
+     "cache",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby"
+  ]
+ },
+ "v2-latest.json": {
+  "lang": "en",
+  "scene": "plaza",
+  "pos": [
+   320,
+   260
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+   "ev-nextchat"
+  ],
+  "achievements": {
+   "finale": 1765400000000
+  },
+  "collection": {
+   "cards": "1/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "3/8",
+   "goldfish": "1/9",
+   "shoot": "0/6",
+   "omikuji": "2/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": true,
+  "prizes": {
+   "gacha": [
+    "padlock",
+    "oldcert",
+    "mfa"
+   ],
+   "omikuji": [
+    "daikichi",
+    "kyo"
+   ],
+   "goldfish": [
+    "red"
+   ]
+  },
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services"
+  ]
+ }
+}

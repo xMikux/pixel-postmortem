@@ -1,0 +1,70 @@
+/* 彩蛋圖鑑與道具（features/eggs.js 在 init 時載入這個檔）。配色用 tokens.css 的變數。 */
+.egg-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.egg-pane, .egg-book .egg-pane { display: grid; gap: 10px; }
+.egg-count { color: var(--gold); font-size: 16px; }
+.egg-new { color: var(--lime); }
+
+.egg-group { display: grid; gap: 6px; }
+.egg-group .map-chapter { margin: 6px 0 0; }
+.egg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.egg-cell { padding: 8px 10px; background: var(--slate); box-shadow: inset 3px 0 0 var(--steel); display: grid; gap: 4px; align-content: start; color: var(--mist); min-height: 40px; }
+.egg-cell strong { font-weight: normal; font-size: 14px; }
+.egg-cell span { font-size: 12px; line-height: 1.5; color: var(--paper); }
+.egg-cell.is-found { box-shadow: inset 3px 0 0 var(--lime); }
+.egg-cell.is-found strong { color: var(--gold); }
+
+.egg-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.egg-item { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 0; background: var(--slate); color: var(--paper); font: inherit; cursor: pointer; }
+.egg-item img { width: 36px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+.egg-item strong { font-weight: normal; font-size: 13px; }
+.egg-item span { font-size: 11px; color: var(--mist); min-height: 1em; text-align: center; }
+.egg-item.is-locked { cursor: default; color: var(--mist); }
+.egg-item.is-locked img { filter: brightness(0) opacity(.5); }
+.egg-item.is-worn { background: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
+.egg-item.is-worn span { color: var(--gold); }
+
+/* 找到彩蛋時的新道具列（試玩回饋第 12 項）：標題一次、每樣一格（圖示＋名稱）、最後一句怎麼換 */
+.egg-unlocks { display: grid; gap: 6px; padding: 10px 12px; background: var(--navy); box-shadow: inset 4px 0 0 var(--lime); }
+.egg-unlocks-head { margin: 0; color: var(--lime); font-size: 15px; font-weight: normal; }
+.egg-unlock-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.egg-unlock { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; background: var(--slate); min-width: 0; }
+.egg-unlock img { width: 36px; height: 24px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.egg-unlock-name { flex: 1; min-width: 0; color: var(--gold); font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.egg-unlock-tag { flex: none; padding: 1px 6px; background: var(--gold); color: var(--ink); font-size: 12px; line-height: 1.5; }
+.egg-unlock.is-worn { box-shadow: inset 0 0 0 2px var(--gold); }
+.egg-unlocks-note { margin: 0; color: var(--mist); font-size: 13px; line-height: 1.5; }
+.ev-card.egg-title { box-shadow: inset 4px 0 0 var(--gold); background: var(--navy); }
+.egg-found { display: grid; gap: 10px; }
+
+/* Task FX18：找到彩蛋時右上角的小提示（跟核心中間上方的 #toast 分開） */
+#egg-toast {
+  position: absolute;
+  top: var(--toast-top, 96px);
+  right: 10px;
+  z-index: 4;
+  max-width: min(46%, 360px);
+  padding: 6px 12px;
+  background: var(--navy);
+  color: var(--paper);
+  font-size: calc(14px * var(--k, 1));
+  line-height: 1.35;
+  box-shadow: 0 0 0 2px var(--ink), inset 4px 0 0 var(--lime);
+  pointer-events: none;
+}
+#app.is-whole #egg-toast { top: calc(60px + 100px * var(--k, 1)); }
+@media (max-width: 520px) { #egg-toast { max-width: calc(100% - 20px); left: 10px; right: 10px; top: 10px; } }
+
+/* Task FX18：圖鑑的格子點開看內文；只有小龍拿得到的那一格摺起來 */
+.egg-tap { color: var(--mist); font-size: 13px; }
+.egg-detail > summary { cursor: pointer; list-style: none; }
+.egg-detail > summary::-webkit-details-marker { display: none; }
+.egg-detail > summary strong::before { content: "▸ "; color: var(--steel); }
+.egg-detail[open] > summary strong::before { content: "▾ "; }
+.egg-detail > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gold); }
+.egg-detail .egg-body { display: block; margin-top: 4px; }
+.egg-cell.is-found:has(.egg-detail[open]) { grid-column: 1 / -1; background: var(--navy); }
+.egg-special { display: grid; gap: 6px; padding: 8px 10px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--navy); }
+.egg-special > summary { cursor: pointer; color: var(--mist); font-size: 15px; padding: 2px 4px; }
+.egg-special > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }
+.egg-tabs { flex-wrap: wrap; }
+.egg-found-line { font-size: 15px; }

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.interlude.name",
+  "bg": "room-interlude",
+  "walk": [48, 148, 510, 174],
+  "ambient": "fireflies",
+  "entry": [100, 175],
+  "enterLines": ["obj.interludeEnter.l1", "obj.interludeEnter.l2"],
+  "objects": [
+    {"id": "board", "sprite": "notice-board", "x": 330, "y": 168, "label": "obj.board.label", "lines": ["obj.board.l1"], "card": "ev-report"},
+    {"id": "repo", "sprite": "config-cabinet", "x": 470, "y": 222, "label": "obj.repo.label", "lines": ["obj.repo.l1"], "card": "ev-norotate"},
+    {"id": "parcel", "sprite": "parcel", "x": 250, "y": 262, "label": "obj.parcel.label", "lines": ["obj.parcel.l1"], "card": "ev-parcel", "foot": [30, 10]},
+    {"id": "calendar", "sprite": "calendar", "x": 160, "y": 222, "label": "obj.calendar.label", "lines": ["obj.calendar.l1"], "card": "ev-oct14"},
+    {"id": "mailbox", "sprite": "prop-mailbox", "x": 536, "y": 306, "label": "obj.mailbox.label", "lines": ["obj.mailbox.l1", "obj.mailbox.l2", "obj.mailbox.l3", "obj.mailbox.l4"], "cycle": true},
+    {"id": "box", "sprite": "prop-box", "x": 74, "y": 200, "label": "obj.box.label", "lines": ["obj.box.l1", "obj.box.l2", "obj.box.l3", "obj.box.l4"], "cycle": true},
+    {"id": "door-proddb", "sprite": "none", "x": 284, "y": 336, "mark": "exit", "dir": "down", "labelOffset": [-24, -40], "label": "obj.doorProddb2.label", "verb": "enter", "door": {"to": "proddb", "at": [320, 236]}},
+    {"id": "door-octgate", "sprite": "none", "x": 356, "y": 336, "mark": "exit", "dir": "down", "labelOffset": [24, -55], "label": "obj.doorOctgate.label", "verb": "enter", "door": {"to": "octgate", "at": [320, 296], "requires": "interlude"}}
+  ]
+}

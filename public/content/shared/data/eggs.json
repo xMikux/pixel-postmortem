@@ -1,0 +1,118 @@
+{
+  "$schema": "../../schema/data/eggs.schema.json",
+  "eggs": {
+    "total": 59,
+    "dayKinds": 52,
+    "titleAt": 37,
+    "achievement": "eggs-37",
+    "achievementAll": "eggs-all",
+    "spot": "egg-spot",
+    "twinkle": "twinkle",
+    "hintEveryMs": 3000,
+    "reducedHintPx": 64,
+    "runner": {"id": "bug", "sprite": "char-bug-walk", "everyMs": 50000, "speed": 170, "tapRadius": 30, "touch": 16, "graceMs": 1500, "clearPx": 160},
+    "toys": {
+      "can": {"sprite": "hat-can", "ms": 60000, "sink": 2}
+    },
+    "scenes": ["lobby", "services", "cache", "mgmt", "cluster", "proddb", "interlude", "octgate", "octcluster", "platformdb", "causes", "defend", "plaza"],
+    "list": [
+      {"id": "vending", "scene": "lobby", "x": 132, "y": 168, "toy": "can"},
+      {"id": "lamp", "scene": "lobby", "x": 566, "y": 228},
+      {"id": "plant", "scene": "lobby", "x": 58, "y": 188},
+      {"id": "pillar", "scene": "lobby", "x": 230, "y": 167},
+      {"id": "steps", "scene": "lobby", "x": 62, "y": 288},
+      {"id": "team", "scene": "lobby", "x": 506, "y": 170},
+
+      {"id": "container", "scene": "services", "x": 551, "y": 298},
+      {"id": "tank", "scene": "services", "x": 227, "y": 117},
+      {"id": "drain", "scene": "services", "x": 302, "y": 106},
+      {"id": "yellowline", "scene": "services", "x": 548, "y": 220},
+
+      {"id": "rack", "scene": "cache", "x": 150, "y": 125},
+      {"id": "graffiti", "scene": "cache", "x": 256, "y": 109},
+      {"id": "or7", "scene": "cache", "x": 320, "y": 124},
+      {"id": "conn", "scene": "cache", "x": 490, "y": 109},
+      {"id": "greendoor", "scene": "cache", "x": 553, "y": 112, "hint": "none"},
+
+      {"id": "chair", "scene": "mgmt", "x": 325, "y": 138},
+      {"id": "books", "scene": "mgmt", "x": 490, "y": 132},
+      {"id": "cabinet", "scene": "mgmt", "x": 226, "y": 128},
+      {"id": "printer", "scene": "mgmt", "x": 597, "y": 172},
+      {"id": "carton", "scene": "mgmt", "x": 40, "y": 180},
+
+      {"id": "vend", "scene": "cluster", "x": 250, "y": 110},
+      {"id": "twin", "scene": "cluster", "x": 419, "y": 110},
+      {"id": "screen", "scene": "cluster", "x": 80, "y": 104},
+      {"id": "button", "scene": "cluster", "x": 588, "y": 108},
+
+      {"id": "coins", "scene": "proddb", "x": 142, "y": 164},
+      {"id": "doorpost", "scene": "proddb", "x": 412, "y": 151},
+      {"id": "tape", "scene": "proddb", "x": 470, "y": 278},
+
+      {"id": "backdoor", "scene": "interlude", "x": 84, "y": 112},
+      {"id": "bin", "scene": "interlude", "x": 18, "y": 250},
+      {"id": "cat", "scene": "interlude", "x": 589, "y": 147},
+      {"id": "alleydrain", "scene": "interlude", "x": 125, "y": 290},
+      {"id": "phone", "scene": "interlude", "x": 507, "y": 120},
+      {"id": "poster", "scene": "interlude", "x": 430, "y": 111},
+      {"id": "mailbox", "scene": "interlude", "ref": "mailbox"},
+      {"id": "box", "scene": "interlude", "ref": "box"},
+
+      {"id": "torch", "scene": "octgate", "x": 268, "y": 285},
+      {"id": "tower", "scene": "octgate", "x": 128, "y": 236},
+      {"id": "fence", "scene": "octgate", "x": 150, "y": 334},
+
+      {"id": "panel", "scene": "octcluster", "x": 612, "y": 168},
+      {"id": "window", "scene": "octcluster", "x": 40, "y": 130},
+      {"id": "vent", "scene": "octcluster", "x": 516, "y": 133},
+      {"id": "roster", "scene": "octcluster", "x": 58, "y": 210},
+
+      {"id": "readonly", "scene": "platformdb", "x": 34, "y": 262},
+      {"id": "drawers", "scene": "platformdb", "x": 92, "y": 206},
+      {"id": "plinth", "scene": "platformdb", "x": 320, "y": 176},
+
+      {"id": "crate", "scene": "defend", "x": 48, "y": 144},
+      {"id": "warhost", "scene": "defend", "x": 318, "y": 138},
+      {"id": "potions", "scene": "defend", "x": 548, "y": 138},
+
+      {"id": "thanks", "scene": "plaza", "x": 238, "y": 156},
+      {"id": "takoyaki", "scene": "plaza", "x": 80, "y": 152},
+      {"id": "torii", "scene": "plaza", "x": 362, "y": 152},
+      {"id": "wifi", "scene": "plaza", "x": 28, "y": 160},
+      {"id": "nobori", "scene": "plaza", "x": 167, "y": 150},
+      {"id": "teamend", "scene": "plaza", "x": 540, "y": 152},
+
+      {"id": "bug", "group": "roaming", "runner": true},
+
+      {"id": "dragon", "group": "dragon", "flag": "dragon/arrived", "title": "dragon.card.title", "body": "dragon.card.body"},
+      {"id": "scale", "group": "dragon", "scene": "lobby", "ref": "clue-scale", "title": "dragon.clues.scale.label", "body": "dragon.clues.scale.body"},
+      {"id": "bitten", "group": "dragon", "scene": "mgmt", "ref": "clue-bitten", "title": "dragon.clues.bitten.label", "body": "dragon.clues.bitten.body"},
+      {"id": "fork", "group": "dragon", "scene": "platformdb", "ref": "clue-fork", "title": "dragon.clues.fork.label", "body": "dragon.clues.fork.body"}
+    ],
+    "items": [
+      {"id": "straw", "sprite": "hat-straw", "at": 2},
+      {"id": "candyapple", "sprite": "hat-candyapple", "at": 5},
+      {"id": "party", "sprite": "hat-party", "at": 9},
+      {"id": "takoyaki", "sprite": "hat-takoyaki", "at": 13},
+      {"id": "headphones", "sprite": "hat-headphones", "at": 17},
+      {"id": "goldfish", "sprite": "hat-goldfish", "at": 21},
+      {"id": "hardhat", "sprite": "hat-hardhat", "at": 25},
+      {"id": "magnifier", "sprite": "hat-magnifier", "at": 29},
+      {"id": "fox", "sprite": "hat-fox", "at": 33},
+      {"id": "beacon", "sprite": "hat-beacon", "at": 37},
+      {"id": "crown", "sprite": "hat-crown", "at": 42},
+      {"id": "trophy", "sprite": "hat-trophy", "at": 48},
+      {"id": "capsule", "sprite": "hat-capsule", "at": 3, "scene": "lobby"},
+      {"id": "container", "sprite": "hat-container", "at": 3, "scene": "services"},
+      {"id": "ram", "sprite": "hat-ram", "at": 3, "scene": "cache"},
+      {"id": "wrench", "sprite": "hat-wrench", "at": 3, "scene": "mgmt"},
+      {"id": "helm", "sprite": "hat-helm", "at": 3, "scene": "cluster"},
+      {"id": "database", "sprite": "hat-database", "at": 3, "scene": "proddb"},
+      {"id": "parcel", "sprite": "hat-parcel", "at": 3, "scene": "interlude"},
+      {"id": "keycard", "sprite": "hat-keycard", "at": 3, "scene": "octgate"},
+      {"id": "globe", "sprite": "hat-globe", "at": 3, "scene": "octcluster"},
+      {"id": "mallet", "sprite": "hat-mallet", "at": 3, "scene": "defend"},
+      {"id": "lantern", "sprite": "hat-lantern", "at": 3, "scene": "plaza"}
+    ]
+  }
+}

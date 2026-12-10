@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "meta": {
+    "htmlLang": "en",
+    "name": "English"
+  },
+  "game": {
+    "title": "Pixel Postmortem",
+    "subtitle": "A cloud breach, investigated after the fact",
+    "tentative": ""
+  },
+  "title": {
+    "start": "Start",
+    "newGame": "New Game",
+    "continue": "Continue",
+    "about": "About",
+    "language": "Language",
+    "back": "Back",
+    "aboutTitle": "About",
+    "aboutBody": "An unofficial project, pieced together from public sources.",
+    "character": "Pick a character",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "Optional",
+    "nicknameNote": "Your nickname stays on this device.",
+    "dragonNote": "That nickname turns you into a little dragon.",
+    "nicknameDefault": "Optional (default: {name})",
+    "defaultName": {
+      "robot": "Beep",
+      "bug": "Pea",
+      "packet": "Cubie",
+      "ghost": "Minty",
+      "cloud": "Puff",
+      "key": "Goldie",
+      "lock": "Latch",
+      "cookie": "Crumbs",
+      "flame": "Ember",
+      "bulb": "Glow",
+      "shield": "Buckle",
+      "octopus": "Grape",
+      "dragon": "Efina"
+    }
+  },
+  "kinds": {
+    "robot": "Robot",
+    "bug": "Bug",
+    "packet": "Packet",
+    "ghost": "Ghost",
+    "cloud": "Cloud",
+    "key": "Key",
+    "lock": "Lock",
+    "cookie": "Cookie",
+    "flame": "Flame",
+    "bulb": "Bulb",
+    "shield": "Shield",
+    "octopus": "Octopus",
+    "dragon": "Little Dragon"
+  },
+  "ui": {
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the game. Please refresh the page.",
+    "menu": "Menu",
+    "settings": "Settings",
+    "toTitle": "Back to title",
+    "backToMenu": "Back to menu",
+    "menuSaved": "Your progress saves automatically. Choose Continue on the title screen to carry on where you left off.",
+    "inspect": "Look",
+    "talk": "Talk",
+    "enter": "Enter",
+    "replay": "Replay",
+    "nothing": "Nothing nearby",
+    "hintKeys": "Arrow keys or WASD to walk, Space to examine",
+    "hintTouch": "Tap the floor to walk, tap things to examine them",
+    "dialogNext": "▼",
+    "dialogNextLabel": "Next",
+    "canvasLabel": "Game view",
+    "map": "Map",
+    "bag": "Bag",
+    "close": "Close",
+    "doorLocked": "The door is locked. Find this room's log fragment and replay it first.",
+    "doorLockedInterlude": "The door is locked. Check all four clues in the alley first.",
+    "doorOpened": "A door to the next room appeared: {room}",
+    "mapTitle": "Map",
+    "mapNote": "Jump straight to any room you've unlocked.",
+    "here": "You are here",
+    "solved": "Solved",
+    "lockedRoom": "Locked",
+    "chapter": {
+      "prologue": "Prologue",
+      "ch1": "Chapter 1: August",
+      "interlude": "Interlude: Seven Weeks Later",
+      "ch2": "Chapter 2: October",
+      "epilogue": "Epilogue",
+      "review": "Aftermath: Review and Defend"
+    },
+    "evidence": "Evidence",
+    "cardsCount": "{n} / {total} collected",
+    "cardMissing": "???",
+    "foundIn": "Look in {room}",
+    "sources": "Sources",
+    "original": "Original",
+    "archive": "Wayback copy",
+    "newCard": "New evidence",
+    "takeCard": "Put in bag",
+    "cardAgain": "You've already replayed this one. The evidence is in your bag.",
+    "timeLeft": "{s}s left",
+    "quit": "Leave replay",
+    "retry": "Try again",
+    "leave": "Leave for now",
+    "replayTag": "Replay",
+    "replayStart": "Replay started: you're the attacker's shadow now",
+    "lostTitle": "Replay interrupted",
+    "lostTime": "Out of time.",
+    "lostCaught": "The scan caught you.",
+    "lostBody": "There's no penalty for failing. Try again whenever you like.",
+    "chapterEnd": "End of Chapter 2",
+    "eggTag": "Easter egg"
+  },
+  "obj": {
+    "fragment": {
+      "label": "Log Fragment"
+    },
+    "svcSign": {
+      "label": "Containers & Clusters",
+      "l1": "A container wraps up a service so it runs on its own; a cluster is a group of machines running containers together. On Linux, sshd lets people log in remotely and cron runs scheduled jobs; Kubernetes uses CoreDNS to find services and kubelet to manage the work on each node."
+    },
+    "doorPlatformdb": {
+      "label": "To Platform Database"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DefenseSceneFields",
+  "description": "換你防守（`features/defense.js`）放在場景物件上的欄位。",
+  "definitions": {
+    "measure": {"description": "防守措施（`defense.json` 的 `measures`）", "type": "string"},
+    "unfinished": {"description": "沒蓋完的牆（`defense.json` 的 `walls[].id`）", "type": "string"},
+    "rerun": {"description": "再玩一次的開關", "type": "boolean"}
+  }
+}

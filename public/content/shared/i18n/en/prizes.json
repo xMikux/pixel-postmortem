@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "prizes": {
+    "withQuip": "{got} {quip}",
+    "goldfish": {
+      "got": "Scooped: {name}! ({n} / {total})",
+      "all": "All {total} kinds scooped!",
+      "red": {"name": "Red wakin"},
+      "black": {"name": "Black telescope"},
+      "redwhite": {"name": "Red-and-white ryukin"},
+      "calico": {"name": "Calico"},
+      "gold": {"name": "Golden goldfish", "quip": "So shiny. Lucky night."},
+      "yoyo": {"name": "Water yo-yo", "quip": "Not a fish, but it bounces."},
+      "duck": {"name": "Rubber duck", "quip": "Quack. It looks ready to hear you explain your code."},
+      "usb": {"name": "USB drive", "quip": "A USB drive of unknown origin… do not plug it in."},
+      "sock": {"name": "Sock", "quip": "Whose sock is this?"}
+    },
+    "shoot": {
+      "got": "Won: {name}! ({n} / {total})",
+      "all": "All {total} prizes won!",
+      "dragon": {"name": "Dragon plush", "quip": "Jackpot! The owner hands it over reluctantly."},
+      "cat": {"name": "Lucky cat"},
+      "daruma": {"name": "Daruma"},
+      "candy": {"name": "Candy box"},
+      "robot": {"name": "Wind-up robot"},
+      "ramune": {"name": "Ramune"}
+    },
+    "gacha": {
+      "got": "You got: {name} ({n} / {total})",
+      "all": "All {total} capsules collected!",
+      "padlock": {"name": "Padlock charm", "quip": "Comes with one strong password, too long to engrave on the charm."},
+      "oldcert": {"name": "Expired certificate", "quip": "Expired last year… browsers are already screaming."},
+      "mfa": {"name": "Code-showing phone", "quip": "Multi-factor auth. The code changes every 30 seconds, more often than your password ever does."},
+      "hwkey": {"name": "Hardware security key", "quip": "Plug it in, tap it, and phishing sites get nothing."},
+      "firewall": {"name": "Tiny firewall", "quip": "Deny by default. Even the capsule won't open."},
+      "floppy": {"name": "Backup floppy", "quip": "A 1.44 MB backup. Still better than no backup."},
+      "shadow": {"name": "Attacker shadow figure", "quip": "Keep it on your desk. A reminder that they work hard too."},
+      "golden": {"name": "Golden capsule", "quip": "Golden! Inside is… a note that says \"Rotate your keys.\""}
+    },
+    "omikuji": {
+      "got": "{name}: {quip} ({n} / {total})",
+      "all": "You've drawn all {total} fortunes!",
+      "daikichi": {"name": "Great blessing", "quip": "no phishing clicks today."},
+      "kichi": {"name": "Blessing", "quip": "let the password manager remember. Save your brain for dinner plans."},
+      "chukichi": {"name": "Middle blessing", "quip": "MFA's on. Relax."},
+      "shokichi": {"name": "Small blessing", "quip": "change that birthday password."},
+      "hankichi": {"name": "Half blessing", "quip": "the update's half installed. It counts after a reboot."},
+      "suekichi": {"name": "Future blessing", "quip": "key still in a config file?"},
+      "sueshokichi": {"name": "Future small blessing", "quip": "wide-open permissions are convenient… and not just for you."},
+      "kyo": {"name": "Curse", "quip": "backups never test-restored."},
+      "shokyo": {"name": "Small curse", "quip": "that \"just for a minute\" firewall rule is still off."},
+      "daikyo": {"name": "Great curse", "quip": "your key is in a public repo. Rotate it. Now."}
+    }
+  }
+}

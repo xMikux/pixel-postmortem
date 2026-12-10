@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // 純靜態網站：只用 Workers 靜態資源，沒有 Worker 程式、沒有 Durable Object。
+  "name": "pixel-postmortem",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "interlude": {
+      "name": "Public Internet: Back Alley"
+    }
+  },
+  "obj": {
+    "interludeEnter": {
+      "l1": "Zeabur swapped out every key it had confirmed as leaked, and you've been sent back out to the public internet.",
+      "l2": "Seven weeks have passed. Check out the notice board, the config repository, the parcel, and the calendar."
+    },
+    "board": {
+      "label": "Notice Board",
+      "l1": "The incident report published on September 7 is pinned up here."
+    },
+    "repo": {
+      "label": "Config Repository",
+      "l1": "A private config repository. Open it up, and two old credentials are still sitting there in plaintext."
+    },
+    "parcel": {
+      "label": "Mystery Parcel",
+      "l1": "A parcel with no sender. Inside: the cluster admin token and an AWS key."
+    },
+    "calendar": {
+      "label": "Calendar",
+      "l1": "The calendar is turned to October 14."
+    },
+    "mailbox": {
+      "label": "Mailbox",
+      "l1": "You mail a letter.",
+      "l2": "Returned to sender: no such person.",
+      "l3": "There's an echo inside…",
+      "l4": "It's stuffed with notices nobody picked up."
+    },
+    "box": {
+      "label": "Cardboard Box",
+      "l1": "Empty.",
+      "l2": "A cat is asleep inside.",
+      "l3": "The box just moved on its own.",
+      "l4": "You find an expired access pass."
+    },
+    "doorProddb2": {
+      "label": "Back to Production Database"
+    },
+    "doorOctgate": {
+      "label": "To Cluster Admin (October)"
+    }
+  }
+}

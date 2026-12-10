@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "octgate": {
+      "name": "Public Internet: Cluster Admin"
+    }
+  },
+  "obj": {
+    "gong": {
+      "label": "Alarm Gong",
+      "l1": "GONG!",
+      "l2": "GONG! The whole town heard that.",
+      "l3": "Too quiet. Nobody noticed.",
+      "l4": "GONG! The guards are still asleep."
+    },
+    "scarecrow": {
+      "label": "Scarecrow Guard",
+      "l1": "Standing guard with real dedication. Shame it's made of straw."
+    },
+    "doorInterlude2": {
+      "label": "Back to the Alley"
+    },
+    "doorOctcluster": {
+      "label": "Admin Gate"
+    }
+  },
+  "replay": {
+    "octgate": {
+      "title": "Replay: Admin interface, open to the world",
+      "intro1": "October 14. No need to break through NextChat this time.",
+      "intro2": "The cluster's admin interface is open straight to the internet, and this admin token never expires. Carry it to the admin gate, and keep an eye on the detectors on either side.",
+      "goal": "Take the token to the admin gate",
+      "gate": "Admin Interface",
+      "outro1": "The gate swung right open. The detectors never even lit up.",
+      "float": {
+        "look": "Valid token. No reaction."
+      }
+    }
+  }
+}

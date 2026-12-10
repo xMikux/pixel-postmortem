@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CausesSceneFields",
+  "description": "事故原因（`features/causes.js`）放在場景物件上的欄位。",
+  "definitions": {
+    "impact": {"description": "影響告示：`big` 數字、`list` 官方沒公布的", "enum": ["big", "list"]},
+    "pedestal": {"description": "第幾個原因的台座（`causes.json` 的 `list[].n`）", "type": "number"}
+  }
+}

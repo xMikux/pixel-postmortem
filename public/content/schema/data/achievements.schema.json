@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AchievementsData",
+  "description": "`shared/data/achievements.json`：成就清單（`features/achievements.js`）。`title`／`body` 是 i18n 鍵，`icon` 是 `css/achicons.css` 的圖示名。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["achievements"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "body", "icon"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "body": {"type": "string"},
+          "icon": {"type": "string"},
+          "tier": {"type": "string"},
+          "platinum": {"type": "boolean"},
+          "room": {"type": "string"},
+          "dragon": {"type": "boolean"},
+          "progress": {"type": "string"}
+        }
+      }
+    }
+  }
+}

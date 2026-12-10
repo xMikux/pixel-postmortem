@@ -1,0 +1,31 @@
+{
+ "frames": {
+  "gacha-firewall": {"frame": {"x": 22, "y": 19, "w": 12, "h": 15}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 4, "y": 2, "w": 12, "h": 15}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 17}},
+  "gacha-floppy": {"frame": {"x": 51, "y": 19, "w": 14, "h": 14}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 3, "w": 14, "h": 14}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 17}},
+  "gacha-golden": {"frame": {"x": 66, "y": 19, "w": 14, "h": 14}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 3, "w": 14, "h": 14}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 17}},
+  "gacha-hwkey": {"frame": {"x": 92, "y": 19, "w": 16, "h": 12}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 4, "w": 16, "h": 12}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 16}},
+  "gacha-mfa": {"frame": {"x": 41, "y": 0, "w": 14, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 2, "w": 14, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "gacha-oldcert": {"frame": {"x": 7, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 2, "w": 16, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "gacha-padlock": {"frame": {"x": 71, "y": 0, "w": 14, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 2, "w": 14, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 18}},
+  "gacha-shadow": {"frame": {"x": 86, "y": 0, "w": 14, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 2, "w": 14, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-candy": {"frame": {"x": 35, "y": 19, "w": 15, "h": 14}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 4, "w": 15, "h": 14}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-cat": {"frame": {"x": 115, "y": 0, "w": 11, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 5, "y": 2, "w": 11, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-daruma": {"frame": {"x": 56, "y": 0, "w": 14, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 2, "w": 14, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-dragon": {"frame": {"x": 101, "y": 0, "w": 13, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 4, "y": 2, "w": 13, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-duck": {"frame": {"x": 24, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 2, "y": 2, "w": 16, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-ramune": {"frame": {"x": 0, "y": 0, "w": 6, "h": 18}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 7, "y": 1, "w": 6, "h": 18}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 19}},
+  "prize-robot": {"frame": {"x": 0, "y": 19, "w": 10, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 5, "y": 2, "w": 10, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}},
+  "prize-sock": {"frame": {"x": 81, "y": 19, "w": 10, "h": 14}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 5, "y": 3, "w": 10, "h": 14}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 17}},
+  "prize-usb": {"frame": {"x": 109, "y": 19, "w": 14, "h": 12}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 3, "y": 5, "w": 14, "h": 12}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 17}},
+  "prize-yoyo": {"frame": {"x": 11, "y": 19, "w": 10, "h": 16}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 5, "y": 2, "w": 10, "h": 16}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 18}}
+ },
+ "meta": {
+  "app": "pixel-postmortem scripts/art-pack.py",
+  "version": "1",
+  "image": "prizes.png",
+  "format": "RGBA8888",
+  "size": {"w": 126, "h": 35},
+  "scale": "1",
+  "frameTags": []
+ }
+}

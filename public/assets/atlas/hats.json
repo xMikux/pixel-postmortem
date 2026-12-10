@@ -1,0 +1,37 @@
+{
+ "frames": {
+  "hat-beacon": {"frame": {"x": 75, "y": 21, "w": 10, "h": 15}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 10, "h": 15}, "sourceSize": {"w": 10, "h": 15}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 5, "y": 15}},
+  "hat-can": {"frame": {"x": 55, "y": 38, "w": 8, "h": 10}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 8, "h": 10}, "sourceSize": {"w": 8, "h": 10}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 4, "y": 10}},
+  "hat-candyapple": {"frame": {"x": 25, "y": 21, "w": 7, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 7, "h": 16}, "sourceSize": {"w": 7, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 3, "y": 16}},
+  "hat-capsule": {"frame": {"x": 55, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 16}, "sourceSize": {"w": 16, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 16}},
+  "hat-container": {"frame": {"x": 64, "y": 38, "w": 16, "h": 9}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 9}, "sourceSize": {"w": 16, "h": 9}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 9}},
+  "hat-crown": {"frame": {"x": 0, "y": 38, "w": 18, "h": 12}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 18, "h": 12}, "sourceSize": {"w": 18, "h": 12}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 12}},
+  "hat-database": {"frame": {"x": 63, "y": 21, "w": 11, "h": 15}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 11, "h": 15}, "sourceSize": {"w": 11, "h": 15}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 5, "y": 15}},
+  "hat-fox": {"frame": {"x": 92, "y": 21, "w": 14, "h": 14}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 14}, "sourceSize": {"w": 14, "h": 14}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 14}},
+  "hat-globe": {"frame": {"x": 101, "y": 0, "w": 12, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 12, "h": 16}, "sourceSize": {"w": 12, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 6, "y": 16}},
+  "hat-goldfish": {"frame": {"x": 50, "y": 21, "w": 12, "h": 15}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 12, "h": 15}, "sourceSize": {"w": 12, "h": 15}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 6, "y": 15}},
+  "hat-hardhat": {"frame": {"x": 107, "y": 21, "w": 14, "h": 13}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 13}, "sourceSize": {"w": 14, "h": 13}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 13}},
+  "hat-headphones": {"frame": {"x": 0, "y": 0, "w": 20, "h": 20}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 20, "h": 20}, "sourceSize": {"w": 20, "h": 20}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 10, "y": 20}},
+  "hat-helm": {"frame": {"x": 38, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 16}, "sourceSize": {"w": 16, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 16}},
+  "hat-keycard": {"frame": {"x": 86, "y": 21, "w": 5, "h": 15}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 5, "h": 15}, "sourceSize": {"w": 5, "h": 15}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 2, "y": 15}},
+  "hat-lantern": {"frame": {"x": 13, "y": 21, "w": 11, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 11, "h": 16}, "sourceSize": {"w": 11, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 5, "y": 16}},
+  "hat-magnifier": {"frame": {"x": 87, "y": 0, "w": 13, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 13, "h": 16}, "sourceSize": {"w": 13, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 6, "y": 16}},
+  "hat-mallet": {"frame": {"x": 114, "y": 0, "w": 12, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 12, "h": 16}, "sourceSize": {"w": 12, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 6, "y": 16}},
+  "hat-parcel": {"frame": {"x": 33, "y": 21, "w": 16, "h": 15}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 15}, "sourceSize": {"w": 16, "h": 15}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 15}},
+  "hat-party": {"frame": {"x": 0, "y": 21, "w": 12, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 12, "h": 16}, "sourceSize": {"w": 12, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 6, "y": 16}},
+  "hat-ram": {"frame": {"x": 81, "y": 38, "w": 16, "h": 7}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 7}, "sourceSize": {"w": 16, "h": 7}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 7}},
+  "hat-straw": {"frame": {"x": 19, "y": 38, "w": 18, "h": 12}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 18, "h": 12}, "sourceSize": {"w": 18, "h": 12}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 9, "y": 12}},
+  "hat-takoyaki": {"frame": {"x": 38, "y": 38, "w": 16, "h": 10}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 10}, "sourceSize": {"w": 16, "h": 10}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 10}},
+  "hat-trophy": {"frame": {"x": 72, "y": 0, "w": 14, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 14, "h": 16}, "sourceSize": {"w": 14, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 7, "y": 16}},
+  "hat-wrench": {"frame": {"x": 21, "y": 0, "w": 16, "h": 16}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 16, "h": 16}, "sourceSize": {"w": 16, "h": 16}, "pivot": {"x": 0.5, "y": 1}, "foot": {"x": 8, "y": 16}}
+ },
+ "meta": {
+  "app": "pixel-postmortem scripts/art-pack.py",
+  "version": "1",
+  "image": "hats.png",
+  "format": "RGBA8888",
+  "size": {"w": 126, "h": 50},
+  "scale": "1",
+  "frameTags": []
+ }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "mgmt": {
+      "name": "Internal Admin Service"
+    }
+  },
+  "obj": {
+    "plant": {
+      "label": "Potted Plant",
+      "l1": "Just a plant."
+    },
+    "coffee": {
+      "label": "Coffee Pot",
+      "l1": "Glug glug. The night shift runs on this."
+    },
+    "shredder": {
+      "label": "Shredder",
+      "l1": "Crunch crunch…",
+      "l2": "Confidential documents, shredded.",
+      "l3": "Paper jam.",
+      "l4": "Wait, that one wasn't supposed to go in."
+    },
+    "doorCache2": {
+      "label": "Back to Routing Cache"
+    },
+    "doorCluster": {
+      "label": "To Tokyo Shared Cluster"
+    }
+  },
+  "replay": {
+    "mgmt": {
+      "title": "Replay: Dig through the settings",
+      "intro1": "The key has no scope, so this one alone can read the internal admin service's settings.",
+      "intro2": "Go through the pile: tap a file three times to finish it, then move on. After four files, you'll have enough clues to make sense of the useful one.",
+      "goal": "Search the settings for clues ({n} / {gate})",
+      "hint": "Enough clues! Go back to the file you couldn't read",
+      "cfg": "Settings",
+      "found": "AWS Root Key",
+      "outro1": "Found it: a long-lived AWS root key sitting in the settings. Root is the most powerful account there is, and its key was written straight into an environment variable.",
+      "float": {
+        "still": "Not done yet, tap again",
+        "useless": "Nothing useful here",
+        "locked": "Can't read this yet. Check the others",
+        "done": "Already checked. Try another one"
+      }
+    }
+  }
+}

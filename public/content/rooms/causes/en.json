@@ -1,0 +1,92 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "causes": {
+      "name": "Impact & Root Causes",
+      "enter1": "Dawn. Both break-ins have been replayed. Time to look back.",
+      "enter2": "The notice on the left lists what the two incidents cost; the one on the right lists what was never made public. The five pedestals in the middle each stand for one root cause.",
+      "enter3": "Walk up to a pedestal and place one of the evidence cards you collected. The right card lights it up; light all five and the door at the back opens.",
+      "impactBig": {
+        "label": "Notice: The Cost",
+        "l1": "What the two incidents cost."
+      },
+      "impactList": {
+        "label": "Notice: Not Disclosed",
+        "l1": "What was never made public."
+      },
+      "cause1": {
+        "label": "Stale Keys",
+        "title": "Long-lived credentials, never rotated",
+        "used": "The team admin key (no scope, no expiry) and the admin token created in January 2024",
+        "hint": "Look for a card that says \"no expiry,\" \"never replaced,\" or \"never rotated.\""
+      },
+      "cause2": {
+        "label": "Plaintext Secrets",
+        "title": "Secrets stored in plaintext in many places",
+        "used": "Keys in the routing cache, the AWS root key in a config, the token in the config repo",
+        "hint": "Look for a card about where a key was kept: a cache, a config, a repo, a backup."
+      },
+      "cause3": {
+        "label": "Too Much Access",
+        "title": "Excessive privileges, weak isolation, admin interface open to the internet",
+        "used": "The cleanup cron job, and walking straight into the cluster from the internet",
+        "hint": "Look for an identity, a key, or an entrance that could reach more than it should."
+      },
+      "cause4": {
+        "label": "Blind Spots",
+        "title": "Gaps in detection and auditing",
+        "used": "Detectors stayed dark: about 24 hours, then about 36 hours",
+        "hint": "Look for a card that says \"no alert,\" or where the logs didn't capture something."
+      },
+      "cause5": {
+        "label": "Half-Done Fix",
+        "title": "Incomplete incident response; known issues left unfixed",
+        "used": "After August, only keys confirmed as leaked were rotated, and the root password issue found on September 3 still wasn't fixed by October",
+        "hint": "Look for a card where things seemed over after August, but weren't."
+      }
+    }
+  },
+  "obj": {
+    "doorDefend": {
+      "label": "To the Defense Room"
+    }
+  },
+  "causes": {
+    "pickTitle": "Which evidence card goes here?",
+    "pickNote": "Root cause {n}: {title}",
+    "usedLabel": "You used this gap during the replays: {used}",
+    "placedOn": "Already on root cause {n}",
+    "noCards": "You don't have any evidence cards yet. Go back and replay the earlier rooms.",
+    "right": "That's it! Root cause {n} lights up.",
+    "wrong": "\"{card}\" doesn't match \"{title}.\"",
+    "wrongNone": "NextChat was the entry point. The report doesn't count it as a root cause: the platform exists to run users' code, so when a workload is compromised, it's the platform's job to limit what the attacker can reach.",
+    "otherHint": "This card sounds more like: {title}.",
+    "noPenalty": "No penalty for a wrong card. Try another one.",
+    "litLine": "Root cause {n}: {title}. On it: \"{card}.\"",
+    "progress": "Pedestals lit: {n} / 5",
+    "lockedDoor": "Still locked. It opens once all five pedestals are lit ({n} / 5 so far).",
+    "allLit1": "All five are lit. Every one of these root causes is a gap you used yourself during the replays.",
+    "allLit2": "Zeabur's October report says it outright: \"The root cause of this incident lies with Zeabur: long-lived admin credentials were stored in plaintext and could be used from the public internet.\"",
+    "avoid1": "None of these five should have happened. The two most direct and avoidable: number two, secrets stored in plaintext all over; and number three, excessive privileges, weak isolation, and an admin interface open to the internet.",
+    "avoid2": "That's the review done. The door at the back is open. Now you're the security lead.",
+    "avoidTag": "Avoidable",
+    "impactBig": {
+      "title": "What the two incidents cost",
+      "n1": "3,218,965",
+      "l1": "environment variables leaked (October)",
+      "n2": "321,810",
+      "l2": "accounts leaked (October): email, username, phone number",
+      "n3": "October 17",
+      "l3": "shutdown announced",
+      "s1": "Root logins on 101 GCP Dedicated Servers",
+      "s2": "GitHub login and deployments affected for about 4 hours",
+      "s3": "Account data is personal data: under Article 12 of Taiwan's Personal Data Protection Act, affected people must be notified"
+    },
+    "impactList": {
+      "title": "What was never disclosed",
+      "i1": "How much leaked in August: never published",
+      "i2": "Total losses: not disclosed by Zeabur",
+      "i3": "Ransom: not mentioned in the official report"
+    }
+  }
+}

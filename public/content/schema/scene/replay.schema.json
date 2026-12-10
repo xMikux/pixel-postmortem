@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReplaySceneFields",
+  "description": "重播小遊戲（規則在 `public/js/game/replay.js`，接線在 `game/features/replay.js`）：場景的 `replay`，以及重播物件上的欄位。欄位依 `kind` 而不同。",
+  "definitions": {
+    "replay": {
+      "title": "ReplayDef",
+      "description": "場景的重播設定。`objects` 是重播時換上的物件（`createReplay` 複製一份再改）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "goal", "spawn", "outro", "objects"],
+      "properties": {
+        "kind": {"description": "玩法", "enum": ["hp", "lottery", "search", "scan", "reach", "octo", "download"]},
+        "title": {"description": "i18n 鍵", "type": "string"},
+        "goal": {"description": "i18n 鍵", "type": "string"},
+        "goal2": {"description": "第二階段的目標（i18n 鍵，`octo`）", "type": "string"},
+        "goalWait": {"description": "等待時的目標（i18n 鍵，`octo`）", "type": "string"},
+        "spawn": {"$ref": "../common.schema.json#/definitions/vec"},
+        "outro": {"description": "過關後說的話（i18n 鍵）", "type": "array", "items": {"type": "string"}},
+        "objects": {"type": "array", "items": {"$ref": "../scene.schema.json#/definitions/sceneObject"}},
+        "timeLimit": {"description": "秒", "type": "number"},
+        "seconds": {"type": "number"},
+        "shuffle": {"type": "boolean"},
+        "clicks": {"type": "number"},
+        "cooldownMs": {"type": "number"},
+        "regionCooldownMs": {"type": "number"},
+        "toastGapMs": {"type": "number"},
+        "hintAfter": {"type": "number"},
+        "hintAfterMs": {"type": "number"},
+        "hintToast": {"description": "i18n 鍵", "type": "string"},
+        "connectToast": {"description": "i18n 鍵", "type": "string"},
+        "unlockToast": {"description": "i18n 鍵", "type": "string"},
+        "edgeNote": {"description": "i18n 鍵", "type": "string"},
+        "filter": {"type": "boolean"},
+        "gate": {"type": "number"},
+        "total": {"type": "number"},
+        "counts": {"type": "array", "items": {"type": "number"}},
+        "nodeAfterWaves": {"type": "number"},
+        "onCaught": {"enum": ["respawn", "lose"]},
+        "adminAt": {"description": "掃描時管理員站的位置", "$ref": "../common.schema.json#/definitions/vec"},
+        "aliveAt": {"$ref": "../common.schema.json#/definitions/pair"},
+        "winAt": {"$ref": "../common.schema.json#/definitions/pair"},
+        "readStep": {"$ref": "../common.schema.json#/definitions/pair"},
+        "zone": {"description": "下載區", "$ref": "../common.schema.json#/definitions/rect"},
+        "zones": {
+          "description": "掃描區",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rect"],
+            "properties": {"id": {"type": "string"}, "rect": {"$ref": "../common.schema.json#/definitions/rect"}}
+          }
+        },
+        "waves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "delay", "zones"],
+            "properties": {
+              "at": {"type": "number"},
+              "delay": {"type": "number"},
+              "zones": {"description": "幾個掃描區，或 `all`", "anyOf": [{"type": "number"}, {"const": "all"}]},
+              "banner": {"description": "i18n 鍵", "type": "string"}
+            }
+          }
+        },
+        "sensors": {"type": "array", "items": {"$ref": "../common.schema.json#/definitions/vec"}},
+        "sensorsOff": {"description": "偵測器不亮（沒有程式讀，測試用來確認「太容易」的設計）", "type": "boolean"},
+        "sensorLook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radius", "float"],
+          "properties": {"radius": {"type": "number"}, "float": {"description": "i18n 鍵", "type": "string"}}
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "toast"],
+            "properties": {"at": {"type": "number"}, "toast": {"description": "i18n 鍵", "type": "string"}}
+          }
+        },
+        "reveal": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "toast"],
+            "properties": {"label": {"description": "i18n 鍵", "type": "string"}, "toast": {"description": "i18n 鍵", "type": "string"}}
+          }
+        },
+        "tags": {
+          "description": "搜尋時物件上的小標（i18n 鍵）",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["netNo", "netYes", "noCred"],
+          "properties": {
+            "netNo": {"type": "string"},
+            "netYes": {"type": "string"},
+            "noCred": {"type": "string"}
+          }
+        },
+        "floats": {
+          "description": "浮字（i18n 鍵）",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "again": {"type": "string"},
+            "alive": {"type": "string"},
+            "busy": {"type": "string"},
+            "caught": {"type": "string"},
+            "dead": {"type": "string"},
+            "done": {"type": "string"},
+            "immune": {"type": "string"},
+            "locked": {"type": "string"},
+            "needs": {"type": "string"},
+            "net": {"type": "string"},
+            "noCred": {"type": "string"},
+            "noexec": {"type": "string"},
+            "reads": {"type": "array", "items": {"type": "string"}},
+            "still": {"type": "string"},
+            "useless": {"type": "string"},
+            "wait": {"type": "string"}
+          }
+        }
+      }
+    },
+    "target": {"description": "重播的目標物件", "type": "boolean"},
+    "node": {"type": "boolean"},
+    "net": {"type": "boolean"},
+    "immune": {"type": "boolean"},
+    "hp": {"type": "number"},
+    "clearedLabel": {"description": "清掉之後的標籤（i18n 鍵）", "type": "string"},
+    "clearedSprite": {"description": "清掉之後的圖（manifest key）", "type": "string"}
+  }
+}

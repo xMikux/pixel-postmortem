@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DragonSceneFields",
+  "description": "暱稱觸發的小龍（`features/dragon.js`）看的場景物件欄位。",
+  "definitions": {
+    "dragon": {"description": "小龍才找得到的線索", "type": "boolean"}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.lobby.name",
+  "bg": "room-lobby",
+  "walk": [83, 205, 474, 118],
+  "ambient": "motes",
+  "entry": [320, 268],
+  "objects": [
+    {"id": "sign-zeabur", "sprite": "sign", "x": 192, "y": 256, "label": "obj.signZeabur.label", "lines": ["obj.signZeabur.l1", "obj.signZeabur.l2"]},
+    {"id": "sign-cloud", "sprite": "sign-b", "x": 230, "y": 320, "label": "obj.signCloud.label", "lines": ["obj.signCloud.l1", "obj.signCloud.l2"]},
+    {"id": "sign-container", "sprite": "sign", "x": 352, "y": 323, "label": "obj.svcSign.label", "lines": ["obj.svcSign.l1"]},
+    {"id": "sign-env", "sprite": "sign-b", "x": 454, "y": 237, "label": "obj.signEnv.label", "lines": ["obj.signEnv.l1", "obj.signEnv.l2"]},
+    {"id": "terminal", "sprite": "terminal", "x": 152, "y": 323, "label": "obj.terminal.label", "lines": ["obj.terminal.l1"]},
+    {"id": "door-services", "sprite": "none", "x": 320, "y": 182, "mark": "exit", "dir": "up", "label": "obj.doorServices.label", "verb": "enter", "door": {"to": "services", "at": [264, 292]}},
+    {"id": "guide", "sprite": "bot", "x": 292, "y": 272, "foot": [22, 8], "label": "obj.guide.label", "speaker": "obj.guide.label", "portrait": "bot", "verb": "talk", "lines": ["obj.guide.l1", "obj.guide.z1", "obj.guide.z2", "obj.guide.z3", "obj.guide.z4", "obj.guide.z5", "obj.guide.l2", "obj.guide.l3", "obj.guide.l4", "obj.guide.z4b"]},
+    {"id": "clue-scale", "sprite": "twinkle", "x": 428, "y": 282, "label": "dragon.clues.scale.label", "solid": false, "dragon": true, "speaker": "dragon.clues.scale.label", "lines": ["dragon.clues.scale.body"]},
+    {"id": "lobby-chest", "sprite": "chest", "x": 544, "y": 322, "foot": [30, 8], "label": "obj.lobbyChest.label", "lines": ["obj.lobbyChest.l1"], "toy": {"emote": "dots", "anim": "chest-peek"}},
+    {"id": "lobby-cloud", "sprite": "cloud", "x": 370, "y": 224, "label": "obj.lobbyCloud.label", "lines": ["obj.lobbyCloud.l1"], "toy": {"emote": "heart"}},
+    {"id": "gacha", "sprite": "prop-gacha", "x": 130, "y": 254, "label": "obj.gacha.label", "lines": ["obj.gacha.l1", "obj.gacha.l2", "obj.gacha.l3", "obj.gacha.l4", "obj.gacha.l5"], "toy": {"emote": "star", "fx": "stars", "prize": "gacha", "win": [0, 1, 2, 4]}},
+    {"id": "roomba", "sprite": "prop-roomba", "x": 486, "y": 323, "label": "obj.roomba.label", "lines": ["obj.roomba.l1"], "toy": {"emote": "smile"}}
+  ]
+}

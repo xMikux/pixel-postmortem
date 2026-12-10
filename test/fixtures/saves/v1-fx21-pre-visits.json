@@ -1,0 +1,11 @@
+{
+  "v": 1, "lang": "en", "scene": "lobby", "pos": [320, 280],
+  "inspected": ["lobby/guide", "plaza/__enter", "devroom/entered", "devroom/easel", "travelmap/services", "travelmap/cache"],
+  "kind": "dragon", "name": "",
+  "cards": ["ev-nextchat", "ev-adminkey"],
+  "ext": {
+    "devroom": { "eaten": [], "drawn": [], "spot": [], "crate": { "order": [], "seen": [] }, "dressed": false },
+    "stalls": { "collected": {}, "prizes": { "gacha": ["padlock", "golden"] } },
+    "fx": { "level": "low" }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "collection": {
+    "title": "Collection",
+    "line": "Collection {n} / {total}",
+    "open": "Open the Collection",
+    "summary": "Collection progress",
+    "prizes": {
+      "note": "Things you won at the stalls and the capsule machine. Tap one you have to read its line.",
+      "where": "Where: {room}"
+    },
+    "count": "{n} / {total}",
+    "progress": "Progress {n} / {total}",
+    "clue": "Clue: {room}",
+    "anyRoom": "any room counts",
+    "missingIn": "Still missing in: {rooms}",
+    "sep": ", ",
+    "where": {
+      "roaming": "the one that runs around",
+      "anywhere": "find more eggs (anywhere will do)"
+    },
+    "group": {
+      "cross": "Across rooms"
+    },
+    "cat": {
+      "cards": "Evidence cards",
+      "eggs": "Easter eggs",
+      "items": "Items",
+      "gacha": "Capsules",
+      "omikuji": "Fortunes",
+      "goldfish": "Goldfish scooping",
+      "shoot": "Shooting gallery prizes",
+      "prizes": "Festival prizes",
+      "record": "Record of December 8",
+      "crate": "The Developer's Den: rejected characters",
+      "papers": "The Developer's Den: wastebasket drafts",
+      "dragon-card": "The little dragon's page",
+      "dragon-snacks": "Lies and truths along the way",
+      "dragon-devroom": "Little lies in the Developer's Den",
+      "dragon-nap": "A nap in the nest",
+      "dragon-dress": "A change of clothes"
+    },
+    "dragon": {
+      "title": "Only a certain special traveler can earn these",
+      "count": "{n} / {total} unlocked"
+    },
+    "ach": {
+      "all": {"title": "Collector", "body": "In a single save, completed every category listed under Collection progress at the top of the Collection.", "clue": "Clue: collect everything (some things are hidden deeper)"},
+      "devotee": {"title": "Dragon devotee", "body": "As the little dragon, did everything only a dragon can do: the little dragon's page in the Collection, the lies and truths along the way, the little lies in the Developer's Den, a nap, and a change of clothes."}
+    }
+  }
+}

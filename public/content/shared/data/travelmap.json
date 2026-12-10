@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/data/travelmap.schema.json",
+  "travelmap": {
+    "farHops": 2,
+    "minorFirst": "quick",
+    "skipGuardMs": 300,
+    "pulseMs": 700,
+    "full": {"fadeMs": 250, "walkFrom": 400, "walkMs": 1800, "hopMs": 350, "maxWalkMs": 2800, "holdMs": 2000},
+    "quick": {"fadeMs": 200, "walkFrom": 250, "walkMs": 900, "hopMs": 150, "maxWalkMs": 1400, "holdMs": 1100},
+    "still": {"fadeMs": 120, "fullMs": 3600, "quickMs": 2400},
+    "lines": {
+      "lobby": "travelmap.line.lobby",
+      "services": "travelmap.line.services",
+      "cache": "travelmap.line.cache",
+      "mgmt": "travelmap.line.mgmt",
+      "cluster": "travelmap.line.cluster",
+      "proddb": "travelmap.line.proddb",
+      "interlude": "travelmap.line.interlude",
+      "octgate": "travelmap.line.octgate",
+      "octcluster": "travelmap.line.octcluster",
+      "platformdb": "travelmap.line.platformdb",
+      "causes": "travelmap.line.causes",
+      "defend": "travelmap.line.defend"
+    },
+    "notes": {
+      "interlude": {"text": "travelmap.note.interlude", "card": "ev-parcel"}
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "cache": {
+      "name": "Routing Cache"
+    }
+  },
+  "obj": {
+    "router": {
+      "label": "Router",
+      "l1": "The router's lights blink as requests pass through it into the cache."
+    },
+    "rack": {
+      "label": "Server Rack",
+      "l1": "The servers in the rack hum along, and the fans push out a gust of warm air."
+    },
+    "ups": {
+      "label": "UPS",
+      "l1": "Beep. The battery should have been replaced ages ago."
+    },
+    "cables": {
+      "label": "Box of Cables",
+      "l1": "You pull out a network cable.",
+      "l2": "This one has no label.",
+      "l3": "They're all tangled…",
+      "l4": "Where does this one even go?"
+    },
+    "doorServices2": {
+      "label": "Back to User Services"
+    },
+    "doorMgmt": {
+      "label": "To Internal Admin Service"
+    }
+  },
+  "replay": {
+    "cache": {
+      "title": "Replay: Try every key",
+      "intro1": "From this container you can reach the platform's routing cache, and it's full of platform keys.",
+      "intro2": "The attacker tried them one by one to find the ones that still worked. Your turn.",
+      "goal": "Try the keys one by one ({n} / {total} tried)",
+      "key": "Key",
+      "outro1": "Found it: a team admin's Legacy API Key. No scope, so nothing limits what it can do. No expiry, so it never stops working on its own.",
+      "float": {
+        "dead": "No longer valid",
+        "alive": "Still works, but not powerful enough",
+        "again": "Already tried this one",
+        "busy": "Still testing the last one…"
+      }
+    }
+  }
+}

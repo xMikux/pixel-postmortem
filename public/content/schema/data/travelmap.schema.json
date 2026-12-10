@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TravelmapData",
+  "description": "`shared/data/travelmap.json`：走地圖過場（`features/travelmap.js`、`travelmap.js`）。`lines` 是場景 id → 過場時說的話（i18n 鍵）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["travelmap"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "travelmap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["farHops", "minorFirst", "skipGuardMs", "pulseMs", "full", "quick", "still", "lines", "notes"],
+      "properties": {
+        "farHops": {"type": "number"},
+        "minorFirst": {"type": "string"},
+        "skipGuardMs": {"type": "number"},
+        "pulseMs": {"type": "number"},
+        "full": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fadeMs", "walkFrom", "walkMs", "hopMs", "maxWalkMs", "holdMs"],
+          "properties": {
+            "fadeMs": {"type": "number"},
+            "walkFrom": {"type": "number"},
+            "walkMs": {"type": "number"},
+            "hopMs": {"type": "number"},
+            "maxWalkMs": {"type": "number"},
+            "holdMs": {"type": "number"}
+          }
+        },
+        "quick": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fadeMs", "walkFrom", "walkMs", "hopMs", "maxWalkMs", "holdMs"],
+          "properties": {
+            "fadeMs": {"type": "number"},
+            "walkFrom": {"type": "number"},
+            "walkMs": {"type": "number"},
+            "hopMs": {"type": "number"},
+            "maxWalkMs": {"type": "number"},
+            "holdMs": {"type": "number"}
+          }
+        },
+        "still": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fadeMs", "fullMs", "quickMs"],
+          "properties": {"fadeMs": {"type": "number"}, "fullMs": {"type": "number"}, "quickMs": {"type": "number"}}
+        },
+        "lines": {"type": "object", "additionalProperties": {"type": "string"}},
+        "notes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "card"],
+            "properties": {"text": {"type": "string"}, "card": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

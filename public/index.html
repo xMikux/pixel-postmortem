@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1c2c">
+  <title>Pixel Postmortem</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/fx.css">
+  <link rel="stylesheet" href="/css/music.css">
+  <link rel="stylesheet" href="/css/art.css">
+  <link rel="stylesheet" href="/css/intro.css">
+  <link rel="stylesheet" href="/css/travelmap.css">
+  <link rel="stylesheet" href="/css/plaza.css">
+  <link rel="stylesheet" href="/css/review.css">
+  <link rel="stylesheet" href="/css/event1208.css">
+  <link rel="stylesheet" href="/css/devroom-making.css">
+  <link rel="stylesheet" href="/css/devroom.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <!-- 畫面上的字都由 js/ui/title.js、js/ui/hud.js 從 content/i18n/ 填進來 -->
+  <section id="title" aria-labelledby="title-name">
+    <img class="title-bg" src="/assets/rooms/room-lobby.png" alt="">
+    <div class="title-panel px-frame">
+      <h1 id="title-name"></h1>
+      <p id="title-sub"></p>
+      <p id="title-tentative"></p>
+      <div class="title-lang" role="group" aria-labelledby="title-lang-label">
+        <span id="title-lang-label" class="sr-only"></span>
+        <button type="button" class="lang-btn" data-lang="zh-TW"></button>
+        <button type="button" class="lang-btn" data-lang="en"></button>
+      </div>
+      <div class="title-who">
+        <div class="who-row">
+          <img id="who-preview" alt="" width="64" height="64">
+          <div class="who-name">
+            <label id="nickname-label" for="nickname"></label>
+            <input id="nickname" type="text" maxlength="12" autocomplete="off" spellcheck="false">
+            <p id="nickname-note"></p>
+          </div>
+        </div>
+        <p id="kind-label"></p>
+        <div id="kind-grid" role="radiogroup" aria-labelledby="kind-label"></div>
+      </div>
+      <div class="title-actions">
+        <button type="button" id="btn-continue" class="px-btn" hidden></button>
+        <button type="button" id="btn-start" class="px-btn"></button>
+        <!-- 次要按鈕排一列（窄的時候自己換行）：設定、成就（features/achievements.js 插在「關於」前面）、關於。
+             設定打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋借來的音量面板） -->
+        <div class="title-more">
+          <button type="button" id="btn-settings" class="plain-btn" aria-haspopup="dialog"></button>
+          <button type="button" id="btn-about" class="plain-btn"></button>
+        </div>
+      </div>
+      <div id="about" hidden>
+        <h2 id="about-title"></h2>
+        <p id="about-body"></p>
+        <button type="button" id="btn-about-back" class="plain-btn"></button>
+      </div>
+      <p id="loading" aria-live="polite">…</p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header id="tipbar">
+      <span id="scene-name" class="px-pill"></span>
+      <span id="tip"></span>
+      <button type="button" id="map-btn" class="plain-btn"></button>
+      <button type="button" id="bag-btn" class="plain-btn"></button>
+      <button type="button" id="menu-btn" class="plain-btn"></button>
+    </header>
+    <main id="board">
+      <div id="stage">
+        <canvas id="game" role="img"></canvas>
+        <div id="replay-hud" hidden>
+          <div class="hud-row">
+            <span id="hud-tag" class="px-pill"></span>
+            <span id="hud-title"></span>
+            <span id="hud-time"></span>
+          </div>
+          <div class="hud-row">
+            <span id="hud-goal"></span>
+            <button type="button" id="hud-quit" class="plain-btn"></button>
+          </div>
+        </div>
+        <div id="toast" aria-live="polite" hidden></div>
+        <div id="banner" aria-live="polite" hidden></div>
+        <div id="fade" aria-hidden="true"></div>
+        <div id="dialogue" class="px-art" role="dialog" aria-live="polite" hidden>
+          <span id="speaker"></span>
+          <img id="portrait" alt="" hidden>
+          <p id="dialogue-text"></p>
+          <span id="dialogue-next" aria-hidden="true"></span>
+        </div>
+      </div>
+    </main>
+    <footer id="dock">
+      <span id="dock-focus"></span>
+      <button type="button" id="act-btn" class="px-btn" disabled></button>
+    </footer>
+  </div>
+
+  <!-- 疊在遊戲上面的面板：地圖、背包、拿到證據卡、重播失敗 -->
+  <div id="sheet" class="sheet" hidden>
+    <section class="sheet-panel px-frame" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <header class="sheet-head">
+        <h2 id="sheet-title"></h2>
+        <button type="button" id="sheet-close" class="plain-btn"></button>
+      </header>
+      <div id="sheet-tabs" role="tablist" hidden></div>
+      <div id="sheet-body"></div>
+      <footer id="sheet-foot" hidden></footer>
+    </section>
+  </div>
+</body>
+</html>

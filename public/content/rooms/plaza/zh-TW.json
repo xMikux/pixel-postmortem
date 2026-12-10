@@ -1,0 +1,290 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "plaza": {
+      "name": "祭典廣場",
+      "enter1": "攻擊者走了，祭典還在。這裡是祭典廣場。",
+      "enter2": "廣場上有三根零信任的柱子，各記著一個在事件裡被忽略的原則。三根都看完，謝幕就會開始。"
+    }
+  },
+  "plaza": {
+    "next": "下一頁",
+    "fast": "跟那天一樣快！",
+    "lanterns": "12 月 8 日 16:01，祭典的燈籠亮起來了",
+    "pillar": {
+      "verify": {
+        "label": "明確驗證",
+        "title": "明確驗證",
+        "en": "Verify explicitly",
+        "principle": "每一次存取都依所有可用的訊號驗證，不能只看密碼或網路位置這類單一因素。",
+        "seen": "拿到金鑰就能直接用：八月的 Legacy API Key、十月的叢集管理權杖都是這樣。十月的管理介面還對公網開放。"
+      },
+      "least": {
+        "label": "最低權限",
+        "title": "使用最低權限存取",
+        "en": "Use least privileged access",
+        "principle": "只給完成工作所需的最低權限，而且只在需要的期間給。",
+        "seen": "金鑰沒有 scope：八月的 Legacy API Key 不支援 scope、沒有到期日，設定裡還放著 AWS root 金鑰。十月一個內部唯讀帳號就能讀平台資料庫的全部資料。"
+      },
+      "assume": {
+        "label": "假設入侵",
+        "title": "假設入侵",
+        "en": "Assume breach",
+        "principle": "假設攻擊者終究會突破防禦，所以要把存取分段，並用監控與分析及早發現。",
+        "seen": "使用者的容器連得到存著平台憑證的路由快取。偵測器兩次都沒亮：分別約 24 小時與約 36 小時沒有警示，都是接到使用者回報才發現。"
+      },
+      "seenTitle": "在這次事件裡",
+      "measuresTitle": "對應的防線",
+      "cardsTitle": "相關的證據",
+      "youBuilt": "（你蓋了這道）",
+      "progress": "零信任的柱子：看了 {n} / {total} 根",
+      "ok": "知道了"
+    },
+    "measure": {
+      "m1": "清掉快取裡的憑證",
+      "m2": "金鑰收進保險箱",
+      "m3": "裝警報器",
+      "m4": "管理介面上鎖",
+      "m5": "關掉 SSH 大門",
+      "m6": "資料庫只給最低權限"
+    },
+    "monument": {
+      "label": "紀念碑",
+      "l1": "42 位旅人曾在這裡。",
+      "l2": "（2026 年 12 月 8 日那天，一起走過這座城市的人數。）",
+      "count": "碑座上刻著一個數字：12/8 那天，全場一共點了 34,978 下。從那裡接著數，你每調查一次加一；只算你自己的，只存在這台裝置上。",
+      "now": "現在是 {n}。"
+    },
+    "board": {
+      "label": "謝幕告示",
+      "before": "三根零信任的柱子都看完，謝幕就會開始。",
+      "after": "結論與謝幕，再播一次。"
+    },
+    "doorDefend": {
+      "label": "回防守房間"
+    },
+    "conclusion": {
+      "title": "結論：三個教訓",
+      "lead": "兩次入侵，攻擊者用的都是真的鑰匙。",
+      "l1": "憑證的保存與權限要管好。",
+      "l2": "事件回應要做完整。",
+      "l3": "偵測要涵蓋有效憑證被濫用的情況。"
+    },
+    "reflection": {
+      "title": "反思題",
+      "question": "如果你是資安主管，會優先改善什麼？",
+      "yours": "你在防守時蓋的三道",
+      "ours": "我們的答案",
+      "a1": "先把所有管理憑證盤點出來，攻擊者可能接觸到的全部換掉。",
+      "a2": "機密集中到機密管理服務保管，並設到期日。",
+      "whyLabel": "原因：",
+      "why": "兩次攻擊者都是拿有效的憑證走正式管道；十月用的就是八月沒有換掉的那幾把。"
+    },
+    "credits": {
+      "title": "謝幕",
+      "by": "一組學生的期末報告作品。",
+      "unofficial": "非官方作品，內容依公開資料整理；官方沒有公開的環節標示「公開資料尚未確認」。",
+      "time": "你這次走完主線花了 {time}。",
+      "sourcesTitle": "內容來源",
+      "assetsTitle": "素材與授權",
+      "art": "圖：以 PixelLab 產生的像素圖。",
+      "font": "字型：俐方體 11 號（Cubic 11），SIL Open Font License 1.1。",
+      "license": "授權全文",
+      "track": "{name}（{license}）",
+      "musicNote": "CC BY 4.0 的曲子轉成 MP3、調整過音量（授權：creativecommons.org/licenses/by/4.0）。",
+      "thanks": "謝謝你走到這裡。廣場可以繼續逛。",
+      "back": "回到廣場",
+      "ref": {
+        "migration": "Zeabur〈Zeabur 服務遷移、退款與資安事件申請說明〉（2026-10-22）",
+        "followUp": "Zeabur〈Zeabur 10 月資安事件後續處理說明〉（2026-10-28）",
+        "aihub": "Zeabur 更新日誌〈AI Hub 停止服務公告與退款說明〉（2026-09-22）",
+        "wiz": "Wiz Blog〈\"Black October\" for AI Developer Platforms〉（2026-10-30）",
+        "technews": "TechNews 科技新報〈雲端部署平台 Zeabur 遭駭，使用者 API 金鑰、資料庫憑證外流〉（2026-08-31）",
+        "setnKey": "三立新聞網／Yahoo 新聞〈金鑰放雲端被竊！台灣 AI 新創 Zeabur 創辦人公開道歉、承諾賠償〉（2026-08-31）",
+        "setnBill": "三立新聞網／Yahoo 新聞〈AI 帳單暴增近 10 倍！Zeabur 驚傳 API 金鑰遭盜用 創辦人致歉〉（2026-08-30）",
+        "cryptocity": "加密城市 CryptoCity〈台灣新創 Zeabur 倒了！AI 友善平台不敵兩波資安事件，用戶退款賠償管道一次看〉（2026-10-21）",
+        "sc900": "Microsoft Learn〈課程 SC-900T00-A：Microsoft 安全性、合規性和身分識別簡介〉",
+        "mdcCompute": "Microsoft Learn〈Reference table for all compute security recommendations in Microsoft Defender for Cloud〉",
+        "mdcNetworking": "Microsoft Learn〈Reference table for all networking security recommendations〉",
+        "mdeLinux": "Microsoft Learn〈Microsoft Defender for Endpoint on Linux〉",
+        "pdpa": "全國法規資料庫《個人資料保護法》",
+        "gdpr": "EUR-Lex〈Regulation (EU) 2016/679 (General Data Protection Regulation)〉"
+      },
+      "music": {
+        "avgvsta": "音樂：\"Generic 8-bit JRPG Soundtrack\" by Avgvsta（Nighttide Waltz、Rebels Be、Enter the Emperor、Dungeon、Victory、Finale）",
+        "oboro": "音樂：\"Oboro2\" by PeriTune",
+        "ohayashi": "音樂：\"Ohayashi2\" by PeriTune",
+        "junkala": "音樂與音效：Juhani Junkala（SubspaceAudio）的 chiptune 與 8-bit 音效",
+        "kenney": "音樂：Kenney〈Music Jingles〉"
+      }
+    }
+  },
+  "event1208": {
+    "ema": {
+      "label": "繪馬架",
+      "l1": "繪馬架上掛著 12 月 8 日那天的紀錄。"
+    },
+    "hint": "那天的紀錄掛在廣場右上的繪馬架上。",
+    "title": "12 月 8 日的紀錄",
+    "nav": {
+      "label": "翻頁",
+      "prev": "上一頁",
+      "next": "下一頁",
+      "done": "看完了",
+      "pageOf": "{n} / {total}",
+      "keys": "← → 翻頁　Esc 關閉"
+    },
+    "page": {
+      "photo": "合照",
+      "numbers": "這一場的數字",
+      "players": "每個人找到幾個彩蛋",
+      "eggs": "每個彩蛋被幾個人找到",
+      "scenes": "哪個場景的彩蛋最好找",
+      "crowd": "大家點了什麼、選了誰"
+    },
+    "photo": {
+      "caption": "2026 年 12 月 8 日 {start}–{end}，{n} 位旅人一起走完這座城市，最後在祭典廣場拍了這張合照。",
+      "pending": "合照準備中",
+      "alt": "12 月 8 日在祭典廣場拍的合照",
+      "open": "看大圖"
+    },
+    "numbers": {
+      "travelers": {
+        "label": "位旅人",
+        "sub": "不含主持人"
+      },
+      "taps": {
+        "label": "次點擊",
+        "sub": "全場合計"
+      },
+      "cards": {
+        "label": "張卡片被打開",
+        "sub": "其中彩蛋 {eggs} 個，共 {kinds} 種"
+      },
+      "flags": {
+        "label": "面旗子被找到",
+        "sub": "攻擊路上的關鍵一步，例如 AWS root 金鑰、內網管理憑證"
+      },
+      "walls": {
+        "label": "道防線蓋好",
+        "sub": "{total} 道裡的 {n} 道"
+      },
+      "time": {
+        "value": "約 {n}",
+        "label": "分鐘",
+        "sub": "{start}–{end}"
+      },
+      "wallsTitle": "六道防線的進度",
+      "wallsNote": "全場一起蓋，每道滿 {max} 塊算蓋好；走到謝幕時蓋好了 {n} 道。",
+      "built": "蓋好了",
+      "unbuilt": "沒蓋完"
+    },
+    "players": {
+      "lead": "{n} 位旅人平均找到 {avg} 個，{zero} 位一個都沒找到。",
+      "hist": "人數分布（每 {size} 個彩蛋一組）",
+      "people": "{n} 人",
+      "top": "前 10 名",
+      "traveler": "旅人 {no}",
+      "tied": "同分時，打開比較多卡片的排前面；另有 {n} 位也找到 {eggs} 個。",
+      "anon": "編號是隨機給的，跟暱稱與加入順序無關。"
+    },
+    "eggs": {
+      "lead": "那天全場有 {kinds} 種彩蛋，合計被找到 {found} 次。",
+      "most": "最多人找到",
+      "least": "最少人找到",
+      "people": "{n} 人",
+      "hidden": "？？？（{where}）",
+      "show": "顯示名字（會爆雷）",
+      "hide": "把名字藏回去",
+      "hiddenNote": "你還沒找到的彩蛋先不寫名字，只寫它現在在哪裡。",
+      "gone": "{name}＊",
+      "goneNote": "＊ 公開版沒有收錄的彩蛋。"
+    },
+    "gone": {
+      "team": "製作名單",
+      "teamend": "攤位的價目表",
+      "or7": "OR7 的門",
+      "conn": "小螢幕"
+    },
+    "scenes": {
+      "lead": "發現率＝找到的人次 ÷（彩蛋數 × {records} 筆紀錄）；{records} 筆含主持人的 {host} 筆。",
+      "row": "{name}（{eggs} 個）",
+      "finds": "{n} 人次",
+      "note": "場景與彩蛋數是那天的版本，跟現在的公開版不完全一樣。"
+    },
+    "crowd": {
+      "objects": "最多人點的東西",
+      "objectsNote": "算的是幾個人點過，不是點了幾下；同一類的只列最多人點的那一個。",
+      "people": "{n} 人",
+      "object": {
+        "cacheKey": "路由快取裡的一把金鑰",
+        "practiceDoor": "公網大廳那扇練習用的門",
+        "mgmtConfig": "內部管理服務的一份設定",
+        "region": "9 個區域裡的一區",
+        "wall": "防線：{name}",
+        "alleyBoard": "後巷的公告欄"
+      },
+      "kinds": "大家選的角色"
+    },
+    "foot": "數字來自伺服器最後保存的房間狀態。全場合計含主持人的 {host} 筆紀錄；人數、分布、排名與角色不含。"
+  },
+  "stalls": {
+    "goldfish": {
+      "label": "撈金魚",
+      "l1": "撈到了！",
+      "l2": "紙破了……",
+      "l3": "差一點！",
+      "l4": "撈到兩隻！"
+    },
+    "shoot": {
+      "label": "射擊攤",
+      "l1": "砰！命中！",
+      "l2": "沒中……",
+      "l3": "打到老闆的帽子",
+      "l4": "砰！大獎！"
+    },
+    "omikuji": {
+      "label": "抽籤",
+      "l1": "沙沙沙……",
+      "l2": "搖一搖，掉出一支籤",
+      "l3": "喀啦！抽到了"
+    },
+    "taiko": {
+      "label": "太鼓",
+      "l1": "咚！",
+      "l2": "咚咚！",
+      "l3": "咚——整個廣場都聽到了",
+      "l4": "打到自己的手"
+    },
+    "wishpond": {
+      "label": "許願池",
+      "l1": "噗通！願望送出",
+      "l2": "許願：今年零事故",
+      "l3": "許願：不要半夜被叫醒",
+      "l4": "硬幣彈出來了"
+    },
+    "vending": {
+      "label": "販賣機",
+      "l1": "咚！掉出一罐，請你喝"
+    },
+    "bot": {
+      "label": "小機器人",
+      "l1": "任務完成！"
+    },
+    "chest": {
+      "label": "寶箱",
+      "l1": "已經清空了"
+    },
+    "admin": {
+      "label": "系統管理員",
+      "l1": "謝謝你整理經過，下次會更早發現"
+    },
+    "cloud": {
+      "label": "雲",
+      "l1": "謝謝你來逛祭典！"
+    }
+  },
+  "festival": {
+    "start": "祭典開始了！攤位和小玩具都亮起來了，到處逛逛吧。"
+  }
+}

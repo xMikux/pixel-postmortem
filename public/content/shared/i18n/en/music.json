@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "music": {
+    "settings": "Volume",
+    "music": "Music",
+    "sfx": "Sound effects",
+    "mute": "Mute",
+    "rowLabel": "{kind}: {action}",
+    "unmute": "Unmute",
+    "percent": "{n}%",
+    "hint": "Sound starts after your first click or key press.",
+    "aboutHeading": "Music and sound",
+    "aboutNote": "The music and sound effects are credited below with their licenses. If you want to reuse them, follow each one's license.",
+    "by": "By: ",
+    "license": "License: ",
+    "source": "Source: ",
+    "trackSep": ", ",
+    "changes": "Changes: ",
+    "fontHeading": "Font",
+    "fromCollection": " (from \"{name}\")",
+    "unchanged": "none",
+    "copyright": "Copyright: ",
+    "name": "Name: "
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AudioData",
+  "description": "`shared/data/audio.json`：背景音樂與音效（`features/music.js`、`audio.js`）。`tracks`、`sfx` 是名稱 → 檔案網址，`scenes`、`replay` 是場景 id → 曲名。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["audio"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume", "sfxVolume", "fadeMs", "title", "tracks", "scenes", "replay", "sfx"],
+      "properties": {
+        "volume": {"type": "number"},
+        "sfxVolume": {"type": "number"},
+        "fadeMs": {"type": "number"},
+        "title": {"type": "string"},
+        "tracks": {"type": "object", "additionalProperties": {"type": "string"}},
+        "scenes": {"type": "object", "additionalProperties": {"type": "string"}},
+        "replay": {"type": "object", "additionalProperties": {"type": "string"}},
+        "sfx": {"type": "object", "additionalProperties": {"type": "string"}},
+        "cues": {"description": "開場、過場用的一次性音樂片段（MU1，`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。", "type": "object", "additionalProperties": {"type": "string"}}
+      }
+    }
+  }
+}

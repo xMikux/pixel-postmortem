@@ -1,0 +1,290 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "plaza": {
+      "name": "Festival Plaza",
+      "enter1": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza.",
+      "enter2": "Three Zero Trust pillars stand here, each marking a principle the incident ignored. Visit all three and the credits will roll."
+    }
+  },
+  "plaza": {
+    "next": "Next",
+    "fast": "Just as fast as that day!",
+    "lanterns": "December 8, 16:01: the festival lanterns are lit",
+    "pillar": {
+      "verify": {
+        "label": "Verify explicitly",
+        "title": "Verify explicitly",
+        "en": "明確驗證",
+        "principle": "Verify every access using all available signals, not a single factor such as a password or network location.",
+        "seen": "Holding a key was enough: the attacker used August's Legacy API Key and October's cluster admin token as soon as they had them. In October the admin interface was also open to the internet."
+      },
+      "least": {
+        "label": "Least privilege",
+        "title": "Use least privilege access",
+        "en": "使用最低權限存取",
+        "principle": "Grant only the access a task needs, and only for as long as it needs it.",
+        "seen": "Keys had no scope: August's Legacy API Key had no scope and no expiry, and a config held an AWS root key. In October one internal read-only account could read the entire platform database."
+      },
+      "assume": {
+        "label": "Assume breach",
+        "title": "Assume breach",
+        "en": "假設入侵",
+        "principle": "Assume attackers will eventually get in, so segment access and use monitoring and analytics to catch them early.",
+        "seen": "User containers could reach the routing cache that held platform credentials. The detectors stayed dark both times: about 24 and about 36 hours without an alert, and both incidents were found only after users reported them."
+      },
+      "seenTitle": "In this incident",
+      "measuresTitle": "Matching defenses",
+      "cardsTitle": "Related evidence",
+      "youBuilt": " (you built this one)",
+      "progress": "Zero Trust pillars: {n} / {total} visited",
+      "ok": "Got it"
+    },
+    "measure": {
+      "m1": "Clear Cached Credentials",
+      "m2": "Lock Keys in a Vault",
+      "m3": "Install Alarms",
+      "m4": "Lock the Admin Interface",
+      "m5": "Shut the SSH Gate",
+      "m6": "Least Privilege for the DB"
+    },
+    "monument": {
+      "label": "Monument",
+      "l1": "42 travelers were here.",
+      "l2": "(How many people walked this city together on December 8, 2026.)",
+      "count": "A number is carved into the base: on December 8, everyone together tapped 34,978 times. The count picks up from there, and each time you check the monument it goes up by one. Only your own taps count, and they're saved only on this device.",
+      "now": "It's now at {n}."
+    },
+    "board": {
+      "label": "Credits Notice",
+      "before": "Visit all three Zero Trust pillars and the credits will roll.",
+      "after": "Playing the conclusion and credits again."
+    },
+    "doorDefend": {
+      "label": "Back to the Defense Room"
+    },
+    "conclusion": {
+      "title": "Conclusion: three lessons",
+      "lead": "In both intrusions, the attacker used real keys.",
+      "l1": "Manage how credentials are stored and what they can access.",
+      "l2": "See the incident response all the way through.",
+      "l3": "Detection has to cover valid credentials being misused."
+    },
+    "reflection": {
+      "title": "Reflection",
+      "question": "If you were the head of security, what would you fix first?",
+      "yours": "The three defenses you built",
+      "ours": "Our answer",
+      "a1": "Inventory every admin credential first, and replace every one the attacker could have touched.",
+      "a2": "Keep secrets in a secrets manager, with expiry dates.",
+      "whyLabel": "Why: ",
+      "why": "Both times the attacker used valid credentials through legitimate channels. October's attack used the very keys that weren't replaced after August."
+    },
+    "credits": {
+      "title": "Credits",
+      "by": "A final project by a group of students.",
+      "unofficial": "Unofficial work based on public sources. Steps that were never made public are marked \"not confirmed in public sources.\"",
+      "time": "You cleared the main story in {time}.",
+      "sourcesTitle": "Sources",
+      "assetsTitle": "Assets and licenses",
+      "art": "Art: pixel art generated with PixelLab.",
+      "font": "Font: Cubic 11 (俐方體 11 號), SIL Open Font License 1.1.",
+      "license": "License text",
+      "track": "{name} ({license})",
+      "musicNote": "The CC BY 4.0 tracks were converted to MP3 and had their loudness adjusted (license: creativecommons.org/licenses/by/4.0).",
+      "thanks": "Thanks for making it this far. Feel free to keep exploring the plaza.",
+      "back": "Back to the plaza",
+      "ref": {
+        "migration": "Zeabur, \"Service migration, refunds, and security incident claims\" (Oct 22, 2026; in Chinese)",
+        "followUp": "Zeabur, \"Follow-up on the October security incident\" (Oct 28, 2026; in Chinese)",
+        "aihub": "Zeabur changelog, \"AI Hub shutdown and refunds\" (Sep 22, 2026; in Chinese)",
+        "wiz": "Wiz Blog, \"'Black October' for AI Developer Platforms\" (Oct 30, 2026)",
+        "technews": "TechNews, report on the Zeabur breach and leaked API keys and database credentials (Aug 31, 2026; in Chinese)",
+        "setnKey": "SETN / Yahoo News, report on the founder's public apology and compensation pledge (Aug 31, 2026; in Chinese)",
+        "setnBill": "SETN / Yahoo News, report on stolen API keys and AI bills rising nearly tenfold (Aug 30, 2026; in Chinese)",
+        "cryptocity": "CryptoCity, report on Zeabur shutting down after two incidents (Oct 21, 2026; in Chinese)",
+        "sc900": "Microsoft Learn, \"Course SC-900T00-A: Microsoft Security, Compliance, and Identity Fundamentals\"",
+        "mdcCompute": "Microsoft Learn, \"Reference table for all compute security recommendations in Microsoft Defender for Cloud\"",
+        "mdcNetworking": "Microsoft Learn, \"Reference table for all networking security recommendations\"",
+        "mdeLinux": "Microsoft Learn, \"Microsoft Defender for Endpoint on Linux\"",
+        "pdpa": "Laws & Regulations Database of Taiwan, Personal Data Protection Act (in Chinese)",
+        "gdpr": "EUR-Lex, \"Regulation (EU) 2016/679 (General Data Protection Regulation)\""
+      },
+      "music": {
+        "avgvsta": "Music: \"Generic 8-bit JRPG Soundtrack\" by Avgvsta (Nighttide Waltz, Rebels Be, Enter the Emperor, Dungeon, Victory, Finale)",
+        "oboro": "Music: \"Oboro2\" by PeriTune",
+        "ohayashi": "Music: \"Ohayashi2\" by PeriTune",
+        "junkala": "Music and sound effects: chiptunes and 8-bit sound effects by Juhani Junkala (SubspaceAudio)",
+        "kenney": "Music: \"Music Jingles\" by Kenney"
+      }
+    }
+  },
+  "event1208": {
+    "ema": {
+      "label": "Ema Rack",
+      "l1": "The record from December 8 hangs on the ema rack."
+    },
+    "hint": "The record from that day hangs on the ema rack at the top right of the plaza.",
+    "title": "December 8: the record",
+    "nav": {
+      "label": "Pages",
+      "prev": "Back",
+      "next": "Next",
+      "done": "Done",
+      "pageOf": "{n} / {total}",
+      "keys": "← → turn pages · Esc closes"
+    },
+    "page": {
+      "photo": "Group photo",
+      "numbers": "The session in numbers",
+      "players": "Eggs found per traveler",
+      "eggs": "How many travelers found each egg",
+      "scenes": "Which rooms' eggs were easiest to find",
+      "crowd": "What everyone tapped and played as"
+    },
+    "photo": {
+      "caption": "December 8, 2026, {start}–{end}. {n} travelers walked this city together and took this photo in the Festival Plaza at the end.",
+      "pending": "Group photo coming soon",
+      "alt": "Group photo taken in the Festival Plaza on December 8",
+      "open": "View full size"
+    },
+    "numbers": {
+      "travelers": {
+        "label": "travelers",
+        "sub": "not counting the host"
+      },
+      "taps": {
+        "label": "taps",
+        "sub": "in total"
+      },
+      "cards": {
+        "label": "cards opened",
+        "sub": "{eggs} of them Easter eggs, {kinds} kinds in all"
+      },
+      "flags": {
+        "label": "flags captured",
+        "sub": "key steps along the attack path, such as the AWS root key and the internal network admin credential"
+      },
+      "walls": {
+        "label": "defenses finished",
+        "sub": "{n} / {total}"
+      },
+      "time": {
+        "value": "~{n}",
+        "label": "minutes",
+        "sub": "{start}–{end}"
+      },
+      "wallsTitle": "Progress on the six defenses",
+      "wallsNote": "Everyone built together, and a defense counts as finished at {max} bricks. {n} were done by the curtain call.",
+      "built": "finished",
+      "unbuilt": "unfinished"
+    },
+    "players": {
+      "lead": "{n} travelers found {avg} eggs on average; {zero} found none.",
+      "hist": "How many travelers (in groups of {size} eggs)",
+      "people": "{n}",
+      "top": "Top 10",
+      "traveler": "Traveler {no}",
+      "tied": "Ties go to whoever opened more cards. {n} more travelers also found {eggs}.",
+      "anon": "Numbers were assigned at random, not by nickname or join order."
+    },
+    "eggs": {
+      "lead": "There were {kinds} kinds of Easter egg that day, found {found} times in total.",
+      "most": "Found by the most travelers",
+      "least": "Found by the fewest",
+      "people": "{n}",
+      "hidden": "??? ({where})",
+      "show": "Show names (spoilers)",
+      "hide": "Hide names again",
+      "hiddenNote": "Eggs you haven't found yet are listed only by where they are now.",
+      "gone": "{name}*",
+      "goneNote": "* Not included in the public version."
+    },
+    "gone": {
+      "team": "Credits",
+      "teamend": "Stall price list",
+      "or7": "Door OR7",
+      "conn": "Small monitor"
+    },
+    "scenes": {
+      "lead": "Discovery rate = finds ÷ (eggs × {records} player records). The {records} records include the host's {host}.",
+      "row": "{name} ({eggs} eggs)",
+      "finds": "{n} finds",
+      "note": "Scenes and egg counts are from that day's build, which differs slightly from this public version."
+    },
+    "crowd": {
+      "objects": "Most-tapped things",
+      "objectsNote": "Counted by how many people tapped each one, not by number of taps. Only the top one of each type is listed.",
+      "people": "{n} people",
+      "object": {
+        "cacheKey": "A key in the Routing Cache",
+        "practiceDoor": "The practice door in the Public Lobby",
+        "mgmtConfig": "A config file in the Internal Admin Service",
+        "region": "One of the nine regions",
+        "wall": "Defense: {name}",
+        "alleyBoard": "The notice board in the back alley"
+      },
+      "kinds": "Characters people chose"
+    },
+    "foot": "Figures come from the last room state the server saved. Room-wide totals include the host's {host} records; headcount, distribution, ranking, and characters do not."
+  },
+  "stalls": {
+    "goldfish": {
+      "label": "Goldfish Scooping",
+      "l1": "Got one!",
+      "l2": "The paper tore…",
+      "l3": "So close!",
+      "l4": "Got two!"
+    },
+    "shoot": {
+      "label": "Shooting Gallery",
+      "l1": "Bang! A hit!",
+      "l2": "Missed…",
+      "l3": "Hit the owner's hat",
+      "l4": "Bang! Jackpot!"
+    },
+    "omikuji": {
+      "label": "Fortune Slips",
+      "l1": "Shake, shake…",
+      "l2": "A slip slides out",
+      "l3": "Clack! Got one"
+    },
+    "taiko": {
+      "label": "Taiko Drum",
+      "l1": "Don!",
+      "l2": "Don-don!",
+      "l3": "DOOON! The whole plaza heard that",
+      "l4": "Ow, hit my own hand"
+    },
+    "wishpond": {
+      "label": "Wishing Pond",
+      "l1": "Plop! Wish sent",
+      "l2": "Wish: zero incidents this year",
+      "l3": "Wish: no more 3 a.m. pages",
+      "l4": "The coin bounced back out"
+    },
+    "vending": {
+      "label": "Vending Machine",
+      "l1": "Clunk! A can drops out. On the house"
+    },
+    "bot": {
+      "label": "Little Robot",
+      "l1": "Mission complete!"
+    },
+    "chest": {
+      "label": "Treasure Chest",
+      "l1": "Already cleaned out"
+    },
+    "admin": {
+      "label": "Sysadmin",
+      "l1": "Thanks for piecing it all together. Next time we'll catch it sooner"
+    },
+    "cloud": {
+      "label": "Cloud",
+      "l1": "Thanks for coming to the festival!"
+    }
+  },
+  "festival": {
+    "start": "The festival has begun! The stalls and toys are all lit up. Go take a look around."
+  }
+}

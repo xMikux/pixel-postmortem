@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/data/feats.schema.json",
+  "feats": {
+    "countdown": {"services": 70, "cache": 65, "mgmt": 50, "cluster": 35, "octgate": 20, "octcluster": 80},
+    "homework": {"scene": "lobby", "objects": ["guide", "sign-zeabur", "sign-cloud", "sign-container", "sign-env", "terminal"]},
+    "collect": {"lobby-gacha": {"prize": "gacha"}, "plaza-omikuji": {"prize": "omikuji"}},
+    "eggs": {
+      "cache-onein42": ["greendoor", "graffiti"],
+      "alley-all": ["backdoor", "bin", "cat", "alleydrain", "phone", "poster", "mailbox", "box"],
+      "pdb-fork": ["fork"]
+    },
+    "cards": {"mgmt-note": {"card": "ev-rootkey", "egg": "chair"}},
+    "toys": {
+      "alley-cats": {"scene": "interlude", "object": "box", "line": 1, "egg": "cat"},
+      "gate-gong": {"scene": "octgate", "object": "gong", "line": 3}
+    },
+    "sensorRadius": 32,
+    "octoberRooms": ["interlude", "octgate", "octcluster", "platformdb"],
+    "plazaStalls": ["stall-goldfish", "stall-shoot", "stall-omikuji", "taiko", "wishpond", "festival-vending", "festival-bot", "festival-chest", "festival-admin", "festival-cloud"]
+  }
+}

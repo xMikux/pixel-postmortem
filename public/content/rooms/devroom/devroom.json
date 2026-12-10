@@ -1,0 +1,4143 @@
+{
+  "$schema": "../../schema/data/devroom.schema.json",
+  "devroom": {
+    "version": 1,
+    "assetBase": "assets/devroom/",
+    "unlock": {
+      "achievement": "finale"
+    },
+    "images": {
+      "lobby-v1": {
+        "file": "lobby-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "lobby-v2": {
+        "file": "lobby-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "lobby-v3": {
+        "file": "lobby-v3.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "interlude-v1": {
+        "file": "interlude-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "interlude-v2": {
+        "file": "interlude-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "interlude-v3": {
+        "file": "interlude-v3.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cluster-v1": {
+        "file": "cluster-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "cluster-v2": {
+        "file": "cluster-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cluster-v3": {
+        "file": "cluster-v3.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "services-v1": {
+        "file": "services-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "services-v2": {
+        "file": "services-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "services-v3": {
+        "file": "services-v3.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "octgate-v1": {
+        "file": "octgate-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "octgate-v2": {
+        "file": "octgate-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "octgate-v3": {
+        "file": "octgate-v3.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cluster-r1": {
+        "file": "cluster-r1.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cluster-r2": {
+        "file": "cluster-r2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "edo-services": {
+        "file": "edo-services.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "edo-gate-night": {
+        "file": "edo-gate-night.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "edo-gate-dusk": {
+        "file": "edo-gate-dusk.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "edo-gate-dawn": {
+        "file": "edo-gate-dawn.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "edo-gate-festival": {
+        "file": "edo-gate-festival.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "first-avatar": {
+        "file": "first-avatar.png",
+        "size": [
+          632,
+          112
+        ]
+      },
+      "first-room": {
+        "file": "first-room.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "fail-lobby": {
+        "file": "fail-lobby.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "fail-proddb": {
+        "file": "fail-proddb.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "proddb-v2": {
+        "file": "proddb-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "hat-worn-fox": {
+        "file": "hat-worn-fox.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "hat-worn-straw": {
+        "file": "hat-worn-straw.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "hat-worn-hardhat": {
+        "file": "hat-worn-hardhat.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "hat-worn-crown": {
+        "file": "hat-worn-crown.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "hat-worn-party": {
+        "file": "hat-worn-party.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "hat-worn-headphones": {
+        "file": "hat-worn-headphones.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-cloud-b": {
+        "file": "spare-cloud-b.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-cloud-b-walk": {
+        "file": "spare-cloud-b-walk.png",
+        "size": [
+          128,
+          32
+        ]
+      },
+      "spare-envelope": {
+        "file": "spare-envelope.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-envelope-walk": {
+        "file": "spare-envelope-walk.png",
+        "size": [
+          128,
+          32
+        ]
+      },
+      "spare-usb": {
+        "file": "spare-usb.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-usb-walk": {
+        "file": "spare-usb-walk.png",
+        "size": [
+          128,
+          32
+        ]
+      },
+      "spare-battery": {
+        "file": "spare-battery.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-battery-walk": {
+        "file": "spare-battery-walk.png",
+        "size": [
+          128,
+          32
+        ]
+      },
+      "spare-satellite": {
+        "file": "spare-satellite.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "spare-satellite-walk": {
+        "file": "spare-satellite-walk.png",
+        "size": [
+          128,
+          32
+        ]
+      },
+      "count-stone-v1": {
+        "file": "count-stone-v1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "count-stone-v2": {
+        "file": "count-stone-v2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "dragon-raw": {
+        "file": "dragon-raw.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g01-robot": {
+        "file": "crate/g01-robot.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g01-bug": {
+        "file": "crate/g01-bug.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g01-packet": {
+        "file": "crate/g01-packet.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g01-ghost": {
+        "file": "crate/g01-ghost.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g02-face-ghost": {
+        "file": "crate/g02-face-ghost.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g04-guard": {
+        "file": "crate/g04-guard.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "crate-g17-attacker": {
+        "file": "crate/g17-attacker.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g09-blob": {
+        "file": "crate/g09-blob.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g09-flame": {
+        "file": "crate/g09-flame.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g09-ghost": {
+        "file": "crate/g09-ghost.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-g09-horn": {
+        "file": "crate/g09-horn.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef03-1": {
+        "file": "crate/ef03-1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef03-2": {
+        "file": "crate/ef03-2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef03-3": {
+        "file": "crate/ef03-3.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef03-4": {
+        "file": "crate/ef03-4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef04-1": {
+        "file": "crate/ef04-1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef04-2": {
+        "file": "crate/ef04-2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef04-3": {
+        "file": "crate/ef04-3.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef04-4": {
+        "file": "crate/ef04-4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef05-1": {
+        "file": "crate/ef05-1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef05-3": {
+        "file": "crate/ef05-3.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef05-4": {
+        "file": "crate/ef05-4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef05-5": {
+        "file": "crate/ef05-5.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef05-6": {
+        "file": "crate/ef05-6.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef06-1": {
+        "file": "crate/ef06-1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef06-2": {
+        "file": "crate/ef06-2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef06-4": {
+        "file": "crate/ef06-4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef07-1": {
+        "file": "crate/ef07-1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef07-2": {
+        "file": "crate/ef07-2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef07-3": {
+        "file": "crate/ef07-3.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "crate-ef07-4": {
+        "file": "crate/ef07-4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "sketch-ef03": {
+        "file": "sketch/ef03.png",
+        "size": [
+          536,
+          128
+        ]
+      },
+      "sketch-ef04": {
+        "file": "sketch/ef04.png",
+        "size": [
+          536,
+          128
+        ]
+      },
+      "sketch-ef05": {
+        "file": "sketch/ef05.png",
+        "size": [
+          808,
+          128
+        ]
+      },
+      "sketch-ef06": {
+        "file": "sketch/ef06.png",
+        "size": [
+          672,
+          128
+        ]
+      },
+      "sketch-ef07": {
+        "file": "sketch/ef07.png",
+        "size": [
+          672,
+          128
+        ]
+      },
+      "sketch-ef08": {
+        "file": "sketch/ef08.png",
+        "size": [
+          808,
+          128
+        ]
+      },
+      "sketch-ef09": {
+        "file": "sketch/ef09.png",
+        "size": [
+          672,
+          128
+        ]
+      },
+      "sketch-ef10": {
+        "file": "sketch/ef10.png",
+        "size": [
+          128,
+          128
+        ]
+      },
+      "efina-south": {
+        "file": "efina/south.png",
+        "size": [
+          128,
+          128
+        ]
+      },
+      "efina-east": {
+        "file": "efina/east.png",
+        "size": [
+          128,
+          128
+        ]
+      },
+      "efina-north": {
+        "file": "efina/north.png",
+        "size": [
+          128,
+          128
+        ]
+      },
+      "efina-west": {
+        "file": "efina/west.png",
+        "size": [
+          128,
+          128
+        ]
+      },
+      "efina-run": {
+        "file": "efina/run.png",
+        "size": [
+          1280,
+          160
+        ]
+      },
+      "book-1": {
+        "file": "books/book-1.png",
+        "size": [
+          11,
+          27
+        ]
+      },
+      "book-2": {
+        "file": "books/book-2.png",
+        "size": [
+          11,
+          27
+        ]
+      },
+      "book-3": {
+        "file": "books/book-3.png",
+        "size": [
+          11,
+          27
+        ]
+      },
+      "trial-plan2-a": {
+        "file": "trial/plan2-a.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-plan2-b": {
+        "file": "trial/plan2-b.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-plan1-a": {
+        "file": "trial/plan1-a.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-plan1-b": {
+        "file": "trial/plan1-b.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-fantasy-a": {
+        "file": "trial/fantasy-a.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-fantasy-b": {
+        "file": "trial/fantasy-b.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-fantasy-c": {
+        "file": "trial/fantasy-c.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "trial-room-devroom-v1": {
+        "file": "trial/room-devroom-v1.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "mgmt-v1": {
+        "file": "mgmt-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "mgmt-v2": {
+        "file": "mgmt-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "proddb-v1": {
+        "file": "proddb-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "octcluster-v1": {
+        "file": "octcluster-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "octcluster-v2": {
+        "file": "octcluster-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "platformdb-v1": {
+        "file": "platformdb-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "platformdb-v2": {
+        "file": "platformdb-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "defend-v1": {
+        "file": "defend-v1.png",
+        "size": [
+          400,
+          224
+        ]
+      },
+      "defend-v2": {
+        "file": "defend-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cache-v2": {
+        "file": "cache-v2.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "cut-datacart": {
+        "file": "rejects/cut-datacart.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "cut-drone": {
+        "file": "rejects/cut-drone.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-dress-r1-a": {
+        "file": "rejects/dress-r1-a.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-dress-r1-b": {
+        "file": "rejects/dress-r1-b.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-dress-r1-c": {
+        "file": "rejects/dress-r1-c.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-dress-r2-d": {
+        "file": "rejects/dress-r2-d.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-dress-r2-e": {
+        "file": "rejects/dress-r2-e.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-dress-r2-g": {
+        "file": "rejects/dress-r2-g.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-ach-baby-fed": {
+        "file": "rejects/ach-baby-fed.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-ach-baby-nap": {
+        "file": "rejects/ach-baby-nap.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-ach-baby-devotee": {
+        "file": "rejects/ach-baby-devotee.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-ach-baby-devotee-64": {
+        "file": "rejects/ach-baby-devotee-64.png",
+        "size": [
+          64,
+          64
+        ]
+      },
+      "rej-ach-girl-devotee-a": {
+        "file": "rejects/ach-girl-devotee-a.png",
+        "size": [
+          64,
+          64
+        ]
+      },
+      "rej-ach-girl-devotee-b": {
+        "file": "rejects/ach-girl-devotee-b.png",
+        "size": [
+          64,
+          64
+        ]
+      },
+      "rej-ach-girl-nap": {
+        "file": "rejects/ach-girl-nap.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry1": {
+        "file": "rejects/lie-cry1.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry2": {
+        "file": "rejects/lie-cry2.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry3": {
+        "file": "rejects/lie-cry3.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry4": {
+        "file": "rejects/lie-cry4.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry5": {
+        "file": "rejects/lie-cry5.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-cry6": {
+        "file": "rejects/lie-cry6.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-lie-pro-64": {
+        "file": "rejects/lie-pro-64.png",
+        "size": [
+          256,
+          256
+        ]
+      },
+      "rej-efina-bust": {
+        "file": "rejects/efina-bust.png",
+        "size": [
+          64,
+          64
+        ]
+      },
+      "rej-tub-blue": {
+        "file": "rejects/tub-blue.png",
+        "size": [
+          48,
+          44
+        ]
+      },
+      "rej-old-goldfish": {
+        "file": "rejects/old-goldfish.png",
+        "size": [
+          14,
+          8
+        ]
+      },
+      "rej-festival-tub": {
+        "file": "rejects/festival-tub.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "rej-festival-patch": {
+        "file": "rejects/festival-patch.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "rej-chest-a": {
+        "file": "rejects/chest-a.png",
+        "size": [
+          48,
+          40
+        ]
+      },
+      "rej-chest-full-a": {
+        "file": "rejects/chest-full-a.png",
+        "size": [
+          48,
+          40
+        ]
+      },
+      "rej-chest-full-b": {
+        "file": "rejects/chest-full-b.png",
+        "size": [
+          48,
+          40
+        ]
+      },
+      "rej-plaque-a": {
+        "file": "rejects/plaque-a.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-sketchbook-a": {
+        "file": "rejects/sketchbook-a.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rej-wardrobe-b": {
+        "file": "rejects/wardrobe-b.png",
+        "size": [
+          48,
+          64
+        ]
+      },
+      "rej-wardrobe-open-b": {
+        "file": "rejects/wardrobe-open-b.png",
+        "size": [
+          48,
+          64
+        ]
+      },
+      "rej-mark-festival-path": {
+        "file": "rejects/mark-festival-path.png",
+        "size": [
+          48,
+          32
+        ]
+      },
+      "rej-mark-neon-arrow": {
+        "file": "rejects/mark-neon-arrow.png",
+        "size": [
+          48,
+          32
+        ]
+      },
+      "rej-truth-a": {
+        "file": "rejects/truth-a.png",
+        "size": [
+          32,
+          32
+        ]
+      },
+      "cluster-planb": {
+        "file": "cluster-planb.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "map-sample": {
+        "file": "map-sample.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "chars-lineup": {
+        "file": "chars-lineup.png",
+        "size": [
+          2304,
+          226
+        ]
+      },
+      "interlude-pillar": {
+        "file": "interlude-pillar.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "alley-sample-a": {
+        "file": "alley-sample-a.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "alley-sample-b": {
+        "file": "alley-sample-b.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "alley-sample-c": {
+        "file": "alley-sample-c.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "alley-sample-d": {
+        "file": "alley-sample-d.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "defend-disc": {
+        "file": "defend-disc.png",
+        "size": [
+          968,
+          360
+        ]
+      },
+      "rej-alley-box-1": {
+        "file": "rejects/alley-box-1.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-box-2": {
+        "file": "rejects/alley-box-2.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-mailbox-1": {
+        "file": "rejects/alley-mailbox-1.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-mailbox-2": {
+        "file": "rejects/alley-mailbox-2.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-mailbox-3": {
+        "file": "rejects/alley-mailbox-3.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-parcel-1": {
+        "file": "rejects/alley-parcel-1.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-parcel-2": {
+        "file": "rejects/alley-parcel-2.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-parcel-3": {
+        "file": "rejects/alley-parcel-3.png",
+        "size": [
+          48,
+          48
+        ]
+      },
+      "rej-alley-parcel-4": {
+        "file": "rejects/alley-parcel-4.png",
+        "size": [
+          48,
+          48
+        ]
+      }
+    },
+    "exhibits": [
+      {
+        "id": "easel",
+        "kind": "compare",
+        "panel": "compare",
+        "flag": "devroom/easel",
+        "name": "devroom.exhibit.easel.name",
+        "intro": "devroom.exhibit.easel.intro",
+        "sets": [
+          {
+            "id": "lobby",
+            "label": "devroom.set.lobby",
+            "pages": [
+              {
+                "id": "lobby-v1",
+                "img": "lobby-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.lobby-v1.tag",
+                "caption": "devroom.page.lobby-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "lobby-v2",
+                "img": "lobby-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.lobby-v2.tag",
+                "caption": "devroom.page.lobby-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "lobby-v3",
+                "img": "lobby-v3",
+                "date": "2026-12-07",
+                "time": "23:15",
+                "tag": "devroom.page.lobby-v3.tag",
+                "caption": "devroom.page.lobby-v3.caption",
+                "source": "devroom.src.v3"
+              }
+            ]
+          },
+          {
+            "id": "interlude",
+            "label": "devroom.set.interlude",
+            "pages": [
+              {
+                "id": "interlude-v1",
+                "img": "interlude-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.interlude-v1.tag",
+                "caption": "devroom.page.interlude-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "interlude-v2",
+                "img": "interlude-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.interlude-v2.tag",
+                "caption": "devroom.page.interlude-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "interlude-pillar",
+                "img": "interlude-pillar",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.interlude-pillar.tag",
+                "caption": "devroom.page.interlude-pillar.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "alley-sample-a",
+                "img": "alley-sample-a",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.alley-sample-a.tag",
+                "caption": "devroom.page.alley-sample-a.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "alley-sample-b",
+                "img": "alley-sample-b",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.alley-sample-b.tag",
+                "caption": "devroom.page.alley-sample-b.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "alley-sample-c",
+                "img": "alley-sample-c",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.alley-sample-c.tag",
+                "caption": "devroom.page.alley-sample-c.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "alley-sample-d",
+                "img": "alley-sample-d",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.alley-sample-d.tag",
+                "caption": "devroom.page.alley-sample-d.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "interlude-v3",
+                "img": "interlude-v3",
+                "date": "2026-12-07",
+                "time": "23:19",
+                "tag": "devroom.page.interlude-v3.tag",
+                "caption": "devroom.page.interlude-v3.caption",
+                "source": "devroom.src.v3"
+              }
+            ]
+          },
+          {
+            "id": "cluster",
+            "label": "devroom.set.cluster",
+            "pages": [
+              {
+                "id": "cluster-v1",
+                "img": "cluster-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.cluster-v1.tag",
+                "caption": "devroom.page.cluster-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "cluster-v2",
+                "img": "cluster-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.cluster-v2.tag",
+                "caption": "devroom.page.cluster-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "cluster-r1",
+                "img": "cluster-r1",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.cluster-r1.tag",
+                "caption": "devroom.page.cluster-r1.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "cluster-r2",
+                "img": "cluster-r2",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.cluster-r2.tag",
+                "caption": "devroom.page.cluster-r2.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "cluster-planb",
+                "img": "cluster-planb",
+                "date": "2026-12-07",
+                "time": null,
+                "tag": "devroom.page.cluster-planb.tag",
+                "caption": "devroom.page.cluster-planb.caption",
+                "source": "devroom.src.remasterSample"
+              },
+              {
+                "id": "cluster-v3",
+                "img": "cluster-v3",
+                "date": "2026-12-07",
+                "time": "19:10",
+                "tag": "devroom.page.cluster-v3.tag",
+                "caption": "devroom.page.cluster-v3.caption",
+                "source": "devroom.src.v3"
+              }
+            ]
+          },
+          {
+            "id": "services",
+            "label": "devroom.set.services",
+            "pages": [
+              {
+                "id": "services-v1",
+                "img": "services-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.services-v1.tag",
+                "caption": "devroom.page.services-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "services-v2",
+                "img": "services-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.services-v2.tag",
+                "caption": "devroom.page.services-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "services-v3",
+                "img": "services-v3",
+                "date": "2026-12-07",
+                "time": "19:10",
+                "tag": "devroom.page.services-v3.tag",
+                "caption": "devroom.page.services-v3.caption",
+                "source": "devroom.src.v3",
+                "quote": "realObjects"
+              }
+            ]
+          },
+          {
+            "id": "octgate",
+            "label": "devroom.set.octgate",
+            "pages": [
+              {
+                "id": "octgate-v1",
+                "img": "octgate-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.octgate-v1.tag",
+                "caption": "devroom.page.octgate-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "octgate-v2",
+                "img": "octgate-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.octgate-v2.tag",
+                "caption": "devroom.page.octgate-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "octgate-v3",
+                "img": "octgate-v3",
+                "date": "2026-12-07",
+                "time": "23:15",
+                "tag": "devroom.page.octgate-v3.tag",
+                "caption": "devroom.page.octgate-v3.caption",
+                "source": "devroom.src.v3",
+                "quote": "towerCorner",
+                "spot": true
+              }
+            ]
+          },
+          {
+            "id": "cache",
+            "label": "devroom.set.cache",
+            "pages": [
+              {
+                "id": "cache-v1",
+                "img": "first-room",
+                "date": "2026-12-06",
+                "time": "13:08",
+                "tag": "devroom.page.cache-v1.tag",
+                "caption": "devroom.page.cache-v1.caption",
+                "source": "devroom.src.firstTest"
+              },
+              {
+                "id": "cache-v2",
+                "img": "cache-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.cache-v2.tag",
+                "caption": "devroom.page.cache-v2.caption",
+                "source": "devroom.src.v2"
+              }
+            ]
+          },
+          {
+            "id": "mgmt",
+            "label": "devroom.set.mgmt",
+            "pages": [
+              {
+                "id": "mgmt-v1",
+                "img": "mgmt-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.mgmt-v1.tag",
+                "caption": "devroom.page.mgmt-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "mgmt-v2",
+                "img": "mgmt-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.mgmt-v2.tag",
+                "caption": "devroom.page.mgmt-v2.caption",
+                "source": "devroom.src.v2"
+              }
+            ]
+          },
+          {
+            "id": "proddb",
+            "label": "devroom.set.proddb",
+            "pages": [
+              {
+                "id": "proddb-v1",
+                "img": "proddb-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.proddb-v1.tag",
+                "caption": "devroom.page.proddb-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "proddb-v2",
+                "img": "proddb-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.proddb-v2.tag",
+                "caption": "devroom.page.proddb-v2.caption",
+                "source": "devroom.src.v2"
+              }
+            ]
+          },
+          {
+            "id": "octcluster",
+            "label": "devroom.set.octcluster",
+            "pages": [
+              {
+                "id": "octcluster-v1",
+                "img": "octcluster-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.octcluster-v1.tag",
+                "caption": "devroom.page.octcluster-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "octcluster-v2",
+                "img": "octcluster-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.octcluster-v2.tag",
+                "caption": "devroom.page.octcluster-v2.caption",
+                "source": "devroom.src.v2"
+              }
+            ]
+          },
+          {
+            "id": "platformdb",
+            "label": "devroom.set.platformdb",
+            "pages": [
+              {
+                "id": "platformdb-v1",
+                "img": "platformdb-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.platformdb-v1.tag",
+                "caption": "devroom.page.platformdb-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "platformdb-v2",
+                "img": "platformdb-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.platformdb-v2.tag",
+                "caption": "devroom.page.platformdb-v2.caption",
+                "source": "devroom.src.v2"
+              }
+            ]
+          },
+          {
+            "id": "defend",
+            "label": "devroom.set.defend",
+            "pages": [
+              {
+                "id": "defend-v1",
+                "img": "defend-v1",
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.defend-v1.tag",
+                "caption": "devroom.page.defend-v1.caption",
+                "source": "devroom.src.v1"
+              },
+              {
+                "id": "defend-v2",
+                "img": "defend-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.defend-v2.tag",
+                "caption": "devroom.page.defend-v2.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "defend-disc",
+                "img": "defend-disc",
+                "date": "2026-12-07",
+                "time": "22:30",
+                "tag": "devroom.page.defend-disc.tag",
+                "caption": "devroom.page.defend-disc.caption",
+                "source": "devroom.src.design"
+              }
+            ]
+          }
+        ],
+        "spot": "octgate"
+      },
+      {
+        "id": "stain",
+        "kind": "story",
+        "panel": "card",
+        "flag": "devroom/stain",
+        "name": "devroom.exhibit.stain.name",
+        "intro": "devroom.exhibit.stain.intro",
+        "sets": [
+          {
+            "id": "stain",
+            "label": null,
+            "pages": [
+              {
+                "id": "stain-1",
+                "img": "interlude-v1",
+                "date": "2026-12-06",
+                "time": "15:12",
+                "tag": "devroom.page.stain-1.tag",
+                "caption": "devroom.page.stain-1.caption",
+                "source": "devroom.src.design",
+                "quote": "magicIn"
+              },
+              {
+                "id": "stain-2",
+                "img": "interlude-v3",
+                "date": "2026-12-07",
+                "time": "23:19",
+                "tag": "devroom.page.stain-2.tag",
+                "caption": "devroom.page.stain-2.caption",
+                "source": "devroom.src.commits",
+                "quote": "magicOut"
+              }
+            ]
+          }
+        ],
+        "anim": "magic"
+      },
+      {
+        "id": "scroll",
+        "kind": "compare",
+        "panel": "gallery",
+        "flag": "devroom/scroll",
+        "name": "devroom.exhibit.scroll.name",
+        "intro": "devroom.exhibit.scroll.intro",
+        "sets": [
+          {
+            "id": "scroll",
+            "label": null,
+            "pages": [
+              {
+                "id": "edo-before",
+                "img": "services-v2",
+                "date": "2026-12-06",
+                "time": "17:25",
+                "tag": "devroom.page.edo-before.tag",
+                "caption": "devroom.page.edo-before.caption",
+                "source": "devroom.src.v2"
+              },
+              {
+                "id": "map-sample",
+                "img": "map-sample",
+                "date": "2026-12-07",
+                "time": "00:10",
+                "tag": "devroom.page.map-sample.tag",
+                "caption": "devroom.page.map-sample.caption",
+                "source": "devroom.src.mapTool"
+              },
+              {
+                "id": "edo-services",
+                "img": "edo-services",
+                "date": "2026-12-07",
+                "time": "03:25",
+                "tag": "devroom.page.edo-services.tag",
+                "caption": "devroom.page.edo-services.caption",
+                "source": "devroom.src.edo",
+                "quote": "theme"
+              },
+              {
+                "id": "edo-gate-night",
+                "img": "edo-gate-night",
+                "date": "2026-12-07",
+                "time": "03:25",
+                "tag": "devroom.page.edo-gate-night.tag",
+                "caption": "devroom.page.edo-gate-night.caption",
+                "source": "devroom.src.edoLight"
+              },
+              {
+                "id": "edo-gate-dusk",
+                "img": "edo-gate-dusk",
+                "date": "2026-12-07",
+                "time": "03:25",
+                "tag": "devroom.page.edo-gate-dusk.tag",
+                "caption": "devroom.page.edo-gate-dusk.caption",
+                "source": "devroom.src.edoLight"
+              },
+              {
+                "id": "edo-gate-dawn",
+                "img": "edo-gate-dawn",
+                "date": "2026-12-07",
+                "time": "03:25",
+                "tag": "devroom.page.edo-gate-dawn.tag",
+                "caption": "devroom.page.edo-gate-dawn.caption",
+                "source": "devroom.src.edoLight"
+              },
+              {
+                "id": "edo-gate-festival",
+                "img": "edo-gate-festival",
+                "date": "2026-12-07",
+                "time": "03:25",
+                "tag": "devroom.page.edo-gate-festival.tag",
+                "caption": "devroom.page.edo-gate-festival.caption",
+                "source": "devroom.src.edoLight",
+                "quote": "onlyEnding"
+              }
+            ]
+          }
+        ],
+        "footer": "devroom.exhibit.scroll.footer"
+      },
+      {
+        "id": "frame",
+        "kind": "flip",
+        "panel": "flip",
+        "flag": "devroom/frame",
+        "name": "devroom.exhibit.frame.name",
+        "intro": "devroom.exhibit.frame.intro",
+        "sets": [
+          {
+            "id": "frame",
+            "label": null,
+            "pages": [
+              {
+                "id": "first-avatar",
+                "img": "first-avatar",
+                "date": "2026-12-06",
+                "time": "13:08",
+                "tag": "devroom.page.first-avatar.tag",
+                "caption": "devroom.page.first-avatar.caption",
+                "source": "devroom.src.firstTest"
+              },
+              {
+                "id": "first-room",
+                "img": "first-room",
+                "date": "2026-12-06",
+                "time": "13:08",
+                "tag": "devroom.page.first-room.tag",
+                "caption": "devroom.page.first-room.caption",
+                "source": "devroom.src.firstTest"
+              },
+              {
+                "id": "chars-lineup",
+                "img": "chars-lineup",
+                "date": "2026-12-07",
+                "time": "08:50",
+                "tag": "devroom.page.chars-lineup.tag",
+                "caption": "devroom.page.chars-lineup.caption",
+                "source": "devroom.src.charReport"
+              }
+            ]
+          }
+        ],
+        "back": {
+          "sprites": [
+            "char-robot",
+            "char-bug",
+            "char-packet",
+            "char-ghost",
+            "char-cloud",
+            "char-key",
+            "char-lock",
+            "char-cookie",
+            "char-flame",
+            "char-bulb",
+            "char-shield",
+            "char-octopus"
+          ],
+          "title": "devroom.exhibit.frame.backTitle",
+          "caption": "devroom.exhibit.frame.backCaption",
+          "quote": "notHuman",
+          "date": "2026-12-06",
+          "time": "13:11",
+          "source": "devroom.src.chat"
+        }
+      },
+      {
+        "id": "crate",
+        "kind": "cards",
+        "panel": "crate",
+        "flag": "devroom/crate",
+        "name": "devroom.exhibit.crate.name",
+        "intro": "devroom.exhibit.crate.intro",
+        "sets": [],
+        "rejects": "rejects",
+        "peek": "devroom.exhibit.crate.peek"
+      },
+      {
+        "id": "board",
+        "kind": "timeline",
+        "panel": "timeline",
+        "flag": "devroom/board",
+        "name": "devroom.exhibit.board.name",
+        "intro": "devroom.exhibit.board.intro",
+        "sets": [],
+        "timeline": "timeline"
+      },
+      {
+        "id": "orb",
+        "kind": "making",
+        "panel": "making",
+        "flag": "devroom/orb",
+        "name": "devroom.exhibit.orb.name",
+        "intro": "devroom.exhibit.orb.intro",
+        "sets": [],
+        "making": "making"
+      },
+      {
+        "id": "parchment",
+        "kind": "story",
+        "panel": "card",
+        "flag": "devroom/parchment",
+        "name": "devroom.exhibit.parchment.name",
+        "intro": "devroom.exhibit.parchment.intro",
+        "sets": [
+          {
+            "id": "parchment",
+            "label": null,
+            "pages": [
+              {
+                "id": "parchment-plan",
+                "img": null,
+                "date": "2026-12-06",
+                "time": "14:46",
+                "tag": "devroom.page.parchment-plan.tag",
+                "caption": "devroom.exhibit.parchment.plan",
+                "source": "devroom.src.design",
+                "quote": "allGame"
+              },
+              {
+                "id": "parchment-after",
+                "img": null,
+                "date": "2026-12-05",
+                "time": "22:04",
+                "tag": "devroom.page.parchment-after.tag",
+                "caption": "devroom.exhibit.parchment.after",
+                "source": "devroom.src.design"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "basket",
+        "kind": "draw",
+        "panel": "draw",
+        "flag": "devroom/basket",
+        "name": "devroom.exhibit.basket.name",
+        "intro": "devroom.exhibit.basket.intro",
+        "sets": [],
+        "papers": "papers",
+        "empty": "devroom.exhibit.basket.empty"
+      },
+      {
+        "id": "plaque",
+        "kind": "tribute",
+        "panel": "card",
+        "flag": "devroom/plaque",
+        "name": "devroom.exhibit.plaque.name",
+        "intro": "devroom.exhibit.plaque.intro",
+        "sets": [
+          {
+            "id": "plaque",
+            "label": null,
+            "pages": [
+              {
+                "id": "plaque",
+                "img": "dragon-raw",
+                "date": "2026-12-07",
+                "time": "11:08",
+                "tag": "devroom.page.plaque.tag",
+                "caption": "devroom.exhibit.plaque.text",
+                "note": "devroom.exhibit.plaque.note",
+                "more": "devroom.exhibit.plaque.history",
+                "source": "devroom.src.dragonRaw"
+              }
+            ]
+          }
+        ],
+        "dragonLine": "devroom.dragon.plaque",
+        "footer": "devroom.exhibit.plaque.footer"
+      }
+    ],
+    "quotes": {
+      "notHuman": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.notHuman.text",
+        "by": "devroom.quote.notHuman.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "allGame": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.allGame.text",
+        "by": "devroom.quote.allGame.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "magicIn": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.magicIn.text",
+        "by": "devroom.quote.magicIn.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "redraw": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.redraw.text",
+        "by": "devroom.quote.redraw.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "walkBackwards": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.walkBackwards.text",
+        "by": "devroom.quote.walkBackwards.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "japanese": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.japanese.text",
+        "by": "devroom.quote.japanese.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "messy": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.messy.text",
+        "by": "devroom.quote.messy.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "pointless": {
+        "date": "2026-12-06",
+        "text": "devroom.quote.pointless.text",
+        "by": "devroom.quote.pointless.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "theme": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.theme.text",
+        "by": "devroom.quote.theme.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "allIn": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.allIn.text",
+        "by": "devroom.quote.allIn.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "onlyEnding": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.onlyEnding.text",
+        "by": "devroom.quote.onlyEnding.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "realObjects": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.realObjects.text",
+        "by": "devroom.quote.realObjects.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "sakura": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.sakura.text",
+        "by": "devroom.quote.sakura.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "magicOut": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.magicOut.text",
+        "by": "devroom.quote.magicOut.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "towerCorner": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.towerCorner.text",
+        "by": "devroom.quote.towerCorner.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "hatHeld": {
+        "date": "2026-12-08",
+        "text": "devroom.quote.hatHeld.text",
+        "by": "devroom.quote.hatHeld.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "efIdea": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efIdea.text",
+        "by": "devroom.quote.efIdea.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "efPureDragon": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efPureDragon.text",
+        "by": "devroom.quote.efPureDragon.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.efinaDrafts"
+      },
+      "efMoreStyles": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efMoreStyles.text",
+        "by": "devroom.quote.efMoreStyles.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.efinaDrafts"
+      },
+      "efStyle2": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efStyle2.text",
+        "by": "devroom.quote.efStyle2.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.efinaDrafts"
+      },
+      "efBright": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efBright.text",
+        "by": "devroom.quote.efBright.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.efinaDrafts"
+      },
+      "efEyes": {
+        "date": "2026-12-07",
+        "text": "devroom.quote.efEyes.text",
+        "by": "devroom.quote.efEyes.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.efinaDrafts"
+      },
+      "playtestMore": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.playtestMore.text",
+        "by": "devroom.quote.playtestMore.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.playtest"
+      },
+      "spacing": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.spacing.text",
+        "by": "devroom.quote.spacing.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "feats": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.feats.text",
+        "by": "devroom.quote.feats.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "devotee": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.devotee.text",
+        "by": "devroom.quote.devotee.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "hiddenRoom": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.hiddenRoom.text",
+        "by": "devroom.quote.hiddenRoom.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.playtest"
+      },
+      "proofread": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.proofread.text",
+        "by": "devroom.quote.proofread.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "portrait": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.portrait.text",
+        "by": "devroom.quote.portrait.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "dressRedo": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.dressRedo.text",
+        "by": "devroom.quote.dressRedo.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "goldfishTub": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.goldfishTub.text",
+        "by": "devroom.quote.goldfishTub.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "prizes": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.prizes.text",
+        "by": "devroom.quote.prizes.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "extraDesign": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.extraDesign.text",
+        "by": "devroom.quote.extraDesign.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "rejectsAll": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.rejectsAll.text",
+        "by": "devroom.quote.rejectsAll.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      }
+    },
+    "spot": {
+      "set": "octgate",
+      "before": "octgate-v2",
+      "after": "octgate-v3",
+      "size": [
+        640,
+        360
+      ],
+      "title": "devroom.spot.title",
+      "prompt": "devroom.spot.prompt",
+      "miss": "devroom.spot.miss",
+      "done": "devroom.spot.done",
+      "spots": [
+        {
+          "id": "door",
+          "rect": [
+            112,
+            197,
+            34,
+            44
+          ],
+          "center": [
+            128,
+            219
+          ],
+          "label": "devroom.spot.door"
+        },
+        {
+          "id": "torch",
+          "rect": [
+            245,
+            239,
+            42,
+            68
+          ],
+          "center": [
+            266,
+            273
+          ],
+          "label": "devroom.spot.torch"
+        }
+      ],
+      "neutral": [
+        [
+          136,
+          305,
+          30,
+          38
+        ]
+      ]
+    },
+    "rejects": [
+      {
+        "id": "cloud-b",
+        "img": "spare-cloud-b",
+        "walk": "spare-cloud-b-walk",
+        "frames": 4,
+        "date": "2026-12-07",
+        "source": "devroom.src.spare",
+        "name": "devroom.reject.cloud-b.name",
+        "reason": "devroom.reject.cloud-b.reason",
+        "peek": true,
+        "line": "devroom.reject.cloud-b.line"
+      },
+      {
+        "id": "envelope",
+        "img": "spare-envelope",
+        "walk": "spare-envelope-walk",
+        "frames": 4,
+        "date": "2026-12-07",
+        "source": "devroom.src.spare",
+        "name": "devroom.reject.envelope.name",
+        "reason": "devroom.reject.envelope.reason",
+        "peek": true,
+        "line": "devroom.reject.envelope.line"
+      },
+      {
+        "id": "usb",
+        "img": "spare-usb",
+        "walk": "spare-usb-walk",
+        "frames": 4,
+        "date": "2026-12-07",
+        "source": "devroom.src.spare",
+        "name": "devroom.reject.usb.name",
+        "reason": "devroom.reject.usb.reason",
+        "peek": true,
+        "line": "devroom.reject.usb.line"
+      },
+      {
+        "id": "battery",
+        "img": "spare-battery",
+        "walk": "spare-battery-walk",
+        "frames": 4,
+        "date": "2026-12-07",
+        "source": "devroom.src.spare",
+        "name": "devroom.reject.battery.name",
+        "reason": "devroom.reject.battery.reason",
+        "peek": true,
+        "line": "devroom.reject.battery.line"
+      },
+      {
+        "id": "satellite",
+        "img": "spare-satellite",
+        "walk": "spare-satellite-walk",
+        "frames": 4,
+        "date": "2026-12-07",
+        "source": "devroom.src.charReport",
+        "name": "devroom.reject.satellite.name",
+        "reason": "devroom.reject.satellite.reason",
+        "peek": true,
+        "line": "devroom.reject.satellite.line"
+      },
+      {
+        "id": "hats-worn",
+        "img": null,
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-08",
+        "source": "devroom.src.hatTrial",
+        "name": "devroom.reject.hats-worn.name",
+        "reason": "devroom.reject.hats-worn.reason",
+        "peek": false,
+        "imgs": [
+          "hat-worn-fox",
+          "hat-worn-straw",
+          "hat-worn-hardhat",
+          "hat-worn-crown",
+          "hat-worn-party",
+          "hat-worn-headphones"
+        ],
+        "quote": "hatHeld"
+      },
+      {
+        "id": "count-stone",
+        "img": "count-stone-v1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.stone",
+        "name": "devroom.reject.count-stone.name",
+        "reason": "devroom.reject.count-stone.reason",
+        "peek": false,
+        "imgs": [
+          "count-stone-v1",
+          "count-stone-v2"
+        ]
+      },
+      {
+        "id": "fail-640",
+        "img": "fail-lobby",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.fail640",
+        "name": "devroom.reject.fail-640.name",
+        "reason": "devroom.reject.fail-640.reason",
+        "peek": false,
+        "imgs": [
+          "fail-lobby",
+          "fail-proddb",
+          "proddb-v2"
+        ]
+      },
+      {
+        "id": "g01-robot",
+        "img": "crate-g01-robot",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.round2",
+        "name": "devroom.reject.g01-robot.name",
+        "reason": "devroom.reject.g01-robot.reason",
+        "peek": false,
+        "line": "devroom.reject.g01-robot.line"
+      },
+      {
+        "id": "g01-bug",
+        "img": "crate-g01-bug",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.round2",
+        "name": "devroom.reject.g01-bug.name",
+        "reason": "devroom.reject.g01-bug.reason",
+        "peek": false,
+        "line": "devroom.reject.g01-bug.line"
+      },
+      {
+        "id": "g01-packet",
+        "img": "crate-g01-packet",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.round2",
+        "name": "devroom.reject.g01-packet.name",
+        "reason": "devroom.reject.g01-packet.reason",
+        "peek": false,
+        "line": "devroom.reject.g01-packet.line"
+      },
+      {
+        "id": "g01-ghost",
+        "img": "crate-g01-ghost",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.round2",
+        "name": "devroom.reject.g01-ghost.name",
+        "reason": "devroom.reject.g01-ghost.reason",
+        "peek": false,
+        "line": "devroom.reject.g01-ghost.line"
+      },
+      {
+        "id": "g02-face-ghost",
+        "img": "crate-g02-face-ghost",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-06",
+        "source": "devroom.src.round3",
+        "name": "devroom.reject.g02-face-ghost.name",
+        "reason": "devroom.reject.g02-face-ghost.reason",
+        "peek": false,
+        "line": "devroom.reject.g02-face-ghost.line",
+        "quote": "notHuman"
+      },
+      {
+        "id": "ef03-1",
+        "img": "crate-ef03-1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef03-1.name",
+        "reason": "devroom.reject.ef03-1.reason",
+        "peek": false,
+        "line": "devroom.reject.ef03-1.line",
+        "quote": "efPureDragon"
+      },
+      {
+        "id": "ef03-2",
+        "img": "crate-ef03-2",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef03-2.name",
+        "reason": "devroom.reject.ef03-2.reason",
+        "peek": false,
+        "line": "devroom.reject.ef03-2.line",
+        "quote": "efPureDragon"
+      },
+      {
+        "id": "ef03-3",
+        "img": "crate-ef03-3",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef03-3.name",
+        "reason": "devroom.reject.ef03-3.reason",
+        "peek": false,
+        "line": "devroom.reject.ef03-3.line",
+        "quote": "efPureDragon"
+      },
+      {
+        "id": "ef03-4",
+        "img": "crate-ef03-4",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef03-4.name",
+        "reason": "devroom.reject.ef03-4.reason",
+        "peek": false,
+        "line": "devroom.reject.ef03-4.line",
+        "quote": "efPureDragon"
+      },
+      {
+        "id": "ef04",
+        "img": "crate-ef04-1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef04.name",
+        "reason": "devroom.reject.ef04.reason",
+        "peek": false,
+        "line": "devroom.reject.ef04.line",
+        "imgs": [
+          "crate-ef04-1",
+          "crate-ef04-2",
+          "crate-ef04-3",
+          "crate-ef04-4"
+        ],
+        "quote": "efMoreStyles"
+      },
+      {
+        "id": "ef05-1",
+        "img": "crate-ef05-1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef05-1.name",
+        "reason": "devroom.reject.ef05-1.reason",
+        "peek": false,
+        "line": "devroom.reject.ef05-1.line",
+        "quote": "efStyle2"
+      },
+      {
+        "id": "ef05-3",
+        "img": "crate-ef05-3",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef05-3.name",
+        "reason": "devroom.reject.ef05-3.reason",
+        "peek": false,
+        "line": "devroom.reject.ef05-3.line",
+        "quote": "efStyle2"
+      },
+      {
+        "id": "ef05-4",
+        "img": "crate-ef05-4",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef05-4.name",
+        "reason": "devroom.reject.ef05-4.reason",
+        "peek": false,
+        "line": "devroom.reject.ef05-4.line",
+        "quote": "efStyle2"
+      },
+      {
+        "id": "ef05-5",
+        "img": "crate-ef05-5",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef05-5.name",
+        "reason": "devroom.reject.ef05-5.reason",
+        "peek": false,
+        "line": "devroom.reject.ef05-5.line",
+        "quote": "efStyle2"
+      },
+      {
+        "id": "ef05-6",
+        "img": "crate-ef05-6",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef05-6.name",
+        "reason": "devroom.reject.ef05-6.reason",
+        "peek": false,
+        "line": "devroom.reject.ef05-6.line",
+        "quote": "efStyle2"
+      },
+      {
+        "id": "ef06",
+        "img": "crate-ef06-1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.efinaDrafts",
+        "name": "devroom.reject.ef06.name",
+        "reason": "devroom.reject.ef06.reason",
+        "peek": false,
+        "line": "devroom.reject.ef06.line",
+        "imgs": [
+          "crate-ef06-1",
+          "crate-ef06-2",
+          "crate-ef06-4",
+          "crate-ef07-1",
+          "crate-ef07-2",
+          "crate-ef07-3",
+          "crate-ef07-4"
+        ],
+        "quote": "efBright"
+      },
+      {
+        "id": "g04-guard",
+        "img": "crate-g04-guard",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.v9Props",
+        "name": "devroom.reject.g04-guard.name",
+        "reason": "devroom.reject.g04-guard.reason",
+        "peek": false,
+        "line": "devroom.reject.g04-guard.line"
+      },
+      {
+        "id": "g17-attacker",
+        "img": "crate-g17-attacker",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.artNotes",
+        "name": "devroom.reject.g17-attacker.name",
+        "reason": "devroom.reject.g17-attacker.reason",
+        "peek": false,
+        "line": "devroom.reject.g17-attacker.line"
+      },
+      {
+        "id": "g09-legs",
+        "img": "crate-g09-blob",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.lieTrial",
+        "name": "devroom.reject.g09-legs.name",
+        "reason": "devroom.reject.g09-legs.reason",
+        "peek": false,
+        "line": "devroom.reject.g09-legs.line",
+        "imgs": [
+          "crate-g09-blob",
+          "crate-g09-flame",
+          "crate-g09-ghost",
+          "crate-g09-horn"
+        ]
+      },
+      {
+        "id": "dress-r1",
+        "img": "rej-dress-r1-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.dress",
+        "name": "devroom.reject.dress-r1.name",
+        "reason": "devroom.reject.dress-r1.reason",
+        "peek": false,
+        "line": "devroom.reject.dress-r1.line",
+        "imgs": [
+          "rej-dress-r1-a",
+          "rej-dress-r1-b",
+          "rej-dress-r1-c"
+        ],
+        "quote": "dressRedo"
+      },
+      {
+        "id": "dress-r2",
+        "img": "rej-dress-r2-d",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.dress",
+        "name": "devroom.reject.dress-r2.name",
+        "reason": "devroom.reject.dress-r2.reason",
+        "peek": false,
+        "line": "devroom.reject.dress-r2.line",
+        "imgs": [
+          "rej-dress-r2-d",
+          "rej-dress-r2-e",
+          "rej-dress-r2-g"
+        ]
+      },
+      {
+        "id": "ach-baby",
+        "img": "rej-ach-baby-fed",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.achIcons",
+        "name": "devroom.reject.ach-baby.name",
+        "reason": "devroom.reject.ach-baby.reason",
+        "peek": false,
+        "line": "devroom.reject.ach-baby.line",
+        "imgs": [
+          "rej-ach-baby-fed",
+          "rej-ach-baby-nap",
+          "rej-ach-baby-devotee",
+          "rej-ach-baby-devotee-64"
+        ]
+      },
+      {
+        "id": "ach-girl",
+        "img": "rej-ach-girl-devotee-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.achIcons",
+        "name": "devroom.reject.ach-girl.name",
+        "reason": "devroom.reject.ach-girl.reason",
+        "peek": false,
+        "line": "devroom.reject.ach-girl.line",
+        "imgs": [
+          "rej-ach-girl-devotee-a",
+          "rej-ach-girl-devotee-b",
+          "rej-ach-girl-nap"
+        ]
+      },
+      {
+        "id": "lie-cry",
+        "img": "rej-lie-cry1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.lieTrial",
+        "name": "devroom.reject.lie-cry.name",
+        "reason": "devroom.reject.lie-cry.reason",
+        "peek": false,
+        "line": "devroom.reject.lie-cry.line",
+        "imgs": [
+          "rej-lie-cry1",
+          "rej-lie-cry2",
+          "rej-lie-cry3",
+          "rej-lie-cry4",
+          "rej-lie-cry5",
+          "rej-lie-cry6"
+        ]
+      },
+      {
+        "id": "cut-datacart",
+        "img": "cut-datacart",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.v9Props",
+        "name": "devroom.reject.cut-datacart.name",
+        "reason": "devroom.reject.cut-datacart.reason",
+        "peek": false,
+        "line": "devroom.reject.cut-datacart.line",
+        "cut": "datacart"
+      },
+      {
+        "id": "cut-drone",
+        "img": "cut-drone",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.v9Props",
+        "name": "devroom.reject.cut-drone.name",
+        "reason": "devroom.reject.cut-drone.reason",
+        "peek": false,
+        "line": "devroom.reject.cut-drone.line",
+        "cut": "drone"
+      },
+      {
+        "id": "lie-pro",
+        "img": "rej-lie-pro-64",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.lieTrial",
+        "name": "devroom.reject.lie-pro.name",
+        "reason": "devroom.reject.lie-pro.reason",
+        "peek": false,
+        "line": "devroom.reject.lie-pro.line"
+      },
+      {
+        "id": "efina-bust",
+        "img": "rej-efina-bust",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.efinaOwn",
+        "name": "devroom.reject.efina-bust.name",
+        "reason": "devroom.reject.efina-bust.reason",
+        "peek": false,
+        "line": "devroom.reject.efina-bust.line",
+        "quote": "portrait"
+      },
+      {
+        "id": "tub-blue",
+        "img": "rej-tub-blue",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.goldfish",
+        "name": "devroom.reject.tub-blue.name",
+        "reason": "devroom.reject.tub-blue.reason",
+        "peek": false,
+        "line": "devroom.reject.tub-blue.line"
+      },
+      {
+        "id": "old-goldfish",
+        "img": "rej-old-goldfish",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.goldfish",
+        "name": "devroom.reject.old-goldfish.name",
+        "reason": "devroom.reject.old-goldfish.reason",
+        "peek": false,
+        "line": "devroom.reject.old-goldfish.line"
+      },
+      {
+        "id": "room-props",
+        "img": "rej-chest-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.devroomProps",
+        "name": "devroom.reject.room-props.name",
+        "reason": "devroom.reject.room-props.reason",
+        "peek": false,
+        "line": "devroom.reject.room-props.line",
+        "imgs": [
+          "rej-chest-a",
+          "rej-chest-full-a",
+          "rej-chest-full-b",
+          "rej-plaque-a",
+          "rej-sketchbook-a",
+          "rej-wardrobe-b",
+          "rej-wardrobe-open-b"
+        ],
+        "quote": "rejectsAll"
+      },
+      {
+        "id": "door-marks",
+        "img": "rej-mark-festival-path",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.artNotes",
+        "name": "devroom.reject.door-marks.name",
+        "reason": "devroom.reject.door-marks.reason",
+        "peek": false,
+        "line": "devroom.reject.door-marks.line",
+        "imgs": [
+          "rej-mark-festival-path",
+          "rej-mark-neon-arrow"
+        ]
+      },
+      {
+        "id": "truth-a",
+        "img": "rej-truth-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-09",
+        "source": "devroom.src.artNotes",
+        "name": "devroom.reject.truth-a.name",
+        "reason": "devroom.reject.truth-a.reason",
+        "peek": false,
+        "line": "devroom.reject.truth-a.line"
+      },
+      {
+        "id": "alley-parcels",
+        "img": "rej-alley-parcel-1",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-07",
+        "source": "devroom.src.alleyProps",
+        "name": "devroom.reject.alley-parcels.name",
+        "reason": "devroom.reject.alley-parcels.reason",
+        "peek": false,
+        "line": "devroom.reject.alley-parcels.line",
+        "imgs": [
+          "rej-alley-box-1",
+          "rej-alley-box-2",
+          "rej-alley-mailbox-1",
+          "rej-alley-mailbox-2",
+          "rej-alley-mailbox-3",
+          "rej-alley-parcel-1",
+          "rej-alley-parcel-2",
+          "rej-alley-parcel-3",
+          "rej-alley-parcel-4"
+        ]
+      }
+    ],
+    "papers": [
+      {
+        "id": "admin-human",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.admin-human"
+      },
+      {
+        "id": "red-blue",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.red-blue"
+      },
+      {
+        "id": "npc",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.npc"
+      },
+      {
+        "id": "heatmap",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.heatmap"
+      },
+      {
+        "id": "budget",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.budget"
+      },
+      {
+        "id": "sandbox",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.sandbox"
+      },
+      {
+        "id": "portraits",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.portraits"
+      },
+      {
+        "id": "retheme",
+        "kind": "idea",
+        "date": "2026-12-07",
+        "source": "devroom.src.notes",
+        "text": "devroom.paper.retheme"
+      },
+      {
+        "id": "walk",
+        "kind": "story",
+        "date": "2026-12-06",
+        "source": "devroom.src.chat",
+        "text": "devroom.paper.walk",
+        "quote": "walkBackwards"
+      },
+      {
+        "id": "drain",
+        "kind": "story",
+        "date": "2026-12-07",
+        "source": "devroom.src.notes",
+        "text": "devroom.paper.drain"
+      },
+      {
+        "id": "fence",
+        "kind": "story",
+        "date": "2026-12-06",
+        "source": "devroom.src.fail640",
+        "text": "devroom.paper.fence",
+        "img": "fail-proddb"
+      },
+      {
+        "id": "side",
+        "kind": "story",
+        "date": "2026-12-07",
+        "source": "devroom.src.notes",
+        "text": "devroom.paper.side"
+      },
+      {
+        "id": "strength",
+        "kind": "story",
+        "date": "2026-12-06",
+        "source": "devroom.src.notes",
+        "text": "devroom.paper.strength"
+      },
+      {
+        "id": "veto",
+        "kind": "story",
+        "date": "2026-12-07",
+        "source": "devroom.src.notes",
+        "text": "devroom.paper.veto"
+      },
+      {
+        "id": "trial",
+        "kind": "story",
+        "date": "2026-12-06",
+        "source": "devroom.src.design",
+        "text": "devroom.paper.trial"
+      },
+      {
+        "id": "festival-patch",
+        "kind": "story",
+        "date": "2026-12-09",
+        "source": "devroom.src.artNotes",
+        "text": "devroom.paper.festival-patch",
+        "img": "rej-festival-patch"
+      },
+      {
+        "id": "festival-tub",
+        "kind": "story",
+        "date": "2026-12-09",
+        "source": "devroom.src.goldfish",
+        "text": "devroom.paper.festival-tub",
+        "img": "rej-festival-tub",
+        "quote": "goldfishTub"
+      }
+    ],
+    "timeline": [
+      {
+        "id": "start",
+        "at": "2026-12-05 22:04",
+        "showTime": true,
+        "milestone": "design",
+        "title": "devroom.tl.start.title",
+        "body": "devroom.tl.start.body",
+        "quote": null,
+        "source": "devroom.src.design",
+        "exhibit": "parchment"
+      },
+      {
+        "id": "first-test",
+        "at": "2026-12-06 13:08",
+        "showTime": true,
+        "milestone": "design",
+        "title": "devroom.tl.first-test.title",
+        "body": "devroom.tl.first-test.body",
+        "quote": null,
+        "source": "devroom.src.firstTest",
+        "exhibit": "frame"
+      },
+      {
+        "id": "not-human",
+        "at": "2026-12-06 13:11",
+        "showTime": true,
+        "milestone": "design",
+        "title": "devroom.tl.not-human.title",
+        "body": "devroom.tl.not-human.body",
+        "quote": "notHuman",
+        "source": "devroom.src.chat",
+        "exhibit": "frame"
+      },
+      {
+        "id": "all-game",
+        "at": "2026-12-06 14:46",
+        "showTime": true,
+        "milestone": "design",
+        "title": "devroom.tl.all-game.title",
+        "body": "devroom.tl.all-game.body",
+        "quote": "allGame",
+        "source": "devroom.src.chat",
+        "exhibit": "parchment"
+      },
+      {
+        "id": "magic-in",
+        "at": "2026-12-06 15:12",
+        "showTime": true,
+        "milestone": "design",
+        "title": "devroom.tl.magic-in.title",
+        "body": "devroom.tl.magic-in.body",
+        "quote": "magicIn",
+        "source": "devroom.src.chat",
+        "exhibit": "stain"
+      },
+      {
+        "id": "first-commit",
+        "at": "2026-12-06 16:17",
+        "showTime": true,
+        "milestone": "skeleton",
+        "title": "devroom.tl.first-commit.title",
+        "body": "devroom.tl.first-commit.body",
+        "quote": null,
+        "source": "devroom.src.commits",
+        "exhibit": null
+      },
+      {
+        "id": "trial-out",
+        "at": "2026-12-06 16:20",
+        "showTime": true,
+        "milestone": "skeleton",
+        "title": "devroom.tl.trial-out.title",
+        "body": "devroom.tl.trial-out.body",
+        "quote": "redraw",
+        "source": "devroom.src.chat",
+        "exhibit": "easel"
+      },
+      {
+        "id": "bigger",
+        "at": "2026-12-06 17:25",
+        "showTime": true,
+        "milestone": "screens",
+        "title": "devroom.tl.bigger.title",
+        "body": "devroom.tl.bigger.body",
+        "quote": null,
+        "source": "devroom.src.design",
+        "exhibit": "easel"
+      },
+      {
+        "id": "walk-backwards",
+        "at": "2026-12-06 21:34",
+        "showTime": true,
+        "milestone": "backhalf",
+        "title": "devroom.tl.walk-backwards.title",
+        "body": "devroom.tl.walk-backwards.body",
+        "quote": "walkBackwards",
+        "source": "devroom.src.commits",
+        "exhibit": "basket"
+      },
+      {
+        "id": "festival",
+        "at": "2026-12-06 21:38",
+        "showTime": true,
+        "milestone": "backhalf",
+        "title": "devroom.tl.festival.title",
+        "body": "devroom.tl.festival.body",
+        "quote": "japanese",
+        "source": "devroom.src.commits",
+        "exhibit": null
+      },
+      {
+        "id": "build-walls",
+        "at": "2026-12-06 21:56",
+        "showTime": true,
+        "milestone": "backhalf",
+        "title": "devroom.tl.build-walls.title",
+        "body": "devroom.tl.build-walls.body",
+        "quote": "messy",
+        "source": "devroom.src.commits",
+        "exhibit": null
+      },
+      {
+        "id": "strength",
+        "at": "2026-12-06 23:44",
+        "showTime": true,
+        "milestone": "backhalf",
+        "title": "devroom.tl.strength.title",
+        "body": "devroom.tl.strength.body",
+        "quote": null,
+        "source": "devroom.src.commits",
+        "exhibit": "basket"
+      },
+      {
+        "id": "regions",
+        "at": "2026-12-07 00:41",
+        "showTime": true,
+        "milestone": "scan",
+        "title": "devroom.tl.regions.title",
+        "body": "devroom.tl.regions.body",
+        "quote": "pointless",
+        "source": "devroom.src.chat",
+        "exhibit": null
+      },
+      {
+        "id": "edo",
+        "at": "2026-12-07 03:25",
+        "showTime": true,
+        "milestone": "scan",
+        "title": "devroom.tl.edo.title",
+        "body": "devroom.tl.edo.body",
+        "quote": "theme",
+        "source": "devroom.src.notes",
+        "exhibit": "scroll"
+      },
+      {
+        "id": "twelve",
+        "at": "2026-12-07 08:46",
+        "showTime": true,
+        "milestone": "features",
+        "title": "devroom.tl.twelve.title",
+        "body": "devroom.tl.twelve.body",
+        "quote": "allIn",
+        "source": "devroom.src.chat",
+        "exhibit": "crate"
+      },
+      {
+        "id": "dragon",
+        "at": "2026-12-07 11:08",
+        "showTime": true,
+        "milestone": "features",
+        "title": "devroom.tl.dragon.title",
+        "body": "devroom.tl.dragon.body",
+        "quote": null,
+        "source": "devroom.src.commits",
+        "exhibit": "plaque"
+      },
+      {
+        "id": "only-ending",
+        "at": "2026-12-07 14:52",
+        "showTime": true,
+        "milestone": "features",
+        "title": "devroom.tl.only-ending.title",
+        "body": "devroom.tl.only-ending.body",
+        "quote": "onlyEnding",
+        "source": "devroom.src.chat",
+        "exhibit": "scroll"
+      },
+      {
+        "id": "particles",
+        "at": "2026-12-07 19:06",
+        "showTime": true,
+        "milestone": "remaster",
+        "title": "devroom.tl.particles.title",
+        "body": "devroom.tl.particles.body",
+        "quote": "sakura",
+        "source": "devroom.src.commits",
+        "exhibit": null
+      },
+      {
+        "id": "eggs-visible",
+        "at": "2026-12-07 19:10",
+        "showTime": true,
+        "milestone": "remaster",
+        "title": "devroom.tl.eggs-visible.title",
+        "body": "devroom.tl.eggs-visible.body",
+        "quote": "realObjects",
+        "source": "devroom.src.commits",
+        "exhibit": "easel"
+      },
+      {
+        "id": "magic-out",
+        "at": "2026-12-07 23:19",
+        "showTime": true,
+        "milestone": "script",
+        "title": "devroom.tl.magic-out.title",
+        "body": "devroom.tl.magic-out.body",
+        "quote": "magicOut",
+        "source": "devroom.src.commits",
+        "exhibit": "stain"
+      },
+      {
+        "id": "numbers",
+        "at": "2026-12-08 00:13",
+        "showTime": true,
+        "milestone": "script",
+        "title": "devroom.tl.numbers.title",
+        "body": "devroom.tl.numbers.body",
+        "quote": null,
+        "source": "devroom.src.commits",
+        "exhibit": "orb"
+      },
+      {
+        "id": "intro",
+        "at": "2026-12-08 11:13",
+        "showTime": true,
+        "milestone": "polish",
+        "title": "devroom.tl.intro.title",
+        "body": "devroom.tl.intro.body",
+        "quote": null,
+        "source": "devroom.src.commits",
+        "exhibit": null
+      },
+      {
+        "id": "hats",
+        "at": "2026-12-08 11:55",
+        "showTime": true,
+        "milestone": "polish",
+        "title": "devroom.tl.hats.title",
+        "body": "devroom.tl.hats.body",
+        "quote": "hatHeld",
+        "source": "devroom.src.commits",
+        "exhibit": "crate"
+      },
+      {
+        "id": "stage",
+        "at": "2026-12-08 15:04",
+        "showTime": false,
+        "milestone": "stage",
+        "title": "devroom.tl.stage.title",
+        "body": "devroom.tl.stage.body",
+        "quote": null,
+        "source": "devroom.src.making",
+        "exhibit": null
+      },
+      {
+        "id": "public",
+        "at": "2026-12-09 08:24",
+        "showTime": false,
+        "milestone": "engine",
+        "title": "devroom.tl.public.title",
+        "body": "devroom.tl.public.body",
+        "quote": null,
+        "source": "devroom.src.publicDesign",
+        "exhibit": "plaque"
+      },
+      {
+        "id": "slime",
+        "at": "2026-12-09 09:40",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.slime.title",
+        "body": "devroom.tl.slime.body",
+        "quote": null,
+        "source": "devroom.src.artNotes",
+        "exhibit": "crate"
+      },
+      {
+        "id": "playtest28",
+        "at": "2026-12-09 19:05",
+        "showTime": true,
+        "milestone": "playtest",
+        "title": "devroom.tl.playtest28.title",
+        "body": "devroom.tl.playtest28.body",
+        "quote": "playtestMore",
+        "source": "devroom.src.playtest",
+        "exhibit": null
+      },
+      {
+        "id": "spacing",
+        "at": "2026-12-09 20:00",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.spacing.title",
+        "body": "devroom.tl.spacing.body",
+        "quote": "spacing",
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "feats",
+        "at": "2026-12-09 20:10",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.feats.title",
+        "body": "devroom.tl.feats.body",
+        "quote": "feats",
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "devotee",
+        "at": "2026-12-09 20:15",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.devotee.title",
+        "body": "devroom.tl.devotee.body",
+        "quote": "devotee",
+        "source": "devroom.src.reports",
+        "exhibit": "plaque"
+      },
+      {
+        "id": "doors-hidden",
+        "at": "2026-12-09 20:20",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.doors-hidden.title",
+        "body": "devroom.tl.doors-hidden.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "hidden-room",
+        "at": "2026-12-09 20:47",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.hidden-room.title",
+        "body": "devroom.tl.hidden-room.body",
+        "quote": "hiddenRoom",
+        "source": "devroom.src.reports",
+        "exhibit": "crate"
+      },
+      {
+        "id": "proofread",
+        "at": "2026-12-09 21:50",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.proofread.title",
+        "body": "devroom.tl.proofread.body",
+        "quote": "proofread",
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "dress-walk",
+        "at": "2026-12-09 21:51",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.dress-walk.title",
+        "body": "devroom.tl.dress-walk.body",
+        "quote": "portrait",
+        "source": "devroom.src.reports",
+        "exhibit": "wardrobe"
+      },
+      {
+        "id": "goldfish",
+        "at": "2026-12-09 23:55",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.goldfish.title",
+        "body": "devroom.tl.goldfish.body",
+        "quote": "prizes",
+        "source": "devroom.src.reports",
+        "exhibit": "basket"
+      },
+      {
+        "id": "this-room",
+        "at": "2026-12-09 23:59",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.this-room.title",
+        "body": "devroom.tl.this-room.body",
+        "quote": "extraDesign",
+        "source": "devroom.src.chat",
+        "exhibit": "board"
+      },
+      {
+        "id": "ach-icons",
+        "at": "2026-12-10 12:00",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.ach-icons.title",
+        "body": "devroom.tl.ach-icons.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "game-name",
+        "at": "2026-12-10 18:00",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.game-name.title",
+        "body": "devroom.tl.game-name.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "original-music",
+        "at": "2026-12-10 20:00",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.original-music.title",
+        "body": "devroom.tl.original-music.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      }
+    ],
+    "boardSegments": [
+      {
+        "id": "playtest",
+        "phase": "public",
+        "labelKey": "devroom.tl.seg.playtest",
+        "start": "2026-12-09 19:05",
+        "end": null
+      }
+    ],
+    "making": {
+      "showCost": true,
+      "costNote": "devroom.making.costNote",
+      "revisions": [
+        {
+          "date": "2026-12-08",
+          "time": "00:13",
+          "hours": "46",
+          "humanHours": null,
+          "tasks": 99,
+          "commits": 123
+        },
+        {
+          "date": "2026-12-08",
+          "time": "00:30",
+          "hours": null,
+          "humanHours": null,
+          "tasks": 101,
+          "commits": 128
+        },
+        {
+          "date": "2026-12-08",
+          "time": "02:26",
+          "hours": "49",
+          "humanHours": null,
+          "tasks": 110,
+          "commits": 133
+        },
+        {
+          "date": "2026-12-08",
+          "time": "08:46",
+          "hours": "52",
+          "humanHours": null,
+          "tasks": 115,
+          "commits": 137
+        },
+        {
+          "date": "2026-12-08",
+          "time": "08:47",
+          "hours": "42+",
+          "humanHours": "32+",
+          "tasks": 117,
+          "commits": 138
+        },
+        {
+          "date": "2026-12-08",
+          "time": "08:53",
+          "hours": "51+",
+          "humanHours": null,
+          "tasks": 116,
+          "commits": 139
+        },
+        {
+          "date": "2026-12-08",
+          "time": "09:35",
+          "hours": null,
+          "humanHours": null,
+          "tasks": 122,
+          "commits": 143
+        },
+        {
+          "date": "2026-12-08",
+          "time": "09:38",
+          "hours": "52+",
+          "humanHours": "33+",
+          "tasks": 123,
+          "commits": 144
+        },
+        {
+          "date": "2026-12-08",
+          "time": "11:40",
+          "hours": "55+",
+          "humanHours": "36+",
+          "tasks": 133,
+          "commits": 151
+        },
+        {
+          "date": "2026-12-08",
+          "time": "12:57",
+          "hours": "56+",
+          "humanHours": "37+",
+          "tasks": 137,
+          "commits": 157
+        },
+        {
+          "date": "2026-12-08",
+          "time": "14:24",
+          "hours": null,
+          "humanHours": null,
+          "tasks": null,
+          "commits": 160
+        }
+      ],
+      "revTitle": "devroom.making.revTitle",
+      "revLast": "devroom.making.revLast"
+    },
+    "achievements": [
+      {
+        "id": "devroom-all",
+        "title": "ach.devroomAll.title",
+        "body": "ach.devroomAll.body",
+        "rule": {
+          "type": "inspectedAll",
+          "flags": [
+            "devroom/easel",
+            "devroom/stain",
+            "devroom/scroll",
+            "devroom/frame",
+            "devroom/crate",
+            "devroom/board",
+            "devroom/orb",
+            "devroom/parchment",
+            "devroom/basket",
+            "devroom/plaque",
+            "devroom/sketchbook",
+            "devroom/books",
+            "devroom/blueprint",
+            "devroom/wardrobe",
+            "devroom/datacart",
+            "devroom/drone"
+          ]
+        }
+      },
+      {
+        "id": "devroom-spot",
+        "title": "ach.devroomSpot.title",
+        "body": "ach.devroomSpot.body",
+        "rule": {
+          "type": "spotAll",
+          "exhibit": "easel",
+          "set": "octgate",
+          "flag": "devroom/spot"
+        }
+      }
+    ],
+    "corner": [
+      {
+        "id": "nest",
+        "kind": "corner",
+        "panel": "say",
+        "flag": "devroom/nest",
+        "name": "devroom.corner.nest.name",
+        "intro": "devroom.corner.nest.line",
+        "dragonLine": "devroom.corner.nest.dragon",
+        "nap": {
+          "seconds": 3,
+          "achievement": "devroom-nap",
+          "wake": "devroom.corner.nest.wake",
+          "zz": "devroom.corner.nest.zz"
+        }
+      },
+      {
+        "id": "shinies",
+        "kind": "corner",
+        "panel": "say",
+        "flag": "devroom/shinies",
+        "name": "devroom.corner.shinies.name",
+        "intro": "devroom.corner.shinies.line",
+        "dragonLine": "devroom.corner.shinies.dragon"
+      },
+      {
+        "id": "candy",
+        "kind": "corner",
+        "panel": "say",
+        "flag": "devroom/candy",
+        "name": "devroom.corner.candy.name",
+        "intro": "devroom.corner.candy.line",
+        "dragonLine": "devroom.corner.candy.dragon"
+      }
+    ],
+    "lies": {
+      "label": "devroom.lies.label",
+      "eat": "devroom.lies.eat",
+      "achievement": "devroom-fed",
+      "items": [
+        {
+          "id": "one-day",
+          "sprite": "lie-blob",
+          "lie": "devroom.lie.one-day.lie",
+          "truth": "devroom.lie.one-day.truth",
+          "vars": {
+            "days": [
+              "making",
+              "calendar",
+              "days"
+            ],
+            "hours": [
+              "making",
+              "time",
+              "activeHours"
+            ]
+          }
+        },
+        {
+          "id": "one-ai",
+          "sprite": "lie-flame",
+          "lie": "devroom.lie.one-ai.lie",
+          "truth": "devroom.lie.one-ai.truth",
+          "vars": {
+            "workers": [
+              "making",
+              "counts",
+              "workers"
+            ],
+            "ais": {
+              "path": [
+                "making",
+                "otherAgents",
+                "length"
+              ],
+              "add": 1
+            }
+          }
+        },
+        {
+          "id": "hand-drawn",
+          "sprite": "lie-horn",
+          "lie": "devroom.lie.hand-drawn.lie",
+          "truth": "devroom.lie.hand-drawn.truth",
+          "vars": {
+            "calls": [
+              "making",
+              "counts",
+              "pixellabGenerations"
+            ]
+          }
+        },
+        {
+          "id": "never-changed",
+          "sprite": "lie-ghost",
+          "lie": "devroom.lie.never-changed.lie",
+          "truth": "devroom.lie.never-changed.truth",
+          "vars": {
+            "nodes": [
+              "devroom",
+              "timeline",
+              "length"
+            ],
+            "revs": [
+              "devroom",
+              "making",
+              "revisions",
+              "length"
+            ]
+          }
+        }
+      ],
+      "sob": "devroom.lies.sob"
+    },
+    "crate": {
+      "pool": [
+        "g01-robot",
+        "g01-bug",
+        "g01-packet",
+        "g01-ghost",
+        "g02-face-ghost",
+        "ef03-1",
+        "ef03-2",
+        "ef03-3",
+        "ef03-4",
+        "ef04",
+        "ef05-1",
+        "ef05-3",
+        "ef05-4",
+        "ef05-5",
+        "ef05-6",
+        "ef06",
+        "g04-guard",
+        "cloud-b",
+        "envelope",
+        "usb",
+        "battery",
+        "satellite",
+        "g17-attacker",
+        "g09-legs",
+        "dress-r1",
+        "dress-r2",
+        "ach-baby",
+        "ach-girl",
+        "lie-cry",
+        "cut-datacart",
+        "cut-drone"
+      ],
+      "cut": [
+        "cut-datacart",
+        "cut-drone"
+      ],
+      "notes": [
+        "count-stone",
+        "fail-640",
+        "lie-pro",
+        "efina-bust",
+        "tub-blue",
+        "old-goldfish",
+        "room-props",
+        "door-marks",
+        "truth-a",
+        "alley-parcels"
+      ],
+      "achievement": "devroom-crate"
+    },
+    "extras": [
+      {
+        "id": "sketchbook",
+        "kind": "story",
+        "panel": "gallery",
+        "flag": "devroom/sketchbook",
+        "name": "devroom.extra.sketchbook.name",
+        "intro": "devroom.extra.sketchbook.intro",
+        "footer": "devroom.extra.sketchbook.footer",
+        "sets": [
+          {
+            "id": "sketchbook",
+            "label": null,
+            "pages": [
+              {
+                "id": "ef01",
+                "img": null,
+                "date": "2026-12-07",
+                "time": "00:22",
+                "tag": "devroom.page.ef01.tag",
+                "caption": "devroom.page.ef01.caption",
+                "source": "devroom.src.chat",
+                "quote": "efIdea"
+              },
+              {
+                "id": "ef02",
+                "img": null,
+                "date": "2026-12-07",
+                "time": "10:42",
+                "tag": "devroom.page.ef02.tag",
+                "caption": "devroom.page.ef02.caption",
+                "source": "devroom.src.efinaDrafts"
+              },
+              {
+                "id": "ef03",
+                "img": "sketch-ef03",
+                "date": "2026-12-07",
+                "time": "10:52",
+                "tag": "devroom.page.ef03.tag",
+                "caption": "devroom.page.ef03.caption",
+                "source": "devroom.src.efinaDrafts",
+                "quote": "efPureDragon"
+              },
+              {
+                "id": "ef04",
+                "img": "sketch-ef04",
+                "date": "2026-12-07",
+                "time": "10:54",
+                "tag": "devroom.page.ef04.tag",
+                "caption": "devroom.page.ef04.caption",
+                "source": "devroom.src.efinaDrafts",
+                "quote": "efMoreStyles"
+              },
+              {
+                "id": "ef05",
+                "img": "sketch-ef05",
+                "date": "2026-12-07",
+                "time": "10:55",
+                "tag": "devroom.page.ef05.tag",
+                "caption": "devroom.page.ef05.caption",
+                "source": "devroom.src.efinaDrafts",
+                "quote": "efStyle2"
+              },
+              {
+                "id": "ef06",
+                "img": "sketch-ef06",
+                "date": "2026-12-07",
+                "time": "10:57",
+                "tag": "devroom.page.ef06.tag",
+                "caption": "devroom.page.ef06.caption",
+                "source": "devroom.src.efinaDrafts",
+                "quote": "efBright"
+              },
+              {
+                "id": "ef07",
+                "img": "sketch-ef07",
+                "date": "2026-12-07",
+                "time": "11:00",
+                "tag": "devroom.page.ef07.tag",
+                "caption": "devroom.page.ef07.caption",
+                "source": "devroom.src.efinaDrafts"
+              },
+              {
+                "id": "ef08",
+                "img": "sketch-ef08",
+                "date": "2026-12-07",
+                "time": "11:01",
+                "tag": "devroom.page.ef08.tag",
+                "caption": "devroom.page.ef08.caption",
+                "source": "devroom.src.efinaDrafts",
+                "quote": "efEyes"
+              },
+              {
+                "id": "ef09",
+                "img": "sketch-ef09",
+                "date": "2026-12-07",
+                "time": "11:03",
+                "tag": "devroom.page.ef09.tag",
+                "caption": "devroom.page.ef09.caption",
+                "source": "devroom.src.efinaDrafts"
+              },
+              {
+                "id": "ef10",
+                "img": "sketch-ef10",
+                "date": "2026-12-07",
+                "time": "11:08",
+                "tag": "devroom.page.ef10.tag",
+                "caption": "devroom.page.ef10.caption",
+                "source": "devroom.src.commits",
+                "note": "devroom.page.ef10.why",
+                "dragon": "devroom.page.ef10.dragon"
+              },
+              {
+                "id": "ef12",
+                "img": "efina-south",
+                "date": "2026-12-08",
+                "time": null,
+                "tag": "devroom.page.ef12.tag",
+                "caption": "devroom.page.ef12.caption",
+                "source": "devroom.src.efinaOwn"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "books",
+        "kind": "story",
+        "panel": "gallery",
+        "flag": "devroom/books",
+        "name": "devroom.extra.books.name",
+        "intro": "devroom.extra.books.intro",
+        "sets": [
+          {
+            "id": "handbook",
+            "label": "devroom.set.handbook",
+            "book": "book-1",
+            "pages": [
+              {
+                "id": "handbook-screen",
+                "img": null,
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.handbook-screen.tag",
+                "caption": "devroom.page.handbook-screen.caption",
+                "source": "devroom.src.design"
+              }
+            ]
+          },
+          {
+            "id": "spells",
+            "label": "devroom.set.spells",
+            "book": "book-2",
+            "pages": [
+              {
+                "id": "spells-prompts",
+                "img": null,
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.spells-prompts.tag",
+                "caption": "devroom.page.spells-prompts.caption",
+                "source": "devroom.src.design"
+              },
+              {
+                "id": "spells-red",
+                "img": null,
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.spells-red.tag",
+                "caption": "devroom.page.spells-red.caption",
+                "source": "devroom.src.design"
+              }
+            ]
+          },
+          {
+            "id": "names",
+            "label": "devroom.set.names",
+            "book": "book-3",
+            "pages": [
+              {
+                "id": "names-list",
+                "img": null,
+                "date": "2026-12-06",
+                "time": null,
+                "tag": "devroom.page.names-list.tag",
+                "caption": "devroom.page.names-list.caption",
+                "source": "devroom.src.fileNames"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "blueprint",
+        "kind": "compare",
+        "panel": "gallery",
+        "flag": "devroom/blueprint",
+        "name": "devroom.extra.blueprint.name",
+        "intro": "devroom.extra.blueprint.intro",
+        "sets": [
+          {
+            "id": "blueprint",
+            "label": null,
+            "pages": [
+              {
+                "id": "trial-plan2-a",
+                "img": "trial-plan2-a",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-plan2-a.tag",
+                "caption": "devroom.page.trial-plan2-a.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-plan2-b",
+                "img": "trial-plan2-b",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-plan2-b.tag",
+                "caption": "devroom.page.trial-plan2-b.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-plan1-a",
+                "img": "trial-plan1-a",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-plan1-a.tag",
+                "caption": "devroom.page.trial-plan1-a.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-plan1-b",
+                "img": "trial-plan1-b",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-plan1-b.tag",
+                "caption": "devroom.page.trial-plan1-b.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-fantasy-a",
+                "img": "trial-fantasy-a",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-fantasy-a.tag",
+                "caption": "devroom.page.trial-fantasy-a.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-fantasy-b",
+                "img": "trial-fantasy-b",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-fantasy-b.tag",
+                "caption": "devroom.page.trial-fantasy-b.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-fantasy-c",
+                "img": "trial-fantasy-c",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-fantasy-c.tag",
+                "caption": "devroom.page.trial-fantasy-c.caption",
+                "source": "devroom.src.devroomTrial"
+              },
+              {
+                "id": "trial-room-v1",
+                "img": "trial-room-devroom-v1",
+                "date": "2026-12-09",
+                "time": null,
+                "tag": "devroom.page.trial-room-v1.tag",
+                "caption": "devroom.page.trial-room-v1.caption",
+                "source": "devroom.src.devroomTrial"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wardrobe",
+        "kind": "wardrobe",
+        "panel": "wardrobe",
+        "flag": "devroom/wardrobe",
+        "name": "devroom.extra.wardrobe.name",
+        "intro": "devroom.extra.wardrobe.intro",
+        "caption": "devroom.extra.wardrobe.caption",
+        "note": "devroom.exhibit.plaque.note",
+        "dirs": [
+          "efina-south",
+          "efina-east",
+          "efina-north",
+          "efina-west"
+        ],
+        "dirNames": [
+          "devroom.wardrobe.dir.south",
+          "devroom.wardrobe.dir.east",
+          "devroom.wardrobe.dir.north",
+          "devroom.wardrobe.dir.west"
+        ],
+        "run": "efina-run",
+        "runFrames": 8,
+        "date": "2026-12-08",
+        "source": "devroom.src.efinaOwn",
+        "turn": "devroom.wardrobe.turn",
+        "running": "devroom.wardrobe.running",
+        "hats": "hats-worn",
+        "hatsTitle": "devroom.wardrobe.hats",
+        "dragonLine": "devroom.wardrobe.dragon",
+        "plainLine": "devroom.wardrobe.plain",
+        "wear": "devroom.wardrobe.wear",
+        "unwear": "devroom.wardrobe.unwear",
+        "worn": "devroom.wardrobe.worn",
+        "unworn": "devroom.wardrobe.unworn",
+        "achievement": "devroom-dress"
+      }
+    ],
+    "efina": {
+      "label": "kinds.dragon",
+      "murmurs": [
+        "dragon.murmur1",
+        "dragon.murmur2",
+        "dragon.murmur3"
+      ],
+      "talk": [
+        "devroom.efina.talk1",
+        "devroom.efina.talk2"
+      ],
+      "sleep": "devroom.efina.sleep",
+      "nestSleeping": "devroom.efina.nestSleeping"
+    },
+    "jukebox": {
+      "name": "devroom.jukebox.name",
+      "intro": "devroom.jukebox.intro",
+      "footer": "devroom.jukebox.footer",
+      "groups": [
+        {
+          "id": "intro",
+          "title": "devroom.jukebox.group.intro.title",
+          "verdict": "devroom.jukebox.group.intro.verdict",
+          "tracks": [
+            {
+              "id": "intro-c",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.intro-c.name",
+              "note": "devroom.jukebox.track.intro-c.note",
+              "parts": [
+                {
+                  "file": "/audio/original/intro-noir.wav"
+                }
+              ]
+            },
+            {
+              "id": "intro-a",
+              "status": "reject",
+              "name": "devroom.jukebox.track.intro-a.name",
+              "note": "devroom.jukebox.track.intro-a.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-intro-a-investigation.wav"
+                }
+              ]
+            },
+            {
+              "id": "intro-b",
+              "status": "reject",
+              "name": "devroom.jukebox.track.intro-b.name",
+              "note": "devroom.jukebox.track.intro-b.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-intro-b-minimal.wav"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "travel",
+          "title": "devroom.jukebox.group.travel.title",
+          "verdict": "devroom.jukebox.group.travel.verdict",
+          "tracks": [
+            {
+              "id": "travel-steps",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.travel-steps.name",
+              "note": "devroom.jukebox.track.travel-steps.note",
+              "parts": [
+                {
+                  "file": "/audio/original/travel-loop.wav",
+                  "loopMs": 3312
+                },
+                {
+                  "file": "/audio/original/travel-arrive.wav"
+                }
+              ]
+            },
+            {
+              "id": "travel-tick",
+              "status": "reject",
+              "name": "devroom.jukebox.track.travel-tick.name",
+              "note": "devroom.jukebox.track.travel-tick.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-travel-tick.wav"
+                }
+              ]
+            },
+            {
+              "id": "travel-hop",
+              "status": "reject",
+              "name": "devroom.jukebox.track.travel-hop.name",
+              "note": "devroom.jukebox.track.travel-hop.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-travel-hop.wav"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "clear",
+          "title": "devroom.jukebox.group.clear.title",
+          "verdict": "devroom.jukebox.group.clear.verdict",
+          "tracks": [
+            {
+              "id": "clear-solved",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.clear-solved.name",
+              "note": "devroom.jukebox.track.clear-solved.note",
+              "parts": [
+                {
+                  "file": "/audio/original/jingle-clear.wav"
+                }
+              ]
+            },
+            {
+              "id": "clear-fanfare",
+              "status": "reject",
+              "name": "devroom.jukebox.track.clear-fanfare.name",
+              "note": "devroom.jukebox.track.clear-fanfare.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-clear-fanfare.wav"
+                }
+              ]
+            },
+            {
+              "id": "clear-chime",
+              "status": "reject",
+              "name": "devroom.jukebox.track.clear-chime.name",
+              "note": "devroom.jukebox.track.clear-chime.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-clear-chime.wav"
+                }
+              ]
+            },
+            {
+              "id": "clear-old",
+              "status": "old",
+              "name": "devroom.jukebox.track.clear-old.name",
+              "note": "devroom.jukebox.track.clear-old.note",
+              "parts": [
+                {
+                  "file": "/audio/cc0/kenney-jingle-nes00.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fail",
+          "title": "devroom.jukebox.group.fail.title",
+          "verdict": "devroom.jukebox.group.fail.verdict",
+          "tracks": [
+            {
+              "id": "fail-new",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.fail-new.name",
+              "note": "devroom.jukebox.track.fail-new.note",
+              "parts": [
+                {
+                  "file": "/audio/original/jingle-fail.wav"
+                }
+              ]
+            },
+            {
+              "id": "fail-old",
+              "status": "old",
+              "name": "devroom.jukebox.track.fail-old.name",
+              "note": "devroom.jukebox.track.fail-old.note",
+              "parts": [
+                {
+                  "file": "/audio/cc0/sfx-negative1.wav"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

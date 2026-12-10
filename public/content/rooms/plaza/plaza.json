@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schema/data/plaza.schema.json",
+  "plaza": {
+    "travelers": 42,
+    "stoneStart": 34978,
+    "stoneGoal": 100,
+    "fastMinutes": 17,
+    "lantern": {"month": 12, "day": 8, "hour": 16, "minute": 1},
+    "combos": 20,
+    "pillars": [
+      {"id": "verify", "object": "pillar-verify", "color": "#3b5dc9", "measures": ["m4", "m5"], "cards": ["ev-adminkey", "ev-gate"]},
+      {"id": "least", "object": "pillar-least", "color": "#38b764", "measures": ["m2", "m6"], "cards": ["ev-rootkey", "ev-platformdb"]},
+      {"id": "assume", "object": "pillar-assume", "color": "#b13e53", "measures": ["m1", "m3"], "cards": ["ev-aug-alarm", "ev-node"]}
+    ],
+    "measures": ["m1", "m2", "m3", "m4", "m5", "m6"],
+    "refs": [
+      {"name": "plaza.credits.ref.migration", "url": "https://zeabur.com/zh-TW/blogs/migration-refunds-and-security-claims", "archive": "https://web.archive.org/web/20261203072415/https://zeabur.com/zh-TW/blogs/migration-refunds-and-security-claims"},
+      {"name": "plaza.credits.ref.followUp", "url": "https://zeabur.com/zh-TW/blogs/october-2026-security-incident-follow-up", "archive": "https://web.archive.org/web/20261203160952/https://zeabur.com/zh-TW/blogs/october-2026-security-incident-follow-up"},
+      {"name": "plaza.credits.ref.aihub", "url": "https://zeabur.com/zh-TW/changelogs/aihub-shutdown", "archive": "https://web.archive.org/web/20261201111457/https://zeabur.com/zh-TW/changelogs/aihub-shutdown"},
+      {"name": "plaza.credits.ref.wiz", "url": "https://www.wiz.io/blog/black-october-for-ai-developer-platforms", "archive": "https://web.archive.org/web/20261203152444/https://www.wiz.io/blog/black-october-for-ai-developer-platforms"},
+      {"name": "plaza.credits.ref.technews", "url": "https://infosecu.technews.tw/2026/08/31/zeabur-security-incident", "archive": "https://web.archive.org/web/20260901033900/https://infosecu.technews.tw/2026/08/31/zeabur-security-incident"},
+      {"name": "plaza.credits.ref.setnKey", "url": "https://tw.news.yahoo.com/金鑰放雲端被竊-台灣ai新創zeabur創辦人公開道歉-承諾賠償-181500187.html", "archive": "https://web.archive.org/web/20260831054234/https://tw.news.yahoo.com/%E9%87%91%E9%91%B0%E6%94%BE%E9%9B%B2%E7%AB%AF%E8%A2%AB%E7%AB%8A-%E5%8F%B0%E7%81%A3ai%E6%96%B0%E5%89%B5zeabur%E5%89%B5%E8%BE%A6%E4%BA%BA%E5%85%AC%E9%96%8B%E9%81%93%E6%AD%89-%E6%89%BF%E8%AB%BE%E8%B3%A0%E5%84%9F-181500187.html"},
+      {"name": "plaza.credits.ref.setnBill", "url": "https://tw.news.yahoo.com/ai帳單暴增近10倍-zeabur驚傳api金鑰遭盜用-創辦人致歉-093400201.html", "archive": "https://web.archive.org/web/20260831064515/https://tw.news.yahoo.com/ai%E5%B8%B3%E5%96%AE%E6%9A%B4%E5%A2%9E%E8%BF%9110%E5%80%8D-zeabur%E9%A9%9A%E5%82%B3api%E9%87%91%E9%91%B0%E9%81%AD%E7%9B%9C%E7%94%A8-%E5%89%B5%E8%BE%A6%E4%BA%BA%E8%87%B4%E6%AD%89-093400201.html"},
+      {"name": "plaza.credits.ref.cryptocity", "url": "https://www.cryptocity.tw/news/taiwan-startup-zeabur-shuts-down-after-two-api-key-leaks", "archive": "https://web.archive.org/web/20261206043524/https://www.cryptocity.tw/news/taiwan-startup-zeabur-shuts-down-after-two-api-key-leaks"},
+      {"name": "plaza.credits.ref.sc900", "url": "https://learn.microsoft.com/zh-tw/training/courses/sc-900t00", "archive": "https://web.archive.org/web/20261206043944/https://learn.microsoft.com/zh-tw/training/courses/sc-900t00"},
+      {"name": "plaza.credits.ref.mdcCompute", "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-compute", "archive": "https://web.archive.org/web/20261206044011/https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-compute"},
+      {"name": "plaza.credits.ref.mdcNetworking", "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-networking", "archive": "https://web.archive.org/web/20261206044039/https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-networking"},
+      {"name": "plaza.credits.ref.mdeLinux", "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-linux", "archive": "https://web.archive.org/web/20261106025247/https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-linux"},
+      {"name": "plaza.credits.ref.pdpa", "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021", "archive": "https://web.archive.org/web/20261129093930/https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021"},
+      {"name": "plaza.credits.ref.gdpr", "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj", "archive": "https://web.archive.org/web/20261202235751/https://eur-lex.europa.eu/eli/reg/2016/679/oj"}
+    ],
+    "music": [
+      {"name": "plaza.credits.music.avgvsta", "license": "CC BY 4.0", "url": "https://opengameart.org/content/generic-8-bit-jrpg-soundtrack"},
+      {"name": "plaza.credits.music.oboro", "license": "CC BY 4.0", "url": "https://peritune.com/blog/2019/04/10/oboro2/"},
+      {"name": "plaza.credits.music.ohayashi", "license": "CC BY 4.0", "url": "https://peritune.com/blog/2020/09/13/ohayashi2/"},
+      {"name": "plaza.credits.music.junkala", "license": "CC0 1.0", "url": "https://opengameart.org/content/4-chiptunes-adventure"},
+      {"name": "plaza.credits.music.kenney", "license": "CC0 1.0", "url": "https://kenney.nl/assets/music-jingles"}
+    ]
+  }
+}

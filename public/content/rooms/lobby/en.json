@@ -1,0 +1,73 @@
+{
+  "$schema": "../../schema/i18n.schema.json",
+  "scene": {
+    "lobby": {
+      "name": "Public Lobby"
+    }
+  },
+  "obj": {
+    "guide": {
+      "label": "Guide",
+      "l1": "Welcome to the Public Lobby! I'm the guide here. First, a word about what you're investigating: Zeabur.",
+      "z1": "Zeabur is a cloud deployment platform built by a team in Taiwan. Developers hand it their code and it goes live. Database passwords and API keys for AI services are stored on the platform too.",
+      "z2": "Under the shared responsibility model, once you hand your keys to the platform, keeping them safe is the platform's job. If the platform gets breached, your keys leak with it.",
+      "z3": "In 2026 it was breached twice: on August 27 and October 14, less than seven weeks apart (all dates are UTC, as in the official reports).",
+      "z4": "Both times, leaked credentials were misused: the attacker got hold of real keys and walked right in through the front door.",
+      "z5": "You're the post-incident investigator. Find the log fragment in each room and you can steer the attacker's shadow through a replay of what happened, and earn an evidence card.",
+      "l2": "Walk with the arrow keys or WASD, or just tap the floor. Walk up to something and press Space, or tap it, to take a closer look.",
+      "l3": "The door at the back leads to User Services. Go have a look. You can always come back.",
+      "l4": "Up top you'll find the Map and your Bag. The map takes you straight to any room you've unlocked, and evidence cards go in your bag.",
+      "z4b": "That patch of floor on the right is the practice scan zone. The first time you step on it, a two-second countdown starts, then it scans. Want to try dodging it?"
+    },
+    "signZeabur": {
+      "label": "Zeabur",
+      "l1": "Zeabur: a cloud deployment platform. Developers hand it their code, and it builds and ships it. Users' API keys are stored there too.",
+      "l2": "It was breached twice in 2026: on August 27 and October 14."
+    },
+    "signCloud": {
+      "label": "Cloud & VMs",
+      "l1": "Cloud providers like AWS and GCP rent out machines, networking, and storage. Zeabur is one of their customers.",
+      "l2": "A virtual machine is a computer you rent in the cloud. It's carved out in software and shares one physical server with other customers."
+    },
+    "signEnv": {
+      "label": "Env Vars & Keys",
+      "l1": "The settings a program reads when it starts up are called environment variables. API keys and database passwords often live there.",
+      "l2": "A key is a string a program uses to prove who it is. Whoever holds it can use it. Handy, until someone else gets to read it."
+    },
+    "terminal": {
+      "label": "Public Terminal",
+      "l1": "The screen reads: \"Welcome to the public internet. Anyone can reach this place.\""
+    },
+    "doorServices": {
+      "label": "User Services"
+    },
+    "lobbyChest": {
+      "label": "Supply Chest",
+      "l1": "Empty. Just for practice."
+    },
+    "lobbyCloud": {
+      "label": "Cloud",
+      "l1": "So fluffy."
+    },
+    "gacha": {
+      "label": "Capsule Machine",
+      "l1": "Clack-clack… thunk!",
+      "l2": "A capsule rolls out!",
+      "l3": "One turn, one capsule",
+      "l4": "It's stuck. Try again.",
+      "l5": "Rumble, rumble… here it comes!"
+    },
+    "roomba": {
+      "label": "Robot Vacuum",
+      "l1": "Sweeps up dust, not intruders."
+    }
+  },
+  "lobbyscan": {
+    "start": "The floor is flashing red. A scan hits in two seconds: get off it! This is just practice and won't affect your progress.",
+    "count": "Scan {n}",
+    "caughtTitle": "Caught by the scan",
+    "caughtBody": "Back to the entrance. Walk in again.",
+    "dodgedTitle": "Dodged it",
+    "dodgedBody": "The scan found nothing."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.cluster.name",
+  "bg": "room-cluster",
+  "walk": [64, 142, 508, 184],
+  "ambient": "petalRain",
+  "entry": [160, 170],
+  "objects": [
+    {"id": "fragment", "sprite": "fragment", "x": 320, "y": 262, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.cluster.intro1", "replay.cluster.intro2"]},
+    {"id": "cl-term", "sprite": "terminal", "x": 322, "y": 150, "label": "obj.clTerm.label", "lines": ["obj.clTerm.l1"]},
+    {"id": "vend-1", "sprite": "vending", "x": 60, "y": 296, "label": "obj.vend.label", "lines": ["obj.vend.l1"]},
+    {"id": "vend-2", "sprite": "vending", "x": 580, "y": 296, "label": "obj.vend.label", "lines": ["obj.vend.l1"]},
+    {"id": "maneki", "sprite": "prop-maneki", "x": 110, "y": 250, "label": "obj.maneki.label", "lines": ["obj.maneki.l1", "obj.maneki.l2", "obj.maneki.l3", "obj.maneki.l4"], "cycle": true},
+    {"id": "door-mgmt", "sprite": "none", "x": 152, "y": 146, "mark": "exit", "dir": "up", "label": "obj.doorMgmt2.label", "verb": "enter", "door": {"to": "mgmt", "at": [528, 296]}},
+    {"id": "door-proddb", "sprite": "none", "x": 556, "y": 206, "mark": "mat", "dir": "right", "tint": "rose", "label": "obj.doorProddb.label", "verb": "enter", "door": {"to": "proddb", "at": [320, 205], "requires": "cluster"}}
+  ],
+  "replay": {
+    "kind": "search",
+    "title": "replay.cluster.title",
+    "goal": "replay.cluster.goal",
+    "spawn": [320, 262],
+    "outro": ["replay.cluster.outro1"],
+    "objects": [
+      {"id": "job-1", "sprite": "bot", "x": 102, "y": 206, "label": "replay.cluster.job"},
+      {"id": "job-2", "sprite": "bot-b", "x": 211, "y": 206, "label": "replay.cluster.job", "net": true},
+      {"id": "job-3", "sprite": "bot-c", "x": 429, "y": 206, "label": "replay.cluster.job"},
+      {"id": "job-4", "sprite": "bot", "x": 538, "y": 206, "label": "replay.cluster.job"},
+      {"id": "job-5", "sprite": "bot-c", "x": 102, "y": 316, "label": "replay.cluster.job"},
+      {"id": "job-cleanup", "sprite": "bot-b", "x": 429, "y": 316, "label": "replay.cluster.job", "target": true, "net": true, "clearedLabel": "replay.cluster.found"},
+      {"id": "job-7", "sprite": "bot-c", "x": 320, "y": 206, "label": "replay.cluster.job"},
+      {"id": "job-8", "sprite": "bot", "x": 211, "y": 316, "label": "replay.cluster.job", "net": true},
+      {"id": "job-9", "sprite": "bot-b", "x": 320, "y": 316, "label": "replay.cluster.job"},
+      {"id": "job-10", "sprite": "bot-c", "x": 538, "y": 316, "label": "replay.cluster.job"}
+    ],
+    "shuffle": true,
+    "timeLimit": 90,
+    "clicks": 3,
+    "filter": true,
+    "tags": {"netYes": "replay.cluster.tag.netYes", "netNo": "replay.cluster.tag.netNo", "noCred": "replay.cluster.tag.noCred"},
+    "reveal": [
+      {"label": "replay.cluster.svc.web", "toast": "replay.cluster.tip.web"},
+      {"label": "replay.cluster.svc.api", "toast": "replay.cluster.tip.api"},
+      {"label": "replay.cluster.svc.db", "toast": "replay.cluster.tip.db"},
+      {"label": "replay.cluster.svc.cache", "toast": "replay.cluster.tip.cache"},
+      {"label": "replay.cluster.svc.queue", "toast": "replay.cluster.tip.queue"},
+      {"label": "replay.cluster.svc.batch", "toast": "replay.cluster.tip.batch"},
+      {"label": "replay.cluster.svc.worker", "toast": "replay.cluster.tip.worker"},
+      {"label": "replay.cluster.svc.auth", "toast": "replay.cluster.tip.auth"},
+      {"label": "replay.cluster.svc.monitor", "toast": "replay.cluster.tip.monitor"},
+      {"label": "replay.cluster.svc.logs", "toast": "replay.cluster.tip.logs"},
+      {"label": "replay.cluster.svc.search", "toast": "replay.cluster.tip.search"}
+    ],
+    "toastGapMs": 3200,
+    "floats": {
+      "still": "replay.cluster.float.still",
+      "useless": "replay.cluster.float.useless",
+      "net": "replay.cluster.float.net",
+      "noCred": "replay.cluster.float.noCred",
+      "done": "replay.cluster.float.done"
+    }
+  }
+}

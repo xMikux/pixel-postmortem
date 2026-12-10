@@ -1,0 +1,45 @@
+/* 開場動畫（js/features/intro.js）：蓋住整個視窗的一層。
+   底下是跟標題畫面同一張調暗的大廳，上面一層暗幕、一張整數倍放大的像素畫布、一層白色閃光。
+   畫布的大小與倍率由 js/intro.js 的 introView 算（橫式、直式各一套），這裡只管疊放。 */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* 遊戲已經在底下開始了：這一層只剩淡出，不擋點擊 */
+#intro.is-leaving { pointer-events: none; }
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.42);
+}
+.intro-shade, .intro-flash { position: absolute; inset: 0; }
+.intro-shade { background: var(--ink); opacity: 0; }
+.intro-flash { background: var(--paper); opacity: 0; pointer-events: none; }
+.intro-canvas { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; }
+.intro-skip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font-family: inherit;
+  font-size: clamp(12px, 1.7vmin, 20px);
+  white-space: nowrap;
+  opacity: .85;
+}
+.intro-skip:hover { color: var(--paper); }

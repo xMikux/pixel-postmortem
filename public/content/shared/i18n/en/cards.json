@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../schema/i18n.schema.json",
+  "card": {
+    "nextchat": {
+      "title": "NextChat breached",
+      "body": "The way in was an old NextChat v2.16.1 that a user had deployed on the Tokyo shared cluster and left running. CVE-2026-7644 is an improper authorization flaw in its MCP feature, which let the attacker run their own code inside the container."
+    },
+    "adminkey": {
+      "title": "A team admin's Legacy API Key",
+      "body": "The shared cluster allowed cross-project private network connections, so from the container the attacker reached the platform's routing cache, which held many Legacy API Keys at once. Testing them in bulk turned up one that still worked: a team admin's key with no scope and no expiry. Zeabur has since cleared the credentials from the old cache."
+    },
+    "rootkey": {
+      "title": "AWS root key",
+      "body": "With no scope on the Legacy API Key, it could read the environment variables of an internal admin service. Sitting in those settings was a long-lived AWS root key, the most powerful identity in the whole cloud account. From AWS, the attacker then got into the Tokyo shared cluster and gave a service account cluster-admin rights."
+    },
+    "cleanup": {
+      "title": "The cleanup cron job",
+      "body": "The production database had no entrance from the public internet. But a cleanup cron job in the cluster had both a private-network connection and an over-privileged database credential. Borrowing its identity got the attacker inside."
+    },
+    "proddb": {
+      "title": "Production database",
+      "body": "Using the cleanup job's identity, the attacker began bulk-reading users' project environment variables at 11:52 UTC on August 27. The shared cluster and Legacy API Keys were already being phased out, but isolation still wasn't good enough. Zeabur has not published how much leaked in August."
+    },
+    "aug_alarm": {
+      "title": "About 24 hours, no alerts",
+      "body": "The attacker used valid credentials through legitimate channels, so the platform's monitoring never raised an alert. From the first suspicious request at 02:34 on August 27 to a user reporting a stolen key at 02:34 on August 28 was about 24 hours (UTC)."
+    },
+    "report": {
+      "title": "Notice board: September 7",
+      "body": "Zeabur published its August incident report along with a security upgrade. The keys confirmed as leaked, plus the GitHub App private key, were all replaced. It looked like it was over."
+    },
+    "norotate": {
+      "title": "Never rotated",
+      "body": "The cluster admin token and AWS key stored in plaintext in a private config repository were never replaced. The August report said all internal admin keys had been disabled or rotated; the October report corrected that as incomplete."
+    },
+    "parcel": {
+      "title": "Mystery parcel",
+      "body": "Later, someone got hold of the cluster admin token and the AWS key. How: ??? (not confirmed in public sources). Zeabur suspects a link to the GitHub App private key leaked in August, but has no direct evidence."
+    },
+    "oct14": {
+      "title": "October 14",
+      "body": "At 01:36 UTC on October 14, the leaked AWS key was used for the first time. Less than seven weeks had passed since the August incident."
+    },
+    "gate": {
+      "title": "Admin interface open to the internet",
+      "body": "No need to break through NextChat this time. The cluster's admin interface was open straight to the internet. The admin token had been created in January 2024, had no expiry, and was never rotated, and in January 2026 it was even written in plaintext into the config repository."
+    },
+    "regions": {
+      "title": "9 regions, 865 containers",
+      "body": "From outside, the attacker reached the shared clusters in 9 regions and read every service's settings and secrets (confirmed in some regions; Zeabur treats the rest as leaked too), then ran read commands in 865 user database containers. The audit log recorded commands but not their output, so what was actually taken can only be inferred."
+    },
+    "secrets": {
+      "title": "About 53 production secrets",
+      "body": "Zeabur's assessment: using another over-privileged key in the cluster, the attacker read an old cluster backup that held a key that could read the secrets management service. Between 14:52 and 16:51 UTC on October 15, about 53 production secrets were read (confirmed), including the internal network admin credential, the platform database account, and the GitHub App private key. For pacing, the game puts this step before the attack was noticed; it actually happened after the investigation began."
+    },
+    "node": {
+      "title": "About 36 hours, no alerts",
+      "body": "The investigation only started when a user reported the breach at 13:56 UTC on October 15, about 36 hours after the leaked credentials were first used. Zeabur began restricting the admin interface at 14:43, but at 15:30 the attacker still used the internal network admin credential to join a node to Zeabur's internal network, whose rules let such nodes reach the platform database."
+    },
+    "platformdb": {
+      "title": "The platform database",
+      "body": "The platform database only accepted internal connections, and a single internal read-only account could read all of it. Between 16:10 and 16:47 UTC on October 15, 3,218,965 environment variables and 321,810 accounts (email, username, phone number) were read."
+    },
+    "shutdown": {
+      "title": "Shutting down",
+      "body": "The second breach in seven weeks, using the very credentials left unrotated in August. On October 17, Zeabur announced it was shutting down; the announcement also cited stalled growth and a system that had become too complex to maintain."
+    },
+    "rootcause": {
+      "title": "Root cause, in Zeabur's own words",
+      "body": "The October report says: \"The root cause of this incident lies with Zeabur: long-lived admin credentials were stored in plaintext and could be used from the public internet.\" Comparing both reports, we boil it down to five causes: credentials never rotated, plaintext secrets, excessive privileges, gaps in detection, and incomplete incident response. The NextChat flaw in August was the entry point, not a root cause."
+    },
+    "afterfix": {
+      "title": "The three that work, all after the fact",
+      "body": "No platform credentials in the routing cache: the old cached credentials were cleared only after the August incident. Admin interface off the public internet: restricted from 14:43 UTC on October 15, after the investigation began. Public SSH closed: blocked at 20:36 UTC on October 15, after which the attacker's logins stopped."
+    }
+  },
+  "source": {
+    "aug": "Zeabur, August 2026 security incident report (Sep 7, 2026)",
+    "oct": "Zeabur, October 2026 security incident, preliminary report (Oct 19, 2026)",
+    "shutdown": "Zeabur, shutdown announcement and migration plan (Oct 17, 2026; in Chinese)",
+    "statusAug": "Zeabur Status, \"Unauthorized Access to Project Environment Variable Data\"",
+    "statusOct": "Zeabur Status, \"Unauthorized Access to Zeabur Infrastructure and User Data\"",
+    "securityUpdate": "Zeabur changelog, major security upgrade for secrets and host credentials (Sep 7, 2026; in Chinese)",
+    "phaseOut": "Zeabur changelog, shared clusters closed to new projects (Feb 23, 2026; in Chinese)",
+    "nvd": "NVD, \"CVE-2026-7644 Detail\" (NIST)"
+  }
+}

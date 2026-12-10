@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schema/data/prizes.schema.json",
+  "prizes": {
+    "goldfish": {
+      "items": [
+        {"id": "red", "sprite": "item-goldfish-red", "weight": 30},
+        {"id": "black", "sprite": "item-goldfish-black", "weight": 15},
+        {"id": "redwhite", "sprite": "item-goldfish-redwhite", "weight": 15},
+        {"id": "calico", "sprite": "item-goldfish-calico", "weight": 12},
+        {"id": "gold", "sprite": "item-goldfish-gold", "weight": 3, "quip": true},
+        {"id": "yoyo", "sprite": "prize-yoyo", "weight": 6, "quip": true},
+        {"id": "duck", "sprite": "prize-duck", "weight": 6, "quip": true},
+        {"id": "usb", "sprite": "prize-usb", "weight": 6, "quip": true},
+        {"id": "sock", "sprite": "prize-sock", "weight": 6, "quip": true}
+      ]
+    },
+    "shoot": {
+      "items": [
+        {"id": "dragon", "sprite": "prize-dragon", "weight": 1, "jackpot": true, "quip": true},
+        {"id": "cat", "sprite": "prize-cat", "weight": 1},
+        {"id": "daruma", "sprite": "prize-daruma", "weight": 1},
+        {"id": "candy", "sprite": "prize-candy", "weight": 1},
+        {"id": "robot", "sprite": "prize-robot", "weight": 1},
+        {"id": "ramune", "sprite": "prize-ramune", "weight": 1}
+      ]
+    },
+    "gacha": {
+      "legacy": "gacha",
+      "items": [
+        {"id": "padlock", "sprite": "gacha-padlock", "weight": 16, "quip": true, "legacy": 0},
+        {"id": "oldcert", "sprite": "gacha-oldcert", "weight": 14, "quip": true, "legacy": 1},
+        {"id": "mfa", "sprite": "gacha-mfa", "weight": 16, "quip": true, "legacy": 2},
+        {"id": "hwkey", "sprite": "gacha-hwkey", "weight": 12, "quip": true},
+        {"id": "firewall", "sprite": "gacha-firewall", "weight": 14, "quip": true},
+        {"id": "floppy", "sprite": "gacha-floppy", "weight": 14, "quip": true},
+        {"id": "shadow", "sprite": "gacha-shadow", "weight": 10, "quip": true},
+        {"id": "golden", "sprite": "gacha-golden", "weight": 3, "quip": true}
+      ]
+    },
+    "omikuji": {
+      "legacy": "omikuji",
+      "items": [
+        {"id": "daikichi", "weight": 10, "quip": true, "legacy": 0},
+        {"id": "kichi", "weight": 14, "quip": true},
+        {"id": "chukichi", "weight": 14, "quip": true, "legacy": 1},
+        {"id": "shokichi", "weight": 14, "quip": true, "legacy": 2},
+        {"id": "hankichi", "weight": 10, "quip": true},
+        {"id": "suekichi", "weight": 10, "quip": true, "legacy": 3},
+        {"id": "sueshokichi", "weight": 8, "quip": true},
+        {"id": "kyo", "weight": 8, "quip": true, "legacy": 4},
+        {"id": "shokyo", "weight": 8, "quip": true},
+        {"id": "daikyo", "weight": 3, "quip": true}
+      ]
+    }
+  }
+}

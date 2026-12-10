@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FeatsData",
+  "description": "`shared/data/feats.json`：挑戰成就的規則（`features/feats.js`）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["feats"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "feats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["countdown", "homework", "collect", "eggs", "cards", "toys", "sensorRadius", "octoberRooms", "plazaStalls"],
+      "properties": {
+        "countdown": {"type": "object", "additionalProperties": {"type": "number"}},
+        "homework": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scene", "objects"],
+          "properties": {"scene": {"type": "string"}, "objects": {"type": "array", "items": {"type": "string"}}}
+        },
+        "collect": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["prize"],
+            "properties": {"prize": {"type": "string"}}
+          }
+        },
+        "eggs": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "cards": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["card", "egg"],
+            "properties": {"card": {"type": "string"}, "egg": {"type": "string"}}
+          }
+        },
+        "toys": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scene", "object", "line"],
+            "properties": {
+              "scene": {"type": "string"},
+              "object": {"type": "string"},
+              "line": {"type": "number"},
+              "egg": {"type": "string"}
+            }
+          }
+        },
+        "sensorRadius": {"type": "number"},
+        "octoberRooms": {"type": "array", "items": {"type": "string"}},
+        "plazaStalls": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
