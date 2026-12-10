@@ -409,7 +409,9 @@ describe('開發者小房間：點唱機', () => {
     expect(obj.exhibit ?? obj.extra ?? obj.cut ?? obj.corner).toBeUndefined();
     const flags = [...room.exhibits, ...room.extras].map((e) => e.flag);
     expect(flags.some((f) => f.includes('jukebox'))).toBe(false);
-    expect(room.rejects.some((r) => r.id.includes('jukebox'))).toBe(false);
+    expect(room.crate.pool).not.toContain('jukebox');
+    expect(room.crate.pool).not.toContain('jukebox-drafts');
+    expect(room.crate.notes).toContain('jukebox-drafts');
   });
 
   describe('播放器（createJukebox）', () => {
@@ -489,14 +491,13 @@ describe('開發者小房間：點唱機', () => {
 });
 
 describe('告示板：original-music（12/10）', () => {
-  it('接在 game-name 後面，格式跟 game-name 一樣，兩種語言都有', () => {
-    const ids = content.devroom.timeline.map((n) => n.id);
-    expect(ids.indexOf('original-music')).toBe(ids.indexOf('game-name') + 1);
+  it('在遊戲命名至上線之間，格式跟 game-name 一樣，兩種語言都有', () => {
     const node = content.devroom.timeline.find((n) => n.id === 'original-music');
     const ref = content.devroom.timeline.find((n) => n.id === 'game-name');
     expect(Object.keys(node).sort()).toEqual(Object.keys(ref).sort());
     expect(node.at.startsWith('2026-12-10')).toBe(true);
-    expect(node.milestone).toBe('playtest');
+    expect(node.at > ref.at).toBe(true);
+    expect(node.milestone).toBe('prelaunch');
     for (const lang of ['zh-TW', 'en']) {
       const tl = dicts[lang].devroom.tl['original-music'];
       expect(typeof tl.title).toBe('string');

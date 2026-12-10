@@ -62,9 +62,9 @@ describe('開發者房間告示板：Alex 那一筆', () => {
   it('公開版接在 ach-icons 後面，兩種語言都寫 Alex 與 Pixel Postmortem，沒有別的名字', () => {
     const ids = content.devroom.timeline.map((n) => n.id);
     const node = content.devroom.timeline[ids.indexOf('game-name')];
-    expect(ids.indexOf('game-name')).toBe(ids.indexOf('ach-icons') + 1); // 後面接 MU1 的 original-music
+    expect(ids.indexOf('game-name')).toBeGreaterThan(ids.indexOf('ach-icons'));
     expect(node.id).toBe('game-name');
-    expect(node.milestone).toBe('playtest');
+    expect(node.milestone).toBe('prelaunch');
     expect(node.showTime).toBe(false);
     for (const lang of LANGS) {
       const title = lookup(dicts[lang], node.title);

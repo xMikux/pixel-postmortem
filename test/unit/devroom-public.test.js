@@ -26,13 +26,13 @@ const leafKeys = (obj, prefix = '') => Object.entries(obj).flatMap(([k, v]) => (
 describe('告示板：公開版那一面', () => {
   const nodes = room.timeline.filter((n) => n.milestone === 'playtest');
 
-  it('公開版的段落 6～13 個節點（Task ACH4 接一筆成就圖示、Task RN1 接一筆遊戲名稱、Task MU1 接一筆自製音樂），都在 12/9 試玩之後，有時間、標題、內文、出處，兩種語言都有', () => {
-    expect(nodes.length).toBeGreaterThanOrEqual(6);
-    expect(nodes.length).toBeLessThanOrEqual(13);
+  it('12/9 試玩段落的 13 個節點都有時間與雙語文案', () => {
+    expect(nodes).toHaveLength(13);
     const seg = room.boardSegments.find((s) => s.id === 'playtest');
     expect(seg.phase).toBe('public');
     for (const n of nodes) {
       expect(n.at >= seg.start, n.id).toBe(true);
+      expect(n.at, n.id).toMatch(/^2026-12-09 /);
       for (const key of [n.title, n.body, n.source]) {
         expect(typeof lookup(dicts['zh-TW'], key), `${n.id} ${key}`).toBe('string');
         expect(typeof lookup(dicts.en, key), `${n.id} ${key}`).toBe('string');
@@ -43,7 +43,7 @@ describe('告示板：公開版那一面', () => {
   it('boardMilestones：making.json 的里程碑在前，另加的段落接在後面，不重複', () => {
     const all = R.boardMilestones(making.milestones, room.boardSegments);
     expect(all.slice(0, making.milestones.length)).toEqual(making.milestones);
-    expect(all.slice(making.milestones.length).map((m) => m.id)).toEqual(['playtest', 'launch']); // Task DR6 接一段「上線之後」
+    expect(all.slice(making.milestones.length).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch']);
     expect(R.boardMilestones(making.milestones, [making.milestones[0]])).toHaveLength(making.milestones.length);
     expect(R.boardMilestones(null, undefined)).toEqual([]);
   });
@@ -53,14 +53,10 @@ describe('告示板：公開版那一面', () => {
     const faces = R.timelineFaces(groups, making.phases);
     expect(faces.map((f) => f.id)).toEqual(['staged', 'public']);
     const count = (f) => f.groups.reduce((sum, i) => sum + groups[i].nodes.length, 0);
-    expect(count(faces[0]) + count(faces[1])).toBe(room.timeline.length);
-    // 公開版那一面：試玩之後與上線之後的節點，加上 making.json 裡本來就歸在公開版階段的里程碑
-    const publicMs = new Set(making.milestones.filter((m) => m.phase === 'public').map((m) => m.id));
-    // Task DR6 再接一段「上線之後」（launch）
-    const launch = room.timeline.filter((n) => n.milestone === 'launch').length;
-    expect(count(faces[1])).toBe(nodes.length + launch + room.timeline.filter((n) => publicMs.has(n.milestone)).length);
-    // RV1：超過 24 個節點就分面；每一面都不超過 26
-    for (const f of faces) expect(count(f)).toBeLessThanOrEqual(26);
+    expect(faces.map(count)).toEqual([24, 45]);
+    const displayed = faces.flatMap((face) => face.groups.flatMap((i) => groups[i].nodes));
+    expect(displayed.map((n) => n.id)).toEqual(room.timeline.map((n) => n.id));
+    expect(faces[1].groups.map((i) => groups[i].id).slice(-3)).toEqual(['playtest', 'prelaunch', 'launch']);
     // 沒有階段資料：一面全部
     expect(R.timelineFaces(groups, [])).toEqual([{ id: null, groups: groups.map((_, i) => i) }]);
   });

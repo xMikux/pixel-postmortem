@@ -1210,6 +1210,20 @@
           640,
           360
         ]
+      },
+      "rej-jukebox-a": {
+        "file": "rejects/jukebox-a.png",
+        "size": [
+          48,
+          64
+        ]
+      },
+      "rej-jukebox-c": {
+        "file": "rejects/jukebox-c.png",
+        "size": [
+          48,
+          64
+        ]
       }
     },
     "exhibits": [
@@ -2174,6 +2188,27 @@
         "by": "devroom.quote.noTerms.by",
         "lang": "zh-TW",
         "source": "devroom.src.chat"
+      },
+      "truthTastesBitter": {
+        "date": "2026-12-09",
+        "text": "devroom.quote.truthTastesBitter.text",
+        "by": "devroom.quote.truthTastesBitter.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.playtest"
+      },
+      "onePanelExit": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.onePanelExit.text",
+        "by": "devroom.quote.onePanelExit.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.devlog"
+      },
+      "reusePlaza": {
+        "date": "2026-12-11",
+        "text": "devroom.quote.reusePlaza.text",
+        "by": "devroom.quote.reusePlaza.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.devlog"
       }
     },
     "spot": {
@@ -2885,6 +2920,22 @@
           "rej-causes-a",
           "rej-causes-c"
         ]
+      },
+      {
+        "id": "jukebox-drafts",
+        "img": "rej-jukebox-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.jukeboxDrafts",
+        "name": "devroom.reject.jukebox-drafts.name",
+        "reason": "devroom.reject.jukebox-drafts.reason",
+        "peek": false,
+        "line": "devroom.reject.jukebox-drafts.line",
+        "imgs": [
+          "rej-jukebox-a",
+          "rej-jukebox-c"
+        ]
       }
     ],
     "papers": [
@@ -3333,6 +3384,17 @@
         "exhibit": "plaque"
       },
       {
+        "id": "replay-files",
+        "at": "2026-12-09 08:41",
+        "showTime": false,
+        "milestone": "chapters",
+        "title": "devroom.tl.replay-files.title",
+        "body": "devroom.tl.replay-files.body",
+        "quote": null,
+        "source": "devroom.src.publicDesign",
+        "exhibit": null
+      },
+      {
         "id": "slime",
         "at": "2026-12-09 09:40",
         "showTime": false,
@@ -3344,6 +3406,83 @@
         "exhibit": "crate"
       },
       {
+        "id": "defense-choices",
+        "at": "2026-12-09 09:42",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.defense-choices.title",
+        "body": "devroom.tl.defense-choices.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "festival-clock",
+        "at": "2026-12-09 09:44",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.festival-clock.title",
+        "body": "devroom.tl.festival-clock.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "map-fold",
+        "at": "2026-12-09 09:48",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.map-fold.title",
+        "body": "devroom.tl.map-fold.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "egg-index",
+        "at": "2026-12-09 09:52",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.egg-index.title",
+        "body": "devroom.tl.egg-index.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "fireflies",
+        "at": "2026-12-09 09:56",
+        "showTime": false,
+        "milestone": "tasks",
+        "title": "devroom.tl.fireflies.title",
+        "body": "devroom.tl.fireflies.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "walk-around",
+        "at": "2026-12-09 14:34",
+        "showTime": false,
+        "milestone": "integrate",
+        "title": "devroom.tl.walk-around.title",
+        "body": "devroom.tl.walk-around.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "ema-record",
+        "at": "2026-12-09 15:45",
+        "showTime": false,
+        "milestone": "integrate",
+        "title": "devroom.tl.ema-record.title",
+        "body": "devroom.tl.ema-record.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
         "id": "playtest28",
         "at": "2026-12-09 19:05",
         "showTime": true,
@@ -3351,6 +3490,17 @@
         "title": "devroom.tl.playtest28.title",
         "body": "devroom.tl.playtest28.body",
         "quote": "playtestMore",
+        "source": "devroom.src.playtest",
+        "exhibit": null
+      },
+      {
+        "id": "fewer-taps",
+        "at": "2026-12-09 19:39",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.fewer-taps.title",
+        "body": "devroom.tl.fewer-taps.body",
+        "quote": null,
         "source": "devroom.src.playtest",
         "exhibit": null
       },
@@ -3366,6 +3516,17 @@
         "exhibit": null
       },
       {
+        "id": "dragon-snacks",
+        "at": "2026-12-09 20:02",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.dragon-snacks.title",
+        "body": "devroom.tl.dragon-snacks.body",
+        "quote": "truthTastesBitter",
+        "source": "devroom.src.playtest",
+        "exhibit": null
+      },
+      {
         "id": "feats",
         "at": "2026-12-09 20:10",
         "showTime": false,
@@ -3374,6 +3535,17 @@
         "body": "devroom.tl.feats.body",
         "quote": "feats",
         "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "toys-return",
+        "at": "2026-12-09 20:13",
+        "showTime": false,
+        "milestone": "playtest",
+        "title": "devroom.tl.toys-return.title",
+        "body": "devroom.tl.toys-return.body",
+        "quote": null,
+        "source": "devroom.src.playtest",
         "exhibit": null
       },
       {
@@ -3454,10 +3626,65 @@
         "exhibit": "board"
       },
       {
+        "id": "pixel-scale",
+        "at": "2026-12-10 02:00",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.pixel-scale.title",
+        "body": "devroom.tl.pixel-scale.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "capsules-and-fortunes",
+        "at": "2026-12-10 02:01",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.capsules-and-fortunes.title",
+        "body": "devroom.tl.capsules-and-fortunes.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "lobby-drill",
+        "at": "2026-12-10 02:02",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.lobby-drill.title",
+        "body": "devroom.tl.lobby-drill.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "replay-pacing",
+        "at": "2026-12-10 10:00",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.replay-pacing.title",
+        "body": "devroom.tl.replay-pacing.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "collection-home",
+        "at": "2026-12-10 11:00",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.collection-home.title",
+        "body": "devroom.tl.collection-home.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
         "id": "ach-icons",
         "at": "2026-12-10 12:00",
         "showTime": false,
-        "milestone": "playtest",
+        "milestone": "prelaunch",
         "title": "devroom.tl.ach-icons.title",
         "body": "devroom.tl.ach-icons.body",
         "quote": null,
@@ -3466,9 +3693,9 @@
       },
       {
         "id": "game-name",
-        "at": "2026-12-10 18:00",
+        "at": "2026-12-10 14:00",
         "showTime": false,
-        "milestone": "playtest",
+        "milestone": "prelaunch",
         "title": "devroom.tl.game-name.title",
         "body": "devroom.tl.game-name.body",
         "quote": null,
@@ -3476,14 +3703,47 @@
         "exhibit": null
       },
       {
-        "id": "original-music",
-        "at": "2026-12-10 20:00",
+        "id": "source-egg",
+        "at": "2026-12-10 14:51",
         "showTime": false,
-        "milestone": "playtest",
+        "milestone": "prelaunch",
+        "title": "devroom.tl.source-egg.title",
+        "body": "devroom.tl.source-egg.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "phone-sound",
+        "at": "2026-12-10 14:52",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.phone-sound.title",
+        "body": "devroom.tl.phone-sound.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "original-music",
+        "at": "2026-12-10 15:00",
+        "showTime": false,
+        "milestone": "prelaunch",
         "title": "devroom.tl.original-music.title",
         "body": "devroom.tl.original-music.body",
         "quote": null,
         "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "single-exit",
+        "at": "2026-12-10 17:18",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.single-exit.title",
+        "body": "devroom.tl.single-exit.body",
+        "quote": "onePanelExit",
+        "source": "devroom.src.devlog",
         "exhibit": null
       },
       {
@@ -3595,6 +3855,17 @@
         "quote": null,
         "source": "devroom.src.devlog",
         "exhibit": "basket"
+      },
+      {
+        "id": "plaza-layout",
+        "at": "2026-12-11 01:32",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.plaza-layout.title",
+        "body": "devroom.tl.plaza-layout.body",
+        "quote": "reusePlaza",
+        "source": "devroom.src.devlog",
+        "exhibit": null
       }
     ],
     "boardSegments": [
@@ -3603,6 +3874,13 @@
         "phase": "public",
         "labelKey": "devroom.tl.seg.playtest",
         "start": "2026-12-09 19:05",
+        "end": null
+      },
+      {
+        "id": "prelaunch",
+        "phase": "public",
+        "labelKey": "devroom.tl.seg.prelaunch",
+        "start": "2026-12-10 00:00",
         "end": null
       },
       {
@@ -3913,7 +4191,8 @@
         "alley-parcels",
         "conclusion-stones",
         "sanctum-bg",
-        "causes-bg"
+        "causes-bg",
+        "jukebox-drafts"
       ],
       "achievement": "devroom-crate"
     },

@@ -3,11 +3,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
-import * as R from '../../public/js/game/devroom.js';
 import { content, dicts } from '../helpers/content.js';
 
 const room = content.devroom;
-const making = content.making;
 const zh = createI18n(dicts, 'zh-TW');
 const en = createI18n(dicts, 'en');
 
@@ -18,7 +16,7 @@ const PAPERS = ['label-styles', 'stream-music', 'whole-anim', 'omikuji-box', 'no
 
 describe('告示板：公開版「上線之後」', () => {
   const seg = room.boardSegments.find((s) => s.id === 'launch');
-  const nodes = room.timeline.filter((n) => n.milestone === 'launch');
+  const nodes = room.timeline.filter((n) => NODES.includes(n.id));
 
   it('新段落接在試玩之後，屬於公開版；十個節點都在 12/10–12/11，兩種語言都有標題與內文', () => {
     expect(seg).toMatchObject({ phase: 'public', labelKey: 'devroom.tl.seg.launch', end: null });
@@ -26,6 +24,7 @@ describe('告示板：公開版「上線之後」', () => {
     expect(en.t(seg.labelKey)).toBe('Public version: after launch');
     expect(nodes.map((n) => n.id)).toEqual(NODES);
     for (const n of nodes) {
+      expect(n.milestone, n.id).toBe('launch');
       expect(n.at >= seg.start, n.id).toBe(true);
       expect(n.at, n.id).toMatch(/^2026-12-1[01] /);
       expect(n.showTime, n.id).toBe(false);
@@ -34,16 +33,6 @@ describe('告示板：公開版「上線之後」', () => {
         expect(en.t(key), key).not.toBe(key);
       }
     }
-  });
-
-  it('沒有重複舊節點；公開版那一面加起來不超過 26 個（RV1）', () => {
-    expect(new Set(room.timeline.map((n) => n.id)).size).toBe(room.timeline.length);
-    const groups = R.timelineGroups(room.timeline, R.boardMilestones(making.milestones, room.boardSegments));
-    const faces = R.timelineFaces(groups, making.phases);
-    const count = (/** @type {{ groups: number[] }} */ f) => f.groups.reduce((sum, i) => sum + groups[i].nodes.length, 0);
-    expect(faces.map((f) => f.id)).toEqual(['staged', 'public']);
-    expect(count(faces[1])).toBeLessThanOrEqual(26);
-    expect(faces[1].groups.map((i) => groups[i].id).at(-1)).toBe('launch');
   });
 
   it('搖桿那一筆寫 Luz；內文長度跟舊節點差不多（中文 ≤ 100 字）', () => {

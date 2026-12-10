@@ -81,7 +81,9 @@
       "alleyProps": "Alley prop drafts, Dec 7",
       "devlog": "The public version's dev log",
       "stoneCandidates": "Conclusion stone candidates, Dec 10 (PixelLab)",
-      "bgCandidates": "Background candidates for the new scenes, Dec 10 (PixelLab, 640×360)"
+      "bgCandidates": "Background candidates for the new scenes, Dec 10 (PixelLab, 640×360)",
+      "tasks": "Public version plans and task reports",
+      "jukeboxDrafts": "Jukebox sketches, Dec 10 (PixelLab)"
     },
     "quote": {
       "notHuman": {
@@ -235,6 +237,18 @@
       "noTerms": {
         "text": "That could easily break their terms.",
         "by": "The maker, Dec 10 (translated)"
+      },
+      "truthTastesBitter": {
+        "text": "Truth tastes awful, and lies are sweet and delicious.",
+        "by": "The maker, Dec 9 (translated)"
+      },
+      "onePanelExit": {
+        "text": "Fix it so there aren't so many confusing things.",
+        "by": "The maker, Dec 10 (translated)"
+      },
+      "reusePlaza": {
+        "text": "We can rearrange the festival plaza now that some of it is empty. We can use those areas again.",
+        "by": "The maker, Dec 11 (translated)"
       }
     },
     "set": {
@@ -834,6 +848,11 @@
         "name": "Impact & Root Causes background candidates",
         "reason": "A, a showroom in morning light; B, a sunrise over the server room's roof; C, the server room after the incident. B won. A and C both painted in five platforms and notice boards on their own; B added nothing.",
         "line": "Impact & Root Causes background candidates"
+      },
+      "jukebox-drafts": {
+        "name": "Two jukebox sketches that didn't make it",
+        "reason": "There were three sketches for the 8-bit jukebox. B won: its dark wooden cabinet, colored lights, and small screen looked most like an old arcade machine turned into a jukebox. A and C stayed in the crate.",
+        "line": "Two unused jukebox sketches."
       }
     },
     "paperKind": {
@@ -977,7 +996,8 @@
       },
       "seg": {
         "playtest": "Public version: after the playtest",
-        "launch": "Public version: after launch"
+        "launch": "Public version: after launch",
+        "prelaunch": "Public version: getting ready to launch"
       },
       "playtest28": {
         "title": "28 notes from a playtest",
@@ -1070,6 +1090,86 @@
       "labels-kept": {
         "title": "Toy labels: compared, then kept",
         "body": "A review said main-story and Easter egg labels looked alike, so five styles were shot side by side. The maker chose to wait until the pillars moved out. In the Dec 11 reshoot the plaza was clear and the main story already stood out, so the labels stayed. The one fix: the Hilltop Sanctuary entrance's label only showed up close, so now it always shows."
+      },
+      "replay-files": {
+        "title": "Turning the incident into playable evidence",
+        "body": "The host used to move the story along. The solo version split it into two chapters and eight replays. Follow the fragments dropped by the shadow in the opening, collect 16 evidence cards, and use them to match the root causes."
+      },
+      "defense-choices": {
+        "title": "Which three defenses would you build?",
+        "body": "The live version had everyone build defenses together. Playing solo, you pick three out of six and watch the shadow retrace three routes. There are 20 combinations to try, and swapping one defense can change where the shadow stops."
+      },
+      "festival-clock": {
+        "title": "17 minutes and 16:01",
+        "body": "The Dec 8 event took about 17 minutes, which became a timed achievement in the public version. Open the game at 16:01 on Dec 8 in any year and lanterns appear over the plaza, marking the time the event began."
+      },
+      "map-fold": {
+        "title": "One map, two ways to travel",
+        "body": "On desktop, the route snakes around so you can see all the stops at once. On phones it runs straight, with the camera following your character. The trail turns gold, the next stop lights up on arrival, and reduced motion uses a still map card."
+      },
+      "egg-index": {
+        "title": "Easter eggs get a collection book",
+        "body": "The first public collection book had 52 Easter egg slots and 23 items you could hold over your head. For an early entry, watch for the little bug that runs past every 50 seconds."
+      },
+      "fireflies": {
+        "title": "The fireflies come back",
+        "body": "In a solo game, particles can react to you. Footsteps kick up dust and little lights gather around what you investigate. The alley fireflies scatter when you approach, then get curious and come back if you stand still for two and a half seconds."
+      },
+      "walk-around": {
+        "title": "Tap across the room and take the long way",
+        "body": "Early on, tapping far away sent your character straight toward the spot, where furniture could stop them. With pathfinding, they can go around obstacles, so a tap on the other side of a table works on a phone too."
+      },
+      "ema-record": {
+        "title": "34,978 clicks on the Ema Rack",
+        "body": "Dec 8 brought 42 travelers, and the count stone picked up at that day's 34,978 clicks. The Ema Rack got a six-page record with stats like Easter egg discovery rates: about 39% in the alley and under 6% in Routing Cache."
+      },
+      "fewer-taps": {
+        "title": "61 taps was too many",
+        "body": "On the first playthrough, the maker found that making a room a little harder didn't have to mean tapping over and over. User Services went from 61 taps to 18, and Internal Admin Service from 35 to 15."
+      },
+      "dragon-snacks": {
+        "title": "Lies taste sweet",
+        "body": "The maker wanted the little dragon to taste some of the claims from the incidents. Seven claims that turned out to be false became crying creatures, and three truths became bitter balls of light. As the little dragon, you can revisit every bite in the bag."
+      },
+      "toys-return": {
+        "title": "The drum, the wishing pond, and toys that talk",
+        "body": "The playtest found the lobby missing its introduction and the plaza missing its stalls. Signs, the taiko drum, and the wishing pond came back, along with the toys' old reactions: a line of text and a little sparkle as you pass."
+      },
+      "pixel-scale": {
+        "title": "Making more room for the pixels",
+        "body": "The maker found the game too small. With whole-number scaling, a 1915 × 950 window only got a 1280 × 720 game view. Fractional scaling became the default, with Pixel-perfect scaling still available in settings."
+      },
+      "capsules-and-fortunes": {
+        "title": "A golden capsule and ten fortunes",
+        "body": "The lobby machine got eight capsule prizes, including a padlock charm, a backup floppy, and the rare golden capsule. The shrine went from five fortunes to ten. You can carry a capsule prize around over your head."
+      },
+      "lobby-drill": {
+        "title": "Dodging a practice scan in the lobby",
+        "body": "The live version let everyone practice dodging a scan in the lobby. In the solo game, the first time you step into the practice area, the floor flashes red and you have two seconds to get out before it sends you back to the entrance."
+      },
+      "replay-pacing": {
+        "title": "Changing the rhythm of the replays",
+        "body": "Reviewers found the early rooms too similar and Chapter Two so easy it barely registered. The fourth room now changes which service you look for. Later a detector turns to watch the shadow, and the download points out that the real read set off no alerts."
+      },
+      "collection-home": {
+        "title": "The collection book takes over",
+        "body": "Easter eggs, items, and prizes were spread across the collection book, bag, and achievements. They moved into the book, leaving evidence cards in the bag. Most eggs now show a line and a notification, with a full panel for new items or titles."
+      },
+      "source-egg": {
+        "title": "An Easter egg for peeking at achievements",
+        "body": "Alex spotted that locked achievements could be read in the page source. The launch build encoded the achievement text in both languages and left a message for anyone who went looking. Bundling also shrank the JavaScript from 971 KB to 353 KB."
+      },
+      "phone-sound": {
+        "title": "Sound finally comes through on phones",
+        "body": "The maker's phone went quiet in-game. The first touch failed to wake up the audio, and the game never retried. Once later gestures could try again, the maker played on the same phone and finally heard the music."
+      },
+      "single-exit": {
+        "title": "One way out of each panel",
+        "body": "Evidence cards had an X up top and a button below. Would closing with the X still count as taking the card? Panels with a button now use it as the exit, while reading panels keep the X. Escape takes the same exit."
+      },
+      "plaza-layout": {
+        "title": "What goes where once the pillars are gone?",
+        "body": "Moving the pillars uphill freed the middle of the plaza. Three layouts were tried: a central square, a path that narrows toward the shrine, and separate play and rest areas. The drum and pond ended up on either side of the stone path, leaving a clear walk to the shrine."
       }
     },
     "obj": {
