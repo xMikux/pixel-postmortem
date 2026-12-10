@@ -11,6 +11,7 @@
   "include": [
     "types/**/*.d.ts",
     "public/js/engine/audio.js",
+    "public/js/engine/background-effects.js",
     "public/js/engine/dom.js",
     "public/js/engine/geom.js",
     "public/js/engine/i18n.js",

@@ -4,6 +4,18 @@
   "bg": "room-platformdb",
   "walk": [[70, 214, 499, 109], [286, 200, 68, 14]],
   "ambient": "shards",
+  "bgFx": [
+    {"kind": "blink", "rect": [112, 22, 34, 33], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.13, "periodMs": 1760, "phase": 0.08},
+    {"kind": "blink", "rect": [118, 56, 32, 32], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.12, "periodMs": 2130, "phase": 0.61},
+    {"kind": "blink", "rect": [208, 22, 27, 66], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.11, "periodMs": 1870, "phase": 0.39},
+    {"kind": "blink", "rect": [403, 22, 31, 65], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.12, "periodMs": 2280, "phase": 0.71},
+    {"kind": "blink", "rect": [494, 22, 36, 33], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.13, "periodMs": 1630, "phase": 0.24},
+    {"kind": "blink", "rect": [485, 56, 34, 32], "select": {"hue": [260, 304], "minSaturation": 0.17, "minValue": 203}, "alpha": 0.11, "periodMs": 1990, "phase": 0.53},
+    {"kind": "pulse", "rect": [283, 0, 76, 109], "select": {"hue": [178, 211], "minSaturation": 0.22, "minValue": 177}, "alpha": 0.15, "periodMs": 3200, "phase": 0.15},
+    {"kind": "pulse", "rect": [197, 145, 247, 141], "select": {"hue": [202, 219], "minSaturation": 0.28, "minValue": 220}, "alpha": 0.095, "periodMs": 3900, "phase": 0.01},
+    {"kind": "flow", "rect": [241, 31, 18, 65], "select": {"hue": [179, 224], "minSaturation": 0.28, "minValue": 187}, "alpha": 0.14, "periodMs": 2660, "phase": 0.12, "flow": {"direction": "up", "span": 4}},
+    {"kind": "flow", "rect": [381, 31, 17, 65], "select": {"hue": [179, 224], "minSaturation": 0.28, "minValue": 187}, "alpha": 0.14, "periodMs": 2970, "phase": 0.62, "flow": {"direction": "down", "span": 4}}
+  ],
   "entry": [320, 310],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 200, "y": 290, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.platformdb.intro1", "replay.platformdb.intro2"]},

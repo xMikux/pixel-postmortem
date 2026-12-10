@@ -112,6 +112,8 @@ export interface DrawView {
   /** 選到（面對）的物件；對話框、面板開著時是 null */
   focus: SceneObject | null;
   reduced?: boolean;
+  /** 遊戲特效設成「關」時略過背景光效。 */
+  bgFxOff?: boolean;
   objects?: SceneObject[];
   /** 重播中的畫法（`features/replay.js` 填） */
   replay?: any;

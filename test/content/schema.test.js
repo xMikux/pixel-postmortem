@@ -107,6 +107,15 @@ describe('schema 抓得到拼錯的欄位', () => {
     expect(errorsAfter((s) => { delete s.bg; }).join()).toContain('bg');
   });
 
+  it('檢查背景光效的區域、亮度和光帶必填參數', () => {
+    const { bgFx } = readJson(new URL('rooms/platformdb/scene.json', CONTENT_DIR));
+    expect(errorsAfter((s) => { s.bgFx = bgFx; })).toEqual([]);
+    expect(errorsAfter((s) => { s.bgFx = [{ ...bgFx[0], rect: [0.5, 0, 0, 1], alpha: 0.2 }]; }).join()).toContain('/bgFx/0/rect/0');
+    expect(errorsAfter((s) => { s.bgFx = [{ ...bgFx[0], alpha: 0.2 }]; }).join()).toContain('/bgFx/0/alpha');
+    expect(errorsAfter((s) => { s.bgFx = [{ ...bgFx[0], kind: 'flow' }]; }).join()).toContain("'flow'");
+    expect(errorsAfter((s) => { s.bgFx = [{ ...bgFx[0], flow: { direction: 'down', span: 3 } }]; }).length).toBeGreaterThan(0);
+  });
+
   it('data 檔、i18n 檔也會報錯', () => {
     const eggs = readJson(new URL('shared/data/eggs.json', CONTENT_DIR));
     eggs.eggs.list[0].scnee = 'lobby';

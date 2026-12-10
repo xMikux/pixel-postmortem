@@ -17,6 +17,11 @@
       ]
     },
     "ambient": {"description": "氣氛粒子（`fx.json` 的 `ambient`、`motion.json` 的 `ambient.types`）", "type": "string"},
+    "bgFx": {
+      "description": "從背景圖本身挑像素做局部光效（BG1）",
+      "type": "array",
+      "items": {"$ref": "scene/bg-fx.schema.json#/definitions/effect"}
+    },
     "entry": {"$ref": "common.schema.json#/definitions/vec"},
     "objects": {"type": "array", "items": {"$ref": "#/definitions/sceneObject"}},
     "replay": {"$ref": "scene/replay.schema.json#/definitions/replay"},

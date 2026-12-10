@@ -410,8 +410,9 @@ export function createFxFeature() {
       };
     },
 
-    /** 接手場景裡的氣氛粒子與灰塵（render.js 的 fxLayer 選項）。 @param {Ctx} _ctx @param {any} opts */
-    drawOptions(_ctx, opts) {
+    /** 接手場景裡的氣氛粒子與灰塵（render.js 的 fxLayer 選項）。 @param {Ctx} ctx @param {import('../../../../types/ui').DrawView} opts */
+    drawOptions(ctx, opts) {
+      if (S.level === 'off' && ctx.game.scene.bgFx?.length) return { ...opts, fxLayer, bgFxOff: true };
       return S.engine ? { ...opts, fxLayer } : opts;
     },
 

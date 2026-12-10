@@ -6,6 +6,7 @@
 // Task RF6b：drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
 import { actorPose, drawAmbient, drawBurst, emoteFrame } from './motion.js';
+import { drawBackgroundEffects } from './background-effects.js';
 import { dist } from './geom.js';
 import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
@@ -437,6 +438,7 @@ function drawBackground(f) {
   const bh = Math.round(wy(world.h)) - by0;
   if (bg) {
     ctx.drawImage(bg.img, bg.sx, bg.sy, bg.sw, bg.sh, bx0, by0, bw, bh);
+    if (scene.bgFx?.length) drawBackgroundEffects(ctx, scene.bgFx, bg, [bx0, by0, bw, bh], f);
   } else {
     ctx.fillStyle = COLORS.slate;
     ctx.fillRect(bx0, by0, bw, bh);

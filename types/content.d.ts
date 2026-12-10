@@ -184,6 +184,10 @@ export interface Scene {
    * 氣氛粒子（`fx.json` 的 `ambient`、`motion.json` 的 `ambient.types`）
    */
   ambient?: string;
+  /**
+   * 從背景圖本身挑像素做局部光效（BG1）
+   */
+  bgFx?: BackgroundEffect[];
   entry?: Vec;
   objects: SceneObject[];
   replay?: ReplayDef;
@@ -198,6 +202,63 @@ export interface Scene {
     radius?: number;
     max?: number;
   };
+}
+/**
+ * This interface was referenced by `ContentFiles`'s JSON-Schema
+ * via the `definition` "BackgroundEffect".
+ */
+export interface BackgroundEffect {
+  kind: 'blink' | 'pulse' | 'flow';
+  /**
+   * 背景圖內的 [左、上、寬、高]，單位為原圖像素
+   *
+   * @minItems 4
+   * @maxItems 4
+   */
+  rect: [number, number, number, number];
+  select: BackgroundPixelSelection;
+  /**
+   * 加亮上限
+   */
+  alpha: number;
+  /**
+   * 週期，單位為毫秒
+   */
+  periodMs: number;
+  /**
+   * 相位偏移，以一個週期為 1，預設 0
+   */
+  phase?: number;
+  flow?: BackgroundFlow;
+}
+/**
+ * This interface was referenced by `ContentFiles`'s JSON-Schema
+ * via the `definition` "BackgroundPixelSelection".
+ */
+export interface BackgroundPixelSelection {
+  /**
+   * HSV 色相起訖角度；起點大於終點代表跨過 0 度
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  hue: [number, number];
+  minSaturation: number;
+  /**
+   * HSV 明度的 RGB 最大通道門檻
+   */
+  minValue: number;
+}
+/**
+ * This interface was referenced by `ContentFiles`'s JSON-Schema
+ * via the `definition` "BackgroundFlow".
+ */
+export interface BackgroundFlow {
+  direction: 'up' | 'down' | 'left' | 'right';
+  /**
+   * 三段光帶中每一段的寬度，單位為原圖像素
+   */
+  span: number;
 }
 /**
  * 場景裡的一件物件（內容檔寫的欄位）。核心看得懂的欄位見 docs/architecture.md「場景的選填欄位」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。

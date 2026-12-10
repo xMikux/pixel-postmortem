@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BackgroundEffectFields",
+  "definitions": {
+    "effect": {
+      "title": "BackgroundEffect",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "rect", "select", "alpha", "periodMs"],
+      "properties": {
+        "kind": {"enum": ["blink", "pulse", "flow"]},
+        "rect": {
+          "description": "背景圖內的 [左、上、寬、高]，單位為原圖像素",
+          "type": "array",
+          "items": [
+            {"type": "integer", "minimum": 0},
+            {"type": "integer", "minimum": 0},
+            {"type": "integer", "minimum": 1},
+            {"type": "integer", "minimum": 1}
+          ],
+          "minItems": 4,
+          "maxItems": 4,
+          "additionalItems": false
+        },
+        "select": {"$ref": "#/definitions/selection"},
+        "alpha": {"description": "加亮上限", "type": "number", "minimum": 0, "maximum": 0.15},
+        "periodMs": {"description": "週期，單位為毫秒", "type": "integer", "minimum": 100},
+        "phase": {"description": "相位偏移，以一個週期為 1，預設 0", "type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "flow": {"$ref": "#/definitions/flow"}
+      },
+      "if": {"properties": {"kind": {"const": "flow"}}},
+      "then": {"required": ["flow"], "properties": {"flow": {}}},
+      "else": {"not": {"required": ["flow"], "properties": {"flow": {}}}}
+    },
+    "selection": {
+      "title": "BackgroundPixelSelection",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hue", "minSaturation", "minValue"],
+      "properties": {
+        "hue": {
+          "description": "HSV 色相起訖角度；起點大於終點代表跨過 0 度",
+          "type": "array",
+          "items": [{"type": "number", "minimum": 0, "maximum": 360}, {"type": "number", "minimum": 0, "maximum": 360}],
+          "minItems": 2,
+          "maxItems": 2,
+          "additionalItems": false
+        },
+        "minSaturation": {"type": "number", "minimum": 0, "maximum": 1},
+        "minValue": {"description": "HSV 明度的 RGB 最大通道門檻", "type": "integer", "minimum": 1, "maximum": 255}
+      }
+    },
+    "flow": {
+      "title": "BackgroundFlow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "span"],
+      "properties": {
+        "direction": {"enum": ["up", "down", "left", "right"]},
+        "span": {"description": "三段光帶中每一段的寬度，單位為原圖像素", "type": "integer", "minimum": 1}
+      }
+    }
+  }
+}
