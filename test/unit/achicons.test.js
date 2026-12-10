@@ -178,7 +178,9 @@ describe('開發者房間的時間軸：成就圖示是 Luz 的建議', () => {
     expect(node).toBeTruthy();
     expect(node.milestone).toBe('playtest');
     const ids = content.devroom.timeline.map((n) => n.id);
-    expect(ids.slice(-3)).toEqual(['ach-icons', 'game-name', 'original-music']); // 後面接了 RN1 的 game-name、MU1 的 original-music
+    const at = ids.indexOf('ach-icons');
+    expect(ids.slice(at, at + 3)).toEqual(['ach-icons', 'game-name', 'original-music']); // 後面接了 RN1 的 game-name、MU1 的 original-music
+    expect(content.devroom.timeline.filter((n) => n.milestone === 'playtest').at(-1).id).toBe('original-music'); // 再後面是 DR6 的「上線之後」段落
     for (const lang of ['zh-TW', 'en']) {
       expect(lookup(dicts[lang], node.title)).toMatch(/Luz/);
       expect(lookup(dicts[lang], node.body)).toMatch(/Luz/);

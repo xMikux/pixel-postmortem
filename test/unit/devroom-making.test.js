@@ -217,25 +217,25 @@ describe('PixelLab 實付費用（MK1）', () => {
     expect(formatUsd(data.cost.art.total)).toBe(formatUsd(making.costUsd.all + 12.6));
   });
 
-  it('PixelLab 次數是帳號上的生成次數（FX25）：1,762 次付費 + 40 次試用 = 1,802，附查詢日期；畫面與謊言的真相都這樣寫', () => {
-    expect(making.counts.pixellabGenerations).toBe(1802);
+  it('PixelLab 次數是帳號上的生成次數（FX25）：1,915 次付費 + 40 次試用 = 1,955（12/11 查帳），附查詢日期；畫面與謊言的真相都這樣寫', () => {
+    expect(making.counts.pixellabGenerations).toBe(1955);
     expect(making.counts.pixellabTrial).toBe(40);
-    expect(making.counts.pixellabGenerations - making.counts.pixellabTrial).toBe(1762);
-    expect(making.counts.pixellabChecked).toBe('2026-12-10');
+    expect(making.counts.pixellabGenerations - making.counts.pixellabTrial).toBe(1915);
+    expect(making.counts.pixellabChecked).toBe('2026-12-11');
     expect(making.counts).not.toHaveProperty('pixellabCalls'); // 舊的 384 是「對話裡呼叫工具的次數」，不是生成次數
     for (const phase of making.phases) expect(phase).not.toHaveProperty('pixellabCalls');
     for (const lang of LANGS) {
       const { t } = createI18n(dicts, lang);
       const shown = renderScreen({ making, devroom: { making: { showCost: true } } }, 2, lang);
-      expect(shown.text, lang).toContain('1,802');
-      expect(shown.text, lang).toContain('2026-12-10');
+      expect(shown.text, lang).toContain('1,955');
+      expect(shown.text, lang).toContain('2026-12-11');
       expect(shown.text, lang).not.toContain('384');
       expect(t('making.notes.pixellab'), lang).not.toMatch(/呼叫|tool calls/);
       expect(t('making.notes.pixellab'), lang).toContain('40');
-      expect(t('devroom.lie.hand-drawn.truth', { calls: '1,802' }), lang).toMatch(/1,802.*(試用|trial)/);
+      expect(t('devroom.lie.hand-drawn.truth', { calls: '1,955' }), lang).toMatch(/1,955.*(試用|trial)/);
     }
     const first = renderScreen({ making, devroom: { making: { showCost: false } } }, 0, 'zh-TW');
-    expect(first.text).toContain('1,802');
+    expect(first.text).toContain('1,955');
   });
 
   it('沒給 allWithArt 就自己加：預估 + 實付', () => {

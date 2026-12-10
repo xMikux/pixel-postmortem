@@ -1168,6 +1168,48 @@
           48,
           48
         ]
+      },
+      "rej-conclusion-stone-b": {
+        "file": "rejects/conclusion-stone-b.png",
+        "size": [
+          40,
+          64
+        ]
+      },
+      "rej-conclusion-stone-c": {
+        "file": "rejects/conclusion-stone-c.png",
+        "size": [
+          40,
+          64
+        ]
+      },
+      "rej-sanctum-a": {
+        "file": "rejects/sanctum-a.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "rej-sanctum-b": {
+        "file": "rejects/sanctum-b.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "rej-causes-a": {
+        "file": "rejects/causes-a.png",
+        "size": [
+          640,
+          360
+        ]
+      },
+      "rej-causes-c": {
+        "file": "rejects/causes-c.png",
+        "size": [
+          640,
+          360
+        ]
       }
     },
     "exhibits": [
@@ -2104,6 +2146,34 @@
         "by": "devroom.quote.rejectsAll.by",
         "lang": "zh-TW",
         "source": "devroom.src.chat"
+      },
+      "bothLangs": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.bothLangs.text",
+        "by": "devroom.quote.bothLangs.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "ownMap": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.ownMap.text",
+        "by": "devroom.quote.ownMap.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "tryServer": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.tryServer.text",
+        "by": "devroom.quote.tryServer.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
+      },
+      "noTerms": {
+        "date": "2026-12-10",
+        "text": "devroom.quote.noTerms.text",
+        "by": "devroom.quote.noTerms.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.chat"
       }
     },
     "spot": {
@@ -2767,6 +2837,54 @@
           "rej-alley-parcel-3",
           "rej-alley-parcel-4"
         ]
+      },
+      {
+        "id": "conclusion-stones",
+        "img": "rej-conclusion-stone-b",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.stoneCandidates",
+        "name": "devroom.reject.conclusion-stones.name",
+        "reason": "devroom.reject.conclusion-stones.reason",
+        "peek": false,
+        "line": "devroom.reject.conclusion-stones.line",
+        "imgs": [
+          "rej-conclusion-stone-b",
+          "rej-conclusion-stone-c"
+        ]
+      },
+      {
+        "id": "sanctum-bg",
+        "img": "rej-sanctum-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.bgCandidates",
+        "name": "devroom.reject.sanctum-bg.name",
+        "reason": "devroom.reject.sanctum-bg.reason",
+        "peek": false,
+        "line": "devroom.reject.sanctum-bg.line",
+        "imgs": [
+          "rej-sanctum-a",
+          "rej-sanctum-b"
+        ]
+      },
+      {
+        "id": "causes-bg",
+        "img": "rej-causes-a",
+        "walk": null,
+        "frames": 1,
+        "date": "2026-12-10",
+        "source": "devroom.src.bgCandidates",
+        "name": "devroom.reject.causes-bg.name",
+        "reason": "devroom.reject.causes-bg.reason",
+        "peek": false,
+        "line": "devroom.reject.causes-bg.line",
+        "imgs": [
+          "rej-causes-a",
+          "rej-causes-c"
+        ]
       }
     ],
     "papers": [
@@ -2893,6 +3011,49 @@
         "text": "devroom.paper.festival-tub",
         "img": "rej-festival-tub",
         "quote": "goldfishTub"
+      },
+      {
+        "id": "label-styles",
+        "kind": "idea",
+        "date": "2026-12-11",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.label-styles"
+      },
+      {
+        "id": "stream-music",
+        "kind": "story",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.stream-music"
+      },
+      {
+        "id": "whole-anim",
+        "kind": "idea",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.whole-anim"
+      },
+      {
+        "id": "omikuji-box",
+        "kind": "story",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.omikuji-box"
+      },
+      {
+        "id": "no-tracking",
+        "kind": "idea",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.no-tracking",
+        "quote": "noTerms"
+      },
+      {
+        "id": "no-rewrite",
+        "kind": "idea",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.no-rewrite"
       }
     ],
     "timeline": [
@@ -3324,6 +3485,116 @@
         "quote": null,
         "source": "devroom.src.reports",
         "exhibit": null
+      },
+      {
+        "id": "joystick",
+        "at": "2026-12-10 20:01",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.joystick.title",
+        "body": "devroom.tl.joystick.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "version",
+        "at": "2026-12-10 20:02",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.version.title",
+        "body": "devroom.tl.version.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "analytics",
+        "at": "2026-12-10 20:03",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.analytics.title",
+        "body": "devroom.tl.analytics.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": "basket"
+      },
+      {
+        "id": "share-preview",
+        "at": "2026-12-10 20:04",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.share-preview.title",
+        "body": "devroom.tl.share-preview.body",
+        "quote": "bothLangs",
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "sanctum",
+        "at": "2026-12-10 20:09",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.sanctum.title",
+        "body": "devroom.tl.sanctum.body",
+        "quote": "ownMap",
+        "source": "devroom.src.devlog",
+        "exhibit": "crate"
+      },
+      {
+        "id": "causes-sunrise",
+        "at": "2026-12-10 20:10",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.causes-sunrise.title",
+        "body": "devroom.tl.causes-sunrise.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": "crate"
+      },
+      {
+        "id": "dialog-frame",
+        "at": "2026-12-10 21:14",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.dialog-frame.title",
+        "body": "devroom.tl.dialog-frame.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "opus",
+        "at": "2026-12-10 21:15",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.opus.title",
+        "body": "devroom.tl.opus.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": "basket"
+      },
+      {
+        "id": "moving-bg",
+        "at": "2026-12-10 22:13",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.moving-bg.title",
+        "body": "devroom.tl.moving-bg.body",
+        "quote": "tryServer",
+        "source": "devroom.src.devlog",
+        "exhibit": "basket"
+      },
+      {
+        "id": "labels-kept",
+        "at": "2026-12-11 01:00",
+        "showTime": false,
+        "milestone": "launch",
+        "title": "devroom.tl.labels-kept.title",
+        "body": "devroom.tl.labels-kept.body",
+        "quote": null,
+        "source": "devroom.src.devlog",
+        "exhibit": "basket"
       }
     ],
     "boardSegments": [
@@ -3332,6 +3603,13 @@
         "phase": "public",
         "labelKey": "devroom.tl.seg.playtest",
         "start": "2026-12-09 19:05",
+        "end": null
+      },
+      {
+        "id": "launch",
+        "phase": "public",
+        "labelKey": "devroom.tl.seg.launch",
+        "start": "2026-12-10 17:18",
         "end": null
       }
     ],
@@ -3632,7 +3910,10 @@
         "room-props",
         "door-marks",
         "truth-a",
-        "alley-parcels"
+        "alley-parcels",
+        "conclusion-stones",
+        "sanctum-bg",
+        "causes-bg"
       ],
       "achievement": "devroom-crate"
     },

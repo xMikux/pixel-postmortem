@@ -240,7 +240,7 @@ describe('R4：背包＝證據卡、圖鑑＝所有收集、成就面板一行',
     const minus = structuredClone(save);
     minus.ext.stalls.prizes.omikuji.pop();
     expect(collectionUnlocks(content, minus, {})).not.toContain(COLLECT_ALL);
-    expect(collectionTotal(collectionProgress(content, save)).total).toBe(186);
+    expect(collectionTotal(collectionProgress(content, save)).total).toBe(192);
   });
 
   it('成就面板的收集：一行「收集 n / N」＋「打開圖鑑」（不再一類一行）', () => {

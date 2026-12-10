@@ -78,7 +78,10 @@
       "goldfish": "Goldfish tub and prize tests, evening of Dec 9",
       "devroomProps": "Furniture tests for this room, Dec 9",
       "mapTool": "A sample made with PixelLab's map tool, early Dec 7",
-      "alleyProps": "Alley prop drafts, Dec 7"
+      "alleyProps": "Alley prop drafts, Dec 7",
+      "devlog": "The public version's dev log",
+      "stoneCandidates": "Conclusion stone candidates, Dec 10 (PixelLab)",
+      "bgCandidates": "Background candidates for the new scenes, Dec 10 (PixelLab, 640×360)"
     },
     "quote": {
       "notHuman": {
@@ -215,6 +218,22 @@
       },
       "rejectsAll": {
         "text": "The rejected drafts can all go into the Developer's Den.",
+        "by": "The maker, Dec 10 (translated)"
+      },
+      "bothLangs": {
+        "text": "Looks good. Can we do both Chinese and English?",
+        "by": "The maker, Dec 10 (translated)"
+      },
+      "ownMap": {
+        "text": "They could probably go on a map of their own.",
+        "by": "The maker, Dec 10 (translated)"
+      },
+      "tryServer": {
+        "text": "Try it in a server room.",
+        "by": "The maker, Dec 10 (translated)"
+      },
+      "noTerms": {
+        "text": "That could easily break their terms.",
         "by": "The maker, Dec 10 (translated)"
       }
     },
@@ -800,6 +819,21 @@
         "name": "Alley parcels, mailboxes, and boxes",
         "reason": "The \"parcel of unknown origin\" in the alley had four versions, plus three mailboxes and two boxes. The parcel in the game looks most like the third version, later redrawn to glow. Why the others weren't picked, nobody wrote down.",
         "line": "Sender: unknown."
+      },
+      "conclusion-stones": {
+        "name": "Conclusion stone candidates",
+        "reason": "Three candidates: (a) a dark green stone with a shimenawa rope and paper streamers, (b) a crystal obelisk, and (c) a stone tablet. The maker wanted one that suited a shrine and picked (a). These two are (b) and (c).",
+        "line": "Conclusion stone candidates"
+      },
+      "sanctum-bg": {
+        "name": "Hilltop Sanctuary background candidates",
+        "reason": "A, an inner stone garden; B, a dry rock garden; C, a hilltop sanctuary. C won. B is the AI being too helpful: it painted the pillars and the stone right into the background, when they need to be objects you can tap.",
+        "line": "Hilltop Sanctuary background candidates"
+      },
+      "causes-bg": {
+        "name": "Impact & Root Causes background candidates",
+        "reason": "A, a showroom in morning light; B, a sunrise over the server room's roof; C, the server room after the incident. B won. A and C both painted in five platforms and notice boards on their own; B added nothing.",
+        "line": "Impact & Root Causes background candidates"
       }
     },
     "paperKind": {
@@ -823,7 +857,13 @@
       "veto": "The maker's rule for the AI: if something can't be done, say no outright instead of agreeing to everything.",
       "trial": "PixelLab's 40 free trial generations ran out on the first afternoon, so it was time for a paid plan.",
       "festival-patch": "The Easter egg bits pasted onto the original Festival Plaza background (the goldfish basin, the fortune box, the little fork) didn't match in color or perspective. On Dec 9 those spots were redrawn with PixelLab and only those patches were put back. This is the background before the redraw.",
-      "festival-tub": "The goldfish tub was painted into the background, away from where you could tap. On the evening of Dec 9 it was painted out and made into an object of its own. This is the background before that."
+      "festival-tub": "The goldfish tub was painted into the background, away from where you could tap. On the evening of Dec 9 it was painted out and made into an object of its own. This is the background before that.",
+      "label-styles": "Four ways to tone down the toy labels: A, faded; B, smaller text; C, both; D, shown only up close. The comparison shots were all taken, and in the end none of them was used.",
+      "stream-music": "Streaming the music through <audio> was tried too: sound in 129 ms, much faster than decoding a whole track. But streaming loses the sample-exact loop points and the fades, so tracks are still decoded in full, and the next room's music is fetched ahead of time while the game is idle.",
+      "whole-anim": "Redrawing whole backgrounds as animations: one 640×360 picture costs 25 PixelLab credits, only about 85 were left, and frame-by-frame generation jitters. The backgrounds got small light effects made from their own pixels instead.",
+      "omikuji-box": "Once the shrine steps became the entrance to the Hilltop Sanctuary, the fortune box beside them overlapped the entrance's tap area. The first attempt moved the fortunes into a cardboard box in the middle of the plaza. That was sent back after a look at the screenshots, and the fortune box in the background came back.",
+      "no-tracking": "Stats we never collected: audio state and JavaScript errors. The maker worried those two might run into the analytics service's terms.",
+      "no-rewrite": "Rewriting in TypeScript, Astro, or Phaser: all looked into, none adopted. The code got JSDoc type checks and an esbuild bundle instead."
     },
     "making": {
       "revTitle": "The development numbers in the credits changed {n} times on show day",
@@ -936,7 +976,8 @@
         "body": "The first counting stone for the public version looked like a green slime, so it was redrawn."
       },
       "seg": {
-        "playtest": "Public version: after the playtest"
+        "playtest": "Public version: after the playtest",
+        "launch": "Public version: after launch"
       },
       "playtest28": {
         "title": "28 notes from a playtest",
@@ -989,6 +1030,46 @@
       "original-music": {
         "title": "Home-made 8-bit music",
         "body": "Intro, travel and level-clear music: candidates synthesized in code, then picked: the noir intro, the detective-steps travel theme, and the \"solved\" clear jingle (with a matching fail jingle). The ones that didn't make it are in the jukebox."
+      },
+      "joystick": {
+        "title": "A phone joystick: Luz's idea",
+        "body": "Luz said phones needed a virtual joystick, and the investigate button should dismiss dialogue too. Drag on the left half and a joystick appears; during dialogue the button becomes \"Next.\" Then the joystick turned out frozen inside Log Fragments: the spec had switched it off during replays, exactly where you walk the most."
+      },
+      "version": {
+        "title": "Version number and footer badge",
+        "body": "The About page got a version number, and an open tab that spots a new version shows a notice with that commit's title, so commit titles now have to be written for players. The empty left side of the footer got a \"HOSTED ON / Cloudflare Pages\" badge, text only, as the trademark rules require."
+      },
+      "analytics": {
+        "title": "Anonymous analytics",
+        "body": "The maker wanted to know how people play: which rooms get solved, which Easter eggs get found, how far people walk, and which language they use. That became 25 kinds of anonymous events, with numbers sent only as ranges and a switch in Settings to turn them off. The review caught four bugs; 404 detection, for one, had never worked."
+      },
+      "share-preview": {
+        "title": "Link previews in both languages",
+        "body": "Shared links used to have no preview. The image is put together from the plaza background, the logo, Beep, an evidence card, and the clouds. Link crawlers don't run JavaScript, so there's a separate English page at /en/ with its own preview, and new players who arrive there start in English."
+      },
+      "sanctum": {
+        "title": "The finale moves to the Hilltop Sanctuary",
+        "body": "The finale used to start by itself after the third pillar. Now the three pillars form a triangle, their beams meet, and the conclusion stone rises; the credits roll only when you tap it. Then the pillars and the stone moved into a new scene. Background C won: the circle carved into the ground neatly rings all four."
+      },
+      "causes-sunrise": {
+        "title": "Impact & Root Causes: a rooftop sunrise",
+        "body": "Impact & Root Causes used to borrow the title screen's background. Of three candidates, B won, a sunrise over the server room's roof: the scene's first word is \"Dawn,\" and the picture didn't paint in anything extra on its own."
+      },
+      "dialog-frame": {
+        "title": "Tidying the dialogue frame",
+        "body": "The maker thought the guide's dialogue box looked off. First the black square behind the portrait went, so Beep stands right in the box. Measuring the frame then showed that no two sides matched, with 30-odd dark specks on the white line. In the end the cleanest corner, the top-left, was mirrored to all four sides."
+      },
+      "opus": {
+        "title": "Music switches to Opus",
+        "body": "After looking at how five frameworks, Phaser and Howler among them, handle music, the tracks moved to Opus, with MP3 as a fallback for older Safari. Audio went from 14.9 to 10.6 MB, and the title theme now starts 1.12 seconds after a tap instead of 3.40."
+      },
+      "moving-bg": {
+        "title": "Backgrounds that move",
+        "body": "The maker asked whether a whole background could move. There weren't enough PixelLab credits to redraw them as animations, and frame-by-frame generation jitters, so the pictures' own pixels do the work: blinking lights, breathing glows, light running along strips. It started in the Zeabur Platform Database and spread to 12 more scenes, steering clear of doors and anything you can tap."
+      },
+      "labels-kept": {
+        "title": "Toy labels: compared, then kept",
+        "body": "A review said main-story and Easter egg labels looked alike, so five styles were shot side by side. The maker chose to wait until the pillars moved out. In the Dec 11 reshoot the plaza was clear and the main story already stood out, so the labels stayed. The one fix: the Hilltop Sanctuary entrance's label only showed up close, so now it always shows."
       }
     },
     "obj": {

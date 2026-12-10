@@ -172,9 +172,9 @@ describe('開發者小房間：結構', () => {
     for (const ref of quoteRefs) expect(room.quotes).toHaveProperty(ref);
   });
 
-  it('時間軸 38 個節點（上台版 26＋公開版 10，Task FX13；＋成就圖示 1，Task ACH4；＋遊戲名稱 1，Task RN1；＋自製音樂 1，Task MU1），依時間排序，id 不重複', () => {
-    expect(room.timeline).toHaveLength(39);
-    expect(new Set(room.timeline.map((node) => node.id)).size).toBe(39);
+  it('時間軸 49 個節點（上台版 26＋公開版 10，Task FX13；＋成就圖示 1，Task ACH4；＋遊戲名稱 1，Task RN1；＋自製音樂 1，Task MU1；＋上線之後 10，Task DR6），依時間排序，id 不重複', () => {
+    expect(room.timeline).toHaveLength(49);
+    expect(new Set(room.timeline.map((node) => node.id)).size).toBe(49);
     const times = room.timeline.map((node) => node.at);
     for (const at of times) expect(at).toMatch(/^2026-12-(0\d|1\d) \d\d:\d\d$/);
     expect([...times].sort()).toEqual(times);

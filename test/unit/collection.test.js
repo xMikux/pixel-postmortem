@@ -65,7 +65,7 @@ function fakeCtx(save) {
 describe('collectionProgress：數字從資料算', () => {
   const rows = byId(collectionProgress(content, EMPTY));
 
-  it('一般玩家的類別與總數（證據卡 18、彩蛋 58、道具 23、扭蛋 8、撈金魚 9、射擊攤 6、籤 10、紀錄 6、木箱 31、紙簍 17；Task FX13 加了公開版的落選稿與兩件被砍的小物）', () => {
+  it('一般玩家的類別與總數（證據卡 18、彩蛋 58、道具 23、扭蛋 8、撈金魚 9、射擊攤 6、籤 10、紀錄 6、木箱 31、紙簍 23；Task FX13 加了公開版的落選稿與兩件被砍的小物，Task DR6 紙簍再加 6 張）', () => {
     expect(Object.keys(rows)).toEqual(['cards', 'eggs', 'items', 'gacha', 'goldfish', 'shoot', 'omikuji', 'record', 'crate', 'papers']);
     expect(rows.cards.total).toBe(content.flow.flatMap((e) => e.cards).length);
     expect(rows.eggs.total).toBe(content.eggs.total - dragonOnlyIds(content).size);
@@ -77,8 +77,8 @@ describe('collectionProgress：數字從資料算', () => {
     expect(rows.gacha.total).toBe(content.prizes.gacha.items.length);
     expect(rows.omikuji.total).toBe(content.prizes.omikuji.items.length);
     expect([rows.cards, rows.eggs, rows.items, rows.gacha, rows.goldfish, rows.shoot, rows.omikuji, rows.record, rows.crate, rows.papers]
-      .map((r) => r.total)).toEqual([18, 58, 23, 8, 9, 6, 10, 6, 31, 17]);
-    expect(collectionTotal(Object.values(rows))).toEqual({ n: 0, total: 186 });
+      .map((r) => r.total)).toEqual([18, 58, 23, 8, 9, 6, 10, 6, 31, 23]);
+    expect(collectionTotal(Object.values(rows))).toEqual({ n: 0, total: 192 });
   });
 
   it('沒收齊的列出房間（照場景順序，只列房間），不是房間的用 * 開頭', () => {
@@ -118,7 +118,7 @@ describe('collectionProgress：數字從資料算', () => {
     const save = fullSave();
     const rows2 = collectionProgress(content, save, { dragon: true });
     expect(collectedAll(rows2)).toBe(true);
-    expect(collectionTotal(rows2)).toEqual({ n: 186, total: 186 });
+    expect(collectionTotal(rows2)).toEqual({ n: 192, total: 192 });
     expect(collectionUnlocks(content, save, {})).toEqual(['collect-all']);
     // 少一張籤就不行
     const prizes = save.ext.stalls.prizes;
@@ -221,7 +221,7 @@ describe('進度登記與自動解開', () => {
   it('registerAll 接上的進度：收藏家、龍龍愛好者、ACH2 的三個、既有的幾個', () => {
     registerAll();
     const ctx = fakeCtx({ ext: { feats: { best: { octgate: 4000 }, tips: ['x'], svc: [] }, defend: { tried: [['m1', 'm4', 'm5']] } } });
-    expect(progressOf(ctx, 'collect-all')).toEqual({ n: 0, total: 186 });
+    expect(progressOf(ctx, 'collect-all')).toEqual({ n: 0, total: 192 });
     expect(progressOf(ctx, 'dragon-devotee')).toEqual({ n: 0, total: 5 });
     expect(progressOf(ctx, 'countdown')).toEqual({ n: 1, total: 6 });
     expect(progressOf(ctx, 'cluster-tour')?.total).toBe(content.scenes.cluster.replay.reveal.length);
