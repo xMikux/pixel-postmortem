@@ -4534,6 +4534,46 @@
       "footer": "devroom.jukebox.footer",
       "groups": [
         {
+          "id": "devroom",
+          "title": "devroom.jukebox.group.devroom.title",
+          "verdict": "devroom.jukebox.group.devroom.verdict",
+          "tracks": [
+            {
+              "id": "devroom-c",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.devroom-c.name",
+              "note": "devroom.jukebox.track.devroom-c.note",
+              "parts": [
+                {
+                  "file": "/audio/original/devroom-candle.flac"
+                }
+              ]
+            },
+            {
+              "id": "devroom-a",
+              "status": "reject",
+              "name": "devroom.jukebox.track.devroom-a.name",
+              "note": "devroom.jukebox.track.devroom-a.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-devroom-workshop.flac"
+                }
+              ]
+            },
+            {
+              "id": "devroom-b",
+              "status": "reject",
+              "name": "devroom.jukebox.track.devroom-b.name",
+              "note": "devroom.jukebox.track.devroom-b.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-devroom-musicbox.flac"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "intro",
           "title": "devroom.jukebox.group.intro.title",
           "verdict": "devroom.jukebox.group.intro.verdict",

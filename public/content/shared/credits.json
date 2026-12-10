@@ -447,6 +447,63 @@
       }
     },
     {
+      "id": "original-devroom-candle",
+      "kind": "music",
+      "file": "/audio/original/devroom-candle.flac",
+      "title": {
+        "zh-TW": "開發者小房間主題曲「燭光與草稿」",
+        "en": "The Developer’s Den theme “Candlelight and Drafts”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings."
+      }
+    },
+    {
+      "id": "original-reject-devroom-workshop",
+      "kind": "music",
+      "file": "/audio/original/reject-devroom-workshop.flac",
+      "title": {
+        "zh-TW": "落選房間主題曲 A「深夜工作室」",
+        "en": "Rejected room theme A “Late-Night Workshop”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+      }
+    },
+    {
+      "id": "original-reject-devroom-musicbox",
+      "kind": "music",
+      "file": "/audio/original/reject-devroom-musicbox.flac",
+      "title": {
+        "zh-TW": "落選房間主題曲 B「小龍的音樂盒」",
+        "en": "Rejected room theme B “The Little Dragon’s Music Box”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+      }
+    },
+    {
       "id": "original-reject-intro-a",
       "kind": "music",
       "file": "/audio/original/reject-intro-a-investigation.flac",

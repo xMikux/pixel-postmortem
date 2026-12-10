@@ -1316,7 +1316,7 @@
     },
     "jukebox": {
       "name": "8-bit Jukebox",
-      "intro": "An old arcade cabinet turned jukebox, loaded with the candidates for the intro, travel and stage-clear music. The developer synthesized every note in code, with no samples of existing recordings. Pick a track to play it; pick it again to stop.",
+      "intro": "An old arcade cabinet turned jukebox, loaded with original candidates for the intro, travel, stage-clear music, and the room theme. The maker synthesized every note in code, with no samples from existing recordings. Pick a track to play it; pick it again to stop.",
       "footer": "The rejected tracks never play in the game; they live only in this jukebox. Playback follows the Music volume in Settings.",
       "mutedHint": "No sound: music is turned off in Settings, or the browser hasn't let this page play audio yet (click the page first).",
       "nowPlaying": "Now playing: {name}",
@@ -1331,6 +1331,10 @@
         "old": "Replaced"
       },
       "group": {
+        "devroom": {
+          "title": "The Developer's Den",
+          "verdict": "C got the spot, bringing the intro's melody back for a quiet loop by candlelight."
+        },
         "intro": {
           "title": "Intro",
           "verdict": "Picked C: it ends on an unresolved chord, as if the investigation has only just begun."
@@ -1349,6 +1353,18 @@
         }
       },
       "track": {
+        "devroom-c": {
+          "name": "C · Candlelight and Drafts",
+          "note": "The bass fades in under echoing arpeggios, with an occasional crackle from the candle."
+        },
+        "devroom-a": {
+          "name": "A · Late-Night Workshop",
+          "note": "The intro's walking bass slows down to a swing, with a light brush on the drums."
+        },
+        "devroom-b": {
+          "name": "B · The Little Dragon's Music Box",
+          "note": "High notes chime like a music box over a lilting three-beat waltz."
+        },
         "intro-c": {
           "name": "C · Noir",
           "note": "A walking bass line; the falling letters, the landing and the hero's entrance all hit the beat, and it stops on an unresolved chord."

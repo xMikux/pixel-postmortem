@@ -823,6 +823,10 @@ export interface AudioData {
        */
       [k: string]: string | [string, ...string[]];
     };
+    /**
+     * 已製作好無縫循環的曲名（tracks 的鍵）。保留完整取樣，不剪靜音也不平滑接點。
+     */
+    fullLoopTracks?: string[];
     scenes: {
       [k: string]: string;
     };

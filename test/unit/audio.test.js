@@ -52,6 +52,8 @@ describe('場景對曲子', () => {
     expect(selectTrack(audio, 'octgate')).toBe('rerun');
     expect(selectTrack(audio, 'octgate', true)).toBe('battle');
     expect(selectTrack(audio, 'plaza')).toBe('festival');
+    expect(selectTrack(audio, 'devroom')).toBe('devroomCandle');
+    expect(selectTrack(audio, 'cache')).toBe('nighttide');
   });
 
   it('沒排的場景、none、曲名不存在、沒有 audio 設定，都是靜音（null）', () => {
@@ -138,6 +140,33 @@ describe('播放器（假的 Web Audio）', () => {
     await flush();
     expect(log.fetched).toEqual([opus, mp3]);
     expect(engine.current).toBe('oboro');
+  });
+
+  it('指定整段循環的場景曲保留頭尾取樣，其他曲子照常剪靜音和平滑接點', async () => {
+    const { env, log } = createFakeAudio({ startRunning: true });
+    const original = new Float32Array(100).fill(0.2, 2, 98);
+    original[0] = -0.001;
+    original[97] = -0.2;
+    original[99] = 0.0019;
+    class Context extends env.AudioContext {
+      async decodeAudioData() {
+        const samples = original.slice();
+        return { length: samples.length, numberOfChannels: 1, sampleRate: 1000, getChannelData: () => samples };
+      }
+    }
+    const engine = createAudioEngine(audio, { settings, env: { ...env, AudioContext: Context } });
+    engine.unlock();
+    engine.select(selectTrack(audio, 'devroom'));
+    await flush();
+    const [candle] = log.started;
+    expect(candle).toMatchObject({ loop: true, offset: 0, source: { loopStart: 0, loopEnd: 0.1 } });
+    expect(candle.buffer.getChannelData(0)).toEqual(original);
+
+    engine.select(selectTrack(audio, 'cache'));
+    await flush();
+    const [, nighttide] = log.started;
+    expect(nighttide).toMatchObject({ loop: true, offset: 0.002, source: { loopStart: 0.002, loopEnd: 0.098 } });
+    expect(nighttide.buffer.getChannelData(0)[97]).toBe(original[2]);
   });
 
   it('下一首只下載一次，選到後才解碼並播放', async () => {

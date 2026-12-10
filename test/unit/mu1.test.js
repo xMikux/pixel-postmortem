@@ -369,7 +369,7 @@ describe('開發者小房間：點唱機', () => {
   const box = room.jukebox;
   const tracks = box.groups.flatMap((g) => g.tracks);
 
-  it('六首落選（開場 A、B，過場 tick、hop，過關 fanfare、chime）＋兩個換掉的舊音效＋採用的版本，檔案都在', () => {
+  it('落選的候選曲、換掉的舊音效和採用的版本，檔案都在', () => {
     const files = tracks.flatMap((t) => t.parts.map((p) => p.file));
     for (const name of ['reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime']) {
       expect(files).toContain(`/audio/original/${name}.flac`);
@@ -377,13 +377,22 @@ describe('開發者小房間：點唱機', () => {
     expect(files).toContain('/audio/cc0/kenney-jingle-nes00.mp3');
     expect(files).toContain('/audio/cc0/sfx-negative1.wav');
     for (const file of files) expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
-    expect(tracks.filter((t) => t.status === 'reject')).toHaveLength(6);
+    expect(tracks.filter((t) => t.status === 'reject')).toHaveLength(8);
     expect(tracks.filter((t) => t.status === 'old')).toHaveLength(2);
     // 每一組都有一首採用的，可以跟落選的比較
     for (const group of box.groups) expect(group.tracks.filter((t) => t.status === 'chosen'), group.id).toHaveLength(1);
     // 採用的過場：循環段循環兩小節再接抵達
     const steps = tracks.find((t) => t.id === 'travel-steps');
     expect(steps.parts).toEqual([{ file: audio.cues.travelLoop, loopMs: 3312 }, { file: audio.cues.travelArrive }]);
+  });
+
+  it('房間主題組試聽採用的場景音樂和兩首落選稿', () => {
+    const group = box.groups.find((g) => g.id === 'devroom');
+    expect(group.tracks.map(({ status, parts }) => [status, parts])).toEqual([
+      ['chosen', [{ file: audio.tracks[audio.scenes.devroom] }]],
+      ['reject', [{ file: '/audio/original/reject-devroom-workshop.flac' }]],
+      ['reject', [{ file: '/audio/original/reject-devroom-musicbox.flac' }]],
+    ]);
   });
 
   it('說明文字繁中、英文都有：每首一句特色、每組一句最後選了哪版', () => {

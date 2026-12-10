@@ -57,8 +57,10 @@
       "festival": [
         "/audio/ccby/peritune-ohayashi2a-loop.ogg",
         "/audio/ccby/peritune-ohayashi2a-loop.mp3"
-      ]
+      ],
+      "devroomCandle": "/audio/original/devroom-candle.flac"
     },
+    "fullLoopTracks": ["devroomCandle"],
     "scenes": {
       "lobby": "oboro",
       "services": "stageSelect",
@@ -74,7 +76,7 @@
       "defend": "victory",
       "plaza": "festival",
       "sanctum": "finale",
-      "devroom": "nighttide"
+      "devroom": "devroomCandle"
     },
     "replay": {
       "default": "rerun",

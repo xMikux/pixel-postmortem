@@ -20,6 +20,7 @@
           "description": "單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。",
           "anyOf": [{"type": "string"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]
         }},
+        "fullLoopTracks": {"description": "已製作好無縫循環的曲名（tracks 的鍵）。保留完整取樣，不剪靜音也不平滑接點。", "type": "array", "uniqueItems": true, "items": {"type": "string"}},
         "scenes": {"type": "object", "additionalProperties": {"type": "string"}},
         "replay": {"type": "object", "additionalProperties": {"type": "string"}},
         "sfx": {"type": "object", "additionalProperties": {"type": "string"}},

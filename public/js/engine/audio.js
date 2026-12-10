@@ -191,7 +191,7 @@ const DUCK_LEVEL = 0.3;
  *   （手機的 pointerdown 不算「使用者啟用」，那次 resume() 會一直不回應，要等 touchend／click 再呼叫一次才會成功）。
  *   `unlock({ create: false })`：還沒有 AudioContext 時不建立（手機的 pointerdown 用；有了就照常 resume）。
  * - `play(name)` 放音效；沒解鎖或 context 沒在跑就略過。
- * @param {{ tracks: Record<string, string | string[]>, sfx?: Record<string, string>, fadeMs?: number }} audio
+ * @param {{ tracks: Record<string, string | string[]>, sfx?: Record<string, string>, fadeMs?: number, fullLoopTracks?: string[] }} audio
  * @param {{ settings: AudioSettings, onStatus?: (status: any) => void,
  *   env?: { AudioContext?: any, fetch?: typeof fetch, document?: Document } }} opts
  */
@@ -268,6 +268,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   /** @param {string} name */
   function load(name) {
     if (clips.has(name)) return clips.get(name);
+    const fullLoop = audio.fullLoopTracks?.includes(name);
     const clip = (async () => {
       let failure;
       for (const file of sourcesFor(name)) {
@@ -279,9 +280,9 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
             throw error;
           });
           const buffer = await ctx.decodeAudioData(bytes);
-          const bounds = loopBounds(buffer);
+          const bounds = fullLoop ? { start: 0, end: buffer.length / buffer.sampleRate } : loopBounds(buffer);
           if (!bounds) throw new Error('no audible samples');
-          smoothLoopSeam(buffer, bounds);
+          if (!fullLoop) smoothLoopSeam(buffer, bounds);
           return { buffer, bounds };
         } catch (error) {
           failure = error;

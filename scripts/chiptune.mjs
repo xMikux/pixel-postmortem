@@ -4,6 +4,7 @@
 // 12/10 使用者決定：開場用 C（偵探感）＋「繼續」短版；過場（走地圖）用 steps（偵探步伐）；
 // 過關選 solved（破案），失敗另做一個跟它成對的；
 // 其他候選（開場 A、B，過場 tick、hop，過關 fanfare、chime）落選，放開發者小房間。
+// 12/11 開發者小房間用 C（燭光與草稿），A、B 留給點唱機。
 // 授權：這支程式是程式碼（MIT）；它產生的音檔跟自製美術一樣 All rights reserved（見 ASSETS-LICENSE.md）。
 //
 // 開場的時間點對齊 introTimeline([5,10])（public/js/game/intro.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
@@ -38,7 +39,7 @@ function envelope(tms, a, d, s, dur, r) {
 
 /** 一個音：wave = 'pulse' | 'tri' | 'noise'；env = {a,d,s,r} ms／比例 */
 function tone(buf, { at, dur, freq, wave = 'pulse', duty = 0.5, vol = 0.2, a = 4, d = 60, s = 0.6, r = 60,
-  slide = 0, vib = 0, noisePeriod = 1 }) {
+  slide = 0, vib = 0, vibTiming = { hz: 6, attack: 200 }, noisePeriod = 1 }) {
   const start = Math.floor((at / 1000) * SR);
   const len = Math.floor(((dur + r) / 1000) * SR);
   let phase = 0; let lfsr = 1; let noiseVal = 1; let noiseCount = 0;
@@ -47,7 +48,7 @@ function tone(buf, { at, dur, freq, wave = 'pulse', duty = 0.5, vol = 0.2, a = 4
     const tms = (i / SR) * 1000;
     const env = envelope(tms, a, d, s, dur, r);
     let f = freq * 2 ** ((slide * Math.min(1, tms / Math.max(1, dur))) / 12);
-    if (vib) f *= 2 ** ((vib * Math.sin(2 * Math.PI * 6 * (tms / 1000)) * Math.min(1, tms / 200)) / 12);
+    if (vib) f *= 2 ** ((vib * Math.sin(2 * Math.PI * vibTiming.hz * (tms / 1000)) * Math.min(1, tms / vibTiming.attack)) / 12);
     phase = (phase + f / SR) % 1;
     let v;
     if (wave === 'pulse') v = phase < duty ? 1 : -1;
@@ -298,6 +299,115 @@ function failJingle() {
   return b;
 }
 
+const hz = (name) => midi(NOTE(name));
+
+/** 畫一段循環：draw(buf) 在 [0, loopMs) 內放音，尾巴（release）繞回開頭，所以接縫無縫。 */
+function foldLoop(loopMs, draw) {
+  const n = Math.round((loopMs / 1000) * SR);
+  const big = new Float32Array(n + SR * 3);
+  draw(big);
+  const folded = big.slice(0, n);
+  for (let i = n; i < big.length; i++) folded[i % n] += big[i];
+  return folded;
+}
+
+// ── A 深夜工作室：84 BPM 搖擺爵士，開場偵探低音的慢速版 ──
+function themeA() {
+  const beat = 60000 / 84; const bar = beat * 4; const bars = 16;
+  const sw = (b) => { const i = Math.floor(b); const f = b - i; return (i + (f === 0.5 ? 2 / 3 : f)) * beat; }; // 八分音符搖擺
+  const chords = [['A3', 'C4', 'E4', 'G4'], ['D3', 'F3', 'A3', 'C4'], ['G3', 'B3', 'D4', 'F4'], ['C3', 'E3', 'G3', 'B3'],
+    ['F3', 'A3', 'C4', 'E4'], ['B2', 'D3', 'F3', 'A3'], ['E3', 'G#3', 'B3', 'D4'], ['A3', 'C4', 'E4', 'G4']];
+  const walk = [['A2', 'B2', 'C3', 'C#3'], ['D3', 'F3', 'A2', 'F#2'], ['G2', 'B2', 'D3', 'B2'], ['C3', 'G2', 'A2', 'E2'],
+    ['F2', 'A2', 'C3', 'A#2'], ['B2', 'D3', 'F3', 'F2'], ['E2', 'G#2', 'B2', 'G#2'], ['A2', 'C3', 'D3', 'D#3']];
+  const mel1 = [
+    [[0, 'E4', 1], [1, 'G4', 1], [2, 'A4', 1.5], [3.5, 'G4', 0.5]], [[0, 'F4', 2], [2, 'E4', 1], [3, 'D4', 1]],
+    [[0, 'B3', 1], [1, 'D4', 1], [2, 'F4', 1.5], [3.5, 'E4', 0.5]], [[0, 'E4', 3]],
+    [[0, 'A4', 1], [1, 'C5', 1], [2, 'B4', 1], [3, 'A4', 1]], [[0, 'F4', 1.5], [1.5, 'D4', 0.5], [2, 'F4', 1], [3, 'A4', 1]],
+    [[0, 'G#4', 2], [2, 'B4', 1], [3, 'D5', 1]], [[0, 'C5', 1], [1, 'B4', 0.5], [1.5, 'A4', 2.5]]];
+  const mel2 = [
+    [[0.5, 'A4', 0.5], [1, 'C5', 1], [2, 'E5', 2]], [[0, 'D5', 1], [1, 'C5', 0.5], [1.5, 'A4', 2.5]],
+    [[0.5, 'G4', 0.5], [1, 'B4', 1], [2, 'D5', 1], [3, 'F5', 1]], [[0, 'E5', 2], [2, 'D5', 0.5], [2.5, 'C5', 1.5]],
+    [[0, 'C5', 1], [1, 'A4', 1], [2, 'F4', 1], [3, 'E4', 1]], [[0, 'D4', 1], [1, 'F4', 1], [2, 'A4', 1], [3, 'C5', 1]],
+    [[0, 'B4', 1.5], [1.5, 'G#4', 0.5], [2, 'E4', 2]], [[0, 'A4', 2], [2, 'C5', 0.5], [2.5, 'D5', 0.5], [3, 'D#5', 0.5], [3.5, 'E5', 0.5]]];
+  return foldLoop(bar * bars, (b) => {
+    for (let k = 0; k < bars; k++) {
+      const t0 = k * bar; const c = k % 8;
+      walk[c].forEach((n, i) => tone(b, { at: t0 + i * beat, dur: beat * 0.8, freq: hz(n), wave: 'tri', vol: 0.34, a: 3, d: 90, s: 0.55, r: 70 }));
+      // 和弦墊：3、7 音，很輕的 50% 方波
+      [chords[c][1], chords[c][3]].forEach((n) => tone(b, { at: t0, dur: bar * 0.9, freq: hz(n), duty: 0.5, vol: 0.028, a: 120, d: 400, s: 0.7, r: 200 }));
+      // 爵士鼓刷：搖擺的反拍 hat、2／4 拍的輕擊
+      for (let q = 0; q < 4; q++) {
+        tone(b, { at: t0 + sw(q + 0.5), dur: 15, freq: 1, wave: 'noise', vol: 0.035, a: 1, d: 12, s: 0, r: 8 });
+        tone(b, { at: t0 + q * beat, dur: 22, freq: 1, wave: 'noise', vol: q % 2 ? 0.05 : 0.025, a: 1, d: 20, s: 0, r: 10, noisePeriod: q % 2 ? 3 : 1 });
+      }
+      const mel = k < 8 ? mel1[c] : mel2[c];
+      const duty = k < 8 ? 0.25 : 0.125;
+      mel.forEach(([at, n, len]) => tone(b, { at: t0 + sw(at), dur: len * beat * 0.92, freq: hz(n), duty, vol: 0.1, a: 6, d: 120, s: 0.6, r: 140,
+        vib: len >= 1.5 ? 0.18 : 0, vibTiming: { hz: 5, attack: 300 } }));
+    }
+  });
+}
+
+// ── B 小龍的音樂盒：3/4 華爾茲 100 BPM，C 大調，高音分解和弦像八音盒 ──
+function themeB() {
+  const beat = 600; const bar = beat * 3; const bars = 16;
+  const prog = [['C3', ['C5', 'E5', 'G5']], ['A2', ['A4', 'C5', 'E5']], ['F2', ['F4', 'A4', 'C5']], ['G2', ['G4', 'B4', 'D5']],
+    ['C3', ['C5', 'E5', 'G5']], ['E2', ['E4', 'G4', 'B4']], ['F2', ['F4', 'A4', 'C5']], ['G2', ['G4', 'B4', 'D5']],
+    ['A2', ['A4', 'C5', 'E5']], ['E2', ['E4', 'G4', 'B4']], ['F2', ['F4', 'A4', 'C5']], ['C3', ['C5', 'E5', 'G5']],
+    ['D3', ['D5', 'F5', 'A5']], ['G2', ['G4', 'B4', 'D5']], ['C3', ['C5', 'E5', 'G5']], ['G2', ['G4', 'B4', 'F5']]];
+  const mel = [
+    [[0, 'E6', 2], [2, 'D6', 1]], [[0, 'C6', 2], [2, 'E6', 1]], [[0, 'A5', 2], [2, 'C6', 1]], [[0, 'B5', 3]],
+    [[0, 'G5', 1], [1, 'C6', 1], [2, 'E6', 1]], [[0, 'D6', 2], [2, 'B5', 1]], [[0, 'C6', 1], [1, 'A5', 1], [2, 'F5', 1]], [[0, 'G5', 3]],
+    [[0, 'C6', 1], [1, 'E6', 1], [2, 'A6', 1]], [[0, 'G6', 2], [2, 'E6', 1]], [[0, 'F6', 1], [1, 'E6', 1], [2, 'C6', 1]], [[0, 'E6', 3]],
+    [[0, 'D6', 1], [1, 'F6', 1], [2, 'A6', 1]], [[0, 'G6', 1], [1, 'F6', 1], [2, 'D6', 1]], [[0, 'E6', 2], [2, 'C6', 1]], [[0, 'D6', 2], [2, 'B5', 1]]];
+  const pluck = (b, at, n, vol) => tone(b, { at, dur: 60, freq: hz(n), duty: 0.125, vol, a: 1, d: 260, s: 0, r: 200 });
+  return foldLoop(bar * bars, (b) => {
+    prog.forEach(([root, arp], k) => {
+      const t0 = k * bar;
+      tone(b, { at: t0, dur: beat * 1.6, freq: hz(root), wave: 'tri', vol: 0.3, a: 3, d: 200, s: 0.45, r: 150 });
+      tone(b, { at: t0 + beat, dur: beat * 0.6, freq: hz(root) * 1.5, wave: 'tri', vol: 0.14, a: 3, d: 120, s: 0.3, r: 100 });
+      tone(b, { at: t0 + beat * 2, dur: beat * 0.6, freq: hz(root) * 2, wave: 'tri', vol: 0.12, a: 3, d: 120, s: 0.3, r: 100 });
+      [0, 1, 2, 1, 2, 1].forEach((i, j) => pluck(b, t0 + j * beat / 2, arp[i], 0.045));
+      mel[k].forEach(([at, n, len]) => {
+        pluck(b, t0 + at * beat, n, 0.12);
+        if (len >= 2) pluck(b, t0 + (at + 1) * beat, n, 0.05); // 長音用第二下輕敲撐著，像八音盒
+      });
+    });
+  });
+}
+
+// ── C 燭光與草稿：72 BPM 氛圍，帶回聲的分解和弦，旋律取開場的偵探動機 ──
+function themeC() {
+  const beat = 60000 / 72; const bar = beat * 4; const bars = 12;
+  const prog = [['A2', ['A3', 'E4', 'B4', 'C5']], ['F2', ['F3', 'C4', 'E4', 'A4']], ['D2', ['D3', 'A3', 'E4', 'F4']], ['E2', ['E3', 'B3', 'D4', 'G#4']]];
+  const order = [0, 1, 2, 3, 2, 1, 3, 2];
+  const mel = {
+    1: [[0, 'E5', 2], [2, 'C5', 1], [3, 'B4', 1]], 2: [[0, 'A4', 3]],
+    5: [[0, 'C5', 1], [1, 'E5', 1], [2, 'A5', 2]], 6: [[0, 'G5', 1.5], [1.5, 'E5', 0.5], [2, 'F5', 2]],
+    7: [[0, 'E5', 4]],
+    9: [[0, 'A4', 0.5], [0.5, 'C5', 0.5], [1, 'D5', 0.5], [1.5, 'D#5', 0.5], [2, 'E5', 2]], 10: [[0, 'D5', 1], [1, 'C5', 1], [2, 'B4', 2]],
+    11: [[0, 'G#4', 2], [2, 'B4', 2]],
+  };
+  return foldLoop(bar * bars, (b) => {
+    for (let k = 0; k < bars; k++) {
+      const t0 = k * bar; const [root, arp] = prog[k % 4];
+      tone(b, { at: t0, dur: bar * 0.95, freq: hz(root), wave: 'tri', vol: 0.26, a: 200, d: 800, s: 0.6, r: 400 });
+      order.forEach((i, j) => {
+        const at = t0 + j * beat / 2;
+        tone(b, { at, dur: beat * 0.4, freq: hz(arp[i]), duty: 0.25, vol: 0.06, a: 2, d: 180, s: 0.2, r: 160 });
+        tone(b, { at: at + beat * 0.75, dur: beat * 0.4, freq: hz(arp[i]), duty: 0.25, vol: 0.022, a: 2, d: 180, s: 0.2, r: 160 }); // 回聲
+      });
+      // 燭火：偶爾一下很輕的爆裂聲
+      if (k % 3 === 1) tone(b, { at: t0 + beat * 2.6, dur: 10, freq: 1, wave: 'noise', vol: 0.02, a: 1, d: 8, s: 0, r: 6 });
+      (mel[k] ?? []).forEach(([at, n, len]) => {
+        tone(b, { at: t0 + at * beat, dur: len * beat * 0.9, freq: hz(n), duty: 0.5, vol: 0.07, a: 30, d: 300, s: 0.55, r: 300,
+          vib: 0.15, vibTiming: { hz: 5, attack: 300 } });
+        tone(b, { at: t0 + at * beat + beat * 0.75, dur: len * beat * 0.9, freq: hz(n), duty: 0.5, vol: 0.022, a: 30, d: 300, s: 0.55, r: 300 });
+      });
+    }
+  });
+}
+
 const dir = process.argv[2] ?? 'audio-source/original';
 mkdirSync(dir, { recursive: true });
 const out = (name, data) => { writeFileSync(join(dir, `${name}.wav`), data); console.log(join(dir, `${name}.wav`)); };
@@ -324,3 +434,11 @@ out('jingle-clear', toWav(tailFade(C.solved())));
 out('jingle-fail', toWav(tailFade(failJingle())));
 out('reject-clear-fanfare', toWav(tailFade(C.fanfare())));
 out('reject-clear-chime', toWav(tailFade(C.chime())));
+
+// 房間主題與兩個候選的完整循環段。採用曲以雙聲道播放的響度約為 -13 LUFS。
+const candle = themeC();
+const workshop = themeA();
+const musicbox = themeB();
+out('devroom-candle', toWav(candle, 0.66 / peakOf(candle)));
+out('reject-devroom-workshop', toWav(workshop, 0.8 / peakOf(workshop)));
+out('reject-devroom-musicbox', toWav(musicbox, 0.8 / peakOf(musicbox)));
