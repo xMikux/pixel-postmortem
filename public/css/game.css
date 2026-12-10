@@ -207,8 +207,8 @@ button:disabled { cursor: default; }
   display: flex;
   align-items: center;
   gap: calc(12px * var(--k, 1));
-  /* 外框的線約佔 11 × --fs，四角的鉚釘再往內伸一點，內容從外緣往內 24 × --fs 開始才不會蓋到 */
-  padding: calc(4px * var(--fs)) calc(12px * var(--fs));
+  /* 外框的線約佔 11 × --fs，四角的鉚釘伸到 28 × --fs，內容從外緣往內 28 × --fs 開始，兩行字也不會壓到鉚釘 */
+  padding: calc(4px * var(--fs)) calc(16px * var(--fs));
   font-size: calc(16px * var(--k, 1));
   line-height: 1.45;
   cursor: pointer;
@@ -232,7 +232,7 @@ button:disabled { cursor: default; }
   height: calc(64px * var(--k, 1));
   padding: calc(4px * var(--k, 1));
   object-fit: contain;
-  background: var(--ink);
+  image-rendering: pixelated;
 }
 #dialogue-text { flex: 1; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 #dialogue-next {
