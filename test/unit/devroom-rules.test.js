@@ -7,9 +7,8 @@ import * as R from '../../public/js/game/devroom.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { inWalk, isInteractable, withinReach } from '../../public/js/engine/world.js';
 import { tapCenter } from '../../public/js/tools/editor/spacing.js';
-import { readFileSync } from 'node:fs';
 import { cleanExt, parseSave, serializeSave } from '../../public/js/game/save.js';
-import { content as fixture, dicts, readJson } from '../helpers/content.js';
+import { content as fixture, dicts, readJson, spriteSize } from '../helpers/content.js';
 
 const content = /** @type {Content} */ (fixture);
 const { devroom: room, making, achievements } = content;
@@ -24,16 +23,8 @@ function dragonInSave(save) {
 const manifest = readJson('assets/manifest.json');
 const zh = createI18n(dicts, 'zh-TW');
 const en = createI18n(dicts, 'en');
-const heightCache = new Map();
-/** manifest 裡那張圖的高（PNG 檔頭；讀過的記起來，格點取樣時會呼叫幾百萬次）。 @param {string} key */
-function pngHeight(key) {
-  if (!heightCache.has(key)) {
-    const m = manifest[key];
-    const file = typeof m === 'string' ? m : m.file;
-    heightCache.set(key, readFileSync(new URL(`../../public/assets/${file}`, import.meta.url)).readUInt32BE(20));
-  }
-  return heightCache.get(key);
-}
+/** @param {string} key */
+const pngHeight = (key) => spriteSize(key)?.height ?? 0;
 
 describe('解鎖與入口', () => {
   it('謝幕（finale）解開才開門；其他成就不算', () => {

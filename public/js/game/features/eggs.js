@@ -412,9 +412,9 @@ export function unlockList(ctx, fresh, worn, canFirst = false) {
   return box;
 }
 
-/** 圖的網址（manifest 有就用它的檔名）。 @param {Ctx} ctx @param {string} sprite */
+/** 合圖裁出的小圖網址。 @param {Ctx} ctx @param {string} sprite */
 export function spriteUrl(ctx, sprite) {
-  return `/assets/${ctx.sprites?.meta?.(sprite)?.file ?? `${sprite}.png`}`;
+  return ctx.sprites?.imageUrl?.(sprite) ?? '';
 }
 
 /**

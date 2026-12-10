@@ -9,6 +9,8 @@ describe('parseManifestEntry：合圖欄位', () => {
     expect(parseManifestEntry('rooms/room-lobby.png')).toEqual({ file: 'rooms/room-lobby.png', frames: 1, fps: 0 });
     expect(parseManifestEntry({ file: 'props/sign.png', atlas: 'atlas/props.json', frame: 'sign' }))
       .toEqual({ file: 'props/sign.png', frames: 1, fps: 0, atlas: 'atlas/props.json', frame: 'sign' });
+    expect(parseManifestEntry({ atlas: 'atlas/props.json', frame: 'sign' }))
+      .toEqual({ frames: 1, fps: 0, atlas: 'atlas/props.json', frame: 'sign' });
     expect(parseManifestEntry({ file: 'a.png', frame: 'a' })).toEqual({ file: 'a.png', frames: 1, fps: 0 });
     expect(parseManifestEntry({ file: 'a.png', atlas: '', frame: 'a' })).toEqual({ file: 'a.png', frames: 1, fps: 0 });
     expect(parseManifestEntry({ file: 'w.png', atlas: 'atlas/c.json', frame: 'w', frames: 2, fps: 8, headTop: [1, 2] }))

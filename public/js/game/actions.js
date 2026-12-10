@@ -100,10 +100,10 @@ export function createActions(ctx) {
     markInspected(obj.id);
 
     const lines = keys.map((k) => t(k));
-    const file = obj.portrait ? ctx.sprites?.meta?.(obj.portrait)?.file : null;
+    const portrait = obj.portrait ? ctx.sprites?.imageUrl?.(obj.portrait) : null;
     const card = obj.card;
     ctx.afterDialog = card ? () => grantCards([card], (fresh) => afterRoomCards(fresh)) : null;
-    ctx.dialog.show({ speaker: t(obj.speaker ?? label), portrait: file ? `/assets/${file}` : null, lines }, now);
+    ctx.dialog.show({ speaker: t(obj.speaker ?? label), portrait: portrait || null, lines }, now);
   }
 
   /**

@@ -1,7 +1,7 @@
 // @ts-check
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, transform } from 'esbuild';
 import { LANGS } from '../public/js/engine/i18n.js';
@@ -97,6 +97,45 @@ function minifyHtml(html) {
     (token) => token.startsWith('<!--') ? '' : token.startsWith('>') ? '> ' : token).trim();
 }
 
+/**
+ * @param {string[]} sourceFiles
+ * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
+ * @param {(file: string, contents: string) => void} write
+ */
+function hashMedia(sourceFiles, writeHashed, write) {
+  const audioPaths = new Map();
+  const atlasPaths = new Map();
+  for (const file of sourceFiles) {
+    if (/^audio\/.*\.(mp3|wav|ogg|flac)$/.test(file)) {
+      audioPaths.set(`/${file}`, writeHashed(file.replace('audio/', 'audio/hashed/'), readFileSync(join(source, file))));
+    }
+    if (/^assets\/atlas\/[^/]+\.png$/.test(file)) {
+      const key = file.replace('assets/', '');
+      atlasPaths.set(key, writeHashed(file.replace('atlas/', 'atlas/hashed/'), readFileSync(join(source, file))));
+    }
+  }
+  for (const file of sourceFiles.filter((file) => /^assets\/atlas\/[^/]+\.json$/.test(file))) {
+    const data = JSON.parse(readFileSync(join(source, file), 'utf8'));
+    const image = atlasPaths.get(`atlas/${data.meta.image}`);
+    if (!image) throw new Error(`合圖缺少圖片：${file}`);
+    data.meta.image = basename(image);
+    const path = writeHashed(file.replace('atlas/', 'atlas/hashed/'), JSON.stringify(data));
+    atlasPaths.set(file.replace('assets/', ''), path.replace('/assets/', ''));
+  }
+  const manifestPath = 'assets/manifest.json';
+  const manifest = JSON.parse(readFileSync(join(source, manifestPath), 'utf8'));
+  for (const entry of Object.values(manifest)) {
+    const { atlas } = /** @type {{ atlas?: string }} */ (entry);
+    if (atlas) {
+      const hashed = atlasPaths.get(atlas);
+      if (!hashed) throw new Error(`找不到合圖：${atlas}`);
+      /** @type {{ atlas: string }} */ (entry).atlas = hashed;
+    }
+  }
+  write(manifestPath, JSON.stringify(manifest));
+  return { audioPaths, manifestPath };
+}
+
 /** @param {string} out */
 export async function buildSite(out = join(root, 'dist')) {
   const sourceFiles = filesIn(source);
@@ -120,13 +159,17 @@ export async function buildSite(out = join(root, 'dist')) {
 
   try {
     const version = buildVersion(root);
+    const { audioPaths, manifestPath } = hashMedia(sourceFiles, writeHashed, write);
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {
       if (file.startsWith('content/schema/') || file === 'audio/CREDITS.md') continue;
+      if (file === manifestPath || file.startsWith('assets/atlas/') || audioPaths.has(`/${file}`)) continue;
       if (file === 'index.html' || file.startsWith('js/') || file.startsWith('css/')) continue;
       if (file.startsWith('content/') && file.endsWith('.json')) {
-        const { $schema, ...data } = JSON.parse(readFileSync(join(source, file), 'utf8'));
+        const { $schema, ...data } = JSON.parse(readFileSync(join(source, file), 'utf8'), (_key, value) => (
+          typeof value === 'string' ? audioPaths.get(value) ?? value : value
+        ));
         content.set(file, data);
       } else write(file);
     }

@@ -1,7 +1,6 @@
 // Task FX8：大廳的 Zeabur 介紹、祭典廣場的攤位、小玩具的表現（toys.js、actions.js 的 playToy、features/stalls.js）。
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { content, dicts, readJson } from '../helpers/content.js';
+import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { createActions } from '../../public/js/game/actions.js';
 import { isToy, nextToyLine, toyRandom, toyReady, toySpec, TOY_COOLDOWN_MS } from '../../public/js/game/toys.js';
@@ -347,14 +346,11 @@ describe('物件間距（使用者 12/9 的規則；AU1 的算法 reach 48、tap
   const reach = content.world.reach;
   const tapR = content.world.tapRadius;
   const sizes = new Map();
-  /** 圖的高度（manifest 沒有尺寸，用 PNG 檔頭）。 */
+  /** 合圖裡的原始圖高。 */
   function heightOf(obj) {
     if (!obj.sprite || obj.sprite === 'none') return 20;
     if (!sizes.has(obj.sprite)) {
-      const entry = manifest[obj.sprite];
-      const file = typeof entry === 'string' ? entry : entry?.file;
-      const buf = readPng(file);
-      sizes.set(obj.sprite, buf ? buf.readUInt32BE(20) : 20);
+      sizes.set(obj.sprite, spriteSize(obj.sprite)?.height ?? 20);
     }
     return sizes.get(obj.sprite);
   }
@@ -427,13 +423,3 @@ describe('物件間距（使用者 12/9 的規則；AU1 的算法 reach 48、tap
     });
   }
 });
-
-/** @param {string | undefined} file */
-function readPng(file) {
-  if (!file) return null;
-  try {
-    return readFileSync(new URL(`../../public/assets/${file}`, import.meta.url));
-  } catch {
-    return null;
-  }
-}

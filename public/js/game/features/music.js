@@ -147,6 +147,35 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
   let cardCount = 0;
   let wonSeen = false;
   let sheetSeen = /** @type {string | null} */ (null);
+  /** @type {string | null} */ let nextTrack = null;
+  /** @type {string | null} */ let pendingPreload = null;
+
+  /** 預抓排在主線下一站的曲子；支線用出口預測。 @param {Ctx} ctx @param {string} sceneId @param {boolean} replaying */
+  function predictTrack(ctx, sceneId, replaying) {
+    const flow = [ctx.content.start?.scene, ...(ctx.content.flow ?? []).map((step) => step.room)];
+    const index = flow.indexOf(sceneId);
+    const scene = ctx.content.scenes?.[sceneId];
+    const exits = (scene?.objects ?? []).flatMap((obj) => obj.door ? [obj.door.to] : []);
+    const forwardExit = scene?.objects.find((obj) => obj.door?.requires === sceneId)?.door?.to;
+    const rooms = [index >= 0 ? flow[index + 1] : undefined, forwardExit, ...exits];
+    const current = selectTrack(audio, sceneId, replaying);
+    for (const room of rooms) {
+      const candidate = room ? selectTrack(audio, room) : null;
+      if (candidate && candidate !== current) return candidate;
+    }
+    return null;
+  }
+
+  function schedulePreload() {
+    if (!nextTrack || nextTrack === pendingPreload) return;
+    const track = pendingPreload = nextTrack;
+    const preload = () => {
+      if (pendingPreload === track && nextTrack === track) engine?.prefetch(track);
+    };
+    const view = doc?.defaultView;
+    if (view?.requestIdleCallback) view.requestIdleCallback(preload);
+    else view?.setTimeout(preload, 750);
+  }
 
   /** @param {Ctx} ctx */
   function saveSettings(ctx) {
@@ -337,7 +366,10 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
         for (const type of GESTURES) (on ? doc.addEventListener : doc.removeEventListener).call(doc, type, unlock, true);
       };
       if (!forcedMute) {
-        engine = createAudioEngine(audio, { settings, env, onStatus: (status) => listen(status.available && status.state !== 'running') });
+        engine = createAudioEngine(audio, { settings, env, onStatus: (status) => {
+          listen(status.available && status.state !== 'running');
+          if (status.state === 'running' && status.track === status.desired) schedulePreload();
+        } });
         engine.select(selectTrack(audio, null));
       }
       shared = engine ? { engine, audio } : null;
@@ -378,12 +410,21 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
         wonSeen = Boolean(ctx.game.replay?.wonAt);
         sheetSeen = ctx.sheet.kind ?? null;
       }
-      engine.select(selectTrack(audio, sceneId, replaying));
+      nextTrack = predictTrack(ctx, sceneId, replaying);
+      if (!nextTrack) {
+        pendingPreload = null;
+        engine.prefetch(null);
+      }
+      const track = selectTrack(audio, sceneId, replaying);
+      engine.select(track);
+      if (engine.unlocked && engine.current === track) schedulePreload();
       if (reason === 'replay-start') void engine.play('replay');
     },
 
     /** 回標題：放標題的曲子。 */
     onStop() {
+      nextTrack = pendingPreload = null;
+      engine?.prefetch(null);
       engine?.select(selectTrack(audio, null));
     },
 

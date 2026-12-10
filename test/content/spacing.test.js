@@ -99,7 +99,7 @@ describe('門的標記（Task FX9，主控畫的圖）', () => {
 
   it('三張圖在 manifest 裡、48×32', () => {
     for (const name of Object.keys(MARKS)) {
-      expect(manifest[name]?.file, name).toBe(`props/${name}.png`); // 分資料夾、打包進合圖（Task RF9）
+      expect(manifest[name], name).toMatchObject({ atlas: 'atlas/props.json', frame: name });
       expect(spriteImage(name), name).toMatchObject({ w: 48, h: 32 });
     }
   });

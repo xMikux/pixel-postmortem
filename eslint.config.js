@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/**', 'dist/**', 'art/**', 'docs/**', 'types/**', '.wrangler/**', 'public/assets/**'] },
+  { ignores: ['node_modules/**', 'dist/**', 'art/**', 'docs/**', 'types/**', '.wrangler/**', 'public/assets/**', 'test/e2e/out/**'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },

@@ -1,36 +1,29 @@
 {
   "admin": {
-    "file": "props/admin.png",
     "atlas": "atlas/props.json",
     "frame": "admin"
   },
   "attacker": {
-    "file": "sprites/characters/attacker.png",
     "atlas": "atlas/characters.json",
     "frame": "attacker"
   },
   "bot": {
-    "file": "props/bot.png",
     "atlas": "atlas/props.json",
     "frame": "bot"
   },
   "bot-b": {
-    "file": "props/bot-b.png",
     "atlas": "atlas/props.json",
     "frame": "bot-b"
   },
   "bot-c": {
-    "file": "props/bot-c.png",
     "atlas": "atlas/props.json",
     "frame": "bot-c"
   },
   "calendar": {
-    "file": "props/calendar.png",
     "atlas": "atlas/props.json",
     "frame": "calendar"
   },
   "char-bug": {
-    "file": "sprites/characters/char-bug.png",
     "atlas": "atlas/characters.json",
     "frame": "char-bug",
     "headTop": [
@@ -38,7 +31,6 @@
     ]
   },
   "char-bug-walk": {
-    "file": "sprites/characters/char-bug-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-bug-walk",
     "frames": 4,
@@ -51,7 +43,6 @@
     ]
   },
   "char-bulb": {
-    "file": "sprites/characters/char-bulb.png",
     "atlas": "atlas/characters.json",
     "frame": "char-bulb",
     "headTop": [
@@ -59,7 +50,6 @@
     ]
   },
   "char-bulb-walk": {
-    "file": "sprites/characters/char-bulb-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-bulb-walk",
     "frames": 4,
@@ -72,7 +62,6 @@
     ]
   },
   "char-cloud": {
-    "file": "sprites/characters/char-cloud.png",
     "atlas": "atlas/characters.json",
     "frame": "char-cloud",
     "headTop": [
@@ -80,7 +69,6 @@
     ]
   },
   "char-cloud-walk": {
-    "file": "sprites/characters/char-cloud-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-cloud-walk",
     "frames": 4,
@@ -93,7 +81,6 @@
     ]
   },
   "char-cookie": {
-    "file": "sprites/characters/char-cookie.png",
     "atlas": "atlas/characters.json",
     "frame": "char-cookie",
     "headTop": [
@@ -101,7 +88,6 @@
     ]
   },
   "char-cookie-walk": {
-    "file": "sprites/characters/char-cookie-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-cookie-walk",
     "frames": 4,
@@ -114,7 +100,6 @@
     ]
   },
   "char-dragon": {
-    "file": "sprites/characters/char-dragon.png",
     "atlas": "atlas/characters.json",
     "frame": "char-dragon",
     "headTop": [
@@ -122,7 +107,6 @@
     ]
   },
   "char-dragon-walk": {
-    "file": "sprites/characters/char-dragon-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-dragon-walk",
     "frames": 4,
@@ -135,7 +119,6 @@
     ]
   },
   "char-flame": {
-    "file": "sprites/characters/char-flame.png",
     "atlas": "atlas/characters.json",
     "frame": "char-flame",
     "headTop": [
@@ -143,7 +126,6 @@
     ]
   },
   "char-flame-walk": {
-    "file": "sprites/characters/char-flame-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-flame-walk",
     "frames": 4,
@@ -156,7 +138,6 @@
     ]
   },
   "char-ghost": {
-    "file": "sprites/characters/char-ghost.png",
     "atlas": "atlas/characters.json",
     "frame": "char-ghost",
     "headTop": [
@@ -164,7 +145,6 @@
     ]
   },
   "char-ghost-walk": {
-    "file": "sprites/characters/char-ghost-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-ghost-walk",
     "frames": 4,
@@ -177,7 +157,6 @@
     ]
   },
   "char-key": {
-    "file": "sprites/characters/char-key.png",
     "atlas": "atlas/characters.json",
     "frame": "char-key",
     "headTop": [
@@ -185,7 +164,6 @@
     ]
   },
   "char-key-walk": {
-    "file": "sprites/characters/char-key-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-key-walk",
     "frames": 4,
@@ -198,7 +176,6 @@
     ]
   },
   "char-lock": {
-    "file": "sprites/characters/char-lock.png",
     "atlas": "atlas/characters.json",
     "frame": "char-lock",
     "headTop": [
@@ -206,7 +183,6 @@
     ]
   },
   "char-lock-walk": {
-    "file": "sprites/characters/char-lock-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-lock-walk",
     "frames": 4,
@@ -219,7 +195,6 @@
     ]
   },
   "char-octopus": {
-    "file": "sprites/characters/char-octopus.png",
     "atlas": "atlas/characters.json",
     "frame": "char-octopus",
     "headTop": [
@@ -227,7 +202,6 @@
     ]
   },
   "char-octopus-walk": {
-    "file": "sprites/characters/char-octopus-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-octopus-walk",
     "frames": 4,
@@ -240,7 +214,6 @@
     ]
   },
   "char-packet": {
-    "file": "sprites/characters/char-packet.png",
     "atlas": "atlas/characters.json",
     "frame": "char-packet",
     "headTop": [
@@ -248,7 +221,6 @@
     ]
   },
   "char-packet-walk": {
-    "file": "sprites/characters/char-packet-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-packet-walk",
     "frames": 4,
@@ -261,7 +233,6 @@
     ]
   },
   "char-robot": {
-    "file": "sprites/characters/char-robot.png",
     "atlas": "atlas/characters.json",
     "frame": "char-robot",
     "headTop": [
@@ -269,7 +240,6 @@
     ]
   },
   "char-robot-walk": {
-    "file": "sprites/characters/char-robot-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-robot-walk",
     "frames": 4,
@@ -282,7 +252,6 @@
     ]
   },
   "char-shadow": {
-    "file": "sprites/characters/char-shadow.png",
     "atlas": "atlas/characters.json",
     "frame": "char-shadow",
     "headTop": [
@@ -290,7 +259,6 @@
     ]
   },
   "char-shadow-walk": {
-    "file": "sprites/characters/char-shadow-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-shadow-walk",
     "frames": 4,
@@ -303,7 +271,6 @@
     ]
   },
   "char-shield": {
-    "file": "sprites/characters/char-shield.png",
     "atlas": "atlas/characters.json",
     "frame": "char-shield",
     "headTop": [
@@ -311,7 +278,6 @@
     ]
   },
   "char-shield-walk": {
-    "file": "sprites/characters/char-shield-walk.png",
     "atlas": "atlas/characters.json",
     "frame": "char-shield-walk",
     "frames": 4,
@@ -324,178 +290,144 @@
     ]
   },
   "chest": {
-    "file": "props/chest.png",
     "atlas": "atlas/props.json",
     "frame": "chest"
   },
   "chest-glow": {
-    "file": "props/chest-glow.png",
     "atlas": "atlas/props.json",
     "frame": "chest-glow"
   },
   "chest-open": {
-    "file": "props/chest-open.png",
     "atlas": "atlas/props.json",
     "frame": "chest-open"
   },
   "chest-opening": {
-    "file": "props/chest-opening.png",
     "atlas": "atlas/props.json",
     "frame": "chest-opening",
     "frames": 5,
     "fps": 8
   },
   "chest-peek": {
-    "file": "props/chest-peek.png",
     "atlas": "atlas/props.json",
     "frame": "chest-peek",
     "frames": 6,
     "fps": 10
   },
   "cloud": {
-    "file": "props/cloud.png",
     "atlas": "atlas/props.json",
     "frame": "cloud"
   },
   "conclusion-stone": {
-    "file": "props/conclusion-stone.png",
     "atlas": "atlas/props.json",
     "frame": "conclusion-stone"
   },
   "config": {
-    "file": "props/config.png",
     "atlas": "atlas/props.json",
     "frame": "config"
   },
   "config-cabinet": {
-    "file": "props/config-cabinet.png",
     "atlas": "atlas/props.json",
     "frame": "config-cabinet"
   },
   "count-stone": {
-    "file": "props/count-stone.png",
     "atlas": "atlas/props.json",
     "frame": "count-stone"
   },
   "crate": {
-    "file": "props/crate.png",
     "atlas": "atlas/props.json",
     "frame": "crate"
   },
   "def-m1": {
-    "file": "props/def-m1.png",
     "atlas": "atlas/props.json",
     "frame": "def-m1"
   },
   "def-m2": {
-    "file": "props/def-m2.png",
     "atlas": "atlas/props.json",
     "frame": "def-m2"
   },
   "def-m3": {
-    "file": "props/def-m3.png",
     "atlas": "atlas/props.json",
     "frame": "def-m3"
   },
   "def-m4": {
-    "file": "props/def-m4.png",
     "atlas": "atlas/props.json",
     "frame": "def-m4"
   },
   "def-m5": {
-    "file": "props/def-m5.png",
     "atlas": "atlas/props.json",
     "frame": "def-m5"
   },
   "def-m6": {
-    "file": "props/def-m6.png",
     "atlas": "atlas/props.json",
     "frame": "def-m6"
   },
   "detector": {
-    "file": "props/detector.png",
     "atlas": "atlas/props.json",
     "frame": "detector",
     "frames": 4,
     "fps": 6
   },
   "detector-off": {
-    "file": "props/detector-off.png",
     "atlas": "atlas/props.json",
     "frame": "detector-off"
   },
   "door-locked": {
-    "file": "props/door-locked.png",
     "atlas": "atlas/props.json",
     "frame": "door-locked"
   },
   "door-mark-doormat": {
-    "file": "props/door-mark-doormat.png",
     "atlas": "atlas/props.json",
     "frame": "door-mark-doormat"
   },
   "door-mark-scifi-pad": {
-    "file": "props/door-mark-scifi-pad.png",
     "atlas": "atlas/props.json",
     "frame": "door-mark-scifi-pad"
   },
   "door-mark-steel-grate": {
-    "file": "props/door-mark-steel-grate.png",
     "atlas": "atlas/props.json",
     "frame": "door-mark-steel-grate"
   },
   "door-open": {
-    "file": "props/door-open.png",
     "atlas": "atlas/props.json",
     "frame": "door-open"
   },
   "dr-blueprint": {
-    "file": "devroom/props/blueprint-sign.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-blueprint"
   },
   "dr-books": {
-    "file": "devroom/props/books.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-books"
   },
   "dr-chest-0": {
-    "file": "devroom/props/chest-0.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-chest-0"
   },
   "dr-chest-1": {
-    "file": "devroom/props/chest-1.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-chest-1"
   },
   "dr-chest-2": {
-    "file": "devroom/props/chest-2.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-chest-2"
   },
   "dr-chest-3": {
-    "file": "devroom/props/chest-3.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-chest-3"
   },
   "dr-chest-4": {
-    "file": "devroom/props/chest-4.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-chest-4"
   },
   "dr-datacart": {
-    "file": "devroom/props/datacart.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-datacart"
   },
   "dr-drone": {
-    "file": "devroom/props/drone.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-drone"
   },
   "dr-efina-dress": {
-    "file": "devroom/efina/dress-32.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-efina-dress",
     "headTop": [
@@ -503,7 +435,6 @@
     ]
   },
   "dr-efina-dress-walk": {
-    "file": "devroom/efina/dress-32-walk.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-efina-dress-walk",
     "frames": 4,
@@ -516,346 +447,278 @@
     ]
   },
   "dr-hit-112": {
-    "file": "devroom/props/hit-112.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-112"
   },
   "dr-hit-128": {
-    "file": "devroom/props/hit-128.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-128"
   },
   "dr-hit-144": {
-    "file": "devroom/props/hit-144.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-144"
   },
   "dr-hit-16": {
-    "file": "devroom/props/hit-16.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-16"
   },
   "dr-hit-24": {
-    "file": "devroom/props/hit-24.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-24"
   },
   "dr-hit-32": {
-    "file": "devroom/props/hit-32.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-32"
   },
   "dr-hit-48": {
-    "file": "devroom/props/hit-48.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-48"
   },
   "dr-hit-64": {
-    "file": "devroom/props/hit-64.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-64"
   },
   "dr-hit-80": {
-    "file": "devroom/props/hit-80.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-80"
   },
   "dr-hit-96": {
-    "file": "devroom/props/hit-96.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-hit-96"
   },
   "dr-jukebox": {
-    "file": "devroom/props/jukebox.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-jukebox"
   },
   "dr-plaque": {
-    "file": "devroom/props/plaque.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-plaque"
   },
   "dr-sketchbook": {
-    "file": "devroom/props/sketchbook.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-sketchbook"
   },
   "dr-wardrobe": {
-    "file": "devroom/props/wardrobe.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-wardrobe"
   },
   "dr-wardrobe-open": {
-    "file": "devroom/props/wardrobe-open.png",
     "atlas": "atlas/devroom.json",
     "frame": "dr-wardrobe-open"
   },
   "egg-spot": {
-    "file": "props/egg-spot.png",
     "atlas": "atlas/props.json",
     "frame": "egg-spot"
   },
   "emotes": {
-    "file": "ui/emotes.png",
     "atlas": "atlas/ui.json",
     "frame": "emotes",
     "frames": 13,
     "fps": 1
   },
   "fragment": {
-    "file": "items/fragment.png",
     "atlas": "atlas/items.json",
     "frame": "fragment",
     "frames": 6,
     "fps": 6
   },
   "gacha-firewall": {
-    "file": "prizes/gacha-firewall.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-firewall"
   },
   "gacha-floppy": {
-    "file": "prizes/gacha-floppy.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-floppy"
   },
   "gacha-golden": {
-    "file": "prizes/gacha-golden.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-golden"
   },
   "gacha-hwkey": {
-    "file": "prizes/gacha-hwkey.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-hwkey"
   },
   "gacha-mfa": {
-    "file": "prizes/gacha-mfa.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-mfa"
   },
   "gacha-oldcert": {
-    "file": "prizes/gacha-oldcert.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-oldcert"
   },
   "gacha-padlock": {
-    "file": "prizes/gacha-padlock.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-padlock"
   },
   "gacha-shadow": {
-    "file": "prizes/gacha-shadow.png",
     "atlas": "atlas/prizes.json",
     "frame": "gacha-shadow"
   },
   "goldfish-tub": {
-    "file": "props/goldfish-tub.png",
     "atlas": "atlas/props.json",
     "frame": "goldfish-tub"
   },
   "hat-beacon": {
-    "file": "hats/hat-beacon.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-beacon"
   },
   "hat-can": {
-    "file": "hats/hat-can.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-can"
   },
   "hat-candyapple": {
-    "file": "hats/hat-candyapple.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-candyapple"
   },
   "hat-capsule": {
-    "file": "hats/hat-capsule.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-capsule"
   },
   "hat-container": {
-    "file": "hats/hat-container.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-container"
   },
   "hat-crown": {
-    "file": "hats/hat-crown.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-crown"
   },
   "hat-database": {
-    "file": "hats/hat-database.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-database"
   },
   "hat-fox": {
-    "file": "hats/hat-fox.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-fox"
   },
   "hat-globe": {
-    "file": "hats/hat-globe.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-globe"
   },
   "hat-goldfish": {
-    "file": "hats/hat-goldfish.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-goldfish"
   },
   "hat-hardhat": {
-    "file": "hats/hat-hardhat.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-hardhat"
   },
   "hat-headphones": {
-    "file": "hats/hat-headphones.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-headphones"
   },
   "hat-helm": {
-    "file": "hats/hat-helm.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-helm"
   },
   "hat-keycard": {
-    "file": "hats/hat-keycard.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-keycard"
   },
   "hat-lantern": {
-    "file": "hats/hat-lantern.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-lantern"
   },
   "hat-magnifier": {
-    "file": "hats/hat-magnifier.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-magnifier"
   },
   "hat-mallet": {
-    "file": "hats/hat-mallet.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-mallet"
   },
   "hat-parcel": {
-    "file": "hats/hat-parcel.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-parcel"
   },
   "hat-party": {
-    "file": "hats/hat-party.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-party"
   },
   "hat-ram": {
-    "file": "hats/hat-ram.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-ram"
   },
   "hat-straw": {
-    "file": "hats/hat-straw.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-straw"
   },
   "hat-takoyaki": {
-    "file": "hats/hat-takoyaki.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-takoyaki"
   },
   "hat-trophy": {
-    "file": "hats/hat-trophy.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-trophy"
   },
   "hat-wrench": {
-    "file": "hats/hat-wrench.png",
     "atlas": "atlas/hats.json",
     "frame": "hat-wrench"
   },
   "icon-evidence": {
-    "file": "ui/icon-evidence.png",
     "atlas": "atlas/ui.json",
     "frame": "icon-evidence"
   },
   "item-cronid": {
-    "file": "items/item-cronid.png",
     "atlas": "atlas/items.json",
     "frame": "item-cronid"
   },
   "item-data": {
-    "file": "items/item-data.png",
     "atlas": "atlas/items.json",
     "frame": "item-data"
   },
   "item-exec": {
-    "file": "items/item-exec.png",
     "atlas": "atlas/items.json",
     "frame": "item-exec"
   },
   "item-goldfish-black": {
-    "file": "items/item-goldfish-black.png",
     "atlas": "atlas/items.json",
     "frame": "item-goldfish-black"
   },
   "item-goldfish-calico": {
-    "file": "items/item-goldfish-calico.png",
     "atlas": "atlas/items.json",
     "frame": "item-goldfish-calico"
   },
   "item-goldfish-gold": {
-    "file": "items/item-goldfish-gold.png",
     "atlas": "atlas/items.json",
     "frame": "item-goldfish-gold"
   },
   "item-goldfish-red": {
-    "file": "items/item-goldfish-red.png",
     "atlas": "atlas/items.json",
     "frame": "item-goldfish-red"
   },
   "item-goldfish-redwhite": {
-    "file": "items/item-goldfish-redwhite.png",
     "atlas": "atlas/items.json",
     "frame": "item-goldfish-redwhite"
   },
   "item-key": {
-    "file": "items/item-key.png",
     "atlas": "atlas/items.json",
     "frame": "item-key"
   },
   "item-key-orange": {
-    "file": "items/item-key-orange.png",
     "atlas": "atlas/items.json",
     "frame": "item-key-orange"
   },
   "item-key-silver": {
-    "file": "items/item-key-silver.png",
     "atlas": "atlas/items.json",
     "frame": "item-key-silver"
   },
   "item-token": {
-    "file": "items/item-token.png",
     "atlas": "atlas/items.json",
     "frame": "item-token"
   },
   "lie-blob": {
-    "file": "sprites/characters/lie-blob.png",
     "atlas": "atlas/characters.json",
     "frame": "lie-blob"
   },
   "lie-flame": {
-    "file": "sprites/characters/lie-flame.png",
     "atlas": "atlas/characters.json",
     "frame": "lie-flame"
   },
   "lie-ghost": {
-    "file": "sprites/characters/lie-ghost.png",
     "atlas": "atlas/characters.json",
     "frame": "lie-ghost"
   },
   "lie-horn": {
-    "file": "sprites/characters/lie-horn.png",
     "atlas": "atlas/characters.json",
     "frame": "lie-horn"
   },
@@ -865,204 +728,164 @@
     "fps": 6
   },
   "monument": {
-    "file": "props/monument.png",
     "atlas": "atlas/props.json",
     "frame": "monument"
   },
   "nextchat": {
-    "file": "props/nextchat.png",
     "atlas": "atlas/props.json",
     "frame": "nextchat"
   },
   "node": {
-    "file": "props/node.png",
     "atlas": "atlas/props.json",
     "frame": "node"
   },
   "notice-board": {
-    "file": "props/notice-board.png",
     "atlas": "atlas/props.json",
     "frame": "notice-board"
   },
   "parcel": {
-    "file": "props/parcel.png",
     "atlas": "atlas/props.json",
     "frame": "parcel",
     "frames": 8,
     "fps": 6
   },
   "pedestal": {
-    "file": "props/pedestal.png",
     "atlas": "atlas/props.json",
     "frame": "pedestal"
   },
   "pillar": {
-    "file": "props/pillar.png",
     "atlas": "atlas/props.json",
     "frame": "pillar"
   },
   "plant": {
-    "file": "props/plant.png",
     "atlas": "atlas/props.json",
     "frame": "plant"
   },
   "prize-candy": {
-    "file": "prizes/prize-candy.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-candy"
   },
   "prize-cat": {
-    "file": "prizes/prize-cat.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-cat"
   },
   "prize-daruma": {
-    "file": "prizes/prize-daruma.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-daruma"
   },
   "prize-dragon": {
-    "file": "prizes/prize-dragon.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-dragon"
   },
   "prize-duck": {
-    "file": "prizes/prize-duck.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-duck"
   },
   "prize-ramune": {
-    "file": "prizes/prize-ramune.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-ramune"
   },
   "prize-robot": {
-    "file": "prizes/prize-robot.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-robot"
   },
   "prize-sock": {
-    "file": "prizes/prize-sock.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-sock"
   },
   "prize-usb": {
-    "file": "prizes/prize-usb.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-usb"
   },
   "prize-yoyo": {
-    "file": "prizes/prize-yoyo.png",
     "atlas": "atlas/prizes.json",
     "frame": "prize-yoyo"
   },
   "prop-barrel": {
-    "file": "props/prop-barrel.png",
     "atlas": "atlas/props.json",
     "frame": "prop-barrel"
   },
   "prop-box": {
-    "file": "props/prop-box.png",
     "atlas": "atlas/props.json",
     "frame": "prop-box"
   },
   "prop-cables": {
-    "file": "props/prop-cables.png",
     "atlas": "atlas/props.json",
     "frame": "prop-cables"
   },
   "prop-coffee": {
-    "file": "props/prop-coffee.png",
     "atlas": "atlas/props.json",
     "frame": "prop-coffee"
   },
   "prop-dummy": {
-    "file": "props/prop-dummy.png",
     "atlas": "atlas/props.json",
     "frame": "prop-dummy"
   },
   "prop-ema": {
-    "file": "props/prop-ema.png",
     "atlas": "atlas/props.json",
     "frame": "prop-ema"
   },
   "prop-forklift": {
-    "file": "props/prop-forklift.png",
     "atlas": "atlas/props.json",
     "frame": "prop-forklift"
   },
   "prop-gacha": {
-    "file": "props/prop-gacha.png",
     "atlas": "atlas/props.json",
     "frame": "prop-gacha"
   },
   "prop-gong": {
-    "file": "props/prop-gong.png",
     "atlas": "atlas/props.json",
     "frame": "prop-gong"
   },
   "prop-holo": {
-    "file": "props/prop-holo.png",
     "atlas": "atlas/props.json",
     "frame": "prop-holo"
   },
   "prop-mailbox": {
-    "file": "props/prop-mailbox.png",
     "atlas": "atlas/props.json",
     "frame": "prop-mailbox"
   },
   "prop-maneki": {
-    "file": "props/prop-maneki.png",
     "atlas": "atlas/props.json",
     "frame": "prop-maneki"
   },
   "prop-roomba": {
-    "file": "props/prop-roomba.png",
     "atlas": "atlas/props.json",
     "frame": "prop-roomba"
   },
   "prop-scarecrow": {
-    "file": "props/prop-scarecrow.png",
     "atlas": "atlas/props.json",
     "frame": "prop-scarecrow"
   },
   "prop-shredder": {
-    "file": "props/prop-shredder.png",
     "atlas": "atlas/props.json",
     "frame": "prop-shredder"
   },
   "prop-taiko": {
-    "file": "props/prop-taiko.png",
     "atlas": "atlas/props.json",
     "frame": "prop-taiko"
   },
   "prop-ups": {
-    "file": "props/prop-ups.png",
     "atlas": "atlas/props.json",
     "frame": "prop-ups"
   },
   "prop-wetsign": {
-    "file": "props/prop-wetsign.png",
     "atlas": "atlas/props.json",
     "frame": "prop-wetsign"
   },
   "prop-whiteboard": {
-    "file": "props/prop-whiteboard.png",
     "atlas": "atlas/props.json",
     "frame": "prop-whiteboard"
   },
   "prop-wishpond": {
-    "file": "props/prop-wishpond.png",
     "atlas": "atlas/props.json",
     "frame": "prop-wishpond"
   },
   "rack": {
-    "file": "props/rack.png",
     "atlas": "atlas/props.json",
     "frame": "rack"
   },
   "region": {
-    "file": "props/region.png",
     "atlas": "atlas/props.json",
     "frame": "region"
   },
@@ -1083,62 +906,50 @@
   "room-sanctum": "rooms/room-sanctum.png",
   "room-services": "rooms/room-services.png",
   "router": {
-    "file": "props/router.png",
     "atlas": "atlas/props.json",
     "frame": "router"
   },
   "service": {
-    "file": "props/service.png",
     "atlas": "atlas/props.json",
     "frame": "service"
   },
   "service-b": {
-    "file": "props/service-b.png",
     "atlas": "atlas/props.json",
     "frame": "service-b"
   },
   "service-c": {
-    "file": "props/service-c.png",
     "atlas": "atlas/props.json",
     "frame": "service-c"
   },
   "service-d": {
-    "file": "props/service-d.png",
     "atlas": "atlas/props.json",
     "frame": "service-d"
   },
   "shadow": {
-    "file": "sprites/characters/shadow.png",
     "atlas": "atlas/characters.json",
     "frame": "shadow"
   },
   "sign": {
-    "file": "props/sign.png",
     "atlas": "atlas/props.json",
     "frame": "sign"
   },
   "sign-b": {
-    "file": "props/sign-b.png",
     "atlas": "atlas/props.json",
     "frame": "sign-b"
   },
   "terminal": {
-    "file": "props/terminal.png",
     "atlas": "atlas/props.json",
     "frame": "terminal"
   },
   "terminal-b": {
-    "file": "props/terminal-b.png",
     "atlas": "atlas/props.json",
     "frame": "terminal-b"
   },
   "truth": {
-    "file": "props/truth.png",
     "atlas": "atlas/props.json",
     "frame": "truth"
   },
   "twinkle": {
-    "file": "ui/twinkle.png",
     "atlas": "atlas/ui.json",
     "frame": "twinkle",
     "frames": 6,
@@ -1147,12 +958,10 @@
   "ui-frame": "ui/ui-frame.png",
   "ui-frame-gold": "ui/ui-frame-gold.png",
   "vending": {
-    "file": "props/vending.png",
     "atlas": "atlas/props.json",
     "frame": "vending"
   },
   "wall-unfinished": {
-    "file": "props/wall-unfinished.png",
     "atlas": "atlas/props.json",
     "frame": "wall-unfinished"
   }

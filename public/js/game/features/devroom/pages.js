@@ -5,7 +5,7 @@ import { el } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { ACH, isDragon, room, S, store, stored } from './state.js';
-import { button, fmtDate, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine, spriteUrl } from './ui.js';
+import { button, fmtDate, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
 
 /**
  * 可以左右翻的圖頁（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌、相框正面）。
@@ -267,7 +267,7 @@ export function openFlip(ctx, exhibit) {
   const p = pager(ctx, exhibit, { sets: exhibit.sets });
   front.append(p.root);
   const grid = el('div', 'dr-critters');
-  for (const key of backData.sprites) grid.append(img(spriteUrl(ctx, key), '', 'dr-critter'));
+  for (const key of backData.sprites) grid.append(img(ctx.sprites?.imageUrl?.(key) ?? '', '', 'dr-critter'));
   backFace.append(
     el('h3', 'dr-h', t(backData.title)),
     grid,

@@ -49,7 +49,9 @@ def orphans(assets):
         manifest = json.load(f)
     used = {'manifest.json'}
     for entry in manifest.values():
-        used.add(entry_file(entry))
+        file = entry_file(entry)
+        if file:
+            used.add(file)
         atlas = entry.get('atlas') if isinstance(entry, dict) else None
         if atlas and atlas not in used:
             used.add(atlas)

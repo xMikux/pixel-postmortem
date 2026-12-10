@@ -3985,7 +3985,7 @@
               "note": "devroom.jukebox.track.intro-c.note",
               "parts": [
                 {
-                  "file": "/audio/original/intro-noir.wav"
+                  "file": "/audio/original/intro-noir.flac"
                 }
               ]
             },
@@ -3996,7 +3996,7 @@
               "note": "devroom.jukebox.track.intro-a.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-intro-a-investigation.wav"
+                  "file": "/audio/original/reject-intro-a-investigation.flac"
                 }
               ]
             },
@@ -4007,7 +4007,7 @@
               "note": "devroom.jukebox.track.intro-b.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-intro-b-minimal.wav"
+                  "file": "/audio/original/reject-intro-b-minimal.flac"
                 }
               ]
             }
@@ -4029,7 +4029,7 @@
                   "loopMs": 3312
                 },
                 {
-                  "file": "/audio/original/travel-arrive.wav"
+                  "file": "/audio/original/travel-arrive.flac"
                 }
               ]
             },
@@ -4040,7 +4040,7 @@
               "note": "devroom.jukebox.track.travel-tick.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-travel-tick.wav"
+                  "file": "/audio/original/reject-travel-tick.flac"
                 }
               ]
             },
@@ -4051,7 +4051,7 @@
               "note": "devroom.jukebox.track.travel-hop.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-travel-hop.wav"
+                  "file": "/audio/original/reject-travel-hop.flac"
                 }
               ]
             }
@@ -4069,7 +4069,7 @@
               "note": "devroom.jukebox.track.clear-solved.note",
               "parts": [
                 {
-                  "file": "/audio/original/jingle-clear.wav"
+                  "file": "/audio/original/jingle-clear.flac"
                 }
               ]
             },
@@ -4080,7 +4080,7 @@
               "note": "devroom.jukebox.track.clear-fanfare.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-clear-fanfare.wav"
+                  "file": "/audio/original/reject-clear-fanfare.flac"
                 }
               ]
             },
@@ -4091,7 +4091,7 @@
               "note": "devroom.jukebox.track.clear-chime.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-clear-chime.wav"
+                  "file": "/audio/original/reject-clear-chime.flac"
                 }
               ]
             },
@@ -4120,7 +4120,7 @@
               "note": "devroom.jukebox.track.fail-new.note",
               "parts": [
                 {
-                  "file": "/audio/original/jingle-fail.wav"
+                  "file": "/audio/original/jingle-fail.flac"
                 }
               ]
             },

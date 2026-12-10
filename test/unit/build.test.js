@@ -1,5 +1,6 @@
 // @ts-check
 import { Linter } from 'eslint';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -53,6 +54,46 @@ describe('發行版建置', () => {
     });
     const [js] = readdirSync(join(dist, 'js'));
     expect(read(dist, `js/${js}`)).toContain(JSON.stringify(version.short));
+  });
+
+  it('音訊與合圖使用內容雜湊，穩定入口維持重新確認', () => {
+    /** @param {string} path */
+    function verifyHash(path) {
+      const bytes = readFileSync(join(dist, path));
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      expect(path).toMatch(new RegExp(`-${hash}\\.[a-z0-9]+$`));
+    }
+    const { audio } = JSON.parse(read(dist, 'content/shared/data/audio.json'));
+    const credits = JSON.parse(read(dist, 'content/shared/credits.json'));
+    const devroom = JSON.parse(read(dist, 'content/rooms/devroom/devroom.json'));
+    const files = [
+      ...Object.values(audio.tracks).flat(), ...Object.values(audio.sfx), ...Object.values(audio.cues),
+      ...credits.items.flatMap((/** @type {any} */ item) => [item.file, ...(item.alternateFiles ?? [])]).filter((/** @type {string} */ file) => file.startsWith('/audio')),
+      ...devroom.devroom.jukebox.groups.flatMap((/** @type {any} */ group) =>
+        group.tracks.flatMap((/** @type {any} */ track) => track.parts.map((/** @type {any} */ part) => part.file))),
+    ];
+    for (const file of new Set(files)) {
+      expect(file).toMatch(/^\/audio\/hashed\//);
+      verifyHash(file);
+    }
+    const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
+    const atlases = new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []));
+    expect(atlases.size).toBe(7);
+    for (const atlas of atlases) {
+      expect(atlas).toMatch(/^atlas\/hashed\//);
+      verifyHash(`assets/${atlas}`);
+      const { meta } = JSON.parse(read(dist, `assets/${atlas}`));
+      verifyHash(`assets/atlas/hashed/${meta.image}`);
+    }
+    const headers = read(dist, '_headers');
+    for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*']) {
+      expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=31536000, immutable`);
+    }
+    for (const path of ['/index.html', '/version.json', '/content/*', '/assets/manifest.json']) {
+      expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=0, must-revalidate`);
+    }
+    expect(existsSync(join(dist, 'audio/ccby/peritune-oboro2-loop.mp3'))).toBe(false);
+    expect(existsSync(join(dist, 'assets/atlas/props.png'))).toBe(false);
   });
 
   it('原始版與發行版都保留 Simple Analytics 腳本及免費方案徽章', () => {

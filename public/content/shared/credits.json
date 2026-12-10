@@ -30,9 +30,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "重新編碼成 MP3、調整音量",
-        "en": "re-encoded to MP3, loudness adjusted"
-      }
+        "zh-TW": "重新編碼成 MP3、調整音量；網站版轉為 Ogg Opus 48 kbps 和 MP3 64 kbps",
+        "en": "re-encoded to MP3, loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus and 64 kbps MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/peritune-oboro2-loop.ogg"
+      ]
     },
     {
       "id": "ohayashi2",
@@ -42,8 +45,14 @@
       "author": "PeriTune",
       "url": "https://peritune.com/blog/2020/09/13/ohayashi2/",
       "license": "ccby4",
-      "modified": false,
-      "changes": null
+      "modified": true,
+      "changes": {
+        "zh-TW": "網站版轉為 Ogg Opus 48 kbps 和 MP3 64 kbps",
+        "en": "Web versions transcoded to 48 kbps Ogg Opus and 64 kbps MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/peritune-ohayashi2a-loop.ogg"
+      ]
     },
     {
       "id": "nighttide-waltz",
@@ -56,9 +65,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-nighttide-waltz.ogg"
+      ]
     },
     {
       "id": "rebels-be",
@@ -71,9 +83,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-rebels-be.ogg"
+      ]
     },
     {
       "id": "enter-the-emperor",
@@ -86,9 +101,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-enter-the-emperor.ogg"
+      ]
     },
     {
       "id": "dungeon",
@@ -101,9 +119,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-dungeon.ogg"
+      ]
     },
     {
       "id": "victory",
@@ -116,9 +137,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-victory.ogg"
+      ]
     },
     {
       "id": "finale",
@@ -131,9 +155,12 @@
       "license": "ccby4",
       "modified": true,
       "changes": {
-        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量",
-        "en": "converted to MP3 (mono to stereo), loudness adjusted"
-      }
+        "zh-TW": "轉成 MP3（單聲道轉立體聲）、調整音量；網站版轉為 Ogg Opus 48 kbps（恢復單聲道）和 MP3 64 kbps（立體聲備援）",
+        "en": "converted to MP3 (mono to stereo), loudness adjusted. Web versions transcoded to 48 kbps Ogg Opus (restored mono) and 64 kbps stereo MP3"
+      },
+      "alternateFiles": [
+        "/audio/ccby/avgvsta-finale.ogg"
+      ]
     },
     {
       "id": "stage-select",
@@ -148,7 +175,10 @@
       "changes": {
         "zh-TW": "轉成 MP3、調整音量",
         "en": "converted to MP3, loudness adjusted"
-      }
+      },
+      "alternateFiles": [
+        "/audio/cc0/junkala-stage-select.ogg"
+      ]
     },
     {
       "id": "stage-1",
@@ -163,7 +193,10 @@
       "changes": {
         "zh-TW": "轉成 MP3、調整音量",
         "en": "converted to MP3, loudness adjusted"
-      }
+      },
+      "alternateFiles": [
+        "/audio/cc0/junkala-stage-1.ogg"
+      ]
     },
     {
       "id": "boss-fight",
@@ -178,7 +211,10 @@
       "changes": {
         "zh-TW": "轉成 MP3、調整音量",
         "en": "converted to MP3, loudness adjusted"
-      }
+      },
+      "alternateFiles": [
+        "/audio/cc0/junkala-boss-fight.ogg"
+      ]
     },
     {
       "id": "level-1",
@@ -193,7 +229,10 @@
       "changes": {
         "zh-TW": "轉成 MP3、調整音量",
         "en": "converted to MP3, loudness adjusted"
-      }
+      },
+      "alternateFiles": [
+        "/audio/cc0/junkala-level1.ogg"
+      ]
     },
     {
       "id": "level-3",
@@ -208,7 +247,10 @@
       "changes": {
         "zh-TW": "轉成 MP3、調整音量",
         "en": "converted to MP3, loudness adjusted"
-      }
+      },
+      "alternateFiles": [
+        "/audio/cc0/junkala-level3.ogg"
+      ]
     },
     {
       "id": "sfx-select1",
@@ -293,7 +335,7 @@
     {
       "id": "original-intro-noir",
       "kind": "music",
-      "file": "/audio/original/intro-noir.wav",
+      "file": "/audio/original/intro-noir.flac",
       "title": {
         "zh-TW": "開場「偵探感」",
         "en": "Intro “Noir”"
@@ -312,7 +354,7 @@
     {
       "id": "original-intro-resume",
       "kind": "music",
-      "file": "/audio/original/intro-resume.wav",
+      "file": "/audio/original/intro-resume.flac",
       "title": {
         "zh-TW": "開場短版（繼續）",
         "en": "Intro, short (Continue)"
@@ -350,7 +392,7 @@
     {
       "id": "original-travel-arrive",
       "kind": "music",
-      "file": "/audio/original/travel-arrive.wav",
+      "file": "/audio/original/travel-arrive.flac",
       "title": {
         "zh-TW": "過場「偵探步伐」抵達",
         "en": "Travel “Detective Steps” (arrival)"
@@ -369,7 +411,7 @@
     {
       "id": "original-jingle-clear",
       "kind": "sfx",
-      "file": "/audio/original/jingle-clear.wav",
+      "file": "/audio/original/jingle-clear.flac",
       "title": {
         "zh-TW": "過關「破案」",
         "en": "Level clear “Solved”"
@@ -388,7 +430,7 @@
     {
       "id": "original-jingle-fail",
       "kind": "sfx",
-      "file": "/audio/original/jingle-fail.wav",
+      "file": "/audio/original/jingle-fail.flac",
       "title": {
         "zh-TW": "失敗（跟「破案」成對）",
         "en": "Fail (pairs with “Solved”)"
@@ -407,7 +449,7 @@
     {
       "id": "original-reject-intro-a",
       "kind": "music",
-      "file": "/audio/original/reject-intro-a-investigation.wav",
+      "file": "/audio/original/reject-intro-a-investigation.flac",
       "title": {
         "zh-TW": "落選開場 A「調查開始」",
         "en": "Rejected intro A “Investigation”"
@@ -426,7 +468,7 @@
     {
       "id": "original-reject-intro-b",
       "kind": "music",
-      "file": "/audio/original/reject-intro-b-minimal.wav",
+      "file": "/audio/original/reject-intro-b-minimal.flac",
       "title": {
         "zh-TW": "落選開場 B「極簡」",
         "en": "Rejected intro B “Minimal”"
@@ -445,7 +487,7 @@
     {
       "id": "original-reject-travel-tick",
       "kind": "music",
-      "file": "/audio/original/reject-travel-tick.wav",
+      "file": "/audio/original/reject-travel-tick.flac",
       "title": {
         "zh-TW": "落選過場「地圖滴答」",
         "en": "Rejected travel “Map Tick”"
@@ -464,7 +506,7 @@
     {
       "id": "original-reject-travel-hop",
       "kind": "music",
-      "file": "/audio/original/reject-travel-hop.wav",
+      "file": "/audio/original/reject-travel-hop.flac",
       "title": {
         "zh-TW": "落選過場「輕快小跑」",
         "en": "Rejected travel “Hop”"
@@ -483,7 +525,7 @@
     {
       "id": "original-reject-clear-fanfare",
       "kind": "sfx",
-      "file": "/audio/original/reject-clear-fanfare.wav",
+      "file": "/audio/original/reject-clear-fanfare.flac",
       "title": {
         "zh-TW": "落選過關「號角」",
         "en": "Rejected clear “Fanfare”"
@@ -502,7 +544,7 @@
     {
       "id": "original-reject-clear-chime",
       "kind": "sfx",
-      "file": "/audio/original/reject-clear-chime.wav",
+      "file": "/audio/original/reject-clear-chime.flac",
       "title": {
         "zh-TW": "落選過關「亮晶晶」",
         "en": "Rejected clear “Chime”"

@@ -27,6 +27,7 @@
           "id": {"type": "string"},
           "kind": {"enum": ["music", "sfx", "font"]},
           "file": {"type": "string"},
+          "alternateFiles": {"type": "array", "items": {"type": "string"}},
           "title": {
             "description": "作品名；有翻譯就寫兩種語言",
             "anyOf": [{"type": "string"}, {"$ref": "common.schema.json#/definitions/localized"}]

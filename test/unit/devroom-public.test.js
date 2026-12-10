@@ -8,7 +8,7 @@ import { nearestInteractable, pickObject } from '../../public/js/engine/world.js
 import { bigNumbers, buildMaking } from '../../public/js/game/features/devroom-making.js';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
 import { createRegistry } from '../../public/js/game/registry.js';
-import { content, dicts, readJson } from '../helpers/content.js';
+import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 import { renderScreen } from '../helpers/making-dom.js';
 
 const room = content.devroom;
@@ -156,8 +156,7 @@ describe('被砍掉的兩件小物：資料推車、無人機', () => {
   const heightOf = (o) => {
     if (o.sprite === 'none') return 22;
     if (!sizes.has(o.sprite)) {
-      const m = manifest[o.sprite];
-      sizes.set(o.sprite, readFileSync(new URL(`../../public/assets/${typeof m === 'string' ? m : m.file}`, import.meta.url)).readUInt32BE(20));
+      sizes.set(o.sprite, spriteSize(o.sprite).height);
     }
     return sizes.get(o.sprite);
   };

@@ -1,5 +1,5 @@
 // @ts-check
-/* global document:readonly, location:readonly, Image:readonly, DOMParser:readonly */
+/* global document:readonly, location:readonly, DOMParser:readonly */
 // 用現有美術與開場標誌重新合成分享圖，並拍一張本機連結卡片示意。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,20 +32,17 @@ try {
   const covers = await page.evaluate(async () => {
     const { letterPieces, linePiece, lineSize, logoPalette } = /** @type {typeof import('../public/js/game/intro-logo.js')} */ (
       await import(`${location.origin}/js/game/intro-logo.js`));
-    const [zh, en, intro, manifest] = await Promise.all([
+    const { loadSprites } = /** @type {typeof import('../public/js/engine/sprites.js')} */ (
+      await import(`${location.origin}/js/engine/sprites.js`));
+    const [zh, en, intro] = await Promise.all([
       '/content/shared/i18n/zh-TW/core.json', '/content/shared/i18n/en/core.json',
-      '/content/shared/i18n/zh-TW/intro.json', '/assets/manifest.json',
+      '/content/shared/i18n/zh-TW/intro.json',
     ].map(async (path) => (await fetch(path)).json()));
     await document.fonts.load('12px "Cubic 11"', `${zh.game.subtitle} ${en.game.subtitle}`);
-    /** @param {string} key */
-    const loadImage = async (key) => {
-      const entry = manifest[key];
-      const image = new Image();
-      image.src = `/assets/${typeof entry === 'string' ? entry : entry.file}`;
-      await image.decode();
-      return image;
-    };
-    const [plaza, robot, cloud, fragment] = await Promise.all(['room-festival', 'char-robot', 'char-cloud', 'fragment'].map(loadImage));
+    const sprites = await loadSprites();
+    const [plaza, robot, cloud] = ['room-festival', 'char-robot', 'char-cloud'].map((key) => sprites.image(key));
+    const fragment = sprites.frame('fragment');
+    if (!plaza || !robot || !cloud || !fragment) throw new Error('OG 分享圖缺素材');
     const canvas = document.createElement('canvas');
     canvas.width = 600;
     canvas.height = 315;
@@ -76,8 +73,8 @@ try {
     ctx.drawImage(robot, -32, 240, 64, 64);
     ctx.restore();
     ctx.drawImage(cloud, 318, 240, 64, 64);
-    const frameWidth = fragment.width / manifest.fragment.frames;
-    ctx.drawImage(fragment, 0, 0, frameWidth, fragment.height, 300 - frameWidth, 240, frameWidth * 2, fragment.height * 2);
+    const { img, sx, sy, sw, sh } = fragment;
+    ctx.drawImage(img, sx, sy, sw, sh, 300 - sw, 240, sw * 2, sh * 2);
 
     const output = document.createElement('canvas');
     output.width = 1200;

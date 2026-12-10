@@ -93,6 +93,27 @@ export function loopBounds(buffer, threshold = SILENCE_THRESHOLD) {
 }
 
 /**
+ * Smooth the last 3 ms into the first sample without changing either loop point.
+ * Codec ringing and a hard splice can otherwise create an audible step.
+ * @param {AudioBuffer} buffer @param {{ start: number, end: number }} bounds
+ */
+export function smoothLoopSeam(buffer, { start, end }) {
+  const first = Math.round(start * buffer.sampleRate);
+  const last = Math.round(end * buffer.sampleRate) - 1;
+  const span = Math.min(Math.round(0.003 * buffer.sampleRate), last - first);
+  if (span < 2) return;
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel);
+    const initial = samples[first];
+    if (Math.abs(samples[last] - initial) <= SILENCE_THRESHOLD) continue;
+    for (let i = 0; i < span; i++) {
+      const blend = (1 + Math.cos(Math.PI * i / span)) / 2;
+      samples[last - i] += (initial - samples[last - i]) * blend;
+    }
+  }
+}
+
+/**
  * 內容檔裡的音檔路徑要在 /audio/ 底下、不能有 ..；沒有副檔名就補 .mp3。不合法回傳 null。
  * @param {unknown} file
  */
@@ -170,9 +191,9 @@ const DUCK_LEVEL = 0.3;
  *   （手機的 pointerdown 不算「使用者啟用」，那次 resume() 會一直不回應，要等 touchend／click 再呼叫一次才會成功）。
  *   `unlock({ create: false })`：還沒有 AudioContext 時不建立（手機的 pointerdown 用；有了就照常 resume）。
  * - `play(name)` 放音效；沒解鎖或 context 沒在跑就略過。
- * @param {{ tracks: Record<string, string>, sfx?: Record<string, string>, fadeMs?: number }} audio
+ * @param {{ tracks: Record<string, string | string[]>, sfx?: Record<string, string>, fadeMs?: number }} audio
  * @param {{ settings: AudioSettings, onStatus?: (status: any) => void,
- *   env?: { AudioContext?: any, fetch?: typeof fetch } }} opts
+ *   env?: { AudioContext?: any, fetch?: typeof fetch, document?: Document } }} opts
  */
 export function createAudioEngine(audio, { settings, onStatus, env = globalThis }) {
   const Context = env.AudioContext ?? /** @type {any} */ (env).webkitAudioContext;
@@ -183,6 +204,9 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   const sounds = new Map();
   const warned = new Set();
   const lastPlayed = new Map();
+  const supportsOpus = Boolean(env.document?.createElement?.('audio')?.canPlayType?.('audio/ogg; codecs="opus"'));
+  /** @type {{ name: string, file: string, controller: AbortController, bytes: Promise<ArrayBuffer> } | undefined} */
+  let prefetched;
   let available = Boolean(Context);
   let unlocked = false;
   let primed = false;
@@ -221,23 +245,49 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     sfxBus.gain.setTargetAtTime(effectiveGain(level.sfx, level.sfxMuted), ctx.currentTime, 0.015);
   }
 
-  /** @param {string} file */
-  async function decode(file) {
+  /** @param {string} file @param {RequestInit} [init] */
+  async function download(file, init) {
     const path = audioPath(file);
     if (!path) throw new Error('invalid audio path');
-    const response = await fetcher(path);
+    const response = await fetcher(path, init);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return ctx.decodeAudioData(await response.arrayBuffer());
+    return response.arrayBuffer();
+  }
+
+  /** @param {string} file */
+  async function decode(file) {
+    return ctx.decodeAudioData(await download(file));
+  }
+
+  /** @param {string} name */
+  function sourcesFor(name) {
+    const files = audio.tracks[name];
+    return typeof files === 'string' ? [files] : (files ?? []).filter((file) => supportsOpus || !file.endsWith('.ogg'));
   }
 
   /** @param {string} name */
   function load(name) {
     if (clips.has(name)) return clips.get(name);
     const clip = (async () => {
-      const buffer = await decode(audio.tracks[name]);
-      const bounds = loopBounds(buffer);
-      if (!bounds) throw new Error('no audible samples');
-      return { buffer, bounds };
+      let failure;
+      for (const file of sourcesFor(name)) {
+        try {
+          const preload = prefetched?.file === file ? prefetched : undefined;
+          if (preload) prefetched = undefined;
+          const bytes = await (preload?.bytes ?? download(file)).catch((error) => {
+            if (preload) return download(file);
+            throw error;
+          });
+          const buffer = await ctx.decodeAudioData(bytes);
+          const bounds = loopBounds(buffer);
+          if (!bounds) throw new Error('no audible samples');
+          smoothLoopSeam(buffer, bounds);
+          return { buffer, bounds };
+        } catch (error) {
+          failure = error;
+        }
+      }
+      throw failure ?? new Error('no supported audio source');
     })();
     clips.set(name, clip);
     void clip.catch(() => {
@@ -381,6 +431,20 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       discardUnusedClips();
       void follow();
       report();
+    },
+
+    /** 預抓一首曲子的壓縮檔。等真的需要播放才解碼。 @param {string | null} name */
+    prefetch(name) {
+      if (name === prefetched?.name) return;
+      prefetched?.controller.abort();
+      prefetched = undefined;
+      if (!name || ctx?.state !== 'running' || suspended || clips.has(name)) return;
+      const file = sourcesFor(name)[0];
+      if (!file) return;
+      const controller = new AbortController();
+      const entry = { name, file, controller, bytes: download(file, { signal: controller.signal, priority: 'low' }) };
+      prefetched = entry;
+      void entry.bytes.catch(() => { if (prefetched === entry) prefetched = undefined; });
     },
 
     /** 放一個音效（audio.sfx 裡的名字）；放的時候背景音樂短暫壓低。 @param {string} name */

@@ -14,20 +14,12 @@ import { dragonOnlyIds, eggList } from '../../public/js/game/features/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
 import plaza from '../../public/js/game/features/plaza.js';
 import { prizePools } from '../../public/js/game/prizes.js';
-import { content, dicts } from '../helpers/content.js';
+import { content, dicts, spriteSize } from '../helpers/content.js';
 import { flagsFromV1 } from '../helpers/old-save.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../../public/assets/manifest.json', import.meta.url), 'utf8'));
-const heightCache = new Map();
-/** manifest 裡那張圖的高（PNG 檔頭；讀過的記起來，格點取樣時會呼叫幾百萬次）。 @param {string} key */
-function pngHeight(key) {
-  if (!heightCache.has(key)) {
-    const m = manifest[key];
-    const file = typeof m === 'string' ? m : m.file;
-    heightCache.set(key, readFileSync(new URL(`../../public/assets/${file}`, import.meta.url)).readUInt32BE(20));
-  }
-  return heightCache.get(key);
-}
+/** @param {string} key */
+const pngHeight = (key) => spriteSize(key)?.height ?? 0;
 const hOf = (o) => (o.sprite === 'none' ? 22 : pngHeight(o.sprite));
 
 const zh = createI18n(dicts, 'zh-TW');
@@ -294,9 +286,7 @@ describe('N10：出生點不站在物件標籤上、在可走格、不擋門', (
         // 角色的身體（24 × 30）也不疊在物件的圖上（不會一進場就躲在告示牌後面）
         const m = manifest[o.sprite];
         if (!m || String(o.sprite).startsWith('dr-hit')) continue;
-        const bytes = readFileSync(new URL(`../../public/assets/${typeof m === 'string' ? m : m.file}`, import.meta.url));
-        let [w, h] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
-        if (typeof m === 'object' && m.frames) w /= m.frames;
+        let { width: w, height: h } = spriteSize(o.sprite);
         if (typeof m === 'object' && m.frameW) w = m.frameW;
         if (typeof m === 'object' && m.frameH) h = m.frameH;
         const box = { x: o.x - w / 2, y: o.y - h, w, h };

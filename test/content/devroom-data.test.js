@@ -78,9 +78,11 @@ describe('開發者小房間：圖', () => {
     for (const key of Object.keys(room.images)) expect(refs, key).toContain(key);
   });
 
-  it('房間的圖不進開場預載（manifest 只有房間裡擺的實體物件 devroom/props/，加上小龍換裝後各場景都要用的 32 px 角色圖 devroom/efina/dress-32*.png；Task FX11）；借用的遊戲圖在 manifest 裡', () => {
-    const files = Object.values(manifest).map((m) => (typeof m === 'string' ? m : m.file));
-    for (const file of files.filter((f) => f.includes('devroom/'))) expect(file).toMatch(/^devroom\/(props\/[\w-]+|efina\/dress-32(-walk)?)\.png$/);
+  it('展覽圖片不進開場預載；衣櫃角色與借用的遊戲圖在 manifest 裡', () => {
+    const files = Object.values(manifest).flatMap((m) => (typeof m === 'string' ? [m] : [m.file].filter(Boolean)));
+    expect(files.filter((file) => file.startsWith('devroom/'))).toEqual([]);
+    expect(manifest['dr-efina-dress']?.atlas).toBe('atlas/devroom.json');
+    expect(manifest['dr-efina-dress-walk']?.atlas).toBe('atlas/devroom.json');
     for (const image of Object.values(room.images)) expect(image.file.startsWith('props/'), image.file).toBe(false);
     const borrowed = [
       ...room.exhibits.map((exhibit) => exhibit.anim).filter(Boolean),

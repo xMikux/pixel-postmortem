@@ -37,7 +37,7 @@ describe('獎池的資料', () => {
 
   it('每張圖都在 manifest、是 20×20；舊的 item-goldfish 拿掉了', () => {
     for (const p of [...goldfish, ...shoot]) {
-      expect(manifest[p.sprite]?.file, p.sprite).toMatch(new RegExp(`^(prizes|items)/${p.sprite}\\.png$`)); // 分資料夾、打包進合圖（Task RF9）
+      expect(manifest[p.sprite]?.atlas, p.sprite).toMatch(/^atlas\/(prizes|items)\.json$/);
       expect(spriteImage(p.sprite), p.sprite).toMatchObject({ w: 20, h: 20 });
     }
     expect(manifest['item-goldfish']).toBeUndefined();

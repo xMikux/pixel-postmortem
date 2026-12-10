@@ -1,15 +1,13 @@
 // 小龍在衣櫃換上衣服後，玩家角色（站立與走路）換成 32 px 的換裝版，任何場景都穿著，只有回衣櫃換回來才恢復。
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import * as R from '../../public/js/game/devroom.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';
 import devroomFeature from '../../public/js/game/features/devroom.js';
-import { content, dicts, readJson } from '../helpers/content.js';
+import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 
 const zh = createI18n(dicts, 'zh-TW');
 const manifest = readJson('assets/manifest.json');
-const png = (file) => readFileSync(new URL(`../../public/assets/${file}`, import.meta.url));
 
 function fakeCtx({ sceneId = 'lobby', name = 'Efina', dressed = false, replaying = false } = {}) {
   const save = { v: 1, lang: 'zh-TW', scene: sceneId, pos: [0, 0], inspected: [], kind: 'robot', name, cards: [], ext: dressed ? { devroom: { dressed: true } } : {} };
@@ -29,15 +27,14 @@ function fakeCtx({ sceneId = 'lobby', name = 'Efina', dressed = false, replaying
 const kindIn = (ctx, now = 0) => devroomFeature.drawOptions(ctx, { now, kind: 'dragon', objects: [] }).kind;
 
 describe('素材與登記', () => {
-  it('manifest 有站立與走路兩個 key，尺寸 32×32 與 128×32、走路 4 格', () => {
+  it('manifest 有站立與走路兩個 key，單格 32×32、走路 4 格', () => {
     const stand = parseManifestEntry(manifest[R.DRESS_KIND]);
     const walk = parseManifestEntry(manifest[`${R.DRESS_KIND}-walk`]);
-    expect(stand?.file).toBe('devroom/efina/dress-32.png');
-    expect(walk?.file).toBe('devroom/efina/dress-32-walk.png');
+    expect(stand?.atlas).toBe('atlas/devroom.json');
+    expect(walk?.atlas).toBe('atlas/devroom.json');
     expect(walk?.frames).toBe(4);
-    const size = (f) => ({ w: png(f).readUInt32BE(16), h: png(f).readUInt32BE(20) });
-    expect(size(stand.file)).toEqual({ w: 32, h: 32 });
-    expect(size(walk.file)).toEqual({ w: 128, h: 32 });
+    expect(spriteSize(R.DRESS_KIND)).toEqual({ width: 32, height: 32 });
+    expect(spriteSize(`${R.DRESS_KIND}-walk`)).toEqual({ width: 32, height: 32 });
   });
 
   it('sprites.charFrame 用 dr-efina-dress 找得到站立圖，走動時換成 -walk；char-dragon 不受影響', () => {

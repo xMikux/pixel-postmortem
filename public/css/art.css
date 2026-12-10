@@ -1,4 +1,4 @@
-/* Task G：證據卡圖示（/assets/ui/icon-evidence.png，18×18）用在三個地方：
+/* Task G：證據卡圖示（從 atlas/ui 取出，18×18）用在三個地方：
    上方列的背包鈕（HUD）、背包的「證據」分頁、每張證據卡的標題（拿到卡的面板放大一倍）。
    只用整數倍率，圖才不會糊。字都不在這裡，這個檔只有圖示。 */
 
@@ -10,7 +10,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  background: url("/assets/ui/icon-evidence.png") center / 100% 100% no-repeat;
+  background: var(--evidence-icon, none) center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 

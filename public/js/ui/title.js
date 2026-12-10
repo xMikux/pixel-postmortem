@@ -38,13 +38,25 @@ function renderVersion(t) {
 /**
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
  *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void },
- *   game: { renderText: () => void, ctx?: any }, onEnter: (fresh: boolean) => void, notice?: string,
+ *   game: { renderText: () => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
+ *   onEnter: (fresh: boolean) => void, notice?: string,
  *   onLanguageChange?: () => void }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵），例如存檔來自比較新的版本（Task RF12）。
  */
-export function createTitle({ i18n, dicts, store, game, onEnter, notice = '', onLanguageChange }) {
+export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', onLanguageChange }) {
   // ── 選角色 ──
   const grid = $('kind-grid');
+  /** @type {import('../../../types/ctx').Sprites | null} */ let loaded = null;
+  const preview = /** @type {HTMLImageElement} */ ($('who-preview'));
+  void sprites.then((assets) => {
+    loaded = assets;
+    for (const btn of grid.querySelectorAll('.kind-btn')) {
+      const kind = /** @type {HTMLElement} */ (btn).dataset.kind;
+      const img = btn.querySelector('img');
+      if (img) img.src = loaded?.imageUrl(`char-${kind}`) ?? '';
+    }
+    renderWho();
+  });
   for (const kind of KINDS) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -52,7 +64,6 @@ export function createTitle({ i18n, dicts, store, game, onEnter, notice = '', on
     btn.dataset.kind = kind;
     btn.setAttribute('role', 'radio');
     const img = document.createElement('img');
-    img.src = `/assets/sprites/characters/char-${kind}.png`;
     img.alt = '';
     btn.append(img);
     btn.addEventListener('click', () => {
@@ -73,7 +84,7 @@ export function createTitle({ i18n, dicts, store, game, onEnter, notice = '', on
     const save = store.get();
     const kind = playerKind(save);
     const dragon = kind === DRAGON_KIND;
-    /** @type {HTMLImageElement} */ ($('who-preview')).src = `/assets/sprites/characters/char-${kind}.png`;
+    if (loaded) preview.src = loaded.imageUrl(`char-${kind}`);
     $('who-preview').setAttribute('alt', t(`kinds.${kind}`));
     $('nickname-note').textContent = dragon ? t('title.dragonNote') : t('title.nicknameNote');
     nickname.placeholder = t('title.nicknameDefault', { name: playerName({ kind: save.kind }, t) });

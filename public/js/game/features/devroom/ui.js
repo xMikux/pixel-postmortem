@@ -20,12 +20,6 @@ export function imageUrl(ctx, key) {
   return image ? `/${room(ctx).assetBase}${image.file}` : '';
 }
 
-/** manifest 的小圖網址。 @param {Ctx} ctx @param {string} key */
-export function spriteUrl(ctx, key) {
-  const file = ctx.sprites?.meta?.(key)?.file;
-  return file ? `/assets/${file}` : `/assets/${key}.png`;
-}
-
 /** @param {string} src @param {string} [alt] @param {string} [className] */
 export function img(src, alt = '', className = 'dr-img') {
   const node = el('img', className);

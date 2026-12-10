@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { assembleContent, dictionaryPaths, withoutSchema } from '../../public/js/game/content.js';
 import { loadDicts } from '../../public/js/engine/i18n.js';
+import { atlasCells, parseManifestEntry } from '../../public/js/engine/sprites.js';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
 
@@ -18,6 +19,31 @@ export async function diskFetch(url) {
 /** 讀一個 JSON 檔；跟遊戲的載入器一樣拿掉第一行的 `$schema`（Task RF5）。 @param {string} path public/ 底下的路徑 */
 export function readJson(path) {
   return withoutSchema(JSON.parse(readFileSync(new URL(path, PUBLIC), 'utf8')));
+}
+
+const spriteManifest = readJson('assets/manifest.json');
+const atlasFiles = new Map();
+/** @type {Map<string, { width: number, height: number }>} */
+const spriteSizes = new Map();
+
+/** 尺寸與 sprites.frame() 的單格一致。 @param {string} key */
+export function spriteSize(key) {
+  const cached = spriteSizes.get(key);
+  if (cached) return cached;
+  const meta = parseManifestEntry(spriteManifest[key]);
+  if (!meta) return null;
+  let size;
+  if (meta.atlas) {
+    if (!atlasFiles.has(meta.atlas)) atlasFiles.set(meta.atlas, readJson(`assets/${meta.atlas}`));
+    const cell = atlasCells(atlasFiles.get(meta.atlas), meta.frame ?? key, meta.frames)?.[0];
+    if (!cell) throw new Error(`找不到合圖格：${key}`);
+    size = { width: cell.sourceSize.w, height: cell.sourceSize.h };
+  } else {
+    const bytes = readFileSync(new URL(`assets/${meta.file}`, PUBLIC));
+    size = { width: bytes.readUInt32BE(16) / meta.frames, height: bytes.readUInt32BE(20) };
+  }
+  spriteSizes.set(key, size);
+  return size;
 }
 
 export const index = readJson('content/index.json');

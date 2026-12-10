@@ -157,17 +157,10 @@ export function checkEvent(event, content) {
 
 // ── 畫面 ──
 
-/** 素材的網址（manifest 裡的檔名；查不到就用 <名稱>.png）。 @param {Ctx} ctx @param {string} name */
-function assetUrl(ctx, name) {
-  const meta = ctx.sprites?.meta?.(name);
-  const file = typeof meta === 'string' ? meta : meta?.file;
-  return `/assets/${file ?? `${name}.png`}`;
-}
-
 /** 像素小圖。 @param {Ctx} ctx @param {string} name @param {string} [className] */
 function icon(ctx, name, className = 'ev1208-icon') {
   const img = el('img', className);
-  img.src = assetUrl(ctx, name);
+  img.src = ctx.sprites?.imageUrl?.(name) ?? '';
   img.alt = '';
   img.loading = 'lazy';
   return img;

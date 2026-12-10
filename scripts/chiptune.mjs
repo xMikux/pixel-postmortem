@@ -1,5 +1,6 @@
 // 自製 8-bit 音樂產生器：純程式合成（方波、三角波、NES 式 LFSR 雜訊），不取樣任何現成音源，內容固定（沒有亂數）。
-// 用法：node scripts/chiptune.mjs [輸出資料夾，預設 public/audio/original]
+// 用法：node scripts/chiptune.mjs [輸出資料夾，預設 audio-source/original]
+// 網站音檔請用 python3 scripts/audio-optimize.py 重產。
 // 12/10 使用者決定：開場用 C（偵探感）＋「繼續」短版；過場（走地圖）用 steps（偵探步伐）；
 // 過關選 solved（破案），失敗另做一個跟它成對的；
 // 其他候選（開場 A、B，過場 tick、hop，過關 fanfare、chime）落選，放開發者小房間。
@@ -297,7 +298,7 @@ function failJingle() {
   return b;
 }
 
-const dir = process.argv[2] ?? 'public/audio/original';
+const dir = process.argv[2] ?? 'audio-source/original';
 mkdirSync(dir, { recursive: true });
 const out = (name, data) => { writeFileSync(join(dir, `${name}.wav`), data); console.log(join(dir, `${name}.wav`)); };
 

@@ -42,7 +42,11 @@ async function boot() {
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, { readOnly: newer });
 
   $('loading').textContent = i18n.t('ui.loading');
-  const spritesPromise = loadSprites('/assets/manifest.json');
+  const spritesPromise = loadSprites('/assets/manifest.json').catch(() => null);
+  void spritesPromise.then((sprites) => {
+    const icon = sprites?.imageUrl('icon-evidence');
+    if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);
+  });
   await ensurePixelFont();
 
   const sheet = createSheet(i18n, content);
@@ -61,7 +65,7 @@ async function boot() {
     }
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
-    const sprites = await spritesPromise.catch(() => null);
+    const sprites = await spritesPromise;
     $('loading').textContent = '';
     $('title').hidden = true;
     $('app').hidden = false;
@@ -72,7 +76,7 @@ async function boot() {
   /** @type {ReturnType<typeof createUpdateNotice> | undefined} */
   let update;
   const title = createTitle({
-    i18n, dicts, store, game, onEnter: enterGame, notice: newer ? 'save.newer' : '', onLanguageChange: () => update?.render(),
+    i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame, notice: newer ? 'save.newer' : '', onLanguageChange: () => update?.render(),
   });
   watchForUpdates(buildInfo, (next) => {
     update ??= createUpdateNotice(i18n, () => game.ctx.running ? game.ctx.persist() : store.set(store.get()));

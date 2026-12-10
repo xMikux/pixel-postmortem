@@ -4,7 +4,7 @@
 
 執行：npm run art（= uv run --with pillow python scripts/art-build.py）
   --out <資料夾>  輸出到別的地方（先在暫存資料夾試：npm run art -- --out /tmp/assets-try）。
-                  KEEP 的成品會從 public/assets/ 複製過去，讓那個資料夾自己就是完整的一份。
+                  KEEP 會沿用 art/atlas-input/ 的小圖與 public/assets/ 的現有成品。
   --no-pack       只產生單張圖與 manifest，不打包合圖（之後可以單獨跑 npm run art:pack）。
 原圖不要手改；要調整就改這支腳本再重跑。
 
@@ -15,7 +15,7 @@
 - 舊 manifest 裡、這支腳本沒產生的條目全部照抄（KEEP 是「確定不是這支腳本產生的成品」，另外列出不在 KEEP 的）。
 
 圖放在哪個資料夾、打包進哪張合圖由 scripts/art_layout.py 決定；合圖由 scripts/art-pack.py 產生。
-manifest 的值是檔名字串或含 file 的物件。連續圖有 frames、fps，新角色另有逐格的 headTop；打包後另有 atlas、frame。
+小圖在暫存資料夾處理，最後發佈 atlas 與 manifest。連續圖有 frames、fps，角色另有逐格的 headTop。
 """
 import argparse
 import colorsys
@@ -23,6 +23,8 @@ import json
 import os
 import shutil
 import sys
+import tempfile
+from pathlib import Path
 
 from PIL import Image
 
@@ -38,9 +40,11 @@ _args.add_argument('--out', default=ASSETS, help='輸出資料夾（預設 publi
 _args.add_argument('--no-pack', action='store_true', help='不打包合圖')
 ARGS = _args.parse_args()
 if not os.path.isdir(RAW):
-    raise SystemExit('找不到 art/：這支要在有原稿的私有 repo 或本機跑。公開 repo 只能用 npm run art:pack 重新打包 public/assets/ 的成品')
-OUT = os.path.abspath(ARGS.out)
-guard_output(OUT, ROOT)
+    raise SystemExit('找不到 art/：這支要在有原稿的私有 repo 或本機跑。公開 repo 可用 npm run art:pack 從現有合圖重打包')
+DEST = os.path.abspath(ARGS.out)
+guard_output(DEST, ROOT)
+stage = None if ARGS.no_pack else tempfile.TemporaryDirectory()
+OUT = DEST if stage is None else os.path.join(stage.name, 'assets')
 os.makedirs(OUT, exist_ok=True)
 manifest = {}
 # 不是這支腳本產生的成品：腳本不能覆寫，manifest 條目從舊的 manifest.json 照抄。
@@ -155,7 +159,7 @@ _old_manifest = json.load(open(_old_manifest_path)) if os.path.exists(_old_manif
 
 def carry(rel):
     """--out 指到別的資料夾時，把提交的成品複製過去（public/assets/ 的檔只讀不動）。"""
-    if OUT == os.path.abspath(ASSETS):
+    if not rel or OUT == os.path.abspath(ASSETS):
         return
     dest = os.path.join(OUT, rel)
     if not os.path.exists(dest):
@@ -406,11 +410,21 @@ if _extra:
 with open(os.path.join(OUT, 'manifest.json'), 'w') as f:
     json.dump(dict(sorted(manifest.items())), f, indent=2, ensure_ascii=False)
     f.write('\n')
-print(len(manifest), 'assets', frame.size, '→', OUT)
+print(len(manifest), 'assets', frame.size, '→', DEST)
 
-if not ARGS.no_pack:
-    runpy.run_path(os.path.join(ROOT, 'scripts', 'art-pack.py'))['run'](OUT)
+if stage:
+    runpy.run_path(os.path.join(ROOT, 'scripts', 'art-pack.py'))['run'](OUT, ASSETS)
+    published = json.loads((Path(OUT) / 'manifest.json').read_text())
+    files = {entry_file(entry) for entry in published.values()} - {None}
+    files.update(file_of(key) for key in KEEP_UNLISTED if (Path(OUT) / file_of(key)).is_file())
+    files.update(str(p.relative_to(OUT)) for p in (Path(OUT) / 'atlas').iterdir())
+    for rel in sorted(files | {'manifest.json'}):
+        target = Path(DEST) / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(OUT) / rel, target)
+    for name in ('favicon-32.png', 'apple-touch-icon.png'):
+        shutil.copyfile(Path(PUBLIC) / name, Path(DEST).parent / name)
 # 沒有用到的舊檔只列出來，不刪（要刪：npm run art:clean）。
-_orphans = runpy.run_path(os.path.join(ROOT, 'scripts', 'art-clean.py'))['orphans'](OUT)
+_orphans = runpy.run_path(os.path.join(ROOT, 'scripts', 'art-clean.py'))['orphans'](DEST)
 if _orphans:
     print(f'有 {len(_orphans)} 個檔沒被 manifest、合圖或內容用到（沒刪；要清掉跑 npm run art:clean，會先列出來）')

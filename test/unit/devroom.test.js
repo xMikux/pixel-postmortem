@@ -5,26 +5,17 @@ import * as R from '../../public/js/game/devroom.js';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { approachPoint, blockers, canStand, clearPathCache, inWalk, isInteractable, moveToward, nearestInteractable, withinReach } from '../../public/js/engine/world.js';
 import { keyboardShare, KEY_MIN, standingPoints, TAP_MIN, tapCenter, tapShare } from '../../public/js/tools/editor/spacing.js';
-import { readFileSync } from 'node:fs';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
 import { createRegistry } from '../../public/js/game/registry.js';
-import { content, dicts, readJson } from '../helpers/content.js';
+import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 
 const room = content.devroom;
 const scene = content.scenes.devroom;
 const manifest = readJson('assets/manifest.json');
 const zh = createI18n(dicts, 'zh-TW');
 const en = createI18n(dicts, 'en');
-/** manifest 裡那張圖的高（PNG 檔頭；讀過的記起來，格點取樣時會呼叫幾百萬次）。 @param {string} key */
-const heightCache = new Map();
-function pngHeight(key) {
-  if (!heightCache.has(key)) {
-    const m = manifest[key];
-    const file = typeof m === 'string' ? m : m.file;
-    heightCache.set(key, readFileSync(new URL(`../../public/assets/${file}`, import.meta.url)).readUInt32BE(20));
-  }
-  return heightCache.get(key);
-}
+/** @param {string} key */
+const pngHeight = (key) => spriteSize(key)?.height ?? 0;
 
 describe('場景：每個能調查的東西都是看得到的物件（Task FX7a）', () => {
   const interactables = scene.objects.filter(isInteractable);
@@ -75,10 +66,7 @@ describe('場景：每個能調查的東西都是看得到的物件（Task FX7a�
     }
     const props = scene.objects.filter((o) => o.prop).map((o) => {
       const key = o.prop.sprite;
-      const m = manifest[key];
-      const file = typeof m === 'string' ? m : m.file;
-      const bytes = readFileSync(new URL(`../../public/assets/${file}`, import.meta.url));
-      const [w, h] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+      const { width: w, height: h } = spriteSize(key);
       return { id: o.id, box: [o.prop.at[0] - w / 2, o.prop.at[1] - h, w, h] };
     });
     for (let i = 0; i < props.length; i++) {
@@ -157,9 +145,7 @@ describe('場景：每個能調查的東西都是看得到的物件（Task FX7a�
     }
     // 實體物件：點選中心在那張圖裡
     for (const o of scene.objects.filter((it) => it.prop && isInteractable(it))) {
-      const m = manifest[o.prop.sprite];
-      const bytes = readFileSync(new URL(`../../public/assets/${typeof m === 'string' ? m : m.file}`, import.meta.url));
-      const [w, h] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+      const { width: w, height: h } = spriteSize(o.prop.sprite);
       const [cx, cy] = center(o);
       const [ax, ay] = o.prop.at;
       expect(cx >= ax - w / 2 - 4 && cx <= ax + w / 2 + 4 && cy >= ay - h - 4 && cy <= ay + 4, `${o.id} (${cx}, ${cy})`).toBe(true);
@@ -516,7 +502,7 @@ describe('木箱：落選角色一隻一隻跳出來（Task FX7a）', () => {
   });
 
   it('開箱的五格圖都在 manifest', () => {
-    for (let i = 0; i < 5; i++) expect(manifest[`dr-chest-${i}`]?.file).toBe(`devroom/props/chest-${i}.png`); // 打包進合圖後條目是物件（Task RF9）
+    for (let i = 0; i < 5; i++) expect(manifest[`dr-chest-${i}`]?.frame).toBe(`dr-chest-${i}`);
   });
 });
 

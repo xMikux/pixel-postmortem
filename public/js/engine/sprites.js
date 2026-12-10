@@ -2,7 +2,14 @@
 // 從 zeabur-rpg 的 public/js/sprites.js 原樣複製。Task RF9 加上合圖（atlas）：manifest 的條目有 atlas、frame 時，
 // 從 public/assets/atlas/<名字>.json（TexturePacker／Aseprite 的 JSON Hash）找格子，切成跟原本單張圖一樣大小的 canvas。
 /**
- * @typedef {{ file: string, frames: number, fps: number, headTop?: number[], atlas?: string, frame?: string }} SpriteMeta
+ * @param {unknown} value @returns {string | undefined}
+ */
+function filename(value) {
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+/**
+ * @typedef {{ file?: string, frames: number, fps: number, headTop?: number[], atlas?: string, frame?: string }} SpriteMeta
  * @typedef {{ x: number, y: number, w: number, h: number }} AtlasRect
  * @typedef {{ frame: AtlasRect, spriteSourceSize?: AtlasRect, sourceSize: { w: number, h: number } }} AtlasCell
  * @typedef {{ frames?: Record<string, AtlasCell>, meta?: { image?: string } }} AtlasData
@@ -20,17 +27,21 @@ export function parseManifestEntry(entry) {
   if (typeof entry === 'string' && entry.length > 0) {
     return { file: entry, frames: 1, fps: 0 };
   }
-  if (entry && typeof entry === 'object' && typeof /** @type {any} */ (entry).file === 'string') {
-    const e = /** @type {{ file: string, frames?: number, fps?: number, headTop?: number[], atlas?: unknown, frame?: unknown }} */ (entry);
+  if (entry && typeof entry === 'object') {
+    const e = /** @type {{ file?: unknown, frames?: number, fps?: number, headTop?: number[], atlas?: unknown, frame?: unknown }} */ (entry);
+    const file = filename(e.file);
+    const atlas = filename(e.atlas);
+    if (!file && !atlas) return null;
     const frames = Math.max(1, Math.floor(Number(e.frames) || 1));
     const fps = frames > 1 ? (Number(e.fps) > 0 ? Number(e.fps) : 6) : 0;
     const headTop = e.headTop;
     return {
-      file: e.file, frames, fps,
+      ...(file && { file }),
+      frames, fps,
       ...(Array.isArray(headTop) && headTop.length === frames
         && headTop.every((y) => Number.isInteger(y) && y >= 0) && { headTop }),
-      ...(typeof e.atlas === 'string' && e.atlas && { atlas: e.atlas }),
-      ...(typeof e.atlas === 'string' && e.atlas && typeof e.frame === 'string' && e.frame && { frame: e.frame }),
+      ...(atlas && { atlas }),
+      ...(atlas && typeof e.frame === 'string' && e.frame && { frame: e.frame }),
     };
   }
   return null;
@@ -216,6 +227,8 @@ function buildFallbackCharCanvas(hueDeg) {
 export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueCanvas) {
   /** @type {Map<string, any>} */
   const charCache = new Map();
+  /** @type {Map<string, string>} */
+  const imageUrls = new Map();
 
   /** @param {string} kind */
   function resolveBaseKey(kind) {
@@ -246,6 +259,15 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
     /** @param {string} name */
     image(name) {
       return images.get(name) ?? null;
+    },
+
+    /** DOM and CSS use the same pixels as the canvas renderer. @param {string} name */
+    imageUrl(name) {
+      if (!imageUrls.has(name)) {
+        const image = images.get(name);
+        if (image) imageUrls.set(name, image.src ?? image.toDataURL());
+      }
+      return imageUrls.get(name) ?? '';
     },
 
     /** @param {string} name */
@@ -412,7 +434,7 @@ function baseDirOf(manifestUrl) {
  * Fetch manifest.json and preload all listed sprite assets.
  * Supports both string filenames and `{ file, frames, fps }` animated strip entries.
  * Entries with `atlas` load once per atlas (JSON + one PNG) and are cut back into per-sprite canvases;
- * if an atlas fails to load, its sprites fall back to their single `file`.
+ * legacy entries can still fall back to a single `file`.
  * Uses bounded concurrency so classroom Wi-Fi and local dev servers are not flooded.
  * @param {string} [manifestUrl]
  */
@@ -437,7 +459,9 @@ export async function loadSprites(manifestUrl = '/assets/manifest.json') {
 
   /** @param {string} key */
   const loadSingle = async (key) => {
-    const img = await loadImage(urlOf(metas[key].file));
+    const file = metas[key].file;
+    if (!file) return;
+    const img = await loadImage(urlOf(file));
     if (img) images.set(key, img);
   };
 

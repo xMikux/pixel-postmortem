@@ -16,9 +16,15 @@ const PUBLIC = new URL('../../public/', import.meta.url);
 const audio = content.audio;
 const settings = { music: 0.25, sfx: 0.25, musicMuted: false, sfxMuted: false };
 
-/** 讀 WAV 的 fmt 與 data：取樣數、取樣率。 @param {string} file /audio/... */
-function wavInfo(file) {
+/** 讀 FLAC STREAMINFO 或 WAV 的 fmt 與 data：取樣數、取樣率。 @param {string} file /audio/... */
+function audioInfo(file) {
   const buf = readFileSync(new URL(`.${file}`, PUBLIC));
+  if (buf.toString('ascii', 0, 4) === 'fLaC') {
+    const info = buf.readBigUInt64BE(18);
+    const rate = Number(info >> 44n);
+    const frames = Number(info & ((1n << 36n) - 1n));
+    return { frames, rate, ms: (frames / rate) * 1000 };
+  }
   let pos = 12;
   let channels = 1;
   let rate = 0;
@@ -39,13 +45,13 @@ function wavInfo(file) {
   return { frames, rate, ms: (frames / rate) * 1000 };
 }
 
-/** 假的 Web Audio，但音檔照真的 WAV 長度解（看有沒有被剪）。 */
+/** 假的 Web Audio，但音檔照真的音檔長度解（看有沒有被剪）。 */
 function realLengthAudio() {
   const fake = createFakeAudio({ startRunning: true });
   const Base = fake.env.AudioContext;
   class Ctx extends Base {
     async decodeAudioData(path) {
-      const { frames, rate } = wavInfo(path);
+      const { frames, rate } = audioInfo(path);
       return { length: frames, sampleRate: rate, numberOfChannels: 1, getChannelData: () => new Float32Array(frames) };
     }
   }
@@ -79,40 +85,40 @@ function fakeCues() {
 describe('MU1 音檔與設定', () => {
   it('audio.json：開場、繼續、過場循環、抵達登記在 cues；過關、失敗指到自製的新檔', () => {
     expect(audio.cues).toEqual({
-      intro: '/audio/original/intro-noir.wav',
-      introResume: '/audio/original/intro-resume.wav',
+      intro: '/audio/original/intro-noir.flac',
+      introResume: '/audio/original/intro-resume.flac',
       travelLoop: '/audio/original/travel-loop.wav',
-      travelArrive: '/audio/original/travel-arrive.wav',
+      travelArrive: '/audio/original/travel-arrive.flac',
     });
-    expect(audio.sfx.clear).toBe('/audio/original/jingle-clear.wav');
-    expect(audio.sfx.fail).toBe('/audio/original/jingle-fail.wav');
+    expect(audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
+    expect(audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
   });
 
   it('換掉的舊音效檔還在（開發者小房間播）；十二個自製檔都在', () => {
     for (const file of ['cc0/kenney-jingle-nes00.mp3', 'cc0/sfx-negative1.wav']) expect(existsSync(new URL(`audio/${file}`, PUBLIC)), file).toBe(true);
     const originals = ['intro-noir', 'intro-resume', 'travel-loop', 'travel-arrive', 'jingle-clear', 'jingle-fail',
       'reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime'];
-    for (const name of originals) expect(existsSync(new URL(`audio/original/${name}.wav`, PUBLIC)), name).toBe(true);
+    for (const name of originals) expect(existsSync(new URL(`audio/original/${name}.${name === 'travel-loop' ? 'wav' : 'flac'}`, PUBLIC)), name).toBe(true);
   });
 
   it('長度對得上：開場約 5.3 秒（含淡出 5041ms）、繼續約 1.7 秒（> SHORT.total）、循環段一小節 1656ms（約 73,029 取樣）', () => {
-    const intro = wavInfo(audio.cues.intro);
+    const intro = audioInfo(audio.cues.intro);
     expect(intro.ms).toBeGreaterThan(5041);
     expect(intro.ms).toBeLessThan(5600);
-    const resume = wavInfo(audio.cues.introResume);
+    const resume = audioInfo(audio.cues.introResume);
     expect(resume.ms).toBeGreaterThanOrEqual(SHORT.total);
     expect(resume.ms).toBeLessThan(2000);
-    const loop = wavInfo(audio.cues.travelLoop);
+    const loop = audioInfo(audio.cues.travelLoop);
     expect(Math.abs(loop.frames - 1.656 * 44100)).toBeLessThan(2);
     expect(Math.round(loop.ms)).toBe(1656);
-    expect(wavInfo(audio.cues.travelArrive).ms).toBeCloseTo(1400, -2);
+    expect(audioInfo(audio.cues.travelArrive).ms).toBeCloseTo(1400, -2);
   });
 
   it('過關約 2 秒、失敗約 1.5 秒：壓低背景音樂跟著音檔播完（onended）才恢復，不寫死長度；連按間隔比音檔短也不會壓兩次', async () => {
-    expect(wavInfo(audio.sfx.clear).ms).toBeGreaterThan(1500);
-    expect(wavInfo(audio.sfx.clear).ms).toBeLessThan(2600);
-    expect(wavInfo(audio.sfx.fail).ms).toBeGreaterThan(1000);
-    expect(wavInfo(audio.sfx.fail).ms).toBeLessThan(2000);
+    expect(audioInfo(audio.sfx.clear).ms).toBeGreaterThan(1500);
+    expect(audioInfo(audio.sfx.clear).ms).toBeLessThan(2600);
+    expect(audioInfo(audio.sfx.fail).ms).toBeGreaterThan(1000);
+    expect(audioInfo(audio.sfx.fail).ms).toBeLessThan(2000);
     const fake = createFakeAudio({ startRunning: true });
     const engine = createAudioEngine(audio, { settings, env: fake.env });
     engine.unlock();
@@ -120,7 +126,7 @@ describe('MU1 音檔與設定', () => {
     const ctx = fake.log.contexts[0];
     await engine.play('clear');
     await flush();
-    expect(fake.log.fetched).toContain('/audio/original/jingle-clear.wav');
+    expect(fake.log.fetched).toContain('/audio/original/jingle-clear.flac');
     // 背景（第 3 個 gain：music、sfx、background、hold）被壓低
     const background = ctx.gains[2];
     expect(background.gain.value).toBe(0.3);
@@ -179,7 +185,7 @@ describe('播放器的片段（engine.cue／hold／release）', () => {
     expect(await engine.cue(audio.cues.travelLoop, { loop: true }).ready).toBe(true);
     const { source, loop } = fake.log.started.at(-1);
     expect(loop).toBe(true);
-    expect(source.buffer.length).toBe(wavInfo(audio.cues.travelLoop).frames);
+    expect(source.buffer.length).toBe(audioInfo(audio.cues.travelLoop).frames);
     expect(source.buffer.length / source.buffer.sampleRate).toBeCloseTo(1.656, 3);
     expect(source.loopStart).toBeUndefined();
     expect(source.loopEnd).toBeUndefined();
@@ -227,7 +233,7 @@ describe('musicCues：?mute=1 與沒有音樂模組', () => {
     const fake = createFakeAudio({ startRunning: true });
     const feature = createMusicFeature({ ...fake.env, location: { search: '?mute=1' } });
     feature.init({ content, featureData: () => undefined, setFeatureData() {} });
-    const handles = [musicCues.play('intro'), musicCues.play('travelLoop', { loop: true }), musicCues.playFile('/audio/original/reject-clear-chime.wav')];
+    const handles = [musicCues.play('intro'), musicCues.play('travelLoop', { loop: true }), musicCues.playFile('/audio/original/reject-clear-chime.flac')];
     musicCues.hold('intro', 300);
     musicCues.release('intro');
     for (const handle of handles) expect(await handle.ready).toBe(false);
@@ -240,9 +246,9 @@ describe('開場音樂（features/intro.js 的 startMusic）', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('完整版播 intro（intro-noir.wav）、繼續播 introResume（intro-resume.wav），起點是動畫的 startAt', () => {
-    expect(audio.cues[INTRO_CUES.full]).toBe('/audio/original/intro-noir.wav');
-    expect(audio.cues[INTRO_CUES.short]).toBe('/audio/original/intro-resume.wav');
+  it('完整版播 intro（intro-noir.flac）、繼續播 introResume（intro-resume.flac），起點是動畫的 startAt', () => {
+    expect(audio.cues[INTRO_CUES.full]).toBe('/audio/original/intro-noir.flac');
+    expect(audio.cues[INTRO_CUES.short]).toBe('/audio/original/intro-resume.flac');
     for (const mode of /** @type {const} */ (['full', 'short'])) {
       const cues = fakeCues();
       startMusic(mode, 1234, 4641, cues);
@@ -366,7 +372,7 @@ describe('開發者小房間：點唱機', () => {
   it('六首落選（開場 A、B，過場 tick、hop，過關 fanfare、chime）＋兩個換掉的舊音效＋採用的版本，檔案都在', () => {
     const files = tracks.flatMap((t) => t.parts.map((p) => p.file));
     for (const name of ['reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime']) {
-      expect(files).toContain(`/audio/original/${name}.wav`);
+      expect(files).toContain(`/audio/original/${name}.flac`);
     }
     expect(files).toContain('/audio/cc0/kenney-jingle-nes00.mp3');
     expect(files).toContain('/audio/cc0/sfx-negative1.wav');
@@ -417,7 +423,7 @@ describe('開發者小房間：點唱機', () => {
       const player = createJukebox(cues, { onChange: (s) => changes.push(s.playing) });
       player.toggle(byId('intro-a'));
       expect(cues.calls[0]).toEqual(['hold', JUKEBOX_HOLD, JUKEBOX_FADE.hold]);
-      expect(cues.handles[0].name).toBe('/audio/original/reject-intro-a-investigation.wav');
+      expect(cues.handles[0].name).toBe('/audio/original/reject-intro-a-investigation.flac');
       expect(player.playing).toBe('intro-a');
       player.toggle(byId('intro-a'));
       expect(cues.handles[0].stops).toEqual([JUKEBOX_FADE.stop]);

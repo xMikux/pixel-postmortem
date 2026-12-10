@@ -5,7 +5,7 @@ import { parseManifestEntry, rgbToHsl } from '../../public/js/engine/sprites.js'
 import plaza, { isBand, parseHex, pillarSprite, tintBand, PILLAR_SPRITE } from '../../public/js/game/features/plaza.js';
 import { shadowFrame } from '../../public/js/game/features/defense.js';
 
-import { content, readJson } from '../helpers/content.js';
+import { content, readJson, spriteSize } from '../helpers/content.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const manifest = readJson('assets/manifest.json');
@@ -26,7 +26,7 @@ describe('art-build.py', () => {
     for (const key of ['door-locked', 'door-open', 'egg-spot', 'monument', 'pedestal', 'shadow', 'wall-unfinished']) {
       expect(keepKeys, key).toContain(key);
       expect(manifest[key], key).toBeTruthy();
-      pngSize(`public/assets/${parseManifestEntry(manifest[key])?.file}`);
+      expect(spriteSize(key)?.width, key).toBeGreaterThan(0);
     }
   });
 
@@ -73,7 +73,7 @@ describe('祭典廣場：計數石與柱子', () => {
   it('計數石用第二版（裁過邊，底部貼地）；Task FX17 起併進紀念碑，廣場上不再單獨擺', () => {
     expect(objects.find((o) => o.id === 'count-stone')).toBeUndefined();
     expect(objects.find((o) => o.id === 'monument')?.sprite).toBe('monument');
-    expect(pngSize(`public/assets/${parseManifestEntry(manifest['count-stone'])?.file}`)).toEqual({ width: 24, height: 24 });
+    expect(spriteSize('count-stone')).toEqual({ width: 24, height: 24 });
   });
 
   it('三根柱子都用 pillar 這張圖，各有一個分得開的顏色', () => {

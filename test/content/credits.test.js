@@ -86,14 +86,14 @@ describe('credits.json 與 public/audio、public/fonts 的檔案一一對應', (
 
   it('每一筆的檔案都存在（字型連授權檔也要在）', () => {
     for (const item of credits.items) {
-      expect(existsSync(new URL(`.${item.file}`, PUBLIC)), `${item.file} 不存在`).toBe(true);
+      for (const file of [item.file, ...(item.alternateFiles ?? [])]) expect(existsSync(new URL(`.${file}`, PUBLIC)), `${file} 不存在`).toBe(true);
       if (item.licenseFile) expect(existsSync(new URL(`.${item.licenseFile}`, PUBLIC)), `${item.licenseFile} 不存在`).toBe(true);
     }
   });
 
   it('反過來：public/audio 的每個音檔、public/fonts 的每個字型都有一筆（不會有沒標出處的素材）', () => {
-    const listed = new Set(credits.items.map((i) => i.file));
-    const audioFiles = walk('audio').filter((f) => /\.(mp3|wav|ogg|m4a)$/i.test(f));
+    const listed = new Set(credits.items.flatMap((i) => [i.file, ...(i.alternateFiles ?? [])]));
+    const audioFiles = walk('audio').filter((f) => /\.(mp3|wav|ogg|m4a|flac)$/i.test(f));
     const fontFiles = walk('fonts').filter((f) => /\.(woff2?|ttf|otf)$/i.test(f));
     expect(audioFiles.length).toBeGreaterThan(0);
     expect(fontFiles.length).toBeGreaterThan(0);
@@ -104,15 +104,15 @@ describe('credits.json 與 public/audio、public/fonts 的檔案一一對應', (
   });
 
   it('遊戲用到的曲子與音效（audio.json）都有出處，種類也對：曲子是 music、音效是 sfx', () => {
-    const byFile = new Map(credits.items.map((i) => [i.file, i]));
-    for (const file of Object.values(content.audio.tracks)) expect(byFile.get(file)?.kind, file).toBe('music');
+    const byFile = new Map(credits.items.flatMap((i) => [i.file, ...(i.alternateFiles ?? [])].map((file) => [file, i])));
+    for (const file of Object.values(content.audio.tracks).flat()) expect(byFile.get(file)?.kind, file).toBe('music');
     for (const file of Object.values(content.audio.sfx)) expect(byFile.get(file)?.kind, file).toBe('sfx');
     for (const file of Object.values(content.audio.cues)) expect(byFile.get(file)?.kind, file).toBe('music');
   });
 
   it('MU1：過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者小房間播', () => {
-    expect(content.audio.sfx.clear).toBe('/audio/original/jingle-clear.wav');
-    expect(content.audio.sfx.fail).toBe('/audio/original/jingle-fail.wav');
+    expect(content.audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
+    expect(content.audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
     for (const file of ['/audio/cc0/kenney-jingle-nes00.mp3', '/audio/cc0/sfx-negative1.wav']) {
       expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
       const item = credits.items.find((i) => i.file === file);

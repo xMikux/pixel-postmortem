@@ -65,7 +65,7 @@ def atlas_of(key, file=None):
 
 def entry_file(entry):
     """manifest 條目（字串或物件）的 file。"""
-    return entry if isinstance(entry, str) else entry['file']
+    return entry if isinstance(entry, str) else entry.get('file')
 
 
 def guard_output(path, root):

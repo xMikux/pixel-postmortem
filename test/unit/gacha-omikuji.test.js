@@ -35,7 +35,7 @@ describe('扭蛋 8 種', () => {
     expect(gacha.map((p) => p.id)).toEqual(['padlock', 'oldcert', 'mfa', 'hwkey', 'firewall', 'floppy', 'shadow', 'golden']);
     for (const p of gacha) {
       expect(p.sprite).toBe(`gacha-${p.id}`);
-      expect(manifest[/** @type {string} */ (p.sprite)]?.file).toBe(`prizes/gacha-${p.id}.png`); // 分資料夾、打包進合圖（Task RF9）
+      expect(manifest[/** @type {string} */ (p.sprite)]).toMatchObject({ atlas: 'atlas/prizes.json', frame: `gacha-${p.id}` });
       expect(spriteImage(/** @type {string} */ (p.sprite))).toMatchObject({ w: 20, h: 20 });
       expect(p.quip).toBe(true);
     }

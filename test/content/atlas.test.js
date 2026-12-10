@@ -1,4 +1,4 @@
-// Task RF9：public/assets/ 分資料夾＋合圖。成品要自己站得住（不讀 art/）：manifest、合圖的 JSON、合圖的 PNG、單張圖彼此對得上。
+// 發行素材只靠 manifest、合圖和少數直接載入的單張圖即可使用。
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { atlasCells, parseManifestEntry } from '../../public/js/engine/sprites.js';
@@ -6,6 +6,7 @@ import { decodePng } from '../helpers/png.js';
 import { readJson } from '../helpers/content.js';
 
 const ASSETS = new URL('../../public/assets/', import.meta.url);
+const INPUTS = new URL('../../art/atlas-input/', import.meta.url);
 const manifest = readJson('assets/manifest.json');
 const FOLDERS = ['sprites/characters', 'props', 'items', 'hats', 'prizes', 'ui', 'rooms', 'photos', 'atlas', 'ach', 'devroom'];
 /** 不打包、單張載入的（房間背景、魔法陣、樣式檔直接讀的九宮格外框）。 */
@@ -37,18 +38,18 @@ describe('資料夾', () => {
     }
   });
 
-  it('manifest 每個條目的單張圖都在、放在對的資料夾', () => {
+  it('manifest 只為直接讀取的單張圖保留 file', () => {
     for (const [key, value] of Object.entries(manifest)) {
       const meta = parseManifestEntry(value);
       expect(meta, key).toBeTruthy();
-      const file = /** @type {string} */ (meta?.file);
-      expect(existsSync(new URL(file, ASSETS)), file).toBe(true);
-      expect(FOLDERS.some((f) => file.startsWith(`${f}/`)), file).toBe(true);
-      if (key.startsWith('char-')) expect(file).toBe(`sprites/characters/${key}.png`);
-      if (key.startsWith('room-')) expect(file).toBe(`rooms/${key}.png`);
-      if (key.startsWith('prize-') || key.startsWith('gacha-')) expect(file).toBe(`prizes/${key}.png`);
-      if (key.startsWith('hat-')) expect(file).toBe(`hats/${key}.png`);
-      if (key.startsWith('item-')) expect(file).toBe(`items/${key}.png`);
+      if (meta?.atlas) {
+        expect(meta.file, key).toBeUndefined();
+      } else {
+        const file = /** @type {string} */ (meta?.file);
+        expect(existsSync(new URL(file, ASSETS)), file).toBe(true);
+        expect(FOLDERS.some((f) => file.startsWith(`${f}/`)), file).toBe(true);
+        if (key.startsWith('room-')) expect(file).toBe(`rooms/${key}.png`);
+      }
     }
   });
 
@@ -100,7 +101,7 @@ describe('合圖', () => {
     }
   });
 
-  it('每一格切回來跟單張圖逐像素一樣；頭頂與格數跟 manifest 一致', () => {
+  it('每一格都能切回來；有私有來源時逐像素比對原圖', () => {
     let checked = 0;
     for (const [key, value] of Object.entries(manifest)) {
       const meta = parseManifestEntry(value);
@@ -108,11 +109,13 @@ describe('合圖', () => {
       const { data, sheet } = atlas(meta.atlas);
       const cells = atlasCells(data, meta.frame ?? key, meta.frames);
       expect(cells, key).toBeTruthy();
-      const single = decodePng(readFileSync(new URL(meta.file, ASSETS)));
+      const source = new URL(`${key}.png`, INPUTS);
+      const single = existsSync(source) ? decodePng(readFileSync(source)) : null;
       const [w, h] = [cells?.[0].sourceSize.w ?? 0, cells?.[0].sourceSize.h ?? 0];
-      expect([w * meta.frames, h], key).toEqual([single.width, single.height]);
+      if (single) expect([w * meta.frames, h], key).toEqual([single.width, single.height]);
       cells?.forEach((cell, i) => {
         if (meta.headTop) expect(/** @type {any} */ (cell).headTop, `${key}#${i}`).toBe(meta.headTop[i]);
+        if (!single) return;
         const at = cell.spriteSourceSize ?? { x: 0, y: 0 };
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {

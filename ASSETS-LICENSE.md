@@ -26,16 +26,16 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 
 ## 音樂與音效 Music and sound effects
 
-- 範圍：`public/audio/` 底下的所有檔案。
+- 範圍：`public/audio/` 與 `audio-source/` 底下的音檔。
 - 自己製作的 `public/audio/original/`（開場、過場、過關、失敗，以及落選的 `reject-*`）：xMikux 用 `scripts/chiptune.mjs` 程式合成，沒有取樣任何現成音源。授權跟上面的美術一樣是 **All rights reserved**，著作權人 xMikux。產生器 `scripts/chiptune.mjs` 是程式碼，照 MIT；它產生的音檔不是程式碼，不適用 MIT。
-- 其他的檔案：**照各自的授權**，不是這個專案的授權。每一首曲子、每個音效的名稱、作者、來源網址、授權與有沒有修改，都記在 [`public/content/credits.json`](public/content/credits.json)（遊戲的「關於」頁也是從這個檔案產生的）。目前只有兩種：
+- 其他的檔案：**照各自的授權**，不是這個專案的授權。每一首曲子、每個音效的名稱、作者、來源網址、授權與有沒有修改，都記在 [`public/content/shared/credits.json`](public/content/shared/credits.json)（遊戲的「關於」頁也是從這個檔案產生的）。目前只有兩種：
   - CC0 1.0：<https://creativecommons.org/publicdomain/zero/1.0/>
   - CC BY 4.0（要標示作者、附授權連結、註明有沒有改過）：<https://creativecommons.org/licenses/by/4.0/>
 - 另外使用這些音檔時，請照該首曲子自己的授權與標示方式。`public/audio/CREDITS.md` 有轉檔與調整音量的做法。
 
-- Scope: everything under `public/audio/`.
+- Scope: audio files under `public/audio/` and `audio-source/`.
 - The original files in `public/audio/original/` (intro, travel, clear and fail, plus the rejected `reject-*` candidates) were synthesized in code by xMikux with `scripts/chiptune.mjs`, with no samples from existing recordings. Like the art above, they are **All rights reserved**, copyright xMikux. The generator `scripts/chiptune.mjs` is code and is under MIT; the audio it produces is not code and is not covered by MIT.
-- Everything else: **each file keeps its own license**, not this project's. For every track and sound effect, the title, author, source URL, license and whether it was modified are recorded in [`public/content/credits.json`](public/content/credits.json) (the game's About page is generated from the same file). There are two licenses at the moment:
+- Everything else: **each file keeps its own license**, not this project's. For every track and sound effect, the title, author, source URL, license and whether it was modified are recorded in [`public/content/shared/credits.json`](public/content/shared/credits.json) (the game's About page is generated from the same file). There are two licenses at the moment:
   - CC0 1.0: <https://creativecommons.org/publicdomain/zero/1.0/>
   - CC BY 4.0 (credit the author, link the license, and say whether you changed it): <https://creativecommons.org/licenses/by/4.0/>
 - If you reuse these files, follow the license and credit style of each one. `public/audio/CREDITS.md` describes how the files were converted and loudness-adjusted.

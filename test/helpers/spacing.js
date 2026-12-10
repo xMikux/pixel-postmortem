@@ -3,8 +3,8 @@
 // 物件清單＝場景檔的物件 ＋ eggs.js 放的彩蛋 ＋（小龍玩家）lies.js 放的謊言與真相 ＋ 廣場的後台門（devroom.js），
 // 門一律當作已經出現（最差的情況：藏著的門只會讓別人更好選）。
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
-import { predict } from './png.js';
+import { decodePng } from './png.js';
+import { atlasCells, parseManifestEntry } from '../../public/js/engine/sprites.js';
 import { blockers } from '../../public/js/engine/world.js';
 import { dist } from '../../public/js/engine/geom.js';
 import {
@@ -25,83 +25,48 @@ const manifest = readJson('assets/manifest.json');
 
 // ── 圖（讀 PNG：尺寸與不透明的像素） ──
 
-/** @type {Map<string, { w: number, h: number, mask: Uint8Array } | null>} */
+/** @type {Map<string, { w: number, h: number, mask: Uint8Array }>} */
 const images = new Map();
+const sheets = new Map();
+const ASSETS = new URL('../../public/assets/', import.meta.url);
 
-/** @param {Buffer} out @param {number} count @param {number} type @param {Buffer | null} trns */
-function alphaMask(out, count, type, trns) {
-  const mask = new Uint8Array(count);
-  for (let i = 0; i < count; i++) {
-    if (type === 6) mask[i] = out[i * 4 + 3] > 0 ? 1 : 0;
-    else if (type === 4) mask[i] = out[i * 2 + 1] > 0 ? 1 : 0;
-    else if (type === 3) mask[i] = trns && out[i] < trns.length ? (trns[out[i]] > 0 ? 1 : 0) : 1;
-    else mask[i] = 1;
-  }
-  return mask;
+/** @param {string} path */
+function png(path) {
+  return decodePng(readFileSync(new URL(path, ASSETS)));
 }
 
-/** 解一張 RGBA／RGB／灰階＋α／調色盤 PNG，只留每格是否不透明。 @param {Buffer} buf */
-function decodeMask(buf) {
-  let pos = 8;
-  let width = 0;
-  let height = 0;
-  let type = 6;
-  /** @type {Buffer[]} */
-  const idat = [];
-  /** @type {Buffer | null} */
-  let trns = null;
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos);
-    const kind = buf.toString('ascii', pos + 4, pos + 8);
-    const data = buf.subarray(pos + 8, pos + 8 + len);
-    if (kind === 'IHDR') {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      type = data[9];
-      if (data[8] !== 8 || data[12] !== 0) return null;
-    } else if (kind === 'IDAT') idat.push(data);
-    else if (kind === 'tRNS') trns = data;
-    pos += 12 + len;
+/** @param {string} path */
+function sheet(path) {
+  if (!sheets.has(path)) {
+    const data = readJson(`assets/${path}`);
+    const dir = path.slice(0, path.lastIndexOf('/') + 1);
+    sheets.set(path, { data, png: png(dir + data.meta.image) });
   }
-  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type];
-  if (!channels) return null;
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const out = Buffer.alloc(stride * height);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    for (let x = 0; x < stride; x++) {
-      const v = raw[y * (stride + 1) + 1 + x];
-      const a = x >= channels ? out[y * stride + x - channels] : 0;
-      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
-      const c = x >= channels && y > 0 ? out[(y - 1) * stride + x - channels] : 0;
-      out[y * stride + x] = (v + predict(filter, a, b, c)) & 0xff;
+  return sheets.get(path);
+}
+
+/** 頭一格的尺寸與不透明遮罩，取圖的位置與遊戲一致。 @param {string} name */
+export function spriteImage(name) {
+  const cached = images.get(name);
+  if (cached) return cached;
+  const meta = parseManifestEntry(manifest[name]);
+  if (!meta) return null;
+  const atlas = meta.atlas ? sheet(meta.atlas) : null;
+  const source = atlas?.png ?? png(meta.file);
+  const cell = atlas && atlasCells(atlas.data, meta.frame ?? name, meta.frames)?.[0];
+  if (atlas && !cell) return null;
+  const { w, h } = cell?.sourceSize ?? { w: source.width / meta.frames, h: source.height };
+  const { x, y, w: cw, h: ch } = cell?.frame ?? { x: 0, y: 0, w, h };
+  const at = cell?.spriteSourceSize ?? { x: 0, y: 0 };
+  const mask = new Uint8Array(w * h);
+  for (let row = 0; row < ch; row++) {
+    for (let col = 0; col < cw; col++) {
+      mask[(row + at.y) * w + col + at.x] = Number(source.rgba[((row + y) * source.width + col + x) * 4 + 3] > 0);
     }
   }
-  const mask = alphaMask(out, width * height, type, trns);
-  return { width, height, mask };
-}
-
-/** 一張圖（第一格）：寬、高、不透明遮罩。不在 manifest 或讀不到就是 null。 @param {string} name */
-export function spriteImage(name) {
-  if (images.has(name)) return images.get(name) ?? null;
-  const entry = manifest[name];
-  let img = null;
-  if (entry) {
-    const file = typeof entry === 'string' ? entry : entry.file;
-    const frames = typeof entry === 'object' && entry.frames > 1 ? Math.floor(entry.frames) : 1;
-    try {
-      const dec = decodeMask(readFileSync(new URL(`../../public/assets/${file}`, import.meta.url)));
-      if (dec) {
-        const w = Math.floor(dec.width / frames);
-        const mask = new Uint8Array(w * dec.height);
-        for (let y = 0; y < dec.height; y++) for (let x = 0; x < w; x++) mask[y * w + x] = dec.mask[y * dec.width + x];
-        img = { w, h: dec.height, mask };
-      }
-    } catch { /* 讀不到就當沒有圖 */ }
-  }
-  images.set(name, img);
-  return img;
+  const image = { w, h, mask };
+  images.set(name, image);
+  return image;
 }
 
 /** 假的 sprites（給 render.js 的 objectHeight 用，跟遊戲裡同一套算法）。 */

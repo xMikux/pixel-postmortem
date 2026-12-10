@@ -91,10 +91,14 @@ npm test
 
 ### 改圖
 
-- `public/assets/` 依種類分資料夾（`sprites/characters/`、`props/`、`items/`、`hats/`、`prizes/`、`ui/`、`rooms/`…），同類小圖另外打包成 `atlas/<名字>.png`＋`.json`（合圖），遊戲開機只載合圖與房間背景。`manifest.json` 的鍵不變。
-- 換了 `public/assets/` 裡的單張圖：`npm run art:pack` 重新打包合圖（只讀 `public/assets/`，不需要 `art/`）。
+- `public/assets/atlas/` 放遊戲用的合圖與格子資料，另有房間背景、展覽圖和介面外框等直接讀取的單張圖。`manifest.json` 用同一組素材鍵。
+- 更新私有美術資料夾 `art/atlas-input/<素材鍵>.png` 後，跑 `npm run art:pack` 重打包。只有公開 repo 時，這個指令會從現有合圖重建各格。
 - 從原圖重做（需要原圖資料夾 `art/`，不在這個 repo）：`npm run art`。只寫檔、不刪檔；想先試就加 `-- --out <暫存資料夾>`。
 - 清掉沒用到的舊圖：`npm run art:clean` 先列出來，確定後 `npm run art:clean -- --yes` 才刪。`art/` 永遠不會被刪或覆蓋。
+
+### 重產音檔
+
+- `audio-source/cc0/`、`audio-source/ccby/` 保留場景音樂的來源 MP3。執行 `python3 scripts/audio-optimize.py` 重產網站的 Ogg Opus、備援 MP3 與自製的 FLAC。用 `FFMPEG` 指定 FFmpeg 執行檔。
 
 ## 授權
 

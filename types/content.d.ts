@@ -626,6 +626,7 @@ export interface Credits {
     id: string;
     kind: 'music' | 'sfx' | 'font';
     file: string;
+    alternateFiles?: string[];
     /**
      * 作品名；有翻譯就寫兩種語言
      */
@@ -756,7 +757,10 @@ export interface AudioData {
     fadeMs: number;
     title: string;
     tracks: {
-      [k: string]: string;
+      /**
+       * 單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。
+       */
+      [k: string]: string | [string, ...string[]];
     };
     scenes: {
       [k: string]: string;
