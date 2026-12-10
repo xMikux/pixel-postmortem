@@ -4,7 +4,7 @@
     "plaza": {
       "name": "Festival Plaza",
       "enter1": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza.",
-      "enter2": "Three Zero Trust pillars stand here, each marking a principle the incident ignored. Visit all three and the credits will roll."
+      "enter2": "Three Zero Trust pillars stand here, each marking a principle the incident ignored. After visiting all three, inspect the stone that rises to see the conclusion and credits."
     }
   },
   "plaza": {
@@ -55,10 +55,9 @@
       "count": "A number is carved into the base: on December 8, everyone together tapped 34,978 times. The count picks up from there, and each time you check the monument it goes up by one. Only your own taps count, and they're saved only on this device.",
       "now": "It's now at {n}."
     },
-    "board": {
-      "label": "Credits Notice",
-      "before": "Visit all three Zero Trust pillars and the credits will roll.",
-      "after": "Playing the conclusion and credits again."
+    "conclusionStone": {
+      "label": "Conclusion Stone",
+      "hint": "The Conclusion Stone rose between the pillars. Inspect it to see the conclusion and credits."
     },
     "doorDefend": {
       "label": "Back to the Defense Room"

@@ -130,7 +130,7 @@ export function createPanels(ctx) {
     items[0].focus();
   }
 
-  /** @param {{ fromTitle?: boolean }} [opts] fromTitle：從標題畫面打開（遊戲還沒在跑），底下沒有「回選單」，用右上的「關閉」 */
+  /** @param {{ fromTitle?: boolean }} [opts] fromTitle：從標題畫面打開（遊戲還沒在跑），底下沒有「回選單」，右上的 ✕ 是唯一出口 */
   function openSettings({ fromTitle = false } = {}) {
     if (!ctx.running && !fromTitle) return;
     ctx.held.clear();

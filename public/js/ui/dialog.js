@@ -25,9 +25,14 @@ export function createDialogState(lines) {
   return { lines, index: 0, startedAt: 0, skipped: false };
 }
 
+/** @param {ReturnType<typeof createDialogState>} state */
+function onLastLine(state) {
+  return state.index + 1 >= state.lines.length;
+}
+
 /**
  * 按一下：還沒打完就打完，打完了就下一句。回傳 'typed'、'next' 或 'closed'。
- * @param {{ lines: string[], index: number, startedAt: number, skipped: boolean }} state
+ * @param {ReturnType<typeof createDialogState>} state
  * @param {number} now
  * @param {boolean} [reduced]
  */
@@ -38,7 +43,7 @@ export function advanceDialog(state, now, reduced = false) {
     state.skipped = true;
     return 'typed';
   }
-  if (state.index + 1 < state.lines.length) {
+  if (!onLastLine(state)) {
     state.index += 1;
     state.startedAt = now;
     state.skipped = false;
@@ -70,6 +75,7 @@ export function createDialogBox(els, opts) {
 
   return {
     get open() { return state !== null; },
+    get lastLine() { return state !== null && onLastLine(state); },
     /**
      * @param {{ speaker: string, portrait: string | null, lines: string[] }} dialog
      * @param {number} now

@@ -2,8 +2,9 @@
 // 標題畫面：選語言、選角色、填暱稱、開始／繼續、設定、關於。
 // 「設定」打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋音量），標題上不另外放音量與特效。
 /** @import { Translate } from '../../../types/ctx' */
-import { $ } from '../engine/dom.js';
+import { $, el } from '../engine/dom.js';
 import { DEFAULT_LANG } from '../engine/i18n.js';
+import { buildInfo } from '../game/build-info.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
 /**
@@ -18,13 +19,30 @@ export function playerName(save, t) {
   return fallback === key ? '' : fallback;
 }
 
+/** @param {Translate} t */
+function renderVersion(t) {
+  const { commit, short, date } = buildInfo;
+  const row = $('about-version');
+  if (short === 'dev' || short === 'unknown') {
+    row.textContent = t('title.aboutVersion', { short });
+    return;
+  }
+  const [before, after] = t('title.aboutVersionDated', { date }).split('{short}');
+  const link = el('a', undefined, short);
+  link.href = `https://github.com/xMikux/pixel-postmortem/commit/${encodeURIComponent(commit)}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  row.replaceChildren(before, link, after);
+}
+
 /**
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
  *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void },
- *   game: { renderText: () => void, ctx?: any }, onEnter: (fresh: boolean) => void, notice?: string }} opts
+ *   game: { renderText: () => void, ctx?: any }, onEnter: (fresh: boolean) => void, notice?: string,
+ *   onLanguageChange?: () => void }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵），例如存檔來自比較新的版本（Task RF12）。
  */
-export function createTitle({ i18n, dicts, store, game, onEnter, notice = '' }) {
+export function createTitle({ i18n, dicts, store, game, onEnter, notice = '', onLanguageChange }) {
   // ── 選角色 ──
   const grid = $('kind-grid');
   for (const kind of KINDS) {
@@ -96,6 +114,8 @@ export function createTitle({ i18n, dicts, store, game, onEnter, notice = '' }) 
     $('btn-about').textContent = t('title.about');
     $('about-title').textContent = t('title.aboutTitle');
     $('about-body').textContent = t('title.aboutBody');
+    $('about-analytics').textContent = t('title.aboutAnalytics');
+    renderVersion(t);
     $('btn-about-back').textContent = t('title.back');
     if (notice) $('loading').textContent = t(notice);
     game.renderText();
@@ -106,6 +126,7 @@ export function createTitle({ i18n, dicts, store, game, onEnter, notice = '' }) 
       i18n.setLang(/** @type {HTMLElement} */ (btn).dataset.lang ?? DEFAULT_LANG);
       store.set({ ...store.get(), lang: i18n.lang });
       render();
+      onLanguageChange?.();
     });
   }
   $('btn-about').addEventListener('click', () => {

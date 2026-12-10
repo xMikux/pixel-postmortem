@@ -6,6 +6,8 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { drawScene } from '../../public/js/engine/render.js';
 import festival, { FINALE_FLAG, festivalStarted, hiddenLabels, withLateLabels } from '../../public/js/game/features/festival.js';
 import plaza, { pillarBreath } from '../../public/js/game/features/plaza.js';
+import { GATHER_MS, RISE_MS } from '../../public/js/game/features/plaza-effects.js';
+import { blockers, canStand, pickObject } from '../../public/js/engine/world.js';
 import event1208 from '../../public/js/game/features/event1208.js';
 import features from '../../public/js/game/features/index.js';
 import { createRegistry, sortFeatures } from '../../public/js/game/registry.js';
@@ -16,7 +18,7 @@ const scene = content.scenes.plaza;
 const byId = (id) => scene.objects.find((o) => o.id === id);
 const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot',
   'festival-chest', 'festival-admin', 'festival-cloud', 'ema', 'monument'];
-const KEEP = ['pillar-verify', 'pillar-least', 'pillar-assume', 'curtain-board', 'door-defend'];
+const KEEP = ['pillar-verify', 'pillar-least', 'pillar-assume', 'conclusion-stone', 'door-defend'];
 
 /** 假的 localStorage。 */
 function memoryStorage() {
@@ -34,7 +36,7 @@ function fakeDocument() {
 }
 
 /** plaza、festival、event1208 用得到的假 ctx。 */
-function fakeCtx({ inspected = [], ext = {} } = {}) {
+function fakeCtx({ inspected = [], ext = {}, reduced = false } = {}) {
   let save = { lang: 'zh-TW', scene: 'plaza', inspected, cards: [], ext };
   const ctx = {
     content,
@@ -47,6 +49,7 @@ function fakeCtx({ inspected = [], ext = {} } = {}) {
     setFeatureData: (id, value) => { save = { ...save, ext: { ...save.ext, [id]: value } }; },
     markInspected: (id, sceneId = 'plaza') => ctx.game.inspected.add(`${sceneId}/${id}`),
     replaying: () => false,
+    reduced: () => reduced,
     said: /** @type {any[]} */ ([]),
     say(lines, speaker, then) { ctx.said.push({ lines, speaker }); then?.(); },
     toasts: /** @type {string[]} */ ([]),
@@ -57,7 +60,7 @@ function fakeCtx({ inspected = [], ext = {} } = {}) {
     refreshed: 0,
     refreshObjects() {
       ctx.refreshed += 1;
-      ctx.visible = festival.objects(ctx, [...scene.objects]);
+      ctx.visible = festival.objects(ctx, plaza.objects(ctx, [...scene.objects]));
     },
     panels: /** @type {any[]} */ ([]),
     sheet: {
@@ -80,15 +83,17 @@ afterEach(() => {
 });
 
 describe('場景檔：謝幕前藏哪些標籤、刪掉與合併的物件', () => {
-  it('玩具、攤位、繪馬架、紀念碑標了 lateLabel；三根柱子、謝幕告示、回防守房間的門沒有', () => {
+  it('玩具、攤位、繪馬架、紀念碑標了 lateLabel；三根柱子、結論碑、回防守房間的門沒有', () => {
     for (const id of LATE) expect(byId(id)?.lateLabel, id).toBe(true);
     for (const id of KEEP) expect(byId(id)?.lateLabel, id).toBeUndefined();
     // 沒漏：除了 KEEP，廣場上有標籤的都標了
     for (const obj of scene.objects) if (obj.label && !KEEP.includes(obj.id)) expect(obj.lateLabel, obj.id).toBe(true);
   });
 
-  it('三根柱子的標籤畫在角色之上（labelOnTop），其他東西沒有', () => {
-    for (const obj of scene.objects) expect(Boolean(obj.labelOnTop), obj.id).toBe(Boolean(obj.zt));
+  it('三根柱子和結論碑的標籤畫在角色之上（labelOnTop）', () => {
+    for (const obj of scene.objects) expect(Boolean(obj.labelOnTop), obj.id).toBe(Boolean(obj.zt || obj.id === 'conclusion-stone'));
+    expect(byId('curtain-board')).toBeUndefined();
+    for (const lang of ['zh-TW', 'en']) expect(lookup(dicts[lang], 'plaza.board.label')).toBeUndefined();
   });
 
   it('告示牌 festival-signs 拿掉了，「逛完祭典」的清單也不再要它（10 件都還在廣場上）', () => {
@@ -234,8 +239,17 @@ function draw(objects, { pos = [320, 318], name = '' } = {}) {
 }
 
 describe('render.js：hideLabel 不畫、labelOnTop 畫在名牌之上', () => {
-  it('謝幕前：玩具的標籤不畫，柱子、謝幕告示、門的標籤照畫；謝幕後全畫', () => {
-    const before = draw(withLateLabels([...scene.objects], false)).map((t) => t.text);
+  it('柱子與門的標籤一直可見，結論碑升起時多一塊，謝幕後才顯示玩具標籤', () => {
+    const ctx = fakeCtx();
+    const stone = byId('conclusion-stone');
+    plaza.onStart(ctx);
+    ctx.refreshObjects();
+    const unread = draw(ctx.visible).map((t) => t.text);
+    expect(unread).not.toContain(stone.label);
+    for (const id of KEEP.filter((id) => id !== stone.id)) expect(unread, id).toContain(byId(id).label);
+    for (const obj of scene.objects.filter((obj) => obj.zt)) ctx.markInspected(obj.id);
+    ctx.refreshObjects();
+    const before = draw(ctx.visible).map((t) => t.text);
     for (const id of LATE) expect(before, id).not.toContain(byId(id).label);
     for (const id of KEEP) expect(before, id).toContain(byId(id).label);
     const after = draw(withLateLabels([...scene.objects], true)).map((t) => t.text);
@@ -302,40 +316,76 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
     expect(ctx.toasts).toEqual(['event1208.hint']);
   });
 
-  it('第一次自動播的結論、反思題：只留「下一頁」（single），關掉＝跳到最後一頁（謝幕）', () => {
-    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least'] });
+  it('結論、反思題：每頁只有底下一顆「下一頁」（Esc＝按它，沒有 onClose 捷徑），最後到謝幕', () => {
+    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least'], reduced: true });
     plaza.onStart(ctx);
     plaza.onInteract(ctx, byId('pillar-assume'));
     const pillarPanel = ctx.panels.at(-1);
     expect(pillarPanel.kind).toBe('pillar');
-    pillarPanel.onClose();
+    expect(pillarPanel.buttons).toHaveLength(1);
+    pillarPanel.buttons[0].onClick();
+    expect(ctx.panels.at(-1)).toBe(pillarPanel);
+    expect(ctx.visible).toContain(byId('conclusion-stone'));
+    expect(ctx.toasts).toEqual(['plaza.conclusionStone.hint']);
+    plaza.onInteract(ctx, byId('conclusion-stone'));
     const conclusion = ctx.panels.at(-1);
     expect(conclusion.kind).toBe('conclusion');
-    expect(conclusion.single).toBe(true);
     expect(conclusion.buttons.map((b) => b.label)).toEqual(['plaza.next']);
+    expect(conclusion.onClose).toBeUndefined();
     conclusion.buttons[0].onClick();
     const reflection = ctx.panels.at(-1);
     expect(reflection.kind).toBe('reflection');
-    expect(reflection.single).toBe(true);
-    // 在結論頁按 Esc／點外面：直接到謝幕
-    conclusion.onClose();
+    expect(reflection.buttons.map((b) => b.label)).toEqual(['plaza.next']);
+    reflection.buttons[0].onClick();
     const credits = ctx.panels.at(-1);
     expect(credits.kind).toBe('credits');
-    credits.onClose();
+    credits.buttons[0].onClick();
     expect(ctx.game.inspected.has(FINALE_FLAG)).toBe(true);
   });
 
-  it('從謝幕告示重看：照舊有右上的關閉（不是 single），關掉一樣到謝幕', () => {
-    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least', 'plaza/pillar-assume', FINALE_FLAG] });
+  it('載入謝幕存檔時三根柱子全亮，從結論碑重看也一路到謝幕', () => {
+    const ctx = fakeCtx({ inspected: [FINALE_FLAG] });
     plaza.onStart(ctx);
-    plaza.onInteract(ctx, byId('curtain-board'));
+    ctx.refreshObjects();
+    expect(plaza.snapshot(ctx, {}).plaza).toMatchObject({ pillars: 3, conclusion: 'ready', finale: true });
+    expect(ctx.visible).toContain(byId('conclusion-stone'));
+    plaza.onInteract(ctx, byId('conclusion-stone'));
     const conclusion = ctx.panels.at(-1);
     expect(conclusion.kind).toBe('conclusion');
-    expect(conclusion.single).toBe(false);
+    expect(conclusion.buttons).toHaveLength(1);
     conclusion.buttons[0].onClick();
-    expect(ctx.panels.at(-1).single).toBe(false);
-    conclusion.onClose();
+    ctx.panels.at(-1).buttons[0].onClick();
     expect(ctx.panels.at(-1).kind).toBe('credits');
+    ctx.panels.at(-1).buttons[0].onClick();
+    expect(ctx.getSave().ext.achievements).toBeUndefined();
+  });
+
+  it('收起最後一根柱子的面板才匯光，升完才加入點選與碰撞', () => {
+    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least'] });
+    const stone = byId('conclusion-stone');
+    plaza.onStart(ctx);
+    const getObjects = () => plaza.objects(ctx, [...scene.objects]);
+    const checkStone = (present) => {
+      const objects = getObjects();
+      expect(objects.includes(stone)).toBe(present);
+      expect(canStand([stone.x, stone.y - 4], scene, blockers({ objects }))).toBe(!present);
+      expect(pickObject([stone.x, stone.y - 32], objects, 26, (obj) => obj === stone ? 64 : 39) === stone).toBe(present);
+    };
+    checkStone(false);
+    plaza.onInteract(ctx, byId('pillar-assume'));
+    checkStone(false);
+    ctx.panels.at(-1).buttons[0].onClick();
+    const now = performance.now();
+    expect(plaza.snapshot(ctx, {}, now).plaza.conclusion).toBe('gathering');
+    checkStone(false);
+    plaza.tick(ctx, { now: now + GATHER_MS + 100, dt: 0 });
+    expect(plaza.snapshot(ctx, {}, now + GATHER_MS + 100).plaza.conclusion).toBe('rising');
+    checkStone(false);
+    plaza.tick(ctx, { now: now + GATHER_MS + RISE_MS, dt: 0 });
+    checkStone(true);
+    expect(ctx.panels.map(({ kind }) => kind)).toEqual(['pillar']);
+    expect(ctx.toasts).toEqual(['plaza.conclusionStone.hint']);
+    expect(ctx.game.inspected.has(FINALE_FLAG)).toBe(false);
   });
 
   it('柱子腳下的光慢慢呼吸（約 5.6 秒一次），減少動態效果時是固定的亮度', () => {

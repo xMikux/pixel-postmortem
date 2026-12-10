@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "build": "node scripts/build.mjs",
+    "hooks": "git config core.hooksPath .githooks",
     "preview": "npm run build && wrangler dev --assets dist --port 8788",
     "test": "vitest run",
     "art": "uv run --with pillow python scripts/art-build.py",
@@ -22,6 +23,7 @@
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "json-schema-to-typescript": "^16.0.0",
+    "parse5": "^8.1.1",
     "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",

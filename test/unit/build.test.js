@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { defaultTreeAdapter, parse } from 'parse5';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LANGS, loadDicts, lookup } from '../../public/js/engine/i18n.js';
 import { decodeText, encodeText } from '../../public/js/engine/text-codec.js';
@@ -41,6 +42,61 @@ describe('發行版建置', () => {
   });
   afterAll(() => {
     if (temporary) rmSync(temporary, { recursive: true, force: true });
+  });
+
+  it('產生六欄版本資料，JS bundle 內含同一個短雜湊', () => {
+    const version = JSON.parse(read(dist, 'version.json'));
+    expect(Object.keys(version).sort()).toEqual(['commit', 'date', 'en', 'notice', 'short', 'zh']);
+    expect(version).toEqual({
+      commit: expect.any(String), short: version.commit.slice(0, 7), date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      notice: expect.any(Boolean), zh: expect.any(String), en: expect.any(String),
+    });
+    const [js] = readdirSync(join(dist, 'js'));
+    expect(read(dist, `js/${js}`)).toContain(JSON.stringify(version.short));
+  });
+
+  it('原始版與發行版都保留 Simple Analytics 腳本及免費方案徽章', () => {
+    const badgeUrl = 'https://www.simpleanalytics.com?utm_source=pixel-postmortem.pages.dev&amp;utm_content=badge';
+    for (const dir of [source, dist]) {
+      const html = read(dir, 'index.html');
+      const root = parse(html).childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'html');
+      const head = root?.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'head');
+      const scripts = head?.childNodes.filter(defaultTreeAdapter.isElementNode).filter((node) => node.tagName === 'script') ?? [];
+      const analytics = scripts.filter(({ attrs }) => attrs.some(({ name, value }) =>
+        name === 'src' && value === 'https://scripts.simpleanalyticscdn.com/latest.js'));
+      expect(analytics).toHaveLength(1);
+      expect(Object.fromEntries(analytics[0].attrs.map(({ name, value }) => [name, value]))).toEqual({
+        'data-collect-dnt': 'true',
+        'data-detect-404': 'true',
+        async: '',
+        src: 'https://scripts.simpleanalyticscdn.com/latest.js',
+      });
+      const queue = scripts[scripts.indexOf(analytics[0]) - 1];
+      expect(queue?.childNodes.map((node) => defaultTreeAdapter.isTextNode(node) ? node.value : '').join('')).toContain('window.sa_event.q');
+      const title = html.match(/<section id="title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      const badge = title?.match(/<a\b[^>]*href="([^"]+)"[^>]*>\s*<img\b[^>]*src="\/simple-analytics-badge\.svg"[^>]*>/);
+      expect(badge?.[1]).toBe(badgeUrl);
+      expect(existsSync(join(dir, 'simple-analytics-badge.svg'))).toBe(true);
+    }
+  });
+
+  it('原始版與發行版的標題頁尾都以同尺寸列出代管與統計徽章', () => {
+    const badgeFile = 'hosted-cloudflare-pages.svg';
+    for (const dir of [source, dist]) {
+      const root = parse(read(dir, 'index.html')).childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'html');
+      const body = root?.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'body');
+      const title = body?.childNodes.filter(defaultTreeAdapter.isElementNode).find(({ attrs }) =>
+        attrs.some(({ name, value }) => name === 'id' && value === 'title'));
+      const footer = title?.childNodes.filter(defaultTreeAdapter.isElementNode).flatMap(({ childNodes }) =>
+        childNodes.filter(defaultTreeAdapter.isElementNode)).find((node) => node.tagName === 'footer');
+      const badges = footer?.childNodes.filter(defaultTreeAdapter.isElementNode).flatMap((node) =>
+        node.tagName === 'a' ? node.childNodes.filter(defaultTreeAdapter.isElementNode) : [node]);
+      expect(badges?.map(({ tagName, attrs }) => [tagName, Object.fromEntries(attrs.map(({ name, value }) => [name, value]))])).toEqual([
+        ['img', { src: `/${badgeFile}`, width: '168', height: '40', alt: 'Hosted on Cloudflare Pages', lang: 'en' }],
+        ['img', { src: '/simple-analytics-badge.svg', width: '168', height: '40', alt: 'Simple Analytics' }],
+      ]);
+      expect(read(dir, badgeFile)).toBe(read(source, badgeFile));
+    }
   });
 
   it('明文字典與發行版字典的載入結果一致，成就標題與條件的明文搜尋不到', async () => {

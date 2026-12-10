@@ -31,6 +31,7 @@ export default defineFeature({
     if (!isDragon(ctx) || ctx.game.inspected.has(ARRIVED)) return false;
     ctx.game.inspected.add(ARRIVED);
     ctx.persist();
+    ctx.track?.('egg_found', { id: 'dragon' });
     ctx.sheet.showEgg(dragonData(ctx).card);
     return true;
   },

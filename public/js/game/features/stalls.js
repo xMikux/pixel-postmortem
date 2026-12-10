@@ -136,6 +136,8 @@ function givePrize(ctx, obj, pool, index) {
     ctx.showToast?.(text);
   }
   st.last = { pool, id: item.id };
+  if (result.fresh && pool === 'gacha') ctx.track?.('gacha_resolved', { result: item.id });
+  if (result.fresh && pool === 'omikuji') ctx.track?.('omikuji_drawn', { result: item.id });
   return item;
 }
 
@@ -177,6 +179,9 @@ export default defineFeature({
     const played = ctx.playToy(obj, now);
     if (!played) return true; // 冷卻中：不理，也不要讓核心開對話框
     const out = toyOutcome(obj, played.index);
+    if (!out.prize && typeof obj.toy === 'object' && obj.toy.prize === 'gacha') {
+      ctx.track?.('gacha_resolved', { result: 'jammed' });
+    }
     const item = out.prize ? givePrize(ctx, obj, out.prize, played.index)?.sprite ?? null : out.item;
     if (item) {
       const land = now + flyMs(ctx);

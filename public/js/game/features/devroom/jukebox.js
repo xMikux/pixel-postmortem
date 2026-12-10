@@ -24,9 +24,10 @@ export const JUKEBOX_FADE = { hold: 300, stop: 120, part: 60 };
  * 播放器（沒有畫面，測試直接用）：一次只播一首；一首可以是幾段接著播（過場的循環段循環 loopMs 再接抵達的收尾）。
  * @param {{ playFile: (file: string, opts?: { loop?: boolean, onEnd?: () => void }) => CueHandle,
  *   hold: (key: string, ms?: number) => void, release: (key: string) => void }} [cues] 測試時換成假的
- * @param {{ onChange?: (state: { playing: string | null, silent: boolean }) => void, setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [opts]
+ * @param {{ onChange?: (state: { playing: string | null, silent: boolean }) => void, onPlay?: (id: string) => void,
+ *   setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [opts]
  */
-export function createJukebox(cues = musicCues, { onChange, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+export function createJukebox(cues = musicCues, { onChange, onPlay, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   /** @type {{ track: JukeboxTrack, handle: CueHandle | null, timer: any, token: number } | null} */
   let now = null;
   let token = 0;
@@ -72,6 +73,7 @@ export function createJukebox(cues = musicCues, { onChange, setTimer = setTimeou
         return;
       }
       silent = false;
+      if (index === 0) onPlay?.(now.track.id);
       if (loop) {
         now.timer = setTimer(() => {
           if (!now || now.token !== mine || now.handle !== handle) return;
@@ -146,7 +148,10 @@ export function openJukebox(ctx, obj) {
     status.classList.toggle('is-silent', !current && silent);
     if (S.panel?.kind === 'jukebox') Object.assign(S.panel, { playing, silent });
   };
-  const mine = createJukebox(musicCues, { onChange: (state) => { if (player === mine) render(state); } });
+  const mine = createJukebox(musicCues, {
+    onChange: (state) => { if (player === mine) render(state); },
+    onPlay: (track) => ctx.track?.('jukebox_played', { track }),
+  });
   player = mine;
 
   const groups = box.groups.map((group) => {

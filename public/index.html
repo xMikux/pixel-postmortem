@@ -10,6 +10,7 @@
   <link rel="preload" href="/fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/version.css">
   <link rel="stylesheet" href="/css/fx.css">
   <link rel="stylesheet" href="/css/music.css">
   <link rel="stylesheet" href="/css/art.css">
@@ -20,6 +21,9 @@
   <link rel="stylesheet" href="/css/event1208.css">
   <link rel="stylesheet" href="/css/devroom-making.css">
   <link rel="stylesheet" href="/css/devroom.css">
+  <script>window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);window.sa_event.q?window.sa_event.q.push(a):window.sa_event.q=[a]};</script>
+  <!-- 100% privacy-first analytics -->
+  <script data-collect-dnt="true" data-detect-404="true" async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -60,9 +64,17 @@
       <div id="about" hidden>
         <h2 id="about-title"></h2>
         <p id="about-body"></p>
+        <p id="about-analytics"></p>
         <button type="button" id="btn-about-back" class="plain-btn"></button>
+        <p id="about-version"></p>
       </div>
       <p id="loading" aria-live="polite">…</p>
+      <footer class="title-credit">
+        <img src="/hosted-cloudflare-pages.svg" width="168" height="40" alt="Hosted on Cloudflare Pages" lang="en">
+        <a href="https://www.simpleanalytics.com?utm_source=pixel-postmortem.pages.dev&amp;utm_content=badge" referrerpolicy="origin" target="_blank" rel="noopener">
+          <img src="/simple-analytics-badge.svg" width="168" height="40" alt="Simple Analytics">
+        </a>
+      </footer>
     </div>
   </section>
 
@@ -77,6 +89,7 @@
     <main id="board">
       <div id="stage">
         <canvas id="game" role="img"></canvas>
+        <div id="joystick" aria-hidden="true" hidden><span class="joystick-knob"></span></div>
         <div id="replay-hud" hidden>
           <div class="hud-row">
             <span id="hud-tag" class="px-pill"></span>
@@ -117,5 +130,12 @@
       <footer id="sheet-foot" hidden></footer>
     </section>
   </div>
+  <aside id="update-notice" class="px-frame" hidden>
+    <p id="update-heading"></p>
+    <p id="update-detail"></p>
+    <button type="button" id="update-reload" class="px-btn"></button>
+    <button type="button" id="update-close" class="plain-btn"><span aria-hidden="true">✕</span></button>
+  </aside>
+  <p id="update-status" class="sr-only" role="status"></p>
 </body>
 </html>

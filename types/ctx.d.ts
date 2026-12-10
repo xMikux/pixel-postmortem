@@ -138,19 +138,25 @@ export interface CtxCore {
   afterDialog: (() => void) | null;
   dialog: DialogBox;
   getSave(): SaveData;
-  setSave(save: SaveData): void;
+  setSave(save: SaveData): boolean;
   /** 是不是重播中 */
   replaying(): boolean;
   setScene(sceneId: string, pos: Vec, reason: 'start' | 'travel'): void;
   placePlayer(pos: Vec): void;
   refreshObjects(): void;
-  persist(): void;
+  persist(): boolean;
   notifyScene(reason: 'start' | 'travel' | 'replay-start' | 'replay-end', from?: string): void;
   quitToMenu(): void;
+  /** 匿名遊玩事件。只接受 analytics.json 裡的事件與欄位。 */
+  track?(event: string, fields?: Record<string, unknown>): void;
+  /** 初次顯示標題並接上按鈕後，記下可操作的時間。 */
+  markTitleReady?(): void;
   /** 模組自己的存檔資料（`save.ext[id]`）；沒有資料時是 undefined */
   featureData(id: string): any;
   /** 值要能轉成 JSON；undefined 表示刪掉 */
   setFeatureData(id: string, value: any): void;
+  /** 虛擬搖桿的本機設定，未設定時預設開啟。 */
+  joystickEnabled?: boolean;
   /** 設定面板的「像素完美」開著沒有（`features/display.js` 設） */
   pixelPerfect?: boolean;
   /** 測試用：`features/achievements.js` 的保存處（真的遊戲裡沒有這個欄位） */

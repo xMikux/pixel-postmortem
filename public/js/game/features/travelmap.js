@@ -269,7 +269,8 @@ function play(ctx, info, plan, visited, swap) {
     const g = /** @type {CanvasRenderingContext2D} */ (view.canvas.getContext('2d'));
     const target = content.scenes[info.to];
     let raf = 0;
-    let watchdog = 0;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let watchdog;
     let finished = false;
     let facingRight = plan.toIndex > plan.fromIndex;
     let arrivedShown = false;
@@ -457,7 +458,10 @@ function play(ctx, info, plan, visited, swap) {
     let music = null;
     const skip = () => {
       const done = run.skip(performance.now() - started);
-      if (done) music?.skip();
+      if (done) {
+        music?.skip();
+        ctx.track?.('travel_skipped');
+      }
       return done;
     };
     /** @param {KeyboardEvent} event */

@@ -15,6 +15,7 @@
     "public/js/engine/geom.js",
     "public/js/engine/i18n.js",
     "public/js/engine/input.js",
+    "public/js/engine/joystick.js",
     "public/js/engine/motion.js",
     "public/js/engine/palette.js",
     "public/js/engine/pathfind.js",
@@ -25,9 +26,11 @@
     "public/js/engine/world.js",
     "public/js/game.js",
     "public/js/game/actions.js",
+    "public/js/game/build-info.js",
     "public/js/game/content.js",
     "public/js/game/devroom.js",
     "public/js/game/features/achicons.js",
+    "public/js/game/features/analytics.js",
     "public/js/game/features/achievements.js",
     "public/js/game/features/causes.js",
     "public/js/game/features/collection.js",
@@ -71,11 +74,13 @@
     "public/js/game/features/fx.js",
     "public/js/game/features/index.js",
     "public/js/game/features/intro.js",
+    "public/js/game/features/joystick-settings.js",
     "public/js/game/features/lies.js",
     "public/js/game/features/lobbyscan.js",
     "public/js/game/features/mobilehints.js",
     "public/js/game/features/music.js",
     "public/js/game/features/pacing.js",
+    "public/js/game/features/plaza-effects.js",
     "public/js/game/features/plaza.js",
     "public/js/game/features/replay.js",
     "public/js/game/features/stalls.js",
@@ -102,6 +107,7 @@
     "public/js/ui/hud.js",
     "public/js/ui/panels.js",
     "public/js/ui/sheet.js",
-    "public/js/ui/title.js"
+    "public/js/ui/title.js",
+    "public/js/ui/update-check.js"
   ]
 }

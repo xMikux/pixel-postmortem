@@ -1,9 +1,13 @@
 // 介面與輸入修正（試玩回饋第 1、2、4、12、27 項）。
 // 測試環境是 node（沒有 DOM），這裡用一個很小的假 DOM 只模擬用得到的部分。
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { KINDS, DRAGON_KIND } from '../../public/js/game/progress.js';
+import { bindInput } from '../../public/js/engine/input.js';
+import { createDialogBox } from '../../public/js/ui/dialog.js';
+import { createHud } from '../../public/js/ui/hud.js';
+import joystickSettings from '../../public/js/game/features/joystick-settings.js';
 
 // ── 假 DOM ──
 class FakeElement {
@@ -18,6 +22,7 @@ class FakeElement {
     this.dataset = {};
     this.attrs = {};
     this.listeners = {};
+    this.style = { setProperty() {} };
     this.focusVisible = false; // 測試用：這次的焦點是不是「用鍵盤移過來的」
     this.scrollTop = 0;
     this._text = '';
@@ -45,6 +50,11 @@ class FakeElement {
   setAttribute(k, v) { this.attrs[k] = String(v); }
   removeAttribute(k) { delete this.attrs[k]; }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  emit(type, event) { for (const fn of this.listeners[type] ?? []) fn(event); }
+  getBoundingClientRect() { return { left: 0, top: 60, width: 400, height: 720 }; }
+  setPointerCapture(id) { this.capture = id; }
+  hasPointerCapture(id) { return this.capture === id; }
+  releasePointerCapture() { this.capture = undefined; }
   click() { if (!this.disabled) for (const fn of this.listeners.click ?? []) fn({ currentTarget: this, target: this }); }
   focus() { fakeDoc.activeElement = this; }
   blur() { if (fakeDoc.activeElement === this) fakeDoc.activeElement = fakeDoc.body; }
@@ -85,6 +95,7 @@ class FakeElement {
 const fakeDoc = {
   body: new FakeElement('body'),
   activeElement: null,
+  addEventListener() {},
   createElement: (tag) => new FakeElement(tag),
   getElementById(id) {
     const walk = (n) => (n.id === id ? n : n.children.map(walk).find(Boolean) ?? null);
@@ -109,7 +120,19 @@ function buildPage() {
   const app = add(fakeDoc.body, 'div', 'app');
   const tipbar = add(app, 'header', 'tipbar');
   add(tipbar, 'button', 'map-btn');
+  add(tipbar, 'button', 'menu-btn');
+  add(tipbar, 'button', 'bag-btn');
+  add(app, 'canvas', 'game');
+  const joystick = add(app, 'div', 'joystick');
+  joystick.hidden = true;
+  const dialogue = add(app, 'div', 'dialogue');
+  dialogue.hidden = true;
+  add(dialogue, 'span', 'speaker');
+  add(dialogue, 'img', 'portrait');
+  add(dialogue, 'p', 'dialogue-text');
+  add(dialogue, 'span', 'dialogue-next');
   const dock = add(app, 'footer', 'dock');
+  add(dock, 'span', 'dock-focus');
   add(dock, 'button', 'act-btn');
   const sheet = add(fakeDoc.body, 'div', 'sheet');
   sheet.hidden = true;
@@ -131,6 +154,7 @@ beforeEach(() => {
   buildPage();
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   globalThis.document = saved.document;
   globalThis.Element = saved.Element;
   globalThis.HTMLElement = saved.HTMLElement;
@@ -141,9 +165,197 @@ const en = () => createI18n(dicts, 'en');
 const $ = (id) => fakeDoc.getElementById(id);
 const footLabels = () => $('sheet-foot').children.map((b) => b.textContent);
 
+function mobileInput(lang = 'zh-TW') {
+  const i18n = createI18n(dicts, lang);
+  const canvas = $('game');
+  const keys = new FakeElement();
+  vi.stubGlobal('addEventListener', keys.addEventListener.bind(keys));
+  const dialog = createDialogBox({
+    root: $('dialogue'), speaker: $('speaker'), portrait: $('portrait'), text: $('dialogue-text'), next: $('dialogue-next'),
+  }, { reduced: () => false, onClose: () => {} });
+  const scene = content.scenes.lobby;
+  const player = { pos: [320, 268], target: null, targetObj: null, marker: null };
+  const ctx = {
+    canvas, dialog, i18n, t: i18n.t, world: content.world, game: { scene, player },
+    held: new Set(), sheet: { isOpen: false }, running: true, busy: false, focus: null, visible: [],
+    replaying: () => false, view: () => ({ camX: 120, camY: 0, viewW: 400, viewH: 360 }),
+    interact: vi.fn(), persist: vi.fn(),
+  };
+  const sample = bindInput(ctx);
+  const point = (type, x, y, id = 1, pointerType = 'touch') => canvas.emit(type, {
+    clientX: x, clientY: y, pointerId: id, pointerType, preventDefault() {},
+  });
+  const activateKey = (code) => keys.emit('keydown', { code, target: fakeDoc.body, preventDefault() {} });
+  return { ctx, player, sample, point, activateKey, updateDock: createHud(ctx).updateDock };
+}
+
+describe('手機虛擬搖桿', () => {
+  it('左半邊不在按下時點地板，10 px 內放開才點，右半邊照常直接點', () => {
+    const { point, player, sample } = mobileInput();
+    point('pointerdown', 160, 600);
+    point('pointermove', 166, 608);
+    expect(player.target).toBeNull();
+    expect(sample(false)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+    point('pointerup', 166, 608);
+    expect(player.target).toEqual([280, 270]);
+    point('pointerdown', 250, 600);
+    expect(player.target).toEqual([370, 270]);
+    point('pointermove', 280, 600);
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it('放開時才超過門檻也不會誤點地板，滑鼠與關閉搖桿的手指仍立即點地板', () => {
+    const { ctx, point, player } = mobileInput();
+    point('pointerdown', 160, 600);
+    point('pointerup', 171, 600);
+    expect(player.target).toBeNull();
+    point('pointerdown', 160, 600, 1, 'mouse');
+    expect(player.target).toEqual([280, 270]);
+    Object.assign(ctx, { joystickEnabled: false });
+    point('pointerdown', 165, 600);
+    expect(player.target).toEqual([285, 270]);
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it('超過 10 px 才拖曳，方向連續、速度至多 100%，回中心停下且放開不點地板', () => {
+    const { point, player, sample } = mobileInput();
+    point('pointerdown', 250, 600);
+    expect(player.marker).not.toBeNull();
+    point('pointerdown', 160, 600);
+    point('pointermove', 171, 600);
+    expect(player.target).toBeNull();
+    expect(player.marker).toBeNull();
+    expect($('joystick').hidden).toBe(false);
+    expect(sample(false)).toEqual([11 / 36, 0]);
+    point('pointermove', 172, 616);
+    expect(sample(false)).toEqual([12 / 36, 16 / 36]);
+    point('pointermove', 190, 640);
+    expect(sample(false)).toEqual([0.6, 0.8]);
+    point('pointermove', 160, 600);
+    expect(sample(false)).toEqual([0, 0]);
+    point('pointerup', 160, 600);
+    expect(sample(false)).toBeNull();
+    expect(player.target).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it('其他手指不會改變方向或結束搖桿，原先手指取消時收起', () => {
+    const { point, sample } = mobileInput();
+    point('pointerdown', 160, 600);
+    point('pointermove', 178, 600);
+    point('pointerdown', 175, 600, 2);
+    point('pointermove', 140, 612, 2);
+    point('pointerup', 140, 612, 2);
+    expect(sample(false)).toEqual([0.5, 0]);
+    point('pointercancel', 178, 600);
+    expect(sample(false)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it.each(['dialog', 'sheet', 'busy', 'replay', 'disabled', 'freeze'])('%s 時拖曳不會顯示搖桿或送出方向', (blocked) => {
+    const { ctx, point, sample } = mobileInput();
+    const frozen = blocked === 'freeze';
+    if (blocked === 'dialog') ctx.dialog.show({ speaker: '', portrait: null, lines: ['第一句', '第二句'] }, performance.now());
+    if (blocked === 'sheet') ctx.sheet.isOpen = true;
+    if (blocked === 'busy') ctx.busy = true;
+    if (blocked === 'replay') ctx.replaying = () => true;
+    if (blocked === 'disabled') Object.assign(ctx, { joystickEnabled: false });
+    sample(frozen);
+    point('pointerdown', 160, 600);
+    point('pointermove', 190, 600);
+    expect(sample(frozen)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it('打開面板會中止已啟動的搖桿，即使在放開前關掉面板也不觸發輕點', () => {
+    const { ctx, player, point, sample } = mobileInput();
+    point('pointerdown', 160, 600);
+    point('pointermove', 178, 600);
+    ctx.sheet.isOpen = true;
+    expect(sample(true)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+    ctx.sheet.isOpen = false;
+    point('pointerup', 160, 600);
+    expect(player.target).toBeNull();
+  });
+
+  it('開關只給觸控裝置，預設開並在清除進度後保留本機偏好', () => {
+    const { ctx } = mobileInput();
+    let ext;
+    Object.assign(ctx, { featureData: () => ext, setFeatureData: (_id, value) => { ext = value; } });
+    const panel = { sections: [], footer: [], focus: null };
+    vi.stubGlobal('navigator', { maxTouchPoints: 0 });
+    expect(joystickSettings.settings(ctx, panel)).toBe(panel);
+    vi.stubGlobal('navigator', { maxTouchPoints: 2 });
+    joystickSettings.init(ctx);
+    const [box] = joystickSettings.settings(ctx, panel).sections;
+    const [, button] = box.children;
+    expect(button.attrs['aria-label']).toBe('虛擬搖桿');
+    expect(button.attrs['aria-checked']).toBe('true');
+    button.click();
+    expect(button.attrs['aria-checked']).toBe('false');
+    expect(ext).toEqual({ enabled: false });
+    const reloaded = { ...ctx };
+    joystickSettings.init(reloaded);
+    expect(reloaded.joystickEnabled).toBe(false);
+    ext = undefined;
+    joystickSettings.onStart(ctx);
+    expect(ext).toEqual({ enabled: false });
+    button.click();
+    expect(ext).toBeUndefined();
+  });
+});
+
+describe('調查按鈕推進對話', () => {
+  it.each([['zh-TW', '下一句', '關閉'], ['en', 'Next', 'Close']])('%s：補完字、用空白鍵換到最後一句、再關閉', (lang, next, close) => {
+    const { ctx, updateDock, activateKey } = mobileInput(lang);
+    const lines = ['The first line is still being typed.', 'The final line.'];
+    const act = $('act-btn');
+    vi.spyOn(performance, 'now').mockReturnValue(100);
+    try {
+      ctx.dialog.show({ speaker: '', portrait: null, lines }, 100);
+      updateDock();
+      expect(act.disabled).toBe(false);
+      expect(act.textContent).toBe(next);
+      act.click();
+      expect($('dialogue-text').textContent).toBe(lines[0]);
+      activateKey('Space');
+      updateDock();
+      expect(act.textContent).toBe(close);
+      expect(ctx.dialog.lastLine).toBe(true);
+      activateKey('Enter');
+      expect($('dialogue-text').textContent).toBe(lines[1]);
+      act.click();
+      updateDock();
+      expect(ctx.dialog.open).toBe(false);
+      expect(act.disabled).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('對話時拖曳不換句，左半邊輕點才推進；面板開著時停用調查按鈕', () => {
+    const { ctx, updateDock, point } = mobileInput();
+    ctx.dialog.show({ speaker: '', portrait: null, lines: ['一', '二'] }, performance.now() - 1000);
+    point('pointerdown', 160, 600);
+    point('pointermove', 180, 600);
+    point('pointerup', 180, 600);
+    expect(ctx.dialog.lastLine).toBe(false);
+    point('pointerdown', 160, 600);
+    expect(ctx.dialog.lastLine).toBe(false);
+    point('pointerup', 160, 600);
+    expect(ctx.dialog.lastLine).toBe(true);
+    updateDock();
+    expect($('act-btn').disabled).toBe(false);
+    ctx.sheet.isOpen = true;
+    updateDock();
+    expect($('act-btn').disabled).toBe(true);
+  });
+});
+
 // ── 第 4 項：打字機不先露出上一段的全文 ──
-describe('第 4 項：對話框一打開就從第一個字開始打', async () => {
-  const { createDialogBox } = await import('../../public/js/ui/dialog.js');
+describe('第 4 項：對話框一打開就從第一個字開始打', () => {
   const els = () => ({
     root: new FakeElement(), speaker: new FakeElement(), portrait: new FakeElement('img'),
     text: new FakeElement('p'), next: new FakeElement(),
@@ -201,13 +413,13 @@ describe('第 1 項：彩蛋面板只有一個關閉鈕', async () => {
     expect($('sheet-foot').children).toHaveLength(1);
   });
 
-  it('底下的按鈕不是「關閉」時（例如設定的「回選單」）右上角的關閉鈕留著；換別的面板時也會再出現', () => {
+  it('底下有按鈕（不管叫什麼，例如設定的「回選單」）右上角的關閉鈕就藏起來；只有右上關閉的面板（地圖）照舊有，換面板時也會再出現（FX26）', () => {
     const i18n = zh();
     const sheet = createSheet(i18n, content);
     sheet.showPanel({ kind: 'egg', title: '彩蛋', nodes: [], buttons: [{ label: i18n.t('ui.close') }] });
     sheet.close();
     sheet.showPanel({ kind: 'settings', title: '設定', nodes: [], buttons: [{ label: i18n.t('ui.backToMenu'), onClick: () => {} }] });
-    expect($('sheet-close').hidden).toBe(false);
+    expect($('sheet-close').hidden).toBe(true);
     sheet.close();
     sheet.showMap({ groups: [], onPick: () => {} });
     expect($('sheet-close').hidden).toBe(false);

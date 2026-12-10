@@ -18,6 +18,9 @@
     "back": "返回",
     "aboutTitle": "關於這個遊戲",
     "aboutBody": "非官方作品，內容依公開資料整理。",
+    "aboutAnalytics": "本網站使用 Simple Analytics 統計流量、裝置與載入速度概況，以及匿名遊玩事件，例如解開哪間房、找到哪些彩蛋。統計不使用 Cookie、不記錄 IP，也不包含暱稱或個人資料；瀏覽器開啟『不要追蹤』時仍會計入匿名統計。不想送出遊玩事件，可在設定關閉「匿名統計」。",
+    "aboutVersion": "版本 {short}",
+    "aboutVersionDated": "版本 {short} · {date}",
     "character": "選角色",
     "nickname": "暱稱",
     "nicknamePlaceholder": "可以不填",
@@ -40,6 +43,18 @@
       "dragon": "Efina"
     }
   },
+  "analytics": {
+    "label": "匿名統計",
+    "note": "關閉後停止送出遊玩事件，頁面瀏覽仍會計入流量統計。"
+  },
+  "update": {
+    "title": "有新版本：{summary}",
+    "available": "有新版本",
+    "detail": "重新整理即可更新，進度會保留",
+    "reload": "重新整理",
+    "close": "關閉更新提示",
+    "saveFailed": "無法儲存進度，請再試一次。"
+  },
   "kinds": {
     "robot": "機器人",
     "bug": "小蟲",
@@ -60,6 +75,8 @@
     "loadFailed": "內容載入失敗，請重新整理頁面。",
     "menu": "選單",
     "settings": "設定",
+    "virtualJoystick": "虛擬搖桿",
+    "virtualJoystickNote": "在遊戲畫面左半邊拖曳即可控制方向。輕點仍可走路或調查。",
     "toTitle": "回標題畫面",
     "backToMenu": "回選單",
     "menuSaved": "進度會自動存檔，回標題之後可以按「繼續」接著玩。",

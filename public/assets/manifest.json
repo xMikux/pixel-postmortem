@@ -357,6 +357,11 @@
     "atlas": "atlas/props.json",
     "frame": "cloud"
   },
+  "conclusion-stone": {
+    "file": "props/conclusion-stone.png",
+    "atlas": "atlas/props.json",
+    "frame": "conclusion-stone"
+  },
   "config": {
     "file": "props/config.png",
     "atlas": "atlas/props.json",

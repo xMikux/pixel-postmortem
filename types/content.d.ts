@@ -54,6 +54,7 @@ export interface ContentFiles {
   i18n: I18NNamespace;
   data: {
     achievements: AchievementsData;
+    analytics: AnalyticsData;
     audio: AudioData;
     cards: CardsData;
     causes: CausesData;
@@ -283,7 +284,7 @@ export interface SceneObject {
    */
   record?: string;
   /**
-   * 廣場的紀念碑、告示板（`monument`、`board`）
+   * 廣場的紀念碑、結論碑（`monument`、`conclusion`）
    */
   plaza?: string;
   /**
@@ -685,6 +686,61 @@ export interface AchievementsData {
     dragon?: boolean;
     progress?: string;
   }[];
+}
+/**
+ * 匿名遊玩事件的欄位白名單、設定選項與數值級距。
+ *
+ * This interface was referenced by `ContentFiles`'s JSON-Schema
+ * via the `definition` "AnalyticsData".
+ */
+export interface AnalyticsData {
+  $schema?: string;
+  analytics: {
+    events: {
+      /**
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[a-z][a-z0-9_]*$".
+       */
+      [k: string]: {
+        /**
+         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * via the `patternProperty` "^[a-z][a-z0-9_]*$".
+         */
+        [k: string]: string | [string, ...string[]];
+      };
+    };
+    settings: {
+      /**
+       * @minItems 1
+       *
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[a-z][a-z0-9_]*$".
+       */
+      [k: string]: [string | boolean, ...(string | boolean)[]];
+    };
+    pageLimits: {
+      /**
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[a-z][a-z0-9_]*$".
+       */
+      [k: string]: number;
+    };
+    buckets: {
+      /**
+       * @minItems 1
+       *
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[a-z][a-z0-9_]*$".
+       */
+      [k: string]: [[number, string], ...[number, string][]];
+    };
+    /**
+     * @minItems 2
+     */
+    collectionBuckets: [[number, string], [number, string], ...[number, string][]];
+    unmeasured: string;
+    fpsSampleMs: number;
+  };
 }
 /**
  * `shared/data/audio.json`：背景音樂與音效（`features/music.js`、`audio.js`）。`tracks`、`sfx` 是名稱 → 檔案網址，`scenes`、`replay` 是場景 id → 曲名。

@@ -24,6 +24,8 @@ export function createSheet(i18n, content) {
   let returnFocus = null;
   /** @type {HTMLButtonElement | null} 空白鍵／Enter 在面板裡沒有聚焦任何控制項時按下去的按鈕（底下那排的第一顆） */
   let defaultBtn = null;
+  /** 內容裡自帶出口按鈕（翻頁面板的最後一頁） */
+  let bodyExit = false;
 
   closeBtn.addEventListener('click', () => api.dismiss());
   root.addEventListener('pointerdown', (event) => {
@@ -38,6 +40,7 @@ export function createSheet(i18n, content) {
     closeBtn.textContent = t('ui.close');
     closeBtn.hidden = false;
     defaultBtn = null;
+    bodyExit = false;
     body.replaceChildren();
     tabs.replaceChildren();
     tabs.hidden = true;
@@ -63,10 +66,13 @@ export function createSheet(i18n, content) {
     return keyboard ? active : null;
   }
 
-  /** 底下已經有一顆「關閉」就把右上角的關閉鈕藏起來，同一個面板不要有兩個關閉（試玩回饋第 1 項）。 */
-  function dedupeClose() {
-    const label = t('ui.close');
-    closeBtn.hidden = [...foot.children].some((node) => node.textContent === label);
+  /**
+   * 右上角 ✕ 的唯一規則（Task FX26，取代 FX10 的 single／dedupeClose）：
+   * 底下有按鈕（#sheet-foot），或內容裡自帶一個出口按鈕（翻頁面板最後一頁的「完成」，見 `setBodyExit`），那就是出口，✕ 藏起來；
+   * 都沒有才留 ✕ 當唯一出口。每次加底下按鈕時自動算。
+   */
+  function syncExit() {
+    closeBtn.hidden = foot.children.length > 0 || bodyExit;
   }
 
   /** @param {string} label @param {() => void} onClick @param {boolean} [primary] */
@@ -76,6 +82,7 @@ export function createSheet(i18n, content) {
     btn.addEventListener('click', onClick);
     foot.hidden = false;
     foot.append(btn);
+    syncExit();
     return btn;
   }
 
@@ -154,8 +161,7 @@ export function createSheet(i18n, content) {
           }
         };
         onDismiss = next;
-        focusDefault(button(t('ui.takeCard'), next));
-        closeBtn.hidden = true; // 只留底下「收進背包」一個出口，Esc 照樣能關（Task FX10 N9）
+        focusDefault(button(t('ui.takeCard'), next)); // 唯一出口：Esc、點外面都等於它（收卡不能被跳過）
       };
       showOne();
     },
@@ -166,7 +172,6 @@ export function createSheet(i18n, content) {
       body.append(eggElement(card.title, card.body));
       onDismiss = finish;
       focusDefault(button(t('ui.close'), finish));
-      dedupeClose();
     },
 
     /** 證據卡的元素（功能模組的面板用）。 @param {string} id */
@@ -174,12 +179,14 @@ export function createSheet(i18n, content) {
 
     /**
      * 功能模組用的一般面板（零信任柱子、謝幕、成就……）：標題、內容節點、底下的按鈕。
-     * 按鈕被按下或面板被關掉（Esc、關閉鈕、點外面）時先關面板，再執行該做的事；第一個按鈕拿到焦點。
+     * 出口只有一個（Task FX26）：有底下按鈕，右上 ✕ 就藏起來；沒有才留 ✕。
+     * Esc、點外面＝「最安全的那個出口」：只有一顆按鈕時就是它；有好幾顆時是標了 `escape` 的那顆
+     * （沒標而給了 onClose 就是 onClose）。所以一定要完成的動作（收進背包、繼續）不會被 Esc 跳過。
+     * 按鈕被按下或面板被關掉時先關面板，再執行該做的事；第一個按鈕拿到焦點。
      * @param {{ kind: string, title: string, nodes: Node[], className?: string,
-     *   buttons?: { label: string, onClick?: () => void, primary?: boolean }[], onClose?: () => void, single?: boolean }} opts
-     *   single：底下的按鈕就是唯一的出口，右上角的關閉鈕藏起來（Esc 照樣能關；Task FX10 N9）。
+     *   buttons?: { label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[], onClose?: () => void }} opts
      */
-    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], onClose, single = false }) {
+    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], onClose }) {
       open(name, heading);
       const wrap = el('div', `sheet-panel-body ${className}`.trim());
       wrap.append(...nodes);
@@ -188,10 +195,10 @@ export function createSheet(i18n, content) {
         finish();
         then?.();
       };
-      onDismiss = done(onClose);
+      const escape = buttons.find((b) => b.escape) ?? (buttons.length === 1 ? buttons[0] : undefined);
+      onDismiss = done(escape ? escape.onClick : onClose);
       const made = buttons.map((b) => button(b.label, done(b.onClick), b.primary ?? true));
-      dedupeClose();
-      if (single && made[0]) closeBtn.hidden = true;
+      syncExit();
       if (made[0]) focusDefault(made[0]);
       else closeBtn.focus();
     },
@@ -278,7 +285,7 @@ export function createSheet(i18n, content) {
     showLost(reason, { retry, leave }) {
       open('lost', t('ui.lostTitle'));
       body.append(el('p', 'sheet-note', reason), el('p', 'sheet-note', t('ui.lostBody')));
-      onDismiss = () => {
+      onDismiss = () => { // Esc、點外面＝離開（最安全：不懲罰、不重來）
         finish();
         leave();
       };
@@ -290,6 +297,12 @@ export function createSheet(i18n, content) {
         finish();
         retry();
       }));
+    },
+
+    /** 翻頁面板：最後一頁的「完成」是出口（Esc 照舊關面板），右上 ✕ 讓位；換頁時呼叫。 @param {boolean} on */
+    setBodyExit(on) {
+      bodyExit = on;
+      syncExit();
     },
 
     /** Esc、關閉鈕、點外面。 */

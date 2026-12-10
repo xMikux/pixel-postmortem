@@ -65,8 +65,8 @@ describe('選單與設定面板走掛鉤', () => {
     expect(HOOKS.settings).toBe('pipe');
   });
 
-  it('設定面板：特效在前、畫面縮放在後、音量接在最下面（footer）；選單：成就', () => {
-    expect(order('settings')).toEqual(['fx', 'music', 'display']);
+  it('設定面板註冊特效、音量、畫面縮放、匿名統計與虛擬搖桿掛鉤，選單註冊成就掛鉤', () => {
+    expect(order('settings')).toEqual(['fx', 'music', 'display', 'analytics', 'joystick']);
     expect(order('menu')).toEqual(['achievements']);
   });
 

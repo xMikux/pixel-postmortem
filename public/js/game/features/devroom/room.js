@@ -77,6 +77,7 @@ export default defineFeature({
     if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
       ctx.game.inspected.add(R.ENTERED);
       ctx.persist?.();
+      ctx.track?.('devroom_entered');
       // 第一次進門：小龍說一句導覽，告訴玩家房間的三塊（Task FX13，RV1）
       S.guideAt = now();
     }

@@ -39,6 +39,7 @@
   ],
   "credits": "shared/credits",
   "data": [
+    "shared/data/analytics.json",
     "shared/data/motion.json",
     "shared/data/cards.json",
     "shared/data/dragon.json",

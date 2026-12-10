@@ -29,6 +29,18 @@ npm run dev
 
 `npm install` 若提示 `workerd`、`esbuild` 的安裝腳本沒有執行，`npm run dev` 仍可以啟動（2026-12-09 在 macOS 上確認過）；若啟動失敗，執行 `npm install-scripts approve workerd esbuild` 後再裝一次。
 
+### Commit 訊息
+
+執行 `npm run hooks` 啟用 commit 訊息檢查。第一行寫含有中文字的標題，內文用 `English:` 標示英文標題。
+
+```text
+修正地圖在手機上的顯示
+
+English: Fix map layout on mobile
+```
+
+只改測試、文件或內部工具時，可在內文寫 `Notice: silent`，讓建置更新版本號並略過玩家提示。一次 push 多個 commit 時，「有新版本」只顯示最後一個 commit 的標題，請把寫給玩家看的更新放在最後。
+
 ## 跑測試
 
 ```sh

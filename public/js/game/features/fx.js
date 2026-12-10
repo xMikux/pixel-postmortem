@@ -71,9 +71,11 @@ export function createFxFeature() {
    */
   function setChoice(ctx, choice) {
     if (!isFxChoice(choice)) return;
+    const previous = S.choice;
     S.choice = choice;
     saveSetting(ctx);
     apply(ctx);
+    if (choice !== previous) ctx.track?.('settings_changed', { setting: 'effects', value: choice });
   }
 
   /** 設定面板裡的「特效」一段：四個等級加自動，單選（role=radiogroup）。 @param {Ctx} ctx */

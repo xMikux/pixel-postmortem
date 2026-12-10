@@ -8,6 +8,7 @@ import type {
   AchievementsData, AudioData, Card, CausesData, ContentIndex, Credits, DefenseData, DevroomData, DragonData, EggsData,
   Event1208Data, FeatsData, FxData, LiesData, LobbyscanData, MakingData, MotionData, PlazaData, PrizesData, Scene,
   Source, TravelmapData,
+  AnalyticsData,
 } from './content';
 
 declare module './content' {
@@ -85,6 +86,7 @@ export interface Content extends Omit<ContentIndex, '$schema' | 'data' | 'rooms'
   /** `content/shared/credits.json`（「關於」頁） */
   credits?: Credits;
   // ── 各功能模組資料檔的頂層欄位 ──
+  analytics?: AnalyticsData['analytics'];
   emotes?: MotionData['emotes'];
   dragon?: DragonData['dragon'];
   audio?: AudioData['audio'];

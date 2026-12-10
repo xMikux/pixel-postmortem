@@ -164,8 +164,10 @@ export function touchLie(ctx, obj, at) {
   const reaction = R.lieReaction({ dragon: isDragon(ctx), taps: obj.taps ?? 0 }); // spawnLies 一定給了 taps、lie
   const truth = t(obj.def.truth, R.lieVars(obj.def, ctx.content));
   if (reaction.action === 'eat') {
-    const eaten = R.eatLie(stored(ctx).eaten, /** @type {string} */ (obj.lie), lieDefs(ctx));
+    const previous = stored(ctx).eaten;
+    const eaten = R.eatLie(previous, /** @type {string} */ (obj.lie), lieDefs(ctx));
     store(ctx, { eaten });
+    if (eaten !== previous) ctx.track?.('lie_eaten', { id: obj.lie });
     S.lies = (S.lies ?? []).filter((l) => l !== obj);
     S.eating.push({ def: obj.def, x: obj.x, y: obj.y, at });
     ctx.refreshObjects();

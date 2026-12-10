@@ -295,6 +295,7 @@ export function unlock(ctx, id, at = Date.now()) {
   const def = /** @type {NonNullable<typeof found>} */ (found); // 只有 achievements 裡有的 id 會加成功（knownIds）
   ctx.setFeatureData(ACH_ID, unlocked);
   writeKeep(keepStorage(ctx), { achievements: unlocked });
+  ctx.track?.('achievement_unlocked', { id, ach: Object.keys(unlocked).length });
   announce(ctx, ctx.t('ach.toast', { name: ctx.t(def.title) }), def);
   if (!def.platinum) checkPlatinum(ctx);
   return true;

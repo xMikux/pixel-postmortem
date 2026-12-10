@@ -46,6 +46,7 @@ function eatSnack(ctx, obj, at) {
   const eaten = L.eat(data.eaten, item.id, items(ctx));
   ctx.setFeatureData(SAVE_ID, { ...data, eaten });
   ctx.persist?.();
+  if (item.kind === 'lie' && !data.eaten.includes(item.id)) ctx.track?.('lie_eaten', { id: item.id });
   S.eating.push({ item, x: obj.x, y: obj.y, at });
   if (S.focus === obj) S.focus = null;
   ctx.refreshObjects();

@@ -51,6 +51,7 @@ ROOMS_KEPT = tuple('room-' + k for k in ('lobby', 'services', 'cache', 'mgmt', '
 KEEP = ('parcel', 'prop-box', 'prop-ema', 'prop-mailbox', 'emotes',
         # 公開版各 Task 直接從 art/raw3/ 複製進來的成品（Task I1 補列）。count-stone 與 pillar 改由下面「raw3 的計數石與柱子」產生，不在這裡。
         'door-locked', 'door-open', 'egg-spot', 'monument', 'pedestal', 'shadow', 'wall-unfinished',
+        'conclusion-stone',
         # 十一張房間背景：原版後來直接提交重繪版（zeabur-rpg 94f22da、後巷 f349c67），art/raw2/ 的 pro-*.png 是舊稿。
         # 從舊稿重做會蓋掉重繪版（後巷會變回綠色法陣），所以不再產生，只保留提交的成品。room-platformdb、room-ending 照舊產生。
         *ROOMS_KEPT,

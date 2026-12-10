@@ -27,6 +27,12 @@ const CHROME_CANDIDATES = [
   '/usr/bin/chromium-browser',
 ].filter(Boolean);
 
+const ANALYTICS_HOSTS = new Set([
+  'scripts.simpleanalyticscdn.com',
+  'queue.simpleanalyticscdn.com',
+  'simpleanalyticsbadges.com',
+]);
+
 /** @returns {Promise<number>} */
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -122,6 +128,12 @@ export async function startBrowser() {
   return { browser, pid, stop };
 }
 
+/** @param {import('playwright-core').BrowserContext} context */
+export function blockAnalytics(context) {
+  return context.route(({ hostname }) => ANALYTICS_HOSTS.has(hostname), (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+}
+
 /**
  * 一頁遊戲。`errors` 收：未捕捉的例外、console.error、同源請求失敗（>= 400）。
  * @param {import('playwright-core').Browser} browser
@@ -133,6 +145,7 @@ export async function openGame(browser, baseUrl, opts = {}) {
   const context = await browser.newContext(opts.mobile
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW' }
     : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW' });
+  await blockAnalytics(context);
   const page = await context.newPage();
   /** @type {string[]} */
   const errors = [];

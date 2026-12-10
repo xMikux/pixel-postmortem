@@ -184,7 +184,7 @@ describe('祭典廣場的內容', () => {
       ...['seenTitle', 'measuresTitle', 'cardsTitle', 'youBuilt', 'progress', 'ok'].map((k) => `plaza.pillar.${k}`),
       ...content.plaza.measures.map((m) => `plaza.measure.${m}`),
       'plaza.monument.label', 'plaza.monument.l1', 'plaza.monument.l2', 'plaza.monument.count', 'plaza.monument.now',
-      'plaza.board.before', 'plaza.board.after',
+      'plaza.conclusionStone.label', 'plaza.conclusionStone.hint',
       'plaza.conclusion.title', 'plaza.conclusion.lead', 'plaza.conclusion.l1', 'plaza.conclusion.l2', 'plaza.conclusion.l3',
       ...['title', 'question', 'yours', 'ours', 'a1', 'a2', 'whyLabel', 'why'].map((k) => `plaza.reflection.${k}`),
       ...['title', 'by', 'unofficial', 'time', 'sourcesTitle', 'assetsTitle', 'art', 'font', 'license', 'musicNote', 'thanks', 'back']

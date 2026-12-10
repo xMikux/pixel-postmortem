@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SAVE_KEY, noErrors, shot } from '../harness.js';
+import { SAVE_KEY, blockAnalytics, noErrors, shot } from '../harness.js';
 
 /** @import { Browser, Locator, Page } from 'playwright-core' */
 /** @import { Scene, Vec } from '../../../types/content' */
@@ -92,6 +92,7 @@ export default {
   /** @param {{ browser: Browser, url: string, outDir: string }} env */
   async run({ browser, url, outDir }) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 920 }, locale: 'zh-TW' });
+    await blockAnalytics(context);
     const page = await context.newPage();
     /** @type {string[]} */
     const editorRequests = [];

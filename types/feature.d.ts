@@ -26,6 +26,8 @@ export interface TickInfo {
   now: number;
   /** 秒，最多 0.05 */
   dt: number;
+  /** 這一幀實際走過的世界像素，不含換場景或放置角色。 */
+  distance?: number;
   /** 這一幀玩家不能動（對話、面板、過場、`freezes`） */
   frozen: boolean;
 }

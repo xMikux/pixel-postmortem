@@ -514,6 +514,7 @@ export function openMakingPanel(ctx, opts = {}) {
     page.replaceChildren(...RENDER[id](ctx, data));
     prev.disabled = index === 0;
     next.textContent = t(index === last ? 'making.panel.nav.done' : 'making.panel.nav.next');
+    ctx.sheet.setBodyExit?.(index === last); // 最後一頁的「完成」就是出口，右上 ✕ 讓位（Task FX26）
     count.textContent = t('making.panel.nav.pageOf', { n: index + 1, total: SCREENS.length });
     [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
     const scroller = wrap.closest('#sheet-body');

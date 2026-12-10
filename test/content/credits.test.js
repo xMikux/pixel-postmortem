@@ -148,6 +148,16 @@ describe('「關於」從 credits.json 產生（中英）', () => {
       const shownTitles = sections.flatMap((s) => s.groups.flatMap((g) => [...g.sources.map((x) => x.title), ...g.names]));
       for (const item of credits.items.filter((i) => i.kind === 'music')) expect(shownTitles, item.id).toContain(pickText(item.title, lang));
     });
+
+    it(`${lang}：同一組的相同說明只列一次，落選曲目的補充仍保留`, () => {
+      const group = creditSections(credits, lang, createI18n(dicts, lang).t)
+        .find(({ kind }) => kind === 'music').groups.find((entry) => entry.license.id === 'arr');
+      const same = credits.items.filter((item) => item.kind === 'music' && item.license === 'arr')
+        .map((item) => pickText(item.note, lang));
+      expect(same.filter((note) => note === same[0]).length).toBeGreaterThan(1);
+      const extra = same.find((note) => note.startsWith(same[0]) && note !== same[0]).slice(same[0].length).trim();
+      expect(group.notes).toEqual([same[0], extra]);
+    });
   }
 
   it('有改過的標「更動」、沒改的標沒有更動；字型列作者與著作權人', () => {

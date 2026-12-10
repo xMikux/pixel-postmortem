@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schema/data/analytics.schema.json",
+  "analytics": {
+    "events": {
+      "play_language_detected": {"lang": ["zh-TW", "en"]},
+      "game_started": {"mode": ["new", "continue"], "lang": ["zh-TW", "en"], "kind": "kind?"},
+      "room_solved": {"room": "flowRoom"},
+      "replay_failed": {"room": "replayRoom", "reason": ["timeout", "caught"]},
+      "replay_won": {"room": "replayRoom", "fails": "fails?"},
+      "achievement_unlocked": {"id": "achievement", "ach": "achievements"},
+      "egg_found": {"id": "egg"},
+      "finale_reached": {"time": "duration", "ach": "achievements", "eggs": "eggs"},
+      "play_summarized": {"inputs": "inputs", "distance": "distance", "rooms": "rooms", "end": ["finale", "hidden"]},
+      "devroom_entered": {},
+      "lie_eaten": {"id": "lie"},
+      "jukebox_played": {"track": "track"},
+      "settings_changed": {"setting": "setting", "value": "settingValue"},
+      "load_perf_measured": {"load": "load", "fps": "fps"},
+      "viewport_measured": {"orientation": ["portrait", "landscape"], "pixel_perfect": "boolean", "touch": "boolean"},
+      "defense_built": {"combo": "defenseCombo"},
+      "source_opened": {"card": "card", "type": ["original", "wayback"]},
+      "intro_skipped": {},
+      "travel_skipped": {},
+      "gacha_resolved": {"result": "gacha"},
+      "omikuji_drawn": {"result": "omikuji"},
+      "outfit_changed": {"id": "outfit"},
+      "hat_raised": {"id": "hat"},
+      "game_reset": {"ach": "achievements"},
+      "language_switched": {"lang": ["zh-TW", "en"]}
+    },
+    "settings": {
+      "effects": ["auto", "off", "low", "std", "high"],
+      "pixel_perfect": [true, false],
+      "music_muted": [true, false],
+      "sfx_muted": [true, false]
+    },
+    "pageLimits": {
+      "gacha_resolved": 8,
+      "omikuji_drawn": 8,
+      "hat_raised": 10,
+      "jukebox_played": 12,
+      "outfit_changed": 2,
+      "source_opened": 20,
+      "settings_changed": 11,
+      "language_switched": 2
+    },
+    "collectionBuckets": [[0, "<25%"], [25, "25-<50%"], [50, "50-<75%"], [75, "75-<100%"], [100, "all"]],
+    "buckets": {
+      "fails": [[0, "0"], [1, "1"], [2, "2-3"], [4, "4+"]],
+      "duration": [[0, "<5m"], [300000, "5m-<10m"], [600000, "10m-<17m"], [1020000, "17m-<30m"], [1800000, "30m-<60m"], [3600000, "60m+"]],
+      "inputs": [[0, "0"], [1, "1-9"], [10, "10-49"], [50, "50-99"], [100, "100-499"], [500, "500-999"], [1000, "1k+"]],
+      "distance": [[0, "<1"], [1, "1-249"], [250, "250-999"], [1000, "1k-<3k"], [3000, "3k-<6k"], [6000, "6k-<12k"], [12000, "12k+"]],
+      "rooms": [[0, "0"], [1, "1"], [2, "2-3"], [4, "4-6"], [7, "7-10"], [11, "11+"]],
+      "load": [[0, "<0.5s"], [500, "0.5s-<1s"], [1000, "1s-<2s"], [2000, "2s-<5s"], [5000, "5s+"]],
+      "fps": [[0, "<15"], [15, "15-<30"], [30, "30-<45"], [45, "45-<60"], [60, "60+"]]
+    },
+    "unmeasured": "unknown",
+    "fpsSampleMs": 30000
+  }
+}

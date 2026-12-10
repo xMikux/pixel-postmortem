@@ -4,11 +4,23 @@
 import { $ } from './dom.js';
 import { approachPoint, floorTarget, pickObject, withinReach } from './world.js';
 import { objectHeight, toWorldPoint } from './render.js';
+import { bindJoystick } from './joystick.js';
 
 export const KEY_DIRS = /** @type {Record<string, [number, number]>} */ ({
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
   KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0],
 });
+
+/** @param {Set<string>} held @returns {[number, number]} */
+export function keyDirection(held) {
+  let x = 0;
+  let y = 0;
+  for (const code of held) {
+    const dir = KEY_DIRS[code];
+    if (dir) { x += dir[0]; y += dir[1]; }
+  }
+  return [x, y];
+}
 
 const ACTIVATE_KEYS = new Set(['Space', 'Enter', 'NumpadEnter']);
 const CONTROLS = 'button, a[href], input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="tab"], [role="radio"], [role="button"]';
@@ -53,14 +65,14 @@ export function bindInput(ctx) {
     return pickObject(point, ctx.visible, world.tapRadius, (obj) => objectHeight(obj, ctx.sprites, world.spriteScale));
   }
 
-  canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
+  /** @param {number} x @param {number} y */
+  function tapCanvas(x, y) {
     if (!ctx.running || ctx.busy || sheet.isOpen) return;
-    event.preventDefault();
     if (ctx.dialog.open) {
       ctx.dialog.advance(performance.now());
       return;
     }
-    const point = toWorldPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), ctx.view());
+    const point = toWorldPoint(x, y, canvas.getBoundingClientRect(), ctx.view());
     const player = game.player;
     const obj = objectAt(point);
     if (obj) {
@@ -76,7 +88,20 @@ export function bindInput(ctx) {
       player.targetObj = null;
       player.marker = player.target;
     }
+  }
+
+  const joystick = bindJoystick(ctx, tapCanvas);
+  canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
+    if (!ctx.running || ctx.busy || sheet.isOpen) return;
+    event.preventDefault();
+    if (!joystick.start(event)) tapCanvas(event.clientX, event.clientY);
   });
+
+  // 取消瀏覽器合成的 click，免得同一次點擊按到剛開啟的面板按鈕（FIN2）。
+  const dialogue = $('dialogue');
+  for (const node of [canvas, dialogue]) {
+    node.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
+  }
 
   canvas.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
     if (!ctx.running || event.pointerType !== 'mouse') return;
@@ -84,13 +109,32 @@ export function bindInput(ctx) {
     canvas.classList.toggle('is-pointer', Boolean(objectAt(point)));
   });
 
-  $('dialogue').addEventListener('pointerdown', (event) => {
+  dialogue.addEventListener('pointerdown', (event) => {
     event.preventDefault();
-    ctx.dialog.advance(performance.now());
+    if (!sheet.isOpen) ctx.dialog.advance(performance.now());
   });
-  $('act-btn').addEventListener('click', (event) => {
-    ctx.interact(ctx.focus);
-    /** @type {HTMLElement} */ (event.currentTarget).blur(); // 之後的空白鍵交給對話框
+
+  function activate() {
+    if (!ctx.running || sheet.isOpen) return;
+    if (ctx.dialog.open) ctx.dialog.advance(performance.now());
+    else ctx.interact(ctx.focus);
+  }
+
+  const act = /** @type {HTMLButtonElement} */ ($('act-btn'));
+  const clickAct = () => {
+    activate();
+    act.blur(); // 之後的空白鍵交給對話框
+  };
+  act.addEventListener('click', clickAct);
+  // 搖桿那根手指還按著時，瀏覽器不一定會替第二根手指發 click。
+  act.addEventListener('touchstart', (event) => {
+    if (event.touches.length > 1) event.preventDefault();
+  }, { passive: false });
+  act.addEventListener('pointerup', (event) => {
+    if (event.pointerType !== 'touch' || event.isPrimary || act.disabled) return;
+    // 觸控的隱含指標捕捉會把放開事件送回按鈕，滑出按鈕再放開時不執行。
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    if (act.contains(hit)) clickAct();
   });
   $('menu-btn').addEventListener('click', (event) => {
     ctx.openMenu(); // 選單面板：成就、設定、回標題（panels.js）
@@ -105,27 +149,27 @@ export function bindInput(ctx) {
     /** @type {HTMLElement} */ (event.currentTarget).blur();
   });
 
+  /** @param {KeyboardEvent} event */
+  function sheetKeydown(event) {
+    held.clear();
+    if (event.code === 'Escape') sheet.dismiss();
+    else if (ACTIVATE_KEYS.has(event.code) && !event.defaultPrevented
+      && !(within(event.target, '#sheet') && within(event.target, CONTROLS))) {
+      // 面板裡沒有聚焦控制項時，空白鍵／Enter 按預設按鈕。沒有預設按鈕的面板仍可用空白鍵捲動。
+      if (!event.repeat && sheet.activateDefault?.()) event.preventDefault();
+    }
+  }
+
   addEventListener('keydown', (event) => {
     if (!ctx.running) return;
-    if (sheet.isOpen) {
-      held.clear();
-      if (event.code === 'Escape') sheet.dismiss();
-      else if (ACTIVATE_KEYS.has(event.code) && !event.defaultPrevented
-        && !(within(event.target, '#sheet') && within(event.target, CONTROLS))) {
-        // 面板裡沒有聚焦任何控制項（例如點過卡片的字）：空白鍵／Enter 按底下的預設按鈕（彩蛋卡的「關閉」、證據卡的「收下」）。
-        // 沒有預設按鈕的面板（地圖、背包）不攔，空白鍵照樣可以捲動。
-        if (!event.repeat && sheet.activateDefault?.()) event.preventDefault();
-      }
-      return;
-    }
+    if (sheet.isOpen) return sheetKeydown(event);
     if (ACTIVATE_KEYS.has(event.code)) {
       if (event.defaultPrevented || keyBelongsToControl(event.target)) return;
       // 遊戲層優先：滑鼠點過的 HUD 按鈕還留著焦點時，不讓它再被空白鍵按一次
       if (event.target instanceof HTMLElement && event.target !== document.body) event.target.blur();
       event.preventDefault();
       if (event.repeat) return;
-      if (ctx.dialog.open) ctx.dialog.advance(performance.now());
-      else ctx.interact(ctx.focus);
+      activate();
       return;
     }
     if (event.code === 'Escape' && ctx.dialog.open) {
@@ -140,10 +184,15 @@ export function bindInput(ctx) {
     }
   });
   addEventListener('keyup', (event) => held.delete(event.code));
-  addEventListener('blur', () => held.clear());
-  addEventListener('resize', () => ctx.resize());
-  addEventListener('pagehide', () => { if (ctx.running) ctx.persist(); });
+  addEventListener('blur', () => { held.clear(); joystick.reset(); });
+  addEventListener('resize', () => { joystick.reset(); ctx.resize(); });
+  function hidePage() {
+    joystick.reset();
+    if (ctx.running) ctx.persist();
+  }
+  addEventListener('pagehide', hidePage);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && ctx.running) ctx.persist();
+    if (document.visibilityState === 'hidden') hidePage();
   });
+  return joystick.sample;
 }

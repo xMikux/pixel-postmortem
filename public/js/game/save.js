@@ -275,10 +275,10 @@ export function createSaveStore(storage, initial, { readOnly = false } = {}) {
   return {
     readOnly,
     get: () => save,
-    /** @param {SaveData} next */
+    /** @param {SaveData} next @returns {boolean} 已寫入，或保留了較新的唯讀存檔 */
     set(next) {
       save = next;
-      if (!readOnly) writeSave(storage, save);
+      return readOnly || writeSave(storage, save);
     },
   };
 }

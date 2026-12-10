@@ -32,9 +32,11 @@ export function pixelPerfectOf(ctx) {
 
 /** 切換像素完美：存檔、立刻重算畫面。 @param {Ctx} ctx @param {boolean} on */
 export function setPixelPerfect(ctx, on) {
+  const previous = Boolean(ctx.pixelPerfect);
   ctx.pixelPerfect = Boolean(on);
   ctx.setFeatureData?.(ID, serializeDisplaySetting(ctx.pixelPerfect));
   ctx.resize?.();
+  if (ctx.pixelPerfect !== previous) ctx.track?.('settings_changed', { setting: 'pixel_perfect', value: ctx.pixelPerfect });
 }
 
 /**

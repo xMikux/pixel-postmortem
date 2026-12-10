@@ -344,6 +344,10 @@ function settle(ctx, before) {
   st.known = now;
   saveState(ctx);
   ctx.persist();
+  if (ctx.track) {
+    for (const id of now) if (!before.has(id)) ctx.track('egg_found', { id });
+    if (hat) ctx.track('hat_raised', { id: hat.id });
+  }
   return { counts: countsAfter, fresh, title };
 }
 
@@ -613,9 +617,11 @@ function renderItems(ctx, body) {
           : t('eggs.items.locked', { n: missing });
       btn.append(img, el('strong', undefined, missing ? t('eggs.unknown') : t(`eggs.item.${item.id}`)), el('span', undefined, state));
       btn.addEventListener('click', () => {
+        const previous = st.state.hat;
         st.state.hat = toggleHat(content, st.state.hat, item.id, counts);
         saveState(ctx);
         ctx.persist();
+        if (st.state.hat && st.state.hat !== previous) ctx.track?.('hat_raised', { id: st.state.hat });
         renderItems(ctx, body);
         /** @type {HTMLElement | null} */ (body.querySelector(`[data-item="${item.id}"]`))?.focus();
       });

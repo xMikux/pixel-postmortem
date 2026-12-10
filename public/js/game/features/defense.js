@@ -314,11 +314,13 @@ function showMeasure(ctx, obj) {
     nodes.push(box, el('p', 'sheet-note rv-assume', t('defense.toolAssume')));
   }
   nodes.push(el('p', 'sheet-note', t('defense.count', { n: built.length })));
-  /** @type {{ label: string, onClick?: () => void, primary?: boolean }[]} */
+  /** @type {{ label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[]} */
   const buttons = [];
   if (isBuilt) buttons.push({ label: t('defense.unbuild'), onClick: () => toggle(ctx, m) });
   else if (built.length >= data.limit) nodes.push(el('p', 'sheet-note rv-warn', t('defense.full')));
   else buttons.push({ label: t('defense.build', { n: built.length + 1 }), onClick: () => toggle(ctx, m) });
+  // 蓋／拆是選擇，不是一定要做的事：旁邊另放一顆「關閉」當出口，Esc、點外面＝它（不會誤蓋）
+  buttons.push({ label: t('ui.close'), primary: false, escape: true });
   ctx.sheet.showPanel({ kind: 'defense-measure', title: t(`defense.${m}.short`), nodes, className: 'rv-panel', buttons });
 }
 
@@ -329,6 +331,7 @@ export function toggle(ctx, m) {
   const res = toggleBuild(data, load(ctx).built, m);
   if (res.result === 'full' || res.result === 'unknown') return;
   save(ctx, { built: res.built });
+  if (res.result === 'built' && res.built.length === data.limit) ctx.track?.('defense_built', { combo: res.built });
   const name = t(`defense.${m}.short`);
   const obj = ctx.visible.find((/** @type {SceneObject} */ o) => o.measure === m);
   if (obj && res.result === 'built' && ctx.content.motion) burst(ctx.game.visual, ctx.content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 10, performance.now());
@@ -408,7 +411,7 @@ function showResult(ctx, result, triedCount, then) {
   nodes.push(el('p', 'sheet-note', t('defense.rechoose')));
   ctx.sheet.showPanel({
     kind: 'defense-result', title: t('defense.resultTitle'), nodes, className: 'rv-panel',
-    buttons: [{ label: t('defense.continue'), onClick: then }], onClose: then,
+    buttons: [{ label: t('defense.continue'), onClick: then }],
   });
 }
 
@@ -437,7 +440,7 @@ function reveal(ctx, result, then) {
     ctx.sheet.showPanel({
       kind: 'defense-reveal', title: t('defense.reveal.doneTitle'),
       nodes: [done, el('h3', 'rv-h', t('defense.reveal.missingTitle')), missing],
-      className: 'rv-panel', buttons: [{ label: t('defense.continue'), onClick: grant }], onClose: grant,
+      className: 'rv-panel', buttons: [{ label: t('defense.continue'), onClick: grant }],
     });
   };
   if (!first) {

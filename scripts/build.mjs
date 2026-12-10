@@ -7,6 +7,7 @@ import { build, transform } from 'esbuild';
 import { LANGS } from '../public/js/engine/i18n.js';
 import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
+import { buildVersion } from './build-version.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'public');
@@ -117,6 +118,7 @@ export async function buildSite(out = join(root, 'dist')) {
   }
 
   try {
+    const version = buildVersion(root);
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {
@@ -130,6 +132,7 @@ export async function buildSite(out = join(root, 'dist')) {
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
     const phrasePattern = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
     for (const [file, data] of content) write(file, stringifyContent(data, phrasePattern));
+    write('version.json', JSON.stringify(version));
 
     const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
       const { code } = await transform(readFileSync(join(source, file), 'utf8'), { loader: 'css', sourcefile: file, minify: true });
@@ -146,6 +149,7 @@ export async function buildSite(out = join(root, 'dist')) {
       entryPoints: [entry],
       bundle: true,
       minify: true,
+      define: { __BUILD__: JSON.stringify(version) },
       format: 'esm',
       splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
       sourcemap: false,

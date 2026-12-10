@@ -8,9 +8,14 @@ import { el } from '../../engine/dom.js';
 import { inspectKey } from '../save.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
 import { keepStorage, lastBuilt, readKeep, unlock, writeKeep } from './achievements.js';
+import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
+
+export { pillarBreath } from './plaza-effects.js';
 
 export const PLAZA = 'plaza';
 const FINALE = 'finale';
+const STONE = 'conclusion-stone';
+const RISING_STONE = `${STONE}@rise`;
 const RUN_SAVE_MS = 5000;
 const DEFAULT_LANTERN = { month: 12, day: 8, hour: 16, minute: 1 };
 
@@ -190,7 +195,11 @@ function preparePillars(ctx) {
     pillarCanvases.set(pillarSprite(pillar.id), canvas);
   }
   const frame = sprites.frame;
-  sprites.frame = (/** @type {string} */ name, /** @type {number} */ now) => {
+  sprites.frame = (/** @type {string} */ name, now = 0) => {
+    if (name === RISING_STONE && revealAt !== null) {
+      const source = frame.call(sprites, STONE, now);
+      return source && { ...source, sh: Math.max(1, Math.round(source.sh * riseFraction(now - revealAt))) };
+    }
     const canvas = pillarCanvases.get(name);
     if (!canvas) return frame.call(sprites, name, now);
     return { img: canvas, sx: 0, sy: 0, sw: canvas.width, sh: canvas.height, frame: 0, frames: 1 };
@@ -238,13 +247,21 @@ let run = { ms: 0, untimed: true };
 let lastRunSave = 0;
 let lit = false;
 let litToastShown = false;
+/** @type {number | null} */
+let revealAt = null;
 
 /** @param {Ctx} ctx */
 const cfg = (ctx) => /** @type {Partial<NonNullable<Ctx['content']['plaza']>>} */ (ctx.content.plaza ?? {});
 /** @param {Ctx} ctx */
-const pillars = (ctx) => /** @type {any[]} */ (cfg(ctx).pillars ?? []);
+const pillars = (ctx) => cfg(ctx).pillars ?? [];
 /** @param {Ctx} ctx */
 const finaleDone = (ctx) => ctx.game.inspected.has(inspectKey(PLAZA, FINALE));
+/** @param {Ctx} ctx @param {string} id */
+const pillarRead = (ctx, id) => finaleDone(ctx) || ctx.game.inspected.has(inspectKey(PLAZA, id));
+/** @param {Ctx} ctx */
+const stoneReady = (ctx) => finaleDone(ctx) || (pillars(ctx).length > 0 && pillars(ctx).every(({ object }) => pillarRead(ctx, object)));
+/** @param {Ctx} ctx */
+const conclusionStone = (ctx) => ctx.content.scenes[PLAZA].objects.find((obj) => obj.id === STONE);
 /** 計數石點了幾下（存在本機的 pixel-postmortem-keep，讀一次就記在這裡）。 @type {number | null} */
 let stoneCache = null;
 /** @param {Ctx} ctx */
@@ -264,12 +281,18 @@ function saveRun(ctx) {
   lastRunSave = performance.now();
 }
 
+/** @param {Ctx} ctx */
+function revealStone(ctx) {
+  revealAt = null;
+  ctx.refreshObjects();
+  ctx.showToast?.(ctx.t('plaza.conclusionStone.hint'));
+}
+
 /** 柱子的面板：原則、事件裡怎麼被忽略、對應的防線、相關的證據卡。 @param {Ctx} ctx @param {SceneObject} obj */
 function openPillar(ctx, obj) {
   const t = ctx.t;
   const pillar = pillars(ctx).find((p) => p.id === obj.zt);
   if (!pillar) return false;
-  ctx.markInspected(obj.id);
   const base = `plaza.pillar.${pillar.id}`;
   const built = new Set(lastBuilt(ctx.featureData('defend')) ?? []);
   /** @type {HTMLElement[]} */
@@ -292,40 +315,41 @@ function openPillar(ctx, obj) {
       nodes.push(box);
     }
   }
-  const seen = pillarsSeen(ctx.game.inspected, pillars(ctx));
+  const newVisit = !pillarRead(ctx, obj.id);
+  const seen = pillars(ctx).filter(({ object }) => pillarRead(ctx, object)).length + Number(newVisit);
   nodes.push(el('p', 'sheet-note', t('plaza.pillar.progress', { n: seen, total: pillars(ctx).length })));
   const after = () => {
-    if (seen >= pillars(ctx).length && !finaleDone(ctx)) playFinale(ctx);
+    if (pillarRead(ctx, obj.id)) return;
+    ctx.markInspected(obj.id);
+    if (!stoneReady(ctx)) return;
+    if (ctx.reduced()) revealStone(ctx);
+    else revealAt = performance.now();
   };
   ctx.sheet.showPanel({
     kind: 'pillar', title: t(`${base}.title`), nodes, className: 'plaza-pillar',
-    buttons: [{ label: t('plaza.pillar.ok'), onClick: after }], onClose: after, single: true,
+    buttons: [{ label: t('plaza.pillar.ok'), onClick: after }],
   });
   return true;
 }
 
 /**
- * 結論 → 反思題 → 謝幕。中途關掉（Esc、點外面）就直接跳到謝幕（最後一頁）。
- * 第一次自動播的時候右上的關閉藏起來、只留「下一頁」（single，Task FX17／RV1 R10）；從謝幕告示重看時照舊有關閉。
+ * 結論 → 反思題 → 謝幕。每頁只有底下「下一頁」一個出口，Esc、點外面＝按它（Task FX26：不再有跳到謝幕的捷徑）。
  * @param {Ctx} ctx
  */
 function playFinale(ctx) {
   const t = ctx.t;
-  const single = !finaleDone(ctx);
-  const toCredits = () => showCredits(ctx);
   ctx.sheet.showPanel({
     kind: 'conclusion', title: t('plaza.conclusion.title'), className: 'plaza-finale',
     nodes: [
       el('p', 'sheet-note', t('plaza.conclusion.lead')),
       list([t('plaza.conclusion.l1'), t('plaza.conclusion.l2'), t('plaza.conclusion.l3')], true),
     ],
-    buttons: [{ label: t('plaza.next'), onClick: () => showReflection(ctx, single) }],
-    onClose: toCredits, single,
+    buttons: [{ label: t('plaza.next'), onClick: () => showReflection(ctx) }],
   });
 }
 
-/** 反思題：先問玩家防守時蓋了哪三道（存檔裡沒有就跳過），再給我們的答案。 @param {Ctx} ctx @param {boolean} [single] */
-function showReflection(ctx, single = false) {
+/** 反思題：先問玩家防守時蓋了哪三道（存檔裡沒有就跳過），再給我們的答案。 @param {Ctx} ctx */
+function showReflection(ctx) {
   const t = ctx.t;
   const names = builtNames(ctx);
   /** @type {HTMLElement[]} */
@@ -339,7 +363,6 @@ function showReflection(ctx, single = false) {
   ctx.sheet.showPanel({
     kind: 'reflection', title: t('plaza.reflection.title'), className: 'plaza-finale', nodes,
     buttons: [{ label: t('plaza.next'), onClick: () => showCredits(ctx) }],
-    onClose: () => showCredits(ctx), single,
   });
 }
 
@@ -385,7 +408,7 @@ function showCredits(ctx) {
   };
   ctx.sheet.showPanel({
     kind: 'credits', title: t('plaza.credits.title'), className: 'plaza-credits', nodes,
-    buttons: [{ label: t('plaza.credits.back'), onClick: end }], onClose: end,
+    buttons: [{ label: t('plaza.credits.back'), onClick: end }],
   });
 }
 
@@ -410,19 +433,6 @@ function touchMonument(ctx, obj) {
       t('plaza.monument.count'), t('plaza.monument.now', { n: formatCount(total) }),
     ], t(/** @type {string} */ (obj.label)));
   }
-  return true;
-}
-
-/** 謝幕告示：謝幕前說明怎麼開始，之後可以再看一次。 @param {Ctx} ctx @param {SceneObject} obj */
-function readBoard(ctx, obj) {
-  const t = ctx.t;
-  ctx.markInspected(obj.id);
-  if (!finaleDone(ctx)) {
-    const seen = pillarsSeen(ctx.game.inspected, pillars(ctx));
-    ctx.say([t('plaza.board.before'), t('plaza.pillar.progress', { n: seen, total: pillars(ctx).length })], t(/** @type {string} */ (obj.label)));
-    return true;
-  }
-  ctx.say([t('plaza.board.after')], t(/** @type {string} */ (obj.label)), () => playFinale(ctx));
   return true;
 }
 
@@ -486,55 +496,14 @@ function drawLanterns(g, view, still) {
   g.restore();
 }
 
-/**
- * 謝幕前、還沒看過的柱子腳下的光（Task FX17）：一圈柔光＋淡淡的光柱，慢慢呼吸（約 5.6 秒一次）；減少動態效果時停在中間的亮度。
- * 回傳 0–1 的亮度。 @param {number} now @param {boolean} reduced
- */
-export function pillarBreath(now, reduced) {
-  return reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 900);
-}
-
-/** 紀念碑座上的數字、柱子腳下的光圈。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
+/** 紀念碑座上的數字。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 function drawMarks(ctx, g, view) {
   const s = g.canvas.width / view.viewW;
   const wx = (/** @type {number} */ x) => (x - view.camX) * s;
   const wy = (/** @type {number} */ y) => (y - view.camY) * s;
-  const before = !finaleDone(ctx);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   for (const obj of ctx.visible) {
-    if (obj.zt) {
-      const seen = ctx.game.inspected.has(inspectKey(PLAZA, obj.id));
-      if (before && !seen) {
-        // 謝幕前：柱子是這裡唯一的主線，腳下一圈柔光＋往上的淡光柱，慢慢呼吸
-        const b = pillarBreath(view.now, Boolean(view.reduced));
-        const cx = wx(obj.x);
-        const cy = wy(obj.y);
-        g.globalCompositeOperation = 'lighter';
-        const glow = g.createRadialGradient(cx, cy, 0, cx, cy, 24 * s);
-        glow.addColorStop(0, 'rgba(255, 205, 117, 0.55)');
-        glow.addColorStop(1, 'rgba(255, 205, 117, 0)');
-        g.globalAlpha = 0.35 + 0.4 * b;
-        g.fillStyle = glow;
-        g.beginPath();
-        g.ellipse(cx, cy, 24 * s, 8 * s, 0, 0, Math.PI * 2);
-        g.fill();
-        const beam = g.createLinearGradient(0, cy, 0, cy - 70 * s);
-        beam.addColorStop(0, 'rgba(255, 205, 117, 0.22)');
-        beam.addColorStop(1, 'rgba(255, 205, 117, 0)');
-        g.globalAlpha = 0.4 + 0.6 * b;
-        g.fillStyle = beam;
-        g.fillRect(Math.round(cx - 9 * s), Math.round(cy - 70 * s), Math.round(18 * s), Math.round(70 * s));
-        g.globalCompositeOperation = 'source-over';
-      }
-      const pulse = seen || view.reduced ? 1 : before ? 0.6 + 0.4 * pillarBreath(view.now, false) : 0.55 + 0.45 * Math.sin(view.now / 300);
-      g.globalAlpha = pulse;
-      g.strokeStyle = seen ? '#a7f070' : '#ffcd75';
-      g.lineWidth = Math.max(1, Math.round(s));
-      g.beginPath();
-      g.ellipse(wx(obj.x), wy(obj.y), 16 * s, 5 * s, 0, 0, Math.PI * 2);
-      g.stroke();
-    }
     if (obj.plaza === 'monument') {
       const text = formatCount(stoneCount(cfg(ctx).stoneStart ?? 0, stoneClicks(ctx)));
       const px = Math.max(8, Math.round(8 * s));
@@ -555,7 +524,7 @@ function drawMarks(ctx, g, view) {
 
 export default defineFeature({
   id: PLAZA,
-  scenes: { onEnterScene: [PLAZA], onInteract: [PLAZA], draw: [PLAZA], objects: [PLAZA] },
+  scenes: { onEnterScene: [PLAZA], onInteract: [PLAZA], draw: [PLAZA], drawOptions: [PLAZA], objects: [PLAZA] },
 
   /** 打開頁面的時間（或網址的 ?now=）在 12/8 16:01 那一分鐘，就掛燈籠。 @param {Ctx} ctx */
   init(ctx) {
@@ -567,6 +536,7 @@ export default defineFeature({
   onStart(ctx) {
     run = runFor(ctx.getSave(), ctx.content);
     stoneCache = null;
+    revealAt = null;
     lastRunSave = performance.now();
     if (!lit) lit = isLanternTime(fakeNow(globalThis.location?.search ?? '') ?? new Date(), cfg(ctx).lantern ?? DEFAULT_LANTERN);
     saveRun(ctx);
@@ -574,6 +544,10 @@ export default defineFeature({
 
   /** 主線計時：遊戲在跑的時間都算（對話、看卡也算），謝幕停表。 @param {Ctx} ctx @param {{ now: number, dt: number }} info */
   tick(ctx, { now, dt }) {
+    if (revealAt !== null && (now - revealAt >= GATHER_MS + RISE_MS || ctx.reduced())) {
+      if (ctx.game.sceneId === PLAZA) revealStone(ctx);
+      else revealAt = null;
+    }
     if (run.done || run.untimed) return;
     run = addTime(run, dt * 1000);
     if (now - lastRunSave > RUN_SAVE_MS) saveRun(ctx);
@@ -604,18 +578,36 @@ export default defineFeature({
     if (ctx.replaying()) return false;
     if (obj.zt) return openPillar(ctx, obj);
     if (obj.plaza === 'monument') return touchMonument(ctx, obj);
-    if (obj.plaza === 'board') return readBoard(ctx, obj);
+    if (obj.id === STONE) {
+      if (revealAt === null && stoneReady(ctx)) playFinale(ctx);
+      return true;
+    }
     return false;
+  },
+
+  /** 升起期間用原圖的頂端逐步露出地面，暫時只參與繪製與前後排序。 @param {Ctx} ctx @param {DrawView} view */
+  drawOptions(ctx, view) {
+    if (revealAt === null || view.reduced || view.now - revealAt < GATHER_MS) return;
+    const stone = conclusionStone(ctx);
+    if (!stone || !ctx.sprites || !patchedSprites.has(ctx.sprites)) return;
+    return { ...view, objects: [...(view.objects ?? ctx.visible), { ...stone, sprite: RISING_STONE, hideLabel: true }] };
   },
 
   /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
     if (lit) drawLanterns(g, view, Boolean(view.reduced));
+    const glows = ctx.visible.flatMap((obj) => {
+      const pillar = obj.zt && pillars(ctx).find((p) => p.id === obj.zt);
+      return pillar ? [{ obj, color: pillar.color, seen: pillarRead(ctx, obj.id) }] : [];
+    });
+    const height = (ctx.sprites?.frame(PILLAR_SPRITE)?.sh ?? 39) * (ctx.world.spriteScale ?? 1);
+    drawPillarLights(g, view, glows, height, conclusionStone(ctx), revealAt === null ? null : Math.max(0, view.now - revealAt));
     drawMarks(ctx, g, view);
   },
 
-  /** 廣場的三根柱子換成各自顏色的圖（圖還沒載好就用原圖）。 @param {Ctx} ctx @param {SceneObject[]} list */
+  /** 控制結論碑何時可調查與擋路，並給柱子換上各自顏色的圖。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
+    if (list.some((obj) => obj.id === STONE) && (revealAt !== null || !stoneReady(ctx))) list = list.filter((obj) => obj.id !== STONE);
     if (!list.some((obj) => obj.zt && obj.sprite === PILLAR_SPRITE)) return list;
     if (!preparePillars(ctx)) return list;
     return list.map((obj) => {
@@ -624,15 +616,16 @@ export default defineFeature({
     });
   },
 
-  /** 自動化測試用。 @param {Ctx} ctx @param {Snapshot} snap */
-  snapshot(ctx, snap) {
+  /** 自動化測試用。 @param {Ctx} ctx @param {Snapshot} snap @param {number} [now] */
+  snapshot(ctx, snap, now = performance.now()) {
     return {
       ...snap,
       plaza: {
         run: { ...run },
         lanterns: lit,
         stone: stoneCount(cfg(ctx).stoneStart ?? 0, stoneClicks(ctx)),
-        pillars: pillarsSeen(ctx.game.inspected, pillars(ctx)),
+        pillars: finaleDone(ctx) ? pillars(ctx).length : pillarsSeen(ctx.game.inspected, pillars(ctx)),
+        conclusion: revealAt !== null ? (now - revealAt < GATHER_MS ? 'gathering' : 'rising') : stoneReady(ctx) ? 'ready' : 'hidden',
         finale: finaleDone(ctx),
       },
     };

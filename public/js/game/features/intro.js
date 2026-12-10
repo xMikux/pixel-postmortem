@@ -317,6 +317,7 @@ function play(ctx, mode, save) {
       const elapsed = performance.now() - startAt;
       if (handedOver || !canSkip(elapsed)) return;
       skippedAt = elapsed;
+      ctx.track?.('intro_skipped');
       music?.cut();
       handOver();
     }

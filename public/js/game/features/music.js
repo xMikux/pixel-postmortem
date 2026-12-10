@@ -22,6 +22,26 @@ export function pickText(value, lang) {
 /** 「關於」的素材區塊，照這個順序；音樂與音效放在同一個標題底下，字型另開一個。 */
 const KINDS = /** @type {const} */ (['music', 'sfx', 'font']);
 
+/** 同一組曲目可能共用一句說明，後面再接各自的補充。 @param {Set<string>} notes @param {string} lang */
+function creditNotes(notes, lang) {
+  const sentences = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(lang, { granularity: 'sentence' }) : null;
+  const seen = new Set();
+  const lines = [];
+  for (const note of notes) {
+    const parts = sentences
+      ? [...sentences.segment(note)].map(({ segment }) => segment)
+      : note.split(/(?<=[。！？])|(?<=[.!?])(?=\s)/u);
+    const fresh = parts.filter((part) => {
+      const text = part.trim();
+      if (!text || seen.has(text)) return false;
+      seen.add(text);
+      return true;
+    }).join('').trim();
+    if (fresh) lines.push(fresh);
+  }
+  return lines;
+}
+
 /**
  * 「關於」裡的素材來源（content.credits，檔案是 content/shared/credits.json）：依種類（音樂、音效、字型）分區，
  * 同一個作者、同一種授權的合成一組，附來源連結（連到來源網址）、授權（連到授權條款）、更動。
@@ -69,7 +89,7 @@ export function creditSections(credits, lang, t) {
         license: group.license,
         sources: group.sources,
         changes: group.modified ? [...group.changes].join(t('music.trackSep')) : t('music.unchanged'),
-        notes: [...group.notes],
+        notes: creditNotes(group.notes, lang),
       })),
     };
   }).filter((section) => section.groups.length);
@@ -177,6 +197,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
       mute.addEventListener('click', () => {
         const key = kind === 'music' ? 'musicMuted' : 'sfxMuted';
         change(ctx, { [key]: !settings[key] });
+        ctx.track?.('settings_changed', { setting: kind === 'music' ? 'music_muted' : 'sfx_muted', value: settings[key] });
       });
       row.append(label, slider, out, mute);
       root.append(row);

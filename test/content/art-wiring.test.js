@@ -140,7 +140,7 @@ describe('廣場模組的 objects 掛鉤', () => {
   }
 
   function fakeCtx(sprites, scene = 'plaza') {
-    return { content, sprites, game: { sceneId: scene } };
+    return { content, sprites, game: { sceneId: scene, inspected: new Set(['plaza/finale']) } };
   }
 
   it('沒有圖庫（還沒載好）就原樣回傳', () => {
@@ -149,7 +149,7 @@ describe('廣場模組的 objects 掛鉤', () => {
   });
 
   it('不在廣場不動', () => {
-    const list = content.scenes.plaza.objects;
+    const list = content.scenes.defend.objects;
     expect(plaza.objects(fakeCtx({}, 'defend'), list)).toBe(list);
   });
 

@@ -6,10 +6,12 @@ import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js
 import { assembleContent, dictionaryPaths, fetchJson } from './game/content.js';
 import { loadSprites } from './engine/sprites.js';
 import { browserStorage, createSaveStore, emptySave, readSave } from './game/save.js';
+import { buildInfo } from './game/build-info.js';
 import { ensurePixelFont } from './engine/render.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
 import { createTitle } from './ui/title.js';
+import { createUpdateNotice, watchForUpdates } from './ui/update-check.js';
 import { $ } from './engine/dom.js';
 import features from './game/features/index.js';
 
@@ -49,12 +51,14 @@ async function boot() {
   async function enterGame(fresh) {
     if (fresh) {
       const save = store.get();
+      if (save.scene) game.ctx.track?.('game_reset');
       store.set({
         ...emptySave(i18n.lang, { kind: save.kind, name: save.name }),
         scene: content.start.scene,
         pos: /** @type {[number, number]} */ ([...content.start.at]),
       });
     }
+    game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
     const sprites = await spritesPromise.catch(() => null);
     $('loading').textContent = '';
@@ -64,11 +68,20 @@ async function boot() {
     game.start(sprites, store.get());
   }
 
-  const title = createTitle({ i18n, dicts, store, game, onEnter: enterGame, notice: newer ? 'save.newer' : '' });
+  /** @type {ReturnType<typeof createUpdateNotice> | undefined} */
+  let update;
+  const title = createTitle({
+    i18n, dicts, store, game, onEnter: enterGame, notice: newer ? 'save.newer' : '', onLanguageChange: () => update?.render(),
+  });
+  watchForUpdates(buildInfo, (next) => {
+    update ??= createUpdateNotice(i18n, () => game.ctx.running ? game.ctx.persist() : store.set(store.get()));
+    update.show(next);
+  });
   game.onMenu = () => title.show();
 
   $('loading').textContent = '';
   title.render();
+  game.ctx.markTitleReady?.();
   // 自動化測試與除錯用：唯讀地看目前狀態
   /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis)).pixelRpg = { get state() { return game.snapshot(); } };
 }

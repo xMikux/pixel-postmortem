@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { parseCommitMessage } from '../scripts/build-version.mjs';
+
+const { zh, en, notice } = parseCommitMessage(readFileSync(process.argv[2], 'utf8'));
+if (!/\p{Script=Han}/u.test(zh) || (!en && notice)) {
+  console.error(`Commit 訊息的第一行須包含中文字，內文須有英文標題或靜默更新標記。範例：
+
+修正地圖在手機上的顯示
+
+English: Fix map layout on mobile
+
+只更新測試、文件或內部工具時，可改用：
+
+補上地圖測試
+
+Notice: silent`);
+  process.exitCode = 1;
+}

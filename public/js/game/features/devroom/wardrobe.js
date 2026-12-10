@@ -53,6 +53,7 @@ export function openWardrobe(ctx, extra) {
     wear = button('', () => {
       const on = !stored(ctx).dressed;
       store(ctx, { dressed: on });
+      ctx.track?.('outfit_changed', { id: on ? extra.id : 'default' });
       status.textContent = t(on ? extra.worn : extra.unworn);
       paint();
       if (on) unlock(ctx, extra.achievement ?? ACH.dress);

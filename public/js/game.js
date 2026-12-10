@@ -12,7 +12,7 @@ import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel } from './game/travel.js';
-import { bindInput, KEY_DIRS } from './engine/input.js';
+import { bindInput, keyDirection } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
 
@@ -21,7 +21,7 @@ const POSITION_SAVE_MS = 1500;
 /**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
- *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => void },
+ *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean },
  *   features: Feature[] }} opts
  */
 export function createGame({ content, i18n, sheet, store, features: featureList }) {
@@ -135,7 +135,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   }
 
   function persist() {
-    ctx.setSave(features.pipe('onSave', {
+    const saved = ctx.setSave(features.pipe('onSave', {
       ...ctx.getSave(),
       lang: i18n.lang,
       scene: game.sceneId,
@@ -145,6 +145,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     }));
     lastSavedAt = performance.now();
     positionDirty = false;
+    return saved;
   }
 
   /** 功能模組自己的存檔資料（存在 save.ext[id]）。 @param {string} id */
@@ -231,17 +232,15 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   function update(now, dt) {
     const player = game.player;
     const step = world.speed * dt;
+    const beforeMove = player.pos;
+    let distance = 0;
     player.moving = false;
     const frozen = ctx.busy || ctx.dialog.open || sheet.isOpen || features.emit('freezes');
+    const stick = sampleJoystick(frozen);
     if (!frozen) {
-      let dx = 0;
-      let dy = 0;
-      for (const code of ctx.held) {
-        const dir = KEY_DIRS[code];
-        if (dir) { dx += dir[0]; dy += dir[1]; }
-      }
+      const [dx, dy] = stick ?? keyDirection(ctx.held);
       if (dx !== 0 || dy !== 0) {
-        const len = Math.hypot(dx, dy);
+        const len = stick ? 1 : Math.hypot(dx, dy);
         player.target = null;
         player.targetObj = null;
         player.marker = null;
@@ -249,11 +248,13 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
         player.moving = next[0] !== player.pos[0] || next[1] !== player.pos[1];
         player.heading = [player.pos[0] + dx * 10, player.pos[1] + dy * 10];
         player.pos = next;
+        distance = Math.hypot(next[0] - beforeMove[0], next[1] - beforeMove[1]);
       } else if (player.target) {
         const result = moveToward(player.pos, player.target, step, game.scene, game.blocks);
         player.moving = !result.stuck && (result.pos[0] !== player.pos[0] || result.pos[1] !== player.pos[1]);
         player.heading = [...player.target];
         player.pos = result.pos;
+        distance = Math.hypot(result.pos[0] - beforeMove[0], result.pos[1] - beforeMove[1]);
         if (result.arrived || result.stuck) {
           const obj = player.targetObj;
           player.target = null;
@@ -264,7 +265,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       }
       if (player.moving && !ctx.replaying()) positionDirty = true;
     }
-    features.emit('tick', { now, dt, frozen });
+    features.emit('tick', { now, dt, frozen, distance });
     ctx.focus = nearestInteractable(player.pos, ctx.visible, world.reach);
   }
 
@@ -295,7 +296,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     }, now);
   }
 
-  bindInput(ctx);
+  const sampleJoystick = bindInput(ctx);
   features.emit('init');
 
   const api = {

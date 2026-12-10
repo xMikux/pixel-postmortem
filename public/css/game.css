@@ -70,6 +70,16 @@ button:disabled { cursor: default; }
 #about h2 { margin: 0; color: var(--gold); font-size: 18px; font-weight: normal; }
 #about p { margin: 0; font-size: 16px; line-height: 1.5; }
 #loading { margin: 0; color: var(--mist); font-size: 12px; min-height: 1em; }
+#loading:empty { position: absolute; }
+.title-credit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 8px;
+  justify-items: center;
+  align-items: center;
+}
+.title-credit > * { max-width: 100%; box-shadow: 0 0 0 2px var(--steel); }
+.title-credit img { display: block; max-width: 100%; height: auto; }
 
 /* ── 遊戲畫面 ── */
 #app {
@@ -135,6 +145,39 @@ button:disabled { cursor: default; }
 #app.is-whole #tipbar button, #app.is-whole #dock button { pointer-events: auto; }
 #game { display: block; touch-action: none; }
 #game.is-pointer { cursor: pointer; }
+
+/* 虛擬搖桿以畫布內的起點為中心，由 #board 裁掉伸出遊戲區的部分。 */
+#joystick {
+  position: absolute;
+  z-index: 1;
+  width: 76px;
+  height: 76px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: .73;
+}
+#joystick::before, .joystick-knob {
+  display: block;
+  background: var(--ink);
+  clip-path: polygon(0 18%, 8% 18%, 8% 8%, 18% 8%, 18% 0, 82% 0, 82% 8%, 92% 8%, 92% 18%, 100% 18%, 100% 82%, 92% 82%, 92% 92%, 82% 92%, 82% 100%, 18% 100%, 18% 92%, 8% 92%, 8% 82%, 0 82%);
+}
+#joystick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 5px var(--steel), inset 0 0 0 8px var(--slate);
+}
+.joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(calc(-50% + var(--stick-x, 0px)), calc(-50% + var(--stick-y, 0px)));
+  background: var(--gold);
+  box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 7px var(--gold-dark);
+}
+
 #fade {
   position: absolute;
   inset: 0;
@@ -432,6 +475,7 @@ button:disabled { cursor: default; }
   .title-more > button { min-height: 38px; }
   #loading { grid-column: 2; grid-row: 5; align-self: end; justify-self: end; }
   #about { grid-column: 1 / -1; grid-row: 6; }
+  .title-credit { grid-column: 1 / -1; grid-row: 7; }
 }
 
 /* ── 窄螢幕的標題畫面（480 以下）：不要橫向捲動 ── */

@@ -68,12 +68,15 @@ export function createHud(ctx) {
   /** 下方動作列：目前面對的東西與按鈕上的動詞（有變才改 DOM）。 */
   function updateDock() {
     const focus = ctx.focus;
-    const key = `${ctx.i18n.lang}|${focus?.id ?? ''}|${focus?.cleared ?? ''}|${ctx.dialog.open}`;
+    const { open, lastLine } = ctx.dialog;
+    const sheetOpen = ctx.sheet.isOpen;
+    const verb = open ? (lastLine ? 'ui.close' : 'ui.dialogNextLabel') : verbOf(focus);
+    const key = `${ctx.i18n.lang}|${focus?.id ?? ''}|${focus?.cleared ?? ''}|${open}|${verb}|${sheetOpen}`;
     if (key === dockKey) return;
     dockKey = key;
     const btn = /** @type {HTMLButtonElement} */ ($('act-btn'));
-    btn.textContent = t(verbOf(focus));
-    btn.disabled = !focus || ctx.dialog.open;
+    btn.textContent = t(verb);
+    btn.disabled = sheetOpen || (!open && !focus);
     $('dock-focus').textContent = focus ? t(/** @type {string} */ (labelOf(focus))) : t('ui.nothing');
     $('dock-focus').style.color = focus ? 'var(--gold)' : 'var(--mist)';
   }

@@ -136,6 +136,7 @@ function onWon(ctx) {
   const room = replay.room;
   const def = replay.state.def;
   replay.wonAt = performance.now();
+  ctx.track?.('replay_won', { room });
   setTimeout(() => {
     if (!game.replay || game.replay.room !== room) return;
     endReplay(ctx);
@@ -153,6 +154,7 @@ function onWon(ctx) {
 /** @param {Ctx} ctx @param {string} reason */
 function onLost(ctx, reason) {
   const room = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay).room; // 重播中才會輸
+  ctx.track?.('replay_failed', { room, reason: reason === 'time' ? 'timeout' : reason });
   ctx.sheet.showLost(ctx.t(reason === 'caught' ? 'ui.lostCaught' : 'ui.lostTime'), {
     retry: () => startReplay(ctx, room, true),
     leave: () => endReplay(ctx),

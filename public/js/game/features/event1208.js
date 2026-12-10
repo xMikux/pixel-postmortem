@@ -495,6 +495,7 @@ export function openRecord(ctx, startAt = 0) {
     page.replaceChildren(...RENDER[id](ctx, ui));
     prev.disabled = index === 0;
     next.textContent = t(index === PAGES.length - 1 ? 'event1208.nav.done' : 'event1208.nav.next');
+    ctx.sheet.setBodyExit?.(index === PAGES.length - 1); // 最後一頁的「完成」就是出口，右上 ✕ 讓位（Task FX26）
     count.textContent = t('event1208.nav.pageOf', { n: index + 1, total: PAGES.length });
     [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
     const scroller = wrap.closest('#sheet-body');

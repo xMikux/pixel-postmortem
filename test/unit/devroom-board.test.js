@@ -338,19 +338,19 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
   const { createSheet } = await import('../../public/js/ui/sheet.js');
   const $ = (id) => doc.getElementById(id);
 
-  it('柱子（showPanel single）：右上關閉藏起來、焦點在「知道了」、Esc（dismiss）仍可關', () => {
+  it('柱子（一顆按鈕）：右上關閉藏起來、焦點在「知道了」、Esc（dismiss）＝按它', () => {
     globalThis.document = /** @type {any} */ (doc);
     const sheet = createSheet(zh, content);
     let after = 0;
-    sheet.showPanel({ kind: 'pillar', title: '柱子', nodes: [], buttons: [{ label: zh.t('plaza.pillar.ok'), onClick: () => { after += 1; } }], onClose: () => { after += 1; }, single: true });
+    sheet.showPanel({ kind: 'pillar', title: '柱子', nodes: [], buttons: [{ label: zh.t('plaza.pillar.ok'), onClick: () => { after += 1; } }] });
     expect($('sheet-close').hidden).toBe(true);
     expect($('sheet-foot').children).toHaveLength(1);
     expect(doc.activeElement).toBe($('sheet-foot').children[0]);
     sheet.dismiss();
     expect(sheet.isOpen).toBe(false);
     expect(after).toBe(1);
-    // 一般面板（沒有 single、底下不是「關閉」）右上關閉照舊
-    sheet.showPanel({ kind: 'settings', title: '設定', nodes: [], buttons: [{ label: zh.t('ui.backToMenu') }] });
+    // 沒有底下按鈕的面板右上關閉照舊（FX26：有底下按鈕的一律藏，見 sheet-exit.test.js）
+    sheet.showPanel({ kind: 'settings', title: '設定', nodes: [] });
     expect($('sheet-close').hidden).toBe(false);
     sheet.close();
   });
@@ -371,7 +371,7 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
     globalThis.document = saved;
   });
 
-  it('祭典廣場調查柱子時，真的用 single 開柱子面板', () => {
+  it('祭典廣場調查柱子時，柱子面板只有「知道了」一顆按鈕（✕ 由 sheet 依按鈕自動藏）', () => {
     globalThis.document = /** @type {any} */ (doc);
     const pillar = content.scenes.plaza.objects.find((o) => o.zt);
     const shown = [];
@@ -383,7 +383,8 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
     expect(plaza.onInteract(/** @type {any} */ (ctx), pillar, { now: 0 })).toBe(true);
     expect(shown).toHaveLength(1);
     expect(shown[0].kind).toBe('pillar');
-    expect(shown[0].single).toBe(true);
+    expect(shown[0].buttons).toHaveLength(1);
+    expect(shown[0].single).toBeUndefined();
     globalThis.document = saved;
   });
 });
