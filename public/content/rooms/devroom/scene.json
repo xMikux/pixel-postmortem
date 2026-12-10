@@ -3,6 +3,10 @@
   "name": "scene.devroom.name",
   "bg": "room-devroom",
   "ambient": "motes",
+  "bgFx": [
+    {"kind": "pulse", "rect": [40, 142, 12, 12], "select": {"hue": [26, 75], "minSaturation": 0.25, "minValue": 196}, "alpha": 0.135, "periodMs": 2540, "phase": 0.16},
+    {"kind": "pulse", "rect": [29, 214, 5, 8], "select": {"hue": [26, 75], "minSaturation": 0.25, "minValue": 196}, "alpha": 0.12, "periodMs": 3070, "phase": 0.57}
+  ],
   "walk": [
     [95, 166, 440, 128],
     [95, 138, 75, 36],

@@ -139,7 +139,7 @@ describe('背景動畫', () => {
     expect(draws.map(({ alpha }) => alpha)).toEqual([0.12, 0.024]);
   });
 
-  it('正常渲染入口只讓有設定的機房準備背景遮罩', () => {
+  it('正常渲染入口依場景設定準備背景遮罩', () => {
     const { output, draws, createElement } = fakeCanvases([91, 225, 251, 255, 118, 175, 245, 255, 243, 186, 252, 255]);
     const { w, h } = content.world;
     const player = { pos: [320, 310], moving: false };
@@ -151,7 +151,7 @@ describe('背景動畫', () => {
     const minimal = { world: content.world, player: content.player };
     /** @param {Scene} scene */
     const draw = (scene) => drawScene(output, /** @type {Game} */ (/** @type {unknown} */ ({ content: minimal, scene, player })), sprites, view);
-    draw(content.scenes.lobby);
+    draw({ ...content.scenes.lobby, bgFx: undefined });
     expect(createElement).not.toHaveBeenCalled();
     expect(draws).toHaveLength(1);
     draw(content.scenes.platformdb);

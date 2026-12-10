@@ -4,6 +4,11 @@
   "bg": "room-interlude",
   "walk": [48, 148, 510, 174],
   "ambient": "fireflies",
+  "bgFx": [
+    {"kind": "pulse", "rect": [174, 58, 29, 36], "select": {"hue": [17, 54], "minSaturation": 0.35, "minValue": 167}, "alpha": 0.1, "periodMs": 4100, "phase": 0.12},
+    {"kind": "pulse", "rect": [239, 57, 29, 39], "select": {"hue": [17, 54], "minSaturation": 0.35, "minValue": 169}, "alpha": 0.115, "periodMs": 4600, "phase": 0.49},
+    {"kind": "pulse", "rect": [320, 29, 20, 15], "select": {"hue": [19, 57], "minSaturation": 0.39, "minValue": 184}, "alpha": 0.125, "periodMs": 3300, "phase": 0.33}
+  ],
   "entry": [100, 175],
   "enterLines": ["obj.interludeEnter.l1", "obj.interludeEnter.l2"],
   "objects": [

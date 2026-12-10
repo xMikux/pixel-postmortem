@@ -4,6 +4,10 @@
   "bg": "room-cluster",
   "walk": [64, 142, 508, 184],
   "ambient": "petalRain",
+  "bgFx": [
+    {"kind": "pulse", "rect": [550, 44, 20, 33], "select": {"hue": [16, 57], "minSaturation": 0.25, "minValue": 192}, "alpha": 0.115, "periodMs": 3600, "phase": 0.09},
+    {"kind": "pulse", "rect": [503, 34, 47, 18], "select": {"hue": [12, 58], "minSaturation": 0.24, "minValue": 186}, "alpha": 0.09, "periodMs": 4100, "phase": 0.54}
+  ],
   "entry": [160, 170],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 320, "y": 262, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.cluster.intro1", "replay.cluster.intro2"]},

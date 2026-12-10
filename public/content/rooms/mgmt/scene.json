@@ -4,6 +4,10 @@
   "bg": "room-mgmt",
   "walk": [70, 166, 499, 157],
   "ambient": "paper",
+  "bgFx": [
+    {"kind": "pulse", "rect": [281, 55, 13, 16], "select": {"hue": [30, 70], "minSaturation": 0.2, "minValue": 200}, "alpha": 0.13, "periodMs": 2900, "phase": 0.15},
+    {"kind": "pulse", "rect": [293, 22, 73, 9], "select": {"hue": [29, 74], "minSaturation": 0.15, "minValue": 196}, "alpha": 0.11, "periodMs": 3800, "phase": 0.58}
+  ],
   "entry": [320, 300],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 240, "y": 265, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.mgmt.intro1", "replay.mgmt.intro2"]},

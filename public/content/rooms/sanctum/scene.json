@@ -4,6 +4,12 @@
   "bg": "room-sanctum",
   "walk": [[205, 145, 230, 44], [148, 184, 344, 80], [136, 215, 368, 37], [166, 257, 307, 25], [231, 276, 178, 35], [245, 306, 150, 46]],
   "ambient": "fireflies",
+  "bgFx": [
+    {"kind": "pulse", "rect": [219, 51, 46, 27], "select": {"hue": [12, 68], "minSaturation": 0.37, "minValue": 201}, "alpha": 0.12, "periodMs": 3550, "phase": 0.18},
+    {"kind": "pulse", "rect": [372, 51, 48, 27], "select": {"hue": [12, 68], "minSaturation": 0.37, "minValue": 201}, "alpha": 0.115, "periodMs": 4070, "phase": 0.56},
+    {"kind": "pulse", "rect": [185, 125, 16, 13], "select": {"hue": [15, 68], "minSaturation": 0.3, "minValue": 190}, "alpha": 0.09, "periodMs": 4500, "phase": 0.41},
+    {"kind": "pulse", "rect": [440, 125, 16, 13], "select": {"hue": [15, 68], "minSaturation": 0.3, "minValue": 190}, "alpha": 0.09, "periodMs": 4740, "phase": 0.73}
+  ],
   "entry": [320, 298],
   "objects": [
     {"id": "pillar-verify", "sprite": "pillar", "x": 320, "y": 148, "foot": [18, 8], "labelOnTop": true, "labelOffset": [0, -65], "label": "plaza.pillar.verify.label", "zt": "verify", "lines": ["plaza.pillar.verify.seen"]},

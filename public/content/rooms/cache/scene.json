@@ -4,6 +4,11 @@
   "bg": "room-cache",
   "walk": [44, 147, 552, 149],
   "ambient": "bits",
+  "bgFx": [
+    {"kind": "blink", "rect": [130, 57, 32, 27], "select": {"hue": [119, 154], "minSaturation": 0.47, "minValue": 116}, "alpha": 0.13, "periodMs": 1890, "phase": 0.16},
+    {"kind": "pulse", "rect": [187, 57, 33, 58], "select": {"hue": [119, 154], "minSaturation": 0.45, "minValue": 118}, "alpha": 0.11, "periodMs": 3100, "phase": 0.27},
+    {"kind": "flow", "rect": [424, 57, 31, 65], "select": {"hue": [118, 154], "minSaturation": 0.44, "minValue": 114}, "alpha": 0.13, "periodMs": 2630, "phase": 0.53, "flow": {"direction": "up", "span": 4}}
+  ],
   "entry": [318, 280],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 320, "y": 226, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.cache.intro1", "replay.cache.intro2"]},

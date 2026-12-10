@@ -4,6 +4,11 @@
   "bg": "room-defend",
   "walk": [68, 158, 524, 168],
   "ambient": "patch",
+  "bgFx": [
+    {"kind": "pulse", "rect": [266, 17, 92, 48], "select": {"hue": [165, 207], "minSaturation": 0.19, "minValue": 159}, "alpha": 0.115, "periodMs": 3900, "phase": 0.32},
+    {"kind": "flow", "rect": [295, 83, 38, 19], "select": {"hue": [165, 209], "minSaturation": 0.3, "minValue": 140}, "alpha": 0.12, "periodMs": 2680, "phase": 0.47, "flow": {"direction": "right", "span": 4}},
+    {"kind": "blink", "rect": [300, 69, 24, 8], "select": {"hue": [140, 206], "minSaturation": 0.4, "minValue": 122}, "alpha": 0.13, "periodMs": 1840, "phase": 0.31}
+  ],
   "entry": [240, 250],
   "enterLines": ["scene.defend.enter1", "scene.defend.enter2", "scene.defend.enter3"],
   "objects": [

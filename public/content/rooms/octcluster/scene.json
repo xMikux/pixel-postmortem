@@ -4,6 +4,13 @@
   "bg": "room-octcluster",
   "walk": [64, 160, 512, 166],
   "ambient": "sparks",
+  "bgFx": [
+    {"kind": "pulse", "rect": [225, 18, 189, 94], "select": {"hue": [169, 213], "minSaturation": 0.26, "minValue": 166}, "alpha": 0.1, "periodMs": 4200, "phase": 0.13},
+    {"kind": "blink", "rect": [186, 37, 20, 67], "select": {"hue": [338, 49], "minSaturation": 0.38, "minValue": 149}, "alpha": 0.13, "periodMs": 1980, "phase": 0.34},
+    {"kind": "blink", "rect": [432, 38, 21, 65], "select": {"hue": [338, 49], "minSaturation": 0.38, "minValue": 149}, "alpha": 0.12, "periodMs": 2320, "phase": 0.71},
+    {"kind": "flow", "rect": [59, 36, 75, 28], "select": {"hue": [173, 211], "minSaturation": 0.15, "minValue": 169}, "alpha": 0.105, "periodMs": 2830, "phase": 0.28, "flow": {"direction": "right", "span": 6}},
+    {"kind": "flow", "rect": [500, 36, 80, 27], "select": {"hue": [173, 211], "minSaturation": 0.15, "minValue": 169}, "alpha": 0.105, "periodMs": 2960, "phase": 0.69, "flow": {"direction": "left", "span": 6}}
+  ],
   "entry": [100, 243],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 110, "y": 300, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.octcluster.intro1", "replay.octcluster.intro2", "replay.octcluster.intro3"]},

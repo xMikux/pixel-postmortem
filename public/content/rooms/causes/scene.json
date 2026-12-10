@@ -4,6 +4,10 @@
   "bg": "room-rooftop",
   "walk": [[132, 139, 109, 65], [386, 139, 124, 65], [135, 165, 373, 55], [102, 200, 436, 70], [102, 265, 173, 33], [371, 265, 167, 33], [122, 294, 153, 28], [371, 294, 144, 28], [300, 266, 46, 62]],
   "ambient": "motes",
+  "bgFx": [
+    {"kind": "pulse", "rect": [0, 0, 320, 88], "select": {"hue": [13, 60], "minSaturation": 0.2, "minValue": 193}, "alpha": 0.08, "periodMs": 5100, "phase": 0.18},
+    {"kind": "pulse", "rect": [320, 0, 320, 88], "select": {"hue": [13, 60], "minSaturation": 0.2, "minValue": 193}, "alpha": 0.08, "periodMs": 5100, "phase": 0.18}
+  ],
   "entry": [323, 270],
   "enterLines": ["scene.causes.enter1", "scene.causes.enter2", "scene.causes.enter3"],
   "objects": [

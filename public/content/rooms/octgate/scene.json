@@ -4,6 +4,11 @@
   "bg": "room-octgate",
   "walk": [58, 224, 525, 83],
   "ambient": "embers",
+  "bgFx": [
+    {"kind": "pulse", "rect": [369, 275, 19, 20], "select": {"hue": [19, 63], "minSaturation": 0.33, "minValue": 209}, "alpha": 0.14, "periodMs": 2300, "phase": 0.12},
+    {"kind": "blink", "rect": [365, 254, 24, 21], "select": {"hue": [27, 67], "minSaturation": 0.34, "minValue": 196}, "alpha": 0.115, "periodMs": 2170, "phase": 0.46},
+    {"kind": "pulse", "rect": [272, 50, 99, 39], "select": {"hue": [38, 64], "minSaturation": 0.36, "minValue": 214}, "alpha": 0.065, "periodMs": 5400, "phase": 0.21}
+  ],
   "entry": [320, 296],
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 200, "y": 270, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.octgate.intro1", "replay.octgate.intro2"]},
