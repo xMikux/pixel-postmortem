@@ -8,7 +8,7 @@ import { ROOT, SAVE_KEY, blockAnalytics, check, enter, makeSave, noErrors, shot,
 /** @import { Browser, Page } from 'playwright-core' */
 const out = join(ROOT, 'docs/screenshots/LB1');
 const scenarios = /** @type {{ id: string, name: string, pos: [number, number], inspected?: string[] }[]} */ ([
-  { id: 'plaza', name: '祭典廣場', pos: [272, 257], inspected: ['plaza/finale', 'devroom/door-found', 'devroom/door-hint'] },
+  { id: 'plaza', name: '祭典廣場', pos: [272, 257], inspected: ['sanctum/finale', 'devroom/door-found', 'devroom/door-hint'] },
   { id: 'lobby', name: '公網大廳', pos: [362, 281] },
   { id: 'services', name: '使用者的服務', pos: [416, 224] },
 ]);

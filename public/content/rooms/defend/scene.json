@@ -18,7 +18,7 @@
     {"id": "wall-83", "sprite": "wall-unfinished", "x": 604, "y": 196, "foot": [50, 10], "label": "scene.defend.wall.label", "lines": ["scene.defend.wall.l1"], "unfinished": "wall-83", "gray": true, "alpha": 0.7},
     {"id": "wall-147", "sprite": "wall-unfinished", "x": 604, "y": 334, "foot": [50, 10], "label": "scene.defend.wall.label", "lines": ["scene.defend.wall.l1"], "unfinished": "wall-147", "gray": true, "alpha": 0.7},
     {"id": "db-entry", "sprite": "rack", "x": 604, "y": 252, "solid": false, "label": "scene.defend.db.label", "labelOffset": [0, -26], "focusLabel": "scene.defend.db.label", "speaker": "scene.defend.db.label", "lines": ["scene.defend.db.l1"]},
-    {"id": "door-causes", "sprite": "none", "x": 205, "y": 152, "mark": "exit", "dir": "up", "label": "obj.doorCauses.label", "verb": "enter", "door": {"to": "causes", "at": [320, 206]}},
+    {"id": "door-causes", "sprite": "none", "x": 205, "y": 152, "mark": "exit", "dir": "up", "label": "obj.doorCauses.label", "verb": "enter", "door": {"to": "causes", "at": [320, 187]}},
     {"id": "door-plaza", "sprite": "none", "x": 435, "y": 152, "mark": "exit", "dir": "up", "label": "obj.doorPlaza.label", "verb": "enter", "door": {"to": "plaza", "at": [320, 284], "requires": "defend"}, "lines": ["obj.doorPlaza.soon"]}
   ]
 }

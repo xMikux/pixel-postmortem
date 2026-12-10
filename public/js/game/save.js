@@ -8,7 +8,7 @@ import { cleanName, DEFAULT_KIND, isKind } from './progress.js';
 
 export const SAVE_KEY = 'pixel-postmortem-save';
 /** 現在的存檔版本（存在存檔的 `v` 欄位）。改存檔格式時加一，並在 MIGRATIONS 最後面加一個轉換步驟。 */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** 每個功能模組在 ext 裡最多存多少字（JSON）。 */
 export const EXT_MAX_CHARS = 4000;
@@ -100,6 +100,20 @@ function v1to2(data, content) {
   return { ...data, v: 2, inspected, ...(ext ? { ext } : {}) };
 }
 
+/** 把 FIN2 的柱子、結論碑和謝幕旗標帶到神域。廣場的其他旗標與停留位置照舊。 @param {Record<string, any>} data */
+function v2to3(data) {
+  const pillars = ['pillar-verify', 'pillar-least', 'pillar-assume'];
+  const moved = new Set([...pillars, 'conclusion-stone', 'finale']);
+  const before = new Set(strings(data.inspected));
+  const inspected = new Set([...before].map((key) => {
+    const id = key.slice('plaza/'.length);
+    return key.startsWith('plaza/') && moved.has(id) ? `sanctum/${id}` : key;
+  }));
+  // FIN2 集滿三柱就升碑。已升起的碑跨版本保留，即使這份舊存檔缺卡。
+  if (pillars.every((id) => before.has(`plaza/${id}`))) inspected.add('sanctum/conclusion-stone');
+  return { ...data, v: 3, inspected: [...inspected] };
+}
+
 /**
  * 存檔格式的轉換步驟：`MIGRATIONS[n - 1]` 把第 n 版轉成第 n + 1 版。讀到舊版本就從它的版本依序轉到 SAVE_VERSION。
  * **改存檔格式時**：SAVE_VERSION 加一、在最後面加一個函式（舊的步驟不要改），
@@ -107,7 +121,7 @@ function v1to2(data, content) {
  * 每一步拿到的是 JSON.parse 出來、還沒檢查過的物件，欄位可能缺、可能是壞的；只轉自己知道的，其他照原樣傳下去。
  * @type {readonly ((data: Record<string, any>, content: any) => Record<string, any>)[]}
  */
-export const MIGRATIONS = Object.freeze([v1to2]);
+export const MIGRATIONS = Object.freeze([v1to2, v2to3]);
 
 /**
  * 把 JSON.parse 出來的存檔轉成最新版本。

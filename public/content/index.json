@@ -73,6 +73,7 @@
     "causes",
     "defend",
     "plaza",
+    "sanctum",
     "devroom"
   ],
   "i18n": ["core", "cards", "dragon", "music", "intro", "travelmap", "achievements", "eggs", "fx", "lies", "feats", "collection", "display", "prizes", "save"]

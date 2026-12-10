@@ -1,0 +1,11 @@
+{
+  "v": 3, "lang": "en", "scene": "plaza", "pos": [320, 260],
+  "inspected": ["lobby/guide", "visited/lobby", "visited/services", "travelmap/services", "visited/plaza", "plaza/__enter", "visited/devroom", "devroom/entered", "devroom/easel", "sanctum/pillar-verify", "sanctum/finale"],
+  "kind": "dragon", "name": "",
+  "cards": ["ev-nextchat"],
+  "ext": {
+    "stalls": { "collected": {}, "prizes": { "gacha": ["padlock", "oldcert", "mfa"], "omikuji": ["daikichi", "kyo"], "goldfish": ["red"] } },
+    "devroom": { "eaten": ["cache-quiet"], "drawn": [], "spot": [], "crate": { "order": [], "seen": [] }, "dressed": true },
+    "achievements": { "finale": 1765400000000 }
+  }
+}

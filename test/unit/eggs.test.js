@@ -43,7 +43,7 @@ describe('彩蛋資料（shared/data/eggs.json）', () => {
     for (const egg of data.list) if (egg.scene) per[egg.scene] = (per[egg.scene] ?? 0) + 1;
     expect(per).toEqual({
       lobby: 7, services: 4, cache: 5, mgmt: 6, cluster: 4, proddb: 3, interlude: 8,
-      octgate: 3, octcluster: 4, platformdb: 4, defend: 3, plaza: 6,
+      octgate: 3, octcluster: 4, platformdb: 4, defend: 3, plaza: 5, sanctum: 1,
     });
   });
 

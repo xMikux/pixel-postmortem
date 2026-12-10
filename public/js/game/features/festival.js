@@ -1,17 +1,16 @@
 // @ts-check
 // 功能模組：祭典開始（Task FX17，RV1 R3）。
 // 謝幕之前，祭典廣場只突顯主線：場景檔裡標了 `lateLabel: true` 的玩具、攤位不畫標籤（物件照樣在，走近仍可以調查、
-// 焦點箭頭與下方動作列的名字照常）。謝幕那一刻（廣場模組記下 plaza/finale）「祭典開始」：提示一句、標籤全部亮起來。
+// 焦點箭頭與下方動作列的名字照常）。神域謝幕時提示祭典開始，回廣場後就看得到全部標籤。
 // 舊存檔已經謝幕的，一進廣場就是全亮。標籤藏起來用核心 render.js 的 `hideLabel`。字在 i18n 的 festival 命名空間。
 /** @import { Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { inspectKey } from '../save.js';
 import { registerToastBlocker } from './achievements.js';
+import { FINALE_FLAG, PLAZA, SANCTUM } from './plaza.js';
+
+export { FINALE_FLAG } from './plaza.js';
 
 export const FESTIVAL = 'festival';
-const PLAZA = 'plaza';
-/** 廣場模組在謝幕關掉時記下的旗標（features/plaza.js 的 FINALE）。 */
-export const FINALE_FLAG = inspectKey(PLAZA, 'finale');
 
 // ── 純函式 ──
 
@@ -38,7 +37,9 @@ export const hiddenLabels = (list) => list.filter((obj) => obj?.hideLabel).map((
 let seen = null;
 
 // 謝幕旗標剛記下、tick 還沒跳「祭典開始了！」的那一刻，成就提示（解開成就：謝幕）先等，免得蓋在這條提示條上（Task FX24）
-registerToastBlocker((ctx) => seen !== null && ctx.game.sceneId === PLAZA && festivalStarted(ctx.game.inspected) !== seen);
+/** @param {Ctx} ctx */
+const inEpilogue = (ctx) => ctx.game.sceneId === PLAZA || ctx.game.sceneId === SANCTUM;
+registerToastBlocker((ctx) => seen !== null && inEpilogue(ctx) && festivalStarted(ctx.game.inspected) !== seen);
 
 export default defineFeature({
   id: FESTIVAL,
@@ -47,7 +48,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onStart(ctx) {
-    seen = festivalStarted(ctx.game.inspected);
+    seen = festivalStarted(ctx.getSave().inspected);
   },
 
   /** @param {Ctx} ctx @param {SceneObject[]} list */
@@ -62,8 +63,8 @@ export default defineFeature({
     if (seen === null) seen = now;
     if (now === seen) return;
     seen = now;
-    if (!now || ctx.game.sceneId !== PLAZA) return;
-    ctx.refreshObjects();
+    if (!now || !inEpilogue(ctx)) return;
+    if (ctx.game.sceneId === PLAZA) ctx.refreshObjects();
     ctx.showToast?.(ctx.t('festival.start'));
   },
 

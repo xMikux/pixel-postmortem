@@ -1079,6 +1079,8 @@
   "room-octgate": "rooms/room-octgate.png",
   "room-platformdb": "rooms/room-platformdb.png",
   "room-proddb": "rooms/room-proddb.png",
+  "room-rooftop": "rooms/room-rooftop.png",
+  "room-sanctum": "rooms/room-sanctum.png",
   "room-services": "rooms/room-services.png",
   "router": {
     "file": "props/router.png",

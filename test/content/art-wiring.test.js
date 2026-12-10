@@ -30,8 +30,8 @@ describe('art-build.py', () => {
     }
   });
 
-  it('十一張重繪版房間背景在 KEEP，腳本不會從舊稿覆寫（room-platformdb、room-ending 照舊產生）', () => {
-    const rooms = ['lobby', 'services', 'cache', 'mgmt', 'cluster', 'interlude', 'octgate', 'octcluster', 'defend', 'festival', 'proddb'];
+  it('十三張重繪版房間背景在 KEEP，腳本不會從舊稿覆寫（room-platformdb、room-ending 照舊產生）', () => {
+    const rooms = ['lobby', 'services', 'cache', 'mgmt', 'cluster', 'interlude', 'octgate', 'octcluster', 'defend', 'festival', 'proddb', 'rooftop', 'sanctum'];
     const kept = /ROOMS_KEPT = tuple\('room-' \+ k for k in \(([\s\S]*?)\)\)/.exec(script)?.[1] ?? '';
     const keptKeys = [...kept.matchAll(/'([a-z0-9-]+)'/g)].map((m) => `room-${m[1]}`);
     expect(keep).toContain('*ROOMS_KEPT');
@@ -80,7 +80,7 @@ describe('祭典廣場：計數石與柱子', () => {
     const pillars = content.plaza.pillars;
     expect(pillars).toHaveLength(3);
     for (const p of pillars) {
-      expect(objects.find((o) => o.id === p.object)?.sprite, p.object).toBe(PILLAR_SPRITE);
+      expect(content.scenes.sanctum.objects.find((o) => o.id === p.object)?.sprite, p.object).toBe(PILLAR_SPRITE);
       expect(parseHex(p.color), p.id).not.toBeNull();
     }
     const hues = pillars.map((p) => rgbToHsl(...parseHex(p.color))[0]);
@@ -139,16 +139,16 @@ describe('廣場模組的 objects 掛鉤', () => {
     };
   }
 
-  function fakeCtx(sprites, scene = 'plaza') {
-    return { content, sprites, game: { sceneId: scene, inspected: new Set(['plaza/finale']) } };
+  function fakeCtx(sprites, scene = 'sanctum') {
+    return { content, sprites, game: { sceneId: scene, inspected: new Set(['sanctum/finale']) } };
   }
 
   it('沒有圖庫（還沒載好）就原樣回傳', () => {
-    const list = content.scenes.plaza.objects;
+    const list = content.scenes.sanctum.objects;
     expect(plaza.objects(fakeCtx(null), list)).toBe(list);
   });
 
-  it('不在廣場不動', () => {
+  it('不在神域的物件清單維持原樣', () => {
     const list = content.scenes.defend.objects;
     expect(plaza.objects(fakeCtx({}, 'defend'), list)).toBe(list);
   });
@@ -161,10 +161,10 @@ describe('廣場模組的 objects 掛鉤', () => {
       frame: (name) => { calls.push(name); return { img: name, sx: 0, sy: 0, sw: 1, sh: 1, frame: 0, frames: 1 }; },
     };
     const ctx = fakeCtx(sprites);
-    const out = plaza.objects(ctx, content.scenes.plaza.objects);
+    const out = plaza.objects(ctx, content.scenes.sanctum.objects);
     const byId = Object.fromEntries(out.map((o) => [o.id, o]));
     for (const p of content.plaza.pillars) expect(byId[p.object].sprite).toBe(pillarSprite(p.id));
-    expect(byId.monument.sprite).toBe('monument');
+    expect(byId['conclusion-stone'].sprite).toBe('conclusion-stone');
 
     const fr = sprites.frame(pillarSprite('verify'), 0);
     expect(fr.sw).toBe(2);
@@ -176,9 +176,9 @@ describe('廣場模組的 objects 掛鉤', () => {
     sprites.frame('monument', 0);
     expect(calls).toEqual(['monument']);
 
-    // 第二次進廣場不會再包一層
+    // 第二次進神域不會再包一層
     const before = sprites.frame;
-    plaza.objects(ctx, content.scenes.plaza.objects);
+    plaza.objects(ctx, content.scenes.sanctum.objects);
     expect(sprites.frame).toBe(before);
   });
 });

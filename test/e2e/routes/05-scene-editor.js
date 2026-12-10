@@ -76,6 +76,10 @@ async function editScene(page, url, outDir) {
   await room.selectOption('plaza');
   await page.locator('.editor-object-label select').selectOption('stall-omikuji');
   await shot(page, outDir, 'editor-04-plaza');
+  await room.selectOption('sanctum');
+  await page.locator('.editor-object-label select').selectOption('conclusion-stone');
+  await awaitCoordinates(page, 'conclusion-stone · x 320, y 233');
+  assert.match(await page.locator('.editor-path').innerText(), /public\/content\/rooms\/sanctum\/scene\.json/);
   await room.selectOption('cache');
   await layer.selectOption('replay');
   await canvas.focus();

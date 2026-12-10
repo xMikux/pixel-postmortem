@@ -18,9 +18,17 @@ export const EPILOGUE = 'epilogue';
  */
 export function offFlowUnlocked(content, cards, room) {
   const have = [...cards];
-  return Object.entries(content.scenes ?? {}).some(([id, scene]) => (scene.objects ?? []).some(
-    (/** @type {SceneObject} */ obj) => obj.door?.to === room && doorOpen(content, have, obj.door) && roomUnlocked(content, have, id),
-  ));
+  const seen = new Set();
+  // 從入口倒查到主線，避免兩個尾聲房間互相解鎖。
+  /** @param {string} target @returns {boolean} */
+  function hasRoute(target) {
+    if (seen.has(target)) return false;
+    seen.add(target);
+    return Object.entries(content.scenes ?? {}).some(([id, scene]) =>
+      (scene.objects ?? []).some((obj) => obj.door?.to === target && doorOpen(content, have, obj.door))
+      && (id === content.start.scene || (flowEntry(content, id) ? roomUnlocked(content, have, id) : hasRoute(id))));
+  }
+  return hasRoute(room);
 }
 
 /**

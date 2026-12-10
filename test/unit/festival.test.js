@@ -15,10 +15,13 @@ import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
 
 const scene = content.scenes.plaza;
+const sanctum = content.scenes.sanctum;
+const shrineObj = (id) => sanctum.objects.find((o) => o.id === id);
 const byId = (id) => scene.objects.find((o) => o.id === id);
 const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot',
   'festival-chest', 'festival-admin', 'festival-cloud', 'ema', 'monument'];
-const KEEP = ['pillar-verify', 'pillar-least', 'pillar-assume', 'conclusion-stone', 'door-defend'];
+const KEEP = ['door-sanctum', 'door-defend'];
+const PILLARS = sanctum.objects.filter((obj) => obj.zt);
 
 /** 假的 localStorage。 */
 function memoryStorage() {
@@ -36,18 +39,19 @@ function fakeDocument() {
 }
 
 /** plaza、festival、event1208 用得到的假 ctx。 */
-function fakeCtx({ inspected = [], ext = {}, reduced = false } = {}) {
-  let save = { lang: 'zh-TW', scene: 'plaza', inspected, cards: [], ext };
+function fakeCtx({ inspected = [], ext = {}, reduced = false, sceneId = 'plaza' } = {}) {
+  const cards = sceneId === 'sanctum' ? Object.keys(content.cards) : [];
+  let save = { lang: 'zh-TW', scene: sceneId, inspected, cards, ext };
   const ctx = {
     content,
     keepStorage: memoryStorage(),
     t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
-    game: { sceneId: 'plaza', scene, inspected: new Set(inspected), cards: [] },
+    game: { sceneId, scene: content.scenes[sceneId], inspected: new Set(inspected), cards },
     visible: [],
     getSave: () => save,
     featureData: (id) => save.ext?.[id],
     setFeatureData: (id, value) => { save = { ...save, ext: { ...save.ext, [id]: value } }; },
-    markInspected: (id, sceneId = 'plaza') => ctx.game.inspected.add(`${sceneId}/${id}`),
+    markInspected: (id, room = ctx.game.sceneId) => ctx.game.inspected.add(`${room}/${id}`),
     replaying: () => false,
     reduced: () => reduced,
     said: /** @type {any[]} */ ([]),
@@ -60,7 +64,8 @@ function fakeCtx({ inspected = [], ext = {}, reduced = false } = {}) {
     refreshed: 0,
     refreshObjects() {
       ctx.refreshed += 1;
-      ctx.visible = festival.objects(ctx, plaza.objects(ctx, [...scene.objects]));
+      const objects = [...ctx.game.scene.objects];
+      ctx.visible = ctx.game.sceneId === 'sanctum' ? plaza.objects(ctx, objects) : festival.objects(ctx, objects);
     },
     panels: /** @type {any[]} */ ([]),
     sheet: {
@@ -83,7 +88,7 @@ afterEach(() => {
 });
 
 describe('場景檔：謝幕前藏哪些標籤、刪掉與合併的物件', () => {
-  it('玩具、攤位、繪馬架、紀念碑標了 lateLabel；三根柱子、結論碑、回防守房間的門沒有', () => {
+  it('玩具、攤位、繪馬架、紀念碑標了 lateLabel；廣場的通道沒有', () => {
     for (const id of LATE) expect(byId(id)?.lateLabel, id).toBe(true);
     for (const id of KEEP) expect(byId(id)?.lateLabel, id).toBeUndefined();
     // 沒漏：除了 KEEP，廣場上有標籤的都標了
@@ -91,7 +96,8 @@ describe('場景檔：謝幕前藏哪些標籤、刪掉與合併的物件', () =
   });
 
   it('三根柱子和結論碑的標籤畫在角色之上（labelOnTop）', () => {
-    for (const obj of scene.objects) expect(Boolean(obj.labelOnTop), obj.id).toBe(Boolean(obj.zt || obj.id === 'conclusion-stone'));
+    for (const obj of sanctum.objects) expect(Boolean(obj.labelOnTop), obj.id).toBe(Boolean(obj.zt || obj.id === 'conclusion-stone'));
+    expect(scene.objects.some((obj) => obj.zt || obj.id === 'conclusion-stone')).toBe(false);
     expect(byId('curtain-board')).toBeUndefined();
     for (const lang of ['zh-TW', 'en']) expect(lookup(dicts[lang], 'plaza.board.label')).toBeUndefined();
   });
@@ -188,7 +194,9 @@ describe('features/festival.js：謝幕前藏標籤、謝幕後全亮', () => {
 
   it('舊存檔已經謝幕：一進廣場就全亮，不提示', () => {
     const ctx = fakeCtx({ inspected: [FINALE_FLAG] });
+    ctx.game.inspected.clear(); // onStart 比核心套用存檔旗標早
     festival.onStart(ctx);
+    ctx.game.inspected.add(FINALE_FLAG);
     ctx.refreshObjects();
     festival.tick(ctx);
     expect(hiddenLabels(ctx.visible)).toEqual([]);
@@ -225,11 +233,11 @@ function recordingCanvas() {
   return { g, texts };
 }
 
-function draw(objects, { pos = [320, 318], name = '' } = {}) {
+function draw(objects, { pos = [320, 318], name = '', room = scene } = {}) {
   const { g, texts } = recordingCanvas();
   const game = {
     content: { ...content, motion: undefined },
-    scene, player: { pos, moving: false }, visual: { particles: [], actions: new Map() }, sceneId: 'plaza',
+    scene: room, player: { pos, moving: false }, visual: { particles: [], actions: new Map() }, sceneId: 'plaza',
   };
   drawScene(g, game, null, {
     now: 0, scale: 2, camX: 0, camY: 0, viewW: 640, viewH: 360, whole: true, reduced: true,
@@ -240,37 +248,38 @@ function draw(objects, { pos = [320, 318], name = '' } = {}) {
 
 describe('render.js：hideLabel 不畫、labelOnTop 畫在名牌之上', () => {
   it('柱子與門的標籤一直可見，結論碑升起時多一塊，謝幕後才顯示玩具標籤', () => {
-    const ctx = fakeCtx();
-    const stone = byId('conclusion-stone');
+    const ctx = fakeCtx({ sceneId: 'sanctum' });
+    const stone = shrineObj('conclusion-stone');
     plaza.onStart(ctx);
     ctx.refreshObjects();
-    const unread = draw(ctx.visible).map((t) => t.text);
+    const unread = draw(ctx.visible, { room: sanctum }).map((t) => t.text);
     expect(unread).not.toContain(stone.label);
-    for (const id of KEEP.filter((id) => id !== stone.id)) expect(unread, id).toContain(byId(id).label);
-    for (const obj of scene.objects.filter((obj) => obj.zt)) ctx.markInspected(obj.id);
+    for (const pillar of PILLARS) expect(unread, pillar.id).toContain(pillar.label);
+    for (const pillar of PILLARS) ctx.markInspected(pillar.id);
     ctx.refreshObjects();
-    const before = draw(ctx.visible).map((t) => t.text);
+    const revealed = draw(ctx.visible, { room: sanctum }).map((t) => t.text);
+    expect(revealed).toContain(stone.label);
+    const before = draw(withLateLabels([...scene.objects], false), { pos: [320, 200] }).map((t) => t.text);
     for (const id of LATE) expect(before, id).not.toContain(byId(id).label);
-    for (const id of KEEP) expect(before, id).toContain(byId(id).label);
-    const after = draw(withLateLabels([...scene.objects], true)).map((t) => t.text);
-    for (const id of [...LATE, ...KEEP]) expect(after, id).toContain(byId(id).label);
+    const after = draw(withLateLabels([...scene.objects], true), { pos: [320, 200] }).map((t) => t.text);
+    for (const id of LATE) expect(after, id).toContain(byId(id).label);
   });
 
   it('站在柱子前：柱子的標籤挪到角色腳下（不蓋住角色）、畫在名牌之後、不調淡；一般標籤疊到角色時調淡', () => {
-    const pillar = byId('pillar-least');
+    const pillar = shrineObj('pillar-least');
     const feet = pillar.y + 22;
-    const texts = draw([...scene.objects], { pos: [pillar.x, feet], name: 'NAME' });
+    const texts = draw([...sanctum.objects], { room: sanctum, pos: [pillar.x, feet], name: 'NAME' });
     const label = texts.find((t) => t.text === pillar.label);
     const tag = texts.find((t) => t.text === 'NAME');
     expect(label.order).toBeGreaterThan(tag.order);
     expect(label.alpha).toBe(1);
     expect(label.y).toBeGreaterThan(feet * 2); // 畫布 2 倍：字的中線在腳底下面
     // 站在柱子後面（標籤沒疊到身上）：標籤留在柱子腳下原位
-    const behind = draw([...scene.objects], { pos: [pillar.x, pillar.y - 20] }).find((t) => t.text === pillar.label);
+    const behind = draw([...sanctum.objects], { room: sanctum, pos: [pillar.x, pillar.y - 20] }).find((t) => t.text === pillar.label);
     expect(behind.y).toBeLessThan((pillar.y + 2 + 12) * 2);
     expect(behind.y).toBeGreaterThan((pillar.y + 2) * 2);
     // 對照：同一個位置，拿掉 labelOnTop 就會被調淡、畫在名牌之前
-    const plain = draw(scene.objects.map((o) => (o === pillar ? { ...o, labelOnTop: undefined } : o)), { pos: [pillar.x, pillar.y + 22], name: 'NAME' });
+    const plain = draw(sanctum.objects.map((o) => (o === pillar ? { ...o, labelOnTop: undefined } : o)), { room: sanctum, pos: [pillar.x, pillar.y + 22], name: 'NAME' });
     const faded = plain.find((t) => t.text === pillar.label);
     expect(faded.order).toBeLessThan(plain.find((t) => t.text === 'NAME').order);
     expect(faded.alpha).toBeLessThan(1);
@@ -317,17 +326,17 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
   });
 
   it('結論、反思題：每頁只有底下一顆「下一頁」（Esc＝按它，沒有 onClose 捷徑），最後到謝幕', () => {
-    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least'], reduced: true });
+    const ctx = fakeCtx({ sceneId: 'sanctum', inspected: ['sanctum/pillar-verify', 'sanctum/pillar-least'], reduced: true });
     plaza.onStart(ctx);
-    plaza.onInteract(ctx, byId('pillar-assume'));
+    plaza.onInteract(ctx, shrineObj('pillar-assume'));
     const pillarPanel = ctx.panels.at(-1);
     expect(pillarPanel.kind).toBe('pillar');
     expect(pillarPanel.buttons).toHaveLength(1);
     pillarPanel.buttons[0].onClick();
     expect(ctx.panels.at(-1)).toBe(pillarPanel);
-    expect(ctx.visible).toContain(byId('conclusion-stone'));
-    expect(ctx.toasts).toEqual(['plaza.conclusionStone.hint']);
-    plaza.onInteract(ctx, byId('conclusion-stone'));
+    expect(ctx.visible).toContain(shrineObj('conclusion-stone'));
+    expect(ctx.toasts).toEqual(['scene.sanctum.stoneRaised']);
+    plaza.onInteract(ctx, shrineObj('conclusion-stone'));
     const conclusion = ctx.panels.at(-1);
     expect(conclusion.kind).toBe('conclusion');
     expect(conclusion.buttons.map((b) => b.label)).toEqual(['plaza.next']);
@@ -344,12 +353,12 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
   });
 
   it('載入謝幕存檔時三根柱子全亮，從結論碑重看也一路到謝幕', () => {
-    const ctx = fakeCtx({ inspected: [FINALE_FLAG] });
+    const ctx = fakeCtx({ sceneId: 'sanctum', inspected: [FINALE_FLAG] });
     plaza.onStart(ctx);
     ctx.refreshObjects();
-    expect(plaza.snapshot(ctx, {}).plaza).toMatchObject({ pillars: 3, conclusion: 'ready', finale: true });
-    expect(ctx.visible).toContain(byId('conclusion-stone'));
-    plaza.onInteract(ctx, byId('conclusion-stone'));
+    expect(plaza.snapshot(ctx, {}).sanctum).toMatchObject({ pillars: 3, conclusion: 'ready', finale: true });
+    expect(ctx.visible).toContain(shrineObj('conclusion-stone'));
+    plaza.onInteract(ctx, shrineObj('conclusion-stone'));
     const conclusion = ctx.panels.at(-1);
     expect(conclusion.kind).toBe('conclusion');
     expect(conclusion.buttons).toHaveLength(1);
@@ -361,30 +370,30 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
   });
 
   it('收起最後一根柱子的面板才匯光，升完才加入點選與碰撞', () => {
-    const ctx = fakeCtx({ inspected: ['plaza/pillar-verify', 'plaza/pillar-least'] });
-    const stone = byId('conclusion-stone');
+    const ctx = fakeCtx({ sceneId: 'sanctum', inspected: ['sanctum/pillar-verify', 'sanctum/pillar-least'] });
+    const stone = shrineObj('conclusion-stone');
     plaza.onStart(ctx);
-    const getObjects = () => plaza.objects(ctx, [...scene.objects]);
+    const getObjects = () => plaza.objects(ctx, [...sanctum.objects]);
     const checkStone = (present) => {
       const objects = getObjects();
       expect(objects.includes(stone)).toBe(present);
-      expect(canStand([stone.x, stone.y - 4], scene, blockers({ objects }))).toBe(!present);
+      expect(canStand([stone.x, stone.y - 4], sanctum, blockers({ objects }))).toBe(!present);
       expect(pickObject([stone.x, stone.y - 32], objects, 26, (obj) => obj === stone ? 64 : 39) === stone).toBe(present);
     };
     checkStone(false);
-    plaza.onInteract(ctx, byId('pillar-assume'));
+    plaza.onInteract(ctx, shrineObj('pillar-assume'));
     checkStone(false);
     ctx.panels.at(-1).buttons[0].onClick();
     const now = performance.now();
-    expect(plaza.snapshot(ctx, {}, now).plaza.conclusion).toBe('gathering');
+    expect(plaza.snapshot(ctx, {}, now).sanctum.conclusion).toBe('gathering');
     checkStone(false);
     plaza.tick(ctx, { now: now + GATHER_MS + 100, dt: 0 });
-    expect(plaza.snapshot(ctx, {}, now + GATHER_MS + 100).plaza.conclusion).toBe('rising');
+    expect(plaza.snapshot(ctx, {}, now + GATHER_MS + 100).sanctum.conclusion).toBe('rising');
     checkStone(false);
     plaza.tick(ctx, { now: now + GATHER_MS + RISE_MS, dt: 0 });
     checkStone(true);
     expect(ctx.panels.map(({ kind }) => kind)).toEqual(['pillar']);
-    expect(ctx.toasts).toEqual(['plaza.conclusionStone.hint']);
+    expect(ctx.toasts).toEqual(['scene.sanctum.stoneRaised']);
     expect(ctx.game.inspected.has(FINALE_FLAG)).toBe(false);
   });
 

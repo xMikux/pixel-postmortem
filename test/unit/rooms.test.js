@@ -140,7 +140,7 @@ describe('R21：地圖的尾聲', () => {
     for (const flags of [[visitedKey('devroom')], flagsFromV1(['devroom/entered'])]) {
       const groups = mapGroups(content, plazaCards, 'lobby', flags);
       const epilogue = groups.find((g) => g.id === EPILOGUE);
-      expect(epilogue?.rooms.map((r) => r.id)).toEqual(['plaza', 'devroom']);
+      expect(epilogue?.rooms.map((r) => r.id)).toEqual(['plaza', 'sanctum', 'devroom']);
       expect(room(groups, 'devroom')).toMatchObject({ unlocked: true, solved: true, here: false });
     }
   });

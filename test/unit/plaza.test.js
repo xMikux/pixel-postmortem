@@ -30,6 +30,7 @@ function fakeCtx({ save = {}, storage = memoryStorage(), scene = 'plaza' } = {})
     content,
     keepStorage: storage,
     t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
+    visible: [],
     game: { sceneId: scene, inspected: new Set(current.inspected), cards: [...current.cards] },
     getSave: () => current,
     setSave: (next) => { current = next; },
@@ -160,7 +161,7 @@ describe('計數石', () => {
 describe('祭典廣場的內容', () => {
   it('場景檢查通過，門通回防守房間', () => {
     expect(validateContent(content).filter((p) => p.startsWith('plaza'))).toEqual([]);
-    const door = content.scenes.plaza.objects.find((obj) => obj.door);
+    const door = content.scenes.plaza.objects.find((obj) => obj.door?.to === 'defend');
     expect(door.door.to).toBe('defend');
   });
 
@@ -168,13 +169,13 @@ describe('祭典廣場的內容', () => {
     const pillars = content.plaza.pillars;
     expect(pillars.map((p) => p.id)).toEqual(['verify', 'least', 'assume']);
     for (const p of pillars) {
-      expect(content.scenes.plaza.objects.find((obj) => obj.id === p.object)?.zt).toBe(p.id);
+      expect(content.scenes.sanctum.objects.find((obj) => obj.id === p.object)?.zt).toBe(p.id);
       expect(p.measures.length).toBeGreaterThan(0);
       for (const m of p.measures) expect(content.plaza.measures).toContain(m);
       for (const id of p.cards) expect(content.cards[id], id).toBeTruthy();
     }
     expect(new Set(pillars.flatMap((p) => p.measures)).size).toBe(6);
-    expect(pillarsSeen(['plaza/pillar-verify', 'plaza/pillar-assume', 'lobby/pillar-least'], pillars)).toBe(2);
+    expect(pillarsSeen(['sanctum/pillar-verify', 'sanctum/pillar-assume', 'lobby/pillar-least'], pillars)).toBe(2);
   });
 
   it('用到的字兩種語言都有', () => {
@@ -184,7 +185,7 @@ describe('祭典廣場的內容', () => {
       ...['seenTitle', 'measuresTitle', 'cardsTitle', 'youBuilt', 'progress', 'ok'].map((k) => `plaza.pillar.${k}`),
       ...content.plaza.measures.map((m) => `plaza.measure.${m}`),
       'plaza.monument.label', 'plaza.monument.l1', 'plaza.monument.l2', 'plaza.monument.count', 'plaza.monument.now',
-      'plaza.conclusionStone.label', 'plaza.conclusionStone.hint',
+      'plaza.conclusionStone.label', 'scene.sanctum.stoneRaised',
       'plaza.conclusion.title', 'plaza.conclusion.lead', 'plaza.conclusion.l1', 'plaza.conclusion.l2', 'plaza.conclusion.l3',
       ...['title', 'question', 'yours', 'ours', 'a1', 'a2', 'whyLabel', 'why'].map((k) => `plaza.reflection.${k}`),
       ...['title', 'by', 'unofficial', 'time', 'sourcesTitle', 'assetsTitle', 'art', 'font', 'license', 'musicNote', 'thanks', 'back']

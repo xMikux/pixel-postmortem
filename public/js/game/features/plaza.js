@@ -1,11 +1,10 @@
 // @ts-check
-// 功能模組：祭典廣場（場景 plaza）。零信任的三根柱子 → 結論、反思題、謝幕；紀念碑（Task FX17 起合併了計數石）；主線計時（17 分鐘）；
-// 12 月 8 日 16:01 的祭典燈籠。設定在 content/rooms/plaza/plaza.json，字在 i18n 的 plaza 命名空間。
-// 規則都是純函式（時間從外面傳進來），掛鉤只做接線；測試在 test/plaza.test.js。
+// 山頂神域的零信任三柱、結論碑與謝幕；祭典廣場的紀念碑與 12 月 8 日燈籠；跨場景的主線計時。
 /** @import { Ctx, DrawView, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { inspectKey } from '../save.js';
+import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
 import { keepStorage, lastBuilt, readKeep, unlock, writeKeep } from './achievements.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
@@ -13,7 +12,9 @@ import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effe
 export { pillarBreath } from './plaza-effects.js';
 
 export const PLAZA = 'plaza';
+export const SANCTUM = 'sanctum';
 const FINALE = 'finale';
+export const FINALE_FLAG = inspectKey(SANCTUM, FINALE);
 const STONE = 'conclusion-stone';
 const RISING_STONE = `${STONE}@rise`;
 const RUN_SAVE_MS = 5000;
@@ -107,7 +108,7 @@ export function runIsFast(run, minutes = 17) {
 /** 三根柱子看過哪幾根。 @param {Iterable<string>} inspected @param {{ object: string }[]} pillars */
 export function pillarsSeen(inspected, pillars) {
   const have = new Set(inspected);
-  return pillars.filter((p) => have.has(inspectKey(PLAZA, p.object))).length;
+  return pillars.filter((p) => have.has(inspectKey(SANCTUM, p.object))).length;
 }
 
 /** ?now=2026-12-08T16:01:30 可以假裝現在的時間（測燈籠用）。 @param {string} search @returns {Date | null} */
@@ -167,7 +168,7 @@ const pillarCanvases = new Map();
 const patchedSprites = new WeakSet();
 
 /**
- * 第一次進廣場時，依 data/plaza.json 的 color 把三根柱子各做一張離屏 canvas，
+ * 第一次進神域時，依 plaza.json 的 color 把三根柱子各做一張離屏 canvas，
  * 再讓圖庫的 frame() 認得 `pillar@<id>` 這幾個名字（其他名字照舊）。成功回傳 true。
  * @param {Ctx} ctx
  */
@@ -255,13 +256,24 @@ const cfg = (ctx) => /** @type {Partial<NonNullable<Ctx['content']['plaza']>>} *
 /** @param {Ctx} ctx */
 const pillars = (ctx) => cfg(ctx).pillars ?? [];
 /** @param {Ctx} ctx */
-const finaleDone = (ctx) => ctx.game.inspected.has(inspectKey(PLAZA, FINALE));
+const finaleDone = (ctx) => ctx.game.inspected.has(FINALE_FLAG);
+/** @param {Ctx} ctx */
+const stoneRecorded = (ctx) => finaleDone(ctx) || ctx.game.inspected.has(inspectKey(SANCTUM, STONE));
 /** @param {Ctx} ctx @param {string} id */
-const pillarRead = (ctx, id) => finaleDone(ctx) || ctx.game.inspected.has(inspectKey(PLAZA, id));
+const pillarRead = (ctx, id) => stoneRecorded(ctx) || ctx.game.inspected.has(inspectKey(SANCTUM, id));
 /** @param {Ctx} ctx */
-const stoneReady = (ctx) => finaleDone(ctx) || (pillars(ctx).length > 0 && pillars(ctx).every(({ object }) => pillarRead(ctx, object)));
+function missingEvidence(ctx) {
+  const have = new Set(ctx.game.cards);
+  return cardOrder(ctx.content).filter((id) => !have.has(id)).length;
+}
+
 /** @param {Ctx} ctx */
-const conclusionStone = (ctx) => ctx.content.scenes[PLAZA].objects.find((obj) => obj.id === STONE);
+const evidenceReady = (ctx) => stoneRecorded(ctx) || missingEvidence(ctx) === 0;
+/** @param {Ctx} ctx */
+const stoneReady = (ctx) => stoneRecorded(ctx)
+  || (evidenceReady(ctx) && pillars(ctx).length > 0 && pillars(ctx).every(({ object }) => pillarRead(ctx, object)));
+/** @param {Ctx} ctx */
+const conclusionStone = (ctx) => ctx.content.scenes[SANCTUM]?.objects.find((obj) => obj.id === STONE);
 /** 計數石點了幾下（存在本機的 pixel-postmortem-keep，讀一次就記在這裡）。 @type {number | null} */
 let stoneCache = null;
 /** @param {Ctx} ctx */
@@ -285,7 +297,7 @@ function saveRun(ctx) {
 function revealStone(ctx) {
   revealAt = null;
   ctx.refreshObjects();
-  ctx.showToast?.(ctx.t('plaza.conclusionStone.hint'));
+  ctx.showToast?.(ctx.t('scene.sanctum.stoneRaised'));
 }
 
 /** 柱子的面板：原則、事件裡怎麼被忽略、對應的防線、相關的證據卡。 @param {Ctx} ctx @param {SceneObject} obj */
@@ -294,6 +306,10 @@ function openPillar(ctx, obj) {
   const pillar = pillars(ctx).find((p) => p.id === obj.zt);
   if (!pillar) return false;
   const base = `plaza.pillar.${pillar.id}`;
+  if (!evidenceReady(ctx)) {
+    ctx.say([t('scene.sanctum.missing', { n: missingEvidence(ctx) })], t(`${base}.title`));
+    return true;
+  }
   const built = new Set(lastBuilt(ctx.featureData('defend')) ?? []);
   /** @type {HTMLElement[]} */
   const nodes = [
@@ -366,7 +382,7 @@ function showReflection(ctx) {
   });
 }
 
-/** 謝幕：停表、列來源與授權；關掉回廣場自由逛。 @param {Ctx} ctx */
+/** 謝幕：停表、列來源與授權；關掉回神域。 @param {Ctx} ctx */
 function showCredits(ctx) {
   const t = ctx.t;
   const first = !finaleDone(ctx);
@@ -399,7 +415,7 @@ function showCredits(ctx) {
   nodes.push(assets, el('p', 'sheet-note', t('plaza.credits.musicNote')), el('p', 'credits-thanks', t('plaza.credits.thanks')));
   const end = () => {
     if (!first) return;
-    ctx.markInspected(FINALE, PLAZA);
+    ctx.markInspected(FINALE, SANCTUM);
     unlock(ctx, 'finale');
     if (fast) {
       unlock(ctx, 'fast-run');
@@ -522,9 +538,30 @@ function drawMarks(ctx, g, view) {
   g.restore();
 }
 
+/** 走到台階頂端就進神域。點門仍走原有的調查流程。 @param {Ctx} ctx */
+function enterShrineStep(ctx) {
+  const door = ctx.visible.find((obj) => obj.door?.to === SANCTUM);
+  if (!door) return;
+  const [x, y] = ctx.game.player.pos;
+  if (Math.abs(x - door.x) <= 14 && Math.abs(y - door.y) <= 4) ctx.interact(door);
+}
+
+/** 神域首次進場依證據進度提示。收齊再回來時會看到完整版本。 @param {Ctx} ctx */
+function greetSanctum(ctx) {
+  const ready = evidenceReady(ctx);
+  const flag = ready ? '__enter' : 'enter-missing';
+  if (ctx.game.inspected.has(inspectKey(SANCTUM, flag)) || ctx.dialog.open) return;
+  ctx.markInspected(flag);
+  const line = ready ? 'scene.sanctum.enterReady' : 'scene.sanctum.enterMissing';
+  ctx.say([ctx.t(line)], ctx.t('scene.sanctum.name'));
+}
+
 export default defineFeature({
   id: PLAZA,
-  scenes: { onEnterScene: [PLAZA], onInteract: [PLAZA], draw: [PLAZA], drawOptions: [PLAZA], objects: [PLAZA] },
+  scenes: {
+    onEnterScene: [PLAZA, SANCTUM], onLeaveScene: [SANCTUM], onInteract: [PLAZA, SANCTUM],
+    draw: [PLAZA, SANCTUM], drawOptions: [SANCTUM], objects: [SANCTUM],
+  },
 
   /** 打開頁面的時間（或網址的 ?now=）在 12/8 16:01 那一分鐘，就掛燈籠。 @param {Ctx} ctx */
   init(ctx) {
@@ -542,11 +579,11 @@ export default defineFeature({
     saveRun(ctx);
   },
 
-  /** 主線計時：遊戲在跑的時間都算（對話、看卡也算），謝幕停表。 @param {Ctx} ctx @param {{ now: number, dt: number }} info */
-  tick(ctx, { now, dt }) {
+  /** 主線計時：遊戲在跑的時間都算（對話、看卡也算），謝幕停表。 @param {Ctx} ctx @param {{ now: number, dt: number, frozen?: boolean }} info */
+  tick(ctx, { now, dt, frozen }) {
+    if (!frozen && ctx.game.sceneId === PLAZA) enterShrineStep(ctx);
     if (revealAt !== null && (now - revealAt >= GATHER_MS + RISE_MS || ctx.reduced())) {
-      if (ctx.game.sceneId === PLAZA) revealStone(ctx);
-      else revealAt = null;
+      revealStone(ctx);
     }
     if (run.done || run.untimed) return;
     run = addTime(run, dt * 1000);
@@ -563,8 +600,12 @@ export default defineFeature({
     saveRun(ctx);
   },
 
-  /** 進廣場：燈籠時間就提示一下、解開成就。 @param {Ctx} ctx */
+  /** 進神域給進度提示；進廣場若是燈籠時間就提示一下、解開成就。 @param {Ctx} ctx */
   onEnterScene(ctx) {
+    if (ctx.game.sceneId === SANCTUM) {
+      greetSanctum(ctx);
+      return;
+    }
     if (!lit) return;
     unlock(ctx, 'lanterns');
     if (!litToastShown) {
@@ -573,11 +614,15 @@ export default defineFeature({
     }
   },
 
+  onLeaveScene() {
+    revealAt = null;
+  },
+
   /** @param {Ctx} ctx @param {SceneObject} obj */
   onInteract(ctx, obj) {
     if (ctx.replaying()) return false;
+    if (ctx.game.sceneId === PLAZA) return obj.plaza === 'monument' && touchMonument(ctx, obj);
     if (obj.zt) return openPillar(ctx, obj);
-    if (obj.plaza === 'monument') return touchMonument(ctx, obj);
     if (obj.id === STONE) {
       if (revealAt === null && stoneReady(ctx)) playFinale(ctx);
       return true;
@@ -595,20 +640,25 @@ export default defineFeature({
 
   /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
-    if (lit) drawLanterns(g, view, Boolean(view.reduced));
+    if (ctx.game.sceneId === PLAZA) {
+      if (lit) drawLanterns(g, view, Boolean(view.reduced));
+      drawMarks(ctx, g, view);
+      return;
+    }
+    if (!evidenceReady(ctx)) return;
     const glows = ctx.visible.flatMap((obj) => {
       const pillar = obj.zt && pillars(ctx).find((p) => p.id === obj.zt);
       return pillar ? [{ obj, color: pillar.color, seen: pillarRead(ctx, obj.id) }] : [];
     });
     const height = (ctx.sprites?.frame(PILLAR_SPRITE)?.sh ?? 39) * (ctx.world.spriteScale ?? 1);
     drawPillarLights(g, view, glows, height, conclusionStone(ctx), revealAt === null ? null : Math.max(0, view.now - revealAt));
-    drawMarks(ctx, g, view);
   },
 
   /** 控制結論碑何時可調查與擋路，並給柱子換上各自顏色的圖。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
     if (list.some((obj) => obj.id === STONE) && (revealAt !== null || !stoneReady(ctx))) list = list.filter((obj) => obj.id !== STONE);
     if (!list.some((obj) => obj.zt && obj.sprite === PILLAR_SPRITE)) return list;
+    if (!evidenceReady(ctx)) return list.map((obj) => obj.zt ? { ...obj, gray: true, alpha: 0.7 } : obj);
     if (!preparePillars(ctx)) return list;
     return list.map((obj) => {
       const name = obj.zt && obj.sprite === PILLAR_SPRITE ? pillarSprite(obj.zt) : null;
@@ -624,7 +674,10 @@ export default defineFeature({
         run: { ...run },
         lanterns: lit,
         stone: stoneCount(cfg(ctx).stoneStart ?? 0, stoneClicks(ctx)),
-        pillars: finaleDone(ctx) ? pillars(ctx).length : pillarsSeen(ctx.game.inspected, pillars(ctx)),
+      },
+      sanctum: {
+        missing: missingEvidence(ctx),
+        pillars: stoneRecorded(ctx) ? pillars(ctx).length : pillarsSeen(ctx.game.inspected, pillars(ctx)),
         conclusion: revealAt !== null ? (now - revealAt < GATHER_MS ? 'gathering' : 'rising') : stoneReady(ctx) ? 'ready' : 'hidden',
         finale: finaleDone(ctx),
       },

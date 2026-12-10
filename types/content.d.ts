@@ -284,7 +284,7 @@ export interface SceneObject {
    */
   record?: string;
   /**
-   * 廣場的紀念碑、結論碑（`monument`、`conclusion`）
+   * 廣場的紀念碑（`monument`）
    */
   plaza?: string;
   /**

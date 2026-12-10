@@ -43,7 +43,8 @@
       "platformdb": "Zeabur Platform Database",
       "causes": "Impact & Root Causes",
       "defend": "Your Turn to Defend",
-      "plaza": "Festival Plaza"
+      "plaza": "Festival Plaza",
+      "sanctum": "Hilltop Sanctuary"
     },
     "items": {
       "note": "Tap an item to hold it up. Tap it again to put it away.",

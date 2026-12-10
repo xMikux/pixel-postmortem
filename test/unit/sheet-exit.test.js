@@ -201,8 +201,8 @@ function realCtx(extra = {}) {
   const store = {};
   const ctx = {
     content, t: zh.t, sheet, replaying: () => false, persist() {},
-    game: { inspected: new Set(), cards: [], sceneId: 'plaza' },
-    markInspected: (id, scene = 'plaza') => ctx.game.inspected.add(`${scene}/${id}`),
+    game: { inspected: new Set(), cards: Object.keys(content.cards), sceneId: 'sanctum' },
+    markInspected: (id, scene = ctx.game.sceneId) => ctx.game.inspected.add(`${scene}/${id}`),
     featureData: (id) => store[id], setFeatureData: (id, v) => { store[id] = v; },
     getSave: () => ({ lang: 'zh-TW', inspected: [], cards: [], ext: store }),
     keepStorage: { getItem: () => null, setItem() {}, removeItem() {} },
@@ -216,7 +216,7 @@ function realCtx(extra = {}) {
 describe('FX26：真的功能模組開的面板', () => {
   it('柱子：只有「知道了」，Esc＝按它', () => {
     const { ctx, sheet } = realCtx();
-    const pillar = content.scenes.plaza.objects.find((o) => o.zt);
+    const pillar = content.scenes.sanctum.objects.find((o) => o.zt);
     expect(plaza.onInteract(ctx, pillar, { now: 0 })).toBe(true);
     expect(sheet.kind).toBe('pillar');
     expect(exits()).toEqual([zh.t('plaza.pillar.ok')]);
@@ -226,12 +226,12 @@ describe('FX26：真的功能模組開的面板', () => {
 
   it('結論 → 反思題 → 謝幕：每一頁都只有底下一顆按鈕；Esc＝那顆（不再從結論直接跳到謝幕）', () => {
     const { ctx, sheet } = realCtx();
-    ctx.game.inspected = new Set(['plaza/pillar-verify', 'plaza/pillar-least']);
+    ctx.game.inspected = new Set(['sanctum/pillar-verify', 'sanctum/pillar-least']);
     plaza.onStart?.(ctx);
-    plaza.onInteract(ctx, content.scenes.plaza.objects.find((o) => o.id === 'pillar-assume'), { now: 0 });
-    sheet.dismiss(); // 第三根柱子：Esc＝「知道了」，回到廣場
+    plaza.onInteract(ctx, content.scenes.sanctum.objects.find((o) => o.id === 'pillar-assume'), { now: 0 });
+    sheet.dismiss(); // 第三根柱子：Esc＝「知道了」，回到神域
     expect(sheet.isOpen).toBe(false);
-    plaza.onInteract(ctx, content.scenes.plaza.objects.find((o) => o.id === 'conclusion-stone'), { now: 0 });
+    plaza.onInteract(ctx, content.scenes.sanctum.objects.find((o) => o.id === 'conclusion-stone'), { now: 0 });
     expect(sheet.kind).toBe('conclusion');
     expect(exits()).toEqual([zh.t('plaza.next')]);
     sheet.dismiss(); // Esc＝下一頁

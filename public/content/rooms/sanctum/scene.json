@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schema/scene.schema.json",
+  "name": "scene.sanctum.name",
+  "bg": "room-sanctum",
+  "walk": [[205, 145, 230, 44], [148, 184, 344, 80], [136, 215, 368, 37], [166, 257, 307, 25], [231, 276, 178, 35], [245, 306, 150, 46]],
+  "ambient": "fireflies",
+  "entry": [320, 298],
+  "objects": [
+    {"id": "pillar-verify", "sprite": "pillar", "x": 320, "y": 148, "foot": [18, 8], "labelOnTop": true, "labelOffset": [0, -65], "label": "plaza.pillar.verify.label", "zt": "verify", "lines": ["plaza.pillar.verify.seen"]},
+    {"id": "pillar-least", "sprite": "pillar", "x": 262, "y": 248, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.least.label", "zt": "least", "lines": ["plaza.pillar.least.seen"]},
+    {"id": "pillar-assume", "sprite": "pillar", "x": 378, "y": 248, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.assume.label", "zt": "assume", "lines": ["plaza.pillar.assume.seen"]},
+    {"id": "conclusion-stone", "sprite": "conclusion-stone", "x": 320, "y": 233, "foot": [26, 9], "labelOnTop": true, "label": "plaza.conclusionStone.label", "lines": ["scene.sanctum.stoneRaised"]},
+    {"id": "door-plaza", "sprite": "none", "x": 320, "y": 346, "mark": "exit", "dir": "down", "labelOffset": [0, -36], "label": "scene.plaza.name", "verb": "enter", "door": {"to": "plaza", "at": [320, 181]}}
+  ]
+}

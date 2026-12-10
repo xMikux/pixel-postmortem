@@ -371,12 +371,12 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
     globalThis.document = saved;
   });
 
-  it('祭典廣場調查柱子時，柱子面板只有「知道了」一顆按鈕（✕ 由 sheet 依按鈕自動藏）', () => {
+  it('山頂神域調查柱子時，柱子面板只有「知道了」一顆按鈕（✕ 由 sheet 依按鈕自動藏）', () => {
     globalThis.document = /** @type {any} */ (doc);
-    const pillar = content.scenes.plaza.objects.find((o) => o.zt);
+    const pillar = content.scenes.sanctum.objects.find((o) => o.zt);
     const shown = [];
     const ctx = {
-      t: zh.t, content, game: { inspected: new Set(), cards: [], sceneId: 'plaza' },
+      t: zh.t, content, game: { inspected: new Set(), cards: Object.keys(content.cards), sceneId: 'sanctum' },
       replaying: () => false, markInspected() {}, featureData: () => undefined, setFeatureData() {},
       sheet: { showPanel: (opts) => shown.push(opts) },
     };

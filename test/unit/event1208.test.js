@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
+import { inWalk } from '../../public/js/engine/world.js';
 import feature, {
   ACHIEVEMENT, EVENT_ID, PAGES, addSeen, allSeen, averageEggs, binRows, checkEvent, cleanSeen, eggLabel, flip,
   formatCount, formatPercent, photoFiles, rankEggs, sceneRate,
@@ -304,11 +305,7 @@ describe('接線', () => {
     const ema = scene.objects.filter((o) => o.record === EVENT_ID);
     expect(ema).toHaveLength(1);
     expect(ema[0].sprite).toBe('prop-ema');
-    const [x, y, w, h] = scene.walk;
-    expect(ema[0].x).toBeGreaterThan(x);
-    expect(ema[0].x).toBeLessThan(x + w);
-    expect(ema[0].y).toBeGreaterThanOrEqual(y);
-    expect(ema[0].y).toBeLessThan(y + h);
+    expect(inWalk([ema[0].x, ema[0].y], scene)).toBe(true);
     for (const other of scene.objects) {
       if (other === ema[0] || other.sprite === 'none') continue;
       expect(Math.hypot(other.x - ema[0].x, other.y - ema[0].y), other.id).toBeGreaterThan(48);

@@ -112,7 +112,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+u+s"
+     "plaza+u+s",
+     "sanctum+u"
     ]
    }
   ],
@@ -157,7 +158,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+u+s"
+     "plaza+u+s",
+     "sanctum+u"
     ]
    }
   ],
@@ -252,6 +254,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }
@@ -298,6 +301,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }
@@ -375,7 +379,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+s"
+     "plaza+s",
+     "sanctum"
     ]
    }
   ],
@@ -420,7 +425,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+s"
+     "plaza+s",
+     "sanctum"
     ]
    }
   ],
@@ -500,7 +506,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+s"
+     "plaza+s",
+     "sanctum"
     ]
    }
   ],
@@ -546,6 +553,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u"
     ]
    }
@@ -623,7 +631,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+s"
+     "plaza+s",
+     "sanctum"
     ]
    }
   ],
@@ -668,7 +677,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza+s"
+     "plaza+s",
+     "sanctum"
     ]
    }
   ],
@@ -756,6 +766,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }
@@ -802,6 +813,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }
@@ -879,7 +891,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza"
+     "plaza",
+     "sanctum"
     ]
    }
   ],
@@ -924,7 +937,8 @@
    {
     "id": "epilogue",
     "rooms": [
-     "plaza"
+     "plaza",
+     "sanctum"
     ]
    }
   ],
@@ -1017,6 +1031,7 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }
@@ -1063,6 +1078,149 @@
     "id": "epilogue",
     "rooms": [
      "plaza+s",
+     "sanctum",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "stations": [
+   "lobby",
+   "services"
+  ]
+ },
+ "v3-finale.json": {
+  "lang": "en",
+  "scene": "plaza",
+  "pos": [
+   320,
+   260
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+   "ev-nextchat"
+  ],
+  "achievements": {
+   "finale": 1765400000000
+  },
+  "collection": {
+   "cards": "1/18",
+   "eggs": "0/58",
+   "items": "0/23",
+   "gacha": "3/8",
+   "goldfish": "1/9",
+   "shoot": "0/6",
+   "omikuji": "2/10",
+   "record": "0/6",
+   "crate": "0/31",
+   "papers": "0/17"
+  },
+  "devroomVisited": true,
+  "prizes": {
+   "gacha": [
+    "padlock",
+    "oldcert",
+    "mfa"
+   ],
+   "omikuji": [
+    "daikichi",
+    "kyo"
+   ],
+   "goldfish": [
+    "red"
+   ]
+  },
+  "feats": [],
+  "map": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "sanctum",
+     "devroom+u+s"
+    ]
+   }
+  ],
+  "mapHere": [
+   {
+    "id": "prologue",
+    "rooms": [
+     "lobby+u"
+    ]
+   },
+   {
+    "id": "ch1",
+    "rooms": [
+     "services+u+s",
+     "cache+u",
+     "mgmt",
+     "cluster",
+     "proddb"
+    ]
+   },
+   {
+    "id": "interlude",
+    "rooms": [
+     "interlude"
+    ]
+   },
+   {
+    "id": "ch2",
+    "rooms": [
+     "octgate",
+     "octcluster",
+     "platformdb"
+    ]
+   },
+   {
+    "id": "review",
+    "rooms": [
+     "causes",
+     "defend"
+    ]
+   },
+   {
+    "id": "epilogue",
+    "rooms": [
+     "plaza+s",
+     "sanctum",
      "devroom+u+s"
     ]
    }

@@ -7,6 +7,7 @@
     "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",
     "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/build-version.test.js", "test/unit/update-check.test.js",
     "test/e2e/routes/05-scene-editor.js", "test/e2e/routes/06-version.js", "test/e2e/routes/07-mobile-joystick.js",
-    "test/e2e/routes/08-english-entry.js", "test/helpers/png.js"
+    "test/e2e/routes/08-english-entry.js", "test/e2e/routes/09-causes-rooftop.js",
+    "test/unit/sanctum.test.js", "test/helpers/png.js"
   ]
 }

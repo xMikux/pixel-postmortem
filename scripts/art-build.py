@@ -47,7 +47,7 @@ manifest = {}
 # emotes：原版後來加了 smile、laugh、flower、sparkle 四格（共 13 格），那四格不是這支腳本畫的；
 # 這支腳本只畫得出前 9 格，所以保留提交的成品，不覆蓋。
 ROOMS_KEPT = tuple('room-' + k for k in ('lobby', 'services', 'cache', 'mgmt', 'cluster', 'interlude', 'octgate', 'octcluster',
-                                         'defend', 'festival', 'proddb'))
+                                         'defend', 'festival', 'proddb', 'rooftop', 'sanctum'))
 KEEP = ('parcel', 'prop-box', 'prop-ema', 'prop-mailbox', 'emotes',
         # 公開版各 Task 直接從 art/raw3/ 複製進來的成品（Task I1 補列）。count-stone 與 pillar 改由下面「raw3 的計數石與柱子」產生，不在這裡。
         'door-locked', 'door-open', 'egg-spot', 'monument', 'pedestal', 'shadow', 'wall-unfinished',
@@ -209,7 +209,7 @@ for k in ('robot', 'bug', 'ghost', 'packet'):
                                           for i in range(manifest[key + '-walk']['frames'])]
 
 # ── 房間：640×360 ──
-# 只剩 platformdb 由舊稿產生；其他十一張是原版提交的重繪版，列在 KEEP 的 ROOMS_KEPT，這裡不碰。
+# 只剩 platformdb 由舊稿產生；十三張重繪成品，列在 KEEP 的 ROOMS_KEPT，這裡不碰。
 save(load('pro-platformdb', RAW2), 'room-platformdb')
 
 # 結局：黎明版的大廳

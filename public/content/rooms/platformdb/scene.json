@@ -8,7 +8,7 @@
   "objects": [
     {"id": "fragment", "sprite": "fragment", "x": 200, "y": 290, "label": "obj.fragment.label", "solid": false, "fragment": true, "lines": ["replay.platformdb.intro1", "replay.platformdb.intro2"]},
     {"id": "door-octcluster", "sprite": "none", "x": 320, "y": 340, "mark": "exit", "dir": "down", "label": "obj.doorOctcluster2.label", "labelOffset": [0, -40], "verb": "enter", "door": {"to": "octcluster", "at": [524, 252]}},
-    {"id": "door-impact", "sprite": "none", "x": 556, "y": 262, "mark": "mat", "markSprite": "door-mark-scifi-pad", "dir": "right", "tint": "cyan", "label": "obj.doorImpact.label", "verb": "enter", "door": {"to": "causes", "at": [320, 300], "requires": "platformdb"}},
+    {"id": "door-impact", "sprite": "none", "x": 556, "y": 262, "mark": "mat", "markSprite": "door-mark-scifi-pad", "dir": "right", "tint": "cyan", "label": "obj.doorImpact.label", "verb": "enter", "door": {"to": "causes", "at": [323, 270], "requires": "platformdb"}},
     {"id": "clue-fork", "sprite": "twinkle", "x": 470, "y": 300, "label": "dragon.clues.fork.label", "solid": false, "dragon": true, "speaker": "dragon.clues.fork.label", "lines": ["dragon.clues.fork.body"]}
   ],
   "replay": {

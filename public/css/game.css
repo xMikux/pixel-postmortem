@@ -106,7 +106,15 @@ button:disabled { cursor: default; }
 @media (max-width: 520px) {
   #tip { display: none; }
   #tipbar { gap: 6px; padding: 0 6px; }
-  #scene-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  #scene-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 1.12;
+  }
   #menu-btn, #map-btn, #bag-btn { padding: 0 8px; font-size: 14px; }
 }
 #dock {

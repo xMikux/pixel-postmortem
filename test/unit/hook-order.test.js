@@ -255,7 +255,8 @@ describe('scenes：只在某些場景呼叫', () => {
 describe('拿掉的 sceneId 判斷改成 scenes 宣告：別的場景不呼叫、那個場景照常呼叫', () => {
   /** [模組, 掛鉤, 場景]：模組裡原本開頭寫 `if (ctx.game.sceneId !== X) return` 的掛鉤 */
   const MOVED = [
-    [plaza, 'onEnterScene', 'plaza'], [plaza, 'onInteract', 'plaza'], [plaza, 'draw', 'plaza'], [plaza, 'objects', 'plaza'],
+    [plaza, 'onEnterScene', 'plaza'], [plaza, 'onEnterScene', 'sanctum'], [plaza, 'onInteract', 'plaza'],
+    [plaza, 'draw', 'plaza'], [plaza, 'drawOptions', 'sanctum'], [plaza, 'objects', 'sanctum'],
     [causes, 'onEnterScene', 'causes'], [causes, 'onInteract', 'causes'], [causes, 'draw', 'causes'],
     [defense, 'objects', 'defend'], [defense, 'onInteract', 'defend'], [defense, 'draw', 'defend'],
     [festival, 'objects', 'plaza'],
@@ -272,7 +273,7 @@ describe('拿掉的 sceneId 判斷改成 scenes 宣告：別的場景不呼叫�
     spies.push(spy);
     const reg = createRegistry([feature]);
     const fire = () => reg[HOOKS[hook]](hook, HOOKS[hook] === 'pipe' ? [] : {}, {});
-    for (const other of ['lobby', 'interlude', scene === 'plaza' ? 'causes' : 'plaza']) {
+    for (const other of ['lobby', 'interlude']) {
       if (other === scene) continue;
       reg.setContext(ctxIn(other));
       fire();

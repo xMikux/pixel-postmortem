@@ -418,7 +418,7 @@ export function drawScene(ctx, game, sprites, view, styleLabel) {
   drawFloats(f, hero); //                             6. 浮字
   const tagTop = drawHeadTags(f, hero); //            7. 暱稱與龍的碎念
   drawBubble(f, hero, tagTop); //                     8. 表情泡泡
-  // 9. labelOnTop 的標籤（主線的東西，例如廣場的三根柱子）：畫在角色、名牌、舉著的道具之上，不調淡（Task FX17，T2 N10）
+  // 9. labelOnTop 的標籤（例如神域的三根柱子）：畫在角色、名牌、舉著的道具之上，不調淡（Task FX17，T2 N10）
   for (const { obj, label } of painter.shown) if (obj.labelOnTop) painter.paint(obj, label, true);
 }
 
@@ -476,7 +476,7 @@ function drawMarker(f) {
  * @param {Frame} f
  */
 function collectObjects(f, includeFarDoors = false) {
-  const { objects, sprites, spriteScale, now, player, view, rdef } = f;
+  const { objects, player, view, rdef } = f;
   /** @type {Entity[]} */
   const entities = [];
   /** @type {{ obj: SceneObject, label: string }[]} */
@@ -486,24 +486,12 @@ function collectObjects(f, includeFarDoors = false) {
   /** @type {{ x: number, topY: number, ratio: number, color: string }[]} */
   const bars = [];
   for (const obj of objects) {
-    const look = /** @type {{ sprite: string, label: string, alpha: number, clock?: number }} */ (
-      obj.act ? lookOf(obj, now, sprites?.meta) : { sprite: obj.sprite, label: obj.label, alpha: obj.alpha ?? 1 }); // alpha：物件的選填欄位（Task FX22）
-    let fr = null;
-    let [w, h] = obj.mark === 'mat' ? matSize(obj, sprites, spriteScale) : [NONE_ELLIPSE_W, NONE_ELLIPSE_OFFSET_Y + NONE_ELLIPSE_H / 2];
-    if (look.sprite !== 'none') {
-      fr = sprites?.frame?.(look.sprite, look.clock ?? now) ?? null;
-      w = (fr ? fr.sw : 20) * spriteScale;
-      h = (fr ? fr.sh : 20) * spriteScale;
-    }
+    const { look, fr, w, h } = objectDisplay(f, obj);
     const topY = obj.y - h;
     tops.set(obj.id, topY);
     if (look.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, view.focus?.id))) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤（Task FX17）
-    if (obj.act && Number.isFinite(obj.maxHp) && !obj.cleared) {
-      const ratio = /** @type {number} */ (obj.hp) / /** @type {number} */ (obj.maxHp); // 有 maxHp 的重播物件都有 hp
-      bars.push({ x: obj.x, topY, ratio, color: ratio < 0.5 ? COLORS.gold : COLORS.lime });
-    } else if (obj.act && obj.searched && !obj.done && !obj.cleared && rdef?.clicks) {
-      bars.push({ x: obj.x, topY, ratio: obj.searched / rdef.clicks, color: COLORS.gold });
-    }
+    const bar = objectBar(obj, topY, rdef?.clicks);
+    if (bar) bars.push(bar);
     entities.push({
       y: obj.door && obj.mark === 'mat' ? -Infinity : obj.y, // 地墊是地板上的東西，畫在所有角色、物件底下
       tie: 1,
@@ -511,6 +499,29 @@ function collectObjects(f, includeFarDoors = false) {
     });
   }
   return { entities, labels, tops, bars };
+}
+
+/** @param {Frame} f @param {SceneObject} obj */
+function objectDisplay({ sprites, spriteScale, now }, obj) {
+  const look = /** @type {{ sprite: string, label: string, alpha: number, clock?: number }} */ (
+    obj.act ? lookOf(obj, now, sprites?.meta) : { sprite: obj.sprite, label: obj.label, alpha: obj.alpha ?? 1 });
+  if (look.sprite === 'none') {
+    const [w, h] = obj.mark === 'mat' ? matSize(obj, sprites, spriteScale) : [NONE_ELLIPSE_W, NONE_ELLIPSE_OFFSET_Y + NONE_ELLIPSE_H / 2];
+    return { look, fr: null, w, h };
+  }
+  const fr = sprites?.frame?.(look.sprite, look.clock ?? now) ?? null;
+  return { look, fr, w: (fr ? fr.sw : 20) * spriteScale, h: (fr ? fr.sh : 20) * spriteScale };
+}
+
+/** @param {SceneObject} obj @param {number} topY @param {number} [clicks] */
+function objectBar(obj, topY, clicks) {
+  if (!obj.act || obj.cleared) return null;
+  if (Number.isFinite(obj.maxHp)) {
+    const ratio = /** @type {number} */ (obj.hp) / /** @type {number} */ (obj.maxHp);
+    return { x: obj.x, topY, ratio, color: ratio < 0.5 ? COLORS.gold : COLORS.lime };
+  }
+  if (obj.searched && !obj.done && clicks) return { x: obj.x, topY, ratio: obj.searched / clicks, color: COLORS.gold };
+  return null;
 }
 
 /**

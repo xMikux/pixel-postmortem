@@ -6,7 +6,7 @@
     {"id": "all-combos", "title": "ach.allCombos.title", "body": "ach.allCombos.body", "room": "defend", "icon": "all-combos", "tier": "hard"},
     {"id": "walls", "title": "ach.walls.title", "body": "ach.walls.body", "room": "defend", "icon": "walls"},
     {"id": "stone-100", "title": "ach.stone100.title", "body": "ach.stone100.body", "room": "plaza", "icon": "stone-100"},
-    {"id": "finale", "title": "ach.finale.title", "body": "ach.finale.body", "room": "plaza", "icon": "finale"},
+    {"id": "finale", "title": "ach.finale.title", "body": "ach.finale.body", "room": "sanctum", "icon": "finale"},
     {"id": "lanterns", "title": "ach.lanterns.title", "body": "ach.lanterns.body", "room": "plaza", "icon": "lanterns"},
     {"id": "record-1208", "title": "ach.record1208.title", "body": "ach.record1208.body", "room": "plaza", "icon": "record-1208"},
     {"id": "eggs-37", "title": "ach.eggs37.title", "body": "ach.eggs37.body", "icon": "eggs-37", "tier": "hard"},

@@ -14,7 +14,7 @@
     "toys": {
       "can": {"sprite": "hat-can", "ms": 60000, "sink": 2}
     },
-    "scenes": ["lobby", "services", "cache", "mgmt", "cluster", "proddb", "interlude", "octgate", "octcluster", "platformdb", "causes", "defend", "plaza"],
+    "scenes": ["lobby", "services", "cache", "mgmt", "cluster", "proddb", "interlude", "octgate", "octcluster", "platformdb", "causes", "defend", "plaza", "sanctum"],
     "list": [
       {"id": "vending", "scene": "lobby", "x": 132, "y": 168, "toy": "can"},
       {"id": "lamp", "scene": "lobby", "x": 566, "y": 228},
@@ -77,10 +77,10 @@
 
       {"id": "thanks", "scene": "plaza", "x": 238, "y": 156},
       {"id": "takoyaki", "scene": "plaza", "x": 80, "y": 152},
-      {"id": "torii", "scene": "plaza", "x": 362, "y": 152},
       {"id": "wifi", "scene": "plaza", "x": 28, "y": 160},
       {"id": "nobori", "scene": "plaza", "x": 167, "y": 150},
       {"id": "teamend", "scene": "plaza", "x": 540, "y": 152},
+      {"id": "torii", "scene": "sanctum", "x": 478, "y": 145},
 
       {"id": "bug", "group": "roaming", "runner": true},
 

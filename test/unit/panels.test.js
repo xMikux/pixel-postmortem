@@ -16,14 +16,14 @@ describe('地圖：列出全部房間', () => {
   it('每個有門通得到的場景都在地圖上，各出現一次', () => {
     const ids = rooms(mapGroups(content, [], 'lobby')).map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ['lobby', ...content.flow.map((e) => e.room), 'causes', 'defend', 'plaza']) expect(ids).toContain(id);
+    for (const id of ['lobby', ...content.flow.map((e) => e.room), 'causes', 'defend', 'plaza', 'sanctum']) expect(ids).toContain(id);
     expect(ids).not.toContain('next');
   });
 
   it('不在 flow 的祭典廣場排在最後一組（尾聲）', () => {
     const groups = mapGroups(content, [], 'lobby');
     expect(groups.at(-1).id).toBe(EPILOGUE);
-    expect(groups.at(-1).rooms.map((r) => r.id)).toEqual(['plaza']);
+    expect(groups.at(-1).rooms.map((r) => r.id)).toEqual(['plaza', 'sanctum']);
     expect(groups[0].id).toBe('prologue');
   });
 
@@ -32,12 +32,14 @@ describe('地圖：列出全部房間', () => {
     expect(room(groups, 'lobby').unlocked).toBe(true);
     expect(room(groups, 'lobby').here).toBe(true);
     expect(room(groups, content.flow[0].room).unlocked).toBe(true);
-    for (const id of ['causes', 'defend', 'plaza']) expect(room(groups, id).unlocked).toBe(false);
+    for (const id of ['causes', 'defend', 'plaza', 'sanctum']) expect(room(groups, id).unlocked).toBe(false);
   });
 
   it('祭典廣場在換你防守解完後才解開（跟 defend 的門一樣）', () => {
     expect(offFlowUnlocked(content, flowCards('causes'), 'plaza')).toBe(false);
     expect(offFlowUnlocked(content, flowCards('defend'), 'plaza')).toBe(true);
+    expect(offFlowUnlocked(content, flowCards('causes'), 'sanctum')).toBe(false);
+    expect(offFlowUnlocked(content, flowCards('defend'), 'sanctum')).toBe(true);
     const groups = mapGroups(content, allCards, 'plaza');
     expect(room(groups, 'plaza')).toEqual({ id: 'plaza', unlocked: true, solved: false, here: true });
     expect(room(groups, 'defend').solved).toBe(true);

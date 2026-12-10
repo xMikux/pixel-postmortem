@@ -114,8 +114,8 @@ describe('第 1 版 → 第 2 版', () => {
   });
 
   it('缺欄位、壞掉的欄位、內容檔沒有 prizes：照樣轉，不丟錯', () => {
-    expect(step({}).v).toBe(2);
-    expect(step({ inspected: 'x', ext: 5 })).toMatchObject({ v: 2, inspected: [], ext: 5 });
+    expect(step({}).v).toBe(SAVE_VERSION);
+    expect(step({ inspected: 'x', ext: 5 })).toMatchObject({ v: SAVE_VERSION, inspected: [], ext: 5 });
     expect(migrateSave({ v: 1, ext: { stalls: { collected: { gacha: [0] } } } }, { scenes: {} })?.data?.ext.stalls).toEqual({ collected: { gacha: [0] } });
     expect(parseSave(JSON.stringify({ v: 1, scene: 'lobby', inspected: ['plaza/__enter'] }), { scenes: { lobby: { walk: [0, 0, 640, 360] } } })?.inspected)
       .toEqual(['plaza/__enter', 'visited/plaza']);

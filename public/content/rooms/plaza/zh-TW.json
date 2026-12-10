@@ -4,7 +4,7 @@
     "plaza": {
       "name": "祭典廣場",
       "enter1": "攻擊者走了，祭典還在。這裡是祭典廣場。",
-      "enter2": "廣場上有三根零信任的柱子，各記著一個在事件裡被忽略的原則。看完三根後，調查升起的結論碑就能看謝幕。"
+      "enter2": "走上廣場北側的神社台階，就能到山頂神域。三根零信任的柱子在那裡等你。"
     }
   },
   "plaza": {
@@ -56,8 +56,7 @@
       "now": "現在是 {n}。"
     },
     "conclusionStone": {
-      "label": "結論碑",
-      "hint": "柱子中間升起了結論碑。調查它就能看謝幕。"
+      "label": "結論碑"
     },
     "doorDefend": {
       "label": "回防守房間"
@@ -91,8 +90,8 @@
       "license": "授權全文",
       "track": "{name}（{license}）",
       "musicNote": "CC BY 4.0 的曲子轉成 MP3、調整過音量（授權：creativecommons.org/licenses/by/4.0）。",
-      "thanks": "謝謝你走到這裡。廣場可以繼續逛。",
-      "back": "回到廣場",
+      "thanks": "謝謝你走到這裡。接下來可以留在神域，也可以下山逛祭典。",
+      "back": "回到山頂神域",
       "ref": {
         "migration": "Zeabur〈Zeabur 服務遷移、退款與資安事件申請說明〉（2026-10-22）",
         "followUp": "Zeabur〈Zeabur 10 月資安事件後續處理說明〉（2026-10-28）",

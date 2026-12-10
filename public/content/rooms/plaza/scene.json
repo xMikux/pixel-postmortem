@@ -2,15 +2,11 @@
   "$schema": "../../schema/scene.schema.json",
   "name": "scene.plaza.name",
   "bg": "room-festival",
-  "walk": [40, 185, 560, 150],
+  "walk": [[40, 185, 560, 150], [306, 126, 28, 62]],
   "ambient": "fireworks",
   "entry": [320, 318],
   "enterLines": ["scene.plaza.enter1", "scene.plaza.enter2"],
   "objects": [
-    {"id": "pillar-verify", "sprite": "pillar", "x": 184, "y": 279, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.verify.label", "zt": "verify", "lines": ["plaza.pillar.verify.seen"]},
-    {"id": "pillar-least", "sprite": "pillar", "x": 255, "y": 241, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.least.label", "zt": "least", "lines": ["plaza.pillar.least.seen"]},
-    {"id": "pillar-assume", "sprite": "pillar", "x": 431, "y": 260, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.assume.label", "zt": "assume", "lines": ["plaza.pillar.assume.seen"]},
-    {"id": "conclusion-stone", "sprite": "conclusion-stone", "x": 336, "y": 255, "foot": [26, 9], "labelOnTop": true, "label": "plaza.conclusionStone.label", "plaza": "conclusion", "lines": ["plaza.conclusionStone.hint"]},
     {"id": "monument", "sprite": "monument", "x": 97, "y": 321, "foot": [36, 10], "lateLabel": true, "label": "plaza.monument.label", "plaza": "monument", "lines": ["plaza.monument.l1", "plaza.monument.l2", "plaza.monument.count", "plaza.monument.now"]},
     {"id": "ema", "sprite": "prop-ema", "x": 475, "y": 191, "foot": [40, 8], "lateLabel": true, "label": "event1208.ema.label", "record": "event1208", "lines": ["event1208.ema.l1"]},
     {"id": "stall-goldfish", "sprite": "goldfish-tub", "x": 118, "y": 232, "foot": [32, 14], "labelOffset": [0, -68], "lateLabel": true, "label": "stalls.goldfish.label", "lines": ["stalls.goldfish.l1", "stalls.goldfish.l2", "stalls.goldfish.l3", "stalls.goldfish.l4"], "toy": {"emote": "note", "fx": "splash", "prize": "goldfish", "win": [0, 3]}},
@@ -23,6 +19,7 @@
     {"id": "festival-chest", "sprite": "chest-open", "x": 612, "y": 246, "lateLabel": true, "label": "stalls.chest.label", "lines": ["stalls.chest.l1"], "toy": {"emote": "dots"}},
     {"id": "festival-admin", "sprite": "admin", "x": 612, "y": 319, "lateLabel": true, "label": "stalls.admin.label", "lines": ["stalls.admin.l1"], "toy": {"emote": "sweat"}},
     {"id": "festival-cloud", "sprite": "cloud", "x": 229, "y": 322, "lateLabel": true, "label": "stalls.cloud.label", "lines": ["stalls.cloud.l1"], "toy": {"emote": "heart"}},
+    {"id": "door-sanctum", "sprite": "none", "x": 320, "y": 128, "mark": "exit", "dir": "up", "labelOffset": [0, -47], "label": "scene.sanctum.name", "verb": "enter", "door": {"to": "sanctum", "at": [320, 298]}},
     {"id": "door-defend", "sprite": "none", "x": 320, "y": 318, "mark": "mat", "dir": "down", "labelOffset": [0, -39], "label": "plaza.doorDefend.label", "verb": "enter", "door": {"to": "defend", "at": [359, 182]}}
   ]
 }

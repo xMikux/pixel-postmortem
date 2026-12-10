@@ -4,7 +4,7 @@
     "plaza": {
       "name": "Festival Plaza",
       "enter1": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza.",
-      "enter2": "Three Zero Trust pillars stand here, each marking a principle the incident ignored. After visiting all three, inspect the stone that rises to see the conclusion and credits."
+      "enter2": "Take the shrine steps at the north end of the plaza to reach the Hilltop Sanctuary. The three Zero Trust pillars are waiting there."
     }
   },
   "plaza": {
@@ -56,8 +56,7 @@
       "now": "It's now at {n}."
     },
     "conclusionStone": {
-      "label": "Conclusion Stone",
-      "hint": "The Conclusion Stone rose between the pillars. Inspect it to see the conclusion and credits."
+      "label": "Conclusion Stone"
     },
     "doorDefend": {
       "label": "Back to the Defense Room"
@@ -91,8 +90,8 @@
       "license": "License text",
       "track": "{name} ({license})",
       "musicNote": "The CC BY 4.0 tracks were converted to MP3 and had their loudness adjusted (license: creativecommons.org/licenses/by/4.0).",
-      "thanks": "Thanks for making it this far. Feel free to keep exploring the plaza.",
-      "back": "Back to the plaza",
+      "thanks": "Thanks for making it this far. Stay a while in the sanctuary or head back down to the festival.",
+      "back": "Back to the sanctuary",
       "ref": {
         "migration": "Zeabur, \"Service migration, refunds, and security incident claims\" (Oct 22, 2026; in Chinese)",
         "followUp": "Zeabur, \"Follow-up on the October security incident\" (Oct 28, 2026; in Chinese)",

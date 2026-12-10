@@ -8,7 +8,7 @@ export default {
   async run({ browser, url, outDir }) {
     const save = makeSave({
       scene: 'plaza', pos: [380, 260], cards: 'all',
-      inspected: ['lobby/guide', 'visited/plaza', 'plaza/finale'],
+      inspected: ['lobby/guide', 'visited/plaza', 'sanctum/finale'],
       ext: { achievements: { finale: 1765400000000 } },
     });
     const { page, context, errors } = await openGame(browser, url, { save });

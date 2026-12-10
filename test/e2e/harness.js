@@ -13,6 +13,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { SAVE_VERSION } from '../../public/js/game/save.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const SAVE_KEY = 'pixel-postmortem-save';
@@ -290,20 +291,20 @@ export async function shot(page, dir, name, options = {}) {
   return file;
 }
 
-/** 主線全部的證據卡 id（content/index.json 的 flow）。 */
+/** 主線全部的證據卡 id（content/index.json 的 flow）。 @returns {string[]} */
 export function allCards() {
   const index = JSON.parse(readFileSync(path.join(ROOT, 'public/content/index.json'), 'utf8'));
   return index.flow.flatMap((/** @type {{ cards: string[] }} */ step) => step.cards);
 }
 
 /**
- * 組一份最新版（v2）的存檔，給「先站在後半段」的路線用（存檔格式見 docs/architecture.md 第 7 節）。
+ * 組一份最新版的存檔，給「先站在後半段」的路線用（存檔格式見 docs/architecture.md 第 7 節）。
  * cards 給 'all' 就是主線全部證據卡（所有房間都解開）。
  * @param {{ scene?: string, pos?: [number, number], cards?: string[] | 'all', inspected?: string[], ext?: object, lang?: string, kind?: string, name?: string }} [o]
  */
 export function makeSave(o = {}) {
   return {
-    v: 2,
+    v: SAVE_VERSION,
     lang: o.lang ?? 'zh-TW',
     scene: o.scene ?? 'lobby',
     pos: o.pos ?? [320, 268],

@@ -363,7 +363,7 @@ describe('設定面板的說明句（display.js）', () => {
 });
 
 describe('底邊單一出口的名牌（labelOffset）', () => {
-  const DOORS = [['services', 'door-lobby', [320, 334]], ['cache', 'door-services', [318, 318]], ['causes', 'door-platformdb', [320, 346]]];
+  const DOORS = [['services', 'door-lobby', [320, 334]], ['cache', 'door-services', [318, 318]], ['causes', 'door-platformdb', [323, 322]]];
   // 標籤的世界座標框：中心 x＋dx、上緣 y＋2＋dy；字寬估大一點（中文 8、英數 5，左右 padding 4）、高 11
   const box = (o, label) => {
     const [dx, dy] = o.labelOffset ?? [0, 0];
@@ -398,7 +398,7 @@ describe('底邊單一出口的名牌（labelOffset）', () => {
       }
     });
 
-    it(`${sceneId} 的 ${doorId}：門本身沒有搬`, () => {
+    it(`${sceneId} 的 ${doorId}：門在背景出口上`, () => {
       expect([door.x, door.y]).toEqual(at);
     });
   }

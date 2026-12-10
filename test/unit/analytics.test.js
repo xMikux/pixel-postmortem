@@ -343,6 +343,16 @@ describe('匿名事件的頁面生命週期', () => {
     expect(events('achievement_unlocked').map(({ ach }) => ach)).toEqual(labels);
     expect(events('finale_reached').map(({ eggs }) => eggs)).toEqual(labels);
   });
+
+  it('進過山頂神域會計入場景級距，只送級距與結束原因', () => {
+    const page = setup();
+    page.ctx.track?.('game_started', { mode: 'new' });
+    for (const sceneId of Object.keys(content.scenes)) {
+      analytics.onEnterScene?.(page.ctx, { sceneId, replaying: false, from: 'lobby', reason: 'travel' });
+    }
+    page.hide();
+    expect(page.events('play_summarized')).toEqual([{ inputs: '0', distance: '<1', rooms: '15+', end: 'hidden' }]);
+  });
 });
 
 describe('遊玩動作與存檔', () => {

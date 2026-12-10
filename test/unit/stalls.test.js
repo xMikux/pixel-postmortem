@@ -22,7 +22,7 @@ const byId = (scene, id) => scene.objects.find((o) => o.id === id);
 /** 這個 Task 放進大廳、廣場（或搬動）的物件。 */
 const MINE = {
   lobby: ['sign-zeabur', 'sign-cloud', 'sign-container', 'sign-env', 'terminal', 'guide', 'lobby-chest', 'lobby-cloud', 'gacha', 'roomba'],
-  plaza: ['pillar-least', 'stall-goldfish', 'stall-shoot', 'stall-omikuji',
+  plaza: ['stall-goldfish', 'stall-shoot', 'stall-omikuji',
     'taiko', 'wishpond', 'festival-vending', 'festival-bot', 'festival-chest', 'festival-admin', 'festival-cloud'],
 };
 
@@ -279,12 +279,12 @@ describe('大廳與廣場的內容', () => {
     expect(plaza.objects.filter((o) => /^sign-/.test(o.id))).toHaveLength(0);
   });
 
-  it('廣場：攤位都在，撈金魚是獨立的金魚桶（Task FX12），抽籤對準背景的籤筒', () => {
+  it('廣場：攤位都在，撈金魚是獨立的金魚桶（Task FX12），抽籤對準背景籤筒', () => {
     const ids = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot', 'festival-chest',
       'festival-admin', 'festival-cloud'];
     for (const id of ids) expect(byId(plaza, id), id).toBeTruthy();
     expect(byId(plaza, 'stall-omikuji').toy.prize).toBe('omikuji'); // Task FX15：十種籤在獎池裡
-    // 金魚桶在原本背景上的盆子前面（x 90–150）；籤筒 (302,144,36,40)：互動點在它正下方一帶
+    // 金魚桶放在盆子前方，籤筒點選範圍對齊背景。
     const fish = byId(plaza, 'stall-goldfish');
     expect(fish.x).toBeGreaterThanOrEqual(90);
     expect(fish.x).toBeLessThanOrEqual(150);
@@ -292,18 +292,27 @@ describe('大廳與廣場的內容', () => {
     expect(fish.hitRect).toBeUndefined();
     expect(fish.solid).not.toBe(false);
     const omikuji = byId(plaza, 'stall-omikuji');
-    expect(omikuji.x).toBeGreaterThanOrEqual(290);
-    expect(omikuji.x).toBeLessThanOrEqual(345);
-    // 點桶子（中心與兩側）、籤筒本身就點得到（籤筒的 hitRect 蓋住背景上的那塊）
+    expect(omikuji).toMatchObject({ sprite: 'egg-spot', solid: false, hitRect: [302, 144, 36, 40] });
+    // 在圖的中心和兩側都點得到金魚桶。
     const all = [...plaza.objects, ...sceneEggObjects(content, 'plaza')];
     for (const pt of [[118, 210], [104, 206], [132, 206], [118, 194], [118, 222]]) {
       expect(pickObject(pt, all, content.world.tapRadius, heightOf)?.id, JSON.stringify(pt)).toBe('stall-goldfish');
     }
-    expect(pickObject([320, 160], plaza.objects, content.world.tapRadius, () => 1)?.id).toBe('stall-omikuji');
-    for (const obj of [omikuji, byId(plaza, 'stall-shoot')]) {
-      expect(obj.sprite).toBe('egg-spot'); // 背景上已經畫好，不畫圖也不畫金色圓圈
-      expect(obj.solid).toBe(false);
-    }
+    expect(pickObject([320, 164], all, content.world.tapRadius, heightOf)).toBe(omikuji);
+    expect(byId(plaza, 'stall-shoot')).toMatchObject({ sprite: 'egg-spot', solid: false });
+  });
+
+  it('神域入口和籤筒在點選交界與靠近調查時各自可選', () => {
+    const all = [...plaza.objects, ...sceneEggObjects(content, 'plaza')];
+    const gate = byId(plaza, 'door-sanctum');
+    const omikuji = byId(plaza, 'stall-omikuji');
+    expect(pickObject([320, 117], all, content.world.tapRadius, heightOf)).toBe(gate);
+    expect(pickObject([320, 143], all, content.world.tapRadius, heightOf)).toBe(gate);
+    expect(pickObject([320, 144], all, content.world.tapRadius, heightOf)).toBe(omikuji);
+    expect(canStand([320, 151], plaza, blockers({ objects: all }))).toBe(true);
+    expect(canStand([320, 190], plaza, blockers({ objects: all }))).toBe(true);
+    expect(nearestInteractable([320, 151], all, content.world.reach)).toBe(gate);
+    expect(nearestInteractable([320, 190], all, content.world.reach)).toBe(omikuji);
   });
 
   it('沒有連線、全班的字（例如「謝謝大家」「你們」）', () => {
