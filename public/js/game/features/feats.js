@@ -113,18 +113,11 @@ export function roomCards(content, rooms) {
   return new Set((content.flow ?? []).filter((/** @type {any} */ e) => rooms.includes(e.room)).flatMap((/** @type {any} */ e) => e.cards ?? []));
 }
 
-/**
- * 看存檔就知道該解開的（可以事後補發）。
- * @param {Content} content
- * @param {{ inspected: Set<string>, cards: Iterable<string>, ext: Record<string, any> }} s
- * @returns {string[]}
- */
-export function savedUnlocks(content, s) {
-  const cfg = /** @type {Partial<NonNullable<Content['feats']>>} */ (content.feats ?? {});
-  const ext = s.ext ?? {};
+/** @typedef {Partial<NonNullable<Content['feats']>>} FeatsConfig */
+
+/** @param {Content} content @param {Parameters<typeof savedUnlocks>[1]} s @param {Record<string, any>} ext @param {FeatsConfig} cfg @param {string[]} out */
+function addCollectibleUnlocks(content, s, ext, cfg, out) {
   const feats = loadFeats(ext.feats);
-  /** @type {string[]} */
-  const out = [];
   // 收集：{ prize: 獎池 } 是獎池的全部種類（扭蛋、抽籤，Task FX15，種數從 content.prizes 算）；{ key, total } 是舊的 toy.collect
   const prizes = savedPrizes(content, ext.stalls);
   for (const [id, c] of Object.entries(cfg.collect ?? {})) {
@@ -143,6 +136,10 @@ export function savedUnlocks(content, s) {
   for (const [id, toy] of Object.entries(cfg.toys ?? {})) {
     if (feats.flags.includes(id) && (!(/** @type {any} */ (toy).egg) || eggs.has(/** @type {any} */ (toy).egg))) out.push(id);
   }
+}
+
+/** @param {Content} content @param {Parameters<typeof savedUnlocks>[1]} s @param {Record<string, any>} ext @param {FeatsConfig} cfg @param {string[]} out */
+function addChapterUnlocks(content, s, ext, cfg, out) {
   // 影響與根因
   const causes = content.causes;
   if (causes) {
@@ -161,6 +158,21 @@ export function savedUnlocks(content, s) {
     const day = content.event1208?.built;
     if (Array.isArray(day) && tried.includes(comboKey(defense, day))) out.push('defend-1208');
   }
+}
+
+/**
+ * 看存檔就知道該解開的（可以事後補發）。
+ * @param {Content} content
+ * @param {{ inspected: Set<string>, cards: Iterable<string>, ext: Record<string, any> }} s
+ * @returns {string[]}
+ */
+export function savedUnlocks(content, s) {
+  const cfg = /** @type {FeatsConfig} */ (content.feats ?? {});
+  const ext = s.ext ?? {};
+  /** @type {string[]} */
+  const out = [];
+  addCollectibleUnlocks(content, s, ext, cfg, out);
+  addChapterUnlocks(content, s, ext, cfg, out);
   // 祭典的攤位都玩過
   const stalls = cfg.plazaStalls ?? [];
   if (stalls.length && stalls.every((/** @type {string} */ id) => s.inspected.has(inspectKey('plaza', id)))) out.push('plaza-stalls');

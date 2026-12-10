@@ -7,6 +7,7 @@
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
 import { actorPose, drawAmbient, drawBurst, emoteFrame } from './motion.js';
 import { dist } from './geom.js';
+import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
 import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
 
@@ -28,12 +29,7 @@ const NONE_ELLIPSE_H = 12;
 const LABEL_OFFSET_Y = 2;
 // 門的標記（Task FX5）：`mark: "exit"` 背景本來就畫了門或出口，不畫東西，只在靠近時顯示名牌與小箭頭；
 // `mark: "mat"` 背景沒有門，畫一塊發光的地墊＋箭頭（`dir` 指出口方向，`tint` 換顏色）。沒有 mark 的照舊畫金色圓圈。
-const DOOR_MAT_W = 28;
-const DOOR_MAT_H = 12;
 const DOOR_HINT_RADIUS = 80;
-const DOOR_TINTS = /** @type {Record<string, string>} */ ({ gold: '#ffcd75', cyan: '#73eff7', lime: '#a7f070', rose: '#ef7d57' });
-/** 7×4 的箭頭（朝上），其他方向由它轉出來。 */
-const ARROW_UP = ['...#...', '..###..', '.##.##.', '##...##'];
 
 /** 上方提示列與下方工具列的高度（CSS px），跟美術規格的手機版一樣。 */
 export const TIP_HEIGHT = 60;
@@ -331,120 +327,12 @@ export function grayImage(img) {
   return out;
 }
 
-/**
- * 箭頭的像素（世界像素，相對於箭頭左上角）：dir 是 up／down／left／right。
- * @param {string} [dir] @returns {[number, number][]}
- */
-export function arrowPixels(dir = 'up') {
-  /** @type {[number, number][]} */
-  const out = [];
-  ARROW_UP.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch !== '#') return;
-    if (dir === 'down') out.push([x, 3 - y]);
-    else if (dir === 'left') out.push([y, x]);
-    else if (dir === 'right') out.push([3 - y, x]);
-    else out.push([x, y]);
-  }));
-  return out;
-}
+export { arrowPixels } from './render-doors.js';
 
 /** 門的名牌要不要畫：背景出口（mark: exit）只在靠近或面對時畫。 @param {SceneObject} obj @param {import('./geom.js').Vec} pos @param {string | undefined} focusId */
 export function doorLabelShown(obj, pos, focusId) {
   if (!obj?.door || obj.mark !== 'exit') return true;
   return obj.id === focusId || dist(pos, [obj.x, obj.y]) <= DOOR_HINT_RADIUS;
-}
-
-/**
- * 以 (cx, cy) 為中心畫箭頭（畫布像素），u 是一個世界像素的大小。
- * @param {CanvasRenderingContext2D} ctx @param {string | undefined} dir @param {number} cx @param {number} cy @param {number} u
- * @param {string} color @param {string | null} [outline] 外框的顏色（沒有就不畫）
- */
-function paintArrow(ctx, dir, cx, cy, u, color, outline) {
-  const vertical = dir === 'up' || dir === 'down' || !dir;
-  const aw = vertical ? 7 : 4;
-  const ah = vertical ? 4 : 7;
-  const x0 = Math.round(cx - aw * u / 2);
-  const y0 = Math.round(cy - ah * u / 2);
-  const pixels = arrowPixels(dir);
-  if (outline) {
-    ctx.fillStyle = outline;
-    for (const [x, y] of pixels) ctx.fillRect(x0 + (x - 1) * u, y0 + (y - 1) * u, u * 3, u * 3);
-  }
-  ctx.fillStyle = color;
-  for (const [x, y] of pixels) ctx.fillRect(x0 + x * u, y0 + y * u, u, u);
-}
-
-/**
- * 畫門的標記（Task FX5）。回傳 true＝畫了。
- * @param {CanvasRenderingContext2D} ctx @param {SceneObject} obj
- * @param {{ wx: (x: number) => number, wy: (y: number) => number, s: number, now: number, reduced: boolean,
- *   locked: boolean | undefined, near: boolean, sprites?: any, spriteScale?: number }} o
- */
-function drawDoorMark(ctx, obj, { wx, wy, s, now, reduced, locked, near, sprites, spriteScale = 1 }) {
-  const u = Math.max(1, Math.round(s));
-  const tint = locked ? COLORS.steel : DOOR_TINTS[obj.tint ?? ''] ?? COLORS.gold;
-  if (obj.mark === 'exit') {
-    // 背景的出口：門出現後一直有一個小箭頭指出口的方向（主控 12/9 決定，免得找不到；名牌仍然靠近才顯示），
-    // 慢慢上下晃（減少動態效果時不晃），遠一點時淡一點
-    const bob = reduced ? 0 : Math.round(Math.sin(now / 260) * 1.5);
-    const [dx, dy] = obj.dir === 'down' ? [0, bob] : obj.dir === 'left' ? [-bob, 0] : obj.dir === 'right' ? [bob, 0] : [0, -bob];
-    ctx.save();
-    ctx.globalAlpha = near ? 0.9 : 0.6;
-    paintArrow(ctx, obj.dir, wx(obj.x + dx), wy(obj.y - 20 + dy), u, tint, COLORS.ink);
-    ctx.restore();
-    return true;
-  }
-  const pad = obj.mark === 'mat' && obj.markSprite ? sprites?.frame?.(obj.markSprite, 0) : null;
-  if (pad) {
-    // 主控畫的門標記圖（Task FX9，48×32）：底邊中心對門的座標，當地板畫；上面一個指出口方向的小箭頭
-    const w = pad.sw * spriteScale;
-    const h = pad.sh * spriteScale;
-    ctx.save();
-    ctx.globalAlpha = locked ? 0.6 : 1;
-    ctx.drawImage(pad.img, pad.sx, pad.sy, pad.sw, pad.sh, Math.round(wx(obj.x - w / 2)), Math.round(wy(obj.y - h)), Math.round(w * s), Math.round(h * s));
-    ctx.globalAlpha = locked ? 0.6 : 1;
-    // 圖本身已經有顏色（青色的傳送台、黃黑的格柵…），箭頭用白色＋深色外框才看得清楚
-    paintArrow(ctx, obj.dir, wx(obj.x), wy(obj.y - h / 2), u, locked ? COLORS.steel : COLORS.paper, COLORS.ink);
-    ctx.restore();
-    return true;
-  }
-  if (obj.mark === 'mat') {
-    // 發光的地墊：深色底、亮框、裡面一層慢慢呼吸的光，中間一個箭頭
-    const x0 = Math.round(wx(obj.x - DOOR_MAT_W / 2));
-    const y0 = Math.round(wy(obj.y - DOOR_MAT_H));
-    const w = Math.round(DOOR_MAT_W * s);
-    const h = Math.round(DOOR_MAT_H * s);
-    const pulse = reduced || locked ? 0.5 : 0.5 + 0.5 * Math.sin(now / 420);
-    ctx.save();
-    if (!locked) {
-      // 地上一圈淡淡的光（地墊比背景亮一點，遠遠就看得到）
-      const glow = ctx.createRadialGradient(x0 + w / 2, y0 + h / 2, 0, x0 + w / 2, y0 + h / 2, w * 0.8);
-      glow.addColorStop(0, tint);
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.globalAlpha = 0.18 + 0.14 * pulse;
-      ctx.fillStyle = glow;
-      ctx.fillRect(x0 - w * 0.3, y0 - h * 0.6, w * 1.6, h * 2.2);
-    }
-    ctx.globalAlpha = locked ? 0.55 : 0.85;
-    ctx.fillStyle = COLORS.ink;
-    ctx.fillRect(x0, y0, w, h);
-    ctx.globalAlpha = (locked ? 0.15 : 0.18 + 0.22 * pulse);
-    ctx.fillStyle = tint;
-    ctx.fillRect(x0 + u, y0 + u, w - 2 * u, h - 2 * u);
-    ctx.globalAlpha = locked ? 0.6 : 1;
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = u;
-    ctx.strokeRect(x0 + u / 2, y0 + u / 2, w - u, h - u);
-    // 四個角各一點亮的
-    ctx.fillStyle = COLORS.paper;
-    ctx.globalAlpha = locked ? 0.3 : 0.5 + 0.5 * pulse;
-    for (const [cx, cy] of [[x0, y0], [x0 + w - u, y0], [x0, y0 + h - u], [x0 + w - u, y0 + h - u]]) ctx.fillRect(cx, cy, u, u);
-    ctx.globalAlpha = locked ? 0.6 : 1;
-    paintArrow(ctx, obj.dir, wx(obj.x), wy(obj.y - DOOR_MAT_H / 2), u, tint);
-    ctx.restore();
-    return true;
-  }
-  return false;
 }
 
 /**
@@ -460,6 +348,8 @@ function drawDoorMark(ctx, obj, { wx, wy, s, now, reduced, locked, near, sprites
  * }} Frame
  */
 /** 依 y 排前後畫的東西（同 y 時 tie 小的先畫）。 @typedef {{ y: number, tie: number, draw: () => void }} Entity */
+/** @typedef {{ fg?: string, fontDelta?: number }} LabelStyle 字級差以世界像素計。 */
+/** @typedef {(obj: SceneObject, normallyShown: boolean, frame: Pick<Frame, 'view' | 'player' | 'scene'>) => LabelStyle | null} LabelStyler 回傳 null 隱藏標籤。 */
 /**
  * 自己的角色這一幀的位置與姿勢（標籤、浮字、名牌、表情泡泡都要用）。
  * @typedef {{ px: number, py: number, pose: any, cw: number, ch: number, charTop: number, headY: number, hatHeight: number }} Hero
@@ -503,15 +393,16 @@ function frameFor(ctx, game, sprites, view) {
  * @param {Game} game 執行中的遊戲狀態（game.js 的 game）
  * @param {Sprites | null} sprites 圖還沒載好或載不到時是 null
  * @param {DrawView} view 每一幀的選項（game.js 組好、經過 drawOptions 掛鉤；欄位見 types/ui.d.ts）
+ * @param {LabelStyler} [styleLabel] 截圖工具可傳入比較用的標籤畫法。
  */
-export function drawScene(ctx, game, sprites, view) {
+export function drawScene(ctx, game, sprites, view, styleLabel) {
   const f = frameFor(ctx, game, sprites, view);
   drawBackground(f); //                              1. 背景
   drawAmbientPass(f, 'under'); //                       氣氛粒子（下層）
   const scanNumbers = drawScanZones(f); //            1b. 掃描區（重播）
   drawDownloadZone(f); //                             1c. 下載區（重播）
   drawMarker(f); //                                   2. 點地板的目標框
-  const { entities, labels, tops, bars } = collectObjects(f); // 3. 物件、偵測器、管理員與角色依 y 排前後
+  const { entities, labels, tops, bars } = collectObjects(f, Boolean(styleLabel)); // 3. 物件、偵測器、管理員與角色依 y 排前後
   pushReplayActors(f, entities);
   const hero = heroFor(f);
   entities.push(hero.entity);
@@ -519,7 +410,7 @@ export function drawScene(ctx, game, sprites, view) {
   for (const entity of entities) entity.draw();
   drawAmbientPass(f, 'over'); //                        氣氛粒子（上層）與灰塵星星
   drawBars(f, bars); //                               4a. 血條與翻找進度
-  const painter = labelPainter(f, hero, labels); //   4b. 標籤（labelOnTop 的留到第 9 步）
+  const painter = labelPainter(f, hero, labels, styleLabel); // 4b. 標籤（labelOnTop 的留到第 9 步）
   for (const { obj, label } of painter.shown) if (!obj.labelOnTop) painter.paint(obj, label, false);
   drawScanNumbers(f, scanNumbers); //                 4c. 掃描倒數（重播）
   drawHintTwinkle(f, tops); //                        5. 重播的提示目標閃星星
@@ -584,7 +475,7 @@ function drawMarker(f) {
  * 3. 場景物件：算出每件的圖、圖頂（tops，給箭頭與星星用）、要畫的標籤、血條，並排進 entities。
  * @param {Frame} f
  */
-function collectObjects(f) {
+function collectObjects(f, includeFarDoors = false) {
   const { objects, sprites, spriteScale, now, player, view, rdef } = f;
   /** @type {Entity[]} */
   const entities = [];
@@ -606,7 +497,7 @@ function collectObjects(f) {
     }
     const topY = obj.y - h;
     tops.set(obj.id, topY);
-    if (look.label && !obj.hideLabel && doorLabelShown(obj, player.pos, view.focus?.id)) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤（Task FX17）
+    if (look.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, view.focus?.id))) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤（Task FX17）
     if (obj.act && Number.isFinite(obj.maxHp) && !obj.cleared) {
       const ratio = /** @type {number} */ (obj.hp) / /** @type {number} */ (obj.maxHp); // 有 maxHp 的重播物件都有 hp
       bars.push({ x: obj.x, topY, ratio, color: ratio < 0.5 ? COLORS.gold : COLORS.lime });
@@ -761,19 +652,24 @@ function drawBars(f, bars) {
  * 標籤夾在看得到的範圍裡（寬螢幕時躲開疊在場景上下緣的兩條列），跟角色重疊時調淡（Task FX1）。
  * 回傳這一幀要畫的標籤（shown）與畫一個標籤的函式（paint）。
  * @param {Frame} f @param {Hero} hero @param {{ obj: SceneObject, label: string }[]} labels
+ * @param {LabelStyler} [styleLabel]
  */
-function labelPainter(f, { px, py, pose, cw, charTop }, labels) {
+function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
   const { ctx, content, view, player, scene, camY, viewH, s, wx, wy } = f;
-  const labelFontPx = Math.max(8, Math.round((content.world.labelPx ?? 8) * s));
+  const baseFont = content.world.labelPx ?? 8;
   const labelRadius = content.world.labelRadius ?? 80;
   const inset = overlayInsets(view);
   const edge = Math.max(1, Math.round(s));
   const labelMinY = Math.round(wy(camY + inset.top)) + edge;
   const labelMaxY = Math.round(wy(camY + viewH - inset.bottom)) - edge;
   const playerBox = { x: wx(px + pose.offsetX - cw / 2), y: wy(charTop), w: cw * s, h: (py - charTop) * s };
-  const shown = labelsToDraw(labels, player.pos, { whole: view.whole, focusId: view.focus?.id, radius: labelRadius, near: scene.labels });
+  const candidates = styleLabel ? labels.filter(({ obj }) => doorLabelShown(obj, player.pos, view.focus?.id)) : labels;
+  const shown = labelsToDraw(candidates, player.pos, { whole: view.whole, focusId: view.focus?.id, radius: labelRadius, near: scene.labels });
+  const styles = styleLabel && new Map(labels.map((item) => [item.obj, styleLabel(item.obj, shown.includes(item), f)]));
   const paint = (/** @type {SceneObject} */ obj, /** @type {string} */ label, /** @type {boolean} */ onTop) => {
     const focused = view.focus?.id === obj.id;
+    const style = styles?.get(obj);
+    const labelFontPx = Math.max(8, Math.round((baseFont + (style?.fontDelta ?? 0)) * s));
     const text = view.t(label);
     const [ldx, ldy] = Array.isArray(obj.labelOffset) ? obj.labelOffset : [0, 0]; // 場景可把標籤挪到背景裡那件東西身上（Task FX2）
     const box = tagBox(ctx, text, wx(obj.x + ldx), wy(obj.y + LABEL_OFFSET_Y + ldy), labelFontPx, s);
@@ -783,10 +679,10 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels) {
     // labelOnTop 疊到角色身上時挪到腳下（不蓋住角色、也不調淡）；其他標籤照舊調淡（Task FX17）
     if (onTop && rectsOverlap(box, playerBox)) box.y = clampSpan(Math.round(playerBox.y + playerBox.h) + edge, box.h, labelMinY, labelMaxY);
     if (!onTop && rectsOverlap(box, playerBox)) ctx.globalAlpha = LABEL_BEHIND_ALPHA;
-    paintTag(ctx, text, box, focused ? { bg: COLORS.gold, fg: COLORS.ink } : undefined);
+    paintTag(ctx, text, box, focused ? { bg: COLORS.gold, fg: COLORS.ink } : style ?? undefined);
     ctx.restore();
   };
-  return { shown, paint };
+  return { shown: styles ? labels.filter(({ obj }) => styles.get(obj)) : shown, paint };
 }
 
 /** 5. 走得到的那個東西：頭上一個上下跳的金色箭頭（深色外框）。 @param {Frame} f @param {Map<string, number>} tops */

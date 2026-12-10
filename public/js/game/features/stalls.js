@@ -152,6 +152,31 @@ function headOf(ctx) {
   return /** @type {[number, number]} */ ([x, y - 34 * (ctx.content?.world?.spriteScale ?? 1)]);
 }
 
+/** @param {Ctx} ctx @param {SceneObject} obj @param {string} key @param {number} index */
+function recordToyCollection(ctx, obj, key, index) {
+  const result = collectLine(st.state.collected[key] ?? [], index, /** @type {string[]} */ (obj.lines).length);
+  if (result.fresh) {
+    st.state.collected = { ...st.state.collected, [key]: result.list };
+    ctx.setFeatureData(DATA_ID, stallsData(st.state));
+    ctx.persist?.();
+  }
+  if (result.complete) ctx.showToast?.(ctx.t(`stalls.${key}.all`));
+}
+
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {NonNullable<Ctx['sprites']>} sprites
+ * @param {{ s: number, wx: (x: number) => number, wy: (y: number) => number }} projection */
+function drawCrateLid(ctx, g, view, sprites, { s, wx, wy }) {
+  if (st.anim) {
+    const fr = sprites.oneShot?.(st.anim.sprite, st.anim.at, view.now) ?? null;
+    // 角色站在箱子前面時不畫（這一層蓋在角色上面），只留冒字與表情
+    if (!fr || view.reduced) st.anim = null;
+    else if (ctx.game.player.pos[1] <= st.anim.y) {
+      g.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(wx(st.anim.x - fr.sw / 2)), Math.round(wy(st.anim.y - fr.sh)),
+        Math.round(fr.sw * s), Math.round(fr.sh * s));
+    }
+  }
+}
+
 export default defineFeature({
   id: 'stalls',
   order: { after: ['eggs'] }, // 頭上的東西（drawOptions）才蓋得過彩蛋的道具
@@ -190,15 +215,7 @@ export default defineFeature({
     }
     if (out.hat) st.hold = { sprite: out.hat, from: now, until: now + HOLD_MS, sink: 2, held: false };
     if (out.anim) st.anim = { sprite: out.anim, x: obj.x, y: obj.y, at: now };
-    if (out.collect) {
-      const result = collectLine(st.state.collected[out.collect] ?? [], played.index, /** @type {string[]} */ (obj.lines).length);
-      if (result.fresh) {
-        st.state.collected = { ...st.state.collected, [out.collect]: result.list };
-        ctx.setFeatureData(DATA_ID, stallsData(st.state));
-        ctx.persist?.();
-      }
-      if (result.complete) ctx.showToast?.(ctx.t(`stalls.${out.collect}.all`));
-    }
+    if (out.collect) recordToyCollection(ctx, obj, out.collect, played.index);
     return true;
   },
 
@@ -217,15 +234,7 @@ export default defineFeature({
     const wy = (/** @type {number} */ y) => (y - view.camY) * s;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    if (st.anim) {
-      const fr = sprites.oneShot?.(st.anim.sprite, st.anim.at, view.now) ?? null;
-      // 角色站在箱子前面時不畫（這一層蓋在角色上面），只留冒字與表情
-      if (!fr || view.reduced) st.anim = null;
-      else if (ctx.game.player.pos[1] <= st.anim.y) {
-        g.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(wx(st.anim.x - fr.sw / 2)), Math.round(wy(st.anim.y - fr.sh)),
-          Math.round(fr.sw * s), Math.round(fr.sh * s));
-      }
-    }
+    drawCrateLid(ctx, g, view, sprites, { s, wx, wy });
     if (st.fly) {
       const t = (view.now - st.fly.at) / flyMs(ctx);
       const p = view.reduced ? null : flyPoint(st.fly.from, headOf(ctx), t, ctx.content?.motion?.jumpPx ?? 10);

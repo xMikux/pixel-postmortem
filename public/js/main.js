@@ -36,8 +36,9 @@ async function boot() {
     return;
   }
   // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示（Task RF12）
-  const { save: saved, newer } = readSave(storage, content);
-  const i18n = createI18n(dicts, saved?.lang ?? guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
+  const englishEntry = location.pathname === '/en/' || location.pathname === '/en';
+  const { save: saved, newer } = readSave(storage, content, englishEntry ? 'en' : DEFAULT_LANG);
+  const i18n = createI18n(dicts, saved?.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language)));
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, { readOnly: newer });
 
   $('loading').textContent = i18n.t('ui.loading');

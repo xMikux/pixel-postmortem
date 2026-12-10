@@ -116,17 +116,10 @@ export function ratio(value, peak) {
   return Math.max(0, Math.min(1, n / peak));
 }
 
-/**
- * 把 making.json（`content.making`）與 devroom.json 的補充（`content.devroom.making`）整理成三屏要的資料。
- * 缺欄位時給 null 或空陣列，不丟錯。
- * @param {any} making @param {any} [extra] devroom.json 的 making
- */
-export function buildMaking(making, extra) {
-  const m = making && typeof making === 'object' ? making : {};
-  const x = extra && typeof extra === 'object' ? extra : {};
-  const arr = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
-  const showCost = x.showCost === true;
+const arr = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
 
+/** @param {any} m */
+function makingTimes(m) {
   const numbers = {
     days: num(m.calendar?.days),
     activeHours: num(m.time?.activeHours),
@@ -157,7 +150,11 @@ export function buildMaking(making, extra) {
     estimated: pub.userTestEstimated !== false,
     totalHours: pubUser === null ? null : Math.round((numbers.agentHours + pubUser) * 10) / 10,
   };
+  return { numbers, extras, totals, publicTime };
+}
 
+/** @param {any} m @param {boolean} showCost */
+function makingPhases(m, showCost) {
   const phaseList = arr(m.phases).filter((p) => p && typeof p === 'object');
   const phasePeak = Math.max(0, ...phaseList.map((p) => num(p.activeHours) ?? 0));
   const phases = phaseList.map((p) => ({
@@ -185,7 +182,50 @@ export function buildMaking(making, extra) {
     .filter((g) => g.items.length);
   const loose = milestones.filter((s) => !known.has(String(s.phase)));
   if (loose.length) groups.push({ phase: '', labelKey: '', items: loose });
+  return { phases, groups };
+}
 
+/** @param {any} m */
+function makingCost(m) {
+  const sources = Object.entries(m.pricing?.sources ?? {})
+    .filter(([, url]) => typeof url === 'string' && /^https:\/\//.test(url))
+    .map(([agent, url]) => ({ agent, url: /** @type {string} */ (url), labelKey: VENDOR_KEY[agent] ?? null }));
+  const byAgent = m.costUsd && typeof m.costUsd === 'object' ? m.costUsd : {};
+  // PixelLab 美術生成是「實際付費」，不是照 API 定價換算的預估：資料裡要有金額，並且在 costUsd.actual 標明，才當實付顯示
+  const artUsd = num(byAgent.pixellab);
+  const artPaid = artUsd !== null && artUsd > 0 && arr(byAgent.actual).includes('pixellab');
+  const aiAll = num(byAgent.all) ?? num(m.claude?.costUsd);
+  const art = artPaid ? {
+    usd: /** @type {number} */ (artUsd),
+    calls: num(m.counts?.pixellabGenerations),
+    checked: typeof m.counts?.pixellabChecked === 'string' ? m.counts.pixellabChecked : null,
+    // 合計：資料有給 allWithArt 就用，沒有就自己加（AI 預估 + 實付）
+    total: num(byAgent.allWithArt) ?? (aiAll !== null ? Math.round((aiAll + /** @type {number} */ (artUsd)) * 100) / 100 : null),
+  } : null;
+  return {
+    all: aiAll,
+    art,
+    parts: ['claude', 'codex', 'gemini'].filter((k) => num(byAgent[k]) !== null).map((k) => ({ agent: k, usd: num(byAgent[k]) })),
+    // 說明一定要有：一句「AI 對話是照 API 定價換算的預估，不是實際帳單；實際用的是訂閱方案」（有 PixelLab 實付時多一句），下面一行價格來源與查詢日期
+    caveatKey: art ? 'making.panel.caveatActual' : 'making.panel.caveat',
+    checked: typeof m.pricing?.checked === 'string' ? m.pricing.checked : (typeof m.updated === 'string' ? m.updated : null),
+    sources,
+  };
+}
+
+/**
+ * 把 making.json（`content.making`）與 devroom.json 的補充（`content.devroom.making`）整理成三屏要的資料。
+ * 缺欄位時給 null 或空陣列，不丟錯。
+ * @param {any} making @param {any} [extra] devroom.json 的 making
+ */
+export function buildMaking(making, extra) {
+  const m = making && typeof making === 'object' ? making : {};
+  const x = extra && typeof extra === 'object' ? extra : {};
+  const showCost = x.showCost === true;
+
+  const { numbers, extras, totals, publicTime } = makingTimes(m);
+
+  const { phases, groups } = makingPhases(m, showCost);
   const modelList = arr(m.claude?.byModel).filter((r) => r && typeof r === 'object');
   const modelPeak = Math.max(0, ...modelList.map((r) => num(r.total) ?? 0));
   const models = modelList.map((r) => ({
@@ -197,30 +237,7 @@ export function buildMaking(making, extra) {
     ratio: ratio(r.total, modelPeak),
   })).sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
 
-  const sources = Object.entries(m.pricing?.sources ?? {})
-    .filter(([, url]) => typeof url === 'string' && /^https:\/\//.test(url))
-    .map(([agent, url]) => ({ agent, url: /** @type {string} */ (url), labelKey: VENDOR_KEY[agent] ?? null }));
-  const byAgent = m.costUsd && typeof m.costUsd === 'object' ? m.costUsd : {};
-  // PixelLab 美術生成是「實際付費」，不是照 API 定價換算的預估：資料裡要有金額，並且在 costUsd.actual 標明，才當實付顯示
-  const artUsd = num(byAgent.pixellab);
-  const artPaid = showCost && artUsd !== null && artUsd > 0 && arr(byAgent.actual).includes('pixellab');
-  const aiAll = num(byAgent.all) ?? num(m.claude?.costUsd);
-  const art = artPaid ? {
-    usd: /** @type {number} */ (artUsd),
-    calls: num(m.counts?.pixellabGenerations),
-    checked: typeof m.counts?.pixellabChecked === 'string' ? m.counts.pixellabChecked : null,
-    // 合計：資料有給 allWithArt 就用，沒有就自己加（AI 預估 + 實付）
-    total: num(byAgent.allWithArt) ?? (aiAll !== null ? Math.round((aiAll + /** @type {number} */ (artUsd)) * 100) / 100 : null),
-  } : null;
-  const cost = showCost ? {
-    all: aiAll,
-    art,
-    parts: ['claude', 'codex', 'gemini'].filter((k) => num(byAgent[k]) !== null).map((k) => ({ agent: k, usd: num(byAgent[k]) })),
-    // 說明一定要有：一句「AI 對話是照 API 定價換算的預估，不是實際帳單；實際用的是訂閱方案」（有 PixelLab 實付時多一句），下面一行價格來源與查詢日期
-    caveatKey: art ? 'making.panel.caveatActual' : 'making.panel.caveat',
-    checked: typeof m.pricing?.checked === 'string' ? m.pricing.checked : (typeof m.updated === 'string' ? m.updated : null),
-    sources,
-  } : null;
+  const cost = showCost ? makingCost(m) : null;
 
   const revItems = arr(x.revisions).filter((r) => r && typeof r === 'object');
   const revisions = revItems.length ? {

@@ -351,6 +351,33 @@ function play(ctx, info, plan, visited, swap) {
       };
     }
 
+    /** @param {(i: number) => boolean} lit @param {ReturnType<typeof walkerAt>} walker @param {number} dir */
+    function drawRoute(lit, walker, dir) {
+      // 路線：去過的兩站之間與這次走過的那一段是金色
+      const { track } = geo;
+      const walkedLo = Math.min(walker.from, walker.s);
+      const walkedHi = Math.max(walker.from, walker.s);
+      for (let i = 0; i + 1 < states.length; i++) {
+        const base = lit(i) && lit(i + 1) ? COLORS.gold : states[i + 1].open ? COLORS.steel : COLORS.slate;
+        // 靜止的地圖卡：這次走的那一段點得比較密（實線），跟以前走過的金色虛線分得出來
+        const trip = still && track.nodeAt[i] >= walkedLo && track.nodeAt[i + 1] <= walkedHi;
+        const gap = trip ? STILL_DOT_GAP : DOT_GAP;
+        for (let s = Math.ceil(track.nodeAt[i] / gap) * gap; s <= track.nodeAt[i + 1]; s += gap) {
+          const [x, y] = track.at(s);
+          g.fillStyle = s >= walkedLo && s <= walkedHi ? COLORS.gold : base;
+          g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+        }
+        if (trip) {
+          // 每一段一個箭頭，指出往哪邊走；放在靠出發那一側，才不會被站在終點的角色擋到
+          const [near, far] = dir > 0 ? [track.nodeAt[i], track.nodeAt[i + 1]] : [track.nodeAt[i + 1], track.nodeAt[i]];
+          const mid = near + (far - near) * CHEVRON_AT;
+          const [ax, ay] = track.at(mid - dir * 2);
+          const [bx, by] = track.at(mid + dir * 2);
+          drawChevron(g, track.at(mid), bx - ax, by - ay);
+        }
+      }
+    }
+
     /** @param {ReturnType<typeof run.frame>} frame @param {number} now */
     function draw(frame, now) {
       const { scale, dpr, layout, track } = geo;
@@ -383,30 +410,9 @@ function play(ctx, info, plan, visited, swap) {
       }
       g.globalAlpha = 1;
 
-      // 路線：去過的兩站之間與這次走過的那一段是金色
       const lit = (/** @type {number} */ i) => states[i].visited || (i === plan.toIndex && frame.arrived);
-      const walkedLo = Math.min(walker.from, walker.s);
-      const walkedHi = Math.max(walker.from, walker.s);
       const dir = Math.sign(walker.to - walker.from);
-      for (let i = 0; i + 1 < states.length; i++) {
-        const base = lit(i) && lit(i + 1) ? COLORS.gold : states[i + 1].open ? COLORS.steel : COLORS.slate;
-        // 靜止的地圖卡：這次走的那一段點得比較密（實線），跟以前走過的金色虛線分得出來
-        const trip = still && track.nodeAt[i] >= walkedLo && track.nodeAt[i + 1] <= walkedHi;
-        const gap = trip ? STILL_DOT_GAP : DOT_GAP;
-        for (let s = Math.ceil(track.nodeAt[i] / gap) * gap; s <= track.nodeAt[i + 1]; s += gap) {
-          const [x, y] = track.at(s);
-          g.fillStyle = s >= walkedLo && s <= walkedHi ? COLORS.gold : base;
-          g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-        }
-        if (trip) {
-          // 每一段一個箭頭，指出往哪邊走；放在靠出發那一側，才不會被站在終點的角色擋到
-          const [near, far] = dir > 0 ? [track.nodeAt[i], track.nodeAt[i + 1]] : [track.nodeAt[i + 1], track.nodeAt[i]];
-          const mid = near + (far - near) * CHEVRON_AT;
-          const [ax, ay] = track.at(mid - dir * 2);
-          const [bx, by] = track.at(mid + dir * 2);
-          drawChevron(g, track.at(mid), bx - ax, by - ay);
-        }
-      }
+      drawRoute(lit, walker, dir);
       if (still) {
         drawRing(g, layout.points[plan.fromIndex], 10, COLORS.paper);
         drawRing(g, goal, 11, COLORS.gold);

@@ -103,16 +103,20 @@ export function allSeen(seen) {
   return PAGES.every((id) => seen.includes(id));
 }
 
-/**
- * 資料檔自己對不對得起來（測試用；開遊戲時有問題也會印在 console）。回傳問題清單，空的＝沒問題。
- * @param {any} event @param {Content} content
- * @returns {string[]}
- */
-export function checkEvent(event, content) {
-  /** @type {string[]} */
-  const problems = [];
+/** @param {any} event @param {string[]} problems */
+function validateRanking(event, problems) {
+  event.top.forEach((/** @type {any} */ row, /** @type {number} */ i) => {
+    const prev = event.top[i - 1];
+    if (prev && (row.eggs > prev.eggs || row.rank < prev.rank)) problems.push(`前 10 名第 ${i + 1} 列沒有排好`);
+    if (row.rank !== 1 + event.top.filter((/** @type {any} */ r) => r.eggs > row.eggs).length) problems.push(`前 10 名第 ${i + 1} 列的名次不對`);
+    if (!(row.no >= 1 && row.no <= event.travelers)) problems.push(`前 10 名第 ${i + 1} 列的編號超出範圍`);
+  });
+  if (new Set(event.top.map((/** @type {any} */ r) => r.no)).size !== event.top.length) problems.push('前 10 名的編號重複');
+}
+
+/** @param {any} event @param {string[]} problems */
+function validateTotals(event, problems) {
   const sum = (/** @type {number[]} */ list) => list.reduce((a, b) => a + b, 0);
-  if (!event) return ['沒有 event1208'];
   if (event.records - event.host.records !== event.travelers) problems.push('紀錄筆數扣掉主持人不等於旅人數');
   if (sum(event.eggBins.counts) !== event.travelers) problems.push('分布加總不等於旅人數');
   if (sum(event.kinds.map((/** @type {any} */ k) => k.n)) !== event.travelers) problems.push('角色加總不等於旅人數');
@@ -124,13 +128,19 @@ export function checkEvent(event, content) {
   for (const w of event.walls) {
     if (w.built !== (w.hp >= w.max)) problems.push(`防線 ${w.id} 的進度與蓋好與否不一致`);
   }
-  event.top.forEach((/** @type {any} */ row, /** @type {number} */ i) => {
-    const prev = event.top[i - 1];
-    if (prev && (row.eggs > prev.eggs || row.rank < prev.rank)) problems.push(`前 10 名第 ${i + 1} 列沒有排好`);
-    if (row.rank !== 1 + event.top.filter((/** @type {any} */ r) => r.eggs > row.eggs).length) problems.push(`前 10 名第 ${i + 1} 列的名次不對`);
-    if (!(row.no >= 1 && row.no <= event.travelers)) problems.push(`前 10 名第 ${i + 1} 列的編號超出範圍`);
-  });
-  if (new Set(event.top.map((/** @type {any} */ r) => r.no)).size !== event.top.length) problems.push('前 10 名的編號重複');
+}
+
+/**
+ * 資料檔自己對不對得起來（測試用；開遊戲時有問題也會印在 console）。回傳問題清單，空的＝沒問題。
+ * @param {any} event @param {Content} content
+ * @returns {string[]}
+ */
+export function checkEvent(event, content) {
+  /** @type {string[]} */
+  const problems = [];
+  if (!event) return ['沒有 event1208'];
+  validateTotals(event, problems);
+  validateRanking(event, problems);
   const eggIds = new Set(eggList(content).map((e) => e.id));
   for (const e of event.eggs) {
     if (e.id ? !eggIds.has(e.id) : !e.gone) problems.push(`彩蛋 ${e.id ?? '?'} 不在公開版`);

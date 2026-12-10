@@ -33,21 +33,9 @@ export function rejectDetail(ctx, reject) {
 /** 擺在房間裡、不從箱子跳出來的落選展品（資料推車、無人機；Task FX13）。 @param {Ctx} ctx */
 export const cutIds = (ctx) => /** @type {string[]} */ (room(ctx).crate?.cut ?? []);
 
-/**
- * 木箱：落選名冊。出來過的格子是彩色的、點了看落選理由；還沒出來的是黑影加「？」。
- * 房間裡擺著的落選展品也在名冊裡，調查過才算「出來過」（Task FX13）。
- * @param {Ctx} ctx @param {any} exhibit @param {{ id: string | null, fresh: boolean } | null} popped 剛剛跳出來的那隻
- */
-export function openCrate(ctx, exhibit, popped) {
+/** @param {Ctx} ctx @param {any[]} pool @param {Set<string>} seen @param {string | null | undefined} freshId */
+function crateGrid(ctx, pool, seen, freshId) {
   const t = ctx.t;
-  const pool = cratePool(ctx);
-  const ids = pool.map((r) => r.id);
-  const state = R.crateState(stored(ctx).crate, ids);
-  const seen = new Set(state.seen);
-  const left = R.crateLeft(state, ids);
-  const cut = new Set(cutIds(ctx));
-  const leftRoom = R.crateLeft(state, ids.filter((id) => cut.has(id)));
-  const leftCrate = left - leftRoom;
   const grid = el('div', 'dr-codex');
   grid.setAttribute('role', 'list');
   const detail = el('div', 'dr-codex-detail');
@@ -60,7 +48,7 @@ export function openCrate(ctx, exhibit, popped) {
   };
   for (const reject of pool) {
     const open = seen.has(reject.id);
-    const cell = el('button', `dr-cell${open ? '' : ' is-locked'}${popped?.id === reject.id ? ' is-fresh' : ''}`);
+    const cell = el('button', `dr-cell${open ? '' : ' is-locked'}${freshId === reject.id ? ' is-fresh' : ''}`);
     cell.type = 'button';
     cell.dataset.reject = reject.id;
     cell.setAttribute('role', 'listitem');
@@ -77,16 +65,42 @@ export function openCrate(ctx, exhibit, popped) {
     }
     grid.append(cell);
   }
-  const status = el('p', 'dr-codex-status', left
-    ? [t('devroom.crate.progress', { n: ids.length - left, total: ids.length }),
-      leftCrate ? t('devroom.crate.left', { n: leftCrate }) : '',
-      leftRoom ? t('devroom.crate.leftRoom', { n: leftRoom }) : ''].filter(Boolean).join(t('devroom.ui.sep'))
-    : t('devroom.crate.done'));
+  return { grid, detail, showDetail };
+}
+
+/** @param {Ctx} ctx */
+function crateNotes(ctx) {
+  const t = ctx.t;
   const notes = el('details', 'dr-codex-notes');
   const byId = new Map(room(ctx).rejects.map((/** @type {any} */ r) => [r.id, r]));
   const noteList = /** @type {any[]} */ ((room(ctx).crate?.notes ?? []).map((/** @type {string} */ id) => byId.get(id)).filter(Boolean));
   notes.append(el('summary', '', t('devroom.crate.notesCount', { n: noteList.length })), el('p', 'dr-caption', t('devroom.crate.notesIntro', { n: noteList.length })));
   for (const reject of noteList) notes.append(rejectDetail(ctx, reject));
+  return notes;
+}
+
+/**
+ * 木箱：落選名冊。出來過的格子是彩色的、點了看落選理由；還沒出來的是黑影加「？」。
+ * 房間裡擺著的落選展品也在名冊裡，調查過才算「出來過」（Task FX13）。
+ * @param {Ctx} ctx @param {any} exhibit @param {{ id: string | null, fresh: boolean } | null} popped 剛剛跳出來的那隻
+ */
+export function openCrate(ctx, exhibit, popped) {
+  const t = ctx.t;
+  const pool = cratePool(ctx);
+  const ids = pool.map((r) => r.id);
+  const state = R.crateState(stored(ctx).crate, ids);
+  const seen = new Set(state.seen);
+  const left = R.crateLeft(state, ids);
+  const cut = new Set(cutIds(ctx));
+  const leftRoom = R.crateLeft(state, ids.filter((id) => cut.has(id)));
+  const leftCrate = left - leftRoom;
+  const { grid, detail, showDetail } = crateGrid(ctx, pool, seen, popped?.id);
+  const status = el('p', 'dr-codex-status', left
+    ? [t('devroom.crate.progress', { n: ids.length - left, total: ids.length }),
+      leftCrate ? t('devroom.crate.left', { n: leftCrate }) : '',
+      leftRoom ? t('devroom.crate.leftRoom', { n: leftRoom }) : ''].filter(Boolean).join(t('devroom.ui.sep'))
+    : t('devroom.crate.done'));
+  const notes = crateNotes(ctx);
   const nodes = kids(
     el('p', 'dr-intro', t(exhibit.intro)),
     popped && !popped.fresh ? el('p', 'dr-peek', t('devroom.crate.again')) : null,

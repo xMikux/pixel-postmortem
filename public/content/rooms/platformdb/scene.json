@@ -19,7 +19,7 @@
     "outro": ["replay.platformdb.outro1", "replay.platformdb.outro2", "replay.platformdb.outro3"],
     "objects": [],
     "zone": [282, 200, 76, 44],
-    "seconds": 15,
+    "seconds": 8,
     "edgeNote": "replay.platformdb.edge",
     "counts": [3218965, 321810],
     "timeLimit": 60

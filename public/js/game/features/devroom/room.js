@@ -37,6 +37,61 @@ function resetRoom() {
   S.faded = [];
 }
 
+/** @param {Ctx} ctx @param {number} at */
+function finishRoomAnimations(ctx, at) {
+  if (S.pre && at - S.pre.at >= S.pre.ms) {
+    const then = S.pre.then;
+    S.pre = null;
+    then();
+  }
+  if (S.crate && R.crateTimeline(at - S.crate.at, ctx.reduced()).done) {
+    const pop = S.crate;
+    S.crate = null;
+    const exhibit = room(ctx).exhibits.find((/** @type {any} */ e) => e.id === pop.obj.exhibit);
+    if (exhibit) openCrate(ctx, exhibit, { id: pop.id, fresh: pop.fresh });
+  }
+}
+
+/** @param {Ctx} ctx @param {number} at @param {number} dt @param {boolean} frozen */
+function moveCritters(ctx, at, dt, frozen) {
+  // 謊言：飄來飄去；被點到的先抖一下再飄開
+  for (const obj of S.lies ?? []) {
+    if (obj.fleeAt && at >= obj.fleeAt) {
+      obj.fleeAt = 0;
+      obj.fleeing = true;
+      obj.wait = 0;
+    }
+    const others = (S.lies ?? []).filter((l) => l !== obj);
+    if (!frozen || obj.fleeing) R.wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced: ctx.reduced(), others });
+  }
+
+  // 小龍：走來走去、偶爾回窩睡覺（睡著時不能調查）
+  if (S.efina) {
+    const o = S.efina;
+    if (!frozen || !o.talking) R.efinaStep(o, { dt: frozen ? 0 : dt, rng: S.rng, reduced: ctx.reduced(), talking: Boolean(o.talking) });
+    o.lines = [room(ctx).efina.label];
+  }
+}
+
+/** @param {Ctx} ctx @param {DrawView} opts */
+function placeProps(ctx, opts) {
+  /** @type {any[]} */
+  const objects = [];
+  S.faded = [];
+  const [px, py] = ctx.game.player.pos;
+  for (const o of opts.objects ?? []) {
+    if (o.lie || o.efina) continue;
+    objects.push(o);
+    if (!o.prop || (o.exhibit === 'crate' && S.crate)) continue;
+    const clone = { id: `${o.id}~prop`, sprite: propSprite(o), x: o.prop.at[0], y: o.prop.at[1], solid: false };
+    // 前排的物件（腳底比玩家低）擋到玩家時，改成自己畫半透明的（核心照 y 排序本來就會把它畫在玩家前面）
+    const frame = ctx.sprites?.frame?.(clone.sprite, 0);
+    if (frame && clone.y > py && Math.abs(px - clone.x) < frame.sw / 2 + 10 && py > clone.y - frame.sh) S.faded.push(clone);
+    else objects.push(clone);
+  }
+  return objects;
+}
+
 export default defineFeature({
   id: ID,
   // 祭典廣場的後台門是另一個模組（door.js）。換裝（drawOptions）在每個場景都要；onLeaveScene、freezes 收的是小房間的狀態，離開就清掉
@@ -155,17 +210,7 @@ export default defineFeature({
   tick(ctx, { now: at, dt, frozen }) {
     if (!room(ctx)) return;
 
-    if (S.pre && at - S.pre.at >= S.pre.ms) {
-      const then = S.pre.then;
-      S.pre = null;
-      then();
-    }
-    if (S.crate && R.crateTimeline(at - S.crate.at, ctx.reduced()).done) {
-      const pop = S.crate;
-      S.crate = null;
-      const exhibit = room(ctx).exhibits.find((/** @type {any} */ e) => e.id === pop.obj.exhibit);
-      if (exhibit) openCrate(ctx, exhibit, { id: pop.id, fresh: pop.fresh });
-    }
+    finishRoomAnimations(ctx, at);
 
     const player = ctx.game.player;
     guideTick(ctx, at, player.pos);
@@ -179,23 +224,7 @@ export default defineFeature({
       board.x = S.segment >= 0 ? Math.max(lo, Math.min(hi, player.pos[0])) : board.homeX;
     }
 
-    // 謊言：飄來飄去；被點到的先抖一下再飄開
-    for (const obj of S.lies ?? []) {
-      if (obj.fleeAt && at >= obj.fleeAt) {
-        obj.fleeAt = 0;
-        obj.fleeing = true;
-        obj.wait = 0;
-      }
-      const others = (S.lies ?? []).filter((l) => l !== obj);
-      if (!frozen || obj.fleeing) R.wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced: ctx.reduced(), others });
-    }
-
-    // 小龍：走來走去、偶爾回窩睡覺（睡著時不能調查）
-    if (S.efina) {
-      const o = S.efina;
-      if (!frozen || !o.talking) R.efinaStep(o, { dt: frozen ? 0 : dt, rng: S.rng, reduced: ctx.reduced(), talking: Boolean(o.talking) });
-      o.lines = [room(ctx).efina.label];
-    }
+    moveCritters(ctx, at, dt, frozen);
 
     // 小龍的窩：停 3 秒睡著，一動就醒
     const nest = ctx.visible.find((/** @type {SceneObject} */ o) => o.corner === 'nest');
@@ -231,21 +260,7 @@ export default defineFeature({
       out.playerAlpha = 0;
       out.murmur = '';
     }
-    /** @type {any[]} */
-    const objects = [];
-    S.faded = [];
-    const [px, py] = ctx.game.player.pos;
-    for (const o of opts.objects ?? []) {
-      if (o.lie || o.efina) continue;
-      objects.push(o);
-      if (!o.prop || (o.exhibit === 'crate' && S.crate)) continue;
-      const clone = { id: `${o.id}~prop`, sprite: propSprite(o), x: o.prop.at[0], y: o.prop.at[1], solid: false };
-      // 前排的物件（腳底比玩家低）擋到玩家時，改成自己畫半透明的（核心照 y 排序本來就會把它畫在玩家前面）
-      const frame = ctx.sprites?.frame?.(clone.sprite, 0);
-      if (frame && clone.y > py && Math.abs(px - clone.x) < frame.sw / 2 + 10 && py > clone.y - frame.sh) S.faded.push(clone);
-      else objects.push(clone);
-    }
-    out.objects = objects;
+    out.objects = placeProps(ctx, opts);
     const focus = opts.focus;
     S.lieFocus = focus?.lie ? focus : null;
     S.efinaFocus = focus?.efina ? focus : null;

@@ -180,6 +180,16 @@ export function createFxFeature() {
     return [obj.x, obj.y - Math.min(h * 0.55, 24)];
   }
 
+  /** @param {Ctx} ctx @param {ReturnType<typeof createFxEngine>} engine @param {{ x: number, y: number }} p */
+  function drawStepDust(ctx, engine, p) {
+    const a = S.actor;
+    const speed = Math.hypot(a.vx, a.vy);
+    const style = ctx.replaying() ? 'ghost' : undefined;
+    if (performance.now() - S.sceneAt < 700 && !a.moving) engine.arrive(p.x, p.y);
+    else if (a.moving && speed > 1) engine.step(p.x, p.y, a.vx / speed, a.vy / speed, { style });
+    else engine.step(p.x, p.y, 0, 0, { style });
+  }
+
   /**
    * 核心（motion.js）在走路、落地、打到東西時會把灰塵丟進 game.visual.particles；這裡把它們收走，換成自己的特效。
    * @param {Ctx} ctx
@@ -197,12 +207,7 @@ export function createFxFeature() {
       if (!engine) continue;
       const near = Math.abs(p.x - px) < 10 && Math.abs(p.y - py) < 10;
       if (p.kind === 'dust' && near) {
-        const a = S.actor;
-        const speed = Math.hypot(a.vx, a.vy);
-        const style = ctx.replaying() ? 'ghost' : undefined;
-        if (performance.now() - S.sceneAt < 700 && !a.moving) engine.arrive(p.x, p.y);
-        else if (a.moving && speed > 1) engine.step(p.x, p.y, a.vx / speed, a.vy / speed, { style });
-        else engine.step(p.x, p.y, 0, 0, { style });
+        drawStepDust(ctx, engine, p);
       } else if (p.kind === 'dust' || p.kind === 'impact') {
         if (!near && Math.abs(p.y - (py - 8)) > 4) engine.hit(p.x, p.y);
       } else if (p.kind === 'egg') {

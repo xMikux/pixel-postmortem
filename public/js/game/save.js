@@ -42,6 +42,26 @@ export function inspectKey(sceneId, objId) {
 const isObject = (/** @type {unknown} */ v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 
+/** @param {Record<string, any> | undefined} ext @param {{ prizes?: Record<string, any> }} content */
+function migrateStallPrizes(ext, content) {
+  const stalls = ext?.stalls;
+  if (ext && isObject(stalls) && isObject(stalls.collected)) {
+    const collected = { ...stalls.collected };
+    const prizes = isObject(stalls.prizes) ? { ...stalls.prizes } : {};
+    for (const [pool, def] of Object.entries(isObject(content?.prizes) ? /** @type {Record<string, any>} */ (content.prizes) : {})) {
+      const name = /** @type {any} */ (def)?.legacy;
+      if (typeof name !== 'string' || !Object.hasOwn(collected, name)) continue;
+      const old = Array.isArray(collected[name]) ? collected[name] : [];
+      delete collected[name];
+      const items = Array.isArray(/** @type {any} */ (def).items) ? /** @type {any} */ (def).items : [];
+      const ids = items.filter((/** @type {any} */ it) => Number.isInteger(it?.legacy) && old.includes(it.legacy)).map((/** @type {any} */ it) => it.id);
+      if (!ids.length) continue;
+      prizes[pool] = [...new Set([...strings(prizes[pool]), ...ids])];
+    }
+    ext.stalls = Object.keys(prizes).length ? { ...stalls, collected, prizes } : { ...stalls, collected };
+  }
+}
+
 /**
  * 第 1 版 → 第 2 版（Task RF12）：把之前各功能「讀的時候順便看舊資料」的相容做法，一次寫進存檔。
  * 字串都寫死在這裡（不 import 各模組的常數），以後模組改名，這一步轉出來的東西也不會跟著變。
@@ -74,22 +94,7 @@ function v1to2(data, content) {
     || [room.drawn, room.eaten, room.spot, crate.seen].some((list) => strings(list).length > 0) || room.dressed === true;
   if (inRoom) flag('devroom/entered');
 
-  const stalls = ext?.stalls;
-  if (ext && isObject(stalls) && isObject(stalls.collected)) {
-    const collected = { ...stalls.collected };
-    const prizes = isObject(stalls.prizes) ? { ...stalls.prizes } : {};
-    for (const [pool, def] of Object.entries(isObject(content?.prizes) ? /** @type {Record<string, any>} */ (content.prizes) : {})) {
-      const name = /** @type {any} */ (def)?.legacy;
-      if (typeof name !== 'string' || !Object.hasOwn(collected, name)) continue;
-      const old = Array.isArray(collected[name]) ? collected[name] : [];
-      delete collected[name];
-      const items = Array.isArray(/** @type {any} */ (def).items) ? /** @type {any} */ (def).items : [];
-      const ids = items.filter((/** @type {any} */ it) => Number.isInteger(it?.legacy) && old.includes(it.legacy)).map((/** @type {any} */ it) => it.id);
-      if (!ids.length) continue;
-      prizes[pool] = [...new Set([...strings(prizes[pool]), ...ids])];
-    }
-    ext.stalls = Object.keys(prizes).length ? { ...stalls, collected, prizes } : { ...stalls, collected };
-  }
+  migrateStallPrizes(ext, content);
 
   const inspected = Array.isArray(data.inspected) ? [...data.inspected, ...add] : add;
   return { ...data, v: 2, inspected, ...(ext ? { ext } : {}) };
@@ -129,9 +134,10 @@ export function migrateSave(data, content) {
  * 新版本的存檔：save 是 null、newer 是 true（呼叫的一方不能拿空的存檔蓋掉它，見 createSaveStore 的 readOnly）。
  * @param {string | null | undefined} raw
  * @param {{ scenes: Record<string, any>, cards?: Record<string, any>, prizes?: Record<string, any> }} content
+ * @param {string} [fallbackLang] 存檔缺少有效語言時使用。
  * @returns {{ save: SaveData | null, newer: boolean }}
  */
-export function decodeSave(raw, content) {
+export function decodeSave(raw, content, fallbackLang = DEFAULT_LANG) {
   if (typeof raw !== 'string' || raw === '') return { save: null, newer: false };
   let parsed;
   try {
@@ -147,7 +153,7 @@ export function decodeSave(raw, content) {
   }
   if (!result) return { save: null, newer: false };
   if (result.newer) return { save: null, newer: true };
-  return { save: cleanSave(result.data, content), newer: false };
+  return { save: cleanSave(result.data, content, fallbackLang), newer: false };
 }
 
 /**
@@ -164,11 +170,11 @@ export function parseSave(raw, content) {
 
 /**
  * 最新版本的存檔物件 → SaveData：每一欄檢查型別，不對就用預設值。
- * @param {Record<string, any>} data @param {{ scenes: Record<string, any>, cards?: Record<string, any> }} content
+ * @param {Record<string, any>} data @param {{ scenes: Record<string, any>, cards?: Record<string, any> }} content @param {string} fallbackLang
  * @returns {SaveData}
  */
-function cleanSave(data, content) {
-  const save = emptySave(data.lang, { kind: data.kind, name: data.name });
+function cleanSave(data, content, fallbackLang) {
+  const save = emptySave(isLang(data.lang) ? data.lang : fallbackLang, { kind: data.kind, name: data.name });
   const scene = typeof data.scene === 'string' && Object.hasOwn(content.scenes, data.scene) ? data.scene : null;
   if (scene) {
     save.scene = scene;
@@ -229,11 +235,12 @@ export function serializeSave(save) {
  * 讀 storage 裡的存檔：`{ save, newer }`，意思同 decodeSave。讀不到、丟錯都當作沒有存檔。
  * @param {Storage | null | undefined} storage
  * @param {{ scenes: Record<string, any> }} content
+ * @param {string} [fallbackLang]
  * @returns {{ save: SaveData | null, newer: boolean }}
  */
-export function readSave(storage, content) {
+export function readSave(storage, content, fallbackLang) {
   try {
-    return decodeSave(storage?.getItem(SAVE_KEY), content);
+    return decodeSave(storage?.getItem(SAVE_KEY), content, fallbackLang);
   } catch {
     return { save: null, newer: false };
   }

@@ -323,8 +323,8 @@ describe('平台資料庫：下載時畫面下緣一行字（R6）', () => {
     expect(edgeAlpha({ onAt: 0, offAt: 5000 }, 5000 + EDGE_HOLD_MS, true)).toBe(0);
   });
 
-  it('掛鉤：站上圓台數字開始跳 → 出現；走下圓台 → 停（offAt），下載本身照舊 15 秒', () => {
-    expect(d.seconds).toBe(15);
+  it('8 秒下載的提示：站上圓台出現，走下圓台暫停並開始淡出', () => {
+    expect(d.seconds).toBe(8);
     const state = createReplay(d, { now: 0, rng: seededRng(1) });
     const ctx = { game: { replay: { room: 'platformdb', state }, player: { pos: [...d.spawn] } }, t: (k) => k, addFloat: () => {} };
     const step = (now, pos) => {
@@ -342,9 +342,12 @@ describe('平台資料庫：下載時畫面下緣一行字（R6）', () => {
     snap = pacing.snapshot(ctx, {}, 300 + EDGE_FADE_MS).pacing.edge;
     expect(snap.onAt).toBe(200); // 站上去的那一幀數字就開始跳
     expect(snap.alpha).toBe(1);
+    const progress = state.progress;
+    expect(progress).toBeCloseTo(200 / (d.seconds * 1000));
     step(400, d.spawn);
     snap = pacing.snapshot(ctx, {}, 400).pacing.edge;
     expect(snap.offAt).toBe(400);
+    expect(state.progress).toBe(progress);
   });
 });
 

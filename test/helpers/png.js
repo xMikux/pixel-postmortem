@@ -56,7 +56,7 @@ function unfilter(raw, width, height, channels) {
 }
 
 /** @param {number} filter @param {number} a @param {number} b @param {number} c */
-function predict(filter, a, b, c) {
+export function predict(filter, a, b, c) {
   if (filter === 1) return a;
   if (filter === 2) return b;
   if (filter === 3) return (a + b) >> 1;

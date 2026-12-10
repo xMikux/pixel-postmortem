@@ -55,16 +55,8 @@ function isIdList(value) {
   return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.length > 0);
 }
 
-/**
- * 宣告欄位（order、first、last、scenes）的形狀不對時回傳問題。
- * @param {string} name @param {any} feature @returns {string[]}
- */
-function declarationProblems(name, feature) {
-  const problems = [];
-  for (const flag of ['first', 'last']) {
-    if (flag in feature && typeof feature[flag] !== 'boolean') problems.push(`${name}: ${flag} 要是 true 或 false`);
-  }
-  if (feature.first === true && feature.last === true) problems.push(`${name}: first 和 last 不能同時設`);
+/** @param {string} name @param {any} feature @param {string[]} problems */
+function validateOrder(name, feature, problems) {
   if ('order' in feature) {
     const order = feature.order;
     if (!order || typeof order !== 'object' || Array.isArray(order)) {
@@ -77,6 +69,19 @@ function declarationProblems(name, feature) {
       }
     }
   }
+}
+
+/**
+ * 宣告欄位（order、first、last、scenes）的形狀不對時回傳問題。
+ * @param {string} name @param {any} feature @returns {string[]}
+ */
+function declarationProblems(name, feature) {
+  const problems = [];
+  for (const flag of ['first', 'last']) {
+    if (flag in feature && typeof feature[flag] !== 'boolean') problems.push(`${name}: ${flag} 要是 true 或 false`);
+  }
+  if (feature.first === true && feature.last === true) problems.push(`${name}: first 和 last 不能同時設`);
+  validateOrder(name, feature, problems);
   if ('scenes' in feature) {
     const scenes = feature.scenes;
     if (Array.isArray(scenes)) {
@@ -134,6 +139,20 @@ export function validateFeatures(list) {
   return problems;
 }
 
+/** @param {readonly Feature[]} list @param {Map<string, number>} index @param {(a: number, b: number, why: string) => void} edge */
+function addDeclaredEdges(list, index, edge) {
+  for (const [i, feature] of list.entries()) {
+    for (const id of feature.order?.after ?? []) {
+      const j = index.get(id);
+      if (j !== undefined) edge(j, i, `${feature.id} 要排在 ${id} 後面 (order.after)`);
+    }
+    for (const id of feature.order?.before ?? []) {
+      const j = index.get(id);
+      if (j !== undefined) edge(i, j, `${feature.id} 要排在 ${id} 前面 (order.before)`);
+    }
+  }
+}
+
 /**
  * 依宣告排出呼叫順序（每個掛鉤都用這個順序）：
  * - `first: true` 的排在所有沒設的前面，`last: true` 的排在所有沒設的後面；
@@ -160,16 +179,7 @@ export function sortFeatures(list) {
     if (ra > rb) problems.push(`${why}, 但 ${list[a].id} 是 ${label[ra]}, ${list[b].id} 是 ${label[rb]}`);
     else next[a].add(b);
   };
-  for (const [i, feature] of list.entries()) {
-    for (const id of feature.order?.after ?? []) {
-      const j = index.get(id);
-      if (j !== undefined) edge(j, i, `${feature.id} 要排在 ${id} 後面 (order.after)`);
-    }
-    for (const id of feature.order?.before ?? []) {
-      const j = index.get(id);
-      if (j !== undefined) edge(i, j, `${feature.id} 要排在 ${id} 前面 (order.before)`);
-    }
-  }
+  addDeclaredEdges(list, index, edge);
   if (problems.length) throw new Error(`features 順序矛盾：${problems.join('；')}`);
 
   // 拓撲排序：每次從「前面的都排好了」的模組裡挑 (first/一般/last, 清單位置) 最小的

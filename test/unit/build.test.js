@@ -80,6 +80,60 @@ describe('發行版建置', () => {
     }
   });
 
+  it('中文與英文入口都有對應語言、網址、分享圖和互相指向的 hreflang', () => {
+    const site = 'https://pixel-postmortem.pages.dev/';
+    const title = 'Pixel Postmortem';
+    const pages = [
+      { dir: source, path: 'index.html', english: false },
+      { dir: dist, path: 'index.html', english: false },
+      { dir: dist, path: 'en/index.html', english: true },
+    ];
+    for (const { dir, path, english } of pages) {
+      const pageUrl = new URL(english ? 'en/' : '', site).href;
+      const image = new URL(english ? 'og-image-en.png' : 'og-image.png', site);
+      const root = parse(read(dir, path)).childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'html');
+      expect(root?.attrs.find(({ name }) => name === 'lang')?.value).toBe(english ? 'en' : 'zh-Hant-TW');
+      const head = root?.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'head');
+      const elements = head?.childNodes.filter(defaultTreeAdapter.isElementNode) ?? [];
+      const heading = elements.find(({ tagName }) => tagName === 'title');
+      const pageTitle = heading?.childNodes.filter(defaultTreeAdapter.isTextNode).map(({ value }) => value).join('');
+      expect(pageTitle).toBe(english ? 'Pixel Postmortem — A Cloud Breach Investigation' : title);
+
+      const meta = new Map(elements.filter(({ tagName }) => tagName === 'meta').map(({ attrs }) => {
+        const { name, property, content } = Object.fromEntries(attrs.map((attr) => [attr.name, attr.value]));
+        return [name ?? property, content];
+      }));
+      const description = meta.get('description');
+      expect(description).toMatch(english ? /^A pixel-art RPG about investigating a cloud breach\./ : /^一場雲端入侵的事後調查。.*像素 RPG/);
+      expect(Object.fromEntries(meta)).toMatchObject({
+        'theme-color': '#1a1c2c',
+        'og:type': 'website', 'og:site_name': title, 'og:title': title, 'og:description': description,
+        'og:url': pageUrl, 'og:image': image.href, 'og:image:width': '1200', 'og:image:height': '630',
+        'og:image:alt': expect.stringMatching(english ? /^Two pixel characters/ : /^燈籠照亮/),
+        'og:locale': english ? 'en_US' : 'zh_TW', 'og:locale:alternate': english ? 'zh_TW' : 'en_US',
+        'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description,
+        'twitter:image': image.href,
+      });
+      const links = elements.filter(({ tagName }) => tagName === 'link').map(({ attrs }) =>
+        Object.fromEntries(attrs.map(({ name, value }) => [name, value])));
+      expect(links.filter(({ rel }) => rel === 'canonical')).toEqual([{ rel: 'canonical', href: pageUrl }]);
+      expect(links.filter(({ rel, hreflang }) => rel === 'alternate' && hreflang)).toEqual([
+        { rel: 'alternate', hreflang: 'zh-Hant', href: site },
+        { rel: 'alternate', hreflang: 'en', href: `${site}en/` },
+        { rel: 'alternate', hreflang: 'x-default', href: site },
+      ]);
+
+      const png = readFileSync(join(dir, image.pathname.slice(1)));
+      expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+      expect(png.toString('ascii', 12, 16)).toBe('IHDR');
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    }
+    for (const file of ['og-image.png', 'og-image-en.png']) {
+      expect(readFileSync(join(dist, file)).equals(readFileSync(join(source, file)))).toBe(true);
+    }
+    expect(readFileSync(join(dist, 'og-image.png')).equals(readFileSync(join(dist, 'og-image-en.png')))).toBe(false);
+  });
+
   it('原始版與發行版的標題頁尾都以同尺寸列出代管與統計徽章', () => {
     const badgeFile = 'hosted-cloudflare-pages.svg';
     for (const dir of [source, dist]) {
@@ -143,8 +197,10 @@ describe('發行版建置', () => {
     const linter = new Linter();
     expect(jsFiles).toEqual([expect.stringMatching(/^main-[a-f0-9]{12}\.js$/)]);
     expect(html).toContain(`src="/js/${jsFiles[0]}"`);
+    expect(read(dist, 'en/index.html')).toContain(`src="/js/${jsFiles[0]}"`);
     expect(html).not.toContain('<!--');
     const js = read(dist, `js/${jsFiles[0]}`);
+    expect(js).not.toContain('/__lb1/');
     expect(linter.verify(js, { languageOptions: { sourceType: 'module' } })).toEqual([]);
     const comments = linter.getSourceCode()?.getAllComments() ?? [];
     expect(comments.filter(({ value }) => !/^!|@license\b|@preserve\b/.test(value))).toEqual([]);

@@ -138,7 +138,7 @@ export function blockAnalytics(context) {
  * 一頁遊戲。`errors` 收：未捕捉的例外、console.error、同源請求失敗（>= 400）。
  * @param {import('playwright-core').Browser} browser
  * @param {string} baseUrl
- * @param {{ mobile?: boolean, save?: object | null, lang?: string, query?: string }} [opts]
+ * @param {{ mobile?: boolean, save?: object | null, lang?: string, path?: string, query?: string }} [opts]
  *   mobile：390×844 觸控；save：先寫進 localStorage 的存檔（null／省略＝新存檔）。
  */
 export async function openGame(browser, baseUrl, opts = {}) {
@@ -159,7 +159,7 @@ export async function openGame(browser, baseUrl, opts = {}) {
     if (save) localStorage.setItem(key, JSON.stringify(save)); else localStorage.removeItem(key);
   }, { key: SAVE_KEY, save: opts.save ?? null });
   const query = opts.query ? `&${opts.query}` : '';
-  await page.goto(`${baseUrl}/?mute=1${query}`, { waitUntil: 'load' });
+  await page.goto(`${baseUrl}${opts.path ?? '/'}?mute=1${query}`, { waitUntil: 'load' });
   // 開機完成＝標題畫面的按鈕已經填了字（HTML 一開始就有按鈕，但事件還沒接上）
   await page.waitForFunction(() => document.querySelector('#btn-start')?.textContent?.trim(), null, { timeout: 20_000 });
   return { page, context, errors };

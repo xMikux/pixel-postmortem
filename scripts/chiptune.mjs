@@ -28,6 +28,13 @@ const NOTE = (name) => {
 
 function makeBuf(ms) { return new Float32Array(Math.ceil((ms / 1000) * SR)); }
 
+function envelope(tms, a, d, s, dur, r) {
+  if (tms < a) return tms / a;
+  if (tms < a + d) return 1 - (1 - s) * ((tms - a) / d);
+  if (tms < dur) return s;
+  return s * Math.max(0, 1 - (tms - dur) / r);
+}
+
 /** 一個音：wave = 'pulse' | 'tri' | 'noise'；env = {a,d,s,r} ms／比例 */
 function tone(buf, { at, dur, freq, wave = 'pulse', duty = 0.5, vol = 0.2, a = 4, d = 60, s = 0.6, r = 60,
   slide = 0, vib = 0, noisePeriod = 1 }) {
@@ -37,11 +44,7 @@ function tone(buf, { at, dur, freq, wave = 'pulse', duty = 0.5, vol = 0.2, a = 4
   for (let i = 0; i < len; i++) {
     const idx = start + i; if (idx >= buf.length) break;
     const tms = (i / SR) * 1000;
-    let env;
-    if (tms < a) env = tms / a;
-    else if (tms < a + d) env = 1 - (1 - s) * ((tms - a) / d);
-    else if (tms < dur) env = s;
-    else env = s * Math.max(0, 1 - (tms - dur) / r);
+    const env = envelope(tms, a, d, s, dur, r);
     let f = freq * 2 ** ((slide * Math.min(1, tms / Math.max(1, dur))) / 12);
     if (vib) f *= 2 ** ((vib * Math.sin(2 * Math.PI * 6 * (tms / 1000)) * Math.min(1, tms / 200)) / 12);
     phase = (phase + f / SR) % 1;

@@ -52,6 +52,21 @@ export function createActions(ctx) {
     if (door?.door) ctx.showToast(t('ui.doorOpened', { room: t(content.scenes[door.door.to].name) }));
   }
 
+  /** @param {SceneObject} obj @param {NonNullable<SceneObject['door']>} door @param {string[]} keys @param {string} label */
+  function useDoor(obj, door, keys, label) {
+    if (door.soon) {
+      say(keys.map((k) => t(k)), t(label));
+      return;
+    }
+    if (!game.doorOpen(obj)) {
+      say([t(game.scene.replay ? 'ui.doorLocked' : 'ui.doorLockedInterlude')], t(label));
+      return;
+    }
+    const next = enterDoor(obj, content);
+    if (next) ctx.travel(next.scene, next.pos);
+    return;
+  }
+
   /** 調查（或說話、進門）。 @param {SceneObject | null} obj */
   function interact(obj) {
     if (!obj || ctx.busy || ctx.dialog.open || sheet.isOpen) return;
@@ -72,16 +87,7 @@ export function createActions(ctx) {
     if (ctx.features.claim('onInteract', obj, { now })) return;
 
     if (obj.door) {
-      if (obj.door.soon) {
-        say(keys.map((k) => t(k)), t(label));
-        return;
-      }
-      if (!game.doorOpen(obj)) {
-        say([t(game.scene.replay ? 'ui.doorLocked' : 'ui.doorLockedInterlude')], t(label));
-        return;
-      }
-      const next = enterDoor(obj, content);
-      if (next) ctx.travel(next.scene, next.pos);
+      useDoor(obj, obj.door, keys, label);
       return;
     }
 

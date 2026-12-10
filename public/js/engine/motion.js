@@ -119,44 +119,28 @@ export function burst(visual, m, reduced, kind, x, y, at) {
   }
 }
 
-/**
- * @param {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, waveAt: number, particles: MotionParticle[] }} visual
- * @param {MotionView} m @param {MotionActor} actor @param {Vec} position @param {Scene | null} scene @param {unknown} cue
- * @param {SceneObject | null | undefined} object @param {number} now @param {boolean} reduced @param {number} speed @param {boolean} [sitting]
- * @returns {ActorPose}
- */
-export function actorPose(visual, m, actor, position, scene, cue, object, now, reduced, speed, sitting = false) {
-  let memory = visual.actors.get(actor.id);
-  if (!memory) {
-    const [shortest, longest] = m.idleActMs;
-    const idleIntervals = Array.from({ length: Math.ceil(longest / shortest) }, (_, i) =>
-      shortest + unit(actor.id + ':idle:' + i) * (longest - shortest));
-    memory = { actor, arrived: now, face: m.faces, segment: undefined, moving: false, landing: null,
-      travel: 0, position, positionAt: now, idleIntervals, idlePeriod: idleIntervals.reduce((a, b) => a + b, 0),
-      effectAt: null, dust: false, seed: hashMotion(actor.id), leftAt: null };
-    visual.actors.set(actor.id, memory);
-  }
-  memory.actor = actor;
+/** @param {{ actions: Map<string, MotionAction> }} visual @param {MotionView} m @param {ActorMemory} memory
+ * @param {Vec} position @param {number} now @returns {ActorPose} */
+function seatedPose(visual, m, memory, position, now) {
+  memory.sitting = true;
+  memory.position = position;
+  memory.positionAt = now;
+  memory.moving = false;
+  const scan = visual.actions.get(memory.actor.id);
+  const scanAge = now - (scan?.at ?? -Infinity);
+  const cycle = m.idleActMs[1];
+  const idleAge = (now + memory.seed % cycle) % cycle;
+  const bubble = scan?.action === 'scan' && scanAge < m.emoteDuration ? 'sweat'
+    : idleAge < m.emoteDuration ? (Math.floor((now + memory.seed % cycle) / cycle) % 2 ? 'sweat' : 'dots') : '';
+  return { moving: false, face: 'left', offsetX: 0, offsetY: 0, lift: 0, sx: 1, sy: 0.85,
+    alpha: 1, flash: false, bubble, bubbleAge: scan?.action === 'scan' && scanAge < m.emoteDuration ? scanAge : idleAge };
+}
+
+/** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory
+ * @param {Vec} position @param {number} now @param {boolean} reduced @param {number} speed */
+function updateWalk(visual, m, memory, position, now, reduced, speed) {
+  const { actor } = memory;
   const [x, y] = position;
-  if (sitting) {
-    memory.sitting = true;
-    memory.position = position;
-    memory.positionAt = now;
-    memory.moving = false;
-    const scan = visual.actions.get(actor.id);
-    const scanAge = now - (scan?.at ?? -Infinity);
-    const cycle = m.idleActMs[1];
-    const idleAge = (now + memory.seed % cycle) % cycle;
-    const bubble = scan?.action === 'scan' && scanAge < m.emoteDuration ? 'sweat'
-      : idleAge < m.emoteDuration ? (Math.floor((now + memory.seed % cycle) / cycle) % 2 ? 'sweat' : 'dots') : '';
-    return { moving: false, face: 'left', offsetX: 0, offsetY: 0, lift: 0, sx: 1, sy: 0.85,
-      alpha: 1, flash: false, bubble, bubbleAge: scan?.action === 'scan' && scanAge < m.emoteDuration ? scanAge : idleAge };
-  }
-  if (memory.sitting) {
-    memory.sitting = false;
-    memory.arrived = now;
-    memory.dust = false;
-  }
   const dx = actor.to[0] - actor.from[0], dy = actor.to[1] - actor.from[1];
   const length = Math.hypot(dx, dy);
   const age = Math.max(0, now - actor.t0);
@@ -182,36 +166,34 @@ export function actorPose(visual, m, actor, position, scene, cue, object, now, r
   }
   memory.moving = moving;
   if (moving && Math.floor(memory.travel / m.stepPx) > before) burst(visual, m, reduced, 'dust', x, y, now);
+  return { moving, sinceMove: Math.max(0, age - length * 1000 / speed) };
+}
 
-  const arrival = clamp((now - memory.arrived) / m.dropMs);
-  if (arrival === 1 && !memory.dust) {
-    burst(visual, m, reduced, 'dust', x, y, now);
-    memory.dust = true;
-    if (!moving) memory.landing = now;
+/** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory @param {MotionAction} act
+ * @param {SceneObject | null | undefined} object @param {number} effectAge @param {number} now @param {boolean} reduced */
+function markActorAction(visual, m, memory, act, object, effectAge, now, reduced) {
+  if (memory.effectAt === act) return;
+  const [x, y] = memory.position;
+  memory.effectAt = act;
+  if (object && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
+    memory.face = facingFor(memory.face, object.x - x, m.faces);
   }
-
-  const act = visual.actions.get(actor.id);
-  const effectAge = now - (act?.at ?? -Infinity);
-  const faceEffect = act && effectAge >= 0 && effectAge < m.emoteDuration;
-  if (act && memory.effectAt !== act) {
-    memory.effectAt = act;
-    if (object && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
-      memory.face = facingFor(memory.face, object.x - x, m.faces);
-    }
-    if (act.action === 'toy' && object?.toy?.fx && effectAge < m.jumpMs) {
-      burst(visual, m, reduced, object.toy.fx, object.x, object.y - m.hopPx, now);
-    }
-    if (act.action === 'hit' && object) burst(visual, m, reduced, 'impact', object.x, object.y - m.hopPx, now);
-    if (act.action === 'egg') burst(visual, m, reduced, 'egg', x, y - m.hopPx, now);
-    if (act.action === 'take' || act.action === 'open') burst(visual, m, reduced, 'impact', x, y - m.jumpPx, now);
+  if (act.action === 'toy' && object?.toy?.fx && effectAge < m.jumpMs) {
+    burst(visual, m, reduced, object.toy.fx, object.x, object.y - m.hopPx, now);
   }
+  if (act.action === 'hit' && object) burst(visual, m, reduced, 'impact', object.x, object.y - m.hopPx, now);
+  if (act.action === 'egg') burst(visual, m, reduced, 'egg', x, y - m.hopPx, now);
+  if (act.action === 'take' || act.action === 'open') burst(visual, m, reduced, 'impact', x, y - m.jumpPx, now);
+}
 
+/** @param {MotionView} m @param {ActorMemory} memory @param {boolean} moving
+ * @param {number} sinceMove @param {number} now @param {boolean} reduced @returns {ActorPose} */
+function restingPose(m, memory, moving, sinceMove, now, reduced) {
   let face = memory.face;
-  let offsetX = 0, offsetY = 0, lift = 0, sx = 1, sy = 1, flash = false;
-  let alpha = actor.status === 'out' ? 0.45 : 1;
+  let lift = 0;
+  const { actor } = memory;
   let bubble = actor.status === 'out' ? 'no' : '';
   let bubbleAge = 0;
-  const sinceMove = Math.max(0, age - length * 1000 / speed);
   if (!moving && sinceMove >= m.sleepMs && !actor.bot && !bubble) bubble = 'zz';
   const clock = now + memory.seed % memory.idlePeriod;
   let idleOffset = clock % memory.idlePeriod;
@@ -225,61 +207,117 @@ export function actorPose(visual, m, actor, position, scene, cue, object, now, r
     if (!reduced && idleMove === 1) face = face === 'left' ? 'right' : 'left';
     if (!reduced && idleMove === 0 && idleOffset < m.jumpMs) lift = m.hopPx * Math.sin(Math.PI * idleOffset / m.jumpMs);
   }
+  return { moving, face, offsetX: 0, offsetY: 0, lift, sx: 1, sy: 1, alpha: actor.status === 'out' ? 0.45 : 1, flash: false, bubble, bubbleAge };
+}
+
+/** @param {MotionView} m @param {Vec} position @param {ActorPose} pose @param {MotionAction} act
+ * @param {number} effectAge @param {SceneObject | null | undefined} object */
+function animateAction(m, position, pose, act, effectAge, object) {
+  const [x, y] = position;
+  const hitPhase = effectAge / m.lungeMs;
+  if (object && hitPhase < 1 && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
+    const ax = object.x - x, ay = object.y - y, distance = Math.hypot(ax, ay) || 1;
+    const strike = m.lungePx * Math.sin(Math.PI * hitPhase);
+    pose.offsetX += strike * ax / distance;
+    pose.offsetY += strike * ay / distance;
+  }
+  if ((act.action === 'take' || act.action === 'open') && effectAge < m.jumpMs) {
+    const v = effectAge / m.jumpMs;
+    pose.lift += m.jumpPx * Math.sin(Math.PI * v);
+    if (act.action === 'take' && Math.floor(v * 4) % 2) pose.face = pose.face === 'left' ? 'right' : 'left';
+  }
+  if (act.action === 'empty' && effectAge < m.shakeMs) {
+    pose.offsetX += Math.sin(TAU * 2 * effectAge / m.shakeMs) * m.shakePx;
+  }
+  if (act.action === 'scan' && effectAge < m.shakeMs) {
+    const v = effectAge / m.shakeMs;
+    pose.offsetX += (pose.face === 'left' ? 1 : -1) * m.hopPx * 2 * (1 - v);
+    pose.flash = Math.floor(v * 4) % 2 === 0;
+  }
+}
+
+/** @param {{ waveAt: number }} visual @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose
+ * @param {number} arrival @param {number} now @param {MotionAction | undefined} act @param {number} effectAge
+ * @param {SceneObject | null | undefined} object */
+function animatePose(visual, m, memory, pose, arrival, now, act, effectAge, object) {
+  const [x] = memory.position;
+  const phase = memory.travel / m.stepPx % 1;
+  if (pose.moving) {
+    pose.lift = Math.sin(Math.PI * phase) * m.hopPx;
+    pose.sy += -Math.cos(TAU * phase) * m.squash;
+  } else {
+    pose.sy += (1 + Math.sin(TAU * (now + memory.seed % m.breatheMs) / m.breatheMs)) * m.breathe / 2;
+    const landing = (now - (memory.landing ?? -Infinity)) / m.lungeMs;
+    if (landing >= 0 && landing < 1) pose.sy -= m.squash * (1 - landing) * Math.cos(TAU * landing);
+  }
+  if (arrival < 1) {
+    pose.lift += m.dropPx * (1 - arrival * arrival);
+    pose.alpha *= arrival;
+  }
+  const waveAge = now - visual.waveAt - (x / m.worldWidth) * m.jumpMs * 2;
+  if (waveAge >= 0 && waveAge < m.jumpMs) pose.lift += m.jumpPx * Math.sin(Math.PI * waveAge / m.jumpMs);
+  if (act && effectAge >= 0) animateAction(m, memory.position, pose, act, effectAge, object);
+  pose.sx = 2 - pose.sy;
+  if (memory.leftAt !== null) {
+    const remain = 1 - clamp((now - memory.leftAt) / m.dropMs);
+    pose.alpha *= remain;
+    pose.sx *= remain;
+    pose.sy *= remain;
+  }
+}
+
+/**
+ * @param {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, waveAt: number, particles: MotionParticle[] }} visual
+ * @param {MotionView} m @param {MotionActor} actor @param {Vec} position @param {Scene | null} scene @param {unknown} cue
+ * @param {SceneObject | null | undefined} object @param {number} now @param {boolean} reduced @param {number} speed @param {boolean} [sitting]
+ * @returns {ActorPose}
+ */
+export function actorPose(visual, m, actor, position, scene, cue, object, now, reduced, speed, sitting = false) {
+  let memory = visual.actors.get(actor.id);
+  if (!memory) {
+    const [shortest, longest] = m.idleActMs;
+    const idleIntervals = Array.from({ length: Math.ceil(longest / shortest) }, (_, i) =>
+      shortest + unit(actor.id + ':idle:' + i) * (longest - shortest));
+    memory = { actor, arrived: now, face: m.faces, segment: undefined, moving: false, landing: null,
+      travel: 0, position, positionAt: now, idleIntervals, idlePeriod: idleIntervals.reduce((a, b) => a + b, 0),
+      effectAt: null, dust: false, seed: hashMotion(actor.id), leftAt: null };
+    visual.actors.set(actor.id, memory);
+  }
+  memory.actor = actor;
+  const [x, y] = position;
+  if (sitting) {
+    return seatedPose(visual, m, memory, position, now);
+  }
+  if (memory.sitting) {
+    memory.sitting = false;
+    memory.arrived = now;
+    memory.dust = false;
+  }
+  const { moving, sinceMove } = updateWalk(visual, m, memory, position, now, reduced, speed);
+
+  const arrival = clamp((now - memory.arrived) / m.dropMs);
+  if (arrival === 1 && !memory.dust) {
+    burst(visual, m, reduced, 'dust', x, y, now);
+    memory.dust = true;
+    if (!moving) memory.landing = now;
+  }
+
+  const act = visual.actions.get(actor.id);
+  const effectAge = now - (act?.at ?? -Infinity);
+  const faceEffect = act && effectAge >= 0 && effectAge < m.emoteDuration;
+  if (act) markActorAction(visual, m, memory, act, object, effectAge, now, reduced);
+
+  const pose = restingPose(m, memory, moving, sinceMove, now, reduced);
   if (faceEffect) {
     /** @type {Record<string, string | undefined>} */
     const faces = { take: 'bang', empty: 'dots', open: 'note', egg: 'star', emote: act.face, toy: object?.toy?.emote,
       look: 'ask', talk: 'note',
       scan: effectAge < m.shakeMs ? 'bang' : 'sweat' };
     const shown = faces[act.action];
-    if (shown) { bubble = shown; bubbleAge = effectAge; }
+    if (shown) { pose.bubble = shown; pose.bubbleAge = effectAge; }
   }
-  if (!reduced) {
-    const phase = memory.travel / m.stepPx % 1;
-    if (moving) {
-      lift = Math.sin(Math.PI * phase) * m.hopPx;
-      sy += -Math.cos(TAU * phase) * m.squash;
-    } else {
-      sy += (1 + Math.sin(TAU * (now + memory.seed % m.breatheMs) / m.breatheMs)) * m.breathe / 2;
-      const landing = (now - (memory.landing ?? -Infinity)) / m.lungeMs;
-      if (landing >= 0 && landing < 1) sy -= m.squash * (1 - landing) * Math.cos(TAU * landing);
-    }
-    if (arrival < 1) {
-      lift += m.dropPx * (1 - arrival * arrival);
-      alpha *= arrival;
-    }
-    const waveAge = now - visual.waveAt - (x / m.worldWidth) * m.jumpMs * 2;
-    if (waveAge >= 0 && waveAge < m.jumpMs) lift += m.jumpPx * Math.sin(Math.PI * waveAge / m.jumpMs);
-    if (act && effectAge >= 0) {
-      const hitPhase = effectAge / m.lungeMs;
-      if (object && hitPhase < 1 && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
-        const ax = object.x - x, ay = object.y - y, distance = Math.hypot(ax, ay) || 1;
-        const strike = m.lungePx * Math.sin(Math.PI * hitPhase);
-        offsetX += strike * ax / distance;
-        offsetY += strike * ay / distance;
-      }
-      if ((act.action === 'take' || act.action === 'open') && effectAge < m.jumpMs) {
-        const v = effectAge / m.jumpMs;
-        lift += m.jumpPx * Math.sin(Math.PI * v);
-        if (act.action === 'take' && Math.floor(v * 4) % 2) face = face === 'left' ? 'right' : 'left';
-      }
-      if (act.action === 'empty' && effectAge < m.shakeMs) {
-        offsetX += Math.sin(TAU * 2 * effectAge / m.shakeMs) * m.shakePx;
-      }
-      if (act.action === 'scan' && effectAge < m.shakeMs) {
-        const v = effectAge / m.shakeMs;
-        offsetX += (face === 'left' ? 1 : -1) * m.hopPx * 2 * (1 - v);
-        flash = Math.floor(v * 4) % 2 === 0;
-      }
-    }
-    sx = 2 - sy;
-    if (memory.leftAt !== null) {
-      const remain = 1 - clamp((now - memory.leftAt) / m.dropMs);
-      alpha *= remain;
-      sx *= remain;
-      sy *= remain;
-    }
-  }
-  return { moving, face, offsetX, offsetY, lift, sx, sy, alpha, flash, bubble, bubbleAge };
+  if (!reduced) animatePose(visual, m, memory, pose, arrival, now, act, effectAge, object);
+  return pose;
 }
 
 /** Integer hash in [0, 1) for particle i of a layer; no strings, so nothing is allocated per frame. */
@@ -330,51 +368,81 @@ function paint(ctx, shape, x, y, w, h, rot, wx, wy, scale) {
   }
 }
 
-/**
- * Draw particle i of layer L. Position is a pure function of (seed, i, now), so every device shows the
- * same field. Returns how many paint calls it made (0 when it is invisible or outside the camera).
- * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {number} seed @param {number} i @param {number} now @param {WorldSize} world
- * @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} phone @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH
- */
-function drawParticle(ctx, L, seed, i, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH) {
-  const W = world.w, H = world.h, kind = L.kind;
-  const r0 = rand(seed, i, 0), r2 = rand(seed, i, 2), r3 = rand(seed, i, 3), r4 = rand(seed, i, 4);
-  const period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]);
-  const t = (r0 + now / period) % 1;
-  const size = L.size[0] + r2 * (L.size[1] - L.size[0]);
-  const sway = L.sway ?? 0, drift = L.drift ?? 0;
-  const band0 = L.band?.[0] ?? 0, band1 = L.band?.[1] ?? 1;
-  let color = L.colors[Math.floor(rand(seed, i, 5) * L.colors.length)];
-  let x = r3 * W, w = size, h = size, rot = 0, shape = RECT, alpha = L.alpha, trailDy = 0;
-  /** @type {number} */
-  let y;
-  if (kind === 'motes' || kind === 'bits' || kind === 'embers' || kind === 'patch') {
-    y = H * (1.04 - t * 1.08);
-    x += Math.sin(t * TAU * 2 + r4 * TAU) * sway;
-    alpha *= fade(t);
-    if (kind === 'motes' || kind === 'patch') shape = CIRCLE;
-    trailDy = size * 1.6;
-  } else if (kind === 'paper' || kind === 'petals' || kind === 'shards' || kind === 'confetti' || kind === 'rain') {
-    y = H * (-0.04 + t * 1.08);
-    x += drift * t + Math.sin(t * TAU * 2 + r4 * TAU) * sway;
-    x = (x % W + W) % W;
-    if (kind !== 'rain') alpha *= fade(t);
-    if (kind === 'paper') {
-      w = size * (0.3 + 0.7 * Math.abs(Math.cos(t * TAU * 3 + r4 * TAU)));
-      h = size * 0.6;
-    } else if (kind === 'petals') {
-      shape = ELLIPSE;
-      h = size / 2;
-      rot = t * TAU * 2 + r4 * TAU;
-    } else if (kind === 'confetti') {
-      h = size * 2;
-    } else if (kind === 'rain') {
-      shape = LINE;
-      w = drift / (H * 1.08) * -size;
-      h = size;
+/** @param {string} kind @param {number} size @param {number} t @param {number} r4 @param {number} drift @param {number} H */
+function fallingShape(kind, size, t, r4, drift, H) {
+  let w = size, h = size, shape = RECT, rot = 0;
+  if (kind === 'paper') {
+    w = size * (0.3 + 0.7 * Math.abs(Math.cos(t * TAU * 3 + r4 * TAU)));
+    h = size * 0.6;
+  } else if (kind === 'petals') {
+    shape = ELLIPSE;
+    h = size / 2;
+    rot = t * TAU * 2 + r4 * TAU;
+  } else if (kind === 'confetti') {
+    h = size * 2;
+  } else if (kind === 'rain') {
+    shape = LINE;
+    w = drift / (H * 1.08) * -size;
+    h = size;
+  }
+  return { w, h, shape, rot };
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {boolean} phone @param {Project} wx @param {Project} wy @param {number} scale
+ * @param {{ x: number, y: number, w: number, h: number, rot: number, shape: number, alpha: number, color: string, size: number, trailDy: number }} particle */
+function paintParticle(ctx, L, phone, wx, wy, scale, { x, y, w, h, rot, shape, alpha, color, size, trailDy }) {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  let draws = 0;
+  if (!phone && L.glow) {
+    ctx.globalAlpha = alpha * 0.2;
+    paint(ctx, CIRCLE, x, y, size * L.glow, size * L.glow, 0, wx, wy, scale);
+    draws++;
+  }
+  if (!phone && L.trail) {
+    for (let k = L.trail; k >= 1; k--) {
+      ctx.globalAlpha = alpha * 0.4 / (k + 1);
+      paint(ctx, shape, x, y + trailDy * k, w, h, rot, wx, wy, scale);
+      draws++;
     }
-    trailDy = -size * 1.6;
-  } else if (kind === 'steam') {
+  }
+  ctx.globalAlpha = alpha;
+  paint(ctx, shape, x, y, w, h, rot, wx, wy, scale);
+  return draws + 1;
+}
+
+/** @param {AmbientLayer} L
+ * @param {{ seed: number, i: number, now: number, period: number, size: number, W: number, H: number,
+ *   r0: number, band0: number, band1: number }} particle */
+function sparkShape(L, { seed, i, now, period, size, W, H, r0, band0, band1 }) {
+  const cycle = now / period + r0;
+  const k = Math.floor(cycle) | 0;
+  const u = (cycle - Math.floor(cycle)) / (L.on ?? 0.15);
+  if (u >= 1) return null;
+  const at = seed ^ Math.imul(k, 0x5bd1e995);
+  const x = rand(at, i, 6) * W;
+  const y = H * (band0 + rand(at, i, 7) * (band1 - band0));
+  const alpha = L.alpha * (1 - u);
+  if (rand(at, i, 8) < 0.6) {
+    const w = size * (rand(at, i, 9) < 0.5 ? -0.8 : 0.8);
+    return { x, y, w, h: size, shape: ZIGZAG, alpha };
+  }
+  const dot = L.dot ?? 2;
+  return { x, y, w: dot, h: dot, shape: RECT, alpha };
+}
+
+/** @param {AmbientLayer} L
+ * @param {{ seed: number, i: number, now: number, t: number, period: number, size: number, x: number, world: WorldSize,
+ *   r0: number, r2: number, r3: number, r4: number }} particle */
+function atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r3, r4 }) {
+  const { w: W, h: H } = world;
+  const kind = L.kind;
+  const band0 = L.band?.[0] ?? 0, band1 = L.band?.[1] ?? 1;
+  const sway = L.sway ?? 0;
+  let w = size, h = size, alpha = L.alpha;
+  let shape;
+  let y;
+  if (kind === 'steam') {
     const grow = 0.45 + 0.55 * t;
     y = H * (band0 + r4 * (band1 - band0)) - t * (L.rise ?? 0);
     x += Math.sin(t * TAU + r4 * TAU) * sway;
@@ -396,43 +464,51 @@ function drawParticle(ctx, L, seed, i, now, world, wx, wy, scale, phone, camX, c
     shape = CIRCLE;
     alpha *= Math.max(0, Math.sin(TAU * (r2 + now / (period * 0.45))));
   } else if (kind === 'sparks') {
-    const cycle = now / period + r0;
-    const k = Math.floor(cycle) | 0;
-    const u = (cycle - Math.floor(cycle)) / (L.on ?? 0.15);
-    if (u >= 1) return 0;
-    const at = seed ^ Math.imul(k, 0x5bd1e995);
-    x = rand(at, i, 6) * W;
-    y = H * (band0 + rand(at, i, 7) * (band1 - band0));
-    alpha *= 1 - u;
-    if (rand(at, i, 8) < 0.6) {
-      shape = ZIGZAG;
-      w = size * (rand(at, i, 9) < 0.5 ? -0.8 : 0.8);
-    } else {
-      w = h = L.dot ?? 2;
-    }
+    return sparkShape(L, { seed, i, now, period, size, W, H, r0, band0, band1 });
   } else {
-    return 0;
+    return null;
+  }
+  return { x, y, w, h, shape, alpha };
+}
+
+/**
+ * Draw particle i of layer L. Position is a pure function of (seed, i, now), so every device shows the
+ * same field. Returns how many paint calls it made (0 when it is invisible or outside the camera).
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {number} seed @param {number} i @param {number} now @param {WorldSize} world
+ * @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} phone @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH
+ */
+function drawParticle(ctx, L, seed, i, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH) {
+  const W = world.w, H = world.h, kind = L.kind;
+  const r0 = rand(seed, i, 0), r2 = rand(seed, i, 2), r3 = rand(seed, i, 3), r4 = rand(seed, i, 4);
+  const period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]);
+  const t = (r0 + now / period) % 1;
+  const size = L.size[0] + r2 * (L.size[1] - L.size[0]);
+  const sway = L.sway ?? 0, drift = L.drift ?? 0;
+  let color = L.colors[Math.floor(rand(seed, i, 5) * L.colors.length)];
+  let x = r3 * W, w = size, h = size, rot = 0, shape = RECT, alpha = L.alpha, trailDy = 0;
+  /** @type {number} */
+  let y;
+  if (kind === 'motes' || kind === 'bits' || kind === 'embers' || kind === 'patch') {
+    y = H * (1.04 - t * 1.08);
+    x += Math.sin(t * TAU * 2 + r4 * TAU) * sway;
+    alpha *= fade(t);
+    if (kind === 'motes' || kind === 'patch') shape = CIRCLE;
+    trailDy = size * 1.6;
+  } else if (kind === 'paper' || kind === 'petals' || kind === 'shards' || kind === 'confetti' || kind === 'rain') {
+    y = H * (-0.04 + t * 1.08);
+    x += drift * t + Math.sin(t * TAU * 2 + r4 * TAU) * sway;
+    x = (x % W + W) % W;
+    if (kind !== 'rain') alpha *= fade(t);
+    ({ w, h, shape, rot } = fallingShape(kind, size, t, r4, drift, H));
+    trailDy = -size * 1.6;
+  } else {
+    const effect = atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r3, r4 });
+    if (!effect) return 0;
+    ({ x, y, w, h, shape, alpha } = effect);
   }
   if (alpha < 0.03) return 0;
   if (!inside(x, y, Math.abs(w) + h, camX, camY, viewW, viewH)) return 0;
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  let draws = 0;
-  if (!phone && L.glow) {
-    ctx.globalAlpha = alpha * 0.2;
-    paint(ctx, CIRCLE, x, y, size * L.glow, size * L.glow, 0, wx, wy, scale);
-    draws++;
-  }
-  if (!phone && L.trail) {
-    for (let k = L.trail; k >= 1; k--) {
-      ctx.globalAlpha = alpha * 0.4 / (k + 1);
-      paint(ctx, shape, x, y + trailDy * k, w, h, rot, wx, wy, scale);
-      draws++;
-    }
-  }
-  ctx.globalAlpha = alpha;
-  paint(ctx, shape, x, y, w, h, rot, wx, wy, scale);
-  return draws + 1;
+  return paintParticle(ctx, L, phone, wx, wy, scale, { x, y, w, h, rot, shape, alpha, color, size, trailDy });
 }
 
 /**

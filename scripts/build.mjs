@@ -8,6 +8,7 @@ import { LANGS } from '../public/js/engine/i18n.js';
 import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
 import { buildVersion } from './build-version.mjs';
+import { englishPage } from './og-page.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'public');
@@ -164,7 +165,9 @@ export async function buildSite(out = join(root, 'dist')) {
     });
     const jsPath = writeHashed(entry, outputFiles[0].contents);
     const html = readFileSync(join(source, 'index.html'), 'utf8');
-    write('index.html', minifyHtml(updateCssPaths(html).replace(`src="/${entry}"`, `src="${jsPath}"`)));
+    const linkedHtml = updateCssPaths(html).replace(`src="/${entry}"`, `src="${jsPath}"`);
+    write('index.html', minifyHtml(linkedHtml));
+    write('en/index.html', minifyHtml(englishPage(linkedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));
 
     const before = sizes(source, sourceFiles);

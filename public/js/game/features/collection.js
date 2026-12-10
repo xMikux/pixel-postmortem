@@ -96,6 +96,59 @@ export function cratePool(content) {
   return /** @type {string[]} */ ((room.crate?.pool ?? []).filter((/** @type {string} */ id) => known.has(id)));
 }
 
+/** @typedef {(id: string, things: { have: boolean, room: string | null | undefined }[], dragon?: boolean) => void} AddProgress */
+
+/** @param {Content} content @param {Set<string>} inspected @param {Record<string, any>} ext
+ * @param {Set<string>} only @param {AddProgress} add */
+function addEggProgress(content, inspected, ext, only, add) {
+  // 彩蛋圖鑑：扣掉只有小龍拿得到的格子
+  const found = foundIds(content, loadEggs(ext.eggs), inspected);
+  add('eggs', eggList(content).filter((egg) => !only.has(egg.id)).map((egg) => ({
+    have: found.has(egg.id), room: egg.scene ?? (egg.runner ? WHERE.roaming : WHERE.anywhere),
+  })));
+
+  // 道具：數量解鎖的（哪裡都行）與場景限定的
+  const items = content.eggs?.items ?? [];
+  const have = new Set(unlockedItems(content, eggCounts(content, found)).map((/** @type {any} */ i) => i.id));
+  add('items', items.map((/** @type {any} */ i) => ({ have: have.has(i.id), room: i.scene ?? WHERE.anywhere })));
+}
+
+/** @param {Content} content @param {ReturnType<typeof cleanRoomData>} devroom @param {AddProgress} add */
+function addRoomProgress(content, devroom, add) {
+  if (content.devroom) {
+    const pool = cratePool(content);
+    const crate = new Set(crateState(devroom.crate, pool).seen);
+    add('crate', pool.map((id) => ({ have: crate.has(id), room: 'devroom' })));
+    const drawn = new Set(devroom.drawn);
+    add('papers', (content.devroom.papers ?? []).map((/** @type {any} */ p) => ({ have: drawn.has(p.id), room: 'devroom' })));
+  }
+}
+
+/** @param {Content} content @param {Set<string>} inspected @param {Record<string, any>} ext
+ * @param {Set<string>} only @param {ReturnType<typeof cleanRoomData>} devroom @param {Record<string, number>} unlocked @param {AddProgress} add */
+function addDragonProgress(content, inspected, ext, only, devroom, unlocked, add) {
+  // ── 只有小龍拿得到的 ──
+  const spawn = content.start?.scene ?? 'lobby';
+  add('dragon-card', [...only].map(() => ({ have: inspected.has('dragon/arrived'), room: spawn })), true);
+  const eaten = new Set(loadDragonData(ext.dragon).eaten);
+  add('dragon-snacks', (content.lies?.items ?? []).map((/** @type {any} */ l) => ({ have: eaten.has(l.id), room: l.scene })), true);
+  const roomEaten = new Set(devroom.eaten);
+  add('dragon-devroom', (content.devroom?.lies?.items ?? []).map((/** @type {any} */ l) => ({ have: roomEaten.has(l.id), room: 'devroom' })), true);
+  if (content.devroom) {
+    add('dragon-nap', [{ have: 'devroom-nap' in unlocked, room: 'devroom' }], true);
+    add('dragon-dress', [{ have: devroom.dressed || 'devroom-dress' in unlocked, room: 'devroom' }], true);
+  }
+}
+
+/** @param {ReturnType<typeof collectionProgress>} out @param {Record<string, number>} unlocked */
+function fillUnlockedRows(out, unlocked) {
+  // 成就已經解開的，那一類當作滿的（不怕別的模組改內部欄位）
+  for (const step of DEVOTEE_STEPS) {
+    const row = out.find((r) => r.id === step.id);
+    if (row && 'ach' in step && step.ach in unlocked) Object.assign(row, { n: row.total, rooms: [] });
+  }
+}
+
 /**
  * 每一類收集的進度。一般玩家的類別都算進收藏家；opts.dragon 時另外加上小龍專屬的類別（dragon: true）。
  * rooms：還沒收齊的東西在哪些房間（場景 id，照場景順序；不是房間的用 WHERE 的 * 開頭字）。
@@ -110,7 +163,7 @@ export function collectionProgress(content, save, opts = {}) {
   const unlocked = opts.unlocked ?? (isObject(ext.achievements) ? ext.achievements : {});
   /** @type {{ id: string, n: number, total: number, rooms: string[], dragon?: boolean, secret?: string }[]} */
   const out = [];
-  /** @param {string} id @param {{ have: boolean, room: string | null | undefined }[]} things @param {boolean} [dragon] */
+  /** @type {AddProgress} */
   const add = (id, things, dragon = false) => {
     if (!things.length) return;
     const n = things.filter((x) => x.have).length;
@@ -122,17 +175,8 @@ export function collectionProgress(content, save, opts = {}) {
   // 證據卡：flow 裡每一間要收的卡
   add('cards', (content.flow ?? []).flatMap((/** @type {any} */ e) => (e.cards ?? []).map((/** @type {string} */ c) => ({ have: cards.has(c), room: e.room }))));
 
-  // 彩蛋圖鑑：扣掉只有小龍拿得到的格子
-  const found = foundIds(content, loadEggs(ext.eggs), inspected);
   const only = dragonOnlyIds(content);
-  add('eggs', eggList(content).filter((egg) => !only.has(egg.id)).map((egg) => ({
-    have: found.has(egg.id), room: egg.scene ?? (egg.runner ? WHERE.roaming : WHERE.anywhere),
-  })));
-
-  // 道具：數量解鎖的（哪裡都行）與場景限定的
-  const items = content.eggs?.items ?? [];
-  const have = new Set(unlockedItems(content, eggCounts(content, found)).map((/** @type {any} */ i) => i.id));
-  add('items', items.map((/** @type {any} */ i) => ({ have: have.has(i.id), room: i.scene ?? WHERE.anywhere })));
+  addEggProgress(content, inspected, ext, only, add);
 
   // 小玩具抽到的（扭蛋、抽籤…）
   const stalls = loadStalls(ext.stalls);
@@ -157,32 +201,12 @@ export function collectionProgress(content, save, opts = {}) {
 
   // 開發者的小房間：木箱的落選角色、紙簍的草稿
   const devroom = cleanRoomData(ext.devroom);
-  if (content.devroom) {
-    const pool = cratePool(content);
-    const crate = new Set(crateState(devroom.crate, pool).seen);
-    add('crate', pool.map((id) => ({ have: crate.has(id), room: 'devroom' })));
-    const drawn = new Set(devroom.drawn);
-    add('papers', (content.devroom.papers ?? []).map((/** @type {any} */ p) => ({ have: drawn.has(p.id), room: 'devroom' })));
-  }
+  addRoomProgress(content, devroom, add);
 
   if (!opts.dragon) return out;
 
-  // ── 只有小龍拿得到的 ──
-  const spawn = content.start?.scene ?? 'lobby';
-  add('dragon-card', [...only].map(() => ({ have: inspected.has('dragon/arrived'), room: spawn })), true);
-  const eaten = new Set(loadDragonData(ext.dragon).eaten);
-  add('dragon-snacks', (content.lies?.items ?? []).map((/** @type {any} */ l) => ({ have: eaten.has(l.id), room: l.scene })), true);
-  const roomEaten = new Set(devroom.eaten);
-  add('dragon-devroom', (content.devroom?.lies?.items ?? []).map((/** @type {any} */ l) => ({ have: roomEaten.has(l.id), room: 'devroom' })), true);
-  if (content.devroom) {
-    add('dragon-nap', [{ have: 'devroom-nap' in unlocked, room: 'devroom' }], true);
-    add('dragon-dress', [{ have: devroom.dressed || 'devroom-dress' in unlocked, room: 'devroom' }], true);
-  }
-  // 成就已經解開的，那一類當作滿的（不怕別的模組改內部欄位）
-  for (const step of DEVOTEE_STEPS) {
-    const row = out.find((r) => r.id === step.id);
-    if (row && 'ach' in step && step.ach in unlocked) Object.assign(row, { n: row.total, rooms: [] });
-  }
+  addDragonProgress(content, inspected, ext, only, devroom, unlocked, add);
+  fillUnlockedRows(out, unlocked);
   return out;
 }
 

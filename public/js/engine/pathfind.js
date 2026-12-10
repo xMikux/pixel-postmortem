@@ -141,6 +141,11 @@ class Heap {
   }
 }
 
+/** 斜走前確認兩側相鄰的格子都可走。 @param {Grid} grid @param {number} c @param {number} r @param {number} dx @param {number} dy */
+function diagonalIsClear(grid, c, r, dx, dy) {
+  return isOpen(grid, c + dx, r) && isOpen(grid, c, r + dy);
+}
+
 /**
  * 在格子上找路（A*，八個方向，斜走時兩邊都要能走才行，不切角）。
  * 起點那一格不能走（例如站在物件邊上）時從最近能走的格子出發。
@@ -199,7 +204,7 @@ export function findPath(grid, from, to) {
       const nc = cc + dx;
       const nr = cr + dy;
       if (!isOpen(grid, nc, nr)) continue;
-      if (dx && dy && (!isOpen(grid, cc + dx, cr) || !isOpen(grid, cc, cr + dy))) continue;
+      if (cost === SQRT2 && !diagonalIsClear(grid, cc, cr, dx, dy)) continue;
       const n = nr * cols + nc;
       if (closed[n]) continue;
       const ng = g[cur] + cost;

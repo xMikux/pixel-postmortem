@@ -15,6 +15,22 @@ export function scanning(replay) {
 /** 快取的寶箱（Task FX6）：跟 chest 同一套的動畫。試過的停在 chest-peek 蓋子掀開那格；中獎的播 chest-opening 再停在 chest-glow。 */
 export const CHEST_LOOK = { peek: 'chest-peek', peekHold: 3, peekFps: 10, opening: 'chest-opening', openingFrames: 5, openingFps: 8, glow: 'chest-glow' };
 
+/** @param {SceneObject} obj @param {number} now @param {((name: string) => any) | null} meta */
+function chestLook(obj, now, meta) {
+  if (obj.result !== 'dead' && obj.result !== 'alive' && obj.result !== 'win') return null;
+  const elapsed = typeof obj.hitAt === 'number' && Number.isFinite(obj.hitAt) ? Math.max(0, now - obj.hitAt) : Infinity;
+  if (obj.result !== 'win') {
+    const fps = meta?.(CHEST_LOOK.peek)?.fps || CHEST_LOOK.peekFps;
+    const holdMs = ((CHEST_LOOK.peekHold + 0.5) * 1000) / fps;
+    return { sprite: CHEST_LOOK.peek, clock: Math.min(elapsed, holdMs), alpha: obj.result === 'dead' && elapsed >= holdMs ? 0.5 : 1 };
+  }
+  const m = meta?.(CHEST_LOOK.opening);
+  const playMs = ((m?.frames || CHEST_LOOK.openingFrames) * 1000) / (m?.fps || CHEST_LOOK.openingFps);
+  return elapsed < playMs
+    ? { sprite: CHEST_LOOK.opening, clock: elapsed, alpha: 1 }
+    : { sprite: CHEST_LOOK.glow, clock: undefined, alpha: 1 };
+}
+
 /**
  * 重播物件現在長什麼樣子：打開、試過、翻過之後換圖、換字、變暗。
  * 寶箱（result）點下去的那一刻（hitAt，features/replay.js 記的）開始播動畫；clock 是要拿去取格子的時間（沒有就用 now）。
@@ -29,19 +45,8 @@ export function lookOf(obj, now = 0, meta = null) {
   let clock;
   if (obj.cleared && obj.clearedSprite) sprite = obj.clearedSprite;
   if (obj.cleared && obj.clearedLabel) label = obj.clearedLabel;
-  const elapsed = typeof obj.hitAt === 'number' && Number.isFinite(obj.hitAt) ? Math.max(0, now - obj.hitAt) : Infinity;
-  if (obj.result === 'dead' || obj.result === 'alive') {
-    const fps = meta?.(CHEST_LOOK.peek)?.fps || CHEST_LOOK.peekFps;
-    const holdMs = ((CHEST_LOOK.peekHold + 0.5) * 1000) / fps;
-    sprite = CHEST_LOOK.peek;
-    clock = Math.min(elapsed, holdMs);
-    if (obj.result === 'dead' && elapsed >= holdMs) alpha = 0.5; // 「已失效」：掀開之後變半透明
-  }
-  if (obj.result === 'win') {
-    const m = meta?.(CHEST_LOOK.opening);
-    const playMs = ((m?.frames || CHEST_LOOK.openingFrames) * 1000) / (m?.fps || CHEST_LOOK.openingFps);
-    if (elapsed < playMs) { sprite = CHEST_LOOK.opening; clock = elapsed; } else sprite = CHEST_LOOK.glow;
-  }
+  const chest = chestLook(obj, now, meta);
+  if (chest) ({ sprite, alpha, clock } = chest);
   if (obj.done || (obj.cleared && !obj.target && !obj.node)) alpha = 0.55;
   return { sprite, label, alpha, ...(clock !== undefined && { clock }) };
 }

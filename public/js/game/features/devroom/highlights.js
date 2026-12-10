@@ -103,6 +103,61 @@ export function propSprite(obj) {
   return prop.sprite;
 }
 
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} obj
+ * @param {ReturnType<typeof viewport>} projection @param {number} now */
+function drawUnseenSpark(ctx, g, obj, { s, wx, wy }, now) {
+  // 還沒看過的：每 4 秒在東西上面閃一下
+  const hl = /** @type {NonNullable<SceneObject['hl']>} */ (obj.hl);
+  const phase = ((now + (obj.x * 37 + obj.y * 11)) % 4000) / 4000;
+  if (phase < 0.12) {
+    const [sx, sy] = obj.prop ? [obj.prop.at[0] + 6, obj.prop.at[1] - (ctx.sprites?.frame?.(propSprite(obj), 0)?.sh ?? 24) + 4] : [hl.rect[0] + hl.rect[2] * 0.7, hl.rect[1] + 4];
+    const k = Math.sin((phase / 0.12) * Math.PI);
+    const u = Math.max(1, Math.round(s));
+    g.save();
+    g.globalAlpha = k;
+    g.fillStyle = COLORS.paper;
+    const cx = Math.round(wx(sx));
+    const cy = Math.round(wy(sy));
+    g.fillRect(cx - u, cy - 3 * u, 2 * u, 6 * u);
+    g.fillRect(cx - 3 * u, cy - u, 6 * u, 2 * u);
+    g.restore();
+  }
+}
+
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} obj
+ * @param {ReturnType<typeof viewport>} projection @param {number} pulse */
+function drawNearHighlight(ctx, g, obj, { s, wx, wy }, pulse) {
+  const hl = /** @type {NonNullable<SceneObject['hl']>} */ (obj.hl);
+  g.globalAlpha = pulse;
+  if (obj.prop) {
+    const sprite = propSprite(obj);
+    const mask = outlineMask(ctx, sprite);
+    const frame = ctx.sprites?.frame?.(sprite, 0);
+    if (mask && frame && !(obj.exhibit === 'crate' && S.crate)) {
+      const [ax, ay] = obj.prop.at;
+      g.drawImage(mask, Math.round(wx(ax - frame.sw / 2 - 2)), Math.round(wy(ay - frame.sh - 2)), Math.round(mask.width * s), Math.round(mask.height * s));
+    }
+  } else if (hl.mode === 'edge') {
+    const mask = edgeMask(ctx, obj);
+    const [x, y, w, h] = hl.rect;
+    if (mask) g.drawImage(mask, Math.round(wx(x)), Math.round(wy(y)), Math.round(w * s), Math.round(h * s));
+  } else {
+    const [x, y, w, h] = hl.rect;
+    const cx = wx(x + w / 2);
+    const cy = wy(y + h / 2);
+    const r = (Math.max(w, h) / 2 + 4) * s;
+    g.globalCompositeOperation = 'lighter';
+    g.translate(cx, cy);
+    g.scale(1, h / Math.max(w, h) || 1);
+    const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    grad.addColorStop(0, `rgba(255, 205, 117, ${0.38 * pulse})`);
+    grad.addColorStop(0.7, `rgba(255, 205, 117, ${0.16 * pulse})`);
+    grad.addColorStop(1, 'rgba(255, 205, 117, 0)');
+    g.fillStyle = grad;
+    g.fillRect(-r, -r, r * 2, r * 2);
+  }
+}
+
 /**
  * 走近（HL_RADIUS 以內）或選到的東西描邊／發光；還沒看過的偶爾閃一顆小星星。
  * 背景裡的東西（hl）：edge 把深色線條描成金色、glow 是一團柔光；實體物件（prop）：圖的外面一圈金邊。
@@ -117,7 +172,6 @@ export function drawHighlights(ctx, g, view) {
   const pulse = reduced ? 0.85 : 0.6 + 0.3 * Math.sin(view.now / 320);
   for (const obj of ctx.visible) {
     if (!obj.hl && !obj.prop) continue;
-    const hl = /** @type {NonNullable<SceneObject['hl']>} */ (obj.hl); // 沒有 prop 的一定有 hl（只在沒有 prop 的分支用）
     if (!obj.lines?.length && !obj.door) continue;
     const near = obj.id === focusId || dist([px, py], [obj.x, obj.y]) <= HL_RADIUS;
     const unseen = !ctx.game.inspected.has(`${R.SCENE}/${obj.id}`);
@@ -132,52 +186,9 @@ export function drawHighlights(ctx, g, view) {
       g.clip('evenodd');
     }
     if (near) {
-      g.globalAlpha = pulse;
-      if (obj.prop) {
-        const sprite = propSprite(obj);
-        const mask = outlineMask(ctx, sprite);
-        const frame = ctx.sprites?.frame?.(sprite, 0);
-        if (mask && frame && !(obj.exhibit === 'crate' && S.crate)) {
-          const [ax, ay] = obj.prop.at;
-          g.drawImage(mask, Math.round(wx(ax - frame.sw / 2 - 2)), Math.round(wy(ay - frame.sh - 2)), Math.round(mask.width * s), Math.round(mask.height * s));
-        }
-      } else if (hl.mode === 'edge') {
-        const mask = edgeMask(ctx, obj);
-        const [x, y, w, h] = hl.rect;
-        if (mask) g.drawImage(mask, Math.round(wx(x)), Math.round(wy(y)), Math.round(w * s), Math.round(h * s));
-      } else {
-        const [x, y, w, h] = hl.rect;
-        const cx = wx(x + w / 2);
-        const cy = wy(y + h / 2);
-        const r = (Math.max(w, h) / 2 + 4) * s;
-        g.globalCompositeOperation = 'lighter';
-        g.translate(cx, cy);
-        g.scale(1, h / Math.max(w, h) || 1);
-        const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        grad.addColorStop(0, `rgba(255, 205, 117, ${0.38 * pulse})`);
-        grad.addColorStop(0.7, `rgba(255, 205, 117, ${0.16 * pulse})`);
-        grad.addColorStop(1, 'rgba(255, 205, 117, 0)');
-        g.fillStyle = grad;
-        g.fillRect(-r, -r, r * 2, r * 2);
-      }
+      drawNearHighlight(ctx, g, obj, { s, wx, wy }, pulse);
     }
     g.restore();
-    // 還沒看過的：每 4 秒在東西上面閃一下
-    if (unseen && !reduced) {
-      const phase = ((view.now + (obj.x * 37 + obj.y * 11)) % 4000) / 4000;
-      if (phase < 0.12) {
-        const [sx, sy] = obj.prop ? [obj.prop.at[0] + 6, obj.prop.at[1] - (ctx.sprites?.frame?.(propSprite(obj), 0)?.sh ?? 24) + 4] : [hl.rect[0] + hl.rect[2] * 0.7, hl.rect[1] + 4];
-        const k = Math.sin((phase / 0.12) * Math.PI);
-        const u = Math.max(1, Math.round(s));
-        g.save();
-        g.globalAlpha = k;
-        g.fillStyle = COLORS.paper;
-        const cx = Math.round(wx(sx));
-        const cy = Math.round(wy(sy));
-        g.fillRect(cx - u, cy - 3 * u, 2 * u, 6 * u);
-        g.fillRect(cx - 3 * u, cy - u, 6 * u, 2 * u);
-        g.restore();
-      }
-    }
+    if (unseen && !reduced) drawUnseenSpark(ctx, g, obj, { s, wx, wy }, view.now);
   }
 }

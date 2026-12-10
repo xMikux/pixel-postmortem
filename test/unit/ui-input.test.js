@@ -253,18 +253,45 @@ describe('手機虛擬搖桿', () => {
     expect($('joystick').hidden).toBe(true);
   });
 
-  it.each(['dialog', 'sheet', 'busy', 'replay', 'disabled', 'freeze'])('%s 時拖曳不會顯示搖桿或送出方向', (blocked) => {
+  it.each(['dialog', 'sheet', 'busy', 'disabled', 'freeze'])('%s 時拖曳不會顯示搖桿或送出方向', (blocked) => {
     const { ctx, point, sample } = mobileInput();
     const frozen = blocked === 'freeze';
     if (blocked === 'dialog') ctx.dialog.show({ speaker: '', portrait: null, lines: ['第一句', '第二句'] }, performance.now());
     if (blocked === 'sheet') ctx.sheet.isOpen = true;
     if (blocked === 'busy') ctx.busy = true;
-    if (blocked === 'replay') ctx.replaying = () => true;
     if (blocked === 'disabled') Object.assign(ctx, { joystickEnabled: false });
     sample(frozen);
     point('pointerdown', 160, 600);
     point('pointermove', 190, 600);
     expect(sample(frozen)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+  });
+
+  it('重播進行中可用搖桿，也可輕點地板', () => {
+    const { ctx, player, point, sample } = mobileInput();
+    ctx.replaying = () => true;
+    point('pointerdown', 160, 600);
+    point('pointerup', 160, 600);
+    expect(player.target).toEqual([280, 270]);
+    point('pointerdown', 160, 600);
+    point('pointermove', 178, 600);
+    expect(sample(false)).toEqual([0.5, 0]);
+    expect($('joystick').hidden).toBe(false);
+    expect(player.target).toBeNull();
+  });
+
+  it.each(['結算', '面板'])('重播%s會收起搖桿並停止送出方向', (blocked) => {
+    const { ctx, point, sample } = mobileInput();
+    ctx.replaying = () => true;
+    point('pointerdown', 160, 600);
+    point('pointermove', 178, 600);
+    expect(sample(false)).toEqual([0.5, 0]);
+    ctx.sheet.isOpen = blocked === '面板';
+    expect(sample(true)).toBeNull();
+    expect($('joystick').hidden).toBe(true);
+    point('pointerdown', 160, 600);
+    point('pointermove', 195, 600);
+    expect(sample(true)).toBeNull();
     expect($('joystick').hidden).toBe(true);
   });
 

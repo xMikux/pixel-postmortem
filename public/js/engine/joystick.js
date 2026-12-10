@@ -56,7 +56,7 @@ export function bindJoystick(ctx, tap) {
     const distance = Math.hypot(x, y);
     if (!touch.dragged && distance <= DRAG_THRESHOLD) return;
     touch.dragged = true;
-    if (ctx.dialog.open || ctx.replaying() || frozen) return;
+    if (ctx.dialog.open || frozen) return;
     if (!direction) {
       const player = ctx.game.player;
       player.target = null;
@@ -90,7 +90,7 @@ export function bindJoystick(ctx, tap) {
     /** @param {boolean} blocked 這一幀遊戲的移動是否暫停 */
     sample(blocked) {
       frozen = blocked;
-      if (touch && (!canContinue() || (direction && (frozen || ctx.replaying())))) reset();
+      if (touch && (!canContinue() || (direction && frozen))) reset();
       return direction;
     },
   };

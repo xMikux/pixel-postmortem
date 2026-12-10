@@ -4,6 +4,7 @@
 // 門一律當作已經出現（最差的情況：藏著的門只會讓別人更好選）。
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
+import { predict } from './png.js';
 import { blockers } from '../../public/js/engine/world.js';
 import { dist } from '../../public/js/engine/geom.js';
 import {
@@ -26,6 +27,18 @@ const manifest = readJson('assets/manifest.json');
 
 /** @type {Map<string, { w: number, h: number, mask: Uint8Array } | null>} */
 const images = new Map();
+
+/** @param {Buffer} out @param {number} count @param {number} type @param {Buffer | null} trns */
+function alphaMask(out, count, type, trns) {
+  const mask = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    if (type === 6) mask[i] = out[i * 4 + 3] > 0 ? 1 : 0;
+    else if (type === 4) mask[i] = out[i * 2 + 1] > 0 ? 1 : 0;
+    else if (type === 3) mask[i] = trns && out[i] < trns.length ? (trns[out[i]] > 0 ? 1 : 0) : 1;
+    else mask[i] = 1;
+  }
+  return mask;
+}
 
 /** 解一張 RGBA／RGB／灰階＋α／調色盤 PNG，只留每格是否不透明。 @param {Buffer} buf */
 function decodeMask(buf) {
@@ -62,27 +75,10 @@ function decodeMask(buf) {
       const a = x >= channels ? out[y * stride + x - channels] : 0;
       const b = y > 0 ? out[(y - 1) * stride + x] : 0;
       const c = x >= channels && y > 0 ? out[(y - 1) * stride + x - channels] : 0;
-      let pred = 0;
-      if (filter === 1) pred = a;
-      else if (filter === 2) pred = b;
-      else if (filter === 3) pred = (a + b) >> 1;
-      else if (filter === 4) {
-        const p = a + b - c;
-        const pa = Math.abs(p - a);
-        const pb = Math.abs(p - b);
-        const pc = Math.abs(p - c);
-        pred = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
-      out[y * stride + x] = (v + pred) & 0xff;
+      out[y * stride + x] = (v + predict(filter, a, b, c)) & 0xff;
     }
   }
-  const mask = new Uint8Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    if (type === 6) mask[i] = out[i * 4 + 3] > 0 ? 1 : 0;
-    else if (type === 4) mask[i] = out[i * 2 + 1] > 0 ? 1 : 0;
-    else if (type === 3) mask[i] = trns && out[i] < trns.length ? (trns[out[i]] > 0 ? 1 : 0) : 1;
-    else mask[i] = 1;
-  }
+  const mask = alphaMask(out, width * height, type, trns);
   return { width, height, mask };
 }
 

@@ -28,16 +28,21 @@ const KINDS = ['rise', 'fall', 'streak', 'puff', 'fog', 'wander', 'drift', 'slid
 /** 不受玩家影響的路徑：雨太快、火花是一閃、煙火在天上。 */
 const INERT = new Set(['streak', 'spark', 'firework']);
 
-/**
- * 把一層的設定補齊（也接受原版 motion.json 的寫法）。
- * @param {any} raw
- */
-export function normalizeLayer(raw) {
-  const legacy = LEGACY[raw.kind];
-  const kind = legacy ? legacy.kind : raw.kind;
-  if (!KINDS.includes(kind)) return null;
+/** @param {any} raw */
+function decoration(raw) {
   return {
-    kind,
+    flat: raw.flat ?? 0.25,
+    glow: raw.glow ?? 0,
+    trail: raw.trail ?? 0,
+    twinkle: raw.twinkle ?? 0,
+    add: Boolean(raw.add),
+    shadow: raw.shadow ?? null,
+  };
+}
+
+/** @param {any} raw @param {{ shape: string, blink?: boolean } | undefined} legacy @param {string} kind */
+function appearance(raw, legacy, kind) {
+  return {
     shape: raw.shape ?? legacy?.shape ?? (kind === 'fog' || kind === 'puff' ? 'blob' : 'px'),
     n: raw.n ?? 0,
     size: raw.size ?? [1, 2],
@@ -49,13 +54,33 @@ export function normalizeLayer(raw) {
     drift: raw.drift ?? 0,
     rise: raw.rise ?? 0,
     band: raw.band ?? null,
-    flat: raw.flat ?? 0.25,
-    glow: raw.glow ?? 0,
-    trail: raw.trail ?? 0,
-    twinkle: raw.twinkle ?? 0,
-    add: Boolean(raw.add),
-    shadow: raw.shadow ?? null,
+    ...decoration(raw),
     blink: Boolean(raw.blink ?? legacy?.blink),
+  };
+}
+
+/** @param {any} raw */
+function reactionOptions(raw) {
+  return {
+    curious: Boolean(raw.curious),
+    flee: raw.flee ?? 1,
+    wake: raw.wake ?? 1,
+    gather: raw.gather ?? 1,
+    home: raw.home ?? null,
+  };
+}
+
+/**
+ * 把一層的設定補齊（也接受原版 motion.json 的寫法）。
+ * @param {any} raw
+ */
+export function normalizeLayer(raw) {
+  const legacy = LEGACY[raw.kind];
+  const kind = legacy ? legacy.kind : raw.kind;
+  if (!KINDS.includes(kind)) return null;
+  return {
+    kind,
+    ...appearance(raw, legacy, kind),
     on: raw.on ?? 0.15,
     speed: raw.speed ?? 3,
     land: raw.land ?? [0.5, 1],
@@ -63,11 +88,7 @@ export function normalizeLayer(raw) {
     drops: raw.drops ?? 0,
     rays: raw.rays ?? 22,
     every: raw.every ?? [1.5, 3], // 煙火：兩發之間隔幾秒
-    curious: Boolean(raw.curious),
-    flee: raw.flee ?? 1,
-    wake: raw.wake ?? 1,
-    gather: raw.gather ?? 1,
-    home: raw.home ?? null,
+    ...reactionOptions(raw),
     inert: INERT.has(kind),
   };
 }
@@ -133,53 +154,69 @@ function strike(fx, L, p, live) {
   }
 }
 
+/** @param {Fx} fx @param {any} L @param {any} p @param {number} dt */
+function riseOrFall(fx, L, p, dt) {
+  const { rng, st: { world: { w: W, h: H } } } = fx;
+  p.t += dt / p.period;
+  if (p.t >= 1 || p.t < 0) {
+    p.t = mod(p.t, 1);
+    p.x0 = rng() * W;
+    p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0; p.ex = 0;
+  }
+  const b0 = L.band ? L.band[0] : -0.04;
+  const b1 = L.band ? L.band[1] : 1.04;
+  p.by = L.kind === 'rise' ? H * lerp(b1, b0, p.t) : H * lerp(b0, b1, p.t);
+  p.bx = mod(p.x0 + L.drift * p.t + Math.sin(p.t * TAU * 2 + p.r * TAU) * L.sway, W);
+  return Math.min(1, Math.sin(Math.PI * p.t) * 3);
+}
+
+/** @param {Fx} fx @param {any} L @param {any} p @param {number} dt */
+function streakPath(fx, L, p, dt) {
+  const { rng, st } = fx;
+  const { w: W, h: H } = st.world;
+  p.t += dt / p.period;
+  if (p.t >= 1 || p.t < 0) {
+    if (p.t >= 1 && L.splash && rng() < L.splash && st.lv.burst > 0 && inCam(fx, p.bx, p.by, 4)) splash(fx, p.bx, p.by, p.color);
+    p.t = mod(p.t, 1);
+    p.x0 = rng() * W;
+    p.land = lerp(L.land[0], L.land[1], rng());
+  }
+  p.by = H * lerp(-0.04, p.land, p.t);
+  p.bx = mod(p.x0 + L.drift * p.t * p.land, W);
+}
+
+/** @param {Fx} fx @param {any} L @param {any} p @param {number} dt */
+function puffPath(fx, L, p, dt) {
+  const { rng, st: { world: { w: W, h: H } } } = fx;
+  p.t += dt / p.period;
+  if (p.t >= 1 || p.t < 0) {
+    p.t = mod(p.t, 1);
+    p.x0 = rng() * W;
+    p.y0 = H * lerp(L.band?.[0] ?? 0.5, L.band?.[1] ?? 1, rng());
+    p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0;
+  }
+  p.by = p.y0 - p.t * L.rise;
+  p.bx = p.x0 + Math.sin(p.t * TAU + p.r2 * TAU) * L.sway;
+  return Math.min(1, p.t * 5) * (1 - p.t);
+}
+
 /** 氣氛粒子照自己的路徑走一步。 @param {Fx} fx @param {any} L @param {any} p @param {number} dt 秒（倒帶時是負的） */
 export function path(fx, L, p, dt) {
-  const { st, rng } = fx;
+  const { st } = fx;
   const { w: W, h: H } = st.world;
   p.age += dt;
   let alpha = L.alpha;
   switch (L.kind) {
     case 'rise':
-    case 'fall': {
-      p.t += dt / p.period;
-      if (p.t >= 1 || p.t < 0) {
-        p.t = mod(p.t, 1);
-        p.x0 = rng() * W;
-        p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0; p.ex = 0;
-      }
-      const b0 = L.band ? L.band[0] : -0.04;
-      const b1 = L.band ? L.band[1] : 1.04;
-      p.by = L.kind === 'rise' ? H * lerp(b1, b0, p.t) : H * lerp(b0, b1, p.t);
-      p.bx = mod(p.x0 + L.drift * p.t + Math.sin(p.t * TAU * 2 + p.r * TAU) * L.sway, W);
-      alpha *= Math.min(1, Math.sin(Math.PI * p.t) * 3);
+    case 'fall':
+      alpha *= riseOrFall(fx, L, p, dt);
       break;
-    }
-    case 'streak': {
-      p.t += dt / p.period;
-      if (p.t >= 1 || p.t < 0) {
-        if (p.t >= 1 && L.splash && rng() < L.splash && st.lv.burst > 0 && inCam(fx, p.bx, p.by, 4)) splash(fx, p.bx, p.by, p.color);
-        p.t = mod(p.t, 1);
-        p.x0 = rng() * W;
-        p.land = lerp(L.land[0], L.land[1], rng());
-      }
-      p.by = H * lerp(-0.04, p.land, p.t);
-      p.bx = mod(p.x0 + L.drift * p.t * p.land, W);
+    case 'streak':
+      streakPath(fx, L, p, dt);
       break;
-    }
-    case 'puff': {
-      p.t += dt / p.period;
-      if (p.t >= 1 || p.t < 0) {
-        p.t = mod(p.t, 1);
-        p.x0 = rng() * W;
-        p.y0 = H * lerp(L.band?.[0] ?? 0.5, L.band?.[1] ?? 1, rng());
-        p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0;
-      }
-      p.by = p.y0 - p.t * L.rise;
-      p.bx = p.x0 + Math.sin(p.t * TAU + p.r2 * TAU) * L.sway;
-      alpha *= Math.min(1, p.t * 5) * (1 - p.t);
+    case 'puff':
+      alpha *= puffPath(fx, L, p, dt);
       break;
-    }
     case 'fog': {
       const span = W + p.size * 2;
       p.x0 = mod(p.x0 + p.size + p.dir * W / p.period * dt, span) - p.size;
@@ -229,12 +266,9 @@ export function path(fx, L, p, dt) {
   p.a = alpha;
 }
 
-/** 玩家對氣氛粒子的影響：散開、揚起、聚過去。 @param {Fx} fx @param {any} L @param {any} p @param {number} dt 秒 @param {number} now */
-export function react(fx, L, p, dt, now) {
-  const { st, R } = fx;
-  const a = st.actor;
-  const x = p.bx + p.ox;
-  const y = p.by + p.oy;
+/** @param {Fx} fx @param {any} L @param {number} x @param {number} y */
+function actorReaction(fx, L, x, y) {
+  const { st: { actor: a }, R } = fx;
   let ax = 0;
   let ay = 0;
   let excite = 0;
@@ -269,6 +303,29 @@ export function react(fx, L, p, dt, now) {
       ay += (hy * 0.55 + hx * side * R.wakeCurl - R.wakeLift) * f;
     }
   }
+  return { ax, ay, excite };
+}
+
+/** @param {Fx['st']['impulses']} impulses @param {any} p @param {number} x @param {number} y */
+function applyImpulses(impulses, p, x, y) {
+  for (const I of impulses) {
+    const ix = x - I.x;
+    const iy = y - I.y;
+    if (ix > I.R || ix < -I.R || iy > I.R || iy < -I.R) continue;
+    const d = Math.hypot(ix, iy) || 0.001;
+    if (d > I.R) continue;
+    const f = (1 - d / I.R) * I.K;
+    p.vx += ix / d * f;
+    p.vy += iy / d * f - f * 0.25;
+  }
+}
+
+/** 玩家對氣氛粒子的影響：散開、揚起、聚過去。 @param {Fx} fx @param {any} L @param {any} p @param {number} dt 秒 @param {number} now */
+export function react(fx, L, p, dt, now) {
+  const { st, R } = fx;
+  const x = p.bx + p.ox;
+  const y = p.by + p.oy;
+  let { ax, ay, excite } = actorReaction(fx, L, x, y);
 
   for (const G of st.gathers) {
     const gx = G.x - x;
@@ -288,16 +345,7 @@ export function react(fx, L, p, dt, now) {
     excite = Math.max(excite, env * (1 - d / G.R));
   }
 
-  for (const I of st.impulses) {
-    const ix = x - I.x;
-    const iy = y - I.y;
-    if (ix > I.R || ix < -I.R || iy > I.R || iy < -I.R) continue;
-    const d = Math.hypot(ix, iy) || 0.001;
-    if (d > I.R) continue;
-    const f = (1 - d / I.R) * I.K;
-    p.vx += ix / d * f;
-    p.vy += iy / d * f - f * 0.25;
-  }
+  applyImpulses(st.impulses, p, x, y);
 
   const home = L.home ?? R.home;
   p.vx += (ax - p.ox * home) * dt;

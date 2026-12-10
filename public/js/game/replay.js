@@ -403,13 +403,8 @@ export function zoneAt(def, pos) {
   return (def.zones ?? []).find((/** @type {any} */ zone) => inRectInclusive(pos, zone.rect))?.id ?? null;
 }
 
-/**
- * 掃描的進度：時間到了就預告下一波，預告的時間到了就發動。
- * @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 這段掃描的起點
- * @param {any[]} events
- * @param {number} speed 影子的速度（世界像素／秒）
- */
-function tickScans(state, now, pos, t0, events, speed) {
+/** @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 @param {any[]} events @param {number} speed */
+function warnScanWaves(state, now, pos, t0, events, speed) {
   const def = state.def;
   const waves = def.waves ?? [];
   while (state.waveIndex + 1 < waves.length && now >= t0 + waves[state.waveIndex + 1].at * 1000) {
@@ -429,6 +424,17 @@ function tickScans(state, now, pos, t0, events, speed) {
     for (const zone of zones) state.scans.push({ zone, fireAt, final: wave.zones === 'all' });
     events.push({ type: 'scanWarn', zones, ...(wave.banner && { banner: wave.banner }) });
   }
+}
+
+/**
+ * 掃描的進度：時間到了就預告下一波，預告的時間到了就發動。
+ * @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 這段掃描的起點
+ * @param {any[]} events
+ * @param {number} speed 影子的速度（世界像素／秒）
+ */
+function tickScans(state, now, pos, t0, events, speed) {
+  warnScanWaves(state, now, pos, t0, events, speed);
+  const def = state.def;
   const due = state.scans.filter((/** @type {ReplayScan} */ scan) => scan.fireAt <= now);
   if (!due.length) return;
   state.scans = state.scans.filter((/** @type {ReplayScan} */ scan) => scan.fireAt > now);
@@ -486,6 +492,16 @@ export function replayTick(state, now, pos, opts = {}) {
   return events;
 }
 
+/** @param {ReplayState} state @returns {ReturnType<typeof replayGoal>} */
+function octoGoal(state) {
+  const def = state.def;
+  const octo = /** @type {OctoState} */ (state);
+  if (state.phase === 'read') return { key: def.goal, vars: { n: octo.counter, total: /** @type {number} */ (def.total) } };
+  if (nodeLocked(state) && def.goalWait) return { key: def.goalWait, vars: {} };
+  const node = state.objects.find((/** @type {SceneObject} */ obj) => obj.node);
+  return { key: /** @type {string} */ (def.goal2), vars: { hp: node?.hp ?? 0, max: node?.maxHp ?? 0 } };
+}
+
 /**
  * HUD 要顯示的進度（鍵名＋數字），畫面自己翻譯。
  * @param {ReplayState} state @param {number} now
@@ -503,11 +519,7 @@ export function replayGoal(state, now) {
       if (def.filter) return { key: def.goal, vars: { n: state.progress, total: state.objects.length } };
       return { key: def.goal, vars: { n: Math.min(state.progress, /** @type {number} */ (def.gate)), gate: /** @type {number} */ (def.gate) } };
     case 'octo': {
-      const octo = /** @type {OctoState} */ (state);
-      if (state.phase === 'read') return { key: def.goal, vars: { n: octo.counter, total: /** @type {number} */ (def.total) } };
-      if (nodeLocked(state) && def.goalWait) return { key: def.goalWait, vars: {} };
-      const node = state.objects.find((/** @type {SceneObject} */ obj) => obj.node);
-      return { key: /** @type {string} */ (def.goal2), vars: { hp: node?.hp ?? 0, max: node?.maxHp ?? 0 } };
+      return octoGoal(state);
     }
     case 'download': {
       const p = state.progress;

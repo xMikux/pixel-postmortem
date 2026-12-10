@@ -122,29 +122,11 @@ function drawSprite(g, fr, cx, bottom, { flip = false, alpha = 1 } = {}) {
   g.restore();
 }
 
-/**
- * 畫一格。
- * @param {CanvasRenderingContext2D} g @param {CanvasRenderingContext2D} facesG 只放大字字面的圖層（掃光用）
- * @param {ReturnType<typeof buildScene>} scene @param {ReturnType<typeof introFrame>} f
- * @param {{ ctx: any, mode: 'full' | 'short', elapsed: number, kind: string, reduced: boolean }} info
- */
-function drawFrame(g, facesG, scene, f, { ctx, mode, elapsed, kind, reduced }) {
-  const { view, layout, palette } = scene;
-  const { W, H } = view;
+/** @param {CanvasRenderingContext2D} g @param {ReturnType<typeof buildScene>} scene
+ * @param {ReturnType<typeof introFrame>} f @param {Parameters<typeof drawFrame>[4]} info */
+function drawStage(g, scene, f, { ctx, mode, elapsed, kind, reduced }) {
+  const { layout, palette, view: { W } } = scene;
   const sprites = ctx.sprites;
-  g.clearRect(0, 0, W, H);
-
-  // 背景的光點
-  const tones = [palette.gold, palette.paper, palette.cyan];
-  const n = moteCount(view);
-  for (let i = 0; i < n; i++) {
-    const mote = moteAt(i, reduced ? 0 : elapsed, W, H);
-    g.globalAlpha = mote.alpha * f.shade;
-    g.fillStyle = tones[mote.tone];
-    g.fillRect(mote.x, mote.y, mote.size, mote.size);
-  }
-  g.globalAlpha = 1;
-
   // 舞台：地上的虛線、碎片、影子、角色
   const stage = layout.stage;
   if (stage && sprites) {
@@ -180,6 +162,31 @@ function drawFrame(g, facesG, scene, f, { ctx, mode, elapsed, kind, reduced }) {
       }
     }
   }
+}
+
+/**
+ * 畫一格。
+ * @param {CanvasRenderingContext2D} g @param {CanvasRenderingContext2D} facesG 只放大字字面的圖層（掃光用）
+ * @param {ReturnType<typeof buildScene>} scene @param {ReturnType<typeof introFrame>} f
+ * @param {{ ctx: any, mode: 'full' | 'short', elapsed: number, kind: string, reduced: boolean }} info
+ */
+function drawFrame(g, facesG, scene, f, { ctx, mode, elapsed, kind, reduced }) {
+  const { view, layout, palette } = scene;
+  const { W, H } = view;
+  g.clearRect(0, 0, W, H);
+
+  // 背景的光點
+  const tones = [palette.gold, palette.paper, palette.cyan];
+  const n = moteCount(view);
+  for (let i = 0; i < n; i++) {
+    const mote = moteAt(i, reduced ? 0 : elapsed, W, H);
+    g.globalAlpha = mote.alpha * f.shade;
+    g.fillStyle = tones[mote.tone];
+    g.fillRect(mote.x, mote.y, mote.size, mote.size);
+  }
+  g.globalAlpha = 1;
+
+  drawStage(g, scene, f, { ctx, mode, elapsed, kind, reduced });
 
   // 小字：標籤從上面滑下來、副標由左往右擦出來、「調查開始」閃
   const drawPiece = (/** @type {{ back: HTMLCanvasElement, face: HTMLCanvasElement, w: number, h: number, x: number, y: number }} */ piece, dy = 0, clip = 1) => {

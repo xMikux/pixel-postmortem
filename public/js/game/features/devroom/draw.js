@@ -11,8 +11,9 @@ export function viewport(view, g) {
   return { s, wx: (/** @type {number} */ x) => (x - view.camX) * s, wy: (/** @type {number} */ y) => (y - view.camY) * s };
 }
 
-/** 深色底的小字牌（自動換行）。回傳高度。 @param {CanvasRenderingContext2D} g @param {({ text: string, small?: boolean, color?: string } | null | undefined | false)[]} lines @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, color?: string, bg?: string }} [opts] */
-export function bubble(g, lines, cx, bottom, s, { maxW = 150, tail = true, color = COLORS.ink, bg = COLORS.paper } = {}) {
+/** @param {CanvasRenderingContext2D} g @param {Parameters<typeof bubble>[1]} lines
+ * @param {number} s @param {number} maxW @param {string} color */
+function wrapBubbleLines(g, lines, s, maxW, color) {
   const px = Math.round(Math.max(9 * s, 11));
   const small = Math.round(Math.max(7.5 * s, 10));
   /** @type {{ text: string, px: number, color: string }[]} */
@@ -31,6 +32,12 @@ export function bubble(g, lines, cx, bottom, s, { maxW = 150, tail = true, color
     }
     if (row) rows.push({ text: row.trimEnd(), px: size, color: line.color ?? color });
   }
+  return rows;
+}
+
+/** 深色底的小字牌（自動換行）。回傳高度。 @param {CanvasRenderingContext2D} g @param {({ text: string, small?: boolean, color?: string } | null | undefined | false)[]} lines @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, color?: string, bg?: string }} [opts] */
+export function bubble(g, lines, cx, bottom, s, { maxW = 150, tail = true, color = COLORS.ink, bg = COLORS.paper } = {}) {
+  const rows = wrapBubbleLines(g, lines, s, maxW, color);
   let width = 0;
   for (const r of rows) {
     g.font = `${r.px}px ${FONT}`;

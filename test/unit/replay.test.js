@@ -266,23 +266,28 @@ describe('九區域叢集：讀到 865，再躲掃描打通內網節點', () => 
 });
 
 describe('下載（平台資料庫）', () => {
-  it('站在下載區 15 秒過關；離開就暫停；60 秒沒下載完算失敗', () => {
+  it('站在下載區累計 8 秒過關；離開就暫停；60 秒沒下載完算失敗', () => {
     const d = def('platformdb');
-    expect(d.seconds).toBe(15);
+    expect(d.seconds).toBe(8);
+    expect(d.timeLimit).toBe(60);
+    const duration = d.seconds * 1000;
+    const halfway = duration / 2;
+    const paused = 4500;
     const state = createReplay(d, { now: 0, rng: seededRng(1) });
     const inside = center(d.zone);
-    for (let t = 0; t <= 7500; t += 100) replayTick(state, t, inside);
-    expect(state.progress).toBeCloseTo(0.5, 1);
-    for (let t = 7600; t <= 12_000; t += 100) replayTick(state, t, d.spawn);
-    expect(state.progress).toBeCloseTo(0.5, 1);
-    const goal = replayGoal(state, 12_000);
+    replayTick(state, halfway, inside);
+    expect(state.progress).toBe(0.5);
+    replayTick(state, halfway + paused, d.spawn);
+    expect(state.progress).toBe(0.5);
+    const goal = replayGoal(state, halfway + paused);
     expect(goal.vars.p).toBe(50);
     expect(goal.vars.env).toBe('1,609,482');
-    let t = 12_100;
-    for (; state.status === 'playing' && t < 30_000; t += 100) replayTick(state, t, inside);
+    replayTick(state, duration + paused - 1, inside);
+    expect(state.status).toBe('playing');
+    expect(types(replayTick(state, duration + paused, inside))).toContain('won');
     expect(state.status).toBe('won');
-    expect(t).toBeGreaterThan(19_000);
     const late = createReplay(d, { now: 0, rng: seededRng(1) });
+    expect(replayTick(late, 59_999, d.spawn)).toEqual([]);
     expect(types(replayTick(late, 60_000, d.spawn))).toEqual(['lost']);
   });
 });

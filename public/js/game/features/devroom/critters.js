@@ -212,72 +212,51 @@ export function shinePixels(key, frame) {
   return out;
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-export function drawLies(ctx, g, view) {
-  const { s, wx, wy } = viewport(view, g);
-  const t = view.now;
-  const reduced = ctx.reduced();
-  const lies = S.lies ?? [];
-  for (const obj of lies) {
-    const frame = ctx.sprites?.frame?.(obj.sprite, 0);
-    if (!frame) continue;
-    const bob = reduced ? 0 : Math.sin(t / 520 + obj.phase) * 2 + 2;
-    const shake = !reduced && t < obj.shakeUntil ? Math.sin(t / 22) * 1.4 : 0;
-    const x = obj.x + shake;
-    // 地上的影子：飄起來時變小
-    g.save();
-    g.globalAlpha = 0.28;
-    g.fillStyle = COLORS.ink;
-    g.beginPath();
-    g.ellipse(wx(obj.x), wy(obj.y), (8 - bob * 0.6) * s, 2.5 * s, 0, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-    const left = Math.round(wx(x - frame.sw / 2));
-    const top = Math.round(wy(obj.y - frame.sh - bob - 2));
-    g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, left, top, Math.round(frame.sw * s), Math.round(frame.sh * s));
-    // 眨眼：每隻錯開，每 3.4 秒一次、0.16 秒
-    const blink = ((t + obj.phase * 900) % 3400) < 160;
-    if (blink) {
-      g.fillStyle = BODY_INK;
-      const u = s;
-      for (const [px, py] of shinePixels(obj.sprite, frame)) g.fillRect(Math.floor(left + px * u), Math.floor(top + py * u), Math.ceil(u), Math.ceil(u));
-    }
-    obj.top = obj.y - frame.sh - bob - 2;
-    // 被點到：哭得更兇，兩邊各掉幾滴眼淚（減少動態效果時不畫）
-    if (!reduced && t < obj.shakeUntil + 700) {
-      const since = t - (obj.shakeUntil - SHAKE_MS);
-      g.fillStyle = COLORS.cyan;
-      for (let i = 0; i < 3; i++) {
-        const p = ((since / 420) + i / 3) % 1;
-        for (const side of [-1, 1]) {
-          const dx = side * (6 + p * 5);
-          const dy = 14 + p * 14;
-          g.globalAlpha = 1 - p;
-          g.fillRect(Math.round(wx(x + dx)), Math.round(wy(obj.top + dy)), Math.max(1, Math.round(s)), Math.max(1, Math.round(s * 2)));
-        }
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {any} obj @param {ReturnType<typeof viewport>} projection @param {number} t @param {boolean} reduced */
+function drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced) {
+  const frame = ctx.sprites?.frame?.(obj.sprite, 0);
+  if (!frame) return;
+  const bob = reduced ? 0 : Math.sin(t / 520 + obj.phase) * 2 + 2;
+  const shake = !reduced && t < obj.shakeUntil ? Math.sin(t / 22) * 1.4 : 0;
+  const x = obj.x + shake;
+  // 地上的影子：飄起來時變小
+  g.save();
+  g.globalAlpha = 0.28;
+  g.fillStyle = COLORS.ink;
+  g.beginPath();
+  g.ellipse(wx(obj.x), wy(obj.y), (8 - bob * 0.6) * s, 2.5 * s, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+  const left = Math.round(wx(x - frame.sw / 2));
+  const top = Math.round(wy(obj.y - frame.sh - bob - 2));
+  g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, left, top, Math.round(frame.sw * s), Math.round(frame.sh * s));
+  // 眨眼：每隻錯開，每 3.4 秒一次、0.16 秒
+  const blink = ((t + obj.phase * 900) % 3400) < 160;
+  if (blink) {
+    g.fillStyle = BODY_INK;
+    const u = s;
+    for (const [px, py] of shinePixels(obj.sprite, frame)) g.fillRect(Math.floor(left + px * u), Math.floor(top + py * u), Math.ceil(u), Math.ceil(u));
+  }
+  obj.top = obj.y - frame.sh - bob - 2;
+  // 被點到：哭得更兇，兩邊各掉幾滴眼淚（減少動態效果時不畫）
+  if (!reduced && t < obj.shakeUntil + 700) {
+    const since = t - (obj.shakeUntil - SHAKE_MS);
+    g.fillStyle = COLORS.cyan;
+    for (let i = 0; i < 3; i++) {
+      const p = ((since / 420) + i / 3) % 1;
+      for (const side of [-1, 1]) {
+        const dx = side * (6 + p * 5);
+        const dy = 14 + p * 14;
+        g.globalAlpha = 1 - p;
+        g.fillRect(Math.round(wx(x + dx)), Math.round(wy(obj.top + dy)), Math.max(1, Math.round(s)), Math.max(1, Math.round(s * 2)));
       }
-      g.globalAlpha = 1;
     }
+    g.globalAlpha = 1;
   }
-  // 焦點：頭上一個小箭頭＋名字（核心的箭頭畫在腳邊，會蓋到身體）
-  const focus = S.lieFocus;
-  if (focus && lies.includes(focus)) {
-    const u = Math.max(1, Math.round(s));
-    const ax = Math.round(wx(focus.x));
-    const y0 = Math.round(wy((focus.top ?? focus.y - 34) - 3)) - 6 * u;
-    g.fillStyle = COLORS.ink;
-    for (let row = 0; row < 4; row++) g.fillRect(ax - (5 - row) * u, y0 + row * u - u, (5 - row) * 2 * u, u * 2);
-    g.fillStyle = COLORS.gold;
-    for (let row = 0; row < 4; row++) g.fillRect(ax - (4 - row) * u, y0 + row * u, (4 - row) * 2 * u, u);
-  }
-  // 對話泡泡
-  for (const obj of lies) {
-    if (!obj.bubble || t > obj.bubble.until) continue;
-    const lines = obj.bubble.truth
-      ? [{ text: ctx.t(room(ctx).lies.sob) }, { text: obj.bubble.truth, small: true, color: '#3b5dc9' }]
-      : [{ text: ctx.t(obj.def.lie) }];
-    bubble(g, lines, wx(obj.x), wy((obj.top ?? obj.y - 34) - 2), s, { maxW: obj.bubble.truth ? 170 : 140 });
-  }
+}
+
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewport>} projection @param {number} t @param {boolean} reduced */
+function drawEatenLies(ctx, g, { s, wx, wy }, t, reduced) {
   // 吃掉：縮成一顆發光小糖，再散成小星星；減少動態效果時直接淡出
   S.eating = S.eating.filter((e) => t - e.at < EAT_MS);
   for (const e of S.eating) {
@@ -321,4 +300,33 @@ export function drawLies(ctx, g, view) {
     }
     g.restore();
   }
+}
+
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
+export function drawLies(ctx, g, view) {
+  const { s, wx, wy } = viewport(view, g);
+  const t = view.now;
+  const reduced = ctx.reduced();
+  const lies = S.lies ?? [];
+  for (const obj of lies) drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced);
+  // 焦點：頭上一個小箭頭＋名字（核心的箭頭畫在腳邊，會蓋到身體）
+  const focus = S.lieFocus;
+  if (focus && lies.includes(focus)) {
+    const u = Math.max(1, Math.round(s));
+    const ax = Math.round(wx(focus.x));
+    const y0 = Math.round(wy((focus.top ?? focus.y - 34) - 3)) - 6 * u;
+    g.fillStyle = COLORS.ink;
+    for (let row = 0; row < 4; row++) g.fillRect(ax - (5 - row) * u, y0 + row * u - u, (5 - row) * 2 * u, u * 2);
+    g.fillStyle = COLORS.gold;
+    for (let row = 0; row < 4; row++) g.fillRect(ax - (4 - row) * u, y0 + row * u, (4 - row) * 2 * u, u);
+  }
+  // 對話泡泡
+  for (const obj of lies) {
+    if (!obj.bubble || t > obj.bubble.until) continue;
+    const lines = obj.bubble.truth
+      ? [{ text: ctx.t(room(ctx).lies.sob) }, { text: obj.bubble.truth, small: true, color: '#3b5dc9' }]
+      : [{ text: ctx.t(obj.def.lie) }];
+    bubble(g, lines, wx(obj.x), wy((obj.top ?? obj.y - 34) - 2), s, { maxW: obj.bubble.truth ? 170 : 140 });
+  }
+  drawEatenLies(ctx, g, { s, wx, wy }, t, reduced);
 }
