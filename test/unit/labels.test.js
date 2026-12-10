@@ -33,6 +33,13 @@ describe('labelsToDraw', () => {
     expect(ids(labelsToDraw(labels, [130, 100], { whole: true, radius: 80, near: { radius: 40 } }))).toEqual(['a', 'b', 'c']);
   });
 
+  it('山頂神域的常駐名牌在手機上不受距離限制，也不佔用場景的標籤名額', () => {
+    const door = content.scenes.plaza.objects.find((obj) => obj.id === 'door-sanctum');
+    const plazaLabels = [...labels, { obj: door, label: door.label }];
+    expect(ids(labelsToDraw(plazaLabels, [100, 100], { whole: false, radius: 80 }))).toEqual(['a', 'b', 'c', 'door-sanctum']);
+    expect(ids(labelsToDraw(plazaLabels, [100, 100], { whole: false, radius: 80, near: { max: 1 } }))).toEqual(['a', 'door-sanctum']);
+  });
+
   it('只有開發者小房間設了「靠近才顯示」，其他場景照舊', () => {
     for (const [id, scene] of Object.entries(content.scenes)) {
       if (id === 'devroom') {

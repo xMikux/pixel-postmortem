@@ -233,7 +233,7 @@ function recordingCanvas() {
   return { g, texts };
 }
 
-function draw(objects, { pos = [320, 318], name = '', room = scene } = {}) {
+function draw(objects, { pos = [320, 318], name = '', room = scene, camera = {} } = {}) {
   const { g, texts } = recordingCanvas();
   const game = {
     content: { ...content, motion: undefined },
@@ -241,12 +241,21 @@ function draw(objects, { pos = [320, 318], name = '', room = scene } = {}) {
   };
   drawScene(g, game, null, {
     now: 0, scale: 2, camX: 0, camY: 0, viewW: 640, viewH: 360, whole: true, reduced: true,
-    t: (key) => key, focus: null, objects, name, fxLayer: () => {},
+    t: (key) => key, focus: null, objects, name, fxLayer: () => {}, ...camera,
   });
   return texts;
 }
 
 describe('render.js：hideLabel 不畫、labelOnTop 畫在名牌之上', () => {
+  it('遠處的常駐出口名牌只在鏡頭看得到時畫，沒有欄位的出口照舊', () => {
+    const door = byId('door-sanctum');
+    const ordinary = { ...door, id: 'ordinary', label: 'ordinary.exit', labelAlways: undefined };
+    const center = { whole: false, camX: 222.5, viewW: 195 };
+    expect(draw([door, ordinary]).map((tag) => tag.text)).toEqual([door.label]);
+    expect(draw([door, ordinary], { camera: center }).map((tag) => tag.text)).toEqual([door.label]);
+    expect(draw([door, ordinary], { pos: [70, 258], camera: { ...center, camX: 0 } })).toEqual([]);
+  });
+
   it('柱子與門的標籤一直可見，結論碑升起時多一塊，謝幕後才顯示玩具標籤', () => {
     const ctx = fakeCtx({ sceneId: 'sanctum' });
     const stone = shrineObj('conclusion-stone');

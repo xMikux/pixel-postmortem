@@ -2,6 +2,36 @@
 import {
   advanceDialogue, check, clickWorld, enter, investigate, makeSave, noErrors, openGame, readSaveData, pressEnter, shot, waitDialogue, waitScene,
 } from '../harness.js';
+import { content } from '../../helpers/content.js';
+import { tapCenter } from '../../helpers/spacing.js';
+
+async function checkEmaOnMobile(browser, url) {
+  const ema = content.scenes.plaza.objects.find((obj) => obj.id === 'ema');
+  const save = makeSave({ scene: 'plaza', pos: [252, 213], cards: 'all', lang: 'en',
+    inspected: ['plaza/__enter', 'sanctum/finale', 'devroom/door-found'],
+    ext: { achievements: { finale: 1765400000000 }, eggs: { found: ['bug'] }, mobilehints: { touchHint: true } },
+  });
+  const { page, context, errors } = await openGame(browser, url, { save, mobile: true, lang: 'en' });
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await enter(page);
+    await page.waitForFunction(() => {
+      const state = globalThis.pixelRpg.state;
+      return state.running && !state.intro && !state.dialog && state.objects.some((obj) => obj.id === 'door-devroom');
+    });
+    const { camera, layout } = await page.evaluate(() => globalThis.pixelRpg.state);
+    const box = await page.locator('#game').boundingBox();
+    const [x, y] = tapCenter(ema);
+    await page.touchscreen.tap(box.x + (x - camera.camX) * box.width / layout.viewW,
+      box.y + (y - camera.camY) * box.height / layout.viewH);
+    await page.waitForFunction(() => globalThis.pixelRpg.state.sheet === 'event1208');
+    const state = await page.evaluate(() => globalThis.pixelRpg.state);
+    check(state.scene === 'plaza' && state.inspected.includes('plaza/ema'), '英文手機點繪馬架後走到新位置並打開紀錄');
+    noErrors(errors);
+  } finally {
+    await context.close();
+  }
+}
 
 export default {
   name: 'devroom',
@@ -37,5 +67,6 @@ export default {
     } finally {
       await context.close();
     }
+    await checkEmaOnMobile(browser, url);
   },
 };

@@ -270,18 +270,19 @@ export function clampSpan(start, size, lo, hi) {
 /**
  * 這一幀要畫哪些標籤（Task FX2）。寬螢幕全部畫；跟鏡頭時只畫離玩家 radius 以內的。
  * 場景設了 `labels: { radius, max }` 時，不管寬窄都只畫 radius 以內、最近的 max 個（面對的那個一定畫）。
+ * `labelAlways` 不受距離和名額限制。
  * @param {{ obj: SceneObject, label: string }[]} labels @param {import('./geom.js').Vec} pos 玩家位置
  * @param {{ whole: boolean, focusId?: string, radius: number, near?: { radius?: number, max?: number } }} opts
  */
 export function labelsToDraw(labels, pos, { whole, focusId, radius, near }) {
   if (whole && !near) return labels;
   const r = near?.radius ?? radius;
+  if (!near?.max) return labels.filter(({ obj }) => obj.labelAlways || obj.id === focusId || dist(pos, [obj.x, obj.y]) <= r);
   const close = labels.map((l) => ({ l, d: dist(pos, [l.obj.x, l.obj.y]) }))
-    .filter(({ l, d }) => l.obj.id === focusId || d <= r);
-  if (!near?.max) return close.map(({ l }) => l);
+    .filter(({ l, d }) => !l.obj.labelAlways && (l.obj.id === focusId || d <= r));
   close.sort((a, b) => Number(b.l.obj.id === focusId) - Number(a.l.obj.id === focusId) || a.d - b.d);
   const keep = new Set(close.slice(0, near.max).map(({ l }) => l));
-  return labels.filter((l) => keep.has(l));
+  return labels.filter((l) => l.obj.labelAlways || keep.has(l));
 }
 
 /** 兩個矩形（x、y、w、h）有沒有重疊。 @param {{ x: number, y: number, w: number, h: number }} a @param {{ x: number, y: number, w: number, h: number }} b */
@@ -330,9 +331,9 @@ export function grayImage(img) {
 
 export { arrowPixels } from './render-doors.js';
 
-/** 門的名牌要不要畫：背景出口（mark: exit）只在靠近或面對時畫。 @param {SceneObject} obj @param {import('./geom.js').Vec} pos @param {string | undefined} focusId */
+/** 背景出口（mark: exit）的名牌只在靠近或面對時畫，除非設了 labelAlways。 @param {SceneObject} obj @param {import('./geom.js').Vec} pos @param {string | undefined} focusId */
 export function doorLabelShown(obj, pos, focusId) {
-  if (!obj?.door || obj.mark !== 'exit') return true;
+  if (!obj?.door || obj.mark !== 'exit' || obj.labelAlways) return true;
   return obj.id === focusId || dist(pos, [obj.x, obj.y]) <= DOOR_HINT_RADIUS;
 }
 
@@ -685,7 +686,11 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
     const labelFontPx = Math.max(8, Math.round((baseFont + (style?.fontDelta ?? 0)) * s));
     const text = view.t(label);
     const [ldx, ldy] = Array.isArray(obj.labelOffset) ? obj.labelOffset : [0, 0]; // 場景可把標籤挪到背景裡那件東西身上（Task FX2）
-    const box = tagBox(ctx, text, wx(obj.x + ldx), wy(obj.y + LABEL_OFFSET_Y + ldy), labelFontPx, s);
+    const x = wx(obj.x + ldx);
+    const y = wy(obj.y + LABEL_OFFSET_Y + ldy);
+    // 常駐名牌跟著場景捲出畫面，避免入口在鏡頭外時名牌黏在畫布邊緣。
+    if (obj.labelAlways && !view.whole && (x < 0 || x >= ctx.canvas.width || y < 0 || y >= ctx.canvas.height)) return;
+    const box = tagBox(ctx, text, x, y, labelFontPx, s);
     box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge);
     box.y = clampSpan(box.y, box.h, labelMinY, labelMaxY);
     ctx.save();

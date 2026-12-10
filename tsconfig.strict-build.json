@@ -4,6 +4,7 @@
   "include": [
     "scripts/build.mjs", "scripts/build-version.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
     "scripts/lb1-compare.mjs", "scripts/lb1-label-style.mjs",
+    "scripts/plz1-compare.mjs",
     "test/unit/background-effects.test.js",
     "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",
     "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/build-version.test.js", "test/unit/update-check.test.js",

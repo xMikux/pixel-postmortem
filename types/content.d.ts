@@ -305,6 +305,10 @@ export interface SceneObject {
   hitRect?: Rect;
   labelOffset?: Vec;
   /**
+   * 鏡頭內常駐顯示標籤，不受距離或數量限制
+   */
+  labelAlways?: boolean;
+  /**
    * 主線的東西：標籤畫在角色之上（Task FX17）
    */
   labelOnTop?: boolean;

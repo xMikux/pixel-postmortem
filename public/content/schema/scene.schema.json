@@ -70,6 +70,7 @@
         "foot": {"description": "擋路的腳印 [寬, 高]", "$ref": "common.schema.json#/definitions/pair"},
         "hitRect": {"description": "世界座標的點選框（Task FX8）", "$ref": "common.schema.json#/definitions/rect"},
         "labelOffset": {"description": "標籤從腳下挪到 (x + dx, y + 2 + dy)（Task FX2）", "$ref": "common.schema.json#/definitions/vec"},
+        "labelAlways": {"description": "鏡頭內常駐顯示標籤，不受距離或數量限制", "type": "boolean"},
         "labelOnTop": {"description": "主線的東西：標籤畫在角色之上（Task FX17）", "type": "boolean"},
         "mark": {"description": "門墊／出口的畫法", "enum": ["exit", "mat"]},
         "markSprite": {"description": "門墊的圖（manifest key）", "type": "string"},

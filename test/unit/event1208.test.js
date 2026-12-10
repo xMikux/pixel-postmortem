@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
+import { PLAZA_DOOR } from '../../public/js/game/devroom.js';
 import feature, {
   ACHIEVEMENT, EVENT_ID, PAGES, addSeen, allSeen, averageEggs, binRows, checkEvent, cleanSeen, eggLabel, flip,
   formatCount, formatPercent, photoFiles, rankEggs, sceneRate,
@@ -310,6 +311,11 @@ describe('接線', () => {
       if (other === ema[0] || other.sprite === 'none') continue;
       expect(Math.hypot(other.x - ema[0].x, other.y - ema[0].y), other.id).toBeGreaterThan(48);
     }
+  });
+
+  it('繪馬架與後台門的手機名牌顯示範圍各自獨立', () => {
+    const { x, y } = content.scenes.plaza.objects.find((obj) => obj.record === EVENT_ID);
+    expect(Math.hypot(x - PLAZA_DOOR.x, y - PLAZA_DOOR.y)).toBeGreaterThan(2 * content.world.labelRadius);
   });
 
   it('成就 record-1208 在清單裡，兩種語言都有字', () => {
