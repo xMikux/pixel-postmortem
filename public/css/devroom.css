@@ -36,7 +36,7 @@
 .dr-figure { position: relative; margin: 0; background: var(--ink); box-shadow: 0 0 0 2px var(--slate); touch-action: pan-y; user-select: none; }
 .dr-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; image-rendering: pixelated; background: var(--ink); }
 .dr-figure.is-small .dr-img { aspect-ratio: 3 / 1; }
-/* 下一頁的圖下載超過 0.2 秒：舊圖先調暗，等新圖換上 */
+/* 想看的那頁的圖下載超過 0.2 秒：舊頁（圖與說明）原樣留著、圖調暗，新圖解碼完整頁一起換上 */
 .dr-figure.is-loading .dr-img { opacity: .6; }
 .dr-figure.is-holding::after {
   content: "◀◀"; position: absolute; top: 6px; left: 6px; padding: 2px 6px;
@@ -196,3 +196,5 @@
 .dr .dr-jukebox-tag.is-reject { color: var(--gold); }
 .dr .dr-jukebox-tag.is-old { color: var(--mist); }
 .dr .dr-jukebox-verdict { margin: 0; color: var(--cyan); font-size: 14px; line-height: 1.6; }
+.dr-loadfail { margin: 6px 0 0; font-size: 13px; color: var(--gold); text-align: center; }
+.dr-loadfail[hidden] { display: none; }

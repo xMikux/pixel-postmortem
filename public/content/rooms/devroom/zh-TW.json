@@ -33,6 +33,7 @@
       "source": "出處：{text}",
       "quote": "「{text}」",
       "hold": "按住空白鍵看前一版",
+      "loadFail": "這張圖還沒載好，再按一次試試。",
       "swipe": "左右滑動切換",
       "flip": "點一下翻面",
       "date": "{m}/{d}",

@@ -129,7 +129,7 @@ npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML�
 npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
 
-- 程式、樣式、音檔、合圖與單張圖在 `dist/` 都改成帶內容雜湊的檔名，`_headers` 讓它們永久快取；`index.html`、`version.json`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 程式、樣式、音檔、合圖與單張圖在 `dist/` 都改成帶內容雜湊的檔名；其中只有 `_headers` 裡列的雜湊媒體目錄（音檔、合圖、單張圖）是一年 `immutable`，JS、CSS 雖然帶雜湊，回應仍是每次向伺服器確認；`index.html`、`version.json`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
 - 單張圖（`public/assets/` 底下合圖以外的 PNG）在建置時用 sharp 轉成無損 WebP，放到 `assets/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
 - 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
 - 標題畫面的 h1 直接寫在 `index.html`，用只含標題字元的小字型 `fonts/Cubic_11-title.woff2`（從 Cubic 11 衍生，同樣 SIL OFL 1.1）。改了 `game.title` 就要同時改 h1，並執行 `sh scripts/title-font.sh` 重產這個字型（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。`title-font.test.js` 會檢查。

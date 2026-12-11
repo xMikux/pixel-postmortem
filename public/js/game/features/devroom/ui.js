@@ -31,11 +31,11 @@ export function img(src, alt = '', className = 'dr-img') {
   return node;
 }
 
-/** @type {Map<string, Promise<void>>} */
+/** @type {Map<string, Promise<boolean>>} */
 const decoding = new Map();
 
 /**
- * 先下載並解碼一張圖（翻頁前預先載入、換頁前等它）。失敗也算完成，由 <img> 自己顯示失敗。
+ * 先下載並解碼一張圖（翻頁前預先載入、換頁前等它）。成功回傳 true；失敗回傳 false（不會 reject），下次會重試。
  * @param {string} src
  */
 export function decodedImage(src) {
@@ -44,11 +44,16 @@ export function decodedImage(src) {
     const image = new Image();
     image.decoding = 'async';
     image.src = src;
-    done = image.decode().catch(() => {});
+    done = image.decode().then(() => true, () => false);
     decoding.set(src, done);
-    void done.then(() => { if (!image.naturalWidth) decoding.delete(src); }); // 失敗的下次再試
+    void done.then((ok) => { if (!ok && decoding.get(src) === done) decoding.delete(src); });
   }
   return done;
+}
+
+/** 忘掉這張圖的解碼紀錄（等太久放棄時用，下次重新載入）。 @param {string} src */
+export function forgetImage(src) {
+  decoding.delete(src);
 }
 
 /** 房間裡用的小圖（木箱探頭的走路圖），載過就快取。 @param {string} src */
