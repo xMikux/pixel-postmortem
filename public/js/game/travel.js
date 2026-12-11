@@ -62,6 +62,7 @@ export function createTravel(ctx) {
    */
   async function travel(sceneId, pos, then) {
     if (ctx.busy) return;
+    if (ctx.features.claim('leaveScene', { sceneId: game.sceneId, to: sceneId })) return; // 有模組不讓走：留在原地
     ctx.busy = true;
     const from = game.sceneId;
     prepareArrival(ctx, sceneId);

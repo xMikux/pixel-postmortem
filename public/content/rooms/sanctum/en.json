@@ -17,10 +17,11 @@
     "p3": "Thank you as well to everyone who played along on presentation day.",
     "p4": "Quite a few of the Easter eggs were reworked later as more scenes were added, and many of them are about information security.",
     "p5": "There are still plenty of Easter eggs and bits of information waiting for you to find.",
-    "p6": "Finally, I hope playing this game helps you understand this security incident!",
+    "p6": "Finally, I hope you have fun, and that playing this game helps you understand this security incident!",
     "date": "December 11, 2026",
     "sign": "Max",
     "close": "Put it back",
-    "appeared": "A letter has appeared on the small table to the left of the shrine. Take a closer look."
+    "appeared": "A letter has appeared on the small table to the left of the shrine. Take a closer look.",
+    "blocked": "Before you head back, read the letter on the small table to the left of the shrine."
   }
 }

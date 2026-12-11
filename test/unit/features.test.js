@@ -177,6 +177,37 @@ describe('換場景的掛鉤（transition、onLeaveScene、onEnterScene）', () 
     await first;
     expect(log).toEqual(['transition', 'setScene cache travel', 'persist']);
   });
+
+  it('leaveScene（claim）：有模組接手就不換場景、不過場、不存檔，busy 照舊是 false；then 不執行', async () => {
+    const log = [];
+    const seen = [];
+    const ctx = fakeCtx([
+      { id: 'watch', leaveScene: (c, info) => { seen.push(`watch ${info.sceneId}->${info.to}`); return false; } },
+      { id: 'stay', leaveScene: (c, info) => { seen.push(`stay ${info.sceneId}->${info.to}`); return true; } },
+      { id: 'late', leaveScene: () => { seen.push('late'); return true; } },
+      { id: 'walk', transition: async (c, info) => { log.push('transition'); info.swap(); } },
+    ], log);
+    await ctx.travel('plaza', [1, 2], () => log.push('then'));
+    expect(seen).toEqual(['watch lobby->plaza', 'stay lobby->plaza']);
+    expect(log).toEqual([]);
+    expect(ctx.busy).toBe(false);
+    expect(ctx.game.sceneId).toBe('lobby');
+  });
+
+  it('leaveScene 限定場景：只在那個場景擋；沒有模組接手時照常換過去', async () => {
+    const log = [];
+    const ctx = fakeCtx([
+      { id: 'stay', scenes: { leaveScene: ['sanctum'] }, leaveScene: () => true },
+      { id: 'walk', transition: async (c, info) => { info.swap(); } },
+    ], log);
+    await ctx.travel('plaza', [1, 2]);
+    expect(log).toEqual(['setScene plaza travel', 'persist']);
+    ctx.game.sceneId = 'sanctum';
+    log.length = 0;
+    await ctx.travel('plaza', [1, 2]);
+    expect(log).toEqual([]);
+    expect(ctx.game.sceneId).toBe('sanctum');
+  });
 });
 
 describe('重播與小龍改走掛載點', () => {

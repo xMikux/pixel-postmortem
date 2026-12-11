@@ -1,5 +1,6 @@
 // @ts-check
 // 山頂神域的「給玩家的一封信」：謝幕後才出現在拜殿左前方，第一次出現時上方提示條說一次，調查時打開信紙面板。
+// 謝幕後還沒讀過信，不能離開神域（下山的門、地圖都一樣）；按「把信放回去」之後就能走。
 // 不算成就、不算彩蛋、不送統計事件；只在存檔的 inspected 記 sanctum/letter（讀過）與 sanctum/letter-hint（提示過）。
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -19,6 +20,18 @@ const TOP_NODES = ['toast', 'egg-toast', 'banner', 'ach-toast'];
 
 /** @param {ReadonlySet<string>} inspected */
 export const letterShown = (inspected) => inspected.has(FINALE_FLAG);
+
+/** 謝幕後、還沒讀過信：不能離開神域。 @param {ReadonlySet<string>} inspected */
+export const mustReadLetter = (inspected) => letterShown(inspected) && !inspected.has(READ_FLAG);
+
+/** 從神域往別的場景走、而且還沒讀信（重播中不擋）。 @param {Ctx} ctx @param {string} to */
+const leaveBlocked = (ctx, to) => ctx.game.sceneId === SANCTUM && to !== SANCTUM && !ctx.replaying()
+  && mustReadLetter(ctx.game.inspected);
+
+/** 跟鎖著的門一樣用對話框說明，名牌是場景名。 @param {Ctx} ctx */
+function sayBlocked(ctx) {
+  ctx.say([ctx.t(`${LETTER}.blocked`)], ctx.t(ctx.game.scene.name));
+}
 
 /** @param {Ctx} ctx */
 const hintPending = (ctx) => ctx.game.sceneId === SANCTUM && !ctx.replaying()
@@ -59,7 +72,9 @@ function openLetter(ctx) {
 
 export default defineFeature({
   id: LETTER,
-  scenes: { objects: [SANCTUM], onInteract: [SANCTUM], tick: [SANCTUM] },
+  // 下山的門要在 festival 記下「走台階下山」之前擋住
+  order: { before: ['festival'] },
+  scenes: { objects: [SANCTUM], onInteract: [SANCTUM], leaveScene: [SANCTUM], tick: [SANCTUM] },
 
   /** 提示條還沒出現前，成就提示先等，讓「多了一封信」先講。 */
   init() {
@@ -73,8 +88,19 @@ export default defineFeature({
 
   /** @param {Ctx} ctx @param {SceneObject} obj */
   onInteract(ctx, obj) {
+    if (obj.door?.to && !obj.door.soon && leaveBlocked(ctx, obj.door.to)) {
+      sayBlocked(ctx);
+      return true;
+    }
     if (obj.id !== LETTER || ctx.replaying() || !letterShown(ctx.game.inspected)) return false;
     openLetter(ctx);
+    return true;
+  },
+
+  /** 地圖（或任何 ctx.travel）要離開神域時擋下來，留在原地。 @param {Ctx} ctx @param {{ to: string }} info */
+  leaveScene(ctx, { to }) {
+    if (!leaveBlocked(ctx, to)) return false;
+    sayBlocked(ctx);
     return true;
   },
 

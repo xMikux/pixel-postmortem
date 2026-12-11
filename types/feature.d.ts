@@ -109,6 +109,8 @@ export interface Hooks {
   drawOverlay(ctx: Ctx, g: CanvasRenderingContext2D, view: DrawView): void;
   /** claim：玩家調查物件，核心處理門與對話之前；回傳 true＝我接手了。 */
   onInteract(ctx: Ctx, obj: SceneObject, info: { now: number }): Flag;
+  /** claim：要換到別的場景（門、地圖、`ctx.travel`），過場開始之前；回傳 true＝不讓走（模組自己告訴玩家為什麼）。進遊戲時放場景不經過這裡。 */
+  leaveScene(ctx: Ctx, info: LeaveSceneInfo): Flag;
   /** pipe：這個場景看得到、擋路的物件。回傳 undefined＝不改。 */
   objects(ctx: Ctx, list: SceneObject[]): SceneObject[] | void;
   /** pipe：進場對話的旗標與 i18n 鍵；空陣列會略過對話。 */
@@ -140,7 +142,7 @@ export type HookArgs<K extends HookName> = Hooks[K] extends (ctx: Ctx, ...args: 
 /** 依呼叫方式分的掛鉤名字（跟 `registry.js` 的 HOOKS 一致；`test/features.test.js` 之外由 tsc 檢查）。 */
 export type EmitHook = 'init' | 'onStart' | 'onReady' | 'onStop' | 'onEnterScene' | 'onLeaveScene' | 'onRenderText'
   | 'onCards' | 'freezes' | 'tick' | 'draw' | 'drawOverlay';
-export type ClaimHook = 'onInteract';
+export type ClaimHook = 'onInteract' | 'leaveScene';
 export type PipeHook = 'objects' | 'enterDialogue' | 'drawOptions' | 'bag' | 'menu' | 'settings' | 'snapshot' | 'onSave';
 export type TakeoverHook = 'intro' | 'transition';
 
@@ -150,7 +152,7 @@ export type PipeValue<K extends PipeHook> = HookArgs<K>[0];
 export type PipeRest<K extends PipeHook> = HookArgs<K> extends [any, ...infer R] ? R : never;
 
 /** 可以用 `scenes` 限定場景的掛鉤（跟 `registry.js` 的 SCENE_HOOKS 一致）。 */
-export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'onInteract' | 'freezes' | 'tick' | 'objects' | 'drawOptions'
+export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'leaveScene' | 'onInteract' | 'freezes' | 'tick' | 'objects' | 'drawOptions'
   | 'enterDialogue' | 'draw' | 'drawOverlay';
 
 /** 呼叫順序的宣告：排在哪些模組後面、前面（模組 id；清單裡沒有的不管）。 */
