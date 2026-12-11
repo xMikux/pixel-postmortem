@@ -6,7 +6,10 @@ import { SAVE_KEY, blockAnalytics, noErrors, shot } from '../harness.js';
 /** @import { Browser, Locator, Page } from 'playwright-core' */
 /** @import { Scene, Vec } from '../../../types/content' */
 
-/** @param {Page} page @param {Locator} canvas @param {Vec} from @param {Vec} to */
+/**
+ * 編輯器的畫板永遠畫整個場景（640×360，不跟角色捲），所以直接按比例換算；遊戲畫面請用 harness 的 worldPointOnCanvas。
+ * @param {Page} page @param {Locator} canvas @param {Vec} from @param {Vec} to
+ */
 async function drag(page, canvas, from, to) {
   const box = await canvas.boundingBox();
   assert.ok(box);

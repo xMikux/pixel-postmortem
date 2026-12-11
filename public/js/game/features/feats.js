@@ -19,7 +19,7 @@ import { dist, inRectInclusive } from '../../engine/geom.js';
 import { unlock } from './achievements.js';
 import { foundIds, loadState as loadEggs } from './eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
-import { comboKey } from './defense.js';
+import { comboKey, EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { poolItems, savedPrizes } from '../prizes.js';
 
 export const FEATS_ID = 'feats';
@@ -150,9 +150,9 @@ function addChapterUnlocks(content, s, ext, cfg, out) {
       if (Object.values(placed).every((card) => october.has(card))) out.push('causes-october');
     }
   }
-  // 換你防守：第一次就是唯一全擋的組合；蓋過 12/8 那天的三道
+  // 換你防守：第一次就是唯一全擋的組合；蓋過 12/8 那天的三道。進度照 game/defense-progress.js 讀（跟防守房間、成就同一套，CQ-B2）
   const defense = content.defense;
-  const tried = Array.isArray(ext.defend?.tried) ? ext.defend.tried : [];
+  const tried = readDefense(defense, ext[DEFENSE_EXT]).tried;
   if (defense && tried.length) {
     if (Array.isArray(defense.best) && tried[0] === comboKey(defense, defense.best)) out.push('defend-first');
     const day = content.event1208?.built;

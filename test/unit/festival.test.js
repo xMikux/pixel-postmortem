@@ -20,6 +20,7 @@ import { createRegistry, sortFeatures } from '../../public/js/game/registry.js';
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
 import { sceneObjects, heightOf } from '../helpers/spacing.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const scene = content.scenes.plaza;
 const sanctum = content.scenes.sanctum;
@@ -29,12 +30,6 @@ const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpo
   'festival-chest', 'festival-cloud', 'ema', 'monument'];
 const KEEP = ['festival-admin', 'door-sanctum', 'door-defend'];
 const PILLARS = sanctum.objects.filter((obj) => obj.zt);
-
-/** 假的 localStorage。 */
-function memoryStorage() {
-  const map = new Map();
-  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); } };
-}
 
 /** 很小的假 DOM（plaza 的面板只用到 createElement、append、className、textContent）。 */
 function fakeDocument() {

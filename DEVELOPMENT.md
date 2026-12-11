@@ -54,7 +54,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 |---|---|
 | 內容與載入 | `content.test.js`★（門、走得到、漏字、圖在 manifest、卡片來源有原文與 Wayback）、`content-load.test.js`★（多檔合併、命名空間）、`schema.test.js`★（JSON Schema、`types/content.d.ts` 是最新的）、`credits.test.js`★、`privacy.test.js`★ |
 | 功能模組機制 | `features.test.js`、`hook-order.test.js`、`core-independence.test.js`、`layers.test.js`（engine／game／ui 三層的 import 方向） |
-| 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`progress.test.js` |
+| 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`save-guard.test.js`（新版存檔唯讀、寫入前看版本）、`save-limits.test.js`（存不下時保留上一次）、`defense-progress.test.js`、`progress.test.js` |
 | 字典 | `i18n.test.js`★、`i18n-zh.test.js`★、`i18n-en.test.js`★ |
 | 世界與操作 | `world.test.js`、`pathfind.test.js`、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`spacing.test.js`★（可互動物件的間距）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`shared-utils.test.js`、`strict-list.test.js` |
 | 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js` |
@@ -62,9 +62,9 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 粒子、音樂與畫面 | `fx.test.js`、`fx-level.test.js`、`audio.test.js`、`music-feature.test.js`、`mu1.test.js`（自製音樂與點唱機）、`intro.test.js`、`travelmap.test.js`、`display.test.js`、`background-effects.test.js` |
 | 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-book.test.js` |
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
-| 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`event1208.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js` |
+| 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js` |
 | 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js` |
-| 建置與其他 | `build.test.js`、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言） |
+| 建置與其他 | `build.test.js`、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次） |
 
 ### 瀏覽器走查
 

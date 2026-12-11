@@ -6,19 +6,15 @@ import { el } from '../../engine/dom.js';
 import { inspectKey } from '../save.js';
 import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
-import { keepStorage, lastBuilt, readKeep, unlock, writeKeep } from './achievements.js';
+import { keepStorage, keepWrite, readKeep, unlock } from './achievements.js';
+import { EXT_ID as DEFENSE_EXT, lastBuilt } from '../defense-progress.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
+import { FINALE, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
 
 export { pillarBreath } from './plaza-effects.js';
+// 祭典的狀態判斷搬到 ../festival-state.js（CQ1-16）；這裡轉出，給還沒改 import 的模組與測試用。
+export { FESTIVAL_LIT, FESTIVAL_LIT_FLAG, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
 
-export const PLAZA = 'plaza';
-export const SANCTUM = 'sanctum';
-const FINALE = 'finale';
-export const FINALE_FLAG = inspectKey(SANCTUM, FINALE);
-export const FESTIVAL_LIT = 'festival-lit';
-export const FESTIVAL_LIT_FLAG = inspectKey(PLAZA, FESTIVAL_LIT);
-/** @param {ReadonlySet<string>} inspected */
-export const festivalLit = (inspected) => inspected.has(FINALE_FLAG) && inspected.has(FESTIVAL_LIT_FLAG);
 const STONE = 'conclusion-stone';
 const RISING_STONE = `${STONE}@rise`;
 const RUN_SAVE_MS = 5000;
@@ -289,7 +285,7 @@ const stoneClicks = (ctx) => {
   return stoneCache;
 };
 /** @param {Ctx} ctx */
-const builtNames = (ctx) => (lastBuilt(ctx.featureData('defend')) ?? []).map((id) => ctx.t(`plaza.measure.${id}`));
+const builtNames = (ctx) => (lastBuilt(ctx.content.defense, ctx.featureData(DEFENSE_EXT)) ?? []).map((id) => ctx.t(`plaza.measure.${id}`));
 
 /** @param {Ctx} ctx */
 function saveRun(ctx) {
@@ -314,7 +310,7 @@ function openPillar(ctx, obj) {
     ctx.say([t('scene.sanctum.missing', { n: missingEvidence(ctx) })], t(`${base}.title`));
     return true;
   }
-  const built = new Set(lastBuilt(ctx.featureData('defend')) ?? []);
+  const built = new Set(lastBuilt(ctx.content.defense, ctx.featureData(DEFENSE_EXT)) ?? []);
   const original = t(`${base}.en`); // 繁中版附英文原名；英文版標題就是原名，留空不顯示（FX28 B3）
   /** @type {HTMLElement[]} */
   const nodes = [
@@ -443,7 +439,7 @@ function touchMonument(ctx, obj) {
   const t = ctx.t;
   const clicks = stoneClicks(ctx) + 1;
   stoneCache = clicks;
-  writeKeep(keepStorage(ctx), { stone: clicks });
+  keepWrite(ctx, { stone: clicks }); // 跟主存檔同一個版本守門（Task CQ-B2，B-R-01）
   const total = stoneCount(cfg(ctx).stoneStart ?? 0, clicks);
   ctx.addFloat?.(obj.x, obj.y - 40, `+1`, '#ffcd75');
   if (clicks >= (cfg(ctx).stoneGoal ?? 100)) unlock(ctx, 'stone-100');

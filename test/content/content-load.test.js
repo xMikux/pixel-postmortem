@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { assembleContent, dictionaryPaths, loadContent, mergeContent } from '../../public/js/game/content.js';
+import { assembleContent, CORE_KEYS, coreLangs, dictionaryPaths, loadContent, mergeContent } from '../../public/js/game/content.js';
 import { LANGS, createI18n, loadDicts, mergeDicts } from '../../public/js/engine/i18n.js';
-import { content, index as realIndex, readJson } from '../helpers/content.js';
+import { content, dicts as realDicts, index as realIndex, readJson } from '../helpers/content.js';
 
 /** 假的 fetch：網址 → JSON；沒有的回 404。 */
 function fakeFetch(files) {
@@ -109,8 +109,10 @@ describe('i18n 命名空間合併', () => {
     const warn = vi.fn();
     const dicts = await loadDicts('/i/', /** @type {any} */ (fetcher), ['core', 'extra'], warn);
     expect(dicts['zh-TW'].ui.start).toBe('出發');
-    expect(warn).toHaveBeenCalledTimes(1);
+    // 一則是鍵名衝突，一則是載不到的檔（en/extra.json）
+    expect(warn).toHaveBeenCalledTimes(2);
     expect(warn.mock.calls[0][0]).toContain('extra: ui.start');
+    expect(warn.mock.calls[1][0]).toContain('en en/extra.json（HTTP ?）');
     const i18n = createI18n(dicts, 'en');
     expect(i18n.t('ui.start')).toBe('Start');
     expect(i18n.t('ui.only')).toBe('只有中文');
@@ -124,6 +126,64 @@ describe('i18n 命名空間合併', () => {
     const dicts = await loadDicts('/i/', /** @type {any} */ (fetcher), (lang) => [`rooms/a/${lang}.json`]);
     expect(Object.keys(dicts)).toEqual(['zh-TW']);
     expect(createI18n(dicts, 'en').lang).toBe('zh-TW');
+  });
+});
+
+describe('字典載入失敗（CQ1-09）', () => {
+  const files = {
+    '/c/shared/i18n/zh-TW/core.json': { ui: { loading: '載入中' } },
+    '/c/shared/i18n/en/core.json': { ui: { loading: 'Loading' } },
+    '/c/rooms/a/zh-TW.json': { scene: { a: { name: '大廳' } } },
+    '/c/rooms/a/en.json': { scene: { a: { name: 'Lobby' } } },
+  };
+  const paths = (lang) => [`shared/i18n/${lang}/core.json`, `rooms/a/${lang}.json`];
+  /** @param {Record<string, { status?: number, body?: string, error?: Error }>} broken */
+  const fetchWith = (broken) => async (url) => {
+    const bad = broken[url];
+    if (bad?.error) throw bad.error;
+    if (bad?.status) return { ok: false, status: bad.status, json: async () => null };
+    if (bad?.body !== undefined) return { ok: true, status: 200, json: async () => JSON.parse(bad.body) };
+    return url in files ? { ok: true, status: 200, json: async () => structuredClone(files[url]) } : { ok: false, status: 404, json: async () => null };
+  };
+
+  it('載不到的檔全部列在同一則訊息：語言、路徑、原因（HTTP、網路、JSON）', async () => {
+    const warn = vi.fn();
+    const dicts = await loadDicts('/c/', /** @type {any} */ (fetchWith({
+      '/c/shared/i18n/zh-TW/core.json': { status: 503 },
+      '/c/shared/i18n/en/core.json': { error: new TypeError('Failed to fetch') },
+      '/c/rooms/a/en.json': { body: '{ broken' },
+    })), paths, warn);
+    expect(warn).toHaveBeenCalledTimes(1);
+    const [message] = warn.mock.calls[0];
+    expect(message).toContain('3 個字典檔載不到');
+    expect(message).toContain('zh-TW shared/i18n/zh-TW/core.json（HTTP 503）');
+    expect(message).toContain('en shared/i18n/en/core.json（network: Failed to fetch）');
+    expect(message).toMatch(/en rooms\/a\/en\.json（JSON: [^）]+）/);
+    // 其他的檔照樣合併
+    expect(dicts['zh-TW'].scene.a.name).toBe('大廳');
+    expect(dicts.en).toBeUndefined();
+  });
+
+  it('全部載到就不出聲', async () => {
+    const warn = vi.fn();
+    await loadDicts('/c/', /** @type {any} */ (fetchWith({})), paths, warn);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('真正的字典兩個語言都有開機要的核心字', () => {
+    expect(coreLangs(realDicts)).toEqual([...LANGS]);
+    for (const key of CORE_KEYS) expect(key.split('.').length).toBeGreaterThan(1);
+  });
+
+  it('coreLangs：只缺一個語言的 core.json 就用另一個；兩個都缺是空陣列（開機顯示重新整理）', () => {
+    const withoutCore = (dict) => {
+      const { meta, game, title, ui, ...rest } = dict;
+      return rest;
+    };
+    expect(coreLangs({ 'zh-TW': withoutCore(realDicts['zh-TW']), en: realDicts.en })).toEqual(['en']);
+    expect(coreLangs({ 'zh-TW': realDicts['zh-TW'], en: withoutCore(realDicts.en) })).toEqual(['zh-TW']);
+    expect(coreLangs({ 'zh-TW': withoutCore(realDicts['zh-TW']), en: withoutCore(realDicts.en) })).toEqual([]);
+    expect(coreLangs({})).toEqual([]);
   });
 });
 

@@ -4,7 +4,8 @@ import defenseFeature, {
   runFrame, runTimeline, toggle, toggleBuild, verdictsFor,
 } from '../../public/js/game/features/defense.js';
 import { doorOpen } from '../../public/js/game/progress.js';
-import { autoUnlocks, lastBuilt } from '../../public/js/game/features/achievements.js';
+import { autoUnlocks } from '../../public/js/game/features/achievements.js';
+import { lastBuilt } from '../../public/js/game/defense-progress.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { EXT_MAX_CHARS, parseSave, serializeSave } from '../../public/js/game/save.js';
 
@@ -141,8 +142,8 @@ describe('存檔（ext.defend，成就模組與祭典廣場也讀）', () => {
     const back = parseSave(serializeSave(save), content);
     expect(cleanDefense(data, back.ext.defend)).toEqual(value);
     // 成就模組（features/achievements.js）讀得懂這個格式
-    expect(autoUnlocks(back)).toEqual(['all-combos', 'walls']);
-    expect(lastBuilt(back.ext.defend)).toEqual(['m1', 'm4', 'm5']);
+    expect(autoUnlocks(back, data)).toEqual(['all-combos', 'walls']);
+    expect(lastBuilt(data, back.ext.defend)).toEqual(['m1', 'm4', 'm5']);
   });
 });
 

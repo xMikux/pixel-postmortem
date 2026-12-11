@@ -3,8 +3,6 @@
 /** @typedef {[number, number]} Vec */
 /** @typedef {[number, number, number, number]} Rect 左、上、寬、高 */
 
-export const MOVE_INTERVAL_MS = 110;
-
 /** 長方形：含左邊與上邊、不含右邊與下邊。 @param {Vec} point @param {Rect} rect @returns {boolean} */
 export function inRect([x, y], [left, top, width, height]) {
   return x >= left && x < left + width && y >= top && y < top + height;

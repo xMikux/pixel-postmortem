@@ -1,0 +1,38 @@
+{
+  "v": 4,
+  "lang": "zh-TW",
+  "scene": "defend",
+  "pos": [
+    320,
+    260
+  ],
+  "inspected": [
+    "lobby/guide",
+    "visited/defend"
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+    "ev-nextchat",
+    "ev-adminkey",
+    "ev-rootkey",
+    "ev-cleanup",
+    "ev-proddb",
+    "ev-aug-alarm",
+    "ev-report",
+    "ev-norotate",
+    "ev-parcel",
+    "ev-oct14",
+    "ev-gate",
+    "ev-regions",
+    "ev-secrets",
+    "ev-node",
+    "ev-platformdb",
+    "ev-shutdown",
+    "ev-rootcause",
+    "ev-afterfix"
+  ],
+  "ext": {
+    "defend": {}
+  }
+}

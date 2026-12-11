@@ -1,5 +1,5 @@
 // 冒煙路線：手機 390×844（觸控）→ 新存檔 → 開場 → 大廳：畫面沒有橫向捲動、畫布與按鈕都在螢幕內，「調查」與「地圖」點得動。
-import { check, noErrors, openGame, shot, skipIntro } from '../harness.js';
+import { check, nextFrames, noErrors, openGame, shot, skipIntro, waitState } from '../harness.js';
 
 export default {
   name: 'mobile-lobby',
@@ -27,14 +27,14 @@ export default {
       await page.tap('#act-btn');
       await page.waitForSelector('#dialogue:not([hidden])', { timeout: 6000 });
       await shot(page, outDir, 'mobile-03-dialogue');
-      for (let i = 0; i < 8 && await page.locator('#dialogue').isVisible(); i++) { // 點對話框往下，直到關掉
+      for (let i = 0; i < 20 && await page.locator('#dialogue').isVisible(); i++) { // 點對話框往下（先打完字、再下一句），直到關掉
         await page.tap('#dialogue');
-        await page.waitForTimeout(500);
+        await nextFrames(page);
       }
       check(!(await page.locator('#dialogue').isVisible()), '點對話框應該能把對話關掉');
       await page.tap('#map-btn');
-      await page.waitForSelector('#sheet:not([hidden])', { timeout: 5000 });
-      await page.waitForTimeout(500);
+      await waitState(page, (s) => s.sheet === 'map', null, { timeout: 5000 });
+      await nextFrames(page);
       await shot(page, outDir, 'mobile-04-map');
       const sheet = await page.evaluate(() => { const r = document.querySelector('.sheet-panel')?.getBoundingClientRect(); return r && { x: r.x, right: r.right, bottom: r.bottom, h: innerHeight, w: innerWidth }; });
       check(sheet && sheet.x >= 0 && sheet.right <= sheet.w + 1 && sheet.bottom <= sheet.h + 1, `地圖面板要在螢幕內：${JSON.stringify(sheet)}`);

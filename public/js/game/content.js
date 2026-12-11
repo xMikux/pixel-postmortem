@@ -4,6 +4,7 @@
 /** @import { Content, Scene, SceneObject } from '../../../types/ctx' */
 import { inWalk, walkRects } from '../engine/world.js';
 import { dist, clampToRect } from '../engine/geom.js';
+import { LANGS, lookup } from '../engine/i18n.js';
 
 /** index.json 裡只給載入器看、不併進 content 的欄位。`$schema` 是給編輯器與測試看的（Task RF5）。 */
 const INDEX_ONLY = new Set(['data', 'rooms', 'i18n', 'credits', '$schema']);
@@ -78,6 +79,21 @@ export function dictionaryPaths(index, lang) {
     ...index.i18n.map((ns) => `shared/i18n/${lang}/${ns}.json`),
     ...index.rooms.map((room) => `rooms/${room}/${lang}.json`),
   ];
+}
+
+/**
+ * 標題畫面一定要有的字（都在 shared/i18n/<語言>/core.json）。少了這些，畫面只會剩鍵名（CQ1-09）。
+ * 只挑開機到標題畫面會用到的幾個當代表：core.json 載不到時這些一起不見。
+ */
+export const CORE_KEYS = /** @type {const} */ (['meta.htmlLang', 'game.title', 'ui.loading', 'title.start', 'title.continue', 'title.newGame']);
+
+/**
+ * 核心的字齊全、能拿來開機的語言（照 LANGS 的順序，繁中在前）。core.json 兩個語言都載不到就是空陣列，開機要停下來。
+ * @param {Record<string, any>} dicts loadDicts 的結果
+ * @returns {(typeof LANGS[number])[]}
+ */
+export function coreLangs(dicts) {
+  return LANGS.filter((lang) => CORE_KEYS.every((key) => lookup(dicts[lang], key) !== undefined));
 }
 
 /**

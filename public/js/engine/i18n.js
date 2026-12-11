@@ -123,38 +123,61 @@ export function mergeDicts(parts) {
  *   某個檔載不到就略過（那些字退回繁中）；一個語言一個檔都沒載到，就當作沒有這個語言。
  * - pathsFor 是命名空間清單時，讀取 `${base}${lang}/${ns}.json`。
  * - 沒給 pathsFor：每個語言讀單一檔 `${base}${lang}.json`（舊格式，測試與工具用）。
+ * 載不到的檔（語言、路徑、原因：HTTP 狀態、網路錯誤或 JSON 壞掉）全部載完後合成一則訊息交給 warn，不一個檔一則（CQ1-09）。
+ * 缺了哪些字、要不要停下來，由呼叫端看合併好的字典決定。
  * @param {string} base 例如 '/content/'
  * @param {typeof fetch} [fetcher]
  * @param {((lang: typeof LANGS[number]) => string[]) | string[]} [pathsFor] 語言對應的字典路徑或命名空間清單
- * @param {(message: string) => void} [warn] 命名空間衝突時呼叫
+ * @param {(message: string) => void} [warn] 命名空間衝突、有檔載不到時呼叫
  */
 export async function loadDicts(base, fetcher = fetch, pathsFor, warn = (message) => console.warn(message)) {
   /** @type {Record<string, any>} */
   const dicts = {};
-  /** @param {string} url */
-  async function get(url) {
+  /** @type {string[]} */
+  const missing = [];
+  /** @param {string} lang @param {string} path 相對於 base @returns {Promise<any>} */
+  async function get(lang, path) {
+    /** @type {Response} */
+    let res;
     try {
-      const res = await fetcher(url);
-      return res.ok ? await res.json() : undefined;
-    } catch {
-      return undefined; // 網路錯誤：這些字就退回繁中
+      res = await fetcher(`${base}${path}`);
+    } catch (error) {
+      missing.push(`${lang} ${path}（${describeError('network', error)}）`); // 網路錯誤：這些字就退回繁中
+      return undefined;
+    }
+    if (!res.ok) {
+      missing.push(`${lang} ${path}（HTTP ${res.status ?? '?'}）`);
+      return undefined;
+    }
+    try {
+      return await res.json();
+    } catch (error) {
+      missing.push(`${lang} ${path}（${describeError('JSON', error)}）`);
+      return undefined;
     }
   }
   await Promise.all(LANGS.map(async (lang) => {
     if (!pathsFor) {
-      const dict = await get(`${base}${lang}.json`);
+      const dict = await get(lang, `${lang}.json`);
       if (dict) dicts[lang] = dict;
       return;
     }
     const files = typeof pathsFor === 'function'
       ? pathsFor(lang).map((path) => ({ ns: path, path }))
       : pathsFor.map((ns) => ({ ns, path: `${lang}/${ns}.json` }));
-    const loaded = await Promise.all(files.map(async ({ ns, path }) => ({ ns, dict: await get(`${base}${path}`) })));
+    const loaded = await Promise.all(files.map(async ({ ns, path }) => ({ ns, dict: await get(lang, path) })));
     const parts = loaded.filter((part) => part.dict);
     if (!parts.length) return;
     const { dict, conflicts } = mergeDicts(parts);
     if (conflicts.length) warn(`i18n ${lang} 鍵名重複（後面的檔蓋過前面的）：${conflicts.join('、')}`);
     dicts[lang] = dict;
   }));
+  if (missing.length) warn(`i18n 有 ${missing.length} 個字典檔載不到（缺的字退回繁中或顯示鍵名）：${missing.sort().join('、')}`);
   return dicts;
+}
+
+/** @param {string} kind @param {unknown} error */
+function describeError(kind, error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return message ? `${kind}: ${message}` : kind;
 }

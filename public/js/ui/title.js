@@ -43,6 +43,32 @@ export function renderSourceLink(link, box, url, label) {
 }
 
 /**
+ * 開始／繼續只啟動一次（CQ1-03）。進場要等圖檔載完，這段時間再按（連按、或先按開始再按繼續）都不理：
+ * 第一個 await 之前就鎖住並同步停用按鈕（`setBusy(true)`）。進場跑完才放開鎖，按鈕維持停用，回標題時由畫面還原；
+ * 進場出錯就放開鎖、還原按鈕，錯誤照樣往外丟。
+ * @template T
+ * @param {(fresh: boolean) => T | Promise<T>} enter
+ * @param {(busy: boolean) => void} setBusy
+ * @returns {(fresh: boolean) => Promise<T | undefined>} 這一下被擋掉時回傳 undefined
+ */
+export function entryGuard(enter, setBusy) {
+  let entering = false;
+  return async (fresh) => {
+    if (entering) return undefined;
+    entering = true;
+    setBusy(true);
+    try {
+      return await enter(fresh);
+    } catch (error) {
+      setBusy(false);
+      throw error;
+    } finally {
+      entering = false;
+    }
+  };
+}
+
+/**
  * 頭上名牌顯示的名字：有填暱稱就用暱稱；沒填就用所選角色的預設名（title.defaultName.<角色>，試玩回饋第 27 項）。
  * @param {{ kind?: string, name?: string }} save @param {Translate} t
  */
@@ -72,11 +98,13 @@ function renderVersion(t) {
 
 /**
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
- *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void },
+ *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean },
  *   game: { renderText: () => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
  *   onEnter: (fresh: boolean) => void, notice?: string,
  *   onLanguageChange?: () => void }} opts
- * notice：標題畫面下方要一直顯示的提示（i18n 鍵），例如存檔來自比較新的版本（Task RF12）。
+ * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
+ * store.readOnly（存檔來自比較新的版本，Task RF12；開機之後才被別的分頁升級也算，CQ-B）時一律顯示 save.newer，
+ * 每次 render 都重讀；store 剛轉成唯讀時由 main.js 呼叫 renderNotice。
  */
 export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', onLanguageChange }) {
   // ── 選角色 ──
@@ -179,8 +207,14 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     renderSourceLink(/** @type {HTMLAnchorElement} */ ($('about-source-link')), $('about-source'), sourceUrl, t('title.source'));
     renderSourceLink(/** @type {HTMLAnchorElement} */ ($('title-source')), null, sourceUrl, t('title.source'));
     $('btn-about-back').textContent = t('title.back');
-    if (notice) $('loading').textContent = t(notice);
+    renderNotice();
     game.renderText();
+  }
+
+  /** 標題畫面下方的提示：存檔唯讀（比較新的版本）優先，否則 notice。 */
+  function renderNotice() {
+    const key = store.readOnly ? 'save.newer' : notice;
+    if (key) $('loading').textContent = i18n.t(key);
   }
 
   for (const btn of document.querySelectorAll('.lang-btn')) {
@@ -209,16 +243,21 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     event.preventDefault();
     sheet.dismiss();
   });
-  $('btn-start').addEventListener('click', () => onEnter(true));
-  $('btn-continue').addEventListener('click', () => onEnter(false));
+  const entryButtons = /** @type {HTMLButtonElement[]} */ ([$('btn-start'), $('btn-continue')]);
+  /** @param {boolean} busy */
+  const setBusy = (busy) => { for (const btn of entryButtons) btn.disabled = busy; };
+  const enter = entryGuard(onEnter, setBusy);
+  $('btn-start').addEventListener('click', () => void enter(true));
+  $('btn-continue').addEventListener('click', () => void enter(false));
 
   /** 從遊戲回到標題。 */
   function show() {
     $('app').hidden = true;
     $('title').hidden = false;
+    setBusy(false);
     render();
     $(store.get().scene ? 'btn-continue' : 'btn-start').focus();
   }
 
-  return { render, show };
+  return { render, show, renderNotice };
 }

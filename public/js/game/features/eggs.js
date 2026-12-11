@@ -12,7 +12,7 @@
 // - 圖鑑（Task FX18，RV1 R1、R4）：分頁「彩蛋」「道具」＋別的模組登記的分頁（registerBookPage，例如 collection.js 的「祭典獎品」），
 //   最上面可以放登記的區塊（registerBookHeader，例如收集進度）。換道具只在這裡（背包不再有道具分頁）。
 //   一般玩家的分母不算只有小龍拿得到的那一格（bookCount），那一格摺在「只有某位特別的旅人拿得到」裡；小龍玩家全部都算。
-// 規則寫成純函式（下面 export 的），掛鉤只做接線；測試在 test/eggs.test.js、test/eggs-book.test.js。
+// 規則寫成純函式（下面 export 的），掛鉤只做接線；測試在 test/unit/eggs.test.js、test/unit/eggs-book.test.js。
 /** @import { Content, Ctx, DrawView, Scene, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
@@ -20,8 +20,8 @@ import { inspectKey } from '../save.js';
 import { drawEggHints, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
 import { toWorldPoint } from '../../engine/render.js';
 import { roomUnlocked, DRAGON_KIND, playerKind } from '../progress.js';
-import { unlock } from './achievements.js';
-import { festivalLit, PLAZA } from './plaza.js';
+import { persistWithUnlocks, unlock } from './achievements.js';
+import { festivalLit, PLAZA } from '../festival-state.js';
 
 export { hintFrame, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
 
@@ -266,9 +266,16 @@ function found(ctx) {
   return foundIds(ctx.content, st.state, ctx.game.inspected);
 }
 
-/** @param {Ctx} ctx */
-function saveState(ctx) {
-  ctx.setFeatureData(DATA_ID, { found: st.state.found, hat: st.state.hat, ...(st.state.title ? { title: true } : {}) });
+/** 要寫進 ext.eggs 的資料。 */
+const stateData = () => ({ found: st.state.found, hat: st.state.hat, ...(st.state.title ? { title: true } : {}) });
+
+/**
+ * 存檔：ext.eggs 跟遊戲進度一起寫一次（Task CQ-B，CQ1-15）。
+ * unlocks：同一次要解開的成就（稱號、全部找到），也併進同一筆主存檔，寫成功之後才跳提示（Task CQ-B2，B-R-04）。
+ * @param {Ctx} ctx @param {(string | undefined)[]} [unlocks]
+ */
+function saveState(ctx, unlocks = []) {
+  persistWithUnlocks(ctx, { [DATA_ID]: stateData() }, unlocks);
 }
 
 /**
@@ -297,15 +304,16 @@ function settle(ctx, before) {
   const hat = pickNewHat(fresh);
   if (hat) st.state.hat = hat.id;
   let title = false;
+  /** @type {(string | undefined)[]} */
+  const unlocks = [];
   if (!st.state.title && earnsTitle(content, countsAfter.n)) {
     st.state.title = true;
     title = true;
-    unlockAchievement(ctx);
+    unlocks.push(content.eggs?.achievement);
   }
-  if (foundAll(content, now)) unlockAchievement(ctx, eggsOf(content).achievementAll);
+  if (foundAll(content, now)) unlocks.push(eggsOf(content).achievementAll);
   st.known = now;
-  saveState(ctx);
-  ctx.persist();
+  saveState(ctx, unlocks);
   if (ctx.track) {
     for (const id of now) if (!before.has(id)) ctx.track('egg_found', { id });
     if (hat) ctx.track('hat_raised', { id: hat.id });
@@ -582,7 +590,6 @@ function renderItems(ctx, body) {
         const previous = st.state.hat;
         st.state.hat = toggleHat(content, st.state.hat, item.id, counts);
         saveState(ctx);
-        ctx.persist();
         if (st.state.hat && st.state.hat !== previous) ctx.track?.('hat_raised', { id: st.state.hat });
         renderItems(ctx, body);
         /** @type {HTMLElement | null} */ (body.querySelector(`[data-item="${item.id}"]`))?.focus();

@@ -1,11 +1,13 @@
 // 冒煙路線：新存檔 → 開場 → 大廳 → 第一間（使用者的服務）→ 紀錄碎片 → 重播 → 第一張證據卡。
-// 全程用真的滑鼠與鍵盤。重播的服務位置每次重排，所以逐個走過去、看底下「附近的東西」是不是 Node.js 再打。
+// 全程用真的滑鼠與鍵盤。重播的服務位置每次重排：用 id 從 pixelRpg.state 找 Node.js 那個服務現在的位置再點。
 import {
-  advanceDialogue, check, clickWorld, closeSheet, enter, noErrors, openGame, readSaveData, pressEnter, shot, sheetOpen, skipIntro, waitDialogue, waitScene,
+  advanceDialogue, check, closeSheet, enter, gameState, investigateObject, noErrors, openGame, pointAtWorld, readSaveData, pressEnter,
+  shot, sheetOpen, skipIntro, waitDialogue, waitScene, waitStandingAt, waitState, clickObject,
 } from '../harness.js';
+import { content } from '../../helpers/content.js';
 
-// 重播裡 12 個服務的位置（content/rooms/services/scene.json 的 replay.objects；每場重排，所以只看「有哪些位置」）
-const SPOTS = [[134, 202], [205, 202], [275, 202], [365, 202], [506, 202], [134, 320], [275, 320], [435, 320], [435, 202], [205, 320], [365, 320], [506, 320]];
+const lobbyDoor = content.scenes.lobby.objects.find((obj) => obj.door?.to === 'services');
+const TARGET = content.scenes.services.replay.objects.find((obj) => obj.target)?.id ?? 'svc-nextchat';
 
 export default {
   name: 'evidence-card',
@@ -17,39 +19,35 @@ export default {
       await skipIntro(page);
       await shot(page, outDir, 'evidence-02-lobby');
 
-      // 大廳的門在正上方：點門走過去，底下的按鈕變「進入」
-      await clickWorld(page, 320, 200);
+      // 刻意點門前的地板（不點門本身，點門會直接走進去）：走到門前，底下的按鈕變「進入」再按
+      await pointAtWorld(page, lobbyDoor.x, lobbyDoor.y + 18);
       await pressEnter(page);
       await waitScene(page, 'services');
       await waitDialogue(page); // 進房間的開場白
       await shot(page, outDir, 'evidence-03-services');
 
       // 紀錄碎片：走過去調查 → 說明對話 → 重播開始
-      await clickWorld(page, 320, 262);
-      await page.waitForSelector('#dialogue:not([hidden])', { timeout: 8000 });
+      await investigateObject(page, 'fragment');
       await advanceDialogue(page);
-      await page.waitForSelector('#replay-hud:not([hidden])', { timeout: 5000 });
+      await waitState(page, (s) => s.replay?.status === 'playing');
+      await page.locator('#replay-hud').waitFor({ state: 'visible' });
       await shot(page, outDir, 'evidence-04-replay');
 
-      // 找 Node.js 那個服務（打 8 下才倒；其他服務打不動或血少、沒用）
+      // 找 Node.js 那個服務（打 8 下才倒；其他服務打不動或血少、沒用）：走過去，確認底下「附近的東西」是它再打
+      await clickObject(page, TARGET);
+      await waitStandingAt(page, TARGET);
+      check(((await page.locator('#dock-focus').textContent()) ?? '').includes('Node.js'), '走到的服務應該是 Node.js');
+      const hp = async () => (await gameState(page)).objects.find((/** @type {{ id: string }} */ obj) => obj.id === TARGET)?.hp ?? 0;
       let won = false;
-      for (const [x, y] of SPOTS) {
-        await clickWorld(page, x, y);
-        let focus = '';
-        for (let i = 0; i < 16; i++) {
-          await page.waitForTimeout(250);
-          focus = (await page.locator('#dock-focus').textContent()) ?? '';
-          if (focus.includes('Node.js')) break;
-        }
-        if (!focus.includes('Node.js')) continue;
-        for (let i = 0; i < 14 && !(won = await sheetOpen(page)); i++) {
-          await page.keyboard.press('Space');
-          await page.waitForTimeout(300);
-        }
-        if (won) break;
+      for (let i = 0; i < 20 && !(won = await sheetOpen(page)); i++) {
+        const before = await hp();
+        await page.keyboard.press('Space');
+        // 每一下要等冷卻結束才算數：等血少一格或證據卡面板打開；冷卻中沒打到就再按
+        await waitState(page, (s, { id, hp: was }) => s.sheet || (s.objects.find((obj) => obj.id === id)?.hp ?? 0) < was,
+          { id: TARGET, hp: before }, { timeout: 1500 }).catch(() => {});
       }
-      check(won, '90 秒內應該找到並打倒 Node.js 服務、拿到證據卡');
-      await page.waitForTimeout(600);
+      check(won, '應該打倒 Node.js 服務、拿到證據卡');
+      await waitState(page, (s) => s.sheet);
       await shot(page, outDir, 'evidence-05-card');
       check((await page.locator('#sheet-body').textContent())?.includes('NextChat'), '證據卡面板應該是 NextChat 那張');
 

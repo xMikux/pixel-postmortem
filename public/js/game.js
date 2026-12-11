@@ -21,7 +21,7 @@ const POSITION_SAVE_MS = 1500;
 /**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
- *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean },
+ *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean },
  *   features: Feature[] }} opts
  */
 export function createGame({ content, i18n, sheet, store, features: featureList }) {
@@ -73,6 +73,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     afterDialog: /** @type {(() => void) | null} */ (null),
     getSave: store.get,
     setSave: store.set,
+    saveWritable: () => store.writable?.() ?? true,
     replaying: () => Boolean(game.replay),
     setScene,
     placePlayer,
@@ -134,9 +135,17 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     notifyScene(reason, from);
   }
 
-  function persist() {
+  /**
+   * 存檔：目前的場景、位置、旗標、證據卡，再讓功能模組補上（onSave），寫一次。
+   * ext：同一個動作改到的功能模組資料（{ 模組 id: 值 }，undefined 表示刪掉），跟遊戲進度併成同一次寫入（Task CQ-B，CQ1-15）；
+   * onSave 看到的已經是改好的資料。只改設定、不用存進度時用 setFeatureData。
+   * @param {Record<string, unknown>} [ext]
+   */
+  function persist(ext) {
+    const save = ctx.getSave();
     const saved = ctx.setSave(features.pipe('onSave', {
-      ...ctx.getSave(),
+      ...save,
+      ...(ext ? { ext: withFeatureData(save.ext, ext) } : {}),
       lang: i18n.lang,
       scene: game.sceneId,
       pos: [...game.player.pos],
@@ -153,13 +162,23 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     return ctx.getSave().ext?.[id];
   }
 
-  /** @param {string} id @param {unknown} value 要能轉成 JSON；undefined 表示刪掉 */
+  /** 把功能模組的資料併進 ext。 @param {Record<string, any> | undefined} ext @param {Record<string, unknown>} patch undefined 表示刪掉 */
+  function withFeatureData(ext, patch) {
+    const next = { ...ext };
+    for (const [id, value] of Object.entries(patch)) {
+      if (value === undefined) delete next[id];
+      else next[id] = value;
+    }
+    return next;
+  }
+
+  /**
+   * 馬上寫進存檔（只寫 ext，不動遊戲進度）。回傳 store.set 的結果（false：這次沒有完整寫進去，例如資料存不下）。
+   * @param {string} id @param {unknown} value 要能轉成 JSON；undefined 表示刪掉
+   */
   function setFeatureData(id, value) {
     const save = ctx.getSave();
-    const ext = { ...save.ext };
-    if (value === undefined) delete ext[id];
-    else ext[id] = value;
-    ctx.setSave({ ...save, ext });
+    return ctx.setSave({ ...save, ext: withFeatureData(save.ext, { [id]: value }) });
   }
 
   /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */

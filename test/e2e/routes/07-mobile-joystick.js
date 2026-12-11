@@ -13,6 +13,7 @@ async function walkAndInvestigate(page, outDir, label) {
   const action = await act.boundingBox();
   assert.ok(action);
   const cdp = await page.context().newCDPSession(page);
+  // 刻意用畫布比例（不是世界座標）：搖桿只在畫布左半邊的空地按住才出現，要測的是那塊螢幕區域
   const start = { x: Math.round(board.x + board.width * .24), y: Math.round(board.y + board.height * .66), id: 2 };
   const moved = { ...start, x: start.x - 28, y: start.y - 10 };
   const second = { x: Math.round(action.x + action.width / 2), y: Math.round(action.y + action.height / 2), id: 1 };

@@ -292,21 +292,142 @@ export function writeSave(storage, save) {
 }
 
 /**
+ * storage 裡現在的存檔是不是比這個程式新的版本（別的分頁用新版程式寫的）。讀不到、壞掉、版本號不對都算「不是」。
+ * 只看版本號，不做轉換，寫入前呼叫也不貴。
+ * @param {string | null | undefined} raw
+ */
+function isNewerRaw(raw) {
+  if (typeof raw !== 'string' || raw === '') return false;
+  try {
+    const v = JSON.parse(raw)?.v;
+    return Number.isInteger(v) && v > SAVE_VERSION;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 即時版本守門（Task CQ-B2，B-R-01／B-R-03）：寫 storage 之前看一次主存檔現在的版本。
+ * 主存檔（createSaveStore）與成就備份（achievements.js 的 writeKeep，pixel-postmortem-keep）都走這裡。
+ * - 'ok'：可以寫（沒有存檔、同版或舊版、壞掉的資料）。
+ * - 'newer'：別的分頁寫了比這個程式新的版本，不能寫。
+ * - 'unknown'：這次讀不到（getItem 丟錯），先不寫、下次再看。
+ * @param {Storage | null | undefined} storage
+ * @param {string | null} [known] 上一次自己寫進去的字串；storage 裡還是它就不用解析（沒有別人寫過）
+ * @returns {'ok' | 'newer' | 'unknown'}
+ */
+export function probeSave(storage, known = null) {
+  let raw;
+  try {
+    raw = storage ? storage.getItem(SAVE_KEY) : null;
+  } catch {
+    return 'unknown';
+  }
+  if (raw !== null && raw === known) return 'ok';
+  return isNewerRaw(raw) ? 'newer' : 'ok';
+}
+
+/** @param {unknown} value @returns {string | undefined} */
+function extText(value) {
+  try {
+    const text = JSON.stringify(value);
+    return typeof text === 'string' ? text : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 這份功能模組資料存得進存檔嗎（轉得成 JSON、不超過 EXT_MAX_CHARS）。模組可以在改資料前先問。 @param {unknown} value */
+export function fitsExt(value) {
+  const text = extText(value);
+  return text !== undefined && text.length <= EXT_MAX_CHARS;
+}
+
+/**
+ * 寫入前整理 ext（Task CQ-B2，B-R-02）：跟 cleanExt 一樣只留 id 格式對的，但存不下的模組（超過 EXT_MAX_CHARS、轉不成 JSON）
+ * 不是直接拿掉，而是改用 previous（上一次寫進 storage 的 ext）裡的值，讓 storage 至少保有上一次完整的資料。
+ * over 是這次存不下的模組 id（previous 也沒有時就只能省略）；有的話這次寫入算失敗，呼叫的一方可以重試。
+ * @param {unknown} ext @param {Record<string, any> | undefined} previous
+ * @returns {{ ext: Record<string, any> | undefined, over: string[] }}
+ */
+export function fitExt(ext, previous) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  /** @type {string[]} */
+  const over = [];
+  if (isObject(ext)) {
+    for (const [id, value] of Object.entries(/** @type {Record<string, unknown>} */ (ext))) {
+      if (!EXT_ID.test(id) || value === undefined) continue;
+      const text = extText(value);
+      if (text !== undefined && text.length <= EXT_MAX_CHARS) {
+        out[id] = JSON.parse(text);
+        continue;
+      }
+      over.push(id);
+      if (previous && Object.hasOwn(previous, id)) out[id] = previous[id];
+    }
+  }
+  return { ext: Object.keys(out).length ? out : undefined, over };
+}
+
+/**
  * 目前的存檔放在記憶體，set 時同時寫進 storage。標題畫面與遊戲共用一個。
- * readOnly：storage 裡是比這個程式新的版本（readSave 的 newer）。這時只改記憶體、不寫回去，免得蓋掉新版的進度。
+ * readOnly：storage 裡是比這個程式新的版本。這時只改記憶體、不寫回去，免得蓋掉新版的進度。
+ * 開機時由 readSave 的 newer 決定；之後每次寫入前也用 probeSave 再看一次 storage（Task CQ-B，CQ1-01）：
+ * 已經開著的舊分頁，在別的分頁把存檔升級之後，下一次寫入就轉成唯讀（之後不會再變回可寫），並呼叫 onReadOnly 讓畫面提示。
+ * writable() 是同一個守門，給寫別的鍵（成就備份）之前問（Task CQ-B2，B-R-01）。
+ * 寫入的結果（set 的回傳值）：
+ * - 寫進去了 → true；唯讀（保留了比較新的存檔）→ true。
+ * - 這次看不到 storage 的版本（getItem 丟錯）→ 不寫，false；下次 set 再看（B-R-03）。
+ * - 有模組的資料存不下（fitExt）→ 照樣寫，那個模組留著上一次寫進去的值，回傳 false（B-R-02）。
+ * - storage 寫不進去、沒有 storage → false。
+ * 每一種情況記憶體都照樣更新，遊戲照常可以玩。
  * @param {Storage | null | undefined} storage
  * @param {SaveData} initial
- * @param {{ readOnly?: boolean }} [opts]
+ * @param {{ readOnly?: boolean, onReadOnly?: () => void }} [opts]
  */
-export function createSaveStore(storage, initial, { readOnly = false } = {}) {
+export function createSaveStore(storage, initial, { readOnly = false, onReadOnly } = {}) {
   let save = initial;
+  let locked = readOnly;
+  /** @type {string | null} 上一次自己寫進 storage 的字串 */
+  let written = null;
+  /** @type {Record<string, any> | undefined} storage 裡現在的 ext（開機讀進來的，或上一次寫進去的） */
+  let stored = initial.ext;
+
+  /** 寫入前的守門：別的分頁寫了新版本就轉成唯讀。 @returns {'ok' | 'newer' | 'unknown'} */
+  function guard() {
+    if (locked) return 'newer';
+    const state = probeSave(storage, written);
+    if (state === 'newer') {
+      locked = true;
+      onReadOnly?.();
+    }
+    return state;
+  }
+
   return {
-    readOnly,
+    /** 唯讀（storage 裡是比這個程式新的版本）。 */
+    get readOnly() { return locked; },
     get: () => save,
-    /** @param {SaveData} next @returns {boolean} 已寫入，或保留了較新的唯讀存檔 */
+    /** 現在可以寫 storage 嗎（同一個版本守門；看到新版就轉唯讀）。寫成就備份之前問。 */
+    writable: () => guard() === 'ok',
+    /** @param {SaveData} next @returns {boolean} 已完整寫入，或保留了較新的唯讀存檔 */
     set(next) {
       save = next;
-      return readOnly || writeSave(storage, save);
+      const state = guard();
+      if (state === 'newer') return true;
+      if (state === 'unknown' || !storage) return false;
+      try {
+        const fit = fitExt(save.ext, stored);
+        const text = serializeSave({ ...save, ext: fit.ext });
+        storage.setItem(SAVE_KEY, text);
+        written = text;
+        stored = fit.ext;
+        if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
+        return fit.over.length === 0;
+      } catch {
+        return false;
+      }
     },
   };
 }

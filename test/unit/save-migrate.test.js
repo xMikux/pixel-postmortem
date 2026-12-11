@@ -9,19 +9,10 @@ import {
 import { lookup } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
 import { fixtureNames, fixtureText, progressSummary } from '../helpers/save-progress.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const baseline = JSON.parse(readFileSync(new URL('../fixtures/save-progress.json', import.meta.url), 'utf8'));
 const names = fixtureNames();
-
-/** @param {Record<string, string>} [initial] */
-function memoryStorage(initial = {}) {
-  const data = new Map(Object.entries(initial));
-  return {
-    getItem: (/** @type {string} */ key) => (data.has(key) ? data.get(key) ?? null : null),
-    setItem: (/** @type {string} */ key, /** @type {string} */ value) => { data.set(key, String(value)); },
-    data,
-  };
-}
 
 describe('版本號與轉換步驟清單', () => {
   it('每一版到下一版各一個步驟', () => {
@@ -142,11 +133,61 @@ describe('比這個程式新的版本：不讀、不覆蓋、提示', () => {
     store.set({ ...emptySave('zh-TW'), scene: 'lobby', pos: [300, 260] });
     expect(store.get().scene).toBe('lobby');
     expect(storage.data.get(SAVE_KEY)).toBe(future);
-    // 一般的 store 照樣寫
+    // 一般的 store 寫入前也會看一次：storage 裡是新版本，就轉成唯讀、不蓋掉（Task CQ-B，CQ1-01）
     const normal = createSaveStore(storage, emptySave('en'));
     expect(normal.readOnly).toBe(false);
-    normal.set(emptySave('en'));
-    expect(JSON.parse(storage.data.get(SAVE_KEY) ?? '{}').v).toBe(SAVE_VERSION);
+    expect(normal.set(emptySave('en'))).toBe(true);
+    expect(normal.readOnly).toBe(true);
+    expect(storage.data.get(SAVE_KEY)).toBe(future);
+  });
+
+  it('store 建立之後，另一個分頁把存檔升到新版本：下一次寫入就停手，轉成唯讀並通知（CQ1-01）', () => {
+    const storage = memoryStorage();
+    let notified = 0;
+    const store = createSaveStore(storage, emptySave('en'), { onReadOnly: () => { notified++; } });
+    expect(store.set({ ...emptySave('en'), scene: 'lobby', pos: [300, 260] })).toBe(true);
+    expect(JSON.parse(storage.data.get(SAVE_KEY) ?? '{}')).toMatchObject({ v: SAVE_VERSION, scene: 'lobby' });
+    // 另一個分頁（新版程式）寫進新版本的存檔，帶著這個程式不認得的欄位
+    storage.setItem(SAVE_KEY, future);
+    expect(store.readOnly).toBe(false);
+    expect(store.set({ ...emptySave('en'), scene: 'lobby', pos: [100, 260] })).toBe(true); // 更新按鈕照樣可以重新整理
+    expect(store.readOnly).toBe(true);
+    expect(notified).toBe(1);
+    expect(storage.data.get(SAVE_KEY)).toBe(future);
+    expect(store.get().pos).toEqual([100, 260]); // 記憶體照常更新，遊戲可以繼續玩
+    // 之後的寫入都不碰 storage，也不重複通知
+    store.set(emptySave('zh-TW'));
+    expect(storage.data.get(SAVE_KEY)).toBe(future);
+    expect(notified).toBe(1);
+  });
+
+  it('另一個分頁寫的是同版本或舊版本、壞掉的資料：照樣寫（只擋比較新的）', () => {
+    for (const other of [serializeSave({ ...emptySave('en'), scene: 'lobby' }), JSON.stringify({ v: 1, scene: 'lobby' }), '{oops', JSON.stringify({ v: '9' })]) {
+      const storage = memoryStorage();
+      const store = createSaveStore(storage, emptySave('en'));
+      storage.setItem(SAVE_KEY, other);
+      expect(store.set(emptySave('zh-TW')), other).toBe(true);
+      expect(store.readOnly, other).toBe(false);
+      expect(JSON.parse(storage.data.get(SAVE_KEY) ?? '{}')).toMatchObject({ v: SAVE_VERSION, lang: 'zh-TW' });
+    }
+  });
+
+  it('storage 讀寫被擋住（丟錯）或根本沒有：記憶體照常更新，回報沒寫成，不當成唯讀', () => {
+    const blocked = {
+      getItem: () => { throw new Error('SecurityError'); },
+      setItem: () => { throw new Error('QuotaExceededError'); },
+    };
+    for (const storage of [blocked, null]) {
+      const store = createSaveStore(/** @type {any} */ (storage), emptySave('en'));
+      expect(store.set({ ...emptySave('en'), scene: 'lobby' })).toBe(false);
+      expect(store.readOnly).toBe(false);
+      expect(store.get().scene).toBe('lobby');
+    }
+    // 讀得到、寫不進去
+    const readable = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+    const store = createSaveStore(/** @type {any} */ (readable), emptySave('en'));
+    expect(store.set(emptySave('zh-TW'))).toBe(false);
+    expect(store.get().lang).toBe('zh-TW');
   });
 
   it('版本號壞掉的（不是正整數）：當作沒有存檔', () => {

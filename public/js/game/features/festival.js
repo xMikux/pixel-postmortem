@@ -6,7 +6,7 @@
 import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { continueKey } from '../travelmap.js';
-import { FESTIVAL_LIT, festivalLit, FINALE_FLAG, PLAZA, SANCTUM } from './plaza.js';
+import { FESTIVAL_LIT, festivalLit, FINALE_FLAG, PLAZA, SANCTUM } from '../festival-state.js';
 import { drawFestivalNight, LIGHTUP_MS, stallBrightness } from './festival-light.js';
 
 const ADMIN = 'festival-admin';

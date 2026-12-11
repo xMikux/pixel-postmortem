@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptySave, inspectKey, loadSave, parseSave, SAVE_KEY, serializeSave, writeSave } from '../../public/js/game/save.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const content = {
   scenes: {
@@ -9,16 +10,6 @@ const content = {
   cards: { 'ev-nextchat': {}, 'ev-adminkey': {} },
 };
 const blank = { kind: 'robot', name: '', cards: [] };
-
-function memoryStorage(initial = {}) {
-  const data = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => (data.has(key) ? data.get(key) : null),
-    setItem: (key, value) => { data.set(key, String(value)); },
-    removeItem: (key) => { data.delete(key); },
-    data,
-  };
-}
 
 describe('存檔讀寫', () => {
   it('寫進去再讀出來是同一份', () => {

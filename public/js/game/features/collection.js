@@ -13,8 +13,9 @@ import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import {
-  keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, triedCombos, unlock, unlockedOf,
+  keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
 } from './achievements.js';
+import { EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import {
   dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, openBook, registerBookHeader, registerBookPage, spriteUrl, unlockedItems,
 } from './eggs.js';
@@ -344,11 +345,6 @@ function collectionRow(ctx, row) {
   return line;
 }
 
-/** 收集的合計（還沒進過小房間時不算小房間那兩類，跟以前的收集區塊一樣）。 @param {Ctx} ctx */
-export function collectionSum(ctx) {
-  return collectionTotal(visibleRows(rowsOf(ctx), devroomVisited(ctx)));
-}
-
 /**
  * 成就面板最上面的「收集」縮成一行（Task FX18，RV1 R4）：「收集 n / N」＋進度條＋「打開圖鑑」。
  * 每一類的進度搬到圖鑑最上面（collectionSummary）。遊戲沒在跑（標題畫面）時沒有按鈕。
@@ -474,7 +470,7 @@ export function registerAll() {
   registerProgress('devroom-fed', (c) => rowProgress(c, 'dragon-devroom'));
   registerProgress('lobby-gacha', (c) => rowProgress(c, 'gacha'));
   registerProgress('plaza-omikuji', (c) => rowProgress(c, 'omikuji'));
-  registerProgress('all-combos', (c) => ({ n: triedCombos(liveSave(c).ext?.defend).size, total: c.content.plaza?.combos ?? 20 }));
+  registerProgress('all-combos', (c) => ({ n: readDefense(c.content.defense, liveSave(c).ext?.[DEFENSE_EXT]).tried.length, total: c.content.plaza?.combos ?? 20 }));
   registerProgress('stone-100', (c) => {
     const goal = c.content.plaza?.stoneGoal;
     const n = readKeep(keepStorage(c)).stone;

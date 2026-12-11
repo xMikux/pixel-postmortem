@@ -13,7 +13,7 @@ import {
 } from './fx-level.js';
 import { el } from '../../engine/dom.js';
 import { objectHeight } from '../../engine/render.js';
-import { festivalLit, PLAZA } from './plaza.js';
+import { festivalLit, PLAZA } from '../festival-state.js';
 
 const ID = 'fx';
 const DOOR_CHECK_MS = 300;
@@ -485,8 +485,5 @@ export const setFxChoice = instance.setChoice;
 export const fxLevel = () => instance.state.level;
 /** 玩家選的是什麼（'auto' 或四個等級之一）；設定面板要標出目前選項時用。 */
 export const fxChoice = () => instance.state.choice;
-
-/** 測試與除錯用：整份狀態（state.engine 是粒子引擎）。 */
-export const fxInstance = instance;
 
 export default instance.hooks;

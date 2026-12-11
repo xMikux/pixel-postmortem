@@ -1,0 +1,52 @@
+{
+  "v": 3,
+  "lang": "zh-TW",
+  "scene": "plaza",
+  "pos": [
+    320,
+    300
+  ],
+  "inspected": [
+    "lobby/guide",
+    "visited/defend"
+  ],
+  "kind": "robot",
+  "name": "",
+  "cards": [
+    "ev-nextchat",
+    "ev-adminkey",
+    "ev-rootkey",
+    "ev-cleanup",
+    "ev-proddb",
+    "ev-aug-alarm",
+    "ev-report",
+    "ev-norotate",
+    "ev-parcel",
+    "ev-oct14",
+    "ev-gate",
+    "ev-regions",
+    "ev-secrets",
+    "ev-node",
+    "ev-platformdb",
+    "ev-shutdown",
+    "ev-rootcause",
+    "ev-afterfix"
+  ],
+  "ext": {
+    "defend": {
+      "built": [
+        "m1",
+        "m2"
+      ],
+      "tried": [
+        "m1+m2+m3"
+      ],
+      "walls": {
+        "wall-98": 98,
+        "wall-83": 83,
+        "wall-147": 164
+      },
+      "achievement": false
+    }
+  }
+}

@@ -1,6 +1,5 @@
 // 關卡手感修正（使用者 12/9 試玩回饋第 6、9、11、17、18、19、20、21 項）。
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { createReplay, HIT_COOLDOWN_MS, replayAct, replayTick, revealOne, seededRng } from '../../public/js/game/replay.js';
 import { AVOID_DY, FOCUS_ARROW_SPAN, NUMBER_DY } from '../../public/js/game/features/causes.js';
@@ -9,6 +8,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
 
 import { content, dicts } from '../helpers/content.js';
+import { decodePng } from '../helpers/png.js';
 
 const def = (room) => content.scenes[room].replay;
 const inRect = ([x, y], [rx, ry, rw, rh]) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
@@ -267,54 +267,14 @@ function readManifest() {
   return JSON.parse(readFileSync(new URL('../../public/assets/manifest.json', import.meta.url), 'utf8'));
 }
 
-/** 最小的 PNG 解碼（8 位元、RGB／RGBA、不交錯），只給這個測試讀背景像素用。 */
-function decodePng(buf) {
-  let pos = 8;
-  let width = 0;
-  let height = 0;
-  let channels = 0;
-  const idat = [];
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos);
-    const type = buf.toString('ascii', pos + 4, pos + 8);
-    const data = buf.subarray(pos + 8, pos + 8 + len);
-    if (type === 'IHDR') {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      channels = { 2: 3, 6: 4 }[data[9]];
-      if (data[8] !== 8 || !channels || data[12] !== 0) throw new Error('unsupported png');
-    } else if (type === 'IDAT') idat.push(data);
-    pos += 12 + len;
-  }
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const out = Buffer.alloc(stride * height);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    for (let x = 0; x < stride; x++) {
-      const v = raw[y * (stride + 1) + 1 + x];
-      const a = x >= channels ? out[y * stride + x - channels] : 0;
-      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
-      const c = x >= channels && y > 0 ? out[(y - 1) * stride + x - channels] : 0;
-      let pred = 0;
-      if (filter === 1) pred = a;
-      else if (filter === 2) pred = b;
-      else if (filter === 3) pred = (a + b) >> 1;
-      else if (filter === 4) {
-        const p = a + b - c;
-        const pa = Math.abs(p - a);
-        const pb = Math.abs(p - b);
-        const pc = Math.abs(p - c);
-        pred = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
-      out[y * stride + x] = (v + pred) & 0xff;
-    }
-  }
-  return { width, height, px: (x, y) => [...out.subarray((y * width + x) * channels, (y * width + x) * channels + 3)] };
+/** 讀背景圖；px 只取 RGB（共用的解碼在 test/helpers/png.js）。 @param {Buffer} buf */
+function readImage(buf) {
+  const { width, height, rgba } = decodePng(buf);
+  return { width, height, px: (x, y) => [...rgba.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)] };
 }
 
 describe('第 21 項：換你防守背景上的藥水瓶底有外框（不再是被遮罩切平的一條）', () => {
-  const img = decodePng(readFileSync(new URL('../../public/assets/rooms/room-defend.png', import.meta.url)));
+  const img = readImage(readFileSync(new URL('../../public/assets/rooms/room-defend.png', import.meta.url)));
   const dark = ([r, g, b]) => r + g + b < 40;
   const orange = ([r, g, b]) => r > 150 && g > 50 && b < 80;
 

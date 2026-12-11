@@ -1,7 +1,9 @@
 // @ts-check
 // 從平台資料庫到屋頂，放完五張證據後，確認根因卡與樓梯間的門。
 import assert from 'node:assert/strict';
-import { allCards, check, clickWorld, closeSheet, enter, investigate, makeSave, noErrors, openGame, readSaveData, shot, waitDialogue, waitScene } from '../harness.js';
+import {
+  allCards, check, clickObject, closeSheet, enter, investigateObject, makeSave, noErrors, openGame, readSaveData, shot, waitDialogue, waitPlayable, waitScene,
+} from '../harness.js';
 import { content as loaded } from '../../helpers/content.js';
 
 const content = /** @type {import('../../../types/ctx').Content} */ (loaded);
@@ -23,11 +25,8 @@ export default {
     const { page, context, errors } = await openGame(browser, url, { save });
     try {
       await enter(page);
-      await page.waitForFunction(() => {
-        const state = (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state;
-        return state.running && !state.intro && !state.busy && !state.dialog;
-      });
-      await clickWorld(page, source.x, source.y - 16);
+      await waitPlayable(page);
+      await clickObject(page, source.id);
       await waitScene(page, 'causes');
       await waitDialogue(page);
       await shot(page, outDir, 'causes-01-rooftop');
@@ -38,7 +37,7 @@ export default {
       check(!await doorOpen(), '放證據前，鐵門未開');
       for (const obj of objects) {
         if (!obj.pedestal) continue;
-        await investigate(page, obj.x, obj.y - 24);
+        await investigateObject(page, obj.id);
         await page.locator(`#sheet button[data-card="${answers[obj.pedestal - 1]}"]`).click();
         await page.waitForFunction((n) => (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state.causes.lit === n, obj.pedestal);
       }
@@ -48,7 +47,7 @@ export default {
       check((await readSaveData(page)).cards.includes('ev-rootcause'), '放完五張證據後拿到根因卡');
       check(await doorOpen(), '拿到根因卡後，鐵門打開');
       await shot(page, outDir, 'causes-02-door-open');
-      await clickWorld(page, stairwell.x, stairwell.y - 11);
+      await clickObject(page, stairwell.id);
       await waitScene(page, 'defend');
       noErrors(errors);
     } finally {

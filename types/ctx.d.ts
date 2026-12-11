@@ -139,12 +139,15 @@ export interface CtxCore {
   dialog: DialogBox;
   getSave(): SaveData;
   setSave(save: SaveData): boolean;
+  /** 現在可以寫 storage 嗎（主存檔的即時版本守門；別的分頁寫了新版本就是 false）。寫成就備份之前問（Task CQ-B2） */
+  saveWritable?(): boolean;
   /** 是不是重播中 */
   replaying(): boolean;
   setScene(sceneId: string, pos: Vec, reason: 'start' | 'travel'): void;
   placePlayer(pos: Vec): void;
   refreshObjects(): void;
-  persist(): boolean;
+  /** 存檔（場景、位置、旗標、證據卡、onSave）；ext 是同一次要一起寫的功能模組資料（Task CQ-B） */
+  persist(ext?: Record<string, unknown>): boolean;
   notifyScene(reason: 'start' | 'travel' | 'replay-start' | 'replay-end', from?: string): void;
   quitToMenu(): void;
   /** 匿名遊玩事件。只接受 analytics.json 裡的事件與欄位。 */
@@ -153,8 +156,8 @@ export interface CtxCore {
   markTitleReady?(): void;
   /** 模組自己的存檔資料（`save.ext[id]`）；沒有資料時是 undefined */
   featureData(id: string): any;
-  /** 值要能轉成 JSON；undefined 表示刪掉 */
-  setFeatureData(id: string, value: any): void;
+  /** 值要能轉成 JSON；undefined 表示刪掉。回傳 false：這次沒有完整寫進存檔（例如資料存不下，見 save.js 的 fitExt） */
+  setFeatureData(id: string, value: any): boolean;
   /** 虛擬搖桿的本機設定，未設定時預設開啟。 */
   joystickEnabled?: boolean;
   /** 設定面板的「像素完美」開著沒有（`features/display.js` 設） */

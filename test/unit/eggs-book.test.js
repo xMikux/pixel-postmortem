@@ -59,7 +59,8 @@ function fakeCtx(save = {}) {
     setSave: (s) => { stored = s; },
     featureData: (id) => stored.ext?.[id],
     setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-    persist: vi.fn(),
+    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次（Task CQ-B）
+    persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
     showToast: (text) => toasts.push(text),
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
     features: { get: () => null },

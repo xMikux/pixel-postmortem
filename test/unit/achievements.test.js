@@ -2,18 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { cleanExt, parseSave, serializeSave } from '../../public/js/game/save.js';
 import achievements, {
-  addUnlock, autoUnlocks, cleanUnlocked, comboKey, KEEP_KEY, lastBuilt, mergeUnlocked, readKeep, triedCombos, unlock,
-  unlockedOf, wallsDone, writeKeep,
+  addUnlock, autoUnlocks, cleanUnlocked, KEEP_KEY, mergeUnlocked, readKeep, unlock,
+  unlockedOf, writeKeep,
 } from '../../public/js/game/features/achievements.js';
+import { lastBuilt, parseCombo, readDefense, wallsDone } from '../../public/js/game/defense-progress.js';
 import { content, dicts } from '../helpers/content.js';
-
-function memoryStorage(initial = {}) {
-  const map = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => (map.has(key) ? map.get(key) : null),
-    setItem: (key, value) => { map.set(key, String(value)); },
-  };
-}
+import { memoryStorage } from '../helpers/storage.js';
 
 function fakeCtx({ save = {}, storage = memoryStorage() } = {}) {
   let current = { lang: 'zh-TW', scene: 'lobby', pos: null, inspected: [], kind: 'robot', name: '', cards: [], ...save };
@@ -114,44 +108,46 @@ describe('unlock(ctx, id)', () => {
   });
 });
 
+// ext.defend 的解讀在 game/defense-progress.js（Task CQ-B）；成就模組照它判斷，舊欄位照樣接受
 describe('防守房間的資料（ext.defend）', () => {
+  const defense = content.defense;
   it('組合正規化：三道不重複、都認得才算', () => {
-    expect(comboKey(['m5', 'm1', 'm4'])).toBe('m1+m4+m5');
-    expect(comboKey('m4,m1,m5')).toBe('m1+m4+m5');
-    expect(comboKey('m1+m4+m5')).toBe('m1+m4+m5');
-    expect(comboKey(['m1', 'm1', 'm4'])).toBeNull();
-    expect(comboKey(['m1', 'm4'])).toBeNull();
-    expect(comboKey(['m1', 'm4', 'm9'])).toBeNull();
-    expect(comboKey(42)).toBeNull();
+    expect(parseCombo(defense, ['m5', 'm1', 'm4'])).toEqual(['m1', 'm4', 'm5']);
+    expect(parseCombo(defense, 'm4,m1,m5')).toEqual(['m1', 'm4', 'm5']);
+    expect(parseCombo(defense, 'm1+m4+m5')).toEqual(['m1', 'm4', 'm5']);
+    expect(parseCombo(defense, ['m1', 'm1', 'm4'])).toBeNull();
+    expect(parseCombo(defense, ['m1', 'm4'])).toBeNull();
+    expect(parseCombo(defense, ['m1', 'm4', 'm9'])).toBeNull();
+    expect(parseCombo(defense, 42)).toBeNull();
   });
 
   it('20 種組合都試過才解開（陣列、字串、物件的鍵都接受，重複的只算一次）', () => {
     const combos = allCombos();
     expect(combos).toHaveLength(20);
-    expect(autoUnlocks({ ext: { defend: { tried: combos.slice(0, 19) } } })).toEqual([]);
-    expect(autoUnlocks({ ext: { defend: { tried: [...combos.slice(0, 19), combos[0]] } } })).toEqual([]);
-    expect(autoUnlocks({ ext: { defend: { tried: combos } } })).toEqual(['all-combos']);
-    expect(triedCombos({ combos: combos.map((c) => c.join('+')) }).size).toBe(20);
-    expect(triedCombos({ tried: Object.fromEntries(combos.map((c) => [c.join(','), 1])) }).size).toBe(20);
-    expect(triedCombos(undefined).size).toBe(0);
+    expect(autoUnlocks({ ext: { defend: { tried: combos.slice(0, 19) } } }, defense)).toEqual([]);
+    expect(autoUnlocks({ ext: { defend: { tried: [...combos.slice(0, 19), combos[0]] } } }, defense)).toEqual([]);
+    expect(autoUnlocks({ ext: { defend: { tried: combos } } }, defense)).toEqual(['all-combos']);
+    expect(readDefense(defense, { combos: combos.map((c) => c.join('+')) }).tried).toHaveLength(20);
+    expect(readDefense(defense, { tried: Object.fromEntries(combos.map((c) => [c.join(','), 1])) }).tried).toHaveLength(20);
+    expect(readDefense(defense, undefined).tried).toHaveLength(0);
   });
 
-  it('玩家最後蓋的三道', () => {
-    expect(lastBuilt({ built: ['m4', 'm1', 'm5'] })).toEqual(['m4', 'm1', 'm5']);
-    expect(lastBuilt({ last: 'm2+m3+m6' })).toEqual(['m2', 'm3', 'm6']);
-    expect(lastBuilt({ built: ['m4'] })).toBeNull();
-    expect(lastBuilt(null)).toBeNull();
+  it('玩家最後蓋的三道（照 m1…m6 的順序，跟防守房間一樣）', () => {
+    expect(lastBuilt(defense, { built: ['m4', 'm1', 'm5'] })).toEqual(['m1', 'm4', 'm5']);
+    expect(lastBuilt(defense, { last: 'm2+m3+m6' })).toEqual(['m2', 'm3', 'm6']);
+    expect(lastBuilt(defense, { built: ['m4'] })).toBeNull();
+    expect(lastBuilt(defense, null)).toBeNull();
   });
 
   it('三道牆蓋完：旗標，或三個數字都到 200', () => {
-    expect(wallsDone({ wallsDone: true })).toBe(true);
-    expect(wallsDone({ walls: { done: true } })).toBe(true);
-    expect(wallsDone({ walls: [200, 200, 200] })).toBe(true);
-    expect(wallsDone({ walls: { 'wall-98': 200, 'wall-83': 200, 'wall-147': 200 } })).toBe(true);
-    expect(wallsDone({ walls: [98, 200, 200] })).toBe(false);
-    expect(wallsDone({ walls: [200, 200] })).toBe(false);
-    expect(wallsDone({})).toBe(false);
-    expect(autoUnlocks({ ext: { defend: { walls: [200, 200, 200] } } })).toEqual(['walls']);
+    expect(wallsDone(defense, { wallsDone: true })).toBe(true);
+    expect(wallsDone(defense, { walls: { done: true } })).toBe(true);
+    expect(wallsDone(defense, { walls: [200, 200, 200] })).toBe(true);
+    expect(wallsDone(defense, { walls: { 'wall-98': 200, 'wall-83': 200, 'wall-147': 200 } })).toBe(true);
+    expect(wallsDone(defense, { walls: [98, 200, 200] })).toBe(false);
+    expect(wallsDone(defense, { walls: [200, 200] })).toBe(false);
+    expect(wallsDone(defense, {})).toBe(false);
+    expect(autoUnlocks({ ext: { defend: { walls: [200, 200, 200] } } }, defense)).toEqual(['walls']);
   });
 
   it('tick 每秒看一次存檔，自己解開', () => {

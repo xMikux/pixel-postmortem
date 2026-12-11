@@ -1,7 +1,7 @@
 // @ts-check
 // 冒煙路線（FX28 B1）：在神域的下山出口連按兩下，第二下不能在廣場做事（不能抽籤、不能再進門）。
 // 一般／減少動態 × 鍵盤（空白鍵）／滑鼠（點「進入」）／觸控（點「進入」）× 間隔 150、400、800 ms。
-import { check, makeSave, noErrors, openGame, readSaveData, shot, waitDialogue } from '../harness.js';
+import { check, makeSave, nextFrames, noErrors, openGame, readSaveData, shot, waitDialogue, waitState } from '../harness.js';
 
 /** @typedef {{ pixelRpg: { state: any } }} DebugWindow */
 /** @param {number} ms */
@@ -44,7 +44,10 @@ async function doublePress(browser, url, { reduced, input, gap, outDir, shotName
       else await page.mouse.click(x, y);
       if (k === 0) await sleep(gap);
     }
-    await sleep(reduced ? 1200 : 3500);
+    // 等到廣場點完燈、可以操作（第二下若在廣場做了事，會打開面板／對話框或抽籤，下面會檢查到）；
+    // 沒等到（例如第二下又進了門）也照樣收集狀態回報。
+    await waitState(page, (s) => s.scene === 'plaza' && !s.busy && s.festival?.phase === 'lit', null, { timeout: 10_000 }).catch(() => {});
+    await nextFrames(page, 10);
     if (shotName) await shot(page, outDir, shotName);
     const state = await page.evaluate(() => {
       const s = (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state;

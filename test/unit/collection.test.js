@@ -13,6 +13,7 @@ import { PAGES } from '../../public/js/game/features/event1208.js';
 import { prizePools } from '../../public/js/game/prizes.js';
 import { content, dicts } from '../helpers/content.js';
 import { extFromV1 } from '../helpers/old-save.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const EMPTY = { inspected: [], cards: [], ext: {} };
 const byId = (rows) => Object.fromEntries(rows.map((r) => [r.id, r]));
@@ -39,11 +40,6 @@ function fullSave() {
       devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) },
     },
   };
-}
-
-function memoryStorage() {
-  const map = new Map();
-  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); } };
 }
 
 function fakeCtx(save) {

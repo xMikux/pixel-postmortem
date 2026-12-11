@@ -2,7 +2,7 @@
 // 功能模組：換你防守（場景 defend）。
 // 六道防線只有三個名額：走到防線旁邊看說明、蓋或拆。三道蓋好就能讓攻擊者的影子沿八月、十月兩條路線再跑一次，
 // 畫面標出在哪一步被擋下、或一路走到資料庫。第一次看完揭曉（9d-1、9d-2），拿到 flow 的卡，往祭典廣場的門就開。
-// 可以重選；試過的組合記在存檔（ext.defense），20 種都試過給一個成就（先記在存檔）。
+// 可以重選；試過的組合記在存檔（ext.defend），20 種都試過給一個成就（先記在存檔）。
 // 彩蛋：角落三道 12/8 沒蓋完的牆（98／83／147 of 200），點著幫忙蓋完。
 // 規則在 content/rooms/defend/defense.json；步驟與效果照原版 show.replay（verdict.js 的判定順序：擋住 > 縮小範圍 > 提早發現）。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
@@ -12,10 +12,12 @@ import { burst } from '../../engine/motion.js';
 import { roomSolved } from '../progress.js';
 import { drawChip } from './causes.js';
 import { unlock } from './achievements.js';
+import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
+import { fitsExt } from '../save.js';
 
+// 組合規則與存檔欄位 ext.defend 的解讀在 game/defense-progress.js（成就、祭典廣場、收集頁也讀那裡，Task CQ-B）
+export { allCombos, comboKey, EXT_ID };
 export const SCENE = 'defend';
-/** 存檔欄位 ext.defend（成就模組、祭典廣場的反思題也讀這裡）：built、tried（"m1+m4+m5"）、walls、achievement */
-export const EXT_ID = 'defend';
 const FLAG_REVEALED = 'defense/revealed';
 const MARK_ORDER = /** @type {const} */ (['block', 'limit', 'detect']);
 const SPEED = 190; // 影子每秒走幾個世界像素
@@ -24,27 +26,6 @@ const LANE_GAP_MS = 700; // 一條路線跑完、換下一條之前
 const END_MS = 900; // 全部跑完到跳出結果
 
 // ── 規則（純函式，測試直接呼叫）──
-
-/** 組合的鍵：照 measures 的順序排好、用 + 連起來。 @param {any} data @param {string[]} ids */
-export function comboKey(data, ids) {
-  return data.measures.filter((/** @type {string} */ m) => ids.includes(m)).join('+');
-}
-
-/** 所有「六選三」的組合（照順序）。 @param {any} data @returns {string[][]} */
-export function allCombos(data) {
-  /** @type {string[][]} */
-  const out = [];
-  const ms = data.measures;
-  const pick = (/** @type {number} */ from, /** @type {string[]} */ acc) => {
-    if (acc.length === data.limit) {
-      out.push(acc);
-      return;
-    }
-    for (let i = from; i < ms.length; i++) pick(i + 1, [...acc, ms[i]]);
-  };
-  pick(0, []);
-  return out;
-}
 
 /**
  * 每一步的判定（跟原版 verdict.js 一樣，每一步各自算）：有蓋「擋住」的就擋住，再來縮小範圍、提早發現，都沒有就是 none。
@@ -142,22 +123,12 @@ export function toggleBuild(data, built, id) {
 }
 
 /**
- * 存檔裡的 ext.defense 整理乾淨（壞掉的欄位用預設值，不丟掉整份）。
+ * 存檔裡的 ext.defend 整理乾淨（壞掉的欄位用預設值，不丟掉整份；舊欄位的相容見 defense-progress.js 的 readDefense）。
  * @param {any} data @param {any} raw
  * @returns {{ built: string[], tried: string[], walls: Record<string, number>, achievement: boolean }}
  */
 export function cleanDefense(data, raw) {
-  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const valid = new Set(allCombos(data).map((c) => c.join('+')));
-  const built = Array.isArray(r.built) ? data.measures.filter((/** @type {string} */ m) => r.built.includes(m)).slice(0, data.limit) : [];
-  const tried = Array.isArray(r.tried) ? [...new Set(r.tried.filter((/** @type {any} */ k) => valid.has(k)))] : [];
-  /** @type {Record<string, number>} */
-  const walls = {};
-  for (const wall of data.walls) {
-    const v = r.walls?.[wall.id];
-    walls[wall.id] = Number.isFinite(v) ? Math.max(wall.start, Math.min(wall.total, Math.floor(v))) : wall.start;
-  }
-  return { built, tried: /** @type {string[]} */ (tried), walls, achievement: r.achievement === true };
+  return readDefense(data, raw);
 }
 
 /**
@@ -288,11 +259,26 @@ export function joinList(parts, sep, last) {
   return `${parts.slice(0, -1).join(sep)}${last}${parts[parts.length - 1]}`;
 }
 
-/** @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch */
+/** 改幾個欄位之後要存的 ext.defend；裡面其他欄位（舊欄位、看不懂的）照樣留著。 @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch */
+const withPatch = (ctx, patch) => writeDefense(ctx.featureData(EXT_ID), { ...load(ctx), ...patch });
+
+/** 存不下：跳「無法儲存進度，請再試一次。」 @param {Ctx} ctx */
+const saveFailed = (ctx) => ctx.showToast(ctx.t('update.saveFailed'));
+
+/**
+ * 改幾個欄位寫回存檔（只寫 ext.defend）。
+ * 寫回時會保留舊欄位與看不懂的欄位（writeDefense），合併後可能超過一個模組的上限（save.js 的 EXT_MAX_CHARS）；
+ * 這時什麼都不改（記憶體與存檔都還是上一次完整的資料）、提示存檔失敗，回傳 false，玩家可以再試一次（Task CQ-B2，B-R-02）。
+ * @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch
+ */
 function save(ctx, patch) {
-  const next = { ...load(ctx), ...patch };
+  const next = withPatch(ctx, patch);
+  if (!fitsExt(next)) {
+    saveFailed(ctx);
+    return false;
+  }
   ctx.setFeatureData(EXT_ID, next);
-  return next;
+  return true;
 }
 
 /** 防線的說明與蓋／拆。 @param {Ctx} ctx @param {SceneObject} obj */
@@ -330,7 +316,7 @@ export function toggle(ctx, m) {
   const data = defenseOf(ctx);
   const res = toggleBuild(data, load(ctx).built, m);
   if (res.result === 'full' || res.result === 'unknown') return;
-  save(ctx, { built: res.built });
+  if (!save(ctx, { built: res.built })) return;
   if (res.result === 'built' && res.built.length === data.limit) ctx.track?.('defense_built', { combo: res.built });
   const name = t(`defense.${m}.short`);
   const obj = ctx.visible.find((/** @type {SceneObject} */ o) => o.measure === m);
@@ -362,10 +348,13 @@ function endRun(ctx) {
   const data = defenseOf(ctx);
   const before = load(ctx);
   const rec = recordTry(data, before.tried, result.key);
-  const achieved = rec.complete && !before.achievement;
-  save(ctx, { tried: rec.tried, achievement: before.achievement || rec.complete });
-  ctx.persist();
-  showResult(ctx, result, rec.tried.length, () => {
+  // 試過的組合跟遊戲進度一起寫一次（Task CQ-B，CQ1-15）。存不下就不記這一次（存檔留著上一次的），提示失敗，再跑一次可以重試（CQ-B2）
+  const next = withPatch(ctx, { tried: rec.tried, achievement: before.achievement || rec.complete });
+  const fits = fitsExt(next);
+  ctx.persist(fits ? { [EXT_ID]: next } : undefined);
+  if (!fits) saveFailed(ctx);
+  const achieved = fits && rec.complete && !before.achievement;
+  showResult(ctx, result, fits ? rec.tried.length : before.tried.length, () => {
     const next = () => {
       if (achieved) unlock(ctx, 'all-combos'); // 成就系統（features/achievements.js）跳提示、記下來
     };
@@ -466,7 +455,7 @@ export function buildWall(ctx, obj) {
   const next = addBricks(data, id, now);
   /** @type {Record<string, number>} */
   const walls = { ...state.walls, [id]: next };
-  save(ctx, { walls });
+  if (!save(ctx, { walls })) return;
   ctx.addFloat(obj.x, obj.y - 10, t('defense.wall.add', { n: next - now }), 'var(--gold)');
   if (ctx.content.motion) burst(ctx.game.visual, ctx.content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 12, performance.now());
   ctx.refreshObjects();

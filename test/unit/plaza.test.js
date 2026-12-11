@@ -8,18 +8,9 @@ import plaza, {
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
 import { DENY, DENY_CREDITS } from '../helpers/privacy.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const MIN = 60_000;
-
-/** 假的 localStorage。 */
-function memoryStorage(initial = {}) {
-  const map = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => (map.has(key) ? map.get(key) : null),
-    setItem: (key, value) => { map.set(key, String(value)); },
-    removeItem: (key) => { map.delete(key); },
-  };
-}
 
 /** 假的遊戲 ctx（只有 plaza 模組會用到的部分）。 */
 function fakeCtx({ save = {}, storage = memoryStorage(), scene = 'plaza' } = {}) {

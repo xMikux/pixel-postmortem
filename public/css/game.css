@@ -66,6 +66,7 @@ button:disabled { cursor: default; }
 .lang-btn[aria-pressed="true"] { background: var(--navy); color: var(--paper); box-shadow: inset 0 0 0 2px var(--gold); }
 .title-actions { display: grid; gap: 12px; }
 .title-actions .px-btn { min-height: 56px; font-size: 24px; }
+.title-actions .px-btn:disabled { cursor: progress; } /* 載入圖檔時鎖住開始／繼續（CQ-A） */
 #about { display: grid; gap: 10px; padding: 12px; background: var(--slate); text-align: start; }
 #about h2 { margin: 0; color: var(--gold); font-size: 18px; font-weight: normal; }
 #about p { margin: 0; font-size: 16px; line-height: 1.5; }

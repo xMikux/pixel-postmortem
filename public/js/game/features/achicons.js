@@ -10,8 +10,6 @@
 export const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
 export const LOCKED_ICON = 'locked';
-/** 三級：一般（不寫）、困難、傳說。 */
-export const TIERS = /** @type {const} */ (['normal', 'hard', 'legendary']);
 const CSS_HREF = '/css/achicons.css';
 
 /** 等級；不認得的當一般。 @param {any} a */

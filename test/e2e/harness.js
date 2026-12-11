@@ -17,7 +17,6 @@ import { SAVE_VERSION } from '../../public/js/game/save.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const SAVE_KEY = 'pixel-postmortem-save';
-export const WORLD = { w: 640, h: 360 }; // content/index.json 的 world；點世界座標時換算成畫面座標用
 
 const CHROME_CANDIDATES = [
   process.env.E2E_CHROME,
@@ -178,33 +177,170 @@ export async function sceneName(page) {
   return (await page.locator('#scene-name').textContent())?.trim() ?? '';
 }
 
+// ── 遊戲狀態（Task CQ-D1，CQ1-05）：路線等 `pixelRpg.state`，不等固定的毫秒 ──
+
 /**
- * 點世界座標（640×360 的座標）。canvas 的實際大小由頁面決定，所以按比例換算。
+ * 讀一次 `pixelRpg.state`（main.js 掛的唯讀 snapshot）。
  * @param {import('playwright-core').Page} page
+ * @returns {Promise<any>}
  */
-export async function clickWorld(page, x, y) {
-  const box = await page.locator('#game').boundingBox();
-  if (!box) throw new Error('找不到 #game');
-  await page.mouse.click(box.x + (x / WORLD.w) * box.width, box.y + (y / WORLD.h) * box.height);
-}
-
-/** 觸控版的點世界座標。 */
-export async function tapWorld(page, x, y) {
-  const box = await page.locator('#game').boundingBox();
-  if (!box) throw new Error('找不到 #game');
-  await page.touchscreen.tap(box.x + (x / WORLD.w) * box.width, box.y + (y / WORLD.h) * box.height);
+export function gameState(page) {
+  return page.evaluate(() => /** @type {any} */ (globalThis).pixelRpg?.state ?? null);
 }
 
 /**
- * 進遊戲後跳過開場動畫（新存檔才有）。開場結束前存檔的 scene 不會寫，所以看場景名稱標籤有沒有字。
+ * 等到 `predicate(pixelRpg.state, arg)` 為真。predicate 會被轉成字串送進頁面執行，
+ * 所以只能用參數與 state，不能用外面的變數；要用的值放 arg（會 JSON 序列化）。
+ * @template A
+ * @param {import('playwright-core').Page} page
+ * @param {(state: any, arg: A) => unknown} predicate
+ * @param {A} [arg]
+ * @param {{ timeout?: number, polling?: number | 'raf' }} [o]
+ */
+export async function waitState(page, predicate, arg, { timeout = 15_000, polling = 'raf' } = {}) {
+  const expression = `(() => { const state = globalThis.pixelRpg?.state; return Boolean(state) && Boolean((${predicate})(state, ${JSON.stringify(arg ?? null)})); })()`;
+  await page.waitForFunction(expression, null, { timeout, polling });
+}
+
+/** 可以操作：遊戲在跑、開場與過場結束、沒有對話框與面板。 @param {import('playwright-core').Page} page */
+export function waitPlayable(page, { timeout = 15_000 } = {}) {
+  return waitState(page, (s) => s.running && !s.intro && !s.busy && !s.dialog && !s.sheet, null, { timeout });
+}
+
+/**
+ * 世界座標 → 畫面（CSS px）座標。桌機的整數倍縮放鏡頭固定在左上角（camX = camY = 0，viewW×viewH = 640×360）；
+ * 手機鏡頭跟著角色捲，看得到的範圍是 viewW×viewH。兩種都照 `pixelRpg.state.camera`／`layout` 與畫布的框換算，
+ * 跟遊戲的 toWorldPoint 反過來。鏡頭會跟著角色動，所以要在點之前一刻才算。
+ * @param {import('playwright-core').Page} page @param {number} x @param {number} y
+ * @returns {Promise<{ x: number, y: number }>}
+ */
+export async function worldPointOnCanvas(page, x, y) {
+  const [box, state] = await Promise.all([page.locator('#game').boundingBox(), gameState(page)]);
+  if (!box) throw new Error('找不到 #game');
+  if (!state?.camera || !state.layout) throw new Error('pixelRpg.state 沒有 camera／layout（遊戲還沒開始？）');
+  const { camX, camY } = state.camera;
+  const { viewW, viewH } = state.layout;
+  return { x: box.x + (x - camX) / viewW * box.width, y: box.y + (y - camY) / viewH * box.height };
+}
+
+/**
+ * 點（或觸控）世界座標。一般流程請用 clickObject（以 id 找物件）；這個留給刻意要點某個位置的檢查。
+ * @param {import('playwright-core').Page} page @param {number} x @param {number} y @param {{ touch?: boolean }} [o]
+ */
+export async function pointAtWorld(page, x, y, { touch = false } = {}) {
+  const at = await worldPointOnCanvas(page, x, y);
+  if (touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
+}
+
+/**
+ * 圖高與場景內容的工具（test/helpers/spacing.js 會載入遊戲模組，用到時才載，免得不找物件的路線也跟著載）。
+ * @returns {Promise<{ content: any, sceneObjects: (sceneId: string) => any[], tapCenter: (obj: any) => [number, number] }>}
+ */
+async function sceneTools() {
+  const [{ content }, { sceneObjects, tapCenter }] = await Promise.all([import('../helpers/content.js'), import('../helpers/spacing.js')]);
+  return { content, sceneObjects, tapCenter };
+}
+
+/** 場景內容裡的物件定義：場景檔、彩蛋、廣場的後台門、重播的物件。 @param {string} sceneId @param {string} id */
+async function objectDef(sceneId, id) {
+  const { content, sceneObjects } = await sceneTools();
+  const scene = content.scenes[sceneId];
+  if (!scene) return null;
+  const list = [...sceneObjects(sceneId), ...(scene.replay?.objects ?? [])];
+  return list.find((obj) => obj.id === id) ?? null;
+}
+
+/**
+ * 物件的點選中心（世界座標）：有 hitRect 用框的中心，沒有就是 (x, y − 圖高／2)，跟遊戲點選用的一樣。
+ * 位置用 snapshot 現在的（重播會重排），圖用場景內容的。target 可以是 id，或場景內容以外的物件（例如 devroom.js 的石板）。
+ * @param {import('playwright-core').Page} page
+ * @param {string | { id: string, x: number, y: number, sprite?: string, hitRect?: number[] }} target
+ * @returns {Promise<[number, number]>}
+ */
+export async function objectPoint(page, target) {
+  const state = await gameState(page);
+  const id = typeof target === 'string' ? target : target.id;
+  const def = typeof target === 'string' ? await objectDef(state?.scene, id) : target;
+  const live = state?.objects?.find((/** @type {{ id: string }} */ obj) => obj.id === id);
+  if (!def && !live) throw new Error(`場景 ${state?.scene} 找不到物件 ${id}`);
+  const base = def ?? { id, x: live.x, y: live.y, sprite: 'none' };
+  const dx = live ? live.x - base.x : 0;
+  const dy = live ? live.y - base.y : 0;
+  if (base.hitRect) {
+    const [left, top, w, h] = base.hitRect;
+    return [left + w / 2 + dx, top + h / 2 + dy];
+  }
+  const [cx, cy] = (await sceneTools()).tapCenter(base);
+  return [cx + dx, cy + dy];
+}
+
+/**
+ * 點（或觸控）物件的點選中心：角色走過去，到了會自動調查（門會直接走進去）。
+ * @param {import('playwright-core').Page} page @param {Parameters<typeof objectPoint>[1]} target @param {{ touch?: boolean }} [o]
+ */
+export async function clickObject(page, target, { touch = false } = {}) {
+  const [x, y] = await objectPoint(page, target);
+  await pointAtWorld(page, x, y, { touch });
+}
+
+/**
+ * 等角色站定在物件旁（焦點是它、位置 100 ms 內沒變），或已經打開對話框／面板。
+ * @param {import('playwright-core').Page} page @param {string} id
+ */
+export async function waitStandingAt(page, id, { timeout = 12_000 } = {}) {
+  await page.waitForFunction((want) => {
+    const g = /** @type {any} */ (globalThis);
+    const s = g.pixelRpg?.state;
+    if (!s) return false;
+    if (s.dialog || s.sheet) return true;
+    const pos = s.pos.join(',');
+    const still = g.__e2eLastPos === pos;
+    g.__e2eLastPos = pos;
+    return s.focus === want && still;
+  }, id, { timeout, polling: 100 });
+}
+
+/**
+ * 以 id 調查物件：點過去；走到了還沒自動調查，就按空白鍵（觸控按「調查」）。等到對話框或面板打開才回來。
+ * @param {import('playwright-core').Page} page @param {Parameters<typeof objectPoint>[1]} target
+ * @param {{ touch?: boolean, timeout?: number }} [o]
+ */
+export async function investigateObject(page, target, { touch = false, timeout = 12_000 } = {}) {
+  const id = typeof target === 'string' ? target : target.id;
+  await clickObject(page, target, { touch });
+  await waitStandingAt(page, id, { timeout });
+  const state = await gameState(page);
+  if (!state?.dialog && !state?.sheet) {
+    if (touch) await page.tap('#act-btn'); else await page.keyboard.press('Space');
+  }
+  await waitState(page, (s) => s.dialog || s.sheet, null, { timeout });
+}
+
+/**
+ * 進遊戲後跳過開場動畫（新存檔播完整版，「繼續」播短版）。開場一開始有一小段不能跳（SKIP_GRACE_MS），
+ * 所以在開場還沒交還遊戲（#intro 沒有 is-leaving）時重按，直到交還；再等開場層拿掉、可以操作。
+ * 觸控點開場層的中間（開場層會攔下這一下，不會傳到遊戲）。
  * @param {import('playwright-core').Page} page
  * @param {{ touch?: boolean }} [o]
  */
 export async function skipIntro(page, { touch = false } = {}) {
-  await page.waitForFunction(() => document.querySelector('#scene-name')?.textContent?.trim(), null, { timeout: 10_000 });
-  await page.waitForTimeout(800);
-  if (touch) await page.touchscreen.tap(195, 420); else await page.keyboard.press('Space');
-  await page.waitForTimeout(1500);
+  await waitState(page, (s) => s.running || s.intro, null, { timeout: 10_000 });
+  const pending = () => page.evaluate(() => {
+    const layer = document.querySelector('#intro');
+    return Boolean(layer && !layer.classList.contains('is-leaving'));
+  });
+  const deadline = Date.now() + 10_000;
+  while (await pending()) {
+    if (Date.now() > deadline) throw new Error('10 秒內沒能跳過開場');
+    if (touch) {
+      const box = await page.locator('#intro').boundingBox();
+      if (box) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    } else {
+      await page.keyboard.press('Space');
+    }
+    await page.waitForFunction(() => !document.querySelector('#intro:not(.is-leaving)'), null, { timeout: 300 }).catch(() => {});
+  }
+  await waitState(page, (s) => s.running && !s.intro && !s.busy, null, { timeout: 10_000 });
 }
 
 /**
@@ -221,23 +357,6 @@ export async function pressEnter(page, { touch = false } = {}) {
   if (touch) await page.tap('#act-btn'); else await page.click('#act-btn');
 }
 
-/**
- * 點世界座標的東西：角色走過去；走到了沒有自動調查就按空白鍵（底下的「調查」）。
- * 等到對話框或面板出現才回來；都沒出現就丟錯。
- * @param {import('playwright-core').Page} page
- */
-export async function investigate(page, x, y, timeout = 9000) {
-  const opened = () => page.locator('#dialogue:not([hidden]), #sheet:not([hidden])').first();
-  await clickWorld(page, x, y);
-  try {
-    await opened().waitFor({ state: 'visible', timeout: 3500 });
-  } catch {
-    await page.waitForTimeout(1200); // 走路還沒到
-    await page.keyboard.press('Space');
-    await opened().waitFor({ state: 'visible', timeout });
-  }
-}
-
 /** 面板（#sheet）開著嗎。 */
 export const sheetOpen = (page) => page.locator('#sheet').isVisible();
 
@@ -248,21 +367,53 @@ export const sheetOpen = (page) => page.locator('#sheet').isVisible();
 export async function closeSheet(page, max = 12) {
   let n = 0;
   while (n < max && await sheetOpen(page)) {
-    const buttons = page.locator('#sheet-foot:not([hidden]) button');
-    if (await buttons.count()) await buttons.last().click(); else await page.keyboard.press('Escape');
+    await nextSheetPage(page);
     n++;
-    await page.waitForTimeout(450);
   }
   return n;
 }
 
+/**
+ * 按面板底下最後一顆按鈕（沒有按鈕就按 Esc），等面板換頁或關掉（換頁＝標題、內容或按鈕變了），
+ * 再多等兩幀，讓接著打開的面板或對話框有機會出現。
+ * @param {import('playwright-core').Page} page
+ */
+export async function nextSheetPage(page) {
+  const before = await sheetContent(page);
+  const buttons = page.locator('#sheet-foot:not([hidden]) button');
+  if (await buttons.count()) await buttons.last().click(); else await page.keyboard.press('Escape');
+  await page.waitForFunction((prev) => {
+    const root = /** @type {HTMLElement | null} */ (document.querySelector('#sheet'));
+    if (!root || root.hidden) return true;
+    const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
+    return [text('#sheet-title'), text('#sheet-body'), text('#sheet-foot')].join('\u0000') !== prev;
+  }, before, { timeout: 3000 }).catch(() => {});
+  await nextFrames(page);
+}
+
+/** 面板的標題、內容與按鈕文字（判斷換頁用）。 @param {import('playwright-core').Page} page */
+function sheetContent(page) {
+  return page.evaluate(() => {
+    const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
+    return [text('#sheet-title'), text('#sheet-body'), text('#sheet-foot')].join('\u0000');
+  });
+}
+
+/** 等頁面畫兩幀。 @param {import('playwright-core').Page} page */
+export function nextFrames(page, frames = 2) {
+  return page.evaluate((n) => new Promise((resolve) => {
+    const step = (/** @type {number} */ left) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve(undefined));
+    step(n);
+  }), frames);
+}
+
 /** 對話框開著就按空白鍵往下，直到關掉（最多 max 次）；回傳按了幾次。 */
-export async function advanceDialogue(page, max = 20) {
+export async function advanceDialogue(page, max = 40) {
   let n = 0;
   while (n < max && await page.locator('#dialogue').isVisible()) {
-    await page.keyboard.press('Space');
+    await page.keyboard.press('Space'); // 還沒打完字的一句先打完，打完了換下一句
     n++;
-    await page.waitForTimeout(350);
+    await nextFrames(page);
   }
   return n;
 }

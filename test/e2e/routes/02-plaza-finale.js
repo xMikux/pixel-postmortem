@@ -1,7 +1,7 @@
 // 冒煙路線：從防守走進準備中的廣場，上山看完三柱與謝幕，再走下台階點燈。
 import {
-  advanceDialogue, allCards, check, clickWorld, closeSheet, enter, investigate, makeSave, noErrors, openGame, pressEnter, readSaveData,
-  shot, sheetOpen, waitDialogue, waitScene,
+  advanceDialogue, allCards, check, clickObject, closeSheet, enter, investigateObject, makeSave, nextSheetPage, noErrors, objectPoint,
+  openGame, pointAtWorld, pressEnter, readSaveData, shot, sheetOpen, waitDialogue, waitPlayable, waitScene, waitState, worldPointOnCanvas,
 } from '../harness.js';
 import { content } from '../../helpers/content.js';
 
@@ -19,13 +19,6 @@ const waitForTravel = (page, to, mode) => page.waitForFunction(([room, type]) =>
 }, [to, mode]);
 
 const waitForFestival = (page, phase) => page.waitForFunction((wanted) => globalThis.pixelRpg.state.festival.phase === wanted, phase);
-
-async function waitPlayable(page) {
-  await page.waitForFunction(() => {
-    const state = globalThis.pixelRpg.state;
-    return state.running && !state.intro && !state.busy && !state.dialog;
-  });
-}
 
 async function checkPrepPanels(page) {
   await page.locator('#map-btn').click();
@@ -62,21 +55,23 @@ async function checkMissing(browser, url, outDir) {
     const visible = await page.evaluate(() => globalThis.pixelRpg.state.objects.map(({ id }) => id));
     check(visible.join(',') === 'festival-admin,door-sanctum,door-defend', '準備中只看得到管理員和兩扇門');
     check(await page.evaluate(() => globalThis.pixelRpg.state.fx.ambient === 0), '準備中不跑煙火和其他氣氛粒子');
-    await clickWorld(page, omikuji.x, 166);
+    // 籤筒準備中不在畫面上：點它原本的位置（hitRect 中心）只會走路
+    await clickObject(page, omikuji);
     await page.waitForFunction(() => globalThis.pixelRpg.state.pos[1] < 190);
     check(!(await readSaveData(page)).inspected.includes('plaza/stall-omikuji'), '點準備中的籤筒只走路，無法抽籤');
-    await clickWorld(page, 320, 117);
+    await clickObject(page, 'door-sanctum');
     await waitScene(page, 'sanctum');
     await page.waitForFunction(() => !globalThis.pixelRpg.state.busy);
     await waitDialogue(page);
     await shot(page, outDir, 'sanctum-01-missing');
     const pillar = pillars[1];
-    await investigate(page, pillar.x, pillar.y - 19);
+    await investigateObject(page, pillar.id);
     check(!await sheetOpen(page), '證據還缺一張時只能看提示');
     await advanceDialogue(page);
     check(!await hasStone(page), '缺卡的玩家看不到結論碑');
     check(!(await readSaveData(page)).inspected.includes(`sanctum/${pillar.id}`), '缺卡時不記柱火進度');
-    await clickWorld(page, back.x, back.y - 40);
+    // 刻意點下山出口上方的台階（不點門本身，點門會直接下山）：走到門前再按底下的「進入」
+    await pointAtWorld(page, back.x, back.y - 40);
     await pressEnter(page);
     await waitScene(page, 'plaza');
     await waitForFestival(page, 'preparing');
@@ -96,12 +91,12 @@ async function skipLights(browser, url, skip) {
     if (skip === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
     await enter(page);
     await waitPlayable(page);
-    await clickWorld(page, back.x, back.y - 11);
+    await clickObject(page, back.id);
     await waitScene(page, 'plaza');
     if (skip !== 'reduced') {
       await waitForFestival(page, 'lighting');
       if (skip === 'keyboard') await page.keyboard.press('Space');
-      else await clickWorld(page, omikuji.x, 166);
+      else await clickObject(page, omikuji); // 點燈中點籤筒：只能跳過點燈，不能同時抽籤
     }
     await waitForFestival(page, 'lit');
     const after = await readSaveData(page);
@@ -123,12 +118,11 @@ async function touchStone(browser, url) {
     await enter(page);
     await page.waitForFunction(() => globalThis.pixelRpg.state.running && !globalThis.pixelRpg.state.intro);
     check(await page.locator('#scene-name').evaluate((tag) => tag.scrollWidth <= tag.clientWidth && tag.scrollHeight <= tag.clientHeight), '直式手機能顯示完整英文場景名');
-    const { camera, layout } = await page.evaluate(() => globalThis.pixelRpg.state);
     const box = await page.locator('#game').boundingBox();
-    const stoneX = (stone.x - camera.camX) * box.width / layout.viewW;
-    check(stoneX < box.width / 2, '結論碑應該在手機畫布左半邊');
-    await page.touchscreen.tap(box.x + stoneX,
-      box.y + (stone.y - 32 - camera.camY) * box.height / layout.viewH);
+    const [x, y] = await objectPoint(page, stone.id);
+    const at = await worldPointOnCanvas(page, x, y);
+    check(at.x - box.x < box.width / 2, '結論碑應該在手機畫布左半邊');
+    await page.touchscreen.tap(at.x, at.y);
     await page.waitForFunction(() => globalThis.pixelRpg.state.sheet === 'conclusion', null, { timeout: 3000 });
     check(await closeSheet(page) === 3, '觸控調查結論碑後應該完整顯示結論、反思和謝幕三頁');
     noErrors(errors);
@@ -145,7 +139,7 @@ export default {
     try {
       await enter(page);
       await waitPlayable(page);
-      await clickWorld(page, plazaDoor.x, plazaDoor.y - 11);
+      await clickObject(page, plazaDoor.id);
       await waitForTravel(page, 'plaza', 'full');
       await waitScene(page, 'plaza');
       await page.waitForFunction(() => !globalThis.pixelRpg.state.busy);
@@ -155,8 +149,8 @@ export default {
       await walkUp(page);
       check(!(await hasStone(page)), '柱子還沒看完時，結論碑不會出現在可調查物件裡');
 
-      for (const [i, { x, y }] of pillars.entries()) {
-        await investigate(page, x, y - 19);
+      for (const [i, { id }] of pillars.entries()) {
+        await investigateObject(page, id);
         if (!(await sheetOpen(page))) { await advanceDialogue(page); await page.waitForSelector('#sheet:not([hidden])', { timeout: 9000 }); }
         if (i === 0) await shot(page, outDir, 'plaza-02-pillar');
         check(!(await hasStone(page)), '柱子面板仍開著時，結論碑還沒升起');
@@ -167,8 +161,8 @@ export default {
       await shot(page, outDir, 'sanctum-02-ready');
       check(!(await sheetOpen(page)), '結論碑升起後要等玩家調查才開始謝幕');
       check(!(await readSaveData(page)).inspected.includes('sanctum/finale'), '調查結論碑以前沒有謝幕旗標');
-      await investigate(page, stone.x, stone.y - 32);
-      await page.waitForTimeout(700);
+      await investigateObject(page, stone.id);
+      await waitState(page, (s) => s.sheet === 'conclusion');
       await shot(page, outDir, 'plaza-03-conclusion');
       let title = '';
       for (let i = 0; i < 6 && await sheetOpen(page); i++) {
@@ -177,17 +171,16 @@ export default {
           await shot(page, outDir, 'plaza-04-credits');
           check(!(await page.locator('#ach-toast').isVisible()), '謝幕卡片開著時成就提示不該出現（Task FX24）');
         }
-        await page.locator('#sheet-foot button').last().click();
-        await page.waitForTimeout(600);
+        await nextSheetPage(page);
       }
       check(!(await sheetOpen(page)), '謝幕走完面板應該關掉');
       const after = await readSaveData(page);
       check(after.inspected.includes('sanctum/finale'), `存檔應該有 sanctum/finale 旗標（最後一頁：${title}）`);
       check(after.ext?.achievements?.finale, '成就 finale 應該解開');
       check(!after.inspected.includes('plaza/festival-lit'), '關掉謝幕卡片仍在神域，廣場還沒點燈');
-      await investigate(page, stone.x, stone.y - 32);
+      await investigateObject(page, stone.id);
       check(await closeSheet(page) === 3, '再次調查結論碑可以重看結論、反思和謝幕');
-      await clickWorld(page, back.x, back.y - 11);
+      await clickObject(page, back.id);
       await waitScene(page, 'plaza');
       await waitForFestival(page, 'lighting');
       await shot(page, outDir, 'plaza-05-lighting');
@@ -196,7 +189,7 @@ export default {
       check(/祭典開始/.test((await page.locator('#toast').textContent()) ?? ''), '點燈完成後才提示祭典開始');
       check((await readSaveData(page)).inspected.includes('plaza/festival-lit'), '點燈旗標寫入存檔');
       await shot(page, outDir, 'plaza-06-lit');
-      await clickWorld(page, omikuji.x, 166);
+      await clickObject(page, omikuji.id);
       await page.waitForFunction(() => globalThis.pixelRpg.state.inspected.includes('plaza/stall-omikuji'));
       check((await readSaveData(page)).scene === 'plaza', '點正中的籤筒會抽籤，並留在廣場');
       noErrors(errors);

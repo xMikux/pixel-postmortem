@@ -2,21 +2,20 @@
 // 功能模組：成就（最小版）。清單在 content/shared/data/achievements.json，解開的記在存檔的 ext.achievements（{ 成就 id: 解開的時間 }）。
 // 「從頭開始」會清掉 ext，所以另外抄一份到 localStorage 的 pixel-postmortem-keep（計數石的次數也放這裡），開始遊戲時再併回 ext。
 // 別的模組要解開成就：import { unlock } from './achievements.js'; unlock(ctx, 'walls');
-// 防守房間（defend）放在 ext.defend 的資料，這裡也會自己讀：試過的組合（20 種都試過）、三道牆蓋完。
+// 防守房間（defend）放在 ext.defend 的資料，這裡也會自己讀（用 game/defense-progress.js）：試過的組合（20 種都試過）、三道牆蓋完。
 // 面板（Task ACH3）：最上面是別的模組登記的區塊（registerSection，收集進度）；成就照章節分組，沒 room 的放「跨關」；
 // 沒解開的顯示 room 當線索、有登記進度（registerProgress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { $, el } from '../../engine/dom.js';
-import { browserStorage } from '../save.js';
+import { browserStorage, probeSave } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
+import { defenseUnlocks, EXT_ID as DEFENSE_EXT } from '../defense-progress.js';
 
 export const ACH_ID = 'achievements';
 export const KEEP_KEY = 'pixel-postmortem-keep';
-/** 防守房間的六種防線。 */
-export const MEASURES = /** @type {const} */ (['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
-/** 六選三的組合數。 */
+/** 六選三的組合數（content.plaza.combos 沒寫時）。 */
 export const COMBO_COUNT = 20;
 const AUTO_CHECK_MS = 1000;
 const TOAST_GAP_MS = 2200;
@@ -37,10 +36,15 @@ export function readKeep(storage) {
   }
 }
 
-/** 併進去再寫回；寫不進去（無痕、被擋）回傳 false。 @param {Storage | null | undefined} storage @param {Record<string, any>} patch */
+/**
+ * 併進去再寫回；寫不進去（無痕、被擋）回傳 false。
+ * 寫之前走主存檔的即時版本守門（save.js 的 probeSave，Task CQ-B2，B-R-01）：同一個 storage 的主存檔是比這個程式新的版本
+ * （別的分頁用新版程式寫的），或這次讀不到版本，就不寫，免得舊分頁用它認得的那幾個成就蓋掉新版的備份。
+ * @param {Storage | null | undefined} storage @param {Record<string, any>} patch
+ */
 export function writeKeep(storage, patch) {
   try {
-    if (!storage) return false;
+    if (!storage || probeSave(storage) !== 'ok') return false;
     storage.setItem(KEEP_KEY, JSON.stringify({ ...readKeep(storage), ...patch }));
     return true;
   } catch {
@@ -51,6 +55,16 @@ export function writeKeep(storage, patch) {
 /** @param {Ctx} ctx @returns {Storage | null} 測試可以在 ctx.keepStorage 放假的 */
 export function keepStorage(ctx) {
   return ctx?.keepStorage !== undefined ? ctx.keepStorage : browserStorage();
+}
+
+/**
+ * 遊戲裡寫本機那份（成就、計數石）一律走這裡：先問主存檔的 store（ctx.saveWritable，看到新版就轉唯讀並提示），
+ * 再交給 writeKeep（它自己也看一次同一個 storage 的版本）。
+ * @param {Ctx} ctx @param {Record<string, any>} patch
+ */
+export function keepWrite(ctx, patch) {
+  if (typeof ctx?.saveWritable === 'function' && !ctx.saveWritable()) return false;
+  return writeKeep(keepStorage(ctx), patch);
 }
 
 // ── 解開的清單（純函式） ──
@@ -88,75 +102,16 @@ export function addUnlock(unlocked, id, known, at) {
   return { unlocked: { ...unlocked, [id]: at }, added: true };
 }
 
-// ── 防守房間的資料（ext.defend）：寬鬆地讀，欄位名稱與格式有幾種都接受 ──
-
-/**
- * 一個組合正規化成 "m1+m4+m5"：三道不重複、都認得才算，否則 null。
- * 接受陣列（["m4", "m1", "m5"]）或字串（"m1+m4+m5"、"m1,m4,m5"、"m1 m4 m5"）。
- * @param {unknown} value
- */
-export function comboKey(value) {
-  const parts = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[^a-z0-9]+/i) : null;
-  if (!parts) return null;
-  const ids = [...new Set(parts.filter((id) => typeof id === 'string' && id !== ''))];
-  if (ids.length !== 3 || !ids.every((id) => /** @type {readonly string[]} */ (MEASURES).includes(id))) return null;
-  return ids.sort().join('+');
-}
-
-const TRIED_FIELDS = ['tried', 'combos', 'triedCombos', 'history', 'seen'];
-const BUILT_FIELDS = ['built', 'last', 'lastCombo', 'chosen', 'picked', 'combo', 'current', 'selected'];
-
-/** 試過的組合（不重複）。 @param {unknown} defend ext.defend @returns {Set<string>} */
-export function triedCombos(defend) {
-  const out = new Set();
-  if (!isObject(defend)) return out;
-  const data = /** @type {Record<string, any>} */ (defend);
-  for (const field of TRIED_FIELDS) {
-    const value = data[field];
-    const items = Array.isArray(value) ? value : isObject(value) ? Object.keys(value) : [];
-    for (const item of items) {
-      const key = comboKey(item);
-      if (key) out.add(key);
-    }
-  }
-  return out;
-}
-
-/** 玩家最後蓋的三道（照存的順序），沒有就是 null。 @param {unknown} defend @returns {string[] | null} */
-export function lastBuilt(defend) {
-  if (!isObject(defend)) return null;
-  const data = /** @type {Record<string, any>} */ (defend);
-  for (const field of BUILT_FIELDS) {
-    const value = data[field];
-    if (!comboKey(value)) continue;
-    return Array.isArray(value) ? [...value] : String(value).split(/[^a-z0-9]+/i).filter(Boolean);
-  }
-  return null;
-}
-
-/** 三道沒蓋完的牆都蓋完了沒（98／83／147 of 200）。 @param {unknown} defend */
-export function wallsDone(defend) {
-  if (!isObject(defend)) return false;
-  const data = /** @type {Record<string, any>} */ (defend);
-  if (data.wallsDone === true) return true;
-  const walls = data.walls;
-  if (isObject(walls) && walls.done === true) return true;
-  const values = Array.isArray(walls) ? walls : isObject(walls) ? Object.values(walls).filter((v) => typeof v === 'number') : [];
-  return values.length >= 3 && values.every((v) => typeof v === 'number' && v >= 200);
-}
+// ── 防守房間的資料（ext.defend）：怎麼讀（含舊欄位）在 game/defense-progress.js，防守房間、神域、收集頁也讀那裡 ──
 
 /**
  * 看存檔就知道該解開的成就（防守房間的）。
- * @param {{ ext?: Record<string, any> }} save @param {number} [combos]
+ * @param {{ ext?: Record<string, any> }} save @param {Content['defense'] | undefined} defense 內容檔的 content.defense
+ * @param {number} [combos] 要試過幾種組合才算全部
  * @returns {string[]}
  */
-export function autoUnlocks(save, combos = COMBO_COUNT) {
-  const defend = save?.ext?.defend;
-  /** @type {string[]} */
-  const ids = [];
-  if (triedCombos(defend).size >= combos) ids.push('all-combos');
-  if (wallsDone(defend)) ids.push('walls');
-  return ids;
+export function autoUnlocks(save, defense, combos = COMBO_COUNT) {
+  return defenseUnlocks(defense, save?.ext?.[DEFENSE_EXT], combos);
 }
 
 // ── 給別的模組用 ──
@@ -284,21 +239,95 @@ export function checkPlatinum(ctx) {
   for (const id of platinumDue(list, unlockedOf(ctx))) unlock(ctx, id);
 }
 
+/** @typedef {{ added: string[], unlocked: Record<string, number> }} StagedUnlocks */
+
+/**
+ * 先算好要解開哪些（不寫存檔、不跳提示）：unlocked 是解開之後的整份清單，要寫進 ext.achievements。
+ * 不認得或已經解開的不算。
+ * @param {Ctx} ctx @param {(string | null | undefined)[]} ids @param {number} [at]
+ * @returns {StagedUnlocks}
+ */
+export function stageUnlocks(ctx, ids, at = Date.now()) {
+  const known = knownIds(ctx);
+  let unlocked = unlockedOf(ctx);
+  /** @type {string[]} */
+  const added = [];
+  for (const id of ids) {
+    if (!id) continue;
+    const res = addUnlock(unlocked, id, known, at);
+    if (!res.added) continue;
+    unlocked = res.unlocked;
+    added.push(id);
+  }
+  return { added, unlocked };
+}
+
+/**
+ * 解開的已經寫進主存檔之後：抄到本機那份、記事件、跳提示，再看白金。
+ * @param {Ctx} ctx @param {StagedUnlocks} staged
+ */
+export function commitUnlocks(ctx, staged) {
+  if (!staged.added.length) return;
+  const unlocked = mergeUnlocked(unlockedOf(ctx), staged.unlocked);
+  keepWrite(ctx, { achievements: unlocked });
+  const list = ctx.content?.achievements ?? [];
+  let platinumOnly = true;
+  for (const [i, id] of staged.added.entries()) {
+    const def = list.find((a) => a.id === id); // 只有 achievements 裡有的 id 會加成功（knownIds）
+    if (!def) continue;
+    if (!def.platinum) platinumOnly = false;
+    ctx.track?.('achievement_unlocked', { id, ach: Object.keys(unlocked).length - (staged.added.length - 1 - i) });
+    announce(ctx, ctx.t('ach.toast', { name: ctx.t(def.title) }), def);
+  }
+  if (!platinumOnly) checkPlatinum(ctx);
+}
+
 /**
  * 解開一個成就：存進 ext.achievements 與本機那份，跳提示。不認得或已經解開回傳 false。
  * @param {Ctx} ctx @param {string} id @param {number} [at]
  */
 export function unlock(ctx, id, at = Date.now()) {
-  const found = (ctx.content?.achievements ?? []).find((a) => a.id === id);
-  const { unlocked, added } = addUnlock(unlockedOf(ctx), id, knownIds(ctx), at);
-  if (!added) return false;
-  const def = /** @type {NonNullable<typeof found>} */ (found); // 只有 achievements 裡有的 id 會加成功（knownIds）
-  ctx.setFeatureData(ACH_ID, unlocked);
-  writeKeep(keepStorage(ctx), { achievements: unlocked });
-  ctx.track?.('achievement_unlocked', { id, ach: Object.keys(unlocked).length });
-  announce(ctx, ctx.t('ach.toast', { name: ctx.t(def.title) }), def);
-  if (!def.platinum) checkPlatinum(ctx);
+  const staged = stageUnlocks(ctx, [id], at);
+  if (!staged.added.length) return false;
+  ctx.setFeatureData(ACH_ID, staged.unlocked);
+  commitUnlocks(ctx, staged);
   return true;
+}
+
+/** @type {StagedUnlocks[]} 主存檔沒寫成功、還沒抄到本機與跳提示的解鎖（persistWithUnlocks） */
+const deferred = [];
+
+/**
+ * 存檔（ctx.persist）時把同一個動作解開的成就一起寫進同一筆主存檔（Task CQ-B2，B-R-04）：
+ * 例如找到第 37 個彩蛋，彩蛋、位置、旗標與稱號成就是同一次寫入，不會只存到成就、沒存到觸發它的彩蛋。
+ * 主存檔寫成功之後才抄到本機那份與跳提示；沒寫成功就先記著，之後每秒的檢查（tick）再存一次，成功了才補上。
+ * @param {Ctx} ctx @param {Record<string, unknown>} ext 這次動作改到的功能模組資料（同 ctx.persist）
+ * @param {(string | null | undefined)[]} ids 這次要解開的成就
+ * @returns {boolean} ctx.persist 的結果
+ */
+export function persistWithUnlocks(ctx, ext, ids) {
+  /** @type {StagedUnlocks} */
+  let staged = { added: [], unlocked: {} };
+  try {
+    staged = stageUnlocks(ctx, ids);
+  } catch (error) {
+    console.error('[achievements] 成就解鎖失敗', error);
+  }
+  const ok = ctx.persist(staged.added.length ? { ...ext, [ACH_ID]: staged.unlocked } : ext);
+  if (staged.added.length) {
+    if (ok) commitUnlocks(ctx, staged);
+    else deferred.push(staged);
+  }
+  return ok;
+}
+
+/** 還沒補上的解鎖有幾批（測試用）。 */
+export const deferredUnlocks = () => deferred.length;
+
+/** 再存一次；成功了就把記著的解鎖抄到本機、跳提示。 @param {Ctx} ctx */
+function retryDeferred(ctx) {
+  if (!deferred.length || typeof ctx.persist !== 'function' || !ctx.persist()) return;
+  for (const staged of deferred.splice(0)) commitUnlocks(ctx, staged);
 }
 
 // ── 進度與面板上的區塊（Task ACH3）：別的模組登記，面板打開時才算 ──
@@ -581,7 +610,8 @@ export default defineFeature({
   tick(ctx, { now }) {
     if (now - lastCheck < AUTO_CHECK_MS) return;
     lastCheck = now;
-    for (const id of autoUnlocks(ctx.getSave(), ctx.content?.plaza?.combos ?? COMBO_COUNT)) unlock(ctx, id);
+    retryDeferred(ctx);
+    for (const id of autoUnlocks(ctx.getSave(), ctx.content?.defense, ctx.content?.plaza?.combos ?? COMBO_COUNT)) unlock(ctx, id);
     checkPlatinum(ctx);
   },
 });

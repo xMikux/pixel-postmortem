@@ -1,0 +1,944 @@
+{
+  "saves": {
+    "v1-fx14-stalls.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-fx21-pre-visits.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-fx9-devroom-data-only.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-fx9-devroom.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-fx9-door-only.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-latest.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v1-task1.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v2-latest.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v3-finale.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v4-festival-pending.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    }
+  },
+  "defense": {
+    "v1-defend-canonical.json": {
+      "room": {
+        "built": [
+          "m1",
+          "m4",
+          "m5"
+        ],
+        "tried": [
+          "m1+m4+m5",
+          "m2+m3+m6"
+        ],
+        "walls": {
+          "wall-98": 115,
+          "wall-83": 200,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m4+m5",
+        "m2+m3+m6"
+      ],
+      "wallsDone": false,
+      "reflection": [
+        "m1",
+        "m4",
+        "m5"
+      ],
+      "feats": [
+        "defend-first"
+      ]
+    },
+    "v2-defend-all-combos.json": {
+      "room": {
+        "built": [
+          "m2",
+          "m3",
+          "m6"
+        ],
+        "tried": [
+          "m1+m2+m3",
+          "m1+m2+m4",
+          "m1+m2+m5",
+          "m1+m2+m6",
+          "m1+m3+m4",
+          "m1+m3+m5",
+          "m1+m3+m6",
+          "m1+m4+m5",
+          "m1+m4+m6",
+          "m1+m5+m6",
+          "m2+m3+m4",
+          "m2+m3+m5",
+          "m2+m3+m6",
+          "m2+m4+m5",
+          "m2+m4+m6",
+          "m2+m5+m6",
+          "m3+m4+m5",
+          "m3+m4+m6",
+          "m3+m5+m6",
+          "m4+m5+m6"
+        ],
+        "walls": {
+          "wall-98": 200,
+          "wall-83": 200,
+          "wall-147": 200
+        },
+        "achievement": true
+      },
+      "unlocks": [
+        "all-combos",
+        "walls"
+      ],
+      "combos": [
+        "m1+m2+m3",
+        "m1+m2+m4",
+        "m1+m2+m5",
+        "m1+m2+m6",
+        "m1+m3+m4",
+        "m1+m3+m5",
+        "m1+m3+m6",
+        "m1+m4+m5",
+        "m1+m4+m6",
+        "m1+m5+m6",
+        "m2+m3+m4",
+        "m2+m3+m5",
+        "m2+m3+m6",
+        "m2+m4+m5",
+        "m2+m4+m6",
+        "m2+m5+m6",
+        "m3+m4+m5",
+        "m3+m4+m6",
+        "m3+m5+m6",
+        "m4+m5+m6"
+      ],
+      "wallsDone": true,
+      "reflection": [
+        "m2",
+        "m3",
+        "m6"
+      ],
+      "feats": [
+        "defend-1208"
+      ]
+    },
+    "v3-defend-partial.json": {
+      "room": {
+        "built": [
+          "m1",
+          "m2"
+        ],
+        "tried": [
+          "m1+m2+m3"
+        ],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 164
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m2+m3"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v4-defend-empty.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "v4-defend-messy.json": {
+      "room": {
+        "built": [
+          "m1"
+        ],
+        "tried": [
+          "m1+m4+m5"
+        ],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 200,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m4+m5"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": [
+        "defend-first"
+      ]
+    },
+    "v4-defend-not-object.json": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    }
+  },
+  "legacy": {
+    "cq1-last-history": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m2+m3"
+      ],
+      "wallsDone": false,
+      "reflection": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "feats": []
+    },
+    "built-string": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m1",
+        "m4",
+        "m5"
+      ],
+      "feats": []
+    },
+    "lastCombo-string": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m2",
+        "m3",
+        "m6"
+      ],
+      "feats": []
+    },
+    "chosen-out-of-order": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m4",
+        "m1",
+        "m5"
+      ],
+      "feats": []
+    },
+    "picked-comma": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m4",
+        "m5",
+        "m6"
+      ],
+      "feats": []
+    },
+    "combo-space": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m1",
+        "m2",
+        "m6"
+      ],
+      "feats": []
+    },
+    "current-and-selected": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m3",
+        "m5",
+        "m6"
+      ],
+      "feats": []
+    },
+    "built-out-of-order": {
+      "room": {
+        "built": [
+          "m1",
+          "m4",
+          "m5"
+        ],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m4",
+        "m1",
+        "m5"
+      ],
+      "feats": []
+    },
+    "built-dup": {
+      "room": {
+        "built": [
+          "m1",
+          "m4",
+          "m5"
+        ],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m1",
+        "m1",
+        "m4",
+        "m5"
+      ],
+      "feats": []
+    },
+    "built-partial-with-alias": {
+      "room": {
+        "built": [
+          "m1",
+          "m2"
+        ],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m3",
+        "m4",
+        "m5"
+      ],
+      "feats": []
+    },
+    "built-empty-with-alias": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": [
+        "m3",
+        "m4",
+        "m5"
+      ],
+      "feats": []
+    },
+    "tried-out-of-order": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m4+m5",
+        "m2+m3+m6"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "tried-object": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m4+m5",
+        "m2+m3+m6"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "combos-all": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "all-combos"
+      ],
+      "combos": [
+        "m1+m2+m3",
+        "m1+m2+m4",
+        "m1+m2+m5",
+        "m1+m2+m6",
+        "m1+m3+m4",
+        "m1+m3+m5",
+        "m1+m3+m6",
+        "m1+m4+m5",
+        "m1+m4+m6",
+        "m1+m5+m6",
+        "m2+m3+m4",
+        "m2+m3+m5",
+        "m2+m3+m6",
+        "m2+m4+m5",
+        "m2+m4+m6",
+        "m2+m5+m6",
+        "m3+m4+m5",
+        "m3+m4+m6",
+        "m3+m5+m6",
+        "m4+m5+m6"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "triedCombos-arrays": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m2+m3",
+        "m4+m5+m6"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "seen-object": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [
+        "m1+m2+m4"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "tried-split-fields": {
+      "room": {
+        "built": [],
+        "tried": [
+          "m1+m2+m3",
+          "m1+m2+m4",
+          "m1+m2+m5",
+          "m1+m2+m6",
+          "m1+m3+m4",
+          "m1+m3+m5",
+          "m1+m3+m6",
+          "m1+m4+m5",
+          "m1+m4+m6",
+          "m1+m5+m6"
+        ],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "all-combos"
+      ],
+      "combos": [
+        "m1+m2+m3",
+        "m1+m2+m4",
+        "m1+m2+m5",
+        "m1+m2+m6",
+        "m1+m3+m4",
+        "m1+m3+m5",
+        "m1+m3+m6",
+        "m1+m4+m5",
+        "m1+m4+m6",
+        "m1+m5+m6",
+        "m2+m3+m4",
+        "m2+m3+m5",
+        "m2+m3+m6",
+        "m2+m4+m5",
+        "m2+m4+m6",
+        "m2+m5+m6",
+        "m3+m4+m5",
+        "m3+m4+m6",
+        "m3+m5+m6",
+        "m4+m5+m6"
+      ],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "wallsDone-flag": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "walls"
+      ],
+      "combos": [],
+      "wallsDone": true,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-done-flag": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "walls"
+      ],
+      "combos": [],
+      "wallsDone": true,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-array-done": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "walls"
+      ],
+      "combos": [],
+      "wallsDone": true,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-array-partial": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-object-other-keys": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "walls"
+      ],
+      "combos": [],
+      "wallsDone": true,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-over": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 200,
+          "wall-83": 200,
+          "wall-147": 200
+        },
+        "achievement": false
+      },
+      "unlocks": [
+        "walls"
+      ],
+      "combos": [],
+      "wallsDone": true,
+      "reflection": null,
+      "feats": []
+    },
+    "walls-ids-plus-extra": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 200,
+          "wall-83": 200,
+          "wall-147": 200
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "unknown-only": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    },
+    "uppercase": {
+      "room": {
+        "built": [],
+        "tried": [],
+        "walls": {
+          "wall-98": 98,
+          "wall-83": 83,
+          "wall-147": 147
+        },
+        "achievement": false
+      },
+      "unlocks": [],
+      "combos": [],
+      "wallsDone": false,
+      "reflection": null,
+      "feats": []
+    }
+  }
+}

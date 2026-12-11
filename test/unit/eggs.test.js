@@ -15,6 +15,8 @@ import eggs, {
 import { eggPulse, runnerAt } from '../../public/js/engine/motion.js';
 import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/features/plaza.js';
 import features from '../../public/js/game/features/index.js';
+import achievements, { deferredUnlocks, KEEP_KEY, resetToasts } from '../../public/js/game/features/achievements.js';
+import { memoryStorage } from '../helpers/storage.js';
 import { sortFeatures } from '../../public/js/game/registry.js';
 
 const data = content.eggs;
@@ -328,7 +330,8 @@ function fakeCtx(save = {}) {
     setSave: (s) => { stored = s; },
     featureData: (id) => stored.ext?.[id],
     setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-    persist: vi.fn(),
+    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次（Task CQ-B）
+    persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
     showToast: (text) => toasts.push(text),
     // Task FX18：自己放的彩蛋改成對話框說一句；假的對話框馬上「看完」，接著做 then（拿到新道具或稱號時開面板）
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
@@ -353,7 +356,9 @@ describe('掛鉤（假的 ctx）', () => {
     expect(eggs.onInteract(ctx, { id: 'mailbox', lines: ['x'] })).toBe(false); // 不是彩蛋物件就不接手
     expect(eggs.onInteract(ctx, objOf('cat'))).toBe(true);
     expect(stored().ext.eggs.found).toEqual(['cat']);
-    expect(ctx.persist).toHaveBeenCalled();
+    // 找到彩蛋只存一次：ext.eggs 跟著 persist 一起寫，不另外先 setFeatureData（CQ1-15）
+    expect(ctx.persist).toHaveBeenCalledTimes(1);
+    expect(ctx.persist.mock.calls[0][0].eggs.found).toEqual(['cat']);
     expect(panels).toHaveLength(0);
     expect(dialogs).toHaveLength(1);
     expect(dialogs[0].lines).toEqual(['eggs.list.cat.body']);
@@ -420,6 +425,55 @@ describe('掛鉤（假的 ctx）', () => {
     expect(stored().ext.achievements?.['eggs-37']).toBeGreaterThan(0);
     const last = panels.at(-1);
     expect(last.nodes.some((n) => n.className?.includes('egg-title'))).toBe(true);
+  });
+
+  it('第 37 種（CQ-B2，B-R-04）：彩蛋、稱號成就是同一次 persist；主存檔寫成功之後才抄到本機那份', () => {
+    const own = content.eggs.list.filter((e) => !e.ref && !e.flag && !e.runner && content.scenes[e.scene]);
+    const keep = memoryStorage();
+    const { ctx } = fakeCtx({ ext: { eggs: { found: own.slice(0, 36).map((e) => e.id) } } });
+    ctx.content = { ...content, achievements: [{ id: 'eggs-37', title: 'x', body: 'y' }] };
+    ctx.keepStorage = keep;
+    eggs.onStart(ctx);
+    ctx.persist.mockClear();
+    let keepAtPersist = 'unset';
+    ctx.persist.mockImplementationOnce((ext) => {
+      keepAtPersist = keep.getItem(KEEP_KEY); // 寫主存檔的這一刻，本機那份還沒動
+      return ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext } }) ?? true;
+    });
+    eggs.onInteract(ctx, objOf(own[36].id));
+    expect(ctx.persist).toHaveBeenCalledTimes(1);
+    const ext = ctx.persist.mock.calls[0][0];
+    expect(ext.eggs.found).toContain(own[36].id);
+    expect(ext.eggs.title).toBe(true);
+    expect(ext.achievements['eggs-37']).toBeGreaterThan(0);
+    expect(keepAtPersist).toBeNull();
+    expect(JSON.parse(keep.getItem(KEEP_KEY)).achievements['eggs-37']).toBeGreaterThan(0);
+  });
+
+  it('第 37 種：主存檔寫失敗時不抄本機那份、不跳成就提示；之後每秒的檢查再存一次，成功了才補上', () => {
+    const own = content.eggs.list.filter((e) => !e.ref && !e.flag && !e.runner && content.scenes[e.scene]);
+    const keep = memoryStorage();
+    const { ctx, toasts } = fakeCtx({ ext: { eggs: { found: own.slice(0, 36).map((e) => e.id) } } });
+    ctx.content = { ...content, achievements: [{ id: 'eggs-37', title: 'x', body: 'y' }] };
+    ctx.keepStorage = keep;
+    eggs.onStart(ctx);
+    ctx.persist.mockImplementationOnce((ext) => { ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext } }); return false; });
+    resetToasts();
+    vi.useFakeTimers();
+    try {
+      eggs.onInteract(ctx, objOf(own[36].id));
+      vi.advanceTimersByTime(5000);
+      expect(keep.getItem(KEEP_KEY)).toBeNull();
+      expect(toasts.some((t) => t.startsWith('ach.toast'))).toBe(false);
+      expect(deferredUnlocks()).toBe(1);
+      achievements.tick(ctx, { now: 1e9 }); // 再存一次（假的 persist 這次成功）
+      vi.advanceTimersByTime(5000);
+      expect(deferredUnlocks()).toBe(0);
+      expect(JSON.parse(keep.getItem(KEEP_KEY)).achievements['eggs-37']).toBeGreaterThan(0);
+      expect(toasts.some((t) => t.startsWith('ach.toast'))).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('背包不再有「道具」分頁（Task FX18：換道具只在圖鑑）', () => {

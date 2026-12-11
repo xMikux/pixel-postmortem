@@ -1,0 +1,224 @@
+{
+  "$comment": "ext.defend 的舊欄位案例（Task CQ-B，CQ1-04）。每一案包成第 4 版存檔讀進來；摘要的基準在 ../defense-summary.json。",
+  "cases": {
+    "cq1-last-history": {
+      "last": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "history": [
+        "m1+m2+m3"
+      ]
+    },
+    "built-string": {
+      "built": "m1+m4+m5"
+    },
+    "lastCombo-string": {
+      "lastCombo": "m2+m3+m6"
+    },
+    "chosen-out-of-order": {
+      "chosen": [
+        "m4",
+        "m1",
+        "m5"
+      ]
+    },
+    "picked-comma": {
+      "picked": "m4,m5,m6"
+    },
+    "combo-space": {
+      "combo": "m1 m2 m6"
+    },
+    "current-and-selected": {
+      "current": [
+        "m1",
+        "m3"
+      ],
+      "selected": [
+        "m3",
+        "m5",
+        "m6"
+      ]
+    },
+    "built-out-of-order": {
+      "built": [
+        "m4",
+        "m1",
+        "m5"
+      ]
+    },
+    "built-dup": {
+      "built": [
+        "m1",
+        "m1",
+        "m4",
+        "m5"
+      ]
+    },
+    "built-partial-with-alias": {
+      "built": [
+        "m1",
+        "m2"
+      ],
+      "last": [
+        "m3",
+        "m4",
+        "m5"
+      ]
+    },
+    "built-empty-with-alias": {
+      "built": [],
+      "last": [
+        "m3",
+        "m4",
+        "m5"
+      ]
+    },
+    "tried-out-of-order": {
+      "tried": [
+        "m4+m1+m5",
+        "m5,m4,m1",
+        "m2 m3 m6"
+      ]
+    },
+    "tried-object": {
+      "tried": {
+        "m1,m4,m5": 1,
+        "m2+m3+m6": 2
+      }
+    },
+    "combos-all": {
+      "combos": [
+        "m1+m2+m3",
+        "m1+m2+m4",
+        "m1+m2+m5",
+        "m1+m2+m6",
+        "m1+m3+m4",
+        "m1+m3+m5",
+        "m1+m3+m6",
+        "m1+m4+m5",
+        "m1+m4+m6",
+        "m1+m5+m6",
+        "m2+m3+m4",
+        "m2+m3+m5",
+        "m2+m3+m6",
+        "m2+m4+m5",
+        "m2+m4+m6",
+        "m2+m5+m6",
+        "m3+m4+m5",
+        "m3+m4+m6",
+        "m3+m5+m6",
+        "m4+m5+m6"
+      ]
+    },
+    "triedCombos-arrays": {
+      "triedCombos": [
+        [
+          "m6",
+          "m5",
+          "m4"
+        ],
+        [
+          "m1",
+          "m2",
+          "m3"
+        ]
+      ]
+    },
+    "seen-object": {
+      "seen": {
+        "m1+m2+m4": true
+      }
+    },
+    "tried-split-fields": {
+      "tried": [
+        "m1+m2+m3",
+        "m1+m2+m4",
+        "m1+m2+m5",
+        "m1+m2+m6",
+        "m1+m3+m4",
+        "m1+m3+m5",
+        "m1+m3+m6",
+        "m1+m4+m5",
+        "m1+m4+m6",
+        "m1+m5+m6"
+      ],
+      "history": [
+        "m2+m3+m4",
+        "m2+m3+m5",
+        "m2+m3+m6",
+        "m2+m4+m5",
+        "m2+m4+m6",
+        "m2+m5+m6",
+        "m3+m4+m5",
+        "m3+m4+m6",
+        "m3+m5+m6",
+        "m4+m5+m6"
+      ]
+    },
+    "wallsDone-flag": {
+      "wallsDone": true
+    },
+    "walls-done-flag": {
+      "walls": {
+        "done": true
+      }
+    },
+    "walls-array-done": {
+      "walls": [
+        200,
+        200,
+        200
+      ]
+    },
+    "walls-array-partial": {
+      "walls": [
+        98,
+        200,
+        200
+      ]
+    },
+    "walls-object-other-keys": {
+      "walls": {
+        "a": 200,
+        "b": 200,
+        "c": 200
+      }
+    },
+    "walls-over": {
+      "walls": {
+        "wall-98": 250,
+        "wall-83": 200,
+        "wall-147": 201
+      }
+    },
+    "walls-ids-plus-extra": {
+      "walls": {
+        "wall-98": 200,
+        "wall-83": 200,
+        "wall-147": 200,
+        "x": 5
+      }
+    },
+    "unknown-only": {
+      "futureField": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "lang": "x"
+    },
+    "uppercase": {
+      "last": [
+        "M1",
+        "M4",
+        "M5"
+      ],
+      "history": [
+        "M1+M4+M5"
+      ]
+    }
+  }
+}

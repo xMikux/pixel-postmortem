@@ -39,6 +39,8 @@ canvas, img { image-rendering: pixelated; }
 .px-pill { background: var(--gold); color: var(--ink); display: inline-flex; align-items: center; padding: 0 .4em; }
 .px-btn { background: var(--gold); color: var(--ink); border: 0; font: inherit; box-shadow: 0 4px 0 var(--gold-dark); }
 .px-btn:active { transform: translateY(4px); box-shadow: none; }
+.px-btn:disabled:not(#act-btn) { filter: grayscale(.7) brightness(.8); } /* 調查鈕另有自己的停用樣式（game.css） */
+.px-btn:disabled:active { transform: none; box-shadow: 0 4px 0 var(--gold-dark); }
 .hatch-red { background: repeating-linear-gradient(135deg, rgba(177, 62, 83, .72) 0 12px, rgba(177, 62, 83, .45) 12px 24px); }
 
 @media (prefers-reduced-motion: reduce) {
