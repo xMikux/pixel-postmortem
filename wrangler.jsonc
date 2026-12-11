@@ -1,11 +1,23 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // 純靜態網站：只用 Workers 靜態資源，沒有 Worker 程式、沒有 Durable Object。
+  // 正式站部署到 Cloudflare Pages（不讀這份設定）：Pages 看到 404.html 就對不存在的網址回 404（FX28 B7）。
+  // 這份給本機的 `npm run preview`（dist/）用，行為跟正式站一樣：不存在的網址回 404.html、狀態 404。
   "name": "pixel-postmortem",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
   "assets": {
     "directory": "./public",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "404-page"
+  },
+  "env": {
+    // `npm run dev` 直接提供 public/：英文入口 /en/ 要到建置時才產生 en/index.html，
+    // 所以開發版維持「找不到就給首頁」，/en/ 才打得開。
+    "dev": {
+      "assets": {
+        "directory": "./public",
+        "not_found_handling": "single-page-application"
+      }
+    }
   }
 }

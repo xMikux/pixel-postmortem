@@ -76,6 +76,8 @@ export interface TravelApi {
   travel(sceneId: string, pos: Vec, then?: () => void): Promise<void>;
   /** 第一次走進有 enterLines 的場景說一段話 */
   maybeEnterLines(): void;
+  /** 剛換完場景、角色還沒動過時，不接受調查（連按兩下的第二下不在新場景做事；FX28 B1） */
+  arrivalGuarded(now?: number): boolean;
 }
 
 /** 頭上的浮字（`ctx.addFloat`）。 */

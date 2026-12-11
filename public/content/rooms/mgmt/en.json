@@ -34,15 +34,15 @@
       "intro1": "The key has no scope, so this one alone can read the internal admin service's settings.",
       "intro2": "Go through the pile: tap a file three times to finish it, then move on. After four files, you'll have enough clues to make sense of the useful one.",
       "goal": "Search the settings for clues ({n} / {gate})",
-      "hint": "Enough clues! Go back to the file you couldn't read",
+      "hint": "Enough clues! Go back to the file you couldn't read.",
       "cfg": "Settings",
       "found": "AWS Root Key",
       "outro1": "Found it: a long-lived AWS root key sitting in the settings. Root is the most powerful account there is, and its key was written straight into an environment variable.",
       "float": {
         "still": "Not done yet, tap again",
         "useless": "Nothing useful here",
-        "locked": "Can't read this yet. Check the others",
-        "done": "Already checked. Try another one"
+        "locked": "Can't read this yet. Check the others.",
+        "done": "Already checked. Try another one."
       }
     }
   }

@@ -15,21 +15,21 @@
       "verify": {
         "label": "Verify explicitly",
         "title": "Verify explicitly",
-        "en": "明確驗證",
+        "en": "",
         "principle": "Verify every access using all available signals, not a single factor such as a password or network location.",
         "seen": "Holding a key was enough: the attacker used August's Legacy API Key and October's cluster admin token as soon as they had them. In October the admin interface was also open to the internet."
       },
       "least": {
         "label": "Least privilege",
         "title": "Use least privilege access",
-        "en": "使用最低權限存取",
+        "en": "",
         "principle": "Grant only the access a task needs, and only for as long as it needs it.",
         "seen": "Keys had no scope: August's Legacy API Key had no scope and no expiry, and a config held an AWS root key. In October one internal read-only account could read the entire platform database."
       },
       "assume": {
         "label": "Assume breach",
         "title": "Assume breach",
-        "en": "假設入侵",
+        "en": "",
         "principle": "Assume attackers will eventually get in, so segment access and use monitoring and analytics to catch them early.",
         "seen": "User containers could reach the routing cache that held platform credentials. The detectors stayed dark both times: about 24 and about 36 hours without an alert, and both incidents were found only after users reported them."
       },
@@ -122,7 +122,7 @@
       "label": "Ema Rack",
       "l1": "The record from December 8 hangs on the ema rack."
     },
-    "hint": "The record from that day hangs on the ema rack at the top right of the plaza.",
+    "hint": "The record from that day hangs on the ema rack on the left side of the plaza, right above this monument.",
     "title": "December 8: the record",
     "nav": {
       "label": "Pages",
@@ -183,7 +183,7 @@
       "people": "{n}",
       "top": "Top 10",
       "traveler": "Traveler {no}",
-      "tied": "Ties go to whoever opened more cards. {n} more travelers also found {eggs}.",
+      "tied": "Ties go to whoever opened more cards. {n} more {n:traveler|travelers} also found {eggs}.",
       "anon": "Numbers were assigned at random, not by nickname or join order."
     },
     "eggs": {
@@ -206,14 +206,14 @@
     },
     "scenes": {
       "lead": "Discovery rate = finds ÷ (eggs × {records} player records). The {records} records include the host's {host}.",
-      "row": "{name} ({eggs} eggs)",
-      "finds": "{n} finds",
+      "row": "{name} ({eggs} {eggs:egg|eggs})",
+      "finds": "{n} {n:find|finds}",
       "note": "Scenes and egg counts are from that day's build, which differs slightly from this public version."
     },
     "crowd": {
       "objects": "Most-tapped things",
       "objectsNote": "Counted by how many people tapped each one, not by number of taps. Only the top one of each type is listed.",
-      "people": "{n} people",
+      "people": "{n} {n:person|people}",
       "object": {
         "cacheKey": "A key in the Routing Cache",
         "practiceDoor": "The practice door in the Public Lobby",
@@ -245,25 +245,25 @@
       "label": "Fortune Slips",
       "l1": "Shake, shake…",
       "l2": "A slip slides out",
-      "l3": "Clack! Got one"
+      "l3": "Clack! Got one."
     },
     "taiko": {
       "label": "Taiko Drum",
       "l1": "Don!",
       "l2": "Don-don!",
-      "l3": "DOOON! The whole plaza heard that",
+      "l3": "DOOON! The whole plaza heard that.",
       "l4": "Ow, hit my own hand"
     },
     "wishpond": {
       "label": "Wishing Pond",
-      "l1": "Plop! Wish sent",
+      "l1": "Plop! Wish sent.",
       "l2": "Wish: zero incidents this year",
       "l3": "Wish: no more 3 a.m. pages",
       "l4": "The coin bounced back out"
     },
     "vending": {
       "label": "Vending Machine",
-      "l1": "Clunk! A can drops out. On the house"
+      "l1": "Clunk! A can drops out. On the house."
     },
     "bot": {
       "label": "Little Robot",
@@ -275,7 +275,7 @@
     },
     "admin": {
       "label": "Sysadmin",
-      "l1": "Thanks for piecing it all together. Next time we'll catch it sooner"
+      "l1": "Thanks for piecing it all together. Next time we'll catch it sooner."
     },
     "cloud": {
       "label": "Cloud",

@@ -52,6 +52,7 @@
   pointer-events: none;
 }
 #app.is-whole #egg-toast { top: calc(60px + 100px * var(--k, 1)); }
+#app.is-whole:not(.has-replay-hud) #egg-toast { top: calc(60px + 8px); } /* 跟 #toast 同一個位置（FX28 T3a #3） */
 @media (max-width: 520px) { #egg-toast { max-width: calc(100% - 20px); left: 10px; right: 10px; top: 10px; } }
 
 /* Task FX18：圖鑑的格子點開看內文；只有小龍拿得到的那一格摺起來 */

@@ -8,6 +8,41 @@ import { buildInfo } from '../game/build-info.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
 /**
+ * 角色格（radiogroup）的方向鍵：回傳下一個要選的索引；不是方向鍵、Home、End 就回傳 null（FX28 B6）。
+ * 左、上往前，右、下往後，頭尾相接。
+ * @param {number} count @param {number} index @param {string} key `KeyboardEvent.key`
+ * @returns {number | null}
+ */
+export function radioStep(count, index, key) {
+  if (count <= 0) return null;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (index + 1) % count;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (index - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
+}
+
+/**
+ * 原始碼連結（FX28 第 12 項）：網址是空字串或沒有設定時，連結藏起來。回傳有沒有顯示。
+ * @param {Pick<HTMLAnchorElement, 'href' | 'textContent' | 'hidden' | 'target' | 'rel'>} link
+ * @param {Pick<HTMLElement, 'hidden'> | null} box 包著連結、要一起藏起來的元素（沒有就給 null）
+ * @param {unknown} url `content.credits.sourceUrl` @param {string} label
+ */
+export function renderSourceLink(link, box, url, label) {
+  const href = typeof url === 'string' ? url.trim() : '';
+  const show = href !== '';
+  link.hidden = !show;
+  if (box) box.hidden = !show;
+  if (show) {
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  link.textContent = label;
+  return show;
+}
+
+/**
  * 頭上名牌顯示的名字：有填暱稱就用暱稱；沒填就用所選角色的預設名（title.defaultName.<角色>，試玩回饋第 27 項）。
  * @param {{ kind?: string, name?: string }} save @param {Translate} t
  */
@@ -72,6 +107,16 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     });
     grid.append(btn);
   }
+  // 標準的 radiogroup：只有選中的那個在 Tab 順序裡，方向鍵換角色（FX28 B6）
+  grid.addEventListener('keydown', (event) => {
+    const buttons = /** @type {HTMLButtonElement[]} */ ([...grid.querySelectorAll('.kind-btn')]);
+    const index = buttons.indexOf(/** @type {HTMLButtonElement} */ (event.target));
+    const next = index < 0 ? null : radioStep(buttons.length, index, event.key);
+    if (next === null) return;
+    event.preventDefault();
+    buttons[next].click();
+    buttons[next].focus();
+  });
   const nickname = /** @type {HTMLInputElement} */ ($('nickname'));
   nickname.value = store.get().name;
   nickname.addEventListener('input', () => {
@@ -90,8 +135,11 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     nickname.placeholder = t('title.nicknameDefault', { name: playerName({ kind: save.kind }, t) });
     $('nickname-note').classList.toggle('is-dragon', dragon);
     grid.classList.toggle('is-dragon', dragon);
-    for (const btn of grid.querySelectorAll('.kind-btn')) {
-      const k = /** @type {HTMLElement} */ (btn).dataset.kind ?? '';
+    const buttons = /** @type {HTMLButtonElement[]} */ ([...grid.querySelectorAll('.kind-btn')]);
+    const checked = Math.max(0, buttons.findIndex((btn) => btn.dataset.kind === save.kind));
+    for (const [i, btn] of buttons.entries()) {
+      const k = btn.dataset.kind ?? '';
+      btn.tabIndex = i === checked ? 0 : -1;
       btn.setAttribute('aria-checked', String(k === save.kind));
       btn.setAttribute('aria-label', t(`kinds.${k}`));
       btn.setAttribute('title', t(`kinds.${k}`));
@@ -127,6 +175,9 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $('about-body').textContent = t('title.aboutBody');
     $('about-analytics').textContent = t('title.aboutAnalytics');
     renderVersion(t);
+    const sourceUrl = game.ctx?.content?.credits?.sourceUrl;
+    renderSourceLink(/** @type {HTMLAnchorElement} */ ($('about-source-link')), $('about-source'), sourceUrl, t('title.source'));
+    renderSourceLink(/** @type {HTMLAnchorElement} */ ($('title-source')), null, sourceUrl, t('title.source'));
     $('btn-about-back').textContent = t('title.back');
     if (notice) $('loading').textContent = t(notice);
     game.renderText();

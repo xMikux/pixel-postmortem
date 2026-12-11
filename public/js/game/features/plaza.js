@@ -315,9 +315,10 @@ function openPillar(ctx, obj) {
     return true;
   }
   const built = new Set(lastBuilt(ctx.featureData('defend')) ?? []);
+  const original = t(`${base}.en`); // 繁中版附英文原名；英文版標題就是原名，留空不顯示（FX28 B3）
   /** @type {HTMLElement[]} */
   const nodes = [
-    el('p', 'plaza-en', t(`${base}.en`)),
+    ...(original ? [el('p', 'plaza-en', original)] : []),
     el('p', '', t(`${base}.principle`)),
     el('h4', 'plaza-h', t('plaza.pillar.seenTitle')),
     el('p', '', t(`${base}.seen`)),

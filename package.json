@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "wrangler dev --port 8787 --env dev",
     "build": "node scripts/build.mjs",
     "hooks": "git config core.hooksPath .githooks",
     "preview": "npm run build && wrangler dev --assets dist --port 8788",

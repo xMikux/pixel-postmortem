@@ -49,7 +49,7 @@
       "short": "Install Alarms",
       "step": "August, privilege escalation; October, path B",
       "tool": "Sentinel, Defender XDR",
-      "toolNote": "Sentinel analytics rules query the logs on a schedule; Defender for Endpoint, part of Defender XDR, watches behavior on the servers. Suspicious activity raises an alert"
+      "toolNote": "Sentinel analytics rules query the logs on a schedule; Defender for Endpoint, part of Defender XDR, watches behavior on the servers. Suspicious activity raises an alert."
     },
     "m4": {
       "title": "Admin interface off the public internet",

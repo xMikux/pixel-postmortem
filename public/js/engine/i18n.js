@@ -41,12 +41,16 @@ export function lookup(dict, key) {
 
 /**
  * 把 {name} 這種佔位字換成 vars 裡的值；沒給的保留原樣。
+ * 英文的單複數寫成 {name:單數|複數}：值是 1 用單數，其他用複數（只換字，數字另外寫 {name}；FX28）。
+ * 例：「{lies} {lies:lie|lies}」→「1 lie」「2 lies」。
  * @param {string} text
  * @param {Record<string, string | number>} [vars]
  */
 export function format(text, vars) {
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
+  return text
+    .replace(/\{(\w+):([^{}|]*)\|([^{}]*)\}/g, (whole, name, one, other) => (name in vars ? (Number(vars[name]) === 1 ? one : other) : whole))
+    .replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
 }
 
 /**

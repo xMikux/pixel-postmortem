@@ -16,6 +16,7 @@
     "about": "About",
     "language": "Language",
     "back": "Back",
+    "source": "Source code (GitHub)",
     "aboutTitle": "About",
     "aboutBody": "An unofficial project, pieced together from public sources.",
     "aboutAnalytics": "This site uses Simple Analytics to measure traffic, device usage, loading performance, and anonymous gameplay events, such as which rooms were solved and which Easter eggs were found. It uses no cookies, records no IP addresses, and collects no nicknames or personal data. Anonymous analytics include visits from browsers with Do Not Track enabled. To stop sending gameplay events, turn off Anonymous analytics in Settings.",

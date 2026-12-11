@@ -1252,7 +1252,7 @@
       "reason": "Why it was cut",
       "enterSegment": "{name} · {date}",
       "segHours": "{n} h elapsed",
-      "faceCount": "{n} notes"
+      "faceCount": "{n} {n:note|notes}"
     },
     "crate": {
       "title": "The reject roster",
@@ -1264,7 +1264,7 @@
       "again": "Everyone has been out already. This time a random one popped up to say hi.",
       "hint": "Tap a square to read why it was rejected.",
       "notes": "Notes at the bottom of the crate",
-      "notesIntro": "{n} sheets of paper are stuck at the bottom. What's on them can't hop out.",
+      "notesIntro": "{n} {n:sheet of paper is|sheets of paper are} stuck at the bottom. What's on them can't hop out.",
       "locked": "Hasn't come out yet",
       "leftRoom": "{n} still somewhere in the room",
       "notesCount": "Notes at the bottom of the crate ({n})"

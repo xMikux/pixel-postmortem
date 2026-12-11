@@ -80,6 +80,10 @@ button:disabled { cursor: default; }
 }
 .title-credit > * { max-width: 100%; box-shadow: 0 0 0 2px var(--steel); }
 .title-credit img { display: block; max-width: 100%; height: auto; }
+/* 原始碼連結（FX28 第 12 項）：徽章底下一行小字，不加框 */
+.title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+.title-credit > .title-source:hover { color: var(--paper); }
+#about-source a { color: var(--gold); }
 
 /* ── 遊戲畫面 ── */
 #app {
@@ -116,6 +120,11 @@ button:disabled { cursor: default; }
     line-height: 1.12;
   }
   #menu-btn, #map-btn, #bag-btn { padding: 0 8px; font-size: 14px; }
+}
+/* 360 寬：四顆按鈕再收一點，場景名稱（例：「使用者的服務」）一行放得下（FX28 B8） */
+@media (max-width: 379px) {
+  #tipbar { gap: 4px; }
+  #menu-btn, #map-btn, #bag-btn, #eggs-btn { padding: 0 6px; font-size: 14px; }
 }
 #dock {
   height: calc(64px + env(safe-area-inset-bottom));
@@ -321,6 +330,9 @@ button:disabled { cursor: default; }
   pointer-events: none;
 }
 #app.is-whole #toast { top: calc(60px + 100px * var(--k, 1)); }
+/* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」；FX28 T3a #3）。
+   重播中 HUD 佔著那裡，照舊放在 HUD 下面。 */
+#app.is-whole:not(.has-replay-hud) #toast { top: calc(60px + 8px); }
 #banner {
   position: absolute;
   left: 0;
@@ -331,8 +343,14 @@ button:disabled { cursor: default; }
   background: rgba(26, 28, 44, .85);
   color: var(--gold);
   font-size: calc(22px * var(--k, 1));
+  /* #stage 是 line-height: 0：不寫行高的話，窄螢幕換行後第二行會疊在第一行上（FX28 B2） */
+  line-height: 1.3;
+  overflow-wrap: anywhere;
   text-align: center;
   pointer-events: none;
+}
+@media (max-width: 420px) {
+  #banner { padding: 8px 12px; font-size: 18px; }
 }
 #banner.is-red { color: var(--paper); background: rgba(125, 42, 60, .9); }
 

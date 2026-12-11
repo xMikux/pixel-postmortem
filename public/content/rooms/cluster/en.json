@@ -40,9 +40,9 @@
       "float": {
         "still": "Not done yet, tap again",
         "useless": "No private network access",
-        "done": "Already checked. Try another one",
-        "net": "Private network: yes. Check its credential",
-        "noCred": "No database credential. Try another"
+        "done": "Already checked. Try another one.",
+        "net": "Private network: yes. Check its credential.",
+        "noCred": "No database credential. Try another."
       },
       "svc": {
         "web": "Web Frontend",

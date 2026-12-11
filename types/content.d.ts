@@ -677,6 +677,10 @@ export interface ReplayDef {
 export interface Credits {
   $schema?: string;
   version: number;
+  /**
+   * 遊戲原始碼的網址（「關於」與標題畫面底部的連結，FX28）。空字串或不寫就不顯示連結
+   */
+  sourceUrl?: string;
   licenses: {
     [k: string]: {
       name: string;

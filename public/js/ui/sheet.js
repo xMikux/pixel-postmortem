@@ -4,6 +4,20 @@
 /** @import { Content } from '../../../types/ctx' */
 import { $, el } from '../engine/dom.js';
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
+
+/**
+ * 面板（aria-modal）開著時，Tab 在面板裡繞圈：回傳要聚焦第幾個；回傳 -1 表示交給瀏覽器照常往下（FX28 B5）。
+ * @param {number} count 面板裡可聚焦的元素數 @param {number} index 目前焦點是第幾個（不在面板裡是 -1） @param {boolean} back Shift+Tab
+ */
+export function trapIndex(count, index, back) {
+  if (count === 0) return -1;
+  if (index < 0) return back ? count - 1 : 0;
+  if (back && index === 0) return count - 1;
+  if (!back && index === count - 1) return 0;
+  return -1;
+}
+
 /**
  * @param {ReturnType<typeof import('../engine/i18n.js').createI18n>} i18n
  * @param {Content} content
@@ -30,6 +44,21 @@ export function createSheet(i18n, content) {
   closeBtn.addEventListener('click', () => api.dismiss());
   root.addEventListener('pointerdown', (event) => {
     if (event.target === root) api.dismiss();
+  });
+
+  /** 面板裡看得到、Tab 停得到的元素（照文件順序）。 */
+  function focusables() {
+    return /** @type {HTMLElement[]} */ ([...root.querySelectorAll(FOCUSABLE)])
+      .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
+  }
+  // 焦點圈在面板裡：最後一個再按 Tab 回到第一個，第一個按 Shift+Tab 到最後一個；焦點跑到外面時拉回來（FX28 B5）
+  document.addEventListener?.('keydown', (event) => { // 測試用的假 document 沒有這個方法
+    if (kind === null || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const list = focusables();
+    const next = trapIndex(list.length, list.indexOf(/** @type {HTMLElement} */ (document.activeElement)), event.shiftKey);
+    if (next === -1 && list.length) return;
+    event.preventDefault();
+    list[next]?.focus();
   });
 
   /** @param {string} name @param {string} heading */

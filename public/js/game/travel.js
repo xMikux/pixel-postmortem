@@ -7,6 +7,18 @@ import { $ } from '../engine/dom.js';
 import { inspectKey } from './save.js';
 
 export const FADE_MS = 180;
+/** 換完場景後多久內、角色還沒動過時不接受調查（FX28 B1：連按兩下的第二下不該在新場景抽籤或進門）。 */
+export const ARRIVAL_GUARD_MS = 1000;
+
+/**
+ * 剛到新場景、還沒移動過：不接受調查。
+ * @param {{ at: number, pos: [number, number] } | null} arrival 最近一次換場景完成的時間與落腳點
+ * @param {number} now @param {readonly number[]} pos 角色現在的位置
+ */
+export function arrivalGuarded(arrival, now, pos) {
+  if (!arrival || now - arrival.at >= ARRIVAL_GUARD_MS) return false;
+  return pos[0] === arrival.pos[0] && pos[1] === arrival.pos[1];
+}
 
 /** @param {number} ms */
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -28,6 +40,8 @@ export async function fadeTransition(ctx, { swap }) {
 /** @param {Ctx} ctx createGame 的 ctx @returns {TravelApi} */
 export function createTravel(ctx) {
   const { game } = ctx;
+  /** @type {{ at: number, pos: [number, number] } | null} */
+  let arrival = null;
 
   /**
    * 走到另一個場景。過場期間 ctx.busy 為 true（不能走、不能調查）。
@@ -50,6 +64,8 @@ export function createTravel(ctx) {
     await (ctx.features.takeover('transition', info) ?? fadeTransition(ctx, info));
     swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
     ctx.busy = false;
+    const at = game.player?.pos;
+    arrival = at ? { at: performance.now(), pos: [at[0], at[1]] } : null;
     then?.();
     maybeEnterLines();
   }
@@ -64,5 +80,9 @@ export function createTravel(ctx) {
     ctx.dialog.show({ speaker: ctx.t(game.scene.name), portrait: null, lines: lines.map((/** @type {string} */ k) => ctx.t(k)) }, performance.now());
   }
 
-  return { travel, maybeEnterLines };
+  return {
+    travel,
+    maybeEnterLines,
+    arrivalGuarded: (now = performance.now()) => Boolean(game.player) && arrivalGuarded(arrival, now, game.player.pos),
+  };
 }

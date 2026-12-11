@@ -1,0 +1,3 @@
+# Everything may be indexed. No sitemap: the site has only / and /en/.
+User-agent: *
+Allow: /

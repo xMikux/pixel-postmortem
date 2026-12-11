@@ -22,7 +22,7 @@
     "tab": "Lies eaten",
     "head": "{kind} ({taste})",
     "headClaim": "{head}: \"{claim}\"",
-    "count": "Eaten {n} / {total} ({lies} lies, {truths} truths)",
+    "count": "Eaten {n} / {total} ({lies} {lies:lie|lies}, {truths} {truths:truth|truths})",
     "note": "Only the little dragon can see the lies. They're scattered along the whole journey. Walk up and investigate to eat one.",
     "kind": {
       "lie": "Lie",

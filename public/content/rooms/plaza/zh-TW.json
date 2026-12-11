@@ -22,7 +22,7 @@
       "least": {
         "label": "最低權限",
         "title": "使用最低權限存取",
-        "en": "Use least privileged access",
+        "en": "Use least privilege access",
         "principle": "只給完成工作所需的最低權限，而且只在需要的期間給。",
         "seen": "金鑰沒有 scope：八月的 Legacy API Key 不支援 scope、沒有到期日，設定裡還放著 AWS root 金鑰。十月一個內部唯讀帳號就能讀平台資料庫的全部資料。"
       },
@@ -122,7 +122,7 @@
       "label": "繪馬架",
       "l1": "繪馬架上掛著 12 月 8 日那天的紀錄。"
     },
-    "hint": "那天的紀錄掛在廣場右上的繪馬架上。",
+    "hint": "那天的紀錄掛在廣場左側、紀念碑正上方的繪馬架上。",
     "title": "12 月 8 日的紀錄",
     "nav": {
       "label": "翻頁",
