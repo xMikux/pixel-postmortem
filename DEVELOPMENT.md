@@ -1,0 +1,135 @@
+# 開發說明
+
+給想在本機跑起來、改內容或改程式的人。遊戲介紹在 [`README.md`](README.md)。
+
+純靜態網站：原生 JS 模組＋Canvas 2D，沒有框架、沒有後端。進度存在瀏覽器的 `localStorage`，網站放在 Cloudflare Pages。設計文件、規格、工作報告與美術原圖不在這個 repo。
+
+專案以前的暫定名稱是 `pixel-rpg`。專案名稱與存檔鍵都已改成 `pixel-postmortem`（`pixel-postmortem-save`、`pixel-postmortem-keep`），舊鍵 `pixel-rpg-save`、`pixel-rpg-keep` 的存檔不會轉移。
+
+## 在電腦上啟動
+
+請用 Node.js 22.12 以上。
+
+```sh
+npm install
+npm run dev
+```
+
+用瀏覽器開 `http://localhost:8787/`。網址加 `?mute=1` 會關掉聲音。
+
+- 要用手機連進來：先按 `Ctrl+C` 關掉，再執行 `npm run dev -- --ip 0.0.0.0`，手機開 `http://<電腦的區網 IP>:8787/`。
+- 想從頭開始：標題畫面按「從頭開始」，或在瀏覽器開發者工具刪掉 `localStorage` 的 `pixel-postmortem-save`。
+
+`npm install` 若提示 `workerd`、`esbuild` 的安裝腳本沒有執行，`npm run dev` 仍可以啟動（2026-12-09 在 macOS 上確認過）；若啟動失敗，執行 `npm install-scripts approve workerd esbuild` 後再裝一次。
+
+## Commit 訊息
+
+執行 `npm run hooks` 啟用 commit 訊息檢查。第一行寫含有中文字的標題，內文用 `English:` 標示英文標題。
+
+```text
+修正地圖在手機上的顯示
+
+English: Fix map layout on mobile
+```
+
+只改測試、文件或內部工具時，可在內文寫 `Notice: silent`，讓建置更新版本號並略過玩家提示。一次 push 多個 commit 時，「有新版本」只顯示最後一個 commit 的標題，請把寫給玩家看的更新放在最後。
+
+## 測試與檢查
+
+改完程式依序跑：
+
+```sh
+npm run check   # 型別檢查（tsconfig.json、tsconfig.strict.json、tsconfig.strict-build.json）
+npm run lint    # ESLint，error 要維持 0 個（max-lines、complexity 只警告）
+npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
+```
+
+- `npm test` 只測不碰畫面的部分：`test/unit/` 測程式的規則與行為，`test/content/` 測內容檔、schema、字典、manifest 這類「資料對不對」。共用的 helper 在 `test/helpers/`，範例存檔在 `test/fixtures/`。
+- 新增的 `.js` 檔第一行寫 `// @ts-check`，並加進 `tsconfig.strict.json` 的 `include`（`strict-list.test.js` 會比對）。
+- `privacy.test.js` 讀 repo 外的私有禁字清單；沒有那個檔時（例如別人 clone 下來）自動略過。
+
+測試檔依主題命名（★ 在 `test/content/`，其他在 `test/unit/`）：
+
+| 主題 | 檔 |
+|---|---|
+| 內容與載入 | `content.test.js`★（門、走得到、漏字、圖在 manifest、卡片來源有原文與 Wayback）、`content-load.test.js`★（多檔合併、命名空間）、`schema.test.js`★（JSON Schema、`types/content.d.ts` 是最新的）、`credits.test.js`★、`privacy.test.js`★ |
+| 功能模組機制 | `features.test.js`、`hook-order.test.js`、`core-independence.test.js`、`layers.test.js`（engine／game／ui 三層的 import 方向） |
+| 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`progress.test.js` |
+| 字典 | `i18n.test.js`★、`i18n-zh.test.js`★、`i18n-en.test.js`★ |
+| 世界與操作 | `world.test.js`、`pathfind.test.js`、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`spacing.test.js`★（可互動物件的間距）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`shared-utils.test.js`、`strict-list.test.js` |
+| 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js` |
+| 重播與關卡 | `replay.test.js`、`levels.test.js`、`pacing.test.js`、`egg-props.test.js` |
+| 粒子、音樂與畫面 | `fx.test.js`、`fx-level.test.js`、`audio.test.js`、`music-feature.test.js`、`mu1.test.js`（自製音樂與點唱機）、`intro.test.js`、`travelmap.test.js`、`display.test.js`、`background-effects.test.js` |
+| 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-book.test.js` |
+| 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
+| 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`event1208.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js` |
+| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js` |
+| 建置與其他 | `build.test.js`、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言） |
+
+### 瀏覽器走查
+
+```sh
+npm run e2e            # 對 public/ 跑全部路線
+npm run e2e -- plaza   # 只跑名字含 plaza 的路線
+npm run e2e -- --dist  # 先建置，再對 dist/ 跑
+```
+
+- 用本機的 Chrome（headless，`--mute-audio`，網址帶 `?mute=1`）；路徑可以用環境變數 `E2E_CHROME` 指定。伺服器與 Chrome 都由 `test/e2e/harness.js` 自己開、只用記下的 PID 關。
+- 路線放 `test/e2e/routes/NN-名稱.js`，用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
+- 比較慢，所以不併進 `npm test`。
+
+## 檔案在哪裡
+
+| 路徑 | 內容 |
+|---|---|
+| `public/index.html`、`public/css/` | 頁面與樣式。配色、字型、外框共用 `css/tokens.css`；各功能模組有自己的樣式表 |
+| `public/js/main.js`、`public/js/game.js` | 開機（讀內容與字典 → 標題 → 遊戲）與遊戲本體（場景、存檔、遊戲迴圈） |
+| `public/js/engine/` | 引擎：畫面與縮放（`render.js`）、場景規則（`world.js`）、尋路、輸入、虛擬搖桿、音訊、字典、共用小工具。不 import 其他層 |
+| `public/js/game/` | 規則與進度：`progress.js`（章節順序、哪扇門開、證據卡）、`replay.js`（重播的狀態機）、`save.js`（存檔與轉換）、`content.js`（內容檔合併）、`registry.js`（功能模組的掛載點） |
+| `public/js/game/features/` | 功能模組，清單在 `index.js`：重播、走地圖、影響與根因、換你防守、祭典廣場、成就、彩蛋、攤位、音樂、特效、匿名統計等 |
+| `public/js/ui/` | 標題畫面、HUD、對話框、面板（證據卡、背包、地圖、設定） |
+| `public/js/tools/editor/` | 場景編輯器（只在開發版，`?edit=1`；建置時不帶） |
+| `public/content/index.json` | 起點、章節順序（`flow`）、要載入的房間、資料檔與共用字典 |
+| `public/content/rooms/<房間>/` | 同一房間的 `scene.json`（物件、門、重播）、`zh-TW.json`、`en.json` 與專屬資料 |
+| `public/content/shared/` | 跨房間的資料（`data/`，例如證據卡與來源 `cards.json`）、共用字典（`i18n/<語言>/`）、音樂與字型的出處（`credits.json`） |
+| `public/content/schema/` | 內容檔的 JSON Schema；`types/content.d.ts` 由它產生（`node scripts/content-types.mjs`） |
+| `public/assets/`、`public/fonts/` | 美術成品（合圖在 `assets/atlas/`，鍵登記在 `assets/manifest.json`）與字型 |
+| `public/audio/cc0/`、`public/audio/ccby/`、`public/audio/original/` | 可以散布的音樂與音效。`original/` 是用 `scripts/chiptune.mjs` 自己合成的；來源與授權在 `public/content/shared/credits.json`，`public/audio/CREDITS.md` 記轉檔做法 |
+| `types/` | 型別定義（不部署） |
+| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`） |
+| `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/` |
+
+## 改內容
+
+- 加場景或物件時，編輯 `public/content/rooms/<房間>/scene.json`，文字寫成鍵名（例如 `"label": "obj.guide.label"`），再到同資料夾的雙語字典補上那個鍵。新房間要加進 `index.json` 的 `rooms`；要排進章節順序就加進 `flow`。`npm test` 會檢查漏字、門的目的地及物件是否走得到。
+- 新的內容檔第一個欄位寫 `"$schema"`，指到 `public/content/schema/` 對應的檔。
+- 擺位可以用遊戲內編輯器調：`npm run dev` 後開 `http://localhost:8787/?mute=1&edit=1`，拖好後匯出 JSON 貼回 `scene.json`。
+- 物件的欄位：`sprite`（manifest 的鍵，`"none"` 表示背景已經畫了，只畫金色圈）、`x`、`y`（圖的底部中心）、`label`、`lines`（依序說的話）、`speaker`／`portrait`（對話框的名牌與頭像）、`verb`（`talk` 時按鈕寫「說話」）、`door: { to, at }`（通往哪個場景、抵達點）、`foot: [寬, 高]`（腳下擋路的範圍，預設 20×8）、`solid: false`（不擋路）。
+- 門加 `requires: "<房間>"` 表示那間解開才開；`door: { soon: true }` 是還沒做的門，只說 `lines`。
+- 改重播的難度：改那間 `replay` 的數值（例如 `hp`、`winAt`、`clicks`、`waves`、`seconds`、`timeLimit`），`npm test` 會檢查出生點、掃描區、下載區有沒有在可走範圍裡。
+- `walk` 可以是一個長方形 `[左, 上, 寬, 高]`，也可以是好幾個長方形的陣列。
+- 字放在自己的子樹：場景用 `scene.<場景 id>.*`、`replay.<場景 id>.*`，物件用 `obj.<物件名>.*`，功能本身的字用 `<功能 id>.*`。同一個鍵出現在兩個檔，測試會擋下來。
+
+## 改圖
+
+- `public/assets/atlas/` 放遊戲用的合圖與格子資料，另有房間背景、展覽圖和介面外框等直接讀取的單張圖。`manifest.json` 用同一組素材鍵。
+- 更新私有美術資料夾 `art/atlas-input/<素材鍵>.png` 後，跑 `npm run art:pack` 重打包。只有公開 repo 時，這個指令會從現有合圖重建各格。
+- 從原圖重做（需要原圖資料夾 `art/`，不在這個 repo）：`npm run art`。只寫檔、不刪檔；想先試就加 `-- --out <暫存資料夾>`。
+- 清掉沒用到的舊圖：`npm run art:clean` 先列出來，確定後 `npm run art:clean -- --yes` 才刪。`art/` 永遠不會被刪或覆蓋。
+
+## 重產音檔
+
+`audio-source/cc0/`、`audio-source/ccby/` 保留場景音樂的來源 MP3。執行 `python3 scripts/audio-optimize.py` 重產網站的 Ogg Opus、備援 MP3 與自製的 FLAC。用環境變數 `FFMPEG` 指定 FFmpeg 執行檔。
+
+## 建置與部署
+
+```sh
+npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML／JSON、拿掉註解、成就文字編碼
+npm run preview   # 先建置，再在本機 8788 埠提供 dist/
+```
+
+Cloudflare Pages 連著這個 GitHub repo，push 到 `main` 就自動建置部署（建置指令 `npm run build`、輸出資料夾 `dist`）。編輯器與 JSON Schema 不會進 `dist/`。
+
+## 授權
+
+見 [`README.md`](README.md#授權與致謝) 與 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)。
