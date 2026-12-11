@@ -62,8 +62,8 @@ License: https://creativecommons.org/licenses/by/4.0/
 | `original/jingle-clear.flac` | 過關（`sfx.clear`） | solved「破案」：開場的小調往上爬，最後翻成大調 |
 | `original/jingle-fail.flac` | 失敗（`sfx.fail`） | 跟「破案」成對：同一串琶音往下走，收在低音小調往下滑 |
 | `original/lantern-a.flac`、`original/lantern-a-end.flac` | 祭典廣場點燈（`sfx.lantern`、`sfx.lantern-end`） | A「一對一聲鈴」：每盞石燈、每對燈籠一聲小鈴沿五聲音階往上，最後一亮一個和弦；`-end` 只有最後一亮（快轉、減少動態時播） |
-| `original/lantern-b.flac`、`original/lantern-b-end.flac` | 還沒用（點燈候選） | B「漫開的琶音」：光圈漫開時一條往上滾的琶音，最後一個長音 |
-| `original/lantern-c.flac`、`original/lantern-c-end.flac` | 還沒用（點燈候選） | C「石燈與鐘」：石燈四聲，最後一聲像鐘的長音 |
+| `original/reject-lantern-b.flac` | 開發者小房間的點唱機 | 落選點燈 B「漫開的琶音」：光圈漫開時一條往上滾的琶音，最後一個長音 |
+| `original/reject-lantern-c.flac` | 開發者小房間的點唱機 | 落選點燈 C「石燈與鐘」：石燈四聲，最後一聲像鐘的長音 |
 | `original/devroom-candle.flac` | 開發者小房間的背景音樂 | C「燭光與草稿」，40 秒無縫循環，雙聲道播放響度約 −13 LUFS |
 | `original/reject-devroom-workshop.flac` | 開發者小房間的點唱機 | 落選房間主題曲 A「深夜工作室」 |
 | `original/reject-devroom-musicbox.flac` | 開發者小房間的點唱機 | 落選房間主題曲 B「小龍的音樂盒」 |

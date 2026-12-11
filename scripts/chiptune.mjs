@@ -5,7 +5,7 @@
 // 過關選 solved（破案），失敗另做一個跟它成對的；
 // 其他候選（開場 A、B，過場 tick、hop，過關 fanfare、chime）落選，放開發者小房間。
 // 開發者小房間用 C（燭光與草稿），A、B 留給點唱機。
-// 祭典廣場點燈做了 A、B、C 三個候選，網站先接 A，B、C 的檔一起產生、方便之後換。
+// 祭典廣場點燈做了 A、B、C 三個候選，選定 A（含最後一亮的短音）；B、C 落選，放開發者小房間（只留整段，檔名 reject-lantern-*）。
 // 授權：這支程式是程式碼（MIT）；它產生的音檔跟自製美術一樣 All rights reserved（見 ASSETS-LICENSE.md）。
 //
 // 開場的時間點對齊 introTimeline([5,10])（public/js/game/intro.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
@@ -562,12 +562,12 @@ out('devroom-candle', toWav(candle, 0.66 / peakOf(candle)));
 out('reject-devroom-workshop', toWav(workshop, 0.8 / peakOf(workshop)));
 out('reject-devroom-musicbox', toWav(musicbox, 0.8 / peakOf(musicbox)));
 
-// 祭典廣場點燈：網站接 A；B、C 留著方便之後換。每個候選的整段與最後一亮用同一個增益：
+// 祭典廣場點燈：網站接 A；B、C 落選放點唱機。每個候選的整段與最後一亮用同一個增益：
 // 最響的 400ms 對齊約 -17 dBFS RMS（過關音效約 -16 dBFS，但它會壓低背景音樂，點燈不壓），峰值最多 -1 dBFS。
 for (const [key, v] of Object.entries(LANTERN)) {
   const full = lanternFull(v);
   const end = lanternEnd(v);
   const lanternGain = Math.min(0.141 / loudestRms(full, 400), 0.89 / peakOf(full), 0.89 / peakOf(end));
-  out(`lantern-${key}`, toWav(full, lanternGain));
-  out(`lantern-${key}-end`, toWav(end, lanternGain));
+  out(key === 'a' ? 'lantern-a' : `reject-lantern-${key}`, toWav(full, lanternGain));
+  if (key === 'a') out('lantern-a-end', toWav(end, lanternGain));
 }

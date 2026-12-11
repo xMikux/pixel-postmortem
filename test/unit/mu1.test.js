@@ -94,10 +94,10 @@ describe('自製音檔與設定', () => {
     expect(audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
   });
 
-  it('換掉的舊音效檔還在（開發者小房間播）；十二個自製檔都在', () => {
+  it('換掉的舊音效檔還在（開發者小房間播）；十六個自製檔都在', () => {
     for (const file of ['cc0/kenney-jingle-nes00.mp3', 'cc0/sfx-negative1.wav']) expect(existsSync(new URL(`audio/${file}`, PUBLIC)), file).toBe(true);
     const originals = ['intro-noir', 'intro-resume', 'travel-loop', 'travel-arrive', 'jingle-clear', 'jingle-fail',
-      'reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime'];
+      'reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime', 'lantern-a', 'lantern-a-end', 'reject-lantern-b', 'reject-lantern-c'];
     for (const name of originals) expect(existsSync(new URL(`audio/original/${name}.${name === 'travel-loop' ? 'wav' : 'flac'}`, PUBLIC)), name).toBe(true);
   });
 
@@ -371,13 +371,13 @@ describe('開發者小房間：點唱機', () => {
 
   it('落選的候選曲、換掉的舊音效和採用的版本，檔案都在', () => {
     const files = tracks.flatMap((t) => t.parts.map((p) => p.file));
-    for (const name of ['reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime']) {
+    for (const name of ['reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime', 'reject-lantern-b', 'reject-lantern-c']) {
       expect(files).toContain(`/audio/original/${name}.flac`);
     }
     expect(files).toContain('/audio/cc0/kenney-jingle-nes00.mp3');
     expect(files).toContain('/audio/cc0/sfx-negative1.wav');
     for (const file of files) expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
-    expect(tracks.filter((t) => t.status === 'reject')).toHaveLength(8);
+    expect(tracks.filter((t) => t.status === 'reject')).toHaveLength(10);
     expect(tracks.filter((t) => t.status === 'old')).toHaveLength(2);
     // 每一組都有一首採用的，可以跟落選的比較
     for (const group of box.groups) expect(group.tracks.filter((t) => t.status === 'chosen'), group.id).toHaveLength(1);
@@ -393,6 +393,16 @@ describe('開發者小房間：點唱機', () => {
       ['reject', [{ file: '/audio/original/reject-devroom-workshop.flac' }]],
       ['reject', [{ file: '/audio/original/reject-devroom-musicbox.flac' }]],
     ]);
+  });
+
+  it('點燈音效組：採用 A（整段），B、C 落選；網站上不留 B、C 的最後一亮短音', () => {
+    const group = box.groups.find((g) => g.id === 'lantern');
+    expect(group.tracks.map(({ status, parts }) => [status, parts])).toEqual([
+      ['chosen', [{ file: audio.sfx.lantern }]],
+      ['reject', [{ file: '/audio/original/reject-lantern-b.flac' }]],
+      ['reject', [{ file: '/audio/original/reject-lantern-c.flac' }]],
+    ]);
+    for (const name of ['lantern-b', 'lantern-c', 'lantern-b-end', 'lantern-c-end']) expect(existsSync(new URL(`audio/original/${name}.flac`, PUBLIC)), name).toBe(false);
   });
 
   it('說明文字繁中、英文都有：每首一句特色、每組一句最後選了哪版', () => {

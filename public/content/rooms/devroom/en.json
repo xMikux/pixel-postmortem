@@ -1381,7 +1381,7 @@
     },
     "jukebox": {
       "name": "8-bit Jukebox",
-      "intro": "An old arcade cabinet turned jukebox, loaded with original candidates for the intro, travel, stage-clear music, and the room theme. The maker synthesized every note in code, with no samples from existing recordings. Pick a track to play it; pick it again to stop.",
+      "intro": "An old arcade cabinet turned jukebox, loaded with original candidates for the intro, travel, stage-clear music, the room theme, and the festival lighting sound. The maker synthesized every note in code, with no samples from existing recordings. Pick a track to play it; pick it again to stop.",
       "footer": "The rejected tracks never play in the game; they live only in this jukebox. Playback follows the Music volume in Settings.",
       "mutedHint": "No sound: music is turned off in Settings, or the browser hasn't let this page play audio yet (click the page first).",
       "nowPlaying": "Now playing: {name}",
@@ -1415,6 +1415,10 @@
         "fail": {
           "title": "Fail",
           "verdict": "Replaced along with the clear jingle: both use the same arpeggio, one climbing and one falling, so you can hear they're a pair."
+        },
+        "lantern": {
+          "title": "Festival Lighting",
+          "verdict": "The sound for lighting the Festival Plaza. Three were made, and the maker listened and chose A. The AI cannot hear, so it could only check the seams and loudness with numbers."
         }
       },
       "track": {
@@ -1477,6 +1481,18 @@
         "fail-old": {
           "name": "Old fail sound (negative1)",
           "note": "The CC0 sound the game used before."
+        },
+        "lantern-a": {
+          "name": "A · A Bell per Pair",
+          "note": "One small bell for each stone lantern and each pair of paper lanterns, climbing a pentatonic scale, ending on a chord for the last light."
+        },
+        "lantern-b": {
+          "name": "B · Spreading Arpeggio",
+          "note": "An arpeggio rolling upward as the ring of light spreads, ending on one long note."
+        },
+        "lantern-c": {
+          "name": "C · Stone Lamps and a Bell",
+          "note": "Four notes for the stone lamps, the last a long bell-like tone."
         }
       }
     }

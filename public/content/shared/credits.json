@@ -470,15 +470,12 @@
       }
     },
     {
-      "id": "original-lantern-b",
+      "id": "original-reject-lantern-b",
       "kind": "sfx",
-      "file": "/audio/original/lantern-b.flac",
-      "alternateFiles": [
-        "/audio/original/lantern-b-end.flac"
-      ],
+      "file": "/audio/original/reject-lantern-b.flac",
       "title": {
-        "zh-TW": "祭典點燈候選 B「漫開的琶音」",
-        "en": "Festival lighting candidate B “Spreading Arpeggio”"
+        "zh-TW": "祭典點燈落選 B「漫開的琶音」",
+        "en": "Festival lighting rejected candidate B “Spreading Arpeggio”"
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -487,20 +484,17 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。點燈音效的候選，目前遊戲裡沒有播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A candidate for the lantern lighting, not played in the game at the moment."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者小房間的點唱機。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer’s Den jukebox."
       }
     },
     {
-      "id": "original-lantern-c",
+      "id": "original-reject-lantern-c",
       "kind": "sfx",
-      "file": "/audio/original/lantern-c.flac",
-      "alternateFiles": [
-        "/audio/original/lantern-c-end.flac"
-      ],
+      "file": "/audio/original/reject-lantern-c.flac",
       "title": {
-        "zh-TW": "祭典點燈候選 C「石燈與鐘」",
-        "en": "Festival lighting candidate C “Stone Lamps and a Bell”"
+        "zh-TW": "祭典點燈落選 C「石燈與鐘」",
+        "en": "Festival lighting rejected candidate C “Stone Lamps and a Bell”"
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -509,8 +503,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。點燈音效的候選，目前遊戲裡沒有播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A candidate for the lantern lighting, not played in the game at the moment."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者小房間的點唱機。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer’s Den jukebox."
       }
     },
     {
