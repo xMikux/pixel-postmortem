@@ -415,6 +415,7 @@ function showCredits(ctx) {
   const end = () => {
     if (!first) return;
     ctx.markInspected(FINALE, SANCTUM);
+    ctx.refreshObjects();
     unlock(ctx, 'finale');
     if (fast) {
       unlock(ctx, 'fast-run');

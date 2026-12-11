@@ -841,6 +841,10 @@
     "atlas": "atlas/props.json",
     "frame": "prop-holo"
   },
+  "prop-letter": {
+    "atlas": "atlas/props.json",
+    "frame": "prop-letter"
+  },
   "prop-mailbox": {
     "atlas": "atlas/props.json",
     "frame": "prop-mailbox"

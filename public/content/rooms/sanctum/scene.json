@@ -16,6 +16,7 @@
     {"id": "pillar-least", "sprite": "pillar", "x": 262, "y": 248, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.least.label", "zt": "least", "lines": ["plaza.pillar.least.seen"]},
     {"id": "pillar-assume", "sprite": "pillar", "x": 378, "y": 248, "foot": [18, 8], "labelOnTop": true, "label": "plaza.pillar.assume.label", "zt": "assume", "lines": ["plaza.pillar.assume.seen"]},
     {"id": "conclusion-stone", "sprite": "conclusion-stone", "x": 320, "y": 233, "foot": [26, 9], "labelOnTop": true, "label": "plaza.conclusionStone.label", "lines": ["scene.sanctum.stoneRaised"]},
+    {"id": "letter", "sprite": "prop-letter", "x": 258, "y": 158, "label": "letter.label", "lines": ["letter.appeared"]},
     {"id": "door-plaza", "sprite": "none", "x": 320, "y": 346, "mark": "exit", "dir": "down", "labelOffset": [0, -36], "label": "scene.plaza.name", "verb": "enter", "door": {"to": "plaza", "at": [320, 181]}}
   ]
 }

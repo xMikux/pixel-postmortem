@@ -8,5 +8,19 @@
       "missing": "Evidence cards still missing: {n}. Return to the sanctuary once you have them all.",
       "stoneRaised": "Three beams met on the stone platform. The conclusion stone has risen in the sanctuary. Take a closer look."
     }
+  },
+  "letter": {
+    "label": "Letter",
+    "title": "A Letter to the Player",
+    "p1": "First of all, thank you for playing this game! I never actually expected it to end up as a single-player game. It was in my plan, but I wasn't sure about it back then. Only after presenting it on stage did I know I would go through with it.",
+    "p2": "The stage version took less than three days from when I started to the presentation, and I was still adding features on the day itself. (Just between us: the Easter egg hats and the tweaks to the map-walk transitions were made at noon that day.)",
+    "p3": "Thank you as well to everyone who played along on presentation day.",
+    "p4": "Quite a few of the Easter eggs were reworked later as more scenes were added, and many of them are about information security.",
+    "p5": "There are still plenty of Easter eggs and bits of information waiting for you to find.",
+    "p6": "Finally, I hope playing this game helps you understand this security incident!",
+    "date": "December 11, 2026",
+    "sign": "Max",
+    "close": "Put it back",
+    "appeared": "A letter has appeared on the small table to the left of the shrine. Take a closer look."
   }
 }

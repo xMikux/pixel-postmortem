@@ -12,6 +12,20 @@ const back = objects.find((obj) => obj.door?.to === 'plaza');
 const plazaDoor = content.scenes.defend.objects.find((obj) => obj.door?.to === 'plaza');
 const omikuji = content.scenes.plaza.objects.find((obj) => obj.id === 'stall-omikuji');
 const hasStone = (page) => page.evaluate(() => globalThis.pixelRpg.state.objects.some((obj) => obj.id === 'conclusion-stone'));
+const hasLetter = (page) => page.evaluate(() => globalThis.pixelRpg.state.objects.some((obj) => obj.id === 'letter'));
+
+/** 謝幕後的信：提示一次、調查打開信紙、關掉記讀過。 */
+async function readLetter(page, outDir, name, { touch = false, first = '' } = {}) {
+  await page.waitForFunction(() => globalThis.pixelRpg.state.letter?.hinted);
+  await investigateObject(page, 'letter', { touch });
+  await waitState(page, (s) => s.sheet === 'letter');
+  check(await page.locator('.letter-paper p').first().isVisible(), '信紙的第一段看得到');
+  check(((await page.locator('.letter-paper p').first().textContent()) ?? '').startsWith(first), '信紙第一段的字對');
+  check(await page.locator('.letter-paper time[datetime="2026-12-11"]').count() === 1, '署名的日期用 <time datetime>');
+  await shot(page, outDir, name);
+  check(await closeSheet(page) === 1, '信只有一頁、一個出口');
+  check((await readSaveData(page)).inspected.includes('sanctum/letter'), '讀過信記在存檔');
+}
 
 const waitForTravel = (page, to, mode) => page.waitForFunction(([room, type]) => {
   const map = globalThis.pixelRpg.state.travelmap;
@@ -108,7 +122,7 @@ async function skipLights(browser, url, skip) {
   }
 }
 
-async function touchStone(browser, url) {
+async function touchStone(browser, url, outDir) {
   const inspected = ['sanctum/__enter', ...pillars.map((obj) => `sanctum/${obj.id}`)];
   // 從碑右邊點，確保同一手勢開面板的回歸檢查涵蓋左半畫布延後到放手的輕點。
   const save = makeSave({ scene: 'sanctum', pos: [370, 211], cards: 'all', inspected, lang: 'en' });
@@ -125,6 +139,8 @@ async function touchStone(browser, url) {
     await page.touchscreen.tap(at.x, at.y);
     await page.waitForFunction(() => globalThis.pixelRpg.state.sheet === 'conclusion', null, { timeout: 3000 });
     check(await closeSheet(page) === 3, '觸控調查結論碑後應該完整顯示結論、反思和謝幕三頁');
+    check(await hasLetter(page), '手機上謝幕後信也出現');
+    await readLetter(page, outDir, 'sanctum-04-letter-mobile-en', { touch: true, first: 'First of all, thank you for playing this game!' });
     noErrors(errors);
   } finally {
     await context.close();
@@ -148,6 +164,7 @@ export default {
       await shot(page, outDir, 'plaza-01-before');
       await walkUp(page);
       check(!(await hasStone(page)), '柱子還沒看完時，結論碑不會出現在可調查物件裡');
+      check(!(await hasLetter(page)), '謝幕前神域沒有信');
 
       for (const [i, { id }] of pillars.entries()) {
         await investigateObject(page, id);
@@ -178,6 +195,10 @@ export default {
       check(after.inspected.includes('sanctum/finale'), `存檔應該有 sanctum/finale 旗標（最後一頁：${title}）`);
       check(after.ext?.achievements?.finale, '成就 finale 應該解開');
       check(!after.inspected.includes('plaza/festival-lit'), '關掉謝幕卡片仍在神域，廣場還沒點燈');
+      check(await hasLetter(page), '關掉謝幕後信立刻出現在神域');
+      await page.waitForFunction(() => /一封信/.test(document.querySelector('#toast')?.textContent ?? ''));
+      check(!(await page.locator('#ach-toast').isVisible()), '信的提示條在畫面上時，成就提示先等');
+      await readLetter(page, outDir, 'sanctum-03-letter', { first: '首先，謝謝你玩這個遊戲！' });
       await investigateObject(page, stone.id);
       check(await closeSheet(page) === 3, '再次調查結論碑可以重看結論、反思和謝幕');
       await clickObject(page, back.id);
@@ -197,7 +218,7 @@ export default {
       await context.close();
     }
     await checkMissing(browser, url, outDir);
-    await touchStone(browser, url);
+    await touchStone(browser, url, outDir);
     for (const skip of ['pointer', 'keyboard', 'reduced']) await skipLights(browser, url, skip);
   },
 };

@@ -24,6 +24,7 @@ import collection from './collection.js';
 import display from './display.js';
 import lobbyscan from './lobbyscan.js';
 import festival from './festival.js';
+import letter from './letter.js';
 import mobilehints from './mobilehints.js';
 import visits from './visits.js';
 import pacing from './pacing.js';
@@ -56,6 +57,7 @@ export default [
   joystickSettings,
   mobilehints, // 手機直式：第一次進大廳的操作提示、重播 HUD 縮成一行
   festival, // 廣場準備中與謝幕後的點燈
+  letter, // 神域的「給玩家的一封信」：謝幕後才出現，不算成就與彩蛋
   pacing, // 重播的節奏回饋：叢集服務的私有網路字牌、偵測器轉過來看、平台資料庫下緣那一行字；只看不接手
   doors, // 往下一間的門：流程完成前藏起來，出現時閃一下（last）
 ];

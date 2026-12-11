@@ -27,3 +27,11 @@
 .ach-item p { font-size: 14px !important; }
 .ach-item.is-locked { box-shadow: inset 4px 0 0 var(--steel); color: var(--mist); }
 .ach-item.is-locked h3 { color: var(--mist); }
+
+/* 神域的「給玩家的一封信」（features/letter.js）：米色信紙、深棕字，署名靠右。 */
+.letter-paper { padding: 16px 18px; background: #e8dcc0; color: #3b2a1a; display: grid; gap: 12px; }
+.letter-paper p { color: #3b2a1a; }
+.letter-sign { text-align: end; margin-top: 4px !important; }
+@media (max-width: 420px) {
+  .letter-paper { padding: 12px 11px; }
+}

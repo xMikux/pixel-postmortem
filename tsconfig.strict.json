@@ -83,6 +83,7 @@
     "public/js/game/features/index.js",
     "public/js/game/features/intro.js",
     "public/js/game/features/joystick-settings.js",
+    "public/js/game/features/letter.js",
     "public/js/game/features/lies.js",
     "public/js/game/features/lobbyscan.js",
     "public/js/game/features/mobilehints.js",
