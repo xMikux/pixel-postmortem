@@ -12,6 +12,7 @@ import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
 import { createTitle } from './ui/title.js';
 import { createUpdateNotice, watchForUpdates } from './ui/update-check.js';
+import { createDebugHandle, printGreeting } from './ui/console-note.js';
 import { $ } from './engine/dom.js';
 import features from './game/features/index.js';
 
@@ -112,13 +113,10 @@ async function boot() {
   title.render();
   game.ctx.markTitleReady?.();
   // 自動化測試與除錯用：唯讀地看目前狀態
-  /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis)).pixelRpg = { get state() { return game.snapshot(); } };
+  /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis)).pixelRpg = createDebugHandle(() => game.snapshot());
 }
 
-console.log(
-  '%c▓▒░ PIXEL POSTMORTEM ░▒▓\n找到主控台了！成就的線索，走進城裡就會遇到。\nYou found the console! The city has a few clues of its own.',
-  'background:#1a1c2c;color:#ffcd75;font:bold 13px monospace;padding:4px 8px',
-);
+printGreeting();
 // 發行版入口會加上內容雜湊。網址物件讓原生動態 import 由瀏覽器解析，工具不會進到單檔 bundle。
 if (new URL(import.meta.url).pathname === '/js/main.js' && new URLSearchParams(location.search).get('edit') === '1') {
   const editor = new URL('./tools/editor/index.js', import.meta.url);

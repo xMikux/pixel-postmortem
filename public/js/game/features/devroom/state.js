@@ -47,6 +47,8 @@ export const S = {
   /** @type {any} 房間裡走來走去的小龍（物件；不是小龍的玩家才有） */
   efina: null,
   efinaTalks: 0,
+  /** 這次進房間，小龍說過「收齊了」那句沒（收藏家解開後才說） */
+  efinaComplete: false,
   /** @type {any} 抽到小龍當焦點（自己畫箭頭） */
   efinaFocus: null,
   /** 衣櫃開著（面板開著的時候，衣櫃的圖換成打開的） */

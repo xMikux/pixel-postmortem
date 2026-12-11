@@ -32,6 +32,7 @@ function resetRoom() {
   S.crate = null;
   S.efina = null;
   S.efinaTalks = 0;
+  S.efinaComplete = false;
   S.efinaFocus = null;
   S.wardrobeOpen = false;
   S.faded = [];

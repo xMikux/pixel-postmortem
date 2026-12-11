@@ -23,6 +23,7 @@
     {"id": "festival-bot", "sprite": "bot", "x": 55, "y": 263, "foot": [22, 8], "label": "stalls.bot.label", "lines": ["stalls.bot.l1"], "toy": {"emote": "star"}},
     {"id": "festival-chest", "sprite": "chest-open", "x": 480, "y": 263, "label": "stalls.chest.label", "lines": ["stalls.chest.l1"], "toy": {"emote": "dots"}},
     {"id": "festival-admin", "sprite": "admin", "x": 535, "y": 312, "label": "stalls.admin.label", "lines": ["stalls.admin.l1"], "toy": {"emote": "sweat"}},
+    {"id": "festival-wrench", "sprite": "egg-spot", "x": 320, "y": 253, "solid": false, "hitRect": [309, 250, 22, 17], "labelOffset": [0, -30], "label": "stalls.wrench.label", "lines": ["stalls.wrench.l1", "stalls.wrench.l2", "stalls.wrench.l3"], "toy": {"emote": "dots"}},
     {"id": "festival-cloud", "sprite": "cloud", "x": 127, "y": 290, "label": "stalls.cloud.label", "lines": ["stalls.cloud.l1"], "toy": {"emote": "heart"}},
     {"id": "door-sanctum", "sprite": "none", "x": 320, "y": 128, "mark": "exit", "dir": "up", "labelOffset": [0, -47], "labelAlways": true, "label": "scene.sanctum.name", "verb": "enter", "door": {"to": "sanctum", "at": [320, 298]}},
     {"id": "door-defend", "sprite": "none", "x": 320, "y": 318, "mark": "mat", "dir": "down", "labelOffset": [0, -39], "label": "plaza.doorDefend.label", "verb": "enter", "door": {"to": "defend", "at": [359, 182]}}

@@ -1,3 +1,4 @@
 # Everything may be indexed. No sitemap: the site has only / and /en/.
+# There is no /admin here. That was the whole lesson.
 User-agent: *
 Allow: /

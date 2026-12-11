@@ -175,6 +175,17 @@ describe('發行版建置', () => {
     expect(readFileSync(join(dist, 'og-image.png')).equals(readFileSync(join(dist, 'og-image-en.png')))).toBe(false);
   });
 
+  it('robots.txt 原樣留著（含註解、沒有 Disallow）；主控台 rootKey 那句還在發行版的程式裡', () => {
+    const robots = read(dist, 'robots.txt');
+    expect(robots).toBe(read(source, 'robots.txt'));
+    expect(robots).toContain('# There is no /admin here. That was the whole lesson.');
+    expect(robots).not.toMatch(/^Disallow/m);
+    const [js] = readdirSync(join(dist, 'js'));
+    const bundle = read(dist, `js/${js}`);
+    expect(bundle).toContain('rootKey');
+    expect(bundle).toContain('It was never supposed to be anywhere you could read it.');
+  });
+
   it('原始版與發行版的標題頁尾都以同尺寸列出代管與統計徽章', () => {
     const badgeFile = 'hosted-cloudflare-pages.svg';
     for (const dir of [source, dist]) {

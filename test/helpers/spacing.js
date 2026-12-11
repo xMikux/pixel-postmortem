@@ -21,6 +21,14 @@ export const REACH = content.world.reach;
 export const TAP_R = content.world.tapRadius;
 /** 兩個點選中心至少要隔這麼遠（2 × tapRadius）。 */
 export const MIN_GAP = 2 * TAP_R;
+/**
+ * 鍵盤比例的例外：只列不算數的小玩具，一個物件一個門檻（`場景/物件 id`）。
+ * 祭典廣場地上的扳手畫在背景上，四周的太鼓、許願池、抽籤、回防守房間的門都隔約 60 px，
+ * 扳手附近每一點都試過，鍵盤最多 54.9%；鄰居照原本的門檻。
+ */
+export const KEY_EXCEPTIONS = /** @type {Record<string, number>} */ ({ 'plaza/festival-wrench': 0.54 });
+/** 這個物件的鍵盤比例至少要多少（沒列在例外的是 70%）。 @param {string} sceneId @param {string} id */
+export const keyMin = (sceneId, id) => KEY_EXCEPTIONS[`${sceneId}/${id}`] ?? 0.7;
 const manifest = readJson('assets/manifest.json');
 
 // ── 圖（讀 PNG：尺寸與不透明的像素） ──

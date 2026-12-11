@@ -299,6 +299,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       dialog: ctx.dialog.open,
       sheet: sheet.kind,
       busy: ctx.busy,
+      floats: ctx.floats.map((f) => f.text),
       inspected: [...game.inspected],
       cards: [...game.cards],
       kind: playerKind(ctx.getSave()),

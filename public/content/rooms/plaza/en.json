@@ -51,7 +51,9 @@
       "l1": "42 travelers were here.",
       "l2": "(How many people walked this city together on December 8, 2026.)",
       "count": "A number is carved into the base: on December 8, everyone together tapped 34,978 times. The count picks up from there, and each time you check the monument it goes up by one. Only your own taps count, and they're saved only on this device.",
-      "now": "It's now at {n}."
+      "now": "It's now at {n}.",
+      "mark35000": "35,000. Nobody got this far that day.",
+      "mark42": "Tap 42. One for each of the 42 travelers that day."
     },
     "conclusionStone": {
       "label": "Conclusion Stone"
@@ -275,6 +277,12 @@
       "label": "Sysadmin",
       "l1": "Thanks for piecing it all together. Next time we'll catch it sooner."
     },
+    "wrench": {
+      "label": "Wrench on the ground",
+      "l1": "Whose wrench is this?",
+      "l2": "The one from the admin service?",
+      "l3": "Leaving it here for its owner."
+    },
     "cloud": {
       "label": "Cloud",
       "l1": "Thanks for coming to the festival!"
@@ -287,5 +295,8 @@
     "collectLater": "Plaza collectibles become available once the lanterns are lit.",
     "start": "The festival has begun! The stalls and toys are all lit up. Go take a look around.",
     "welcome": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza. Enjoy the festival!"
+  },
+  "afterword": {
+    "admin": "Nothing missed. This report can be closed."
   }
 }

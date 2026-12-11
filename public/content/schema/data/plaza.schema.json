@@ -26,6 +26,12 @@
         "travelers": {"type": "number"},
         "stoneStart": {"type": "number"},
         "stoneGoal": {"type": "number"},
+        "stoneMarks": {
+          "description": "點到第幾下（鍵）時，提示條說哪一句（值是字典鍵）",
+          "type": "object",
+          "propertyNames": {"pattern": "^[1-9][0-9]*$"},
+          "additionalProperties": {"type": "string"}
+        },
         "fastMinutes": {"type": "number"},
         "lantern": {
           "type": "object",

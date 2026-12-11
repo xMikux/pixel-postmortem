@@ -4,6 +4,7 @@
     "travelers": 42,
     "stoneStart": 34978,
     "stoneGoal": 100,
+    "stoneMarks": {"22": "plaza.monument.mark35000", "42": "plaza.monument.mark42"},
     "fastMinutes": 17,
     "lantern": {"month": 12, "day": 8, "hour": 16, "minute": 1},
     "combos": 20,

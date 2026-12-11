@@ -2,7 +2,7 @@
 // 開發者小房間：房間裡會動的角色。走來走去的小龍（不是小龍的玩家才看得到）與第一次進門的導覽、四隻謊言小生物。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
-import { unlock } from '../achievements.js';
+import { unlock, unlockedOf } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { bubble, viewport } from './draw.js';
 import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, FONT, GUIDE_MS, isDragon, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
@@ -18,7 +18,19 @@ export function spawnEfina(ctx) {
   return { id: 'devroom-efina', sprite: 'char-dragon', solid: false, label: def.label, lines: [def.label], efina: true, ...st };
 }
 
-/** 跟小龍說話：先碎念、再提木箱、再提草稿本、再說告示牌釘到最後一張，之後都是碎念。睡著時叫不醒。 @param {Ctx} ctx @param {SceneObject} obj */
+/** 收藏家（collect-all）解開後，每次進房間第一次說話先說這句；不佔原本的順序。 */
+export const COMPLETE_ACH = 'collect-all';
+
+/** 這次說話要不要先說「收齊了」那句。 @param {Ctx} ctx */
+function completeLineDue(ctx) {
+  return !S.efinaComplete && typeof room(ctx).efina?.complete === 'string' && Boolean(unlockedOf(ctx)[COMPLETE_ACH]);
+}
+
+/**
+ * 跟小龍說話：先碎念、再提木箱、再提草稿本、再說告示牌釘到最後一張，之後都是碎念。睡著時叫不醒。
+ * 收藏家解開後，這次進房間第一次說話先說「收齊了」那句，下一次才照原本的順序。
+ * @param {Ctx} ctx @param {SceneObject} obj
+ */
 export function talkEfina(ctx, obj) {
   const t = ctx.t;
   const def = room(ctx).efina;
@@ -26,9 +38,15 @@ export function talkEfina(ctx, obj) {
     ctx.say([t(def.sleep)], t(def.label));
     return;
   }
-  const murmur = def.murmurs[Math.min(def.murmurs.length - 1, Math.floor(S.rng() * def.murmurs.length))];
-  const n = S.efinaTalks++;
-  const lines = n === 0 ? [t(murmur), t(def.talk[0])] : n <= def.talk.length - 1 ? [t(def.talk[n])] : [t(murmur)];
+  let lines;
+  if (completeLineDue(ctx)) {
+    S.efinaComplete = true;
+    lines = [t(/** @type {string} */ (def.complete))];
+  } else {
+    const murmur = def.murmurs[Math.min(def.murmurs.length - 1, Math.floor(S.rng() * def.murmurs.length))];
+    const n = S.efinaTalks++;
+    lines = n === 0 ? [t(murmur), t(def.talk[0])] : n <= def.talk.length - 1 ? [t(def.talk[n])] : [t(murmur)];
+  }
   obj.talking = true;
   obj.right = ctx.game.player.pos[0] > obj.x;
   ctx.say(lines, t(def.label), () => {

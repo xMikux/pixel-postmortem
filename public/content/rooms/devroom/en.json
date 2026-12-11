@@ -1376,7 +1376,8 @@
       "nestSleeping": "The little dragon is curled up asleep in her nest.",
       "guide": "On the left: how everyone used to look. The back wall: how this game was made. On the right: things that never got used. Take your time!",
       "liesHint": "Those are lies. Only I can eat them.",
-      "talk3": "The wall at the back is pinned all the way to the last note. …So I can go back to my nest and sleep now, right?"
+      "talk3": "The wall at the back is pinned all the way to the last note. …So I can go back to my nest and sleep now, right?",
+      "complete": "You collected everything there is. …The shinies don't count. Those are mine."
     },
     "jukebox": {
       "name": "8-bit Jukebox",

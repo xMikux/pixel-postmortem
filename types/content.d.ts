@@ -1196,6 +1196,10 @@ export interface DevroomData {
       label: string;
       murmurs: string[];
       talk: string[];
+      /**
+       * 收藏家解開後，每次進房間第一次說話先說的那句（字典鍵）
+       */
+      complete?: string;
       sleep: string;
       nestSleeping: string;
     };
@@ -1872,6 +1876,12 @@ export interface PlazaData {
     travelers: number;
     stoneStart: number;
     stoneGoal: number;
+    /**
+     * 點到第幾下（鍵）時，提示條說哪一句（值是字典鍵）
+     */
+    stoneMarks?: {
+      [k: string]: string;
+    };
     fastMinutes: number;
     lantern: {
       month: number;

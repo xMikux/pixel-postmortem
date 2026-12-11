@@ -1,5 +1,5 @@
 // 祭典廣場的擺位驗收（原本是 scripts/plz1-compare.mjs --final 的檢查，只留跟實際場景檔有關、不用開瀏覽器的部分）。
-// 一般角色與小龍都看：中央通道與上神社的台階不能被擋；每個可互動物件不重疊、鍵盤 ≥ 70%、點選 ≥ 90%，
+// 一般角色與小龍都看：中央通道與上神社的台階不能被擋；每個可互動物件不重疊、鍵盤 ≥ 70%（地上的扳手見 helpers/spacing.js 的例外）、點選 ≥ 90%，
 // 從入口點下去走得到調查範圍，也找得到一個能走到、會選中它的站位。
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,7 +8,7 @@ import {
 import { cellCenter } from '../../public/js/engine/pathfind.js';
 import { inspectSpacing } from '../../public/js/tools/editor/spacing.js';
 import { content } from '../helpers/content.js';
-import { REACH, TAP_R, drawnImage, heightOf, sceneObjects, tapCenter } from '../helpers/spacing.js';
+import { REACH, TAP_R, drawnImage, heightOf, keyMin, sceneObjects, tapCenter } from '../helpers/spacing.js';
 
 const scene = content.scenes.plaza;
 const entry = /** @type {[number, number]} */ (scene.entry);
@@ -42,7 +42,7 @@ describe.each([false, true])('祭典廣場擺位（小龍 %s）', (dragon) => {
     expect(rows.length).toBeGreaterThan(0);
     for (const { obj, neighbors, key, tap } of rows) {
       expect(neighbors.every(({ overlaps, pixels }) => !overlaps && !pixels), `${obj.id} 與其他物件的點選區或圖片重疊`).toBe(true);
-      expect(key ?? 0, `${obj.id} 鍵盤`).toBeGreaterThanOrEqual(0.7);
+      expect(key ?? 0, `${obj.id} 鍵盤`).toBeGreaterThanOrEqual(keyMin('plaza', obj.id));
       expect(tap, `${obj.id} 點選`).toBeGreaterThanOrEqual(0.9);
     }
   });

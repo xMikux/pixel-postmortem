@@ -441,6 +441,7 @@
             "label": {"type": "string"},
             "murmurs": {"type": "array", "items": {"type": "string"}},
             "talk": {"type": "array", "items": {"type": "string"}},
+            "complete": {"description": "收藏家解開後，每次進房間第一次說話先說的那句（字典鍵）", "type": "string"},
             "sleep": {"type": "string"},
             "nestSleeping": {"type": "string"}
           }

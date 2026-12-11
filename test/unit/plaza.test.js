@@ -3,7 +3,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { validateContent } from '../../public/js/game/content.js';
 import plaza, {
   addTime, cleanRun, fakeNow, finishRun, formatCount, formatDuration, isFastRun, isLanternTime, pillarsSeen,
-  runFor, runIsFast, splitDuration, stoneCount,
+  runFor, runIsFast, splitDuration, stoneCount, stoneMark,
 } from '../../public/js/game/features/plaza.js';
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
@@ -146,6 +146,53 @@ describe('計數石', () => {
     plaza.onInteract(ctx, stone);
     expect(Object.keys(ctx.getSave().ext.achievements)).toEqual(['stone-100']);
     expect(plaza.snapshot(ctx, {}).plaza.stone).toBe(34978 + 100);
+  });
+
+  it('兩個數字：第 22 下剛好 35,000、第 42 下跟那天的旅人數一樣，各冒一次提示條', () => {
+    const marks = content.plaza.stoneMarks;
+    expect(Object.keys(marks)).toEqual(['22', '42']);
+    expect(stoneCount(content.plaza.stoneStart, 22)).toBe(35000);
+    expect(content.plaza.travelers).toBe(42);
+    expect(stoneMark(marks, 22)).toBe('plaza.monument.mark35000');
+    expect(stoneMark(marks, 42)).toBe('plaza.monument.mark42');
+    for (const n of [0, 1, 21, 23, 41, 43, 100]) expect(stoneMark(marks, n), String(n)).toBeNull();
+    expect(stoneMark(undefined, 22)).toBeNull();
+    expect(stoneMark({}, /** @type {any} */ ('constructor'))).toBeNull(); // 只看自己的鍵
+
+    const storage = memoryStorage();
+    const ctx = fakeCtx({ storage });
+    plaza.onStart(ctx);
+    const stone = content.scenes.plaza.objects.find((obj) => obj.plaza === 'monument');
+    const toastAt = {};
+    for (let i = 1; i <= 100; i += 1) {
+      const before = ctx.toasts.length;
+      plaza.onInteract(ctx, stone);
+      if (ctx.toasts.length > before) toastAt[i] = ctx.toasts.slice(before);
+    }
+    expect(toastAt[22]).toEqual(['plaza.monument.mark35000']);
+    expect(toastAt[42]).toEqual(['plaza.monument.mark42']);
+    expect(toastAt[21]).toBeUndefined();
+    expect(toastAt[23]).toBeUndefined();
+    expect(Object.keys(ctx.getSave().ext.achievements)).toEqual(['stone-100']); // 第 100 下照樣解開
+  });
+
+  it('點的次數接著本機存的數：存了 21 下，再點一下就是第 22 下', () => {
+    const storage = memoryStorage({ [KEEP_KEY]: JSON.stringify({ stone: 21 }) });
+    const ctx = fakeCtx({ storage, save: { inspected: ['plaza/monument'] } });
+    plaza.onStart(ctx);
+    const stone = content.scenes.plaza.objects.find((obj) => obj.plaza === 'monument');
+    plaza.onInteract(ctx, stone);
+    expect(ctx.toasts).toEqual(['plaza.monument.mark35000']);
+    expect(ctx.said).toHaveLength(0);
+  });
+
+  it('兩句的字：繁中與英文', () => {
+    const zh = (key) => lookup(dicts['zh-TW'], key);
+    const en = (key) => lookup(dicts.en, key);
+    expect(zh('plaza.monument.mark35000')).toBe('35,000。那天沒有人數到這裡。');
+    expect(zh('plaza.monument.mark42')).toBe('第 42 下。那天有 42 位旅人，一人一下。');
+    expect(en('plaza.monument.mark35000')).toBe('35,000. Nobody got this far that day.');
+    expect(en('plaza.monument.mark42')).toBe('Tap 42. One for each of the 42 travelers that day.');
   });
 });
 
