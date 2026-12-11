@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import defenseFeature, {
-  addBricks, allCombos, buildWall, CAMERA_PAN_MS, clampChipX, cleanDefense, comboKey, defenseResult, recordTry, runCamera,
-  runFrame, runTimeline, toggle, toggleBuild, verdictsFor,
+  addBricks, allCombos, buildWall, BUILT_BOX, CAMERA_PAN_MS, clampChipX, cleanDefense, comboKey, defenseResult, onScreen, recordTry, runCamera,
+  runFrame, runTimeline, toggle, toggleBuild, verdictsFor, WALL_W,
 } from '../../public/js/game/features/defense.js';
 import { doorOpen } from '../../public/js/game/progress.js';
 import { autoUnlocks } from '../../public/js/game/features/achievements.js';
@@ -295,6 +295,77 @@ describe('手機看重跑', () => {
     expect(clampChipX(-10, 60, 390, 2)).toBe(32);
     expect(clampChipX(200, 60, 390, 2)).toBe(200);
     expect(clampChipX(400, 60, 390, 2)).toBe(358);
+  });
+
+  it('onScreen：範圍完全在畫布左外、右外不算；壓到邊或在裡面算', () => {
+    expect(onScreen(-80, -10, 390)).toBe(false); // 完全在左外
+    expect(onScreen(-64, 0, 390)).toBe(false); // 右緣剛好貼在 0：一個像素都沒進來
+    expect(onScreen(-63, 1, 390)).toBe(true); // 壓到左邊
+    expect(onScreen(10, 74, 390)).toBe(true); // 在裡面
+    expect(onScreen(389, 453, 390)).toBe(true); // 壓到右邊
+    expect(onScreen(390, 454, 390)).toBe(false); // 左緣剛好在畫布右緣：一個像素都沒進來
+    expect(onScreen(500, 564, 390)).toBe(false); // 完全在右外
+    expect(onScreen(-10, 400, 390)).toBe(true); // 比畫布還寬
+  });
+
+  describe('牆牌、「已蓋」字牌：物件整個在畫面外就不畫', () => {
+    /** 只記 fillText 的假畫布（字寬 = 字數 × 字級）。 @param {number} width */
+    function fakeG(width) {
+      /** @type {{ text: string, x: number }[]} */
+      const texts = [];
+      const g = {
+        canvas: { width, height: 656 }, font: '8px x', fillStyle: '', strokeStyle: '', lineWidth: 1, textAlign: 'left', textBaseline: 'top', globalAlpha: 1,
+        save() {}, restore() {}, setTransform() {}, fillRect() {}, strokeRect() {},
+        measureText(/** @type {string} */ text) { return { width: text.length * Number(/^(\d+)px/.exec(this.font)?.[1] ?? 8) }; },
+        fillText(/** @type {string} */ text, /** @type {number} */ x) { texts.push({ text, x }); },
+      };
+      return { g: /** @type {any} */ (g), texts };
+    }
+    /** @param {number} camX @param {number} viewW @param {number} canvasW */
+    function drawAt(camX, viewW, canvasW) {
+      const { g, texts } = fakeG(canvasW);
+      const visible = [
+        { id: 'wall-98', x: 36, y: 222, unfinished: 'wall-98', hp: 98, maxHp: 200 },
+        { id: 'wall-83', x: 604, y: 196, unfinished: 'wall-83', hp: 83, maxHp: 200 },
+        { id: 'wall-m1', x: 157, y: 212, measure: 'm1', built: true },
+        { id: 'wall-m3', x: 480, y: 212, measure: 'm3', built: true },
+      ];
+      const ctx = { visible, t: (/** @type {string} */ key, /** @type {any} */ v) => (v ? `${v.n} / ${v.total}` : key === 'defense.builtTag' ? 'BUILT' : key) };
+      defenseFeature.draw(/** @type {any} */ (ctx), g, /** @type {any} */ ({ viewW, camX, camY: 32, now: 0 }));
+      return texts;
+    }
+
+    it('手機 360（看得到 228..408）：兩道牆、m1、m3 都在畫面外，一塊牌子都不畫', () => {
+      expect(drawAt(228, 180, 360)).toEqual([]);
+    });
+
+    it('鏡頭走到左邊（看得到 0..180）：左牆的牌子照畫、夾在畫布裡，右牆不畫', () => {
+      const texts = drawAt(0, 180, 360).map((t) => t.text);
+      expect(texts).toContain('98 / 200');
+      expect(texts).not.toContain('83 / 200');
+      expect(texts.filter((t) => t === 'BUILT')).toHaveLength(1); // m1 在，m3 不在
+    });
+
+    it('牆只露出一點點：牌子仍夾在畫布裡（不被切掉）', () => {
+      // 牆 36 的右緣在世界 68；鏡頭從 67 開始，只露出 1 個世界像素
+      const texts = drawAt(67, 180, 360);
+      const plate = texts.find((t) => t.text === '98 / 200');
+      expect(plate).toBeDefined();
+      expect(/** @type {{ x: number }} */ (plate).x).toBeGreaterThanOrEqual(0);
+      // 鏡頭從 68 開始：牆整個在左外
+      expect(drawAt(68, 180, 360).map((t) => t.text)).not.toContain('98 / 200');
+    });
+
+    it('電腦版看得到整個場景（640 寬）：每一塊都畫', () => {
+      const texts = drawAt(0, 640, 1280).map((t) => t.text);
+      expect(texts).toEqual(expect.arrayContaining(['98 / 200', '83 / 200']));
+      expect(texts.filter((t) => t === 'BUILT')).toHaveLength(2);
+    });
+
+    it('判斷用的範圍是牆的圖 64 寬、防線的框 46 寬', () => {
+      expect(WALL_W).toBe(64);
+      expect(BUILT_BOX).toBe(46);
+    });
   });
 
   it('揭曉的用字是「押中」（原本的「蓋中」讀起來卡）', () => {

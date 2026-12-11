@@ -1,6 +1,7 @@
 // 字牌（engine/render.js 的 measureTag、tagBox、paintTag、drawChip）：根因的台座編號、「可以避免」，
 // 防守的「已蓋」、牆的磚數牌，以及核心的標籤，共用同一份字型與量法，各自的定位照舊。
-// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，所有呼叫的雜湊要跟共用之前一樣。
+// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，所有呼叫的雜湊要跟共用之前一樣
+// （防守的字牌在物件整個出了畫面時不畫，手機那兩組因此少了幾塊）。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -62,7 +63,8 @@ describe('字牌', () => {
         out[`${lang} ${w}`] = { causes: a.log, defense: b.log };
       }
     }
-    expect(sha(out)).toBe('5201f404eb1621e53f2e84a94cd6d70299b2dfd40f8c37db3637254a44c666d0');
+    // 手機的兩組（390 寬、鏡頭在 0 與 445）：物件整個在畫面外時不畫它的字牌，其餘呼叫跟原本一樣；電腦版三組完全一樣
+    expect(sha(out)).toBe('91ce07a818e5fada124c4c2409508d1917f1696fe2b452ef9b46516e2ee0dc71');
   });
 
   it('防守不再 import 根因模組；兩邊都從引擎拿字牌', () => {

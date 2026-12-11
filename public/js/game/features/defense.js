@@ -234,9 +234,32 @@ export function clampChipX(cx, w, canvasW, edge) {
   return Math.max(edge + w / 2, Math.min(cx, canvasW - edge - w / 2));
 }
 
-/** 照字牌的量法（measureTag）算寬，回傳夾在畫布裡的中心 x。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} px @param {number} s */
-function chipX(g, text, cx, px, s) {
-  return clampChipX(cx, measureTag(g, text, px, s).w, g.canvas.width, Math.max(1, Math.round(s)));
+/**
+ * 畫布上 left..right 這一段（畫布像素）有沒有任何一點落在畫布裡（0..canvasW）。
+ * 字牌夾在畫布內之前先問這個：物件整個在畫面外時就不畫它的字牌，免得字牌黏在畫面邊上。
+ * @param {number} left @param {number} right @param {number} canvasW
+ */
+export function onScreen(left, right, canvasW) {
+  return right > 0 && left < canvasW;
+}
+
+/** 牆（wall-unfinished）的圖寬（世界像素）：牆牌要不要畫，看這個寬度有沒有進畫面。 */
+export const WALL_W = 64;
+/** 蓋好的防線外面那圈綠框的邊長（世界像素，以 x 為中心、底在 y+3）。 */
+export const BUILT_BOX = 46;
+
+/**
+ * 照字牌的量法（measureTag）算寬，回傳夾在畫布裡的中心 x；物件的範圍 [left, right]（畫布像素）整個在畫面外時回傳 null。
+ * 沒給範圍就用字牌本身沒夾之前的寬度。
+ * @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} px @param {number} s
+ * @param {[number, number]} [span]
+ * @returns {number | null}
+ */
+function chipX(g, text, cx, px, s, span) {
+  const w = measureTag(g, text, px, s).w;
+  const [left, right] = span ?? [cx - w / 2, cx + w / 2];
+  if (!onScreen(left, right, g.canvas.width)) return null;
+  return clampChipX(cx, w, g.canvas.width, Math.max(1, Math.round(s)));
 }
 
 // ── 接上遊戲 ──
@@ -472,7 +495,7 @@ export const WALL_PLATE_BOTTOM_DY = -63;
 export const WALL_BAR_W = 24;
 
 /**
- * 牆的磚數牌：字和進度條放在同一塊牌子裡，一起量寬、一起夾在畫布內，所以手機鏡頭靠邊時也不會錯開。
+ * 牆的磚數牌：字和進度條放在同一塊牌子裡，一起量寬、一起夾在畫布內，所以手機鏡頭靠邊時也不會錯開；牆整個在畫面外時不畫。
  * 進度條是「蓋了多少」，一律綠色（不是血量，不用變色警告）。
  * @param {number} n @param {number} total @returns {number} 0..1
  */
@@ -484,6 +507,7 @@ export function wallRatio(n, total) {
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewProjector>} p @param {SceneObject} obj @param {number} px */
 function drawWallPlate(ctx, g, p, obj, px) {
   const s = p.s;
+  if (!onScreen(p.x(obj.x - WALL_W / 2), p.x(obj.x + WALL_W / 2), g.canvas.width)) return;
   // 牆的物件由 objects 掛鉤補上 hp、maxHp
   const text = ctx.t('defense.wall.progress', { n: /** @type {number} */ (obj.hp), total: /** @type {number} */ (obj.maxHp) });
   // 字型、留白、高度跟其他字牌同一份量法；寬度是字＋間隔＋進度條，排版照牆牌自己的
@@ -610,7 +634,7 @@ export default defineFeature({
     return false;
   },
 
-  /** 蓋好的防線（綠框＋「已蓋」）、牆的磚數、重跑的影子與每一步的章。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
+  /** 蓋好的防線（綠框＋「已蓋」）、牆的磚數、重跑的影子與每一步的章；字牌的主人整個在畫面外時不畫字牌。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
     const p = viewProjector(g, view);
     const px = Math.max(8, Math.round(7 * p.s));
@@ -620,21 +644,24 @@ export default defineFeature({
         g.save();
         g.strokeStyle = '#a7f070';
         g.lineWidth = Math.max(1, Math.round(p.s));
-        g.strokeRect(Math.round(p.x(obj.x - 23)), Math.round(p.y(obj.y - 43)), Math.round(46 * p.s), Math.round(46 * p.s));
+        g.strokeRect(Math.round(p.x(obj.x - BUILT_BOX / 2)), Math.round(p.y(obj.y + 3 - BUILT_BOX)), Math.round(BUILT_BOX * p.s), Math.round(BUILT_BOX * p.s));
         g.restore();
         const tag = ctx.t('defense.builtTag');
-        drawChip(g, tag, chipX(g, tag, p.x(obj.x), px, p.s), p.y(obj.y - 48), px, p.s, '#a7f070', '#1a1c2c');
+        const cx = chipX(g, tag, p.x(obj.x), px, p.s, [p.x(obj.x - BUILT_BOX / 2), p.x(obj.x + BUILT_BOX / 2)]);
+        if (cx !== null) drawChip(g, tag, cx, p.y(obj.y - 48), px, p.s, '#a7f070', '#1a1c2c');
       }
       if (obj.unfinished) drawWallPlate(ctx, g, p, obj, px);
     }
     if (!run) return;
     const f = runFrame(run.line, view.now - run.t0);
     for (const stamp of f.stamps) {
+      const tag = ctx.t(`defense.stamp.${stamp.effect}`);
+      const cx = chipX(g, tag, p.x(stamp.x), px, p.s);
+      if (cx === null) continue;
       const [bg, fg] = STAMP_COLORS[stamp.effect] ?? STAMP_COLORS.none;
       g.save();
       g.globalAlpha = stamp.lane === f.lane ? 1 : 0.45;
-      const tag = ctx.t(`defense.stamp.${stamp.effect}`);
-      drawChip(g, tag, chipX(g, tag, p.x(stamp.x), px, p.s), p.y(stamp.y - 34), px, p.s, bg, fg);
+      drawChip(g, tag, cx, p.y(stamp.y - 34), px, p.s, bg, fg);
       g.restore();
     }
     const fr = shadowFrame(ctx.sprites, Boolean(view.reduced), view.now);
