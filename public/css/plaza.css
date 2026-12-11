@@ -28,10 +28,78 @@
 .ach-item.is-locked { box-shadow: inset 4px 0 0 var(--steel); color: var(--mist); }
 .ach-item.is-locked h3 { color: var(--mist); }
 
-/* 神域的「給玩家的一封信」（features/letter.js）：米色信紙、深棕字，署名靠右。 */
-.letter-paper { padding: 16px 18px; background: #e8dcc0; color: #3b2a1a; display: grid; gap: 12px; }
+/*
+ * 神域的「給玩家的一封信」（features/letter.js）：放久的羊皮紙，深棕字，署名靠右。
+ * 紙畫在 ::before（底色、斑、纖維紋、邊緣焦褐），::after 是同形狀的深色像素陰影；
+ * 兩層都用 --letter-edge 切成一格一格的階梯缺角。字在元素本身，不會被切到；缺角與焦邊最深 9px，內距至少 13px。
+ */
+.letter-paper {
+  --letter-burn: 101, 58, 22;
+  --letter-edge: polygon(
+    0 18px, 3px 18px, 3px 9px, 6px 9px, 6px 6px, 9px 6px, 9px 3px, 18px 3px, 18px 0,
+    34% 0, 34% 3px, calc(34% + 9px) 3px, calc(34% + 9px) 0,
+    71% 0, 71% 3px, calc(71% + 3px) 3px, calc(71% + 3px) 6px, calc(71% + 9px) 6px, calc(71% + 9px) 3px,
+    calc(71% + 15px) 3px, calc(71% + 15px) 0,
+    calc(100% - 12px) 0, calc(100% - 12px) 3px, calc(100% - 6px) 3px, calc(100% - 6px) 6px,
+    calc(100% - 3px) 6px, calc(100% - 3px) 12px, 100% 12px,
+    100% 46%, calc(100% - 3px) 46%, calc(100% - 3px) calc(46% + 12px), 100% calc(46% + 12px),
+    100% 80%, calc(100% - 3px) 80%, calc(100% - 3px) calc(80% + 3px), calc(100% - 6px) calc(80% + 3px),
+    calc(100% - 6px) calc(80% + 9px), calc(100% - 3px) calc(80% + 9px), calc(100% - 3px) calc(80% + 12px), 100% calc(80% + 12px),
+    100% calc(100% - 21px), calc(100% - 3px) calc(100% - 21px), calc(100% - 3px) calc(100% - 9px),
+    calc(100% - 6px) calc(100% - 9px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px),
+    calc(100% - 12px) calc(100% - 3px), calc(100% - 21px) calc(100% - 3px), calc(100% - 21px) 100%,
+    calc(58% + 12px) 100%, calc(58% + 12px) calc(100% - 3px), 58% calc(100% - 3px), 58% 100%,
+    calc(22% + 6px) 100%, calc(22% + 6px) calc(100% - 3px), calc(22% + 3px) calc(100% - 3px), calc(22% + 3px) calc(100% - 6px),
+    calc(22% - 3px) calc(100% - 6px), calc(22% - 3px) calc(100% - 3px), calc(22% - 9px) calc(100% - 3px), calc(22% - 9px) 100%,
+    9px 100%, 9px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 12px), 0 calc(100% - 12px),
+    0 calc(62% + 9px), 3px calc(62% + 9px), 3px calc(62% + 6px), 6px calc(62% + 6px), 6px calc(62% + 3px), 3px calc(62% + 3px), 3px 62%, 0 62%,
+    0 calc(27% + 6px), 3px calc(27% + 6px), 3px calc(27% + 3px), 6px calc(27% + 3px), 6px 27%,
+    3px 27%, 3px calc(27% - 6px), 0 calc(27% - 6px)
+  );
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 12px;
+  margin: 0 4px 4px 0; /* 留給右下的陰影，不讓面板多出橫向捲軸 */
+  padding: 18px 20px;
+  color: #3b2a1a;
+}
+.letter-paper::before,
+.letter-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--letter-edge);
+}
+.letter-paper::before {
+  z-index: -1;
+  background:
+    /* 纖維紋：很細、很淡、間隔不規則的橫紋 */
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(var(--letter-burn), .035) 5px 6px, transparent 6px 15px,
+      rgba(var(--letter-burn), .025) 15px 16px, transparent 16px 23px),
+    repeating-linear-gradient(180deg, transparent 0 9px, rgba(255, 250, 232, .08) 9px 10px, transparent 10px 37px),
+    /* 邊緣往焦褐加深，一格一格（3px）變淡，最多 9px */
+    linear-gradient(to right, rgba(var(--letter-burn), .78) 0 3px, rgba(var(--letter-burn), .46) 3px 6px, rgba(var(--letter-burn), .2) 6px 9px, transparent 9px),
+    linear-gradient(to left, rgba(var(--letter-burn), .78) 0 3px, rgba(var(--letter-burn), .46) 3px 6px, rgba(var(--letter-burn), .2) 6px 9px, transparent 9px),
+    linear-gradient(to bottom, rgba(var(--letter-burn), .78) 0 3px, rgba(var(--letter-burn), .46) 3px 6px, rgba(var(--letter-burn), .2) 6px 9px, transparent 9px),
+    linear-gradient(to top, rgba(var(--letter-burn), .78) 0 3px, rgba(var(--letter-burn), .46) 3px 6px, rgba(var(--letter-burn), .2) 6px 9px, transparent 9px),
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(var(--letter-burn), .26) 100%),
+    /* 中間幾塊淡淡的斑 */
+    radial-gradient(ellipse 110px 64px at 22% 28%, rgba(150, 104, 48, .16), transparent 70%),
+    radial-gradient(ellipse 72px 120px at 80% 56%, rgba(140, 94, 42, .14), transparent 70%),
+    radial-gradient(ellipse 130px 48px at 38% 84%, rgba(150, 100, 44, .13), transparent 70%),
+    radial-gradient(circle 16px at 87% 17%, rgba(122, 80, 34, .15), transparent 80%),
+    radial-gradient(circle 11px at 12% 66%, rgba(122, 80, 34, .12), transparent 80%),
+    /* 底色：米黃到淡褐 */
+    linear-gradient(172deg, #efe1bd 0%, #eadab0 45%, #e2cb9a 100%);
+}
+.letter-paper::after {
+  z-index: -2;
+  translate: 4px 4px;
+  background: rgba(10, 6, 3, .55);
+}
 .letter-paper p { color: #3b2a1a; }
 .letter-sign { text-align: end; margin-top: 4px !important; }
 @media (max-width: 420px) {
-  .letter-paper { padding: 12px 11px; }
+  .letter-paper { padding: 14px 13px; }
 }

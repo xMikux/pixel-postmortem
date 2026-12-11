@@ -2,9 +2,7 @@
   "$schema": "../../schema/i18n.schema.json",
   "scene": {
     "plaza": {
-      "name": "Festival Plaza",
-      "enter1": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza.",
-      "enter2": "Take the shrine steps at the north end of the plaza to reach the Hilltop Sanctuary. The three Zero Trust pillars are waiting there."
+      "name": "Festival Plaza"
     }
   },
   "plaza": {
@@ -287,6 +285,7 @@
     "admin": "We haven't lit the lanterns yet. Follow the path through the plaza and take the steps up to the Hilltop Sanctuary.",
     "returnBySteps": "The lanterns are ready. Come down the shrine steps from the Hilltop Sanctuary to see them light up.",
     "collectLater": "Plaza collectibles become available once the lanterns are lit.",
-    "start": "The festival has begun! The stalls and toys are all lit up. Go take a look around."
+    "start": "The festival has begun! The stalls and toys are all lit up. Go take a look around.",
+    "welcome": "The attacker is gone, but the festival goes on. Welcome to the Festival Plaza. Enjoy the festival!"
   }
 }

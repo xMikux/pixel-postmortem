@@ -1,9 +1,10 @@
 // 冒煙路線：從防守走進準備中的廣場，上山看完三柱與謝幕，再走下台階點燈。
 import {
   advanceDialogue, allCards, check, clickObject, closeSheet, enter, investigateObject, makeSave, nextSheetPage, noErrors, objectPoint,
-  openGame, pointAtWorld, pressEnter, readSaveData, shot, sheetOpen, waitDialogue, waitPlayable, waitScene, waitState, worldPointOnCanvas,
+  nextFrames, openGame, pointAtWorld, pressEnter, readSaveData, shot, sheetOpen, waitDialogue, waitPlayable, waitScene, waitState, worldPointOnCanvas,
 } from '../harness.js';
-import { content } from '../../helpers/content.js';
+import { content, dicts } from '../../helpers/content.js';
+import { lookup } from '../../../public/js/engine/i18n.js';
 
 const objects = content.scenes.sanctum.objects;
 const pillars = objects.filter((obj) => obj.zt);
@@ -14,6 +15,39 @@ const omikuji = content.scenes.plaza.objects.find((obj) => obj.id === 'stall-omi
 const hasStone = (page) => page.evaluate(() => globalThis.pixelRpg.state.objects.some((obj) => obj.id === 'conclusion-stone'));
 const hasLetter = (page) => page.evaluate(() => globalThis.pixelRpg.state.objects.some((obj) => obj.id === 'letter'));
 
+/** 謝幕後還沒讀信時，離開神域的提示（字典裡的字）。 @param {'zh-TW' | 'en'} lang */
+const blockedText = (lang) => lookup(dicts[lang], 'letter.blocked');
+
+/**
+ * 謝幕後還沒讀信：試著離開神域，應該被對話框擋下、留在神域。
+ * how＝door：調查下山的門；map：地圖面板選祭典廣場（面板要先關掉，對話框才看得到）。
+ */
+async function tryLeave(page, how, { lang = 'zh-TW', touch = false, shotName = '', outDir = '' } = {}) {
+  if (how === 'door') {
+    await clickObject(page, back.id, { touch });
+  } else {
+    if (touch) await page.tap('#map-btn'); else await page.locator('#map-btn').click();
+    await waitState(page, (s) => s.sheet === 'map');
+    const room = page.locator('[data-room="plaza"]');
+    check(await room.isEnabled(), '地圖上的祭典廣場可以選');
+    if (touch) await room.tap(); else await room.click();
+  }
+  await waitState(page, (s) => s.dialog);
+  await page.waitForFunction((want) => document.querySelector('#dialogue-text')?.textContent === want, blockedText(lang));
+  const state = await page.evaluate(() => globalThis.pixelRpg.state);
+  check(state.scene === 'sanctum' && !state.busy, `沒讀信時用${how === 'door' ? '門' : '地圖'}離開神域要被擋下`);
+  check(!state.sheet && !(await sheetOpen(page)), '被擋下時面板已經關掉，看得到對話框');
+  check((await readSaveData(page)).scene === 'sanctum', '被擋下時存檔仍在神域');
+  if (shotName) await shot(page, outDir, shotName);
+  // 用一般的方式（空白鍵或點對話框）關掉提示，回到可以操作
+  if (touch) {
+    while (await page.locator('#dialogue').isVisible()) { await page.locator('#dialogue').tap(); await nextFrames(page); }
+  } else {
+    check(await advanceDialogue(page) > 0, '提示對話框可以用空白鍵關掉');
+  }
+  await waitState(page, (s) => !s.dialog && !s.sheet && s.scene === 'sanctum');
+}
+
 /** 謝幕後的信：提示一次、調查打開信紙、關掉記讀過。 */
 async function readLetter(page, outDir, name, { touch = false, first = '' } = {}) {
   await page.waitForFunction(() => globalThis.pixelRpg.state.letter?.hinted);
@@ -22,7 +56,7 @@ async function readLetter(page, outDir, name, { touch = false, first = '' } = {}
   check(await page.locator('.letter-paper p').first().isVisible(), '信紙的第一段看得到');
   check(((await page.locator('.letter-paper p').first().textContent()) ?? '').startsWith(first), '信紙第一段的字對');
   check(await page.locator('.letter-paper time[datetime="2026-12-11"]').count() === 1, '署名的日期用 <time datetime>');
-  await shot(page, outDir, name);
+  if (name) await shot(page, outDir, name);
   check(await closeSheet(page) === 1, '信只有一頁、一個出口');
   check((await readSaveData(page)).inspected.includes('sanctum/letter'), '讀過信記在存檔');
 }
@@ -33,6 +67,43 @@ const waitForTravel = (page, to, mode) => page.waitForFunction(([room, type]) =>
 }, [to, mode]);
 
 const waitForFestival = (page, phase) => page.waitForFunction((wanted) => globalThis.pixelRpg.state.festival.phase === wanted, phase);
+
+/** 數對話框打開幾次（hidden 拿掉就算一次），用來確認歡迎的話只說一次。 */
+const countDialogs = (page) => page.evaluate(() => {
+  const box = document.querySelector('#dialogue');
+  globalThis.dialogsShown = 0;
+  new MutationObserver(() => { if (!box.hidden) globalThis.dialogsShown += 1; }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+});
+
+/**
+ * 點燈完成：廣場用場景名說一次歡迎的話，點燈的提示條同時在畫面上、不跟對話框重疊。
+ * 關掉後不會再跳出來，存檔記下 plaza/__enter。
+ */
+async function checkWelcome(page, { lang = 'zh-TW', touch = false, shotName = '', outDir = '' } = {}) {
+  await page.waitForSelector('#dialogue:not([hidden])', { timeout: 3000 });
+  check(await page.locator('#toast').isVisible(), '點燈完成的提示條跟歡迎的話同時在畫面上');
+  check((await page.locator('#toast').textContent()) === lookup(dicts[lang], 'festival.start'), '提示條是祭典開始');
+  check((await page.locator('#speaker').textContent()) === lookup(dicts[lang], 'scene.plaza.name'), '歡迎的話的名牌是祭典廣場');
+  // 按一下把字打完（跟玩家一樣），提示條還在的時候看兩者的位置
+  const welcome = lookup(dicts[lang], 'festival.welcome');
+  if ((await page.locator('#dialogue-text').textContent()) !== welcome) {
+    if (touch) await page.locator('#dialogue').tap(); else await page.keyboard.press('Space');
+  }
+  await page.waitForFunction((want) => document.querySelector('#dialogue-text')?.textContent === want, welcome, { timeout: 1000 });
+  check(await page.locator('#toast').isVisible(), '字打完時提示條還在');
+  const [dialog, toast] = [await page.locator('#dialogue').boundingBox(), await page.locator('#toast').boundingBox()];
+  check(toast.y + toast.height <= dialog.y || dialog.y + dialog.height <= toast.y, '提示條與對話框不重疊');
+  if (shotName) await shot(page, outDir, shotName);
+  if (touch) {
+    while (await page.locator('#dialogue').isVisible()) { await page.locator('#dialogue').tap(); await nextFrames(page); }
+  } else {
+    check(await advanceDialogue(page) > 0, '歡迎的話可以用空白鍵關掉');
+  }
+  await page.waitForTimeout(600);
+  check(!(await page.locator('#dialogue').isVisible()), '歡迎的話關掉後不再跳出來');
+  check(await page.evaluate(() => globalThis.dialogsShown) === 1, '點燈完成後對話框只出現一次');
+  check((await readSaveData(page)).inspected.includes('plaza/__enter'), '歡迎的話記成看過');
+}
 
 async function checkPrepPanels(page) {
   await page.locator('#map-btn').click();
@@ -105,6 +176,10 @@ async function skipLights(browser, url, skip) {
     if (skip === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
     await enter(page);
     await waitPlayable(page);
+    // 謝幕過、沒讀過信的存檔：進神域後一樣要先讀信才能下山
+    await tryLeave(page, 'door');
+    await readLetter(page, '', '', { first: '首先，謝謝你玩這個遊戲！' });
+    await countDialogs(page);
     await clickObject(page, back.id);
     await waitScene(page, 'plaza');
     if (skip !== 'reduced') {
@@ -113,6 +188,7 @@ async function skipLights(browser, url, skip) {
       else await clickObject(page, omikuji); // 點燈中點籤筒：只能跳過點燈，不能同時抽籤
     }
     await waitForFestival(page, 'lit');
+    await checkWelcome(page); // 跳過點燈的那一下不會連帶關掉歡迎的話
     const after = await readSaveData(page);
     check(after.inspected.includes('plaza/festival-lit'), '跳過或減少動態後，旗標要照常存檔');
     check(!after.inspected.includes('plaza/stall-omikuji'), '跳過點燈的輸入不能同時抽籤');
@@ -141,6 +217,56 @@ async function touchStone(browser, url, outDir) {
     check(await closeSheet(page) === 3, '觸控調查結論碑後應該完整顯示結論、反思和謝幕三頁');
     check(await hasLetter(page), '手機上謝幕後信也出現');
     await readLetter(page, outDir, 'sanctum-04-letter-mobile-en', { touch: true, first: 'First of all, thank you for playing this game!' });
+    noErrors(errors);
+  } finally {
+    await context.close();
+  }
+}
+
+/** 手機直式 360、英文：謝幕過的存檔用觸控離開神域被擋，讀信後馬上能用地圖離開（不用換場景）。 */
+async function blockedMobile(browser, url, outDir) {
+  const save = makeSave({ scene: 'sanctum', pos: [320, 300], cards: 'all', lang: 'en',
+    inspected: ['visited/plaza', 'sanctum/__enter', 'sanctum/finale', 'sanctum/letter-hint'],
+    ext: { achievements: { finale: 1765400000000 }, mobilehints: { touchHint: true } },
+  });
+  const { page, context, errors } = await openGame(browser, url, { save, mobile: true, lang: 'en' });
+  try {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await enter(page);
+    await waitPlayable(page);
+    await tryLeave(page, 'map', { lang: 'en', touch: true, shotName: 'sanctum-05-blocked-mobile360-en', outDir });
+    await tryLeave(page, 'door', { lang: 'en', touch: true });
+    await investigateObject(page, 'letter', { touch: true });
+    await waitState(page, (s) => s.sheet === 'letter');
+    check(await closeSheet(page) === 1, '信只有一頁、一個出口');
+    await page.tap('#map-btn');
+    await waitState(page, (s) => s.sheet === 'map');
+    await page.locator('[data-room="plaza"]').tap();
+    await waitScene(page, 'plaza');
+    check((await readSaveData(page)).inspected.includes('sanctum/letter'), '讀完信就能用地圖離開神域');
+    noErrors(errors);
+  } finally {
+    await context.close();
+  }
+}
+
+/** 手機直式 360、英文：讀過信的存檔走台階下山，點燈跑完後的歡迎的話（觸控關掉）。 */
+async function welcomeMobile(browser, url, outDir) {
+  const save = makeSave({ scene: 'sanctum', pos: [back.x, back.y - 20], cards: 'all', lang: 'en',
+    inspected: ['visited/plaza', 'sanctum/__enter', 'sanctum/finale', 'sanctum/letter-hint', 'sanctum/letter'],
+    ext: { achievements: { finale: 1765400000000 }, mobilehints: { touchHint: true } },
+  });
+  const { page, context, errors } = await openGame(browser, url, { save, mobile: true, lang: 'en' });
+  try {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await enter(page);
+    await waitPlayable(page);
+    await countDialogs(page);
+    await clickObject(page, back.id, { touch: true });
+    await waitScene(page, 'plaza');
+    await waitForFestival(page, 'lit');
+    await checkWelcome(page, { lang: 'en', touch: true, shotName: 'plaza-07-lit-mobile360-en', outDir });
     noErrors(errors);
   } finally {
     await context.close();
@@ -198,18 +324,22 @@ export default {
       check(await hasLetter(page), '關掉謝幕後信立刻出現在神域');
       await page.waitForFunction(() => /一封信/.test(document.querySelector('#toast')?.textContent ?? ''));
       check(!(await page.locator('#ach-toast').isVisible()), '信的提示條在畫面上時，成就提示先等');
+      await tryLeave(page, 'door', { shotName: 'sanctum-03-blocked-desktop-zh', outDir });
+      await tryLeave(page, 'map');
       await readLetter(page, outDir, 'sanctum-03-letter', { first: '首先，謝謝你玩這個遊戲！' });
       await investigateObject(page, stone.id);
       check(await closeSheet(page) === 3, '再次調查結論碑可以重看結論、反思和謝幕');
+      await countDialogs(page);
       await clickObject(page, back.id);
       await waitScene(page, 'plaza');
       await waitForFestival(page, 'lighting');
+      check(!(await page.locator('#dialogue').isVisible()), '點燈中還沒有歡迎的話');
       await shot(page, outDir, 'plaza-05-lighting');
       await waitForFestival(page, 'lit');
       await page.waitForFunction(() => globalThis.pixelRpg.state.fx.ambient > 0);
       check(/祭典開始/.test((await page.locator('#toast').textContent()) ?? ''), '點燈完成後才提示祭典開始');
       check((await readSaveData(page)).inspected.includes('plaza/festival-lit'), '點燈旗標寫入存檔');
-      await shot(page, outDir, 'plaza-06-lit');
+      await checkWelcome(page, { shotName: 'plaza-06-lit', outDir });
       await clickObject(page, omikuji.id);
       await page.waitForFunction(() => globalThis.pixelRpg.state.inspected.includes('plaza/stall-omikuji'));
       check((await readSaveData(page)).scene === 'plaza', '點正中的籤筒會抽籤，並留在廣場');
@@ -219,6 +349,8 @@ export default {
     }
     await checkMissing(browser, url, outDir);
     await touchStone(browser, url, outDir);
+    await blockedMobile(browser, url, outDir);
+    await welcomeMobile(browser, url, outDir);
     for (const skip of ['pointer', 'keyboard', 'reduced']) await skipLights(browser, url, skip);
   },
 };

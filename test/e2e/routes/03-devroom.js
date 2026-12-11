@@ -6,6 +6,13 @@ import {
 import { LANTERN, PLAZA_DOOR } from '../../../public/js/game/devroom.js';
 import { REVEAL_MS } from '../../../public/js/game/features/devroom/state.js';
 
+/** 等一下（進場對話會稍微晚一點出現），確認沒有對話框。 */
+async function noDialogue(page, message) {
+  await page.waitForTimeout(1200);
+  const text = await page.locator('#dialogue').isVisible() ? await page.locator('#dialogue').textContent() : '';
+  check(!text && !(await page.evaluate(() => globalThis.pixelRpg.state.dialog)), `${message}（${text}）`);
+}
+
 async function checkEmaOnMobile(browser, url) {
   const save = makeSave({ scene: 'plaza', pos: [252, 213], cards: 'all', lang: 'en',
     inspected: ['plaza/__enter', 'sanctum/finale', 'plaza/festival-lit', 'devroom/door-found'],
@@ -41,7 +48,7 @@ export default {
     try {
       await enter(page);
       await skipIntro(page); // 「繼續」的短版開場
-      await waitDialogue(page, 3000); // 第一次進廣場的開場白
+      await noDialogue(page, '點過燈的存檔「繼續」回到廣場，不會跳出廣場的進場對話');
 
       // 兩座燈籠中間的石板（devroom.js 的 LANTERN）
       await investigateObject(page, LANTERN);
@@ -61,6 +68,14 @@ export default {
       await waitState(page, (s) => s.inspected.includes('devroom/entered') && !s.dialog);
       await shot(page, outDir, 'devroom-02-inside');
       check((await readSaveData(page)).inspected.includes('devroom/entered'), '進房間後存檔應該有 devroom/entered');
+
+      // 從後台門回廣場：點過燈之後不會再有廣場的進場對話（先聽完小龍的導覽，免得它在路上說）
+      await waitDialogue(page, 8000);
+      await waitState(page, (s) => !s.dialog && !s.busy);
+      await clickObject(page, 'door-plaza');
+      await waitScene(page, 'plaza');
+      await waitState(page, (s) => s.scene === 'plaza' && !s.busy);
+      await noDialogue(page, '從後台門回到點過燈的廣場，不會跳出廣場的進場對話');
       noErrors(errors);
     } finally {
       await context.close();

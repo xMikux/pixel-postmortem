@@ -1,5 +1,5 @@
 // @ts-check
-// 廣場先準備中，謝幕後從神域的台階下山才點燈。
+// 廣場先準備中，謝幕後從神域的台階下山才點燈；點燈完成的那一刻，廣場說一次歡迎的話。
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 /** @import { EnterDialogue, EnterSceneInfo } from '../../../../types/feature' */
 /** @import { DrawView } from '../../../../types/ui' */
@@ -12,9 +12,13 @@ import { drawFestivalNight, LIGHTUP_MS, stallBrightness } from './festival-light
 const ADMIN = 'festival-admin';
 const DURING_LIGHTUP = 'festival-arrival';
 const ARRIVAL_FLAG = inspectKey(PLAZA, DURING_LIGHTUP);
+// 廣場的進場對話只在點燈完成時說；記在跟其他場景進場對話同一個旗標。
+const WELCOME = '__enter';
 const PREP_OBJECTS = new Set([ADMIN, 'door-defend', 'door-sanctum']);
 
 let tookShrineDoor = false;
+// 點燈完成、還沒說歡迎的話：等剛到廣場的保護時間過了才說，連按的第二下才不會把它關掉
+let welcomePending = false;
 /** @type {number | null} */
 let lightAt = null;
 /** @type {AbortController | null} */
@@ -35,6 +39,16 @@ function finish(ctx) {
   ctx.game.inspected.delete(ARRIVAL_FLAG);
   ctx.markInspected(FESTIVAL_LIT);
   ctx.refreshObjects();
+  welcomePending = true;
+  welcome(ctx);
+}
+
+/** 點燈完成後說一次歡迎的話（名牌是場景名），提示條跟著出現。 @param {Ctx} ctx */
+function welcome(ctx) {
+  if (!welcomePending || ctx.arrivalGuarded?.()) return;
+  welcomePending = false;
+  ctx.markInspected(WELCOME);
+  ctx.say([ctx.t('festival.welcome')], ctx.t(ctx.game.scene.name));
   ctx.showToast(ctx.t('festival.start'));
 }
 
@@ -78,8 +92,10 @@ export default defineFeature({
     objects: [PLAZA], enterDialogue: [PLAZA], tick: [PLAZA], drawOptions: [PLAZA],
   },
 
-  onStart: reset,
-  onStop: reset,
+  /** @param {Ctx} ctx */
+  onStart(ctx) { reset(ctx); welcomePending = false; },
+  /** @param {Ctx} ctx */
+  onStop(ctx) { reset(ctx); welcomePending = false; },
 
   /** @param {Ctx} ctx @param {SceneObject} obj */
   onInteract(ctx, obj) {
@@ -106,16 +122,16 @@ export default defineFeature({
     return festivalLit(ctx.game.inspected) ? list : preparingObjects(list);
   },
 
-  /** @param {Ctx} ctx @param {EnterDialogue} dialogue */
+  /** 點燈後不再有進場對話（歡迎的話由點燈完成時說，舊存檔不補說）。 @param {Ctx} ctx @param {EnterDialogue} dialogue */
   enterDialogue(ctx, dialogue) {
-    if (festivalLit(ctx.game.inspected)) return dialogue;
-    if (hasArrived(ctx)) return { ...dialogue, lines: [] };
+    if (festivalLit(ctx.game.inspected) || hasArrived(ctx)) return { ...dialogue, lines: [] };
     if (ctx.game.inspected.has(FINALE_FLAG)) return { id: '__enter-festival-ready', lines: ['festival.returnBySteps'] };
     return { id: '__enter-preparing', lines: ['festival.preparing'] };
   },
 
   /** @param {Ctx} ctx @param {{now: number, frozen: boolean}} info */
   tick(ctx, { now, frozen }) {
+    welcome(ctx);
     if (lightAt !== null) {
       if (now - lightAt >= LIGHTUP_MS || ctx.reduced()) finish(ctx);
       return;

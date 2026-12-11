@@ -11,7 +11,6 @@
     {"kind": "pulse", "rect": [497, 50, 20, 19], "select": {"hue": [12, 66], "minSaturation": 0.36, "minValue": 200}, "alpha": 0.105, "periodMs": 3850, "phase": 0.32}
   ],
   "entry": [320, 318],
-  "enterLines": ["scene.plaza.enter1", "scene.plaza.enter2"],
   "objects": [
     {"id": "monument", "sprite": "monument", "x": 191, "y": 314, "foot": [36, 10], "label": "plaza.monument.label", "plaza": "monument", "lines": ["plaza.monument.l1", "plaza.monument.l2", "plaza.monument.count", "plaza.monument.now"]},
     {"id": "ema", "sprite": "prop-ema", "x": 195, "y": 234, "foot": [40, 8], "label": "event1208.ema.label", "record": "event1208", "lines": ["event1208.ema.l1"]},
