@@ -1653,15 +1653,37 @@ export interface MakingData {
       activeHours: number;
       agentHours: number;
       gapMinutes: number;
+      /**
+       * 製作者投入（試玩、指揮、決策）的推算時數：主控對話裡使用者訊息間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期
+       */
+      maker?: {
+        estimated: boolean;
+        gapHours: number;
+        readMinutes: number;
+        /**
+         * 各階段 hours 相加
+         */
+        totalHours: number;
+        phases: {
+          id: string;
+          /**
+           * 這個階段的製作者投入（已含 offlineHours）
+           */
+          hours: number;
+          /**
+           * 其中線下（沒有對話紀錄）的時數
+           */
+          offlineHours: number;
+        }[];
+      };
+      /**
+       * 公開版（單人）的時間：Agent 時數＋製作者投入＝合計
+       */
       public: {
         agentHours: number;
-        userTestHours: number;
-        totalHours: number;
-        userTestSegments: {
-          start: string;
-          end: string;
-        }[];
-        userTestEstimated: boolean;
+        makerHours?: number;
+        totalHours?: number;
+        makerEstimated?: boolean;
       };
     };
     claude: {

@@ -49,24 +49,41 @@
             "activeHours": {"type": "number"},
             "agentHours": {"type": "number"},
             "gapMinutes": {"type": "number"},
-            "public": {
+            "maker": {
               "type": "object",
+              "description": "製作者投入（試玩、指揮、決策）的推算時數：主控對話裡使用者訊息間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期",
               "additionalProperties": false,
-              "required": ["agentHours", "userTestHours", "totalHours", "userTestSegments", "userTestEstimated"],
+              "required": ["estimated", "gapHours", "readMinutes", "totalHours", "phases"],
               "properties": {
-                "agentHours": {"type": "number"},
-                "userTestHours": {"type": "number"},
-                "totalHours": {"type": "number"},
-                "userTestSegments": {
+                "estimated": {"type": "boolean"},
+                "gapHours": {"type": "number"},
+                "readMinutes": {"type": "number"},
+                "totalHours": {"type": "number", "description": "各階段 hours 相加"},
+                "phases": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["start", "end"],
-                    "properties": {"start": {"type": "string"}, "end": {"type": "string"}}
+                    "required": ["id", "hours", "offlineHours"],
+                    "properties": {
+                      "id": {"type": "string"},
+                      "hours": {"type": "number", "description": "這個階段的製作者投入（已含 offlineHours）"},
+                      "offlineHours": {"type": "number", "description": "其中線下（沒有對話紀錄）的時數"}
+                    }
                   }
-                },
-                "userTestEstimated": {"type": "boolean"}
+                }
+              }
+            },
+            "public": {
+              "type": "object",
+              "description": "公開版（單人）的時間：Agent 時數＋製作者投入＝合計",
+              "additionalProperties": false,
+              "required": ["agentHours"],
+              "properties": {
+                "agentHours": {"type": "number"},
+                "makerHours": {"type": "number"},
+                "totalHours": {"type": "number"},
+                "makerEstimated": {"type": "boolean"}
               }
             }
           }

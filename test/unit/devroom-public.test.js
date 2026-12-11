@@ -43,7 +43,9 @@ describe('告示板：公開版那一面', () => {
   it('boardMilestones：making.json 的里程碑在前，另加的段落接在後面，不重複', () => {
     const all = R.boardMilestones(making.milestones, room.boardSegments);
     expect(all.slice(0, making.milestones.length)).toEqual(making.milestones);
-    expect(all.slice(making.milestones.length).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch']);
+    // 12/9 晚起的三段 making.json 已經有了（MK2），告示板另加的同 id 段落不再重複
+    expect(making.milestones.slice(-3).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch']);
+    expect(all.map((m) => m.id)).toEqual(making.milestones.map((m) => m.id));
     expect(R.boardMilestones(making.milestones, [making.milestones[0]])).toHaveLength(making.milestones.length);
     expect(R.boardMilestones(null, undefined)).toEqual([]);
   });
@@ -340,19 +342,23 @@ describe('「關於」的捷徑：三種狀態（Task FX13 第 7 項）', () => 
 describe('時間的寫法（第 8 項）', () => {
   const data = buildMaking(making);
 
-  it('主數字：Agent 工作時數 ＋ 製作者實際試玩 ＝ 合計；making.json 的數字沒動', () => {
+  it('主數字：Agent 工作時數 ＋ 製作者投入（兩個階段）＝ 合計；making.json 的數字沒動', () => {
     const big = bigNumbers(data);
     expect(big.map((b) => b.op)).toEqual(['', '+', '=']);
-    expect(data.totals.totalHours).toBeCloseTo(data.totals.agentHours + data.totals.userTestHours, 1);
+    expect(data.totals.totalHours).toBeCloseTo(data.totals.agentHours + data.totals.makerHours, 1);
+    expect(data.totals.makerHours).toBe(making.time.maker.totalHours);
     expect(zh.t('making.field.agentHours')).toBe('Agent 工作時數');
     expect(zh.t('making.field.activeHours')).toBe('經過時間（同時進行的只算一次）');
   });
 
-  it('說明寫了「三個工作者同時做一小時」的例子，也寫上台版沒有另外記錄試玩時間', () => {
+  it('說明寫了「三個工作者同時做一小時」的例子，也寫製作者投入兩個版本都算、是推算（MK2）', () => {
     const zhNote = zh.t('making.notes.time');
     expect(zhNote).toMatch(/三個/);
-    expect(zhNote).toMatch(/上台版沒有另外記錄試玩時間/);
+    expect(zhNote).toMatch(/兩個版本都算/);
+    expect(zhNote).toMatch(/推算/);
+    expect(zhNote).not.toMatch(/上台版沒有另外記錄/);
     expect(en.t('making.notes.time')).toMatch(/three/i);
+    expect(en.t('making.notes.time')).toMatch(/both versions/);
   });
 });
 

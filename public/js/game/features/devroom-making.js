@@ -4,7 +4,7 @@
 //   import { openMakingPanel } from './devroom-making.js';
 //   openMakingPanel(ctx, { onClose })
 // 三屏：大數字 → 兩個版本 → 依模型的 token 與預估成本。
-// 大數字以使用者的算法為準：Agent 工作時數（每個對話各自算再相加）＋製作者實際試玩＝合計；
+// 大數字以使用者的算法為準：Agent 工作時數（每個對話各自算再相加）＋製作者投入（試玩、指揮、決策，推算；兩個階段）＝合計（MK2）；
 // 「經過時間」（所有對話疊成一條時間線，同時進行的只算一次）放在下面一行小字（Task FX13）。
 // 里程碑的列表收進告示板的時間軸（RV1 R18），這裡只留數字；buildMaking 仍整理 groups（給測試與之後用）。
 // 數字一律從 content.making（rooms/devroom/making.json，K1 產生）讀；謝幕數字的改版與「要不要公開美元」在 content.devroom.making。
@@ -117,6 +117,40 @@ export function ratio(value, peak) {
 }
 
 const arr = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
+/** 四捨五入到一位小數（時數相加用，避免 0.1 + 0.2 的尾數）。 @param {number} x */
+const round1 = (x) => Math.round(x * 10) / 10;
+
+/**
+ * 製作者投入（試玩、指揮、決策，推算）：每個階段的小時數（已含沒有對話紀錄的線下時數）與合計。沒有 time.maker 就沒有階段、合計是 null。
+ * @param {any} m
+ */
+function makerTime(m) {
+  const maker = m.time?.maker && typeof m.time.maker === 'object' ? m.time.maker : {};
+  const phases = arr(maker.phases).filter((p) => p && typeof p === 'object' && num(p.hours) !== null)
+    .map((p) => ({ id: String(p.id ?? ''), hours: /** @type {number} */ (num(p.hours)), offlineHours: num(p.offlineHours) ?? 0 }));
+  return {
+    phases,
+    total: phases.length ? round1(phases.reduce((sum, p) => sum + p.hours, 0)) : null,
+    estimated: maker.estimated !== false,
+  };
+}
+
+/**
+ * 公開版（單人）的時間：Agent 時數＋製作者投入（公開版）＝合計。沒有製作者投入就只給 Agent 時數；沒有 Agent 時數就是 null。
+ * @param {any} m @param {ReturnType<typeof makerTime>} maker
+ */
+function publicTimeOf(m, maker) {
+  const pub = m.time?.public && typeof m.time.public === 'object' ? m.time.public : {};
+  const agent = num(pub.agentHours);
+  if (agent === null) return null;
+  const hours = num(pub.makerHours) ?? maker.phases.find((p) => p.id === 'public')?.hours ?? null;
+  return {
+    agentHours: agent,
+    makerHours: hours,
+    estimated: pub.makerEstimated !== false && maker.estimated,
+    totalHours: hours === null ? null : num(pub.totalHours) ?? round1(agent + hours),
+  };
+}
 
 /** @param {any} m */
 function makingTimes(m) {
@@ -131,24 +165,15 @@ function makingTimes(m) {
     commits: num(m.counts?.commits),
     workers: num(m.counts?.workers),
   };
-
-  // 公開版（單機）的時間：Agent 時數＋使用者實測時數（推算）＝合計。沒有 userTestHours 就只給 Agent 時數
-  const pub = m.time?.public && typeof m.time.public === 'object' ? m.time.public : {};
-  const pubAgent = num(pub.agentHours);
-  const pubUser = num(pub.userTestHours);
-  const publicTime = pubAgent === null ? null : {
-    agentHours: pubAgent,
-    userTestHours: pubUser,
-    estimated: pub.userTestEstimated !== false,
-    totalHours: pubUser === null ? null : num(pub.totalHours) ?? Math.round((pubAgent + pubUser) * 10) / 10,
-  };
-
-  // 整個專案的時間：Agent 工作時數（兩個階段）＋製作者實際試玩（只有公開版有紀錄，上台版沒有另外記）＝合計
+  const maker = makerTime(m);
+  const publicTime = publicTimeOf(m, maker);
+  // 整個專案的時間：Agent 工作時數（兩個階段）＋製作者投入（兩個階段，含線下）＝合計
   const totals = numbers.agentHours === null ? null : {
     agentHours: numbers.agentHours,
-    userTestHours: pubUser,
-    estimated: pub.userTestEstimated !== false,
-    totalHours: pubUser === null ? null : Math.round((numbers.agentHours + pubUser) * 10) / 10,
+    makerHours: maker.total,
+    makerPhases: maker.phases,
+    estimated: maker.estimated,
+    totalHours: maker.total === null ? null : round1(numbers.agentHours + maker.total),
   };
   return { numbers, extras, totals, publicTime };
 }
@@ -284,7 +309,8 @@ function bar(r, tone) {
 const langOf = (ctx) => ctx.i18n?.lang ?? 'zh-TW';
 
 /**
- * 第一屏的大數字：Agent 工作時數＋製作者實際試玩＝合計（使用者 12/9 的算法）；沒有試玩紀錄就只有 Agent 時數。
+ * 第一屏的大數字：Agent 工作時數＋製作者投入（試玩、指揮、決策，推算）＝合計（使用者 12/9 的算法，12/11 MK2 改成兩個階段都算製作者投入）；
+ * 沒有製作者投入的資料就只有 Agent 時數。
  * @param {ReturnType<typeof buildMaking>} data
  * @returns {{ id: string, label: string, value: number | null, unit: string, op: '' | '+' | '=' }[]}
  */
@@ -294,9 +320,9 @@ export function bigNumbers(data) {
   const list = /** @type {{ id: string, label: string, value: number | null, unit: string, op: '' | '+' | '=' }[]} */ ([
     { id: 'agentHours', label: 'making.field.agentHours', value: t.agentHours, unit: 'making.field.hours', op: '' },
   ]);
-  if (t.userTestHours !== null && t.totalHours !== null) {
+  if (t.makerHours !== null && t.totalHours !== null) {
     list.push(
-      { id: 'userTestHours', label: t.estimated ? 'making.field.userTest' : 'making.field.userTestExact', value: t.userTestHours, unit: 'making.field.hours', op: '+' },
+      { id: 'makerHours', label: t.estimated ? 'making.field.maker' : 'making.field.makerExact', value: t.makerHours, unit: 'making.field.hours', op: '+' },
       { id: 'totalHours', label: 'making.field.totalHours', value: t.totalHours, unit: 'making.field.hours', op: '=' },
     );
   }
@@ -378,7 +404,7 @@ function screenVersions(ctx, data) {
 }
 
 /**
- * 公開版（單機）時間的幾行：Agent 時數、使用者實測時數（推算）、合計；沒有實測時數就只有 Agent 一行。
+ * 公開版（單人）時間的幾行：Agent 時數、製作者投入（推算）、合計；沒有製作者投入就只有 Agent 一行。
  * @param {NonNullable<ReturnType<typeof buildMaking>['publicTime']>} time
  * @returns {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number }[]}
  */
@@ -386,8 +412,8 @@ export function publicTimeLines(time) {
   const lines = /** @type {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number }[]} */ ([
     { kind: 'agent', labelKey: 'making.panel.timeAgent', hours: time.agentHours },
   ]);
-  if (time.userTestHours !== null && time.totalHours !== null) {
-    lines.push({ kind: 'user', labelKey: time.estimated ? 'making.panel.timeUser' : 'making.panel.timeUserExact', hours: time.userTestHours },
+  if (time.makerHours !== null && time.totalHours !== null) {
+    lines.push({ kind: 'user', labelKey: time.estimated ? 'making.panel.timeMaker' : 'making.panel.timeMakerExact', hours: time.makerHours },
       { kind: 'total', labelKey: 'making.panel.timeTotal', hours: time.totalHours });
   }
   return lines;

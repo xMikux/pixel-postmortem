@@ -1444,8 +1444,8 @@
       "commits": "Commits",
       "pixellabGenerations": "PixelLab generations",
       "costAllAgents": "All-agent est. cost",
-      "userTest": "Maker playtesting (est.)",
-      "userTestExact": "Maker playtesting",
+      "maker": "Maker's time (playtesting, directing, deciding; est.)",
+      "makerExact": "Maker's time (playtesting, directing, deciding)",
       "totalHours": "Total"
     },
     "phase": {
@@ -1467,7 +1467,10 @@
       "chapters": "Chapters 1 and 2",
       "split": "Splitting the code",
       "tasks": "Features built in parallel",
-      "integrate": "Integration and records"
+      "integrate": "Integration and records",
+      "playtest": "Playtest feedback and fixes",
+      "prelaunch": "Getting ready to launch",
+      "launch": "After launch"
     },
     "model": {
       "fable52": "Claude Fable 5.2",
@@ -1489,7 +1492,7 @@
       "note": "Costs are the tokens priced at each vendor's official API rates (checked {date}: Anthropic for Claude, OpenAI for Codex, Google for Antigravity). That's not what was actually paid; the work ran on subscription plans."
     },
     "notes": {
-      "time": "Agent hours count each conversation's time on its own, then add them all up: three workers running for 1 hour count as 3 hours. The maker's own playtesting is tracked separately and added to the total. The stage version didn't keep a separate playtest record, so only this version's is included. Elapsed time, on the line below, lays every conversation on one timeline and counts overlapping work once: the same three workers for 1 hour count as 1 hour. Neither includes time away from the computer.",
+      "time": "Agent hours count each conversation's time on its own, then add them all up: three workers running for 1 hour count as 3 hours. Maker's time is the maker's own playtesting, directing, and deciding, for both versions. It's an estimate (page 2 explains how). Elapsed time, on the line below, lays every conversation on one timeline and counts overlapping work once: the same three workers for 1 hour count as 1 hour. Neither agent hours nor elapsed time includes time away from the computer.",
       "tokens": "Tokens are de-duplicated by message ID, so a message that reappears in a resumed, compacted, or branched conversation counts once. Most of them are cache reads: each turn reads the earlier conversation again.",
       "scope": "Only the game itself counts; work on the written report, the slides, and the backup video does not.",
       "milestones": "Milestones are time spans cut from the commit history and task lists; work that ran in parallel falls into the same span.",
@@ -1538,10 +1541,10 @@
       "caveatActual": "AI conversation costs are estimates at each vendor's API prices, not actual bills; the work ran on subscription plans. The PixelLab art cost is what was actually paid.",
       "timeTitle": "Time on this version (single-player)",
       "timeAgent": "Agent hours",
-      "timeUser": "Maker playtesting (est.)",
-      "timeUserExact": "Maker playtesting",
+      "timeMaker": "Maker's time (playtesting, directing, deciding; est.)",
+      "timeMakerExact": "Maker's time (playtesting, directing, deciding)",
       "timeTotal": "Total",
-      "timeNote": "Playtesting time is estimated: from when the local server started to when the maker sent feedback. Page 1 covers both the stage version and this one; this box counts this version only.",
+      "timeNote": "Maker's time is an estimate, not a stopwatch reading. Messages from the maker less than two hours apart count as one continuous stretch. Each stretch starts 15 minutes early, for catching up on the earlier replies, and runs until the AI's last reply plus another 15 minutes. The stage version also adds two offline sessions with no chat record, a rehearsal and a round of testing and research with other people, 2 hours each. Page 1 covers both the stage version and this one; this box counts this version only.",
       "sep": ", "
     }
   }
