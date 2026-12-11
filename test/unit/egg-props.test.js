@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { content, readJson } from '../helpers/content.js';
 import { CHEST_LOOK, lookOf } from '../../public/js/engine/render.js';
-import { runnerFor, sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { runnerFor } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import { toastSlot, TOAST_GAP_MS } from '../../public/js/game/features/replay.js';
 import { runnerAt, runnerLane } from '../../public/js/engine/motion.js';
 import { createReplay, replayAct, seededRng } from '../../public/js/game/replay.js';

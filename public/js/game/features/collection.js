@@ -16,16 +16,15 @@ import {
   keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
 } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
-import {
-  dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, openBook, registerBookHeader, registerBookPage, spriteUrl, unlockedItems,
-} from './eggs.js';
+import { dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, unlockedItems } from '../eggs.js';
+import { openBook, registerBookHeader, registerBookPage, spriteUrl } from './egg-book.js';
 import { loadStalls } from './stalls.js';
 import { prizePools, savedPrizes } from '../prizes.js';
 import { cleanSeen, PAGES } from './event1208.js';
 import { loadDragonData } from '../lies.js';
 import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../devroom.js';
 import { featProgress, PROGRESS_IDS } from './feats.js';
-import { festivalLit, PLAZA } from './plaza.js';
+import { festivalLit, PLAZA } from '../festival-state.js';
 
 export const COLLECTION_ID = 'collection';
 export const COLLECT_ALL = 'collect-all';

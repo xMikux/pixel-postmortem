@@ -1,24 +1,27 @@
 // @ts-check
-// 從 zeabur-rpg 的 public/js/motion.js 複製：拿掉讀全班玩家的 motionActors，多了單人版的 look（調查）與 talk（說話）兩種動作。
+// 角色動作與粒子：單人角色的朝向、走路、落地、待機與表情泡泡，互動動作（調查、開門、說話、玩玩具、撿彩蛋），
+// 走路揚起的小粒子，以及場景的氣氛粒子（沒有特效模組時由核心畫）。
 /** @import { Content, Scene, SceneObject, Sprites, Vec } from '../../../types/ctx' */
 
 /** `motion.json` 的 `motion`（`content.motion`）。 @typedef {NonNullable<Content['motion']>} MotionConfig */
-/** 畫面用的動作設定：`render.js` 的 `frameFor` 在 `content.motion` 加上世界寬度與表情顯示時間。 @typedef {MotionConfig & { worldWidth: number, emoteDuration: number }} MotionView */
+/** 畫面用的動作設定：`render.js` 的 `frameFor` 在 `content.motion` 加上表情顯示時間。 @typedef {MotionConfig & { emoteDuration: number }} MotionView */
 /**
  * 氣氛粒子的一層。schema 還沒有的欄位（`dot`、煙火的 `rays`／`phoneRays`）照原本程式讀的樣子列成選填。
  * @typedef {MotionConfig['ambient']['types'][string][number] & { dot?: number, rays?: number, phoneRays?: number }} AmbientLayer
  */
-/** 大螢幕的氣氛強度（`motion.json` 的 `ambient` 目前沒有這幾個欄位，沒有就不分級）。 @typedef {{ levels?: Record<string, { count: number, size: number }>, defaultLevel?: string, screenMax?: number }} AmbientLevels */
-/** @typedef {{ count: number, size: number, max: number }} AmbientScale */
-/** 一個角色這一刻的位置與動作（`render.js` 的 `heroFor` 組出來給 `actorPose`）。 @typedef {{ id: string, from: Vec, to: Vec, t0: number, status?: string, bot?: boolean }} MotionActor */
+/**
+ * 玩家角色這一刻的輸入（`render.js` 的 `heroFor` 從 `game.player` 組出來給 `actorPose`）：
+ * 站在哪、有沒有在走、往哪個點走（在走、而且目標不在腳下才算移動）。
+ * @typedef {{ id: string, pos: Vec, moving: boolean, heading: Vec | null | undefined }} MotionActor
+ */
 /** 畫世界的座標轉換（世界座標 → 畫布像素）。 @typedef {(v: number) => number} Project */
 /** `ctx.world` 之中這裡用到的兩個欄位。 @typedef {{ w: number, h: number }} WorldSize */
 /** 角色的動畫記憶（`actorPose` 每幀更新）。 @typedef {{
- *   actor: MotionActor, arrived: number, face: string, segment: number | undefined, moving: boolean, landing: number | null,
+ *   arrived: number, face: string, moving: boolean, landing: number | null,
  *   travel: number, position: Vec, positionAt: number, idleIntervals: number[], idlePeriod: number,
- *   effectAt: MotionAction | null, dust: boolean, seed: number, leftAt: number | null, sitting?: boolean, dx?: number, dy?: number
+ *   effectAt: MotionAction | null, dust: boolean, seed: number
  * }} ActorMemory */
-/** `actorPose` 算出來的姿勢。 @typedef {{ moving: boolean, face: string, offsetX: number, offsetY: number, lift: number, sx: number, sy: number, alpha: number, flash: boolean, bubble: string, bubbleAge: number }} ActorPose */
+/** `actorPose` 算出來的姿勢。 @typedef {{ moving: boolean, face: string, offsetX: number, offsetY: number, lift: number, sx: number, sy: number, alpha: number, bubble: string, bubbleAge: number }} ActorPose */
 
 const TAU = Math.PI * 2;
 /** @param {number} x */
@@ -45,12 +48,15 @@ export function facingFor(previous, dx, nativeFacing = 'left') {
  * 走路、落地、彩蛋的小粒子（burst 放進來，畫完過期就丟；features/fx.js 開著時會收走、換成自己的特效）。
  * @typedef {{ kind: string, x: number, y: number, at: number, lifetime: number, dx: number, dy: number }} MotionParticle
  */
-/** 角色正在做的動作（調查、說話、玩玩具、撿彩蛋…）。 @typedef {{ id: string, action: string, at: number, object?: string, face?: string }} MotionAction */
 /**
- * @returns {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, particles: MotionParticle[], waveAt: number, scene: string | null }}
+ * 角色正在做的動作：look（調查）、open（開門）、talk（說話）、toy（玩玩具）、egg（撿到彩蛋）。
+ * @typedef {{ id: string, action: string, at: number, object?: string }} MotionAction
+ */
+/**
+ * @returns {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, particles: MotionParticle[] }}
  */
 export function createMotionState() {
-  return { actors: new Map(), actions: new Map(), particles: [], waveAt: -Infinity, scene: null };
+  return { actors: new Map(), actions: new Map(), particles: [] };
 }
 
 /** @param {Sprites | null | undefined} sprites @param {Pick<Content, 'emotes'>} show @param {string} face */
@@ -119,39 +125,18 @@ export function burst(visual, m, reduced, kind, x, y, at) {
   }
 }
 
-/** @param {{ actions: Map<string, MotionAction> }} visual @param {MotionView} m @param {ActorMemory} memory
- * @param {Vec} position @param {number} now @returns {ActorPose} */
-function seatedPose(visual, m, memory, position, now) {
-  memory.sitting = true;
-  memory.position = position;
-  memory.positionAt = now;
-  memory.moving = false;
-  const scan = visual.actions.get(memory.actor.id);
-  const scanAge = now - (scan?.at ?? -Infinity);
-  const cycle = m.idleActMs[1];
-  const idleAge = (now + memory.seed % cycle) % cycle;
-  const bubble = scan?.action === 'scan' && scanAge < m.emoteDuration ? 'sweat'
-    : idleAge < m.emoteDuration ? (Math.floor((now + memory.seed % cycle) / cycle) % 2 ? 'sweat' : 'dots') : '';
-  return { moving: false, face: 'left', offsetX: 0, offsetY: 0, lift: 0, sx: 1, sy: 0.85,
-    alpha: 1, flash: false, bubble, bubbleAge: scan?.action === 'scan' && scanAge < m.emoteDuration ? scanAge : idleAge };
-}
-
-/** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory
- * @param {Vec} position @param {number} now @param {boolean} reduced @param {number} speed */
-function updateWalk(visual, m, memory, position, now, reduced, speed) {
-  const { actor } = memory;
+/**
+ * 走路：朝向跟著水平方向，累計走過的距離（每 stepPx 揚一次灰塵），停下的那一幀記落地、揚灰塵。回傳這一幀在不在移動。
+ * @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory
+ * @param {MotionActor} actor @param {number} now @param {boolean} reduced @param {number} speed
+ */
+function updateWalk(visual, m, memory, actor, now, reduced, speed) {
+  const position = actor.pos;
   const [x, y] = position;
-  const dx = actor.to[0] - actor.from[0], dy = actor.to[1] - actor.from[1];
-  const length = Math.hypot(dx, dy);
-  const age = Math.max(0, now - actor.t0);
-  const walked = Math.min(length, age * speed / 1000);
-  const moving = walked < length && memory.leftAt === null;
-  if (memory.segment !== actor.t0 || memory.dx !== dx || memory.dy !== dy) {
-    memory.segment = actor.t0;
-    memory.dx = dx;
-    memory.dy = dy;
-    memory.face = facingFor(memory.face, dx, m.faces);
-  }
+  const to = actor.moving && actor.heading ? actor.heading : position;
+  const dx = to[0] - x, dy = to[1] - y;
+  const moving = Math.hypot(dx, dy) > 0;
+  memory.face = facingFor(memory.face, dx, m.faces);
   const before = Math.floor(memory.travel / m.stepPx);
   if (moving || memory.moving) {
     const delta = Math.hypot(x - memory.position[0], y - memory.position[1]);
@@ -166,8 +151,11 @@ function updateWalk(visual, m, memory, position, now, reduced, speed) {
   }
   memory.moving = moving;
   if (moving && Math.floor(memory.travel / m.stepPx) > before) burst(visual, m, reduced, 'dust', x, y, now);
-  return { moving, sinceMove: Math.max(0, age - length * 1000 / speed) };
+  return moving;
 }
+
+/** 互動動作會轉身面向物件、往物件撲一下的那幾種。 */
+const REACH_ACTIONS = ['open', 'toy', 'look', 'talk'];
 
 /** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory @param {MotionAction} act
  * @param {SceneObject | null | undefined} object @param {number} effectAge @param {number} now @param {boolean} reduced */
@@ -175,26 +163,25 @@ function markActorAction(visual, m, memory, act, object, effectAge, now, reduced
   if (memory.effectAt === act) return;
   const [x, y] = memory.position;
   memory.effectAt = act;
-  if (object && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
+  if (object && REACH_ACTIONS.includes(act.action)) {
     memory.face = facingFor(memory.face, object.x - x, m.faces);
   }
   if (act.action === 'toy' && object?.toy?.fx && effectAge < m.jumpMs) {
     burst(visual, m, reduced, object.toy.fx, object.x, object.y - m.hopPx, now);
   }
-  if (act.action === 'hit' && object) burst(visual, m, reduced, 'impact', object.x, object.y - m.hopPx, now);
   if (act.action === 'egg') burst(visual, m, reduced, 'egg', x, y - m.hopPx, now);
-  if (act.action === 'take' || act.action === 'open') burst(visual, m, reduced, 'impact', x, y - m.jumpPx, now);
+  if (act.action === 'open') burst(visual, m, reduced, 'impact', x, y - m.jumpPx, now);
 }
 
-/** @param {MotionView} m @param {ActorMemory} memory @param {boolean} moving
- * @param {number} sinceMove @param {number} now @param {boolean} reduced @returns {ActorPose} */
-function restingPose(m, memory, moving, sinceMove, now, reduced) {
+/**
+ * 待機：每隔 idleActMs 做一個小動作（冒音符、轉身、原地跳），由角色 id 決定節奏。
+ * @param {MotionView} m @param {ActorMemory} memory @param {boolean} moving @param {number} now @param {boolean} reduced @returns {ActorPose}
+ */
+function restingPose(m, memory, moving, now, reduced) {
   let face = memory.face;
   let lift = 0;
-  const { actor } = memory;
-  let bubble = actor.status === 'out' ? 'no' : '';
+  let bubble = '';
   let bubbleAge = 0;
-  if (!moving && sinceMove >= m.sleepMs && !actor.bot && !bubble) bubble = 'zz';
   const clock = now + memory.seed % memory.idlePeriod;
   let idleOffset = clock % memory.idlePeriod;
   let idleIndex = 0;
@@ -202,12 +189,12 @@ function restingPose(m, memory, moving, sinceMove, now, reduced) {
     idleOffset -= memory.idleIntervals[idleIndex++];
   }
   const idleMove = (memory.seed + Math.floor(clock / memory.idlePeriod) + idleIndex) % 3;
-  if (!moving && idleOffset >= 0 && idleOffset < m.shakeMs * 2 && sinceMove < m.sleepMs && !bubble) {
+  if (!moving && idleOffset >= 0 && idleOffset < m.shakeMs * 2) {
     if (idleMove === 2) { bubble = 'note'; bubbleAge = idleOffset; }
     if (!reduced && idleMove === 1) face = face === 'left' ? 'right' : 'left';
     if (!reduced && idleMove === 0 && idleOffset < m.jumpMs) lift = m.hopPx * Math.sin(Math.PI * idleOffset / m.jumpMs);
   }
-  return { moving, face, offsetX: 0, offsetY: 0, lift, sx: 1, sy: 1, alpha: actor.status === 'out' ? 0.45 : 1, flash: false, bubble, bubbleAge };
+  return { moving, face, offsetX: 0, offsetY: 0, lift, sx: 1, sy: 1, alpha: 1, bubble, bubbleAge };
 }
 
 /** @param {MotionView} m @param {Vec} position @param {ActorPose} pose @param {MotionAction} act
@@ -215,32 +202,21 @@ function restingPose(m, memory, moving, sinceMove, now, reduced) {
 function animateAction(m, position, pose, act, effectAge, object) {
   const [x, y] = position;
   const hitPhase = effectAge / m.lungeMs;
-  if (object && hitPhase < 1 && ['hit', 'empty', 'open', 'take', 'toy', 'look', 'talk'].includes(act.action)) {
+  if (object && hitPhase < 1 && REACH_ACTIONS.includes(act.action)) {
     const ax = object.x - x, ay = object.y - y, distance = Math.hypot(ax, ay) || 1;
     const strike = m.lungePx * Math.sin(Math.PI * hitPhase);
     pose.offsetX += strike * ax / distance;
     pose.offsetY += strike * ay / distance;
   }
-  if ((act.action === 'take' || act.action === 'open') && effectAge < m.jumpMs) {
-    const v = effectAge / m.jumpMs;
-    pose.lift += m.jumpPx * Math.sin(Math.PI * v);
-    if (act.action === 'take' && Math.floor(v * 4) % 2) pose.face = pose.face === 'left' ? 'right' : 'left';
-  }
-  if (act.action === 'empty' && effectAge < m.shakeMs) {
-    pose.offsetX += Math.sin(TAU * 2 * effectAge / m.shakeMs) * m.shakePx;
-  }
-  if (act.action === 'scan' && effectAge < m.shakeMs) {
-    const v = effectAge / m.shakeMs;
-    pose.offsetX += (pose.face === 'left' ? 1 : -1) * m.hopPx * 2 * (1 - v);
-    pose.flash = Math.floor(v * 4) % 2 === 0;
+  if (act.action === 'open' && effectAge < m.jumpMs) {
+    pose.lift += m.jumpPx * Math.sin(Math.PI * (effectAge / m.jumpMs));
   }
 }
 
-/** @param {{ waveAt: number }} visual @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose
+/** @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose
  * @param {number} arrival @param {number} now @param {MotionAction | undefined} act @param {number} effectAge
  * @param {SceneObject | null | undefined} object */
-function animatePose(visual, m, memory, pose, arrival, now, act, effectAge, object) {
-  const [x] = memory.position;
+function animatePose(m, memory, pose, arrival, now, act, effectAge, object) {
   const phase = memory.travel / m.stepPx % 1;
   if (pose.moving) {
     pose.lift = Math.sin(Math.PI * phase) * m.hopPx;
@@ -254,46 +230,32 @@ function animatePose(visual, m, memory, pose, arrival, now, act, effectAge, obje
     pose.lift += m.dropPx * (1 - arrival * arrival);
     pose.alpha *= arrival;
   }
-  const waveAge = now - visual.waveAt - (x / m.worldWidth) * m.jumpMs * 2;
-  if (waveAge >= 0 && waveAge < m.jumpMs) pose.lift += m.jumpPx * Math.sin(Math.PI * waveAge / m.jumpMs);
   if (act && effectAge >= 0) animateAction(m, memory.position, pose, act, effectAge, object);
   pose.sx = 2 - pose.sy;
-  if (memory.leftAt !== null) {
-    const remain = 1 - clamp((now - memory.leftAt) / m.dropMs);
-    pose.alpha *= remain;
-    pose.sx *= remain;
-    pose.sy *= remain;
-  }
 }
 
 /**
- * @param {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, waveAt: number, particles: MotionParticle[] }} visual
- * @param {MotionView} m @param {MotionActor} actor @param {Vec} position @param {Scene | null} scene @param {unknown} cue
- * @param {SceneObject | null | undefined} object @param {number} now @param {boolean} reduced @param {number} speed @param {boolean} [sitting]
+ * 角色這一幀的姿勢：剛出現時從上面落下，走路一跳一跳、停下壓扁一下，待機呼吸與小動作，互動動作的撲向與表情泡泡。
+ * 動畫記憶放在 visual.actors（以角色 id 分開），動作在 visual.actions，揚起的灰塵放進 visual.particles。
+ * @param {{ actors: Map<string, ActorMemory>, actions: Map<string, MotionAction>, particles: MotionParticle[] }} visual
+ * @param {MotionView} m @param {MotionActor} actor @param {SceneObject | null | undefined} object 正在互動的物件
+ * @param {number} now @param {boolean} reduced @param {number} speed 走路速度（世界 px／秒）
  * @returns {ActorPose}
  */
-export function actorPose(visual, m, actor, position, scene, cue, object, now, reduced, speed, sitting = false) {
+export function actorPose(visual, m, actor, object, now, reduced, speed) {
+  const position = actor.pos;
   let memory = visual.actors.get(actor.id);
   if (!memory) {
     const [shortest, longest] = m.idleActMs;
     const idleIntervals = Array.from({ length: Math.ceil(longest / shortest) }, (_, i) =>
       shortest + unit(actor.id + ':idle:' + i) * (longest - shortest));
-    memory = { actor, arrived: now, face: m.faces, segment: undefined, moving: false, landing: null,
+    memory = { arrived: now, face: m.faces, moving: false, landing: null,
       travel: 0, position, positionAt: now, idleIntervals, idlePeriod: idleIntervals.reduce((a, b) => a + b, 0),
-      effectAt: null, dust: false, seed: hashMotion(actor.id), leftAt: null };
+      effectAt: null, dust: false, seed: hashMotion(actor.id) };
     visual.actors.set(actor.id, memory);
   }
-  memory.actor = actor;
   const [x, y] = position;
-  if (sitting) {
-    return seatedPose(visual, m, memory, position, now);
-  }
-  if (memory.sitting) {
-    memory.sitting = false;
-    memory.arrived = now;
-    memory.dust = false;
-  }
-  const { moving, sinceMove } = updateWalk(visual, m, memory, position, now, reduced, speed);
+  const moving = updateWalk(visual, m, memory, actor, now, reduced, speed);
 
   const arrival = clamp((now - memory.arrived) / m.dropMs);
   if (arrival === 1 && !memory.dust) {
@@ -307,16 +269,14 @@ export function actorPose(visual, m, actor, position, scene, cue, object, now, r
   const faceEffect = act && effectAge >= 0 && effectAge < m.emoteDuration;
   if (act) markActorAction(visual, m, memory, act, object, effectAge, now, reduced);
 
-  const pose = restingPose(m, memory, moving, sinceMove, now, reduced);
+  const pose = restingPose(m, memory, moving, now, reduced);
   if (faceEffect) {
     /** @type {Record<string, string | undefined>} */
-    const faces = { take: 'bang', empty: 'dots', open: 'note', egg: 'star', emote: act.face, toy: object?.toy?.emote,
-      look: 'ask', talk: 'note',
-      scan: effectAge < m.shakeMs ? 'bang' : 'sweat' };
+    const faces = { open: 'note', egg: 'star', toy: object?.toy?.emote, look: 'ask', talk: 'note' };
     const shown = faces[act.action];
     if (shown) { pose.bubble = shown; pose.bubbleAge = effectAge; }
   }
-  if (!reduced) animatePose(visual, m, memory, pose, arrival, now, act, effectAge, object);
+  if (!reduced) animatePose(m, memory, pose, arrival, now, act, effectAge, object);
   return pose;
 }
 
@@ -561,76 +521,29 @@ export function ambientCount(L, phone, world, viewW, viewH) {
   return Math.min(L.n, Math.ceil(L.phone * world.w * world.h / Math.max(1, viewW * viewH)));
 }
 
-/** The big screen's ambient strength levels, in the order the host shows them. */
-export const AMBIENT_LEVELS = /** @type {const} */ (['off', 'low', 'std', 'high']);
-
-/** @param {unknown} value @returns {value is 'off' | 'low' | 'std' | 'high'} */
-export function isAmbientLevel(value) {
-  return typeof value === 'string' && AMBIENT_LEVELS.includes(/** @type {any} */ (value));
-}
-
-/**
- * The count and size multipliers for a big-screen level, or null (draw the base layers unchanged) when the show
- * has no levels. An unknown level falls back to the show's default.
- * @param {{ ambient?: MotionConfig['ambient'] & AmbientLevels } | null | undefined} m @param {unknown} level @returns {AmbientScale | null}
- */
-export function ambientLevelScale(m, level) {
-  const ambient = m?.ambient;
-  const levels = ambient?.levels;
-  if (!ambient || !levels) return null;
-  const name = isAmbientLevel(level) && levels[level] ? level : ambient.defaultLevel;
-  const scale = name === undefined ? undefined : levels[name];
-  return scale ? { count: scale.count, size: scale.size, max: ambient.screenMax ?? Infinity } : null;
-}
-
-/**
- * Big-screen particle counts for each layer of one ambient type at a level: n × count, then shrunk together so the
- * scene stays within the cap. Fireworks are part of the show, not ambience, and always keep their own count.
- * @param {AmbientLayer[]} layers @param {AmbientScale | null} scale
- */
-export function screenAmbientCounts(layers, scale) {
-  if (!scale) return layers.map((L) => L.n);
-  const wanted = layers.map((L) => (L.kind === 'fireworks' ? L.n : Math.round(L.n * scale.count)));
-  const total = layers.reduce((sum, L, l) => sum + (L.kind === 'fireworks' ? 0 : wanted[l]), 0);
-  const fit = total > scale.max ? scale.max / total : 1;
-  return wanted.map((n, l) => (layers[l].kind === 'fireworks' ? n : Math.floor(n * fit)));
-}
-
-/** Layer L with its sizes grown by the level's size multiplier (alpha is left alone). @param {AmbientLayer} L @param {number} size @returns {AmbientLayer} */
-function grownLayer(L, size) {
-  if (size === 1) return L;
-  return { ...L, size: /** @type {AmbientLayer['size']} */ ([L.size[0] * size, L.size[1] * size]), dot: 2 * size };
-}
-
 /**
  * Draw the scene's ambient layers whose `over` flag matches (false: under objects and players, true: above them,
  * still under names and labels). Stateless: positions come from hashes and `now`. On the phone tier glows and
  * trails are skipped, particles outside the camera are not drawn, and drawing stops after `budget` paint calls.
- * On the big screen `level` scales counts and sizes (see ambientLevelScale); omit it to draw the layers as written.
  * Returns the paint calls made (fillRect, fill or stroke).
  * @param {CanvasRenderingContext2D} ctx @param {string | null | undefined} type @param {MotionConfig} m @param {string} sceneKey @param {number} now
  * @param {WorldSize} world @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} over @param {boolean} phone
- * @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH @param {number} budget @param {AmbientScale | null} [level]
+ * @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH @param {number} budget
  */
-export function drawAmbient(ctx, type, m, sceneKey, now, world, wx, wy, scale, over, phone, camX, camY, viewW, viewH, budget,
-  level = null) {
+export function drawAmbient(ctx, type, m, sceneKey, now, world, wx, wy, scale, over, phone, camX, camY, viewW, viewH, budget) {
   const layers = type ? m.ambient?.types?.[type] : null;
   if (!layers || !(budget > 0)) return 0;
   const seed = hashMotion(sceneKey);
-  // `level` ({ count, size, max } from ambientLevelScale) only applies to the big screen; phones keep their tier.
-  const strength = phone ? null : level;
-  const screenCounts = phone ? null : screenAmbientCounts(layers, strength);
   let draws = 0;
   ctx.save();
   for (let l = 0; l < layers.length && draws < budget; l++) {
-    let L = layers[l];
+    const L = layers[l];
     if (Boolean(L.over) !== over) continue;
     if (L.kind === 'fireworks') {
       draws += drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH, budget - draws);
       continue;
     }
-    const count = screenCounts ? screenCounts[l] : ambientCount(L, phone, world, viewW, viewH);
-    if (strength) L = grownLayer(L, strength.size);
+    const count = ambientCount(L, phone, world, viewW, viewH);
     const layerSeed = seed ^ Math.imul(l + 1, 0x27d4eb2f);
     for (let i = 0; i < count && draws < budget; i++) {
       draws += drawParticle(ctx, L, layerSeed, i, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH);

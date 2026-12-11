@@ -12,7 +12,7 @@ import {
   tapAreasOverlap as areasOverlap, tapCenter as centerOf, tapShare as sampleTap,
 } from '../../public/js/tools/editor/spacing.js';
 import { objectHeight } from '../../public/js/engine/render.js';
-import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import { snackObject } from '../../public/js/game/lies.js';
 import * as devroomRules from '../../public/js/game/devroom.js';
 import { content, readJson } from './content.js';

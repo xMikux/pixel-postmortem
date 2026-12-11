@@ -10,7 +10,7 @@ import { achievementCounts, customClue, progressOf, visibleAchievements } from '
 import {
   collectedAll, collectionProgress, collectionTotal, cratePool, registerAll, toyCollections, visibleRows,
 } from '../../public/js/game/features/collection.js';
-import { dragonOnlyIds, eggList } from '../../public/js/game/features/eggs.js';
+import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
 import plaza from '../../public/js/game/features/plaza.js';
 import { prizePools } from '../../public/js/game/prizes.js';

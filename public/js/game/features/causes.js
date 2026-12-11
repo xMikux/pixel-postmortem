@@ -8,6 +8,7 @@
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
+import { drawChip, viewProjector } from '../../engine/render.js';
 import { cardOrder, roomSolved } from '../progress.js';
 
 export const SCENE = 'causes';
@@ -234,31 +235,6 @@ function finish(ctx) {
   });
 }
 
-/** 世界座標換到畫布。 @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function projector(g, view) {
-  const s = g.canvas.width / view.viewW;
-  return { s, x: (/** @type {number} */ x) => (x - view.camX) * s, y: (/** @type {number} */ y) => (y - view.camY) * s };
-}
-
-/**
- * 小字牌。
- * @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} cy
- * @param {number} px 字的大小 @param {number} s 縮放 @param {string} bg @param {string} fg
- */
-export function drawChip(g, text, cx, cy, px, s, bg, fg) {
-  g.font = `${px}px "Cubic 11", ui-monospace, monospace`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  const padX = Math.max(2, Math.round(2 * s));
-  const padY = Math.max(1, Math.round(1.5 * s));
-  const w = Math.ceil(g.measureText(text).width + padX * 2);
-  const h = Math.ceil(px + padY * 2);
-  g.fillStyle = bg;
-  g.fillRect(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
-  g.fillStyle = fg;
-  g.fillText(text, Math.round(cx), Math.round(cy));
-}
-
 export default defineFeature({
   id: 'causes',
   scenes: { onEnterScene: [SCENE], onInteract: [SCENE], draw: [SCENE] },
@@ -322,7 +298,7 @@ export default defineFeature({
   /** 亮起的台：金色光暈與編號；揭曉後兩個可以避免的根因多一個標籤。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
     if (ctx.replaying()) return;
-    const p = projector(g, view);
+    const p = viewProjector(g, view);
     const revealed = ctx.game.inspected.has(FLAG_REVEALED);
     const data = ctx.content.causes;
     g.setTransform(1, 0, 0, 1, 0, 0);

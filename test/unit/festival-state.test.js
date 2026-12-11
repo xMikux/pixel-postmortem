@@ -1,4 +1,4 @@
-// 祭典狀態搬出廣場 UI 模組（Task CQ-D1，CQ1-16）：字面值、點燈判斷、舊存檔遷移，以及祭典／特效／彩蛋不再 import plaza.js。
+// 祭典狀態不放在廣場 UI 模組：字面值、點燈判斷、舊存檔遷移，以及讀祭典狀態的模組不再 import plaza.js。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as state from '../../public/js/game/festival-state.js';
@@ -23,10 +23,9 @@ describe('festival-state', () => {
     expect(festivalLit(new Set([FINALE_FLAG, FESTIVAL_LIT_FLAG]))).toBe(true);
   });
 
-  it('plaza.js 轉出的是同一份（還沒改 import 的模組照常可用）', () => {
-    expect(plaza.festivalLit).toBe(festivalLit);
-    for (const name of /** @type {const} */ (['PLAZA', 'SANCTUM', 'FINALE_FLAG', 'FESTIVAL_LIT', 'FESTIVAL_LIT_FLAG'])) {
-      expect(plaza[name], name).toBe(state[name]);
+  it('plaza.js 不再轉出祭典狀態（大家都直接從 festival-state.js 讀）', () => {
+    for (const name of ['festivalLit', 'PLAZA', 'SANCTUM', 'FINALE_FLAG', 'FESTIVAL_LIT', 'FESTIVAL_LIT_FLAG']) {
+      expect(name in plaza, name).toBe(false);
     }
   });
 
@@ -37,11 +36,11 @@ describe('festival-state', () => {
     expect(festivalLit(new Set(v4.inspected))).toBe(false);
   });
 
-  it('festival.js、fx.js、eggs.js 只從 festival-state.js 讀祭典狀態，不 import 廣場 UI 模組', () => {
-    for (const file of ['festival.js', 'fx.js', 'eggs.js']) {
+  it('祭典、特效、彩蛋、收集、旅行地圖、開發者房間的門只從 festival-state.js 讀祭典狀態，不 import 廣場 UI 模組', () => {
+    for (const file of ['festival.js', 'fx.js', 'eggs.js', 'collection.js', 'travelmap.js', 'devroom/door.js']) {
       const source = readFileSync(new URL(`../../public/js/game/features/${file}`, import.meta.url), 'utf8');
-      expect(source, file).not.toMatch(/from '\.\/plaza\.js'/);
-      expect(source, file).toMatch(/from '\.\.\/festival-state\.js'/);
+      expect(source, file).not.toMatch(/from '\.\.?\/plaza\.js'/);
+      expect(source, file).toMatch(/from '(\.\.\/)+festival-state\.js'/);
     }
   });
 });

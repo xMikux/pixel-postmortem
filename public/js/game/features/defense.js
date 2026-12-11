@@ -9,8 +9,8 @@
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
+import { drawChip, measureTag, viewProjector } from '../../engine/render.js';
 import { roomSolved } from '../progress.js';
-import { drawChip } from './causes.js';
 import { unlock } from './achievements.js';
 import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
 import { fitsExt } from '../save.js';
@@ -234,11 +234,9 @@ export function clampChipX(cx, w, canvasW, edge) {
   return Math.max(edge + w / 2, Math.min(cx, canvasW - edge - w / 2));
 }
 
-/** 照 causes.js 的 drawChip 的量法算字牌寬，回傳夾好的中心 x。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} px @param {number} s */
+/** 照字牌的量法（measureTag）算寬，回傳夾在畫布裡的中心 x。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} px @param {number} s */
 function chipX(g, text, cx, px, s) {
-  g.font = `${px}px "Cubic 11", ui-monospace, monospace`;
-  const w = Math.ceil(g.measureText(text).width + Math.max(2, Math.round(2 * s)) * 2);
-  return clampChipX(cx, w, g.canvas.width, Math.max(1, Math.round(s)));
+  return clampChipX(cx, measureTag(g, text, px, s).w, g.canvas.width, Math.max(1, Math.round(s)));
 }
 
 // ── 接上遊戲 ──
@@ -467,11 +465,6 @@ export function buildWall(ctx, obj) {
   }
 }
 
-/** @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function projector(g, view) {
-  const s = g.canvas.width / view.viewW;
-  return { s, x: (/** @type {number} */ x) => (x - view.camX) * s, y: (/** @type {number} */ y) => (y - view.camY) * s };
-}
 
 /** 牆的磚數牌的底邊（相對牆腳 y，世界像素）。牆的圖 64×48，面對時的金色箭頭在 y−59..y−53，所以牌子放在箭頭上面。 */
 export const WALL_PLATE_BOTTOM_DY = -63;
@@ -488,21 +481,19 @@ export function wallRatio(n, total) {
   return Math.max(0, Math.min(1, n / total));
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {any} p projector @param {SceneObject} obj @param {number} px */
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewProjector>} p @param {SceneObject} obj @param {number} px */
 function drawWallPlate(ctx, g, p, obj, px) {
   const s = p.s;
   // 牆的物件由 objects 掛鉤補上 hp、maxHp
   const text = ctx.t('defense.wall.progress', { n: /** @type {number} */ (obj.hp), total: /** @type {number} */ (obj.maxHp) });
-  g.font = `${px}px "Cubic 11", ui-monospace, monospace`;
-  const padX = Math.max(2, Math.round(2 * s));
-  const padY = Math.max(1, Math.round(1.5 * s));
+  // 字型、留白、高度跟其他字牌同一份量法；寬度是字＋間隔＋進度條，排版照牆牌自己的
+  const { padX, h, textW: rawTextW } = measureTag(g, text, px, s);
   const u = Math.max(1, Math.round(s));
   const barW = Math.round(WALL_BAR_W * s);
   const barH = 4 * u;
   const gap = 3 * u;
-  const textW = Math.ceil(g.measureText(text).width);
+  const textW = Math.ceil(rawTextW);
   const w = textW + gap + barW + padX * 2;
-  const h = Math.ceil(px + padY * 2);
   const cx = clampChipX(p.x(obj.x), w, g.canvas.width, u);
   const x0 = Math.round(cx - w / 2);
   const y0 = Math.round(p.y(obj.y + WALL_PLATE_BOTTOM_DY)) - h;
@@ -621,7 +612,7 @@ export default defineFeature({
 
   /** 蓋好的防線（綠框＋「已蓋」）、牆的磚數、重跑的影子與每一步的章。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
-    const p = projector(g, view);
+    const p = viewProjector(g, view);
     const px = Math.max(8, Math.round(7 * p.s));
     g.setTransform(1, 0, 0, 1, 0, 0);
     for (const obj of ctx.visible) {

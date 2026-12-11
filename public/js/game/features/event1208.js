@@ -7,7 +7,7 @@
 import { defineFeature } from '../registry.js';
 import { el, stopKeys } from '../../engine/dom.js';
 import { unlock } from './achievements.js';
-import { eggList, eggText, foundIds, loadState } from './eggs.js';
+import { eggList, eggText, foundIds, loadState } from '../eggs.js';
 
 export const EVENT_ID = 'event1208';
 export const ACHIEVEMENT = 'record-1208';

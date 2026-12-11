@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inspectKey } from '../../public/js/game/save.js';
-import eggs, {
-  bookCount, bookGroups, bookPageIds, dragonOnlyIds, eggList, rewardNodes, sceneEggObjects,
-} from '../../public/js/game/features/eggs.js';
+import eggs, { rewardNodes } from '../../public/js/game/features/eggs.js';
+import { bookCount, bookGroups, dragonOnlyIds, eggList, sceneEggObjects } from '../../public/js/game/eggs.js';
+import { bookPageIds } from '../../public/js/game/features/egg-book.js';
 import {
   collectedAll, collectionProgress, collectionSection, collectionSummary, collectionTotal, collectionUnlocks, COLLECT_ALL,
   cratePool, mergePrizeRows, PRIZES, registerAll, renderPrizes, toyCollections,
@@ -298,7 +298,7 @@ describe('R4：背包＝證據卡、圖鑑＝所有收集、成就面板一行',
     eggs.onStart(ctx);
     eggs.tick(ctx, { now: 0, frozen: false });
     // 直接用 openBook（從 eggs 的按鈕打開的一樣）
-    return import('../../public/js/game/features/eggs.js').then(({ openBook }) => {
+    return import('../../public/js/game/features/egg-book.js').then(({ openBook }) => {
       openBook(ctx);
       const pane = panels.at(-1).nodes.find((n) => n.className === 'egg-pane');
       const nodes = walk(pane);

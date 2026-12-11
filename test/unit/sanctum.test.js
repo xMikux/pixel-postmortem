@@ -1,7 +1,8 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { describe, expect, it, vi } from 'vitest';
-import plaza, { FINALE_FLAG } from '../../public/js/game/features/plaza.js';
+import plaza from '../../public/js/game/features/plaza.js';
+import { FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import { parseSave } from '../../public/js/game/save.js';
 import { content as loaded, dicts } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';

@@ -1823,12 +1823,10 @@ export interface MotionData {
     breathe: number;
     breatheMs: number;
     idleActMs: Pair;
-    sleepMs: number;
     lungePx: number;
     lungeMs: number;
     jumpPx: number;
     jumpMs: number;
-    shakePx: number;
     shakeMs: number;
     dropPx: number;
     dropMs: number;

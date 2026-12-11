@@ -5,7 +5,7 @@ import doorsFeature, { concealed, hideLockedDoors, revealFrame, REVEAL_MS } from
 import { arrowPixels, doorLabelShown, objectHeight } from '../../public/js/engine/render.js';
 import { doorOpen } from '../../public/js/game/progress.js';
 import { blockers, canStand, nearestInteractable } from '../../public/js/engine/world.js';
-import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 
 const ORDER = content.flow.map((/** @type {any} */ e) => e.room);
 /** 前 n 間房間的證據卡 */

@@ -1,0 +1,200 @@
+// @ts-check
+// 彩蛋圖鑑的畫面：分頁「彩蛋」「道具」＋別的模組登記的分頁（registerBookPage，例如收集的「祭典獎品」），
+// 最上面可以放登記的區塊（registerBookHeader，例如收集進度）。換道具只在這裡。
+// - 彩蛋頁：照場景分組，沒找到的只有 ？？？；還沒去過的房間不寫名字。一般玩家把只有小龍拿得到的格子摺在最後、不算進分母。
+// - 道具頁：通用與場景限定兩組，點一下舉起來／收起來（存進 ext.eggs.hat）。
+// 規則在 ../eggs.js，這一局的狀態在 egg-state.js；發現彩蛋的流程在 eggs.js。
+/** @import { Ctx } from '../../../../types/ctx' */
+import { el } from '../../engine/dom.js';
+import { roomUnlocked } from '../progress.js';
+import { bareTitle, bookCount, bookGroups, eggCounts, eggsOf, itemMissing, toggleHat, wornItem } from '../eggs.js';
+import { dragonNow, found, saveState, st } from './egg-state.js';
+
+/** 合圖裁出的小圖網址。 @param {Ctx} ctx @param {string} sprite */
+export function spriteUrl(ctx, sprite) {
+  return ctx.sprites?.imageUrl?.(sprite) ?? '';
+}
+
+/** 一格彩蛋：找到的可以點開看內文（原本面板上的說明，Task FX18）；沒找到的只有 ？？？。 @param {Ctx} ctx @param {any} entry */
+function eggCell(ctx, entry) {
+  const { t } = ctx;
+  if (!entry.found) {
+    const li = el('li', 'egg-cell');
+    li.dataset.egg = entry.id;
+    li.append(el('strong', undefined, t('eggs.unknown')));
+    return li;
+  }
+  const li = el('li', 'egg-cell is-found');
+  li.dataset.egg = entry.id;
+  const box = el('details', 'egg-detail');
+  const summary = el('summary');
+  summary.append(el('strong', undefined, bareTitle(t(entry.title))));
+  box.append(summary, el('span', 'egg-body', t(entry.body)));
+  li.append(box);
+  return li;
+}
+
+/** 圖鑑頁。 @param {Ctx} ctx @param {HTMLElement} body */
+function renderBook(ctx, body) {
+  const { t, content, game } = ctx;
+  const have = found(ctx);
+  const isDragon = dragonNow(ctx);
+  const count = bookCount(content, have, isDragon);
+  body.append(el('p', 'sheet-note egg-count', t('eggs.count', count)));
+  if (st.state.title) body.append(el('p', 'sheet-note egg-new', t('eggs.title.have')));
+  // 那天的種數（dayKinds）跟公開版的格數分開寫：公開版把快取、製作名單放回來，又在平台資料庫多藏了幾個。
+  // 公開版的格數跟著上面的分母（一般玩家不算小龍那一格，Task FX18）
+  body.append(el('p', 'sheet-note', t('eggs.note', { total: count.total, day: eggsOf(content).dayKinds ?? count.total, top: eggsOf(content).titleAt })));
+  body.append(el('p', 'sheet-note egg-tap', t('eggs.tapHint')));
+  /** @type {any[]} 一般玩家：只有小龍拿得到的格子，摺在最後 */
+  const special = [];
+  for (const group of bookGroups(content, have)) {
+    const entries = isDragon ? group.entries : group.entries.filter((entry) => {
+      if (entry.special) special.push(entry);
+      return !entry.special;
+    });
+    if (!entries.length) continue;
+    const anyFound = entries.some((entry) => entry.found);
+    let name = t('eggs.unknown');
+    if (group.scene) {
+      const scene = content.scenes[group.scene];
+      const known = scene && (anyFound || roomUnlocked(content, game.cards, group.scene));
+      if (known) name = t(scene.name);
+      else if (anyFound) name = t(`eggs.sceneName.${group.scene}`);
+    } else if (group.id === 'roaming') name = t('eggs.group.roaming');
+    else if (group.id === 'dragon' && (anyFound || isDragon)) name = t('eggs.group.dragon');
+    const section = el('section', 'egg-group');
+    section.dataset.group = group.id;
+    section.append(el('h3', 'map-chapter', t('eggs.groupHead', { name, n: entries.filter((e) => e.found).length, total: entries.length })));
+    const grid = el('ul', 'egg-grid');
+    for (const entry of entries) grid.append(eggCell(ctx, entry));
+    section.append(grid);
+    body.append(section);
+  }
+  if (special.length) {
+    // 跟成就面板一樣的做法：摺起來，沒找到的只有 ？？？（不給線索）
+    const box = el('details', 'egg-special');
+    box.dataset.group = 'special';
+    box.append(el('summary', undefined, t('collection.dragon.title')));
+    const grid = el('ul', 'egg-grid');
+    for (const entry of special) grid.append(eggCell(ctx, entry));
+    box.append(grid);
+    body.append(box);
+  }
+}
+
+/** 道具頁：通用與場景限定，點一下舉起來／收起來。 @param {Ctx} ctx @param {HTMLElement} body */
+function renderItems(ctx, body) {
+  const { t, content } = ctx;
+  const counts = eggCounts(content, found(ctx));
+  const worn = wornItem(content, st.state.hat, counts);
+  body.replaceChildren();
+  body.append(el('p', 'sheet-note', t('eggs.items.note')));
+  const items = content.eggs?.items ?? [];
+  for (const [key, list] of [['common', items.filter((/** @type {any} */ i) => i.scene === undefined)],
+    ['scene', items.filter((/** @type {any} */ i) => i.scene !== undefined)]]) {
+    body.append(el('h3', 'map-chapter', t(`eggs.items.${key}`)));
+    const grid = el('div', 'egg-items');
+    for (const item of /** @type {any[]} */ (list)) {
+      const missing = itemMissing(item, counts);
+      const btn = el('button', `egg-item${missing ? ' is-locked' : ''}${worn?.id === item.id ? ' is-worn' : ''}`);
+      btn.type = 'button';
+      btn.dataset.item = item.id;
+      btn.disabled = missing > 0;
+      btn.setAttribute('aria-pressed', String(worn?.id === item.id));
+      const img = el('img');
+      img.src = spriteUrl(ctx, item.sprite);
+      img.alt = '';
+      const room = item.scene ? content.scenes[item.scene]?.name : null;
+      const state = missing === 0
+        ? (worn?.id === item.id ? t('eggs.items.holding') : '')
+        : item.scene
+          ? t('eggs.items.lockedScene', { n: missing, room: room ? t(room) : t(`eggs.sceneName.${item.scene}`) })
+          : t('eggs.items.locked', { n: missing });
+      btn.append(img, el('strong', undefined, missing ? t('eggs.unknown') : t(`eggs.item.${item.id}`)), el('span', undefined, state));
+      btn.addEventListener('click', () => {
+        const previous = st.state.hat;
+        st.state.hat = toggleHat(content, st.state.hat, item.id, counts);
+        saveState(ctx);
+        if (st.state.hat && st.state.hat !== previous) ctx.track?.('hat_raised', { id: st.state.hat });
+        renderItems(ctx, body);
+        /** @type {HTMLElement | null} */ (body.querySelector(`[data-item="${item.id}"]`))?.focus();
+      });
+      grid.append(btn);
+    }
+    body.append(grid);
+  }
+}
+
+// ── 圖鑑的分頁與最上面的區塊：別的模組登記（Task FX18） ──
+
+/** @typedef {{ id: string, label: string, render: (ctx: any, body: HTMLElement) => void }} BookPage */
+/** @type {BookPage[]} */
+const extraPages = [];
+/** @type {((ctx: any, opts: { open: boolean }) => Node | null | undefined)[]} */
+const headers = [];
+
+/**
+ * 圖鑑多一個分頁（排在「彩蛋」「道具」後面；同一個 id 後登記的蓋過前面的）。label 是 i18n 的鍵。
+ * @param {BookPage} page
+ */
+export function registerBookPage(page) {
+  if (!page || typeof page.id !== 'string' || typeof page.render !== 'function') return;
+  const at = extraPages.findIndex((p) => p.id === page.id);
+  if (at >= 0) extraPages[at] = page;
+  else extraPages.push(page);
+}
+
+/** 圖鑑最上面（分頁列之上）多一塊，例如收集進度。opts.open：一打開就展開。 @param {(ctx: any, opts: { open: boolean }) => Node | null | undefined} fn */
+export function registerBookHeader(fn) {
+  if (typeof fn === 'function' && !headers.includes(fn)) headers.push(fn);
+}
+
+/** 圖鑑全部的分頁 id（照順序）。 */
+export function bookPageIds() {
+  return ['book', 'items', ...extraPages.map((p) => p.id)];
+}
+
+/**
+ * 打開圖鑑：分頁「彩蛋」「道具」＋登記的分頁（分頁列自己畫在面板裡），最上面是登記的區塊。
+ * @param {Ctx} ctx @param {string} [page] @param {{ summary?: boolean }} [opts] summary：最上面的收集進度一打開就展開（從成就面板過來）
+ */
+export function openBook(ctx, page = 'book', opts = {}) {
+  if (ctx.busy || ctx.dialog.open || ctx.sheet.isOpen) return;
+  ctx.held.clear();
+  const { t } = ctx;
+  /** @type {Node[]} */
+  const top = [];
+  for (const fn of headers) {
+    try {
+      const node = fn(ctx, { open: Boolean(opts.summary) });
+      if (node) top.push(node);
+    } catch (err) {
+      console.error('[eggs] book header', err);
+    }
+  }
+  const tabs = el('div', 'egg-tabs');
+  tabs.setAttribute('role', 'tablist');
+  const pane = el('div', 'egg-pane');
+  const pages = [
+    { id: 'book', label: t('eggs.tab.book'), render: (/** @type {HTMLElement} */ body) => renderBook(ctx, body) },
+    { id: 'items', label: t('eggs.tab.items'), render: (/** @type {HTMLElement} */ body) => renderItems(ctx, body) },
+    ...extraPages.map((p) => ({ id: p.id, label: t(p.label), render: (/** @type {HTMLElement} */ body) => p.render(ctx, body) })),
+  ];
+  const show = (/** @type {string} */ id) => {
+    pane.replaceChildren();
+    pane.dataset.page = id;
+    for (const btn of tabs.children) btn.setAttribute('aria-selected', String(/** @type {HTMLElement} */ (btn).dataset.page === id));
+    pages.find((p) => p.id === id)?.render(pane);
+  };
+  for (const p of pages) {
+    const btn = el('button', 'tab-btn', p.label);
+    btn.type = 'button';
+    btn.dataset.page = p.id;
+    btn.setAttribute('role', 'tab');
+    btn.addEventListener('click', () => show(p.id));
+    tabs.append(btn);
+  }
+  show(pages.some((p) => p.id === page) ? page : 'book');
+  ctx.sheet.showPanel({ kind: 'eggbook', title: t('eggs.bookTitle'), nodes: [...top, tabs, pane], className: 'egg-book' });
+}

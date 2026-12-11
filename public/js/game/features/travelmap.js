@@ -12,7 +12,7 @@ import { fadeTransition } from '../travel.js';
 import { playerKind } from '../progress.js';
 import { musicCues } from './music.js';
 import { festivalNight } from './festival-light.js';
-import { festivalLit, PLAZA } from './plaza.js';
+import { festivalLit, PLAZA } from '../festival-state.js';
 import {
   continueKey, createRun, mapCamera, mapScale, routeLayout, routeOf, routeTrack, seenKey, stationNote, stationStates,
   stillFocus, stillTimeline, travelConfig, travelPlan, travelTimeline, visitedStations, walkerAt,

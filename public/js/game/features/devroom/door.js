@@ -5,7 +5,7 @@
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { defineFeature } from '../../registry.js';
 import { COLORS } from '../../../engine/palette.js';
-import { festivalLit } from '../plaza.js';
+import { festivalLit } from '../../festival-state.js';
 import * as R from '../../devroom.js';
 import { renderAbout } from './about.js';
 import { viewport } from './draw.js';

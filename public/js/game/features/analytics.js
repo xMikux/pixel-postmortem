@@ -5,7 +5,7 @@ import { DRAGON_KIND, KINDS, playerKind, roomSolved } from '../progress.js';
 import { el } from '../../engine/dom.js';
 import { KEY_DIRS } from '../../engine/input.js';
 import { unlockedOf } from './achievements.js';
-import { foundIds, loadState } from './eggs.js';
+import { foundIds, loadState } from '../eggs.js';
 import { FEATS_ID, loadFeats } from './feats.js';
 
 /** @typedef {NonNullable<Content['analytics']>} Config */

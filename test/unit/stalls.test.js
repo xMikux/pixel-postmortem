@@ -8,7 +8,7 @@ import stalls, { collectLine, flyPoint, heldNow, isStallToy, loadStalls, setPriz
 import { heightOf } from '../helpers/spacing.js';
 import features from '../../public/js/game/features/index.js';
 import { sortFeatures } from '../../public/js/game/registry.js';
-import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import { snackObject } from '../../public/js/game/lies.js';
 import { blockers, canStand, isInteractable, nearestInteractable, pickObject, walkRects } from '../../public/js/engine/world.js';
 

@@ -1,4 +1,4 @@
-// 彩蛋與圖鑑（features/eggs.js）：資料檔、放置、找到、存檔、圖鑑計數、37 種稱號、舉道具。
+// 彩蛋與圖鑑（規則 game/eggs.js、發現流程 features/eggs.js）：資料檔、放置、找到、存檔、圖鑑計數、37 種稱號、舉道具。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts, readJson } from '../helpers/content.js';
 import { DENY } from '../helpers/privacy.js';
@@ -7,13 +7,13 @@ import { inspectKey } from '../../public/js/game/save.js';
 import { clampToWalk } from '../../public/js/engine/world.js';
 import { dist } from '../../public/js/engine/geom.js';
 import { labelOf } from '../../public/js/ui/hud.js';
-import eggs, {
+import {
   bareTitle, bookGroups, dragonOnlyIds, earnsTitle, foundAll, eggCounts, eggText, foundIds, itemMissing, loadState, newlyUnlocked,
-  pickNewHat, runnerHit, runnerPaused, sceneEggObjects, toggleHat, unlockedItems, wornItem,
-  HIDDEN_LABEL, hintFrame, runnerArmed, runnerFor,
-} from '../../public/js/game/features/eggs.js';
+  pickNewHat, sceneEggObjects, toggleHat, unlockedItems, wornItem, HIDDEN_LABEL,
+} from '../../public/js/game/eggs.js';
+import eggs, { hintFrame, runnerArmed, runnerFor, runnerHit, runnerPaused } from '../../public/js/game/features/eggs.js';
 import { eggPulse, runnerAt } from '../../public/js/engine/motion.js';
-import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/features/plaza.js';
+import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import features from '../../public/js/game/features/index.js';
 import achievements, { deferredUnlocks, KEEP_KEY, resetToasts } from '../../public/js/game/features/achievements.js';
 import { memoryStorage } from '../helpers/storage.js';

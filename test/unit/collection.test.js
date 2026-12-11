@@ -8,7 +8,7 @@ import collection, {
   collectedAll, collectionProgress, collectionTotal, collectionUnlocks, cratePool, devoteeDone, devoteeSteps, DEVOTEE_STEPS,
   orderRooms, registerAll, toyCollections, WHERE,
 } from '../../public/js/game/features/collection.js';
-import { dragonOnlyIds, eggList } from '../../public/js/game/features/eggs.js';
+import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
 import { prizePools } from '../../public/js/game/prizes.js';
 import { content, dicts } from '../helpers/content.js';

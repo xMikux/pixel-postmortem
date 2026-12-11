@@ -7,7 +7,7 @@ import {
 import stalls, { loadStalls, setPrizeRandom, stallsData } from '../../public/js/game/features/stalls.js';
 import { collectionProgress, collectionTotal } from '../../public/js/game/features/collection.js';
 import { blockers, canStand, footprint, pickObject } from '../../public/js/engine/world.js';
-import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import { heightOf, spriteImage, tapCenter } from '../helpers/spacing.js';
 import { content, dicts, readJson } from '../helpers/content.js';
 

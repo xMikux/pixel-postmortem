@@ -8,7 +8,7 @@ import feature, {
 } from '../../public/js/game/features/event1208.js';
 import features from '../../public/js/game/features/index.js';
 import { sortFeatures } from '../../public/js/game/registry.js';
-import { eggList } from '../../public/js/game/features/eggs.js';
+import { eggList } from '../../public/js/game/eggs.js';
 import { content, dicts, readJson } from '../helpers/content.js';
 
 const event = content.event1208;

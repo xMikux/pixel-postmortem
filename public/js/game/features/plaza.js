@@ -12,8 +12,6 @@ import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effe
 import { FINALE, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
 
 export { pillarBreath } from './plaza-effects.js';
-// 祭典的狀態判斷搬到 ../festival-state.js（CQ1-16）；這裡轉出，給還沒改 import 的模組與測試用。
-export { FESTIVAL_LIT, FESTIVAL_LIT_FLAG, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
 
 const STONE = 'conclusion-stone';
 const RISING_STONE = `${STONE}@rise`;

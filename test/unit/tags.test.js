@@ -1,0 +1,76 @@
+// 字牌（engine/render.js 的 measureTag、tagBox、paintTag、drawChip）：根因的台座編號、「可以避免」，
+// 防守的「已蓋」、牆的磚數牌，以及核心的標籤，共用同一份字型與量法，各自的定位照舊。
+// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，所有呼叫的雜湊要跟共用之前一樣。
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import causes from '../../public/js/game/features/causes.js';
+import defense from '../../public/js/game/features/defense.js';
+import { drawChip, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from '../../public/js/engine/render.js';
+import { createI18n } from '../../public/js/engine/i18n.js';
+import { content, dicts } from '../helpers/content.js';
+import { canvasLog } from '../helpers/canvas-log.js';
+
+const sha = (/** @type {unknown} */ value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+describe('字牌', () => {
+  it('量法：像素字型、左右至少 2、上下至少 1 的留白', () => {
+    const { g } = canvasLog(800);
+    expect(measureTag(g, 'ab', 14, 2)).toEqual({ w: 26, h: 20, padX: 4, padY: 3, textW: 2 * 14 * 0.6 + 0.3 });
+    expect(g.font).toBe(`14px ${PIXEL_FONT_STACK}`);
+    expect(measureTag(g, '', 8, 0.5)).toMatchObject({ padX: 2, padY: 1, h: 10 });
+  });
+
+  it('drawChip 以中心定位：框與字各自取整', () => {
+    const { g, log } = canvasLog(800);
+    drawChip(g, 'ab', 10.3, 20.5, 10, 1, '#000', '#fff');
+    expect(log.filter((call) => call[0] === 'fillRect' || call[0] === 'fillText')).toEqual([
+      ['fillRect', 2, 14, 17, 14], // 字寬 12.3＋左右各 2 → 17；字 10＋上下各 2 → 14
+      ['fillText', 'ab', 10, 21],
+    ]);
+  });
+
+  it('核心標籤（tagBox＋paintTag）畫出來跟原本一樣', () => {
+    const { g, log } = canvasLog(800);
+    for (const s of [1, 1.5, 2, 2.37, 3]) for (const text of ['門', 'Door', '可以避免的錯誤', '']) for (const cx of [10.3, 200.5, 333.7]) {
+      const box = tagBox(g, text, cx, 50.6, Math.max(8, Math.round(7 * s)), s);
+      log.push(['box', box]);
+      paintTag(g, text, box, s > 2 ? { bg: '#111', fg: '#eee' } : undefined);
+    }
+    expect(sha(log)).toBe('8d690d241f69c6ceb677de516eb85ec8db9437739bb001526bd19576a1fce9cf');
+  });
+
+  it('根因與防守的字牌（含牆的磚數牌、手機貼邊）畫出來跟原本一樣', () => {
+    /** @type {Record<string, unknown>} */
+    const out = {};
+    for (const lang of ['zh-TW', 'en']) {
+      const { t } = createI18n(dicts, lang);
+      for (const [w, viewW, camX] of [[1280, 640, 0], [390, 195, 0], [390, 195, 445], [999, 640, 3.3], [1500, 640, -7]]) {
+        const view = /** @type {any} */ ({ viewW, camX, camY: 4.5, now: 1234, reduced: true });
+        const a = canvasLog(w);
+        const pedestals = [1, 2, 3, 4, 5].map((n) => ({ id: `p${n}`, pedestal: n, x: 40 + n * 110, y: 230, lit: n % 2 === 1 }));
+        causes.draw?.(/** @type {any} */ ({ replaying: () => false, game: { inspected: new Set(['causes/revealed']) }, content, visible: pedestals, t }), a.g, view);
+        const b = canvasLog(w);
+        const walls = [
+          { id: 'm1', measure: true, built: true, x: 10, y: 200 },
+          { id: 'm2', measure: true, built: true, x: 620, y: 220 },
+          { id: 'w1', unfinished: true, x: 5, y: 240, hp: 3, maxHp: 12 },
+          { id: 'w2', unfinished: true, x: 630, y: 240, hp: 12, maxHp: 12, cleared: true },
+          { id: 'w3', unfinished: true, x: 300, y: 240, hp: 0, maxHp: 7 },
+        ];
+        defense.draw?.(/** @type {any} */ ({ visible: walls, t }), b.g, view);
+        out[`${lang} ${w}`] = { causes: a.log, defense: b.log };
+      }
+    }
+    expect(sha(out)).toBe('5201f404eb1621e53f2e84a94cd6d70299b2dfd40f8c37db3637254a44c666d0');
+  });
+
+  it('防守不再 import 根因模組；兩邊都從引擎拿字牌', () => {
+    const read = (/** @type {string} */ file) => readFileSync(new URL(`../../public/js/game/features/${file}`, import.meta.url), 'utf8');
+    expect(read('defense.js')).not.toMatch(/from '\.\/causes\.js'/);
+    for (const file of ['defense.js', 'causes.js']) {
+      expect(read(file), file).toMatch(/import \{[^}]*drawChip[^}]*\} from '\.\.\/\.\.\/engine\/render\.js'/);
+      expect(read(file), file).not.toMatch(/Cubic 11/);
+    }
+  });
+});

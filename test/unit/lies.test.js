@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { readFileSync } from 'node:fs';
 import { blockers, canStand, inWalk, nearestInteractable, pickObject } from '../../public/js/engine/world.js';
-import { sceneEggObjects } from '../../public/js/game/features/eggs.js';
+import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import * as L from '../../public/js/game/lies.js';
 import lies from '../../public/js/game/features/lies.js';
 import dragon from '../../public/js/game/features/dragon.js';

@@ -17,7 +17,7 @@ import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { dist, inRectInclusive } from '../../engine/geom.js';
 import { unlock } from './achievements.js';
-import { foundIds, loadState as loadEggs } from './eggs.js';
+import { foundIds, loadState as loadEggs } from '../eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
 import { comboKey, EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { poolItems, savedPrizes } from '../prizes.js';
