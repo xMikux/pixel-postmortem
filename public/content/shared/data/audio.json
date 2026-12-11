@@ -87,7 +87,9 @@
       "card": "/audio/cc0/sfx-coin1.wav",
       "clear": "/audio/original/jingle-clear.flac",
       "fail": "/audio/original/jingle-fail.flac",
-      "replay": "/audio/cc0/sfx-powerup1.wav"
+      "replay": "/audio/cc0/sfx-powerup1.wav",
+      "lantern": "/audio/original/lantern-a.flac",
+      "lantern-end": "/audio/original/lantern-a-end.flac"
     },
     "cues": {
       "intro": "/audio/original/intro-noir.flac",

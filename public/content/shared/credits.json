@@ -448,6 +448,72 @@
       }
     },
     {
+      "id": "original-lantern-a",
+      "kind": "sfx",
+      "file": "/audio/original/lantern-a.flac",
+      "alternateFiles": [
+        "/audio/original/lantern-a-end.flac"
+      ],
+      "title": {
+        "zh-TW": "祭典點燈 A「一對一聲鈴」",
+        "en": "Festival lighting A “A Bell per Pair”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings."
+      }
+    },
+    {
+      "id": "original-lantern-b",
+      "kind": "sfx",
+      "file": "/audio/original/lantern-b.flac",
+      "alternateFiles": [
+        "/audio/original/lantern-b-end.flac"
+      ],
+      "title": {
+        "zh-TW": "祭典點燈候選 B「漫開的琶音」",
+        "en": "Festival lighting candidate B “Spreading Arpeggio”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。點燈音效的候選，目前遊戲裡沒有播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A candidate for the lantern lighting, not played in the game at the moment."
+      }
+    },
+    {
+      "id": "original-lantern-c",
+      "kind": "sfx",
+      "file": "/audio/original/lantern-c.flac",
+      "alternateFiles": [
+        "/audio/original/lantern-c-end.flac"
+      ],
+      "title": {
+        "zh-TW": "祭典點燈候選 C「石燈與鐘」",
+        "en": "Festival lighting candidate C “Stone Lamps and a Bell”"
+      },
+      "author": "xMikux",
+      "copyright": "xMikux",
+      "url": "",
+      "license": "arr",
+      "modified": false,
+      "changes": null,
+      "note": {
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。點燈音效的候選，目前遊戲裡沒有播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A candidate for the lantern lighting, not played in the game at the moment."
+      }
+    },
+    {
       "id": "original-devroom-candle",
       "kind": "music",
       "file": "/audio/original/devroom-candle.flac",

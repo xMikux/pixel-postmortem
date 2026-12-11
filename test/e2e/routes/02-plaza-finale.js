@@ -5,6 +5,7 @@ import {
 } from '../harness.js';
 import { content, dicts } from '../../helpers/content.js';
 import { lookup } from '../../../public/js/engine/i18n.js';
+import { LIGHTUP_MS, SKIP_ARM_MS, SKIP_FAST_MS } from '../../../public/js/game/features/festival-light.js';
 
 const objects = content.scenes.sanctum.objects;
 const pillars = objects.filter((obj) => obj.zt);
@@ -67,6 +68,52 @@ const waitForTravel = (page, to, mode) => page.waitForFunction(([room, type]) =>
 }, [to, mode]);
 
 const waitForFestival = (page, phase) => page.waitForFunction((wanted) => globalThis.pixelRpg.state.festival.phase === wanted, phase);
+const festivalState = (page) => page.evaluate(() => globalThis.pixelRpg.state.festival);
+const nextFrame = (page) => page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => resolve(globalThis.pixelRpg.state.festival)); }));
+
+/**
+ * 每一幀記下廣場畫面的平均亮度（畫布縮成 64×36）、點燈的階段與是否快轉，用來確認點燈不會一幀換整張圖。
+ * 要在下山之前裝上。
+ */
+const watchLight = (page) => page.evaluate(() => {
+  const rec = /** @type {any[]} */ ([]);
+  globalThis.lightFrames = rec;
+  const small = document.createElement('canvas');
+  small.width = 64;
+  small.height = 36;
+  const g = small.getContext('2d', { willReadFrequently: true });
+  const loop = (now) => {
+    const s = globalThis.pixelRpg?.state;
+    if (s?.scene === 'plaza') {
+      g.drawImage(document.querySelector('#game'), 0, 0, 64, 36);
+      const d = g.getImageData(0, 0, 64, 36).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      rec.push({ t: now, luma: sum / (d.length / 4), phase: s.festival?.phase, fast: s.festival?.fast, dialog: Boolean(s.dialog) });
+    }
+    if (rec.length < 2000) requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+});
+
+/** 點燈開始到完成後幾幀：相鄰兩幀的亮度差都小於 3（瞬間全亮時是 11～16）。 @param {string} what */
+async function checkSmooth(page, what) {
+  const frames = await page.evaluate(() => globalThis.lightFrames);
+  const start = frames.findIndex((f) => f.phase === 'lighting');
+  const lit = frames.findIndex((f) => f.phase === 'lit');
+  check(start >= 0 && lit > start, `${what}：有經過點燈`);
+  let worst = 0;
+  let where = '';
+  for (let i = start + 1; i <= Math.min(frames.length - 1, lit + 3); i++) {
+    const step = Math.abs(frames[i].luma - frames[i - 1].luma);
+    if (step > worst) {
+      worst = step;
+      where = `點燈後 ${Math.round(frames[i].t - frames[start].t)}ms，${frames[i].phase}${frames[i].fast ? '（快轉）' : ''}`;
+    }
+  }
+  check(worst < 3, `${what}：相鄰兩幀的亮度差小於 3（最大 ${worst.toFixed(2)}，${where}）`);
+  return frames;
+}
 
 /** 數對話框打開幾次（hidden 拿掉就算一次），用來確認歡迎的話只說一次。 */
 const countDialogs = (page) => page.evaluate(() => {
@@ -167,6 +214,11 @@ async function checkMissing(browser, url, outDir) {
   }
 }
 
+/**
+ * 點燈中的輸入：開頭 0.5 秒只被吃掉；之後第一下快轉 0.4 秒；快轉中再一下立刻結束（twice）。
+ * 減少動態（reduced）一樣經過點燈，0.9 秒淡入完才說歡迎的話。
+ * @param {'pointer' | 'keyboard' | 'twice' | 'reduced'} skip
+ */
 async function skipLights(browser, url, skip) {
   const save = makeSave({ scene: 'sanctum', pos: [320, 310], cards: 'all',
     inspected: ['visited/plaza', 'sanctum/__enter', 'sanctum/finale'],
@@ -180,12 +232,40 @@ async function skipLights(browser, url, skip) {
     await tryLeave(page, 'door');
     await readLetter(page, '', '', { first: '首先，謝謝你玩這個遊戲！' });
     await countDialogs(page);
+    await watchLight(page);
     await clickObject(page, back.id);
     await waitScene(page, 'plaza');
+    // 點燈中點籤筒：只能跳過點燈，不能同時抽籤
+    const press = () => (skip === 'pointer' ? clickObject(page, omikuji) : page.keyboard.press('Space'));
     if (skip !== 'reduced') {
       await waitForFestival(page, 'lighting');
-      if (skip === 'keyboard') await page.keyboard.press('Space');
-      else await clickObject(page, omikuji); // 點燈中點籤筒：只能跳過點燈，不能同時抽籤
+      await press();
+      await page.waitForTimeout(300);
+      check((await festivalState(page)).phase === 'lighting' && !(await festivalState(page)).fast, `${skip}：開頭 0.5 秒內的那一下只被吃掉，不跳過`);
+      check(!(await readSaveData(page)).inspected.includes('plaza/stall-omikuji'), `${skip}：被吃掉的那一下沒有抽籤`);
+      await page.waitForFunction((armed) => globalThis.pixelRpg.state.festival.progress > armed, (SKIP_ARM_MS + 100) / LIGHTUP_MS);
+      const pressedAt = await page.evaluate(() => performance.now());
+      await press();
+      const fast = await festivalState(page);
+      check(fast.fast || fast.phase === 'lit', `${skip}：保護時間過後按一下開始快轉`);
+      if (skip === 'twice') {
+        check(fast.phase === 'lighting', 'twice：第一下只是快轉');
+        await page.keyboard.press('Space');
+        check((await nextFrame(page)).phase === 'lit', 'twice：快轉中再按一下，下一幀就點亮');
+      } else {
+        await waitForFestival(page, 'lit');
+        const frames = await checkSmooth(page, `${skip} 快轉`);
+        const litAt = frames.find((f) => f.phase === 'lit').t;
+        check(litAt - pressedAt <= SKIP_FAST_MS + 200, `${skip}：快轉 ${Math.round(litAt - pressedAt)}ms 內點亮（上限 ${SKIP_FAST_MS + 200}）`);
+      }
+    } else {
+      await waitForFestival(page, 'lit');
+      const frames = await checkSmooth(page, '減少動態');
+      const arrived = frames[0].t;
+      const lit = frames.find((f) => f.phase === 'lit').t;
+      check(lit - arrived >= 800 && lit - arrived <= 1200, `減少動態：到場後 ${Math.round(lit - arrived)}ms 點亮（0.8～1.2 秒）`);
+      const said = frames.find((f) => f.dialog)?.t;
+      check(said === undefined || said >= lit, '減少動態：歡迎的話在點亮之後才出現');
     }
     await waitForFestival(page, 'lit');
     await checkWelcome(page); // 跳過點燈的那一下不會連帶關掉歡迎的話
@@ -330,12 +410,15 @@ export default {
       await investigateObject(page, stone.id);
       check(await closeSheet(page) === 3, '再次調查結論碑可以重看結論、反思和謝幕');
       await countDialogs(page);
+      await watchLight(page);
       await clickObject(page, back.id);
       await waitScene(page, 'plaza');
       await waitForFestival(page, 'lighting');
       check(!(await page.locator('#dialogue').isVisible()), '點燈中還沒有歡迎的話');
+      await page.waitForFunction(() => globalThis.pixelRpg.state.festival.progress >= 0.6);
       await shot(page, outDir, 'plaza-05-lighting');
       await waitForFestival(page, 'lit');
+      await checkSmooth(page, '正常跑完');
       await page.waitForFunction(() => globalThis.pixelRpg.state.fx.ambient > 0);
       check(/祭典開始/.test((await page.locator('#toast').textContent()) ?? ''), '點燈完成後才提示祭典開始');
       check((await readSaveData(page)).inspected.includes('plaza/festival-lit'), '點燈旗標寫入存檔');
@@ -351,6 +434,6 @@ export default {
     await touchStone(browser, url, outDir);
     await blockedMobile(browser, url, outDir);
     await welcomeMobile(browser, url, outDir);
-    for (const skip of ['pointer', 'keyboard', 'reduced']) await skipLights(browser, url, skip);
+    for (const skip of /** @type {const} */ (['pointer', 'keyboard', 'twice', 'reduced'])) await skipLights(browser, url, skip);
   },
 };

@@ -1,16 +1,20 @@
 // @ts-check
-// 功能模組：音樂與音效。依場景（與是否重播中）換背景音樂，在拿到證據卡、過關、失敗、按選單時放音效。
+// 功能模組：音樂與音效。依場景（與是否重播中）換背景音樂，在拿到證據卡、過關、失敗、按選單、祭典點燈時放音效。
 // 播放與規則在 ../audio.js（純函式＋可注入假 Web Audio 的播放器）；這裡只負責接線、設定面板裡的音量那一段（`settings` 掛鉤）與「關於」裡的素材來源。
-// 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗）。
+// 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗、祭典點燈）。
 // 瀏覽器要使用者互動過才能出聲：第一次點擊或按鍵之後才建立 AudioContext 開始播。
 /** @import { Ctx, Snapshot, Translate } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { createAudioEngine, defaultSettings, normalizeSettings, roundVolume, selectTrack } from '../../engine/audio.js';
+import { festivalLit, PLAZA } from '../festival-state.js';
+import { lightupStatus } from './festival.js';
 
 export const ID = 'music';
 // 互動手勢：手機的觸控 pointerdown 不算「使用者啟用」（只有 pointerup／touchend／click 算），所以這幾種都要聽；
 // 沒到 running 之前每一次都會再呼叫 resume()（見 engine/audio.js 的 unlock）。
 const GESTURES = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'];
+/** 點燈快轉時，整段的點燈音效在這麼久內淡出（音效不跟著加速）。 */
+export const LANTERN_FADE_MS = 150;
 
 /** credits.json 裡的欄位可以是一個字串（所有語言一樣），也可以是 { 'zh-TW': …, en: … }。 @param {any} value @param {string} lang */
 export function pickText(value, lang) {
@@ -149,6 +153,10 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
   let sheetSeen = /** @type {string | null} */ (null);
   /** @type {string | null} */ let nextTrack = null;
   /** @type {string | null} */ let pendingPreload = null;
+  /** @type {{ stop: (ms?: number) => void } | null} 正在播的整段點燈音效 */ let lantern = null;
+  let lightingSeen = false;
+  let fastSeen = false;
+  let litSeen = false;
 
   /** 預抓排在主線下一站的曲子；支線用出口預測。 @param {Ctx} ctx @param {string} sceneId @param {boolean} replaying */
   function predictTrack(ctx, sceneId, replaying) {
@@ -325,7 +333,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
   }
 
   // ── 事件音效 ──
-  /** 盯著狀態有沒有變：拿到證據卡、過關、失敗。（核心沒有這些事件的掛鉤，用每幀比對，不用改核心。） @param {Ctx} ctx */
+  /** 盯著狀態有沒有變：拿到證據卡、過關、失敗、祭典點燈。（核心沒有這些事件的掛鉤，用每幀比對，不用改核心。） @param {Ctx} ctx */
   function watchEvents(ctx) {
     if (!engine) return;
     const cards = ctx.game.cards.length;
@@ -340,6 +348,39 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
       else if (sheet === 'egg') void engine.play('card');
       sheetSeen = sheet;
     }
+    watchLightup(ctx);
+  }
+
+  /**
+   * 祭典廣場點燈：開始時放整段點燈音效（對齊動畫的時間軸）；快轉時淡出整段；
+   * 快轉或減少動態結束時只放最後一亮的短音。正常播完不另外放（整段本來就收在最後一亮）。
+   * @param {Ctx} ctx
+   */
+  function watchLightup(ctx) {
+    if (!engine) return;
+    const light = lightupStatus();
+    if (light.lighting && !lightingSeen && !light.reduced) {
+      lantern?.stop(LANTERN_FADE_MS);
+      lantern = engine.voice('lantern', { since: light.startedAt });
+    }
+    const fast = light.lighting && light.fast;
+    if (fast && !fastSeen) stopLantern();
+    const lit = festivalLit(ctx.game.inspected);
+    if (lit && !litSeen && lightingSeen) {
+      if (light.reduced || light.fast) {
+        stopLantern();
+        void engine.play('lantern-end');
+      }
+      lantern = null;
+    }
+    lightingSeen = light.lighting;
+    fastSeen = fast;
+    litSeen = lit;
+  }
+
+  function stopLantern() {
+    lantern?.stop(LANTERN_FADE_MS);
+    lantern = null;
   }
 
   return defineFeature({
@@ -409,6 +450,14 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
         cardCount = ctx.game.cards.length;
         wonSeen = Boolean(ctx.game.replay?.wonAt);
         sheetSeen = ctx.sheet.kind ?? null;
+        // 載入已點燈的存檔不放點燈音效
+        litSeen = festivalLit(ctx.game.inspected);
+        lightingSeen = false;
+        fastSeen = false;
+      }
+      if (sceneId === PLAZA && !festivalLit(ctx.game.inspected)) {
+        engine.warm('lantern');
+        engine.warm('lantern-end');
       }
       nextTrack = predictTrack(ctx, sceneId, replaying);
       if (!nextTrack) {
@@ -423,6 +472,8 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
 
     /** 回標題：放標題的曲子。 */
     onStop() {
+      stopLantern();
+      lightingSeen = fastSeen = false;
       nextTrack = pendingPreload = null;
       engine?.prefetch(null);
       engine?.select(selectTrack(audio, null));

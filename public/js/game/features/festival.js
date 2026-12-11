@@ -7,7 +7,9 @@ import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { continueKey } from '../travelmap.js';
 import { FESTIVAL_LIT, festivalLit, FINALE_FLAG, PLAZA, SANCTUM } from '../festival-state.js';
-import { drawFestivalNight, LIGHTUP_MS, stallBrightness } from './festival-light.js';
+import {
+  drawFestivalNight, fastFrame, LIGHTUP_MS, LIGHTUP_REDUCED_MS, lightupFrame, objectAlpha, SKIP_ARM_MS, SKIP_FAST_MS,
+} from './festival-light.js';
 
 const ADMIN = 'festival-admin';
 const DURING_LIGHTUP = 'festival-arrival';
@@ -21,8 +23,21 @@ let tookShrineDoor = false;
 let welcomePending = false;
 /** @type {number | null} */
 let lightAt = null;
+// 開始點燈時是不是減少動態；中途切換設定不改這一次的播法
+let lightReduced = false;
+/** @type {number | null} 開始快轉的時間 */
+let fastAt = null;
+// 開始快轉時已經播到哪（毫秒）
+let fastFrom = 0;
 /** @type {AbortController | null} */
 let skipInput = null;
+/** 給音效看的：這一次（或上一次）點燈的播法。 */
+const status = { lighting: false, reduced: false, fast: false, startedAt: 0 };
+
+/** 點燈中、還有最近一次點燈是怎麼播的（減少動態、有沒有快轉）。 */
+export function lightupStatus() {
+  return status;
+}
 
 /** @param {Ctx} ctx */
 function reset(ctx) {
@@ -30,7 +45,25 @@ function reset(ctx) {
   skipInput?.abort();
   skipInput = null;
   lightAt = null;
+  fastAt = null;
+  fastFrom = 0;
+  lightReduced = false;
+  status.lighting = false;
   tookShrineDoor = false;
+}
+
+/** 點燈開始後播到哪（毫秒）；快轉時剩下的在 SKIP_FAST_MS 內走完。 @param {number} now */
+function elapsedAt(now) {
+  if (lightAt === null) return -1;
+  if (fastAt === null) return now - lightAt;
+  const total = lightReduced ? LIGHTUP_REDUCED_MS : LIGHTUP_MS;
+  return Math.min(total, fastFrom + (now - fastAt) * (total - fastFrom) / SKIP_FAST_MS);
+}
+
+/** 這一刻要畫的點燈畫面。 @param {number} now */
+function frameAt(now) {
+  if (fastAt === null) return lightupFrame(elapsedAt(now), lightReduced);
+  return fastFrame(fastFrom, (now - fastAt) / SKIP_FAST_MS, lightReduced);
 }
 
 /** @param {Ctx} ctx */
@@ -54,22 +87,31 @@ function welcome(ctx) {
 
 /** @param {Ctx} ctx @param {number} now */
 function begin(ctx, now) {
-  if (ctx.reduced()) { finish(ctx); return; }
   lightAt = now;
+  lightReduced = ctx.reduced();
+  Object.assign(status, { lighting: true, reduced: lightReduced, fast: false, startedAt: now });
   ctx.busy = true;
   ctx.held.clear();
   skipInput = new AbortController();
   const options = { capture: true, signal: skipInput.signal };
-  /** @param {Event} event */
-  const skip = (event) => {
+  // 跳過的那一下一律攔下，不能同時抽籤或關掉對話。開頭一小段只吃掉；之後第一下快轉，快轉中（或減少動態）再一下立刻結束。
+  /** @param {Event} event @param {boolean} counts */
+  const skip = (event, counts) => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    finish(ctx);
+    const at = performance.now();
+    if (!counts || lightAt === null || at - lightAt < SKIP_ARM_MS) return;
+    if (fastAt !== null || lightReduced) { finish(ctx); return; }
+    fastFrom = elapsedAt(at);
+    fastAt = at;
+    status.fast = true;
   };
   globalThis.addEventListener('keydown', (event) => {
-    if (continueKey(event)) skip(event);
+    // 按住不放的重複按鍵也吃掉，但不算一下
+    if (continueKey(event)) skip(event, true);
+    else if (event.repeat && continueKey({ key: event.key })) skip(event, false);
   }, options);
-  ctx.canvas.addEventListener('pointerdown', skip, options);
+  ctx.canvas.addEventListener('pointerdown', (event) => skip(event, true), options);
 }
 
 /** @param {SceneObject[]} list */
@@ -133,7 +175,7 @@ export default defineFeature({
   tick(ctx, { now, frozen }) {
     welcome(ctx);
     if (lightAt !== null) {
-      if (now - lightAt >= LIGHTUP_MS || ctx.reduced()) finish(ctx);
+      if (frameAt(now).done) finish(ctx);
       return;
     }
     if (!frozen && hasArrived(ctx) && !festivalLit(ctx.game.inspected)) begin(ctx, now);
@@ -142,25 +184,30 @@ export default defineFeature({
   /** @param {Ctx} ctx @param {DrawView} view */
   drawOptions(ctx, view) {
     if (festivalLit(ctx.game.inspected)) return view;
-    const elapsed = lightAt === null ? -1 : view.now - lightAt;
-    const alpha = stallBrightness(elapsed);
-    // 先只畫淡入的攤位，直到點燈結束才把物件加回互動清單和碰撞。
+    const frame = frameAt(view.now);
+    // 先只畫淡入的攤位（光圈碰到才浮現），直到點燈結束才把物件加回互動清單和碰撞。
     const objects = [...(view.objects ?? ctx.visible)];
-    if (alpha > 0) {
-      objects.push(...ctx.game.scene.objects.filter((obj) => !PREP_OBJECTS.has(obj.id))
-        .map((obj) => ({ ...obj, alpha, hideLabel: true })));
+    for (const obj of ctx.game.scene.objects) {
+      if (PREP_OBJECTS.has(obj.id)) continue;
+      const alpha = objectAlpha(frame, obj);
+      if (alpha > 0) objects.push({ ...obj, alpha, hideLabel: true });
     }
     return {
       ...view, objects, bgFxOff: true, focus: lightAt === null ? view.focus : null,
-      backgroundLayer: (g, bg, area) => drawFestivalNight(g, bg, area, elapsed),
+      backgroundLayer: (g, bg, area) => drawFestivalNight(g, bg, area, frame),
     };
   },
 
   /** @param {Ctx} ctx @param {Record<string, any>} snap */
   snapshot(ctx, snap) {
+    const total = lightReduced ? LIGHTUP_REDUCED_MS : LIGHTUP_MS;
     return { ...snap, festival: {
       started: ctx.game.inspected.has(FINALE_FLAG),
       phase: festivalLit(ctx.game.inspected) ? 'lit' : lightAt === null ? 'preparing' : 'lighting',
+      // 給自動化測試對時間用（不是存檔）：點燈播到哪（0～1）、是不是在快轉
+      progress: lightAt === null ? null : Math.min(1, Math.max(0, elapsedAt(performance.now()) / total)),
+      fast: fastAt !== null,
+      reduced: lightAt === null ? null : lightReduced,
     } };
   },
 });

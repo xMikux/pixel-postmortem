@@ -476,6 +476,72 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     },
 
     /**
+     * 放一個比較長、可以中途淡出的音效（點燈）：走「音效」的音量與靜音，不壓低背景音樂。
+     * `since` 是動畫開始的時間（performance.now）：音檔載入花的時間會跳過，聲音跟畫面同一個起點。
+     * @param {string} name audio.sfx 裡的名字 @param {{ since?: number }} [opts]
+     * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
+     */
+    voice(name, { since } = {}) {
+      /** @type {any} */ let source = null;
+      /** @type {any} */ let gain = null;
+      let stopped = false;
+      const handle = {
+        get playing() { return Boolean(source) && !stopped; },
+        /** 淡出後停掉（ms＝淡出長度）。 */
+        stop(ms = 0) {
+          if (stopped) return;
+          stopped = true;
+          if (!source) return;
+          const now = ctx.currentTime;
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          if (ms > 0) gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
+          else gain.gain.setValueAtTime(0, now);
+          try { source.stop(now + ms / 1000); } catch { /* 已經停了 */ }
+        },
+        ready: Promise.resolve(false),
+      };
+      const file = audio.sfx?.[name];
+      if (!file || ctx?.state !== 'running') return handle;
+      handle.ready = (async () => {
+        try {
+          if (!sounds.has(file)) sounds.set(file, decode(file));
+          const buffer = await sounds.get(file);
+          if (stopped || ctx.state !== 'running') return false;
+          const offset = since == null ? 0 : Math.max(0, (clock.now() - since) / 1000);
+          if (offset >= buffer.length / buffer.sampleRate) return false;
+          source = ctx.createBufferSource();
+          gain = ctx.createGain();
+          source.buffer = buffer;
+          source.connect(gain);
+          gain.connect(sfxBus);
+          gain.gain.setValueAtTime(1, ctx.currentTime);
+          source.onended = () => {
+            source.disconnect();
+            gain.disconnect();
+            stopped = true;
+          };
+          source.start(ctx.currentTime, offset);
+          return true;
+        } catch (error) {
+          sounds.delete(file);
+          warn(name, error);
+          return false;
+        }
+      })();
+      return handle;
+    },
+
+    /** 先下載、解碼一個音效（audio.sfx 裡的名字），之後 play／voice 不用等。 @param {string} name */
+    warm(name) {
+      const file = audio.sfx?.[name];
+      if (!file || ctx?.state !== 'running' || sounds.has(file)) return;
+      const loading = decode(file);
+      sounds.set(file, loading);
+      void loading.catch((error) => { sounds.delete(file); warn(name, error); });
+    },
+
+    /**
      * 一次性的音樂片段（開場、過場的循環段與收尾）：走「音樂」的音量與靜音，不受音效壓低影響。
      * 整段照原樣播（不剪頭尾靜音，循環段才不會有接縫）。沒解鎖、音樂靜音、分頁藏著就安靜地不播，也不下載。
      * `since` 是動畫開始的時間（performance.now）：音檔載入花的時間會跳過，聲音跟畫面同一個起點。

@@ -5,6 +5,7 @@
 // 過關選 solved（破案），失敗另做一個跟它成對的；
 // 其他候選（開場 A、B，過場 tick、hop，過關 fanfare、chime）落選，放開發者小房間。
 // 開發者小房間用 C（燭光與草稿），A、B 留給點唱機。
+// 祭典廣場點燈做了 A、B、C 三個候選，網站先接 A，B、C 的檔一起產生、方便之後換。
 // 授權：這支程式是程式碼（MIT）；它產生的音檔跟自製美術一樣 All rights reserved（見 ASSETS-LICENSE.md）。
 //
 // 開場的時間點對齊 introTimeline([5,10])（public/js/game/intro.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
@@ -408,6 +409,124 @@ function themeC() {
   });
 }
 
+// ── 祭典廣場點燈（三個候選）──
+// 時間點照 lightupFrame（public/js/game/features/festival-light.js）：改那邊的時間軸要回來一起改。
+//   石燈 150ms 起每 120ms 一盞（4 盞）；紙燈籠 700ms 起每 150ms 一對（9 對）；光圈 1000..3200；最後一亮 3200..3600。
+// 每個候選分成「整段」與「最後一亮」兩份：整段在點燈開始時播；快轉、減少動態只放最後一亮（-end）。兩份用同一個增益。
+const LIT = {
+  stones: [0, 1, 2, 3].map((i) => 150 + i * 120),
+  pairs: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((j) => 700 + j * 150),
+  wave: [1000, 3200],
+  pulse: 3200,
+};
+// C 大調五聲音階（C D E G A），祭典的明亮感
+const PENTA = ['C', 'D', 'E', 'G', 'A'];
+/** 五聲音階上第 k 個音（從 base 八度的 C 起算）。 */
+const penta = (k, base = 4) => `${PENTA[((k % 5) + 5) % 5]}${base + Math.floor(k / 5)}`;
+
+/** 小鈴：三角波的本音＋很輕的高八度細方波，快起、先掉一截再慢慢收。 */
+function bell(b, at, n, { vol = 0.3, ring = 380, shimmer = 0.035 } = {}) {
+  tone(b, { at, dur: 90, freq: hz(n), wave: 'tri', vol, a: 2, d: 80, s: 0.45, r: ring });
+  tone(b, { at, dur: 40, freq: hz(n) * 2, duty: 0.125, vol: shimmer, a: 1, d: 35, s: 0.3, r: ring * 0.5 });
+}
+
+/** 慢慢浮上來的長音（給光圈漫開的那一段墊底）。 */
+const swell = (b, at, dur, n, vol, o = {}) =>
+  tone(b, { at, dur, freq: hz(n), wave: 'tri', vol, a: dur * 0.8, d: 1, s: 1, r: 160, ...o });
+
+const LANTERN = {
+  // A：每盞石燈、每對燈籠一聲小鈴，沿五聲音階往上走（帶一聲很輕的回音）；最後一亮時一個和弦
+  a: {
+    body(b) {
+      const notes = [...LIT.stones, ...LIT.pairs].map((at, k) => [at, penta(k, 4)]);
+      notes.forEach(([at, n], k) => {
+        bell(b, at, n, { vol: k < 4 ? 0.26 : 0.22 });
+        bell(b, at + 330, n, { vol: 0.07, shimmer: 0.01 });
+      });
+      swell(b, 1900, 1300, 'G3', 0.12);
+      swell(b, 2300, 900, 'E4', 0.06);
+    },
+    end(b, at) {
+      thump(b, at, NOTE('C3'), { vol: 0.05 });
+      chord(b, at, 380, [NOTE('C4'), NOTE('G4'), NOTE('E5'), NOTE('C6')], { vib: 0.1, vol: 0.055, r: 560, duty: 0.25 });
+      bell(b, at, 'G5', { vol: 0.22, ring: 600 });
+      bell(b, at + 60, 'C6', { vol: 0.16, ring: 600 });
+      tone(b, { at, dur: 380, freq: hz('C3'), wave: 'tri', vol: 0.26, a: 2, d: 100, s: 0.6, r: 520 });
+    },
+  },
+  // B：石燈四聲很輕；光圈漫開時一條連續上升的柔和琶音（越往上越亮）；最後一個長音
+  b: {
+    body(b) {
+      LIT.stones.forEach((at, i) => bell(b, at, penta(i, 4), { vol: 0.16, ring: 260, shimmer: 0.015 }));
+      const [from, to] = LIT.wave;
+      // 22 個音、每 100ms 一個，兩步上一步下地往上滾：C4 一路到 E6
+      const steps = 22;
+      for (let k = 0; k < steps; k++) {
+        const at = from + (k * (to - from)) / steps;
+        const p = k / (steps - 1);
+        const n = penta(Math.floor(k / 2) + (k % 2) * 2, 4);
+        tone(b, { at, dur: 70, freq: hz(n), duty: 0.25, vol: 0.03 + 0.035 * p, a: 6, d: 60, s: 0.4, r: 160 });
+        tone(b, { at, dur: 70, freq: hz(n), wave: 'tri', vol: 0.12 + 0.08 * p, a: 6, d: 60, s: 0.5, r: 160 });
+      }
+      swell(b, from, to - from, 'C3', 0.18);
+    },
+    end(b, at) {
+      tone(b, { at, dur: 520, freq: hz('C6'), duty: 0.25, vol: 0.075, a: 4, d: 120, s: 0.6, r: 420, vib: 0.12, vibTiming: { hz: 5, attack: 250 } });
+      tone(b, { at, dur: 520, freq: hz('C5'), wave: 'tri', vol: 0.3, a: 4, d: 120, s: 0.6, r: 420 });
+      tone(b, { at, dur: 520, freq: hz('C3'), wave: 'tri', vol: 0.24, a: 4, d: 120, s: 0.6, r: 420 });
+    },
+  },
+  // C：音最少：石燈四聲，光圈漫開時一陣很輕的風，最後一亮時一聲像鐘的長音
+  c: {
+    body(b) {
+      ['E5', 'G5', 'A5', 'C6'].forEach((n, i) => bell(b, LIT.stones[i], n, { vol: 0.24, ring: 500 }));
+      const [from, to] = LIT.wave;
+      whoosh(b, from, to - from, 0.018);
+    },
+    end(b, at) {
+      // 鐘：低音三角波稍微往下沉，上面疊五度與高八度的細方波，慢慢散掉
+      tone(b, { at, dur: 30, freq: hz('C4'), wave: 'tri', vol: 0.36, a: 2, d: 25, s: 0.8, r: 880, slide: 0 });
+      tone(b, { at, dur: 30, freq: hz('C3'), wave: 'tri', vol: 0.22, a: 2, d: 25, s: 0.8, r: 860, slide: -0.3 });
+      tone(b, { at, dur: 30, freq: hz('G5'), duty: 0.125, vol: 0.045, a: 1, d: 25, s: 0.6, r: 600, vib: 0.08 });
+      tone(b, { at, dur: 30, freq: hz('C6'), duty: 0.125, vol: 0.035, a: 1, d: 25, s: 0.6, r: 500 });
+      tone(b, { at, dur: 12, freq: 1, wave: 'noise', noisePeriod: 3, vol: 0.05, a: 1, d: 10, s: 0, r: 8 });
+    },
+  },
+};
+const LANTERN_END_MS = 950;
+
+/** 去掉方波帶來的直流偏移（一階高通，約 20 Hz）。 */
+function dcBlock(buf) {
+  const k = Math.exp((-2 * Math.PI * 20) / SR);
+  let x1 = 0; let y1 = 0;
+  for (let i = 0; i < buf.length; i++) { const x = buf[i]; const y = x - x1 + k * y1; x1 = x; y1 = y; buf[i] = y; }
+  return buf;
+}
+
+/** 最響的一段（ms 長的視窗）的 RMS。 */
+function loudestRms(buf, ms) {
+  const w = Math.round((ms / 1000) * SR);
+  let acc = 0; let best = 0;
+  for (let i = 0; i < buf.length; i++) {
+    acc += buf[i] * buf[i];
+    if (i >= w) acc -= buf[i - w] * buf[i - w];
+    best = Math.max(best, acc);
+  }
+  return Math.sqrt(best / w);
+}
+
+function lanternFull(v) {
+  const b = makeBuf(LIT.pulse + LANTERN_END_MS);
+  v.body(b);
+  v.end(b, LIT.pulse);
+  return tailFade(dcBlock(b));
+}
+function lanternEnd(v) {
+  const b = makeBuf(LANTERN_END_MS);
+  v.end(b, 0);
+  return tailFade(dcBlock(b));
+}
+
 const dir = process.argv[2] ?? 'audio-source/original';
 mkdirSync(dir, { recursive: true });
 const out = (name, data) => { writeFileSync(join(dir, `${name}.wav`), data); console.log(join(dir, `${name}.wav`)); };
@@ -442,3 +561,13 @@ const musicbox = themeB();
 out('devroom-candle', toWav(candle, 0.66 / peakOf(candle)));
 out('reject-devroom-workshop', toWav(workshop, 0.8 / peakOf(workshop)));
 out('reject-devroom-musicbox', toWav(musicbox, 0.8 / peakOf(musicbox)));
+
+// 祭典廣場點燈：網站接 A；B、C 留著方便之後換。每個候選的整段與最後一亮用同一個增益：
+// 最響的 400ms 對齊約 -17 dBFS RMS（過關音效約 -16 dBFS，但它會壓低背景音樂，點燈不壓），峰值最多 -1 dBFS。
+for (const [key, v] of Object.entries(LANTERN)) {
+  const full = lanternFull(v);
+  const end = lanternEnd(v);
+  const lanternGain = Math.min(0.141 / loudestRms(full, 400), 0.89 / peakOf(full), 0.89 / peakOf(end));
+  out(`lantern-${key}`, toWav(full, lanternGain));
+  out(`lantern-${key}-end`, toWav(end, lanternGain));
+}

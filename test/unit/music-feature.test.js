@@ -14,7 +14,7 @@ function fakeCtx({ ext, lang = 'zh-TW' } = {}) {
   const i18n = createI18n(dicts, lang);
   const ctx = {
     content, t: i18n.t, i18n,
-    game: { cards: [], replay: null },
+    game: { cards: [], replay: null, inspected: new Set(), sceneId: 'lobby' },
     sheet: { kind: null },
     getSave: store.get,
     setSave: store.set,
