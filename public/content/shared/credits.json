@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/credits.schema.json",
   "version": 1,
-  "sourceUrl": "",
+  "sourceUrl": "https://github.com/xMikux/pixel-postmortem",
   "licenses": {
     "cc0": {
       "name": "CC0 1.0",
