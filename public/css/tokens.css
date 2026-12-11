@@ -4,6 +4,13 @@
   src: url("/fonts/Cubic_11.woff2") format("woff2");
   font-display: swap;
 }
+/* 標題 h1 專用：只有 game.title 用到的字（scripts/title-font.sh 產生，約 1.4 KB、預先載入），
+   標題第一幀就是像素字，不必等完整字型。檔案很小，等它的時候先不畫字，避免閃一下系統字型。 */
+@font-face {
+  font-family: "Cubic 11 Title";
+  src: url("/fonts/Cubic_11-title.woff2") format("woff2");
+  font-display: block;
+}
 
 :root {
   --ink: #1a1c2c;     /* 底色、外框 */

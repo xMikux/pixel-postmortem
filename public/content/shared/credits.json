@@ -699,6 +699,25 @@
       "license": "ofl",
       "modified": false,
       "changes": null
+    },
+    {
+      "id": "cubic-11-title",
+      "kind": "font",
+      "file": "/fonts/Cubic_11-title.woff2",
+      "licenseFile": "/fonts/Cubic_11-LICENSE.txt",
+      "title": {
+        "zh-TW": "俐方體 11 號（Cubic 11）標題用子集",
+        "en": "Cubic 11 (title subset)"
+      },
+      "author": "ACh-K",
+      "copyright": "M+ FONTS PROJECT (2005); COZ (2002-2004)",
+      "url": "https://github.com/ACh-K/Cubic-11",
+      "license": "ofl",
+      "modified": true,
+      "changes": {
+        "zh-TW": "只留下標題「Pixel Postmortem」用到的字元，讓標題畫面不必等完整字型；同樣採 SIL OFL 1.1",
+        "en": "subset to the characters of the title \"Pixel Postmortem\" so the title screen does not wait for the full font. Same SIL OFL 1.1 license"
+      }
     }
   ]
 }

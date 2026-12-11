@@ -5,7 +5,7 @@ import { el } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { ACH, isDragon, room, S, store, stored } from './state.js';
-import { button, fmtDate, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
+import { button, decodedImage, fmtDate, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
 
 /**
  * 可以左右翻的圖頁（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌、相框正面）。
@@ -63,10 +63,20 @@ export function pager(ctx, exhibit, opts) {
   }
 
   const pages = () => sets[setIndex].pages;
+  /** 最後一次要顯示的頁：圖還在解碼時又翻頁，舊的那張解完就不換上去。 */
+  let wanted = /** @type {any} */ (null);
+  let dim = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
 
-  /** @param {number} index */
-  function show(index) {
-    const page = pages()[index];
+  /** 目前這組的前後各一頁先下載、解碼好。 @param {number} index */
+  function warm(index) {
+    for (const near of [index - 1, index + 1]) {
+      const key = pages()[near]?.img;
+      if (key) void decodedImage(imageUrl(ctx, key));
+    }
+  }
+
+  /** @param {any} page */
+  function paint(page) {
     if (page?.img) {
       picture.hidden = false;
       textPage.hidden = true;
@@ -79,6 +89,25 @@ export function pager(ctx, exhibit, opts) {
       textPage.hidden = false;
       textPage.textContent = page ? t(page.caption) : '';
     }
+    clearTimeout(dim);
+    figure.classList.remove('is-loading');
+  }
+
+  /** 換頁：新圖解碼完才換上去（舊圖留到那時候，不會閃一下空白）；第一張或文字頁直接換。 @param {number} index */
+  function show(index) {
+    const page = pages()[index];
+    wanted = page;
+    warm(index);
+    const src = page?.img ? imageUrl(ctx, page.img) : '';
+    if (!src || !picture.getAttribute('src') || picture.hidden || picture.getAttribute('src') === src) {
+      paint(page);
+      return;
+    }
+    clearTimeout(dim);
+    dim = setTimeout(() => figure.classList.add('is-loading'), 200);
+    void decodedImage(src).then(() => {
+      if (wanted === page) paint(page);
+    });
   }
 
   function render() {

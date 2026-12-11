@@ -1,6 +1,7 @@
 // @ts-check
 // 開發者小房間：面板共用的 DOM 小工具、打開面板、按鍵、「幕後花絮」檢查、小龍說話。
 /** @import { Ctx } from '../../../../../types/ctx' */
+import { assetUrl } from '../../../engine/assets.js';
 import { el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
@@ -17,7 +18,7 @@ export function button(label, onClick, className = 'plain-btn') {
 /** 展示用的大圖網址（devroom.json 的 images，不在 manifest）。 @param {Ctx} ctx @param {string} key */
 export function imageUrl(ctx, key) {
   const image = room(ctx).images?.[key];
-  return image ? `/${room(ctx).assetBase}${image.file}` : '';
+  return image ? assetUrl(`/${room(ctx).assetBase}${image.file}`) : '';
 }
 
 /** @param {string} src @param {string} [alt] @param {string} [className] */
@@ -28,6 +29,26 @@ export function img(src, alt = '', className = 'dr-img') {
   node.decoding = 'async';
   node.draggable = false;
   return node;
+}
+
+/** @type {Map<string, Promise<void>>} */
+const decoding = new Map();
+
+/**
+ * 先下載並解碼一張圖（翻頁前預先載入、換頁前等它）。失敗也算完成，由 <img> 自己顯示失敗。
+ * @param {string} src
+ */
+export function decodedImage(src) {
+  let done = decoding.get(src);
+  if (!done) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = src;
+    done = image.decode().catch(() => {});
+    decoding.set(src, done);
+    void done.then(() => { if (!image.naturalWidth) decoding.delete(src); }); // 失敗的下次再試
+  }
+  return done;
 }
 
 /** 房間裡用的小圖（木箱探頭的走路圖），載過就快取。 @param {string} src */

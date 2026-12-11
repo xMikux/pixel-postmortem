@@ -64,7 +64,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-light.test.js`（點燈的時間軸）、`festival-sfx.test.js`（點燈音效）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
 | 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js` |
-| 建置與其他 | `build.test.js`、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
+| 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查
 
@@ -113,7 +113,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 
 ## 改圖
 
-- `public/assets/atlas/` 放遊戲用的合圖與格子資料，另有房間背景、展覽圖和介面外框等直接讀取的單張圖。`manifest.json` 用同一組素材鍵。
+- `public/assets/atlas/` 放遊戲用的合圖與格子資料，另有房間背景、展覽圖和介面外框等直接讀取的單張圖。`manifest.json` 用同一組素材鍵。單張圖照樣放 PNG，建置時才轉 WebP（見「建置與部署」）；程式裡要組圖片網址就用 `assetUrl()`。
 - 更新私有美術資料夾 `art/atlas-input/<素材鍵>.png` 後，跑 `npm run art:pack` 重打包。只有公開 repo 時，這個指令會從現有合圖重建各格。
 - 從原圖重做（需要原圖資料夾 `art/`，不在這個 repo）：`npm run art`。只寫檔、不刪檔；想先試就加 `-- --out <暫存資料夾>`。
 - 清掉沒用到的舊圖：`npm run art:clean` 先列出來，確定後 `npm run art:clean -- --yes` 才刪。`art/` 永遠不會被刪或覆蓋。
@@ -128,6 +128,11 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML／JSON、拿掉註解、成就文字編碼
 npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
+
+- 程式、樣式、音檔、合圖與單張圖在 `dist/` 都改成帶內容雜湊的檔名，`_headers` 讓它們永久快取；`index.html`、`version.json`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 單張圖（`public/assets/` 底下合圖以外的 PNG）在建置時用 sharp 轉成無損 WebP，放到 `assets/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
+- 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
+- 標題畫面的 h1 直接寫在 `index.html`，用只含標題字元的小字型 `fonts/Cubic_11-title.woff2`（從 Cubic 11 衍生，同樣 SIL OFL 1.1）。改了 `game.title` 就要同時改 h1，並執行 `sh scripts/title-font.sh` 重產這個字型（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。`title-font.test.js` 會檢查。
 
 Cloudflare Pages 連著這個 GitHub repo，push 到 `main` 就自動建置部署（建置指令 `npm run build`、輸出資料夾 `dist`）。編輯器與 JSON Schema 不會進 `dist/`。
 

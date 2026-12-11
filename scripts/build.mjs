@@ -9,6 +9,8 @@ import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
 import { buildVersion } from './build-version.mjs';
 import { englishPage } from './og-page.mjs';
+import { smallerImage } from './webp.mjs';
+import { hashedAsset } from '../public/js/engine/assets.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'public');
@@ -97,12 +99,44 @@ function minifyHtml(html) {
     (token) => token.startsWith('<!--') ? '' : token.startsWith('>') ? '> ' : token).trim();
 }
 
+/** 程式直接讀的單張圖：public/assets/ 底下除了合圖以外的 PNG。 */
+const IMAGE = /^assets\/(?!atlas\/).+\.png$/;
+
+/**
+ * 單張圖轉無損 WebP（較小時）、改名成內容雜湊，放到 assets/hashed/ 底下。
+ * 回傳給 engine/assets.js 的對照表：public/assets/ 底下的原路徑 → 「雜湊」（WebP）或「雜湊.png」。
+ * @param {string[]} sourceFiles
+ * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
+ */
+async function hashImages(sourceFiles, writeHashed) {
+  /** @type {Record<string, string>} */
+  const table = {};
+  const images = sourceFiles.filter((file) => IMAGE.test(file));
+  const converted = await Promise.all(images.map((file) => smallerImage(readFileSync(join(source, file)))));
+  images.forEach((file, i) => {
+    const { ext, bytes } = converted[i];
+    const path = file.replace(/^assets\//, '');
+    const written = writeHashed(`assets/hashed/${path.replace(/\.png$/, ext)}`, bytes);
+    const hash = written.slice(written.lastIndexOf('-') + 1, -ext.length);
+    table[path] = ext === '.webp' ? hash : `${hash}${ext}`;
+    if (hashedAsset(table, `/${file}`) !== written) throw new Error(`圖片路徑對不上：${file}`);
+  });
+  return table;
+}
+
+/**
+ * 文字裡的 /assets/<單張圖>.png 換成發行版的網址（CSS、HTML）。
+ * @param {string} text @param {Record<string, string>} table
+ */
+const updateImagePaths = (text, table) => text.replace(/\/assets\/[\w./-]+\.png\b/g, (url) => hashedAsset(table, url));
+
 /**
  * @param {string[]} sourceFiles
  * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
  * @param {(file: string, contents: string) => void} write
+ * @param {Record<string, string>} images hashImages 的對照表
  */
-function hashMedia(sourceFiles, writeHashed, write) {
+function hashMedia(sourceFiles, writeHashed, write, images) {
   const audioPaths = new Map();
   const atlasPaths = new Map();
   for (const file of sourceFiles) {
@@ -124,6 +158,16 @@ function hashMedia(sourceFiles, writeHashed, write) {
   }
   const manifestPath = 'assets/manifest.json';
   const manifest = JSON.parse(readFileSync(join(source, manifestPath), 'utf8'));
+  for (const [key, value] of Object.entries(manifest)) {
+    // 單張圖的鍵（字串或 { file }）換成發行版的絕對網址；sprites.js 看到 / 開頭就不加 assets/。
+    const file = typeof value === 'string' ? value : value.file;
+    if (typeof file === 'string' && !file.startsWith('/')) {
+      const hashed = hashedAsset(images, `/assets/${file}`);
+      if (hashed === `/assets/${file}`) throw new Error(`manifest 的圖沒有雜湊：${key} ${file}`);
+      if (typeof value === 'string') manifest[key] = hashed;
+      else value.file = hashed;
+    }
+  }
   for (const entry of Object.values(manifest)) {
     const { atlas } = /** @type {{ atlas?: string }} */ (entry);
     if (atlas) {
@@ -159,12 +203,13 @@ export async function buildSite(out = join(root, 'dist')) {
 
   try {
     const version = buildVersion(root);
-    const { audioPaths, manifestPath } = hashMedia(sourceFiles, writeHashed, write);
+    const images = await hashImages(sourceFiles, writeHashed);
+    const { audioPaths, manifestPath } = hashMedia(sourceFiles, writeHashed, write, images);
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {
       if (file.startsWith('content/schema/') || file === 'audio/CREDITS.md') continue;
-      if (file === manifestPath || file.startsWith('assets/atlas/') || audioPaths.has(`/${file}`)) continue;
+      if (file === manifestPath || file.startsWith('assets/atlas/') || audioPaths.has(`/${file}`) || IMAGE.test(file)) continue;
       if (file === 'index.html' || file.startsWith('js/') || file.startsWith('css/')) continue;
       if (file.startsWith('content/') && file.endsWith('.json')) {
         const { $schema, ...data } = JSON.parse(readFileSync(join(source, file), 'utf8'), (_key, value) => (
@@ -179,7 +224,7 @@ export async function buildSite(out = join(root, 'dist')) {
     write('version.json', JSON.stringify(version));
 
     const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
-      const { code } = await transform(readFileSync(join(source, file), 'utf8'), { loader: 'css', sourcefile: file, minify: true });
+      const { code } = await transform(updateImagePaths(readFileSync(join(source, file), 'utf8'), images), { loader: 'css', sourcefile: file, minify: true });
       return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
     })));
     /** @param {string} text */
@@ -193,7 +238,7 @@ export async function buildSite(out = join(root, 'dist')) {
       entryPoints: [entry],
       bundle: true,
       minify: true,
-      define: { __BUILD__: JSON.stringify(version) },
+      define: { __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images) },
       format: 'esm',
       splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
       sourcemap: false,
@@ -208,7 +253,7 @@ export async function buildSite(out = join(root, 'dist')) {
     });
     const jsPath = writeHashed(entry, outputFiles[0].contents);
     const html = readFileSync(join(source, 'index.html'), 'utf8');
-    const linkedHtml = updateCssPaths(html).replace(`src="/${entry}"`, `src="${jsPath}"`);
+    const linkedHtml = updateImagePaths(updateCssPaths(html), images).replace(`src="/${entry}"`, `src="${jsPath}"`);
     write('index.html', minifyHtml(linkedHtml));
     write('en/index.html', minifyHtml(englishPage(linkedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));

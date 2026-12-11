@@ -27,7 +27,7 @@
   <link rel="alternate" hreflang="x-default" href="https://pixel-postmortem.pages.dev/">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Cubic_11-title.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/game.css">
   <link rel="stylesheet" href="/css/version.css">
@@ -51,7 +51,8 @@
   <section id="title" aria-labelledby="title-name">
     <img class="title-bg" src="/assets/rooms/room-lobby.png" alt="">
     <div class="title-panel px-frame">
-      <h1 id="title-name"></h1>
+      <!-- 標題字直接寫在 HTML（跟兩種語言的 game.title 相同），不等 JS 與完整字型就畫得出來 -->
+      <h1 id="title-name">Pixel Postmortem</h1>
       <p id="title-sub"></p>
       <p id="title-tentative"></p>
       <div class="title-lang" role="group" aria-labelledby="title-lang-label">

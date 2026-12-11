@@ -50,7 +50,7 @@ button:disabled { cursor: default; }
   gap: 14px;
   text-align: center;
 }
-#title-name { margin: 0; color: var(--gold); font-size: 40px; font-weight: normal; line-height: 1; text-shadow: 0 3px 0 var(--navy); }
+#title-name { margin: 0; font-family: "Cubic 11 Title", var(--font-pixel); color: var(--gold); font-size: 40px; font-weight: normal; line-height: 1; text-shadow: 0 3px 0 var(--navy); }
 #title-sub { margin: 0; font-size: 16px; }
 #title-tentative { margin: -8px 0 0; color: var(--mist); font-size: 12px; }
 #title-tentative[hidden] { display: none; }

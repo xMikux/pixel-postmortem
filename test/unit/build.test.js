@@ -11,6 +11,8 @@ import { LANGS, loadDicts, lookup } from '../../public/js/engine/i18n.js';
 import { decodeText, encodeText } from '../../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../../public/js/game/content.js';
 import { buildSite } from '../../scripts/build.mjs';
+import { samePixels } from '../../scripts/webp.mjs';
+import { hashedAsset } from '../../public/js/engine/assets.js';
 
 const source = fileURLToPath(new URL('../../public/', import.meta.url));
 
@@ -95,6 +97,47 @@ describe('發行版建置', () => {
     expect(existsSync(join(dist, 'audio/ccby/peritune-oboro2-loop.mp3'))).toBe(false);
     expect(existsSync(join(dist, 'assets/atlas/props.png'))).toBe(false);
   });
+
+  it('單張圖改名成內容雜湊、轉成無損 WebP，逐像素跟原圖相同；所有引用都指到新網址', async () => {
+    const images = readdirSync(join(source, 'assets'), { recursive: true }).map(String)
+      .filter((file) => file.endsWith('.png') && !file.startsWith('atlas/')).sort();
+    expect(images.length).toBeGreaterThan(200);
+    const [js] = readdirSync(join(dist, 'js'));
+    const bundle = read(dist, `js/${js}`);
+    const table = JSON.parse(/** @type {string} */ (bundle.match(/\{"(?:ach|devroom|photos|rooms|ui)\/[^}]*\}/)?.[0]));
+    expect(Object.keys(table).sort()).toEqual(images);
+    for (const file of images) {
+      const url = hashedAsset(table, `/assets/${file}`);
+      expect(url).toMatch(/^\/assets\/hashed\/.+-[0-9a-f]{12}\.(webp|png)$/);
+      const bytes = readFileSync(join(dist, url));
+      expect(url).toContain(`-${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.`);
+      const original = readFileSync(join(source, 'assets', file));
+      if (url.endsWith('.webp')) expect(bytes.length).toBeLessThan(original.length);
+      expect(await samePixels(original, bytes), file).toBe(true);
+      expect(existsSync(join(dist, 'assets', file)), file).toBe(false);
+    }
+
+    const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
+    for (const value of Object.values(manifest)) {
+      const file = typeof value === 'string' ? value : value.file;
+      if (file) expect(existsSync(join(dist, file)), file).toBe(true);
+    }
+    expect(read(dist, '_headers')).toContain('/assets/hashed/*\n  Cache-Control: public, max-age=31536000, immutable');
+    const css = readdirSync(join(dist, 'css')).map((file) => read(dist, `css/${file}`)).join('\n');
+    for (const text of [css, read(dist, 'index.html'), read(dist, 'en/index.html')]) {
+      expect(text).not.toMatch(/\/assets\/(?!hashed\/|atlas\/hashed\/)[\w./-]+\.png/);
+    }
+    expect(read(dist, 'index.html')).toContain(`src="${hashedAsset(table, '/assets/rooms/room-lobby.png')}"`);
+    for (const page of ['index.html', 'en/index.html']) {
+      expect(read(dist, page)).toContain('<h1 id="title-name">Pixel Postmortem</h1>');
+      expect([...read(dist, page).matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin/g)].map((m) => m[1]))
+        .toEqual(['/fonts/Cubic_11-title.woff2']);
+    }
+    expect(css).toContain(`url(${hashedAsset(table, '/assets/ui/ui-frame.png')})`);
+    for (const file of ['og-image.png', 'og-image-en.png', 'favicon-32.png', 'apple-touch-icon.png']) {
+      expect(readFileSync(join(dist, file)).equals(readFileSync(join(source, file))), file).toBe(true);
+    }
+  }, 60_000);
 
   it('原始版與發行版都保留 Simple Analytics 腳本及免費方案徽章', () => {
     const badgeUrl = 'https://www.simpleanalytics.com?utm_source=pixel-postmortem.pages.dev&amp;utm_content=badge';

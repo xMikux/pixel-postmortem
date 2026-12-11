@@ -10,6 +10,7 @@
   },
   "include": [
     "types/**/*.d.ts",
+    "public/js/engine/assets.js",
     "public/js/engine/audio.js",
     "public/js/engine/background-effects.js",
     "public/js/engine/dom.js",

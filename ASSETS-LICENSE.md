@@ -40,8 +40,10 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 
 ## 字型 Font
 
-- 範圍：`public/fonts/Cubic_11.woff2`。
+- 範圍：`public/fonts/Cubic_11.woff2`、`public/fonts/Cubic_11-title.woff2`。
 - 授權：俐方體 11 號（Cubic 11），**SIL Open Font License 1.1**。授權全文在 [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt)。轉散布時要附上這份授權與著作權聲明。
+- `Cubic_11-title.woff2` 是從 Cubic 11 衍生的子集，只留下標題「Pixel Postmortem」用到的字元（`scripts/title-font.sh` 產生），同樣採 SIL OFL 1.1。
 
-- Scope: `public/fonts/Cubic_11.woff2`.
+- Scope: `public/fonts/Cubic_11.woff2` and `public/fonts/Cubic_11-title.woff2`.
 - License: Cubic 11, under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt). If you redistribute the font, include the license and the copyright notice.
+- `Cubic_11-title.woff2` is a subset derived from Cubic 11 that keeps only the characters of the title "Pixel Postmortem" (made by `scripts/title-font.sh`). It is under the same SIL OFL 1.1.

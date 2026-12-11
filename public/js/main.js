@@ -32,6 +32,8 @@ function showBootError() {
 }
 
 async function boot() {
+  // 完整字型不在 HTML 預先載入（那裡只預載標題用的小字型），開機一開始就開始下載，跟內容檔同時進行。
+  void ensurePixelFont();
   const storage = browserStorage();
   /** @type {Awaited<ReturnType<typeof assembleContent>>} */
   let content;

@@ -4,6 +4,7 @@
 // 這裡改成單人版，橫式與直式各有一套構圖，時間從外面傳進來。畫圖在 intro-logo.js，接線在 features/intro.js。
 
 /** @import { Content } from '../../../types/ctx' */
+import { assetUrl } from '../engine/assets.js';
 const clamp = (/** @type {number} */ value, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, value));
 /** 往上移 n 個像素（n 是 0 時回傳 0，不是 -0）。 @param {number} n */
 const up = (n) => (n > 0 ? -n : 0);
@@ -42,7 +43,7 @@ export function resumeScene(content, save, unlocked = (/** @type {string} */ _id
  */
 export function introBackground(content, sceneId) {
   const bg = content.scenes?.[sceneId]?.bg ?? content.scenes?.[content.start?.scene]?.bg ?? 'room-lobby';
-  return `/assets/rooms/${bg}.png`; // 房間背景在 public/assets/rooms/
+  return assetUrl(`/assets/rooms/${bg}.png`); // 房間背景在 public/assets/rooms/
 }
 
 /**

@@ -6,6 +6,7 @@
 // 這個檔只放規則與 DOM 小工具，不是功能模組（不在 features/index.js）；achievements.js 用它。
 
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
+import { assetUrl } from '../../engine/assets.js';
 /** 圖檔的資料夾（網址）。 */
 export const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
@@ -23,7 +24,7 @@ export function iconName(a) {
 }
 
 /** @param {string} name */
-export const iconUrl = (name) => `${ICON_DIR}/${name}.png`;
+export const iconUrl = (name) => assetUrl(`${ICON_DIR}/${name}.png`);
 
 /**
  * 框的底色主題：小龍專屬 → dragon；收集進度類 → collect；其他照面板的分組（prologue、ch1、interlude、ch2、review、epilogue、cross）。

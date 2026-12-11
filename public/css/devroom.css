@@ -36,6 +36,8 @@
 .dr-figure { position: relative; margin: 0; background: var(--ink); box-shadow: 0 0 0 2px var(--slate); touch-action: pan-y; user-select: none; }
 .dr-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; image-rendering: pixelated; background: var(--ink); }
 .dr-figure.is-small .dr-img { aspect-ratio: 3 / 1; }
+/* 下一頁的圖下載超過 0.2 秒：舊圖先調暗，等新圖換上 */
+.dr-figure.is-loading .dr-img { opacity: .6; }
 .dr-figure.is-holding::after {
   content: "◀◀"; position: absolute; top: 6px; left: 6px; padding: 2px 6px;
   background: var(--gold); color: var(--ink); font-size: 12px;

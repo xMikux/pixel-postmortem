@@ -5,6 +5,7 @@
 // 規則是純函式（上半部），掛鉤只做接線；測試在 test/event1208.test.js。
 /** @import { Content, Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
+import { assetUrl } from '../../engine/assets.js';
 import { el, stopKeys } from '../../engine/dom.js';
 import { unlock } from './achievements.js';
 import { eggList, eggText, foundIds, loadState } from '../eggs.js';
@@ -240,7 +241,7 @@ function pagePhoto(ctx) {
     show(cached);
     return [figure];
   }
-  const urls = photoFiles(event.photo, lang).map((file) => `/assets/photos/${file}`); // 合照在 public/assets/photos/
+  const urls = photoFiles(event.photo, lang).map((file) => assetUrl(`/assets/photos/${file}`)); // 合照在 public/assets/photos/
   let at = 0;
   img.addEventListener('load', () => {
     photoCache.set(lang, urls[at]);
