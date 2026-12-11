@@ -29,7 +29,7 @@ const sanctum = content.scenes.sanctum;
 const shrineObj = (id) => sanctum.objects.find((o) => o.id === id);
 const byId = (id) => scene.objects.find((o) => o.id === id);
 const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot',
-  'festival-chest', 'festival-cloud', 'ema', 'monument'];
+  'festival-chest', 'festival-cloud', 'festival-wrench', 'ema', 'monument'];
 const KEEP = ['festival-admin', 'door-sanctum', 'door-defend'];
 const PILLARS = sanctum.objects.filter((obj) => obj.zt);
 
