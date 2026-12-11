@@ -1,4 +1,4 @@
-// 開發者小房間（Task DR-2；FX7a 重做）：純函式（js/devroom.js）、場景、成就、謊言小生物、木箱、暗門、走來走去的小龍，
+// 開發者小房間：純函式（js/devroom.js）、場景、成就、謊言小生物、木箱、暗門、走來走去的小龍，
 // 以及 features/devroom.js 的掛鉤（假的 ctx）。
 import { describe, expect, it, vi } from 'vitest';
 import * as R from '../../public/js/game/devroom.js';
@@ -17,7 +17,7 @@ const en = createI18n(dicts, 'en');
 /** @param {string} key */
 const pngHeight = (key) => spriteSize(key)?.height ?? 0;
 
-describe('場景：每個能調查的東西都是看得到的物件（Task FX7a）', () => {
+describe('場景：每個能調查的東西都是看得到的物件', () => {
   const interactables = scene.objects.filter(isInteractable);
   const hOf = (o) => (o.sprite === 'none' ? 22 : pngHeight(o.sprite));
   const center = (o) => tapCenter(o, hOf);
@@ -31,7 +31,7 @@ describe('場景：每個能調查的東西都是看得到的物件（Task FX7a�
     expect(scene.objects.filter((o) => o.extra).map((o) => o.extra).sort()).toEqual(room.extras.map((x) => x.id).sort());
     expect(room.extras.map((x) => x.id).sort()).toEqual(['blueprint', 'books', 'sketchbook', 'wardrobe']);
     expect(scene.bg).toBe('room-devroom');
-    expect(manifest['room-devroom']).toBe('rooms/room-devroom.png'); // 房間背景在 rooms/（Task RF9）
+    expect(manifest['room-devroom']).toBe('rooms/room-devroom.png'); // 房間背景在 rooms/
   });
 
   it('沒有圓圈熱點：除了出口，每件都是透明的點選框（dr-hit-<高>），而且有描邊（hl）或實體物件（prop）', () => {
@@ -78,7 +78,7 @@ describe('場景：每個能調查的東西都是看得到的物件（Task FX7a�
     }
   });
 
-  it('AU1 的檢查：每件鍵盤 ≥ 70%、點 ≥ 90%（reach 48、tapRadius 26）；告示板的點跟著玩家左右移動也一樣', () => {
+  it('間距檢查：每件鍵盤 ≥ 70%、點 ≥ 90%（reach 48、tapRadius 26）；告示板的點跟著玩家左右移動也一樣', () => {
     const reach = 48;
     const tap = 26;
     const n = content.making.milestones.length;
@@ -246,7 +246,7 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     };
     return ctx;
   }
-  /** 小房間與後台門兩個模組（Task RF6a 拆開）經過掛載點呼叫，跟遊戲一樣：哪個場景由誰處理是模組的 scenes 宣告決定的。 */
+  /** 小房間與後台門兩個模組經過掛載點呼叫，跟遊戲一樣：哪個場景由誰處理是模組的 scenes 宣告決定的。 */
   function mounted(ctx) {
     const reg = createRegistry([devroomFeature, devroomDoor]);
     reg.setContext(ctx);
@@ -408,7 +408,7 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     expect(devroomFeature.onInteract(ctx, crate, { now: 0 })).toBe(true);
     expect(ctx.markInspected).toHaveBeenCalledWith('crate');
     const data = R.cleanRoomData(ctx.getSave().ext.devroom);
-    expect(data.crate.order).toHaveLength(room.crate.pool.length - (room.crate.cut ?? []).length); // 房間裡擺著的兩件不從箱子跳（Task FX13）
+    expect(data.crate.order).toHaveLength(room.crate.pool.length - (room.crate.cut ?? []).length); // 房間裡擺著的兩件不從箱子跳
     expect(data.crate.seen).toEqual([data.crate.order[0]]);
     expect(devroomFeature.freezes()).toBe(true);
     // 動畫中再點別的東西沒反應
@@ -417,7 +417,7 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     expect(devroomFeature.freezes()).toBe(false);
   });
 
-  it('小龍玩家換上衣櫃的衣服後，說話跟平常一樣，不換成 128 px 的半身頭像（Task FX10，使用者 12/9）', () => {
+  it('小龍玩家換上衣櫃的衣服後，說話跟平常一樣，不換成 128 px 的半身頭像', () => {
     const ctx = fakeCtx({ sceneId: 'devroom', name: 'Efina' });
     ctx.setFeatureData('devroom', { dressed: true });
     const candy = scene.objects.find((o) => o.corner === 'candy');
@@ -430,11 +430,11 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
   });
 });
 
-describe('木箱：落選角色一隻一隻跳出來（Task FX7a）', () => {
+describe('木箱：落選角色一隻一隻跳出來', () => {
   const ids = room.crate.pool;
   const rejects = new Map(room.rejects.map((r) => [r.id, r]));
 
-  it('卡池 31 張（DR-5 §3.4 的 24 張＋公開版 7 張，Task FX13），都對得到落選卡，每張都有一句話與圖；箱底的紙不在卡池裡', () => {
+  it('卡池 31 張（原本的 24 張＋公開版 7 張），都對得到落選卡，每張都有一句話與圖；箱底的紙不在卡池裡', () => {
     expect(ids).toHaveLength(31);
     expect(new Set(ids).size).toBe(31);
     for (const id of ids) {
@@ -510,7 +510,7 @@ describe('木箱：落選角色一隻一隻跳出來（Task FX7a）', () => {
   });
 });
 
-describe('走來走去的小龍（Task FX7a）', () => {
+describe('走來走去的小龍', () => {
   it('在幾個點之間走、停一下；偶爾回窩睡；說話時停住；減少動態效果一直在窩裡睡', () => {
     const rng = R.seededRng(11);
     const s = R.efinaStart(rng, false);
@@ -546,7 +546,7 @@ describe('走來走去的小龍（Task FX7a）', () => {
   }
   const passedGate = (path) => path.some(([x, y]) => x === R.EFINA_GATE[0] && y === R.EFINA_GATE[1]);
 
-  it('從窩出發去每一個點：限定步數內一定到，而且經過窩口（FX25：不會卡在窩口）', () => {
+  it('從窩出發去每一個點：限定步數內一定到，而且經過窩口（不會卡在窩口）', () => {
     // 窩口在分界線右邊（540 > 530）：以前出窩後會在 530–540 之間來回
     for (const [i, spot] of R.EFINA_SPOTS.entries()) {
       const { s, path, steps } = walkRoute(R.EFINA_NEST, spot, i);
@@ -588,7 +588,7 @@ describe('走來走去的小龍（Task FX7a）', () => {
 });
 
 
-describe('衣櫃、草稿本、書、藍圖（Task FX7a）', () => {
+describe('衣櫃、草稿本、書、藍圖', () => {
   const extras = new Map(room.extras.map((x) => [x.id, x]));
 
   it('衣櫃：說明文字照規格；圖都是製作者自己做的那套（devroom/efina/）；牌子不變', () => {

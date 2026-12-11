@@ -199,7 +199,7 @@ describe('掛鉤：轉扭蛋、抽籤', () => {
   });
 
   it('舊存檔（toy.collect 的第幾句）讀回來算成對應的獎品；之後存檔帶著', () => {
-    // 舊存檔讀檔時經過 save.js 的轉換步驟（Task RF12），模組拿到的已經是換好的 prizes
+    // 舊存檔讀檔時經過 save.js 的轉換步驟，模組拿到的已經是換好的 prizes
     const { ctx, stored } = fakeCtx('zh-TW', extFromV1({ stalls: { collected: { gacha: [0, 2, 3], omikuji: [0, 4] } } }));
     stalls.onStart(ctx);
     expect(stalls.snapshot(ctx, {}).stalls.prizes).toEqual({ gacha: ['padlock', 'mfa'], omikuji: ['daikichi', 'kyo'] });
@@ -212,7 +212,7 @@ describe('掛鉤：轉扭蛋、抽籤', () => {
 });
 
 describe('收集與成就', () => {
-  it('savedPrizes：舊的第幾句換成 id，跟新的合併、不重複（換算在 save.js 的轉換步驟，Task RF12）', () => {
+  it('savedPrizes：舊的第幾句換成 id，跟新的合併、不重複（換算在 save.js 的轉換步驟）', () => {
     expect(savedPrizes(content, extFromV1({ stalls: { collected: { gacha: [1, 3, 99], omikuji: [1, 2, 3] }, prizes: { gacha: ['oldcert', 'golden'] } } }).stalls))
       .toEqual({ gacha: ['oldcert', 'golden'], omikuji: ['chukichi', 'shokichi', 'suekichi'] });
     expect(savedPrizes(content, undefined)).toEqual({});

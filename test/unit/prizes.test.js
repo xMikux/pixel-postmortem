@@ -1,4 +1,4 @@
-// Task FX12：金魚桶獨立成物件、撈金魚與射擊攤的獎品（js/prizes.js、features/stalls.js、features/collection.js）。
+// 金魚桶獨立成物件、撈金魚與射擊攤的獎品（js/prizes.js、features/stalls.js、features/collection.js）。
 import { describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import {
@@ -61,7 +61,7 @@ describe('獎池的資料', () => {
 
   it('prizePools：照場景找出用到的獎池，在祭典廣場', () => {
     expect(prizePools(content).map((p) => [p.key, p.scene, p.items.length]))
-      .toEqual([['gacha', 'lobby', 8], ['goldfish', 'plaza', 9], ['shoot', 'plaza', 6], ['omikuji', 'plaza', 10]]); // 扭蛋、抽籤：Task FX15
+      .toEqual([['gacha', 'lobby', 8], ['goldfish', 'plaza', 9], ['shoot', 'plaza', 6], ['omikuji', 'plaza', 10]]); // 扭蛋、抽籤後來也改用獎池
     expect(prizePools({ scenes: { a: { objects: [{ toy: { prize: 'nope' } }] } } })).toEqual([]);
   });
 });

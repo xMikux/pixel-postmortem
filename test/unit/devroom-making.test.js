@@ -199,7 +199,7 @@ describe('金額說明一定存在', () => {
   });
 });
 
-describe('PixelLab 實付費用（MK1）', () => {
+describe('PixelLab 實付費用', () => {
   it('資料：12.60 美元標成實際付費，預估的 all 不含它，allWithArt 是兩者的總和', () => {
     expect(making.costUsd.pixellab).toBe(12.6);
     expect(making.costUsd.actual).toEqual(['pixellab']);
@@ -217,7 +217,7 @@ describe('PixelLab 實付費用（MK1）', () => {
     expect(formatUsd(data.cost.art.total)).toBe(formatUsd(making.costUsd.all + 12.6));
   });
 
-  it('PixelLab 次數是帳號上的生成次數（FX25）：1,915 次付費 + 40 次試用 = 1,955（12/11 查帳），附查詢日期；畫面與謊言的真相都這樣寫', () => {
+  it('PixelLab 次數是帳號上的生成次數：1,915 次付費 + 40 次試用 = 1,955（12/11 查帳），附查詢日期；畫面與謊言的真相都這樣寫', () => {
     expect(making.counts.pixellabGenerations).toBe(1955);
     expect(making.counts.pixellabTrial).toBe(40);
     expect(making.counts.pixellabGenerations - making.counts.pixellabTrial).toBe(1915);
@@ -286,7 +286,7 @@ describe('PixelLab 實付費用（MK1）', () => {
   });
 });
 
-describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時數＋製作者投入（MK2）', () => {
+describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時數＋製作者投入', () => {
   const pub = making.time.public;
   const maker = making.time.maker;
   const makerOf = (id) => maker.phases.find((p) => p.id === id);

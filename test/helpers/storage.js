@@ -1,5 +1,5 @@
 // @ts-check
-// 測試用的假 localStorage（CQ1-12：原本好幾個測試各寫一份）。資料放在 Map，測試可以直接看 `data`。
+// 測試用的假 localStorage（原本好幾個測試各寫一份）。資料放在 Map，測試可以直接看 `data`。
 
 /**
  * @param {Record<string, string>} [initial] 一開始就有的鍵值

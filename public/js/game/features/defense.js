@@ -15,7 +15,7 @@ import { unlock } from './achievements.js';
 import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
 import { fitsExt } from '../save.js';
 
-// 組合規則與存檔欄位 ext.defend 的解讀在 game/defense-progress.js（成就、祭典廣場、收集頁也讀那裡，Task CQ-B）
+// 組合規則與存檔欄位 ext.defend 的解讀在 game/defense-progress.js（成就、祭典廣場、收集頁也讀那裡）
 export { allCombos, comboKey, EXT_ID };
 export const SCENE = 'defend';
 const FLAG_REVEALED = 'defense/revealed';
@@ -213,7 +213,7 @@ export function runFrame(line, ms) {
 export const CAMERA_PAN_MS = 400;
 
 /**
- * 重跑時鏡頭跟的點（Task FX1）：手機的鏡頭只看得到一小塊，所以改跟著影子。
+ * 重跑時鏡頭跟的點：手機的鏡頭只看得到一小塊，所以改跟著影子。
  * 一開始用 CAMERA_PAN_MS 從玩家移過去，之後就是影子的位置；減少動態時直接切換、不平移。
  * @param {[number, number]} playerPos @param {[number, number]} shadowPos @param {number} elapsed 重跑開始後幾毫秒
  * @param {boolean} reduced
@@ -227,7 +227,7 @@ export function runCamera(playerPos, shadowPos, elapsed, reduced) {
 }
 
 /**
- * 字牌的中心 x 夾在畫布裡（Task FX1：手機鏡頭靠著場景左緣時，左牆的血量標籤不會被切掉）。
+ * 字牌的中心 x 夾在畫布裡（手機鏡頭靠著場景左緣時，左牆的血量標籤不會被切掉）。
  * @param {number} cx 想放的中心 @param {number} w 字牌寬 @param {number} canvasW @param {number} edge 離邊至少幾像素
  */
 export function clampChipX(cx, w, canvasW, edge) {
@@ -266,7 +266,7 @@ const saveFailed = (ctx) => ctx.showToast(ctx.t('update.saveFailed'));
 /**
  * 改幾個欄位寫回存檔（只寫 ext.defend）。
  * 寫回時會保留舊欄位與看不懂的欄位（writeDefense），合併後可能超過一個模組的上限（save.js 的 EXT_MAX_CHARS）；
- * 這時什麼都不改（記憶體與存檔都還是上一次完整的資料）、提示存檔失敗，回傳 false，玩家可以再試一次（Task CQ-B2，B-R-02）。
+ * 這時什麼都不改（記憶體與存檔都還是上一次完整的資料）、提示存檔失敗，回傳 false，玩家可以再試一次。
  * @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch
  */
 function save(ctx, patch) {
@@ -346,7 +346,7 @@ function endRun(ctx) {
   const data = defenseOf(ctx);
   const before = load(ctx);
   const rec = recordTry(data, before.tried, result.key);
-  // 試過的組合跟遊戲進度一起寫一次（Task CQ-B，CQ1-15）。存不下就不記這一次（存檔留著上一次的），提示失敗，再跑一次可以重試（CQ-B2）
+  // 試過的組合跟遊戲進度一起寫一次。存不下就不記這一次（存檔留著上一次的），提示失敗，再跑一次可以重試
   const next = withPatch(ctx, { tried: rec.tried, achievement: before.achievement || rec.complete });
   const fits = fitsExt(next);
   ctx.persist(fits ? { [EXT_ID]: next } : undefined);
@@ -472,7 +472,7 @@ export const WALL_PLATE_BOTTOM_DY = -63;
 export const WALL_BAR_W = 24;
 
 /**
- * 牆的磚數牌（Task FX4）：字和進度條放在同一塊牌子裡，一起量寬、一起夾在畫布內，所以手機鏡頭靠邊時也不會錯開。
+ * 牆的磚數牌：字和進度條放在同一塊牌子裡，一起量寬、一起夾在畫布內，所以手機鏡頭靠邊時也不會錯開。
  * 進度條是「蓋了多少」，一律綠色（不是血量，不用變色警告）。
  * @param {number} n @param {number} total @returns {number} 0..1
  */
@@ -547,7 +547,7 @@ export default defineFeature({
       if (obj.unfinished) {
         const wall = /** @type {typeof data.walls[number]} */ (data.walls.find((w) => w.id === obj.unfinished));
         const hp = state.walls[obj.unfinished];
-        // Task FX4：不設 act，render.js 就不會另外畫重播用的血條（它跟這裡的磚數字牌、面對時的箭頭疊在一起）；進度條由 draw 畫
+        // 不設 act，render.js 就不會另外畫重播用的血條（它跟這裡的磚數字牌、面對時的箭頭疊在一起）；進度條由 draw 畫
         return [{ ...obj, hp, maxHp: wall.total, cleared: hp >= wall.total }];
       }
       if (obj.door?.to && !ctx.content.scenes[obj.door.to]) {

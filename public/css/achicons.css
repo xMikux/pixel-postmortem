@@ -1,4 +1,4 @@
-/* 方形成就圖（Task ACH4，features/achicons.js 在 init 時自己載入）。建議者：Luz。
+/* 方形成就圖（features/achicons.js 在 init 時自己載入）。建議者：Luz。
    框由程式畫：深色底＋細金邊，底色照章節／分組；困難級＝金框＋偶爾掃過的光澤；傳說級＝彩虹流動的框。
    減少動態效果時 tokens.css 全域關掉動畫：光澤不出現、彩虹停在靜態漸層、提示不彈跳、沒有彩紙。 */
 
@@ -112,7 +112,7 @@
 }
 #ach-toast[hidden] { display: none; }
 #app.is-whole #ach-toast { top: calc(60px + 100px * var(--k, 1)); }
-/* 手機橫放（兩條列併在最下面一條）：場景上方沒有東西，提示貼在最上面，不要壓在場景正中間（Task FX24） */
+/* 手機橫放（兩條列併在最下面一條）：場景上方沒有東西，提示貼在最上面，不要壓在場景正中間 */
 #app.is-compact #ach-toast { top: 8px; }
 #ach-toast .ach-icon { --ach-box: 72px; --ach-img: 64px; }
 #ach-toast .ach-toast-text { min-width: 0; }

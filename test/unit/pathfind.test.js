@@ -168,7 +168,7 @@ describe('真的場景', () => {
     return withinReach(r.pos, obj, W.reach);
   }
 
-  it('防守房間：站在 m5 左邊點 m6，會繞過 m5 走到 m6 旁邊（Task C 回報的卡住）', () => {
+  it('防守房間：站在 m5 左邊點 m6，會繞過 m5 走到 m6 旁邊（之前回報過的卡住）', () => {
     const scene = content.scenes.defend;
     const m6 = scene.objects.find((o) => o.id === 'wall-m6');
     const start = /** @type {[number, number]} */ ([290, 297]);

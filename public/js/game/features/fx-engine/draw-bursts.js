@@ -1,5 +1,5 @@
 // @ts-check
-// 畫特效粒子、整個畫面的閃光、疊在面板上的最上層粒子（Task RF6c 從 fx-engine.js 拆出來）。
+// 畫特效粒子、整個畫面的閃光、疊在面板上的最上層粒子（從 fx-engine.js 拆出來）。
 // 氣氛粒子在 draw.js 畫，畫完同一層的特效粒子時呼叫這裡的 drawBursts。
 
 /** @import { Burst, Fx } from './state.js' */

@@ -1,7 +1,7 @@
 """把 art/hats/ 的彩蛋道具（舉在頭上，程式裡叫 hat）原圖（32×32、四周有空白）裁掉空白、等比縮成角色頭上的大小，寫進 public/assets/ 並登記 manifest.json。
 
 執行：uv run --with pillow python scripts/hat-build.py（單獨跑完要再跑 npm run art:pack 重新打包合圖）
-art-build.py 重寫 manifest 時也會呼叫這裡的 build()，帽子不會掉。圖放在 public/assets/hats/（Task RF9，見 art_layout.py）。
+art-build.py 重寫 manifest 時也會呼叫這裡的 build()，帽子不會掉。圖放在 public/assets/hats/（見 art_layout.py）。
 """
 import json
 import os

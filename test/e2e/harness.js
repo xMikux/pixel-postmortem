@@ -1,6 +1,6 @@
-// 瀏覽器走查的共用工具（Task RF14）：自己開伺服器、自己開 headless Chrome、收 JS 錯誤、截圖。
+// 瀏覽器走查的共用工具：自己開伺服器、自己開 headless Chrome、收 JS 錯誤、截圖。
 //
-// 規則（使用者 12/9）：
+// 規則：
 // - 伺服器走 `npm run dev`（public/）或 `npm run preview`（dist/）的指令。
 //   從 package.json 讀指令、換成可用的埠號、加 `--ip 127.0.0.1`。
 //   工作目錄是 repo 根目錄，不要在 public/ 裡開 wrangler（會產生 public/.wrangler/）。
@@ -177,7 +177,7 @@ export async function sceneName(page) {
   return (await page.locator('#scene-name').textContent())?.trim() ?? '';
 }
 
-// ── 遊戲狀態（Task CQ-D1，CQ1-05）：路線等 `pixelRpg.state`，不等固定的毫秒 ──
+// ── 遊戲狀態：路線等 `pixelRpg.state`，不等固定的毫秒 ──
 
 /**
  * 讀一次 `pixelRpg.state`（main.js 掛的唯讀 snapshot）。
@@ -449,7 +449,7 @@ export function allCards() {
 }
 
 /**
- * 組一份最新版的存檔，給「先站在後半段」的路線用（存檔格式見 docs/architecture.md 第 7 節）。
+ * 組一份最新版的存檔，給「先站在後半段」的路線用（存檔格式見 public/js/game/save.js）。
  * cards 給 'all' 就是主線全部證據卡（所有房間都解開）。
  * @param {{ scene?: string, pos?: [number, number], cards?: string[] | 'all', inspected?: string[], ext?: object, lang?: string, kind?: string, name?: string }} [o]
  */

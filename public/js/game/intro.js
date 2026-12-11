@@ -42,7 +42,7 @@ export function resumeScene(content, save, unlocked = (/** @type {string} */ _id
  */
 export function introBackground(content, sceneId) {
   const bg = content.scenes?.[sceneId]?.bg ?? content.scenes?.[content.start?.scene]?.bg ?? 'room-lobby';
-  return `/assets/rooms/${bg}.png`; // 房間背景在 public/assets/rooms/（Task RF9）
+  return `/assets/rooms/${bg}.png`; // 房間背景在 public/assets/rooms/
 }
 
 /**
@@ -250,7 +250,7 @@ const FADE_MS = 400;
  * 橫式：大字一行，字一個一個掉下來（每個隔 80ms，跟原版一樣）。
  * 直式：大字疊成兩行以上，第一行照 80ms 掉，停一拍，第二行每個字隔 110ms、比較重，每一行落地都震一下。
  * 之後：標籤、副標 → 影子跑過舞台、丟下三片碎片 → 角色追進來 → 「調查開始」閃一下 → 淡出。
- * 開場音樂 public/audio/original/intro-noir.wav 照 introTimeline([5,10])（PIXEL／POSTMORTEM）的時間點寫死（MU1）：
+ * 開場音樂 public/audio/original/intro-noir.wav 照 introTimeline([5,10])（PIXEL／POSTMORTEM）的時間點寫死：
  * 改這裡的時間、DROP_MS、FADE_MS 或標題字數，要一起改 scripts/chiptune.mjs 開頭的 LETTERS、LAND、T 再重新產生音檔；
  * 短版的 SHORT 也一樣（intro-resume.wav）。
  * @param {number[]} lines 大字每一行有幾個字

@@ -207,7 +207,7 @@ export const TRAVEL_CUES = /** @type {const} */ ({ loop: 'travelLoop', arrive: '
 export const LOOP_FADE_MS = 60;
 
 /**
- * 過場的音樂（MU1）。長度都照遊戲當下算出的時間表，不寫死：
+ * 過場的音樂。長度都照遊戲當下算出的時間表，不寫死：
  * 地圖出現就把場景的背景音樂淡掉（timeline.fadeMs）；walkFrom 起循環 travel-loop（AudioBufferSourceNode.loop，整段原樣、不剪靜音），
  * arriveAt 用 60ms 收掉循環、放一次 travel-arrive；跳過就兩個都在 fadeMs 內淡出；地圖收掉（end）才放開，新場景的曲子照 fadeMs 淡入。
  * 靜止的地圖卡（減少動態效果）沒有「走」：地圖卡淡入時只放一次 travel-arrive。

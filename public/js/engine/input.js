@@ -44,7 +44,7 @@ function keyboardFocused(target) {
 /**
  * 空白鍵／Enter 要不要交給聚焦的元素自己處理（而不是在遊戲裡調查、翻對話）。
  * - 文字欄位（例如取名）一律交給欄位。
- * - 遊戲畫面上的按鈕（上方列、下方動作列）：用鍵盤移過去的才交給按鈕；滑鼠點過留下的焦點不算（試玩回饋第 2 項）。
+ * - 遊戲畫面上的按鈕（上方列、下方動作列）：用鍵盤移過去的才交給按鈕；滑鼠點過留下的焦點不算（試玩回饋）。
  * - 其他按鈕、連結照舊交給它們，免得按一次觸發兩次。
  * @param {EventTarget | null} target
  */
@@ -97,7 +97,7 @@ export function bindInput(ctx) {
     if (!joystick.start(event)) tapCanvas(event.clientX, event.clientY);
   });
 
-  // 取消瀏覽器合成的 click，免得同一次點擊按到剛開啟的面板按鈕（FIN2）。
+  // 取消瀏覽器合成的 click，免得同一次點擊按到剛開啟的面板按鈕。
   const dialogue = $('dialogue');
   for (const node of [canvas, dialogue]) {
     node.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });

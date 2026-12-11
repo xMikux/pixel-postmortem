@@ -15,7 +15,7 @@ export function spriteUrl(ctx, sprite) {
   return ctx.sprites?.imageUrl?.(sprite) ?? '';
 }
 
-/** 一格彩蛋：找到的可以點開看內文（原本面板上的說明，Task FX18）；沒找到的只有 ？？？。 @param {Ctx} ctx @param {any} entry */
+/** 一格彩蛋：找到的可以點開看內文（原本面板上的說明）；沒找到的只有 ？？？。 @param {Ctx} ctx @param {any} entry */
 function eggCell(ctx, entry) {
   const { t } = ctx;
   if (!entry.found) {
@@ -43,7 +43,7 @@ function renderBook(ctx, body) {
   body.append(el('p', 'sheet-note egg-count', t('eggs.count', count)));
   if (st.state.title) body.append(el('p', 'sheet-note egg-new', t('eggs.title.have')));
   // 那天的種數（dayKinds）跟公開版的格數分開寫：公開版把快取、製作名單放回來，又在平台資料庫多藏了幾個。
-  // 公開版的格數跟著上面的分母（一般玩家不算小龍那一格，Task FX18）
+  // 公開版的格數跟著上面的分母（一般玩家不算小龍那一格）
   body.append(el('p', 'sheet-note', t('eggs.note', { total: count.total, day: eggsOf(content).dayKinds ?? count.total, top: eggsOf(content).titleAt })));
   body.append(el('p', 'sheet-note egg-tap', t('eggs.tapHint')));
   /** @type {any[]} 一般玩家：只有小龍拿得到的格子，摺在最後 */
@@ -126,7 +126,7 @@ function renderItems(ctx, body) {
   }
 }
 
-// ── 圖鑑的分頁與最上面的區塊：別的模組登記（Task FX18） ──
+// ── 圖鑑的分頁與最上面的區塊：別的模組登記 ──
 
 /** @typedef {{ id: string, label: string, render: (ctx: any, body: HTMLElement) => void }} BookPage */
 /** @type {BookPage[]} */

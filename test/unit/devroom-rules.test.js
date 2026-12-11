@@ -35,7 +35,7 @@ describe('解鎖與入口', () => {
     expect(R.roomUnlocked({ finale: 1 }, undefined)).toBe(true);
   });
 
-  it('祭典廣場的後台門：謝幕前沒有；謝幕後只有石燈籠的線索；調查燈籠找到之後才是一扇門（Task FX7a）', () => {
+  it('祭典廣場的後台門：謝幕前沒有；謝幕後只有石燈籠的線索；調查燈籠找到之後才是一扇門', () => {
     expect(R.doorState(false, false)).toBe('hidden');
     expect(R.doorState(false, true)).toBe('hidden');
     expect(R.doorState(true, false)).toBe('clue');
@@ -89,7 +89,7 @@ describe('解鎖與入口', () => {
     expect(withinReach(back.door.at, R.plazaDoor(true, entry), content.world.reach)).toBe(true);
     expect(inWalk(entry, scene)).toBe(true);
     // 進門的位置離回廣場的門一小步（≤ 64）：不能在 reach 48 以內，因為門的標籤在 y 296–307，
-    // 站在 48 以內一定會被角色與名牌蓋住（Task FX10 N10 把出生點往上挪到標籤上方）
+    // 站在 48 以內一定會被角色與名牌蓋住（所以出生點往上挪到標籤上方）
     expect(withinReach(entry, back, 64)).toBe(true);
   });
 
@@ -139,7 +139,7 @@ describe('告示板：時間軸', () => {
   const pins = scene.objects.find((o) => o.exhibit === 'board')?.pins;
   assert.ok(pins);
 
-  it('節點依 making.json 的 15 段里程碑（加上告示板另加的公開版段落，Task FX13）分組，順序一樣，一個都沒漏', () => {
+  it('節點依 making.json 的 15 段里程碑（加上告示板另加的公開版段落）分組，順序一樣，一個都沒漏', () => {
     const all = R.boardMilestones(milestones, room.boardSegments);
     const groups = R.timelineGroups(room.timeline, all);
     expect(groups.map((g) => g.id)).toEqual(all.map((m) => m.id));
@@ -396,7 +396,7 @@ describe('謊言小生物', () => {
     expect(cleanExt({ devroom: { eaten: items.map((l) => l.id) } })?.devroom.eaten).toHaveLength(4);
     expect(R.cleanRoomData({ eaten: 'x', drawn: [1, 'a', 'a'], spot: null })).toEqual({ eaten: [], drawn: ['a'], spot: [], ...empty });
     expect(R.cleanRoomData(undefined)).toEqual({ eaten: [], drawn: [], spot: [], ...empty });
-    // 木箱的順序、出來過的、換上的衣服（Task FX7a）
+    // 木箱的順序、出來過的、換上的衣服
     expect(R.cleanRoomData({ crate: { order: ['a', 'b', 'a', 3], seen: 'x' }, dressed: 'yes' })).toMatchObject({ crate: { order: ['a', 'b'], seen: [] }, dressed: false });
     expect(R.cleanRoomData({ crate: [], dressed: true })).toMatchObject({ crate: { order: [], seen: [] }, dressed: true });
   });

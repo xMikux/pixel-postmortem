@@ -129,7 +129,7 @@ describe('i18n 命名空間合併', () => {
   });
 });
 
-describe('字典載入失敗（CQ1-09）', () => {
+describe('字典載入失敗', () => {
   const files = {
     '/c/shared/i18n/zh-TW/core.json': { ui: { loading: '載入中' } },
     '/c/shared/i18n/en/core.json': { ui: { loading: 'Loading' } },

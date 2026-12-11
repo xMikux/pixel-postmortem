@@ -1,5 +1,5 @@
 // @ts-check
-// 冒煙路線（FX28 B7）：robots.txt 存在；建置版（dist/，跟正式站的 Cloudflare Pages 一樣）不存在的網址回 404 頁。
+// 冒煙路線：robots.txt 存在；建置版（dist/，跟正式站的 Cloudflare Pages 一樣）不存在的網址回 404 頁。
 // 開發版（public/）沒有 en/index.html，維持「找不到就給首頁」，/en/ 才打得開（wrangler.jsonc 的 env.dev）。
 import assert from 'node:assert/strict';
 import { blockAnalytics, noErrors } from '../harness.js';

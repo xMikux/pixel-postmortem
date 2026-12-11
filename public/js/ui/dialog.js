@@ -84,7 +84,7 @@ export function createDialogBox(els, opts) {
       state = createDialogState(dialog.lines);
       state.startedAt = now;
       // 先清掉上一段對話的字再顯示：不然 render 看到 visible === shown（都是空字串）就不改 DOM，
-      // 對話框打開的第一幀會先露出上一段的全文，接著才從第一個字開始打（試玩回饋第 4 項的「一閃」）
+      // 對話框打開的第一幀會先露出上一段的全文，接著才從第一個字開始打（試玩回饋的「一閃」）
       shown = '';
       els.text.textContent = '';
       els.speaker.textContent = dialog.speaker;

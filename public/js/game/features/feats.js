@@ -1,5 +1,5 @@
 // @ts-check
-// 功能模組：每一關的成就（Task ACH2，提案 docs/achievements-proposal.md §2）。
+// 功能模組：每一關的成就。
 // 只看不接手：onInteract 永遠回傳 false，所以宣告 order.before replay（replay 會接手重播中的調查）。
 // 門檻在 content/shared/data/feats.json（content.feats），字在 i18n 的 feats.*，解開的成就照舊交給 achievements.js 的 unlock。
 // 自己的存檔 ext.feats：
@@ -11,7 +11,7 @@
 // 兩種判斷：
 //   - 「這一場」的（services-nohint、proddb-clean、octo-unseen、gate-wave、pdb-still、mgmt-note、lobby-homework）在當下判斷，不能事後補發。
 //   - 看存檔就知道的（savedUnlocks）在開始遊戲後的第一次檢查與之後每秒檢查時補發。
-// 要顯示進度的（countdown、cluster-tour、services-all）：featProgress(content, data) 回傳 { n, total }，給成就面板（ACH3）用。
+// 要顯示進度的（countdown、cluster-tour、services-all）：featProgress(content, data) 回傳 { n, total }，給成就面板用。
 /** @import { Content, Ctx, ReplayRun, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
@@ -86,7 +86,7 @@ export const serviceIds = (content) => (content.scenes?.services?.replay?.object
 export const clusterTips = (content) => (content.scenes?.cluster?.replay?.reveal ?? []).map((/** @type {any} */ r) => r.label);
 
 /**
- * 要顯示進度的成就：{ n, total }；其他回傳 null。給成就面板（ACH3 的 registerProgress）用。
+ * 要顯示進度的成就：{ n, total }；其他回傳 null。給成就面板（registerProgress）用。
  * @param {Content} content @param {any} raw ext.feats @param {string} id
  */
 export function featProgress(content, raw, id) {
@@ -118,7 +118,7 @@ export function roomCards(content, rooms) {
 /** @param {Content} content @param {Parameters<typeof savedUnlocks>[1]} s @param {Record<string, any>} ext @param {FeatsConfig} cfg @param {string[]} out */
 function addCollectibleUnlocks(content, s, ext, cfg, out) {
   const feats = loadFeats(ext.feats);
-  // 收集：{ prize: 獎池 } 是獎池的全部種類（扭蛋、抽籤，Task FX15，種數從 content.prizes 算）；{ key, total } 是舊的 toy.collect
+  // 收集：{ prize: 獎池 } 是獎池的全部種類（扭蛋、抽籤，種數從 content.prizes 算）；{ key, total } 是舊的 toy.collect
   const prizes = savedPrizes(content, ext.stalls);
   for (const [id, c] of Object.entries(cfg.collect ?? {})) {
     const rule = /** @type {any} */ (c);
@@ -150,7 +150,7 @@ function addChapterUnlocks(content, s, ext, cfg, out) {
       if (Object.values(placed).every((card) => october.has(card))) out.push('causes-october');
     }
   }
-  // 換你防守：第一次就是唯一全擋的組合；蓋過 12/8 那天的三道。進度照 game/defense-progress.js 讀（跟防守房間、成就同一套，CQ-B2）
+  // 換你防守：第一次就是唯一全擋的組合；蓋過 12/8 那天的三道。進度照 game/defense-progress.js 讀（跟防守房間、成就同一套）
   const defense = content.defense;
   const tried = readDefense(defense, ext[DEFENSE_EXT]).tried;
   if (defense && tried.length) {

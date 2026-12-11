@@ -3,7 +3,7 @@
 // 背景 → 氣氛粒子（下層）→ 掃描區 → 目標框 → 物件、偵測器、管理員與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
 // → 血條 → 標籤 → 掃描倒數 → 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
 // 拿掉了魔法陣、別的玩家、帽子。
-// Task RF6b：drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
+// drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
 import { actorPose, drawAmbient, drawBurst, emoteFrame } from './motion.js';
 import { drawBackgroundEffects } from './background-effects.js';
@@ -12,7 +12,7 @@ import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
 import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
 
-// 重播專用的畫法搬到 render-replay.js（Task RF6b）；這三個名字照舊可以從 render.js 匯入
+// 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
 export { CHEST_LOOK, lookOf, scanning } from './render-replay.js';
 export { LABEL_OFFSET_Y, paintTag, tagBox }; // 開發版擺位工具共用標籤的錨點、量測與畫法
 
@@ -28,17 +28,17 @@ const NONE_ELLIPSE_OFFSET_Y = 11;
 const NONE_ELLIPSE_W = 22;
 const NONE_ELLIPSE_H = 12;
 const LABEL_OFFSET_Y = 2;
-// 門的標記（Task FX5）：`mark: "exit"` 背景本來就畫了門或出口，不畫東西，只在靠近時顯示名牌與小箭頭；
+// 門的標記：`mark: "exit"` 背景本來就畫了門或出口，不畫東西，只在靠近時顯示名牌與小箭頭；
 // `mark: "mat"` 背景沒有門，畫一塊發光的地墊＋箭頭（`dir` 指出口方向，`tint` 換顏色）。沒有 mark 的照舊畫金色圓圈。
 const DOOR_HINT_RADIUS = 80;
 
 /** 上方提示列與下方工具列的高度（CSS px），跟美術規格的手機版一樣。 */
 export const TIP_HEIGHT = 60;
 export const DOCK_HEIGHT = 64;
-/** 矮的橫向畫面（手機橫放 844×390 等，跟 game.css 同一個條件）：提示列併進工具列，只剩一條這麼高的列（Task FX1）。 */
+/** 矮的橫向畫面（手機橫放 844×390 等，跟 game.css 同一個條件）：提示列併進工具列，只剩一條這麼高的列。 */
 export const SHORT_LANDSCAPE_MAX_H = 500;
 export const COMPACT_BAR_HEIGHT = 44;
-/** 標籤跟角色重疊時的不透明度（標籤調淡，看得到底下的角色；Task FX1）。 */
+/** 標籤跟角色重疊時的不透明度（標籤調淡，看得到底下的角色）。 */
 export const LABEL_BEHIND_ALPHA = 0.35;
 
 /** 是不是矮的橫向畫面（兩條列併成一條）。 @param {number} width @param {number} height */
@@ -60,7 +60,7 @@ export function ensurePixelFont() {
   return pixelFontPromise;
 }
 
-/** 填滿模式的倍率捨到「每個場景像素佔幾個實體像素」的 1/4（Task FX14）：每 4 個場景像素剛好對齊實體像素，粗細的分布固定不飄。 */
+/** 填滿模式的倍率捨到「每個場景像素佔幾個實體像素」的 1/4：每 4 個場景像素剛好對齊實體像素，粗細的分布固定不飄。 */
 export const FILL_STEP = 4;
 
 /**
@@ -74,7 +74,7 @@ export function fillScale(raw, dpr = 1, min = 2) {
 }
 
 /**
- * 筆電（Task FX21）：非觸控、橫向、raw ≥ 這個值時，fit < 2 也整個場景（填滿模式的小數倍率）。
+ * 筆電：非觸控、橫向、raw ≥ 這個值時，fit < 2 也整個場景（填滿模式的小數倍率）。
  * 1366×768、1280×800 的瀏覽器內容區約 1366×657、1280×650（raw ≈ 1.8 → 1.75 倍）；再小，疊在場景上的兩條列會蓋掉超過 1/4。
  */
 export const LAPTOP_MIN_RAW = 1.5;
@@ -82,14 +82,14 @@ export const LAPTOP_MIN_RAW = 1.5;
 /**
  * 縮放與鏡頭：fit = floor(min(寬 / 640, 高 / 360))。
  * fit ≥ 2（筆電、桌機）整個場景置中、不用鏡頭，上下兩條資訊列半透明疊在場景上（原版大螢幕的做法）。
- *   預設「填滿」（Task FX14）：用小數倍率 fillScale(min(寬 / 640, 高 / 360), dpr)，保持 16:9 置中，1915×950 是 2.5 倍。
+ *   預設「填滿」：用小數倍率 fillScale(min(寬 / 640, 高 / 360), dpr)，保持 16:9 置中，1915×950 是 2.5 倍。
  *   `pixelPerfect: true`（設定面板的「像素完美」）：只用整數倍 fit，1920×1080 是 3 倍、1915×950 退回 2 倍。
  * fit < 2（手機）兩種模式一樣：scale = 2，資訊列各佔一條，鏡頭跟著角色。
  * 手機橫放這種矮的橫向畫面，兩條列併成一條 COMPACT_BAR_HEIGHT 高的列（compactBars）。
  * @param {number} width CSS px
  * @param {number} height CSS px
  * @param {{ w: number, h: number }} world
- * 筆電（Task FX21）：`touch: false`（非觸控）、橫向、raw ≥ LAPTOP_MIN_RAW 時，fit < 2 也整個場景，用 fillScale(raw, dpr, 1.5)；
+ * 筆電：`touch: false`（非觸控）、橫向、raw ≥ LAPTOP_MIN_RAW 時，fit < 2 也整個場景，用 fillScale(raw, dpr, 1.5)；
  *   像素完美開著時照舊（scale 2、鏡頭跟著角色）。觸控裝置（預設 `touch: true`）不變。
  * @param {{ pixelPerfect?: boolean, dpr?: number, touch?: boolean }} [opts] dpr 預設 devicePixelRatio
  */
@@ -166,7 +166,7 @@ export function objectHeight(obj, sprites, spriteScale = 1) {
 }
 
 /**
- * 地墊的大小（世界像素）：有 `markSprite`（主控畫的門標記圖，Task FX9）就用圖的寬高，沒有就是程式畫的 28×12。
+ * 地墊的大小（世界像素）：有 `markSprite`（手繪的門標記圖）就用圖的寬高，沒有就是程式畫的 28×12。
  * @param {SceneObject} obj @param {Sprites | null | undefined} sprites @param {number} [spriteScale] @returns {[number, number]}
  */
 function matSize(obj, sprites, spriteScale = 1) {
@@ -250,18 +250,18 @@ export function viewProjector(g, view) {
 function drawTag(ctx, text, cx, topY, fontPx, s, style = {}) {
   const box = tagBox(ctx, text, cx, topY, fontPx, s);
   const edge = Math.max(1, Math.round(s));
-  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge); // 角色站在畫面邊緣時，頭上的名牌與碎念不被切掉（Task FX24）
+  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge); // 角色站在畫面邊緣時，頭上的名牌與碎念不被切掉
   paintTag(ctx, text, box, style);
 }
 
-/** 浮字要在角色頭上那一疊（名牌、碎念、表情泡泡）上方多少（世界 px；2 倍時 12 px，Task FX21）。 */
+/** 浮字要在角色頭上那一疊（名牌、碎念、表情泡泡）上方多少（世界 px；2 倍時 12 px）。 */
 export const FLOAT_HEAD_GAP = 6;
 
 /** 浮字離頭上那一疊的間距（畫布像素）：`FLOAT_HEAD_GAP` 世界 px × 倍率，至少 12。 @param {number} s 倍率 */
 export const floatGap = (s) => Math.max(12, Math.round(FLOAT_HEAD_GAP * s));
 
 /**
- * 角色頭上那一疊的框（畫布像素，Task FX21）：上緣＝名牌、碎念、表情泡泡最上面，下緣＝腳底；寬＝其中最寬的。
+ * 角色頭上那一疊的框（畫布像素）：上緣＝名牌、碎念、表情泡泡最上面，下緣＝腳底；寬＝其中最寬的。
  * 算法跟 drawScene 第 7、8 步畫名牌與泡泡的位置一樣。
  * @param {CanvasRenderingContext2D} ctx
  * @param {{ name?: string, murmur?: string }} view
@@ -279,7 +279,7 @@ export function headStackBox(ctx, view, { cx, top, feet, cw, s, bubble }) {
 }
 
 /**
- * 浮字要整組往上推多少（畫布像素，≥ 0；Task FX21）。boxes 是還沒往上飄時的框；
+ * 浮字要整組往上推多少（畫布像素，≥ 0）。boxes 是還沒往上飄時的框；
  * 跟 avoid 左右重疊、又不是整個在 avoid 下面的，標上 lifted，推到底邊比 avoid 上緣高 gap。同一組一起推，疊好的行距不變。
  * @param {{ x: number, y: number, w: number, h: number, lifted?: boolean }[]} boxes
  * @param {{ x: number, y: number, w: number, h: number }} avoid @param {number} gap
@@ -307,7 +307,7 @@ export function clampSpan(start, size, lo, hi) {
 }
 
 /**
- * 這一幀要畫哪些標籤（Task FX2）。寬螢幕全部畫；跟鏡頭時只畫離玩家 radius 以內的。
+ * 這一幀要畫哪些標籤。寬螢幕全部畫；跟鏡頭時只畫離玩家 radius 以內的。
  * 場景設了 `labels: { radius, max }` 時，不管寬窄都只畫 radius 以內、最近的 max 個（面對的那個一定畫）。
  * `labelAlways` 不受距離和名額限制。
  * @param {{ obj: SceneObject, label: string }[]} labels @param {import('./geom.js').Vec} pos 玩家位置
@@ -333,7 +333,7 @@ function prefersReducedMotion() {
   return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 }
 
-/** 物件 `gray: true` 用的灰階圖（Task FX22），每張圖只轉一次。 @type {WeakMap<object, any>} */
+/** 物件 `gray: true` 用的灰階圖，每張圖只轉一次。 @type {WeakMap<object, any>} */
 const grayCache = new WeakMap();
 
 /**
@@ -377,7 +377,7 @@ export function doorLabelShown(obj, pos, focusId) {
 }
 
 /**
- * 這一幀畫場景要用的東西（drawScene 開頭算好，傳給每一步；Task RF6b）。wx／wy 把世界座標換成畫布像素（s 是一個世界像素佔幾個畫布像素）。
+ * 這一幀畫場景要用的東西（drawScene 開頭算好，傳給每一步）。wx／wy 把世界座標換成畫布像素（s 是一個世界像素佔幾個畫布像素）。
  * ambient 記氣氛粒子這一幀畫了幾顆（下層、上層共用手機的額度）。
  * @typedef {{
  *   ctx: CanvasRenderingContext2D, game: Game, sprites: Sprites | null, view: DrawView,
@@ -429,7 +429,7 @@ function frameFor(ctx, game, sprites, view) {
 }
 
 /**
- * 畫場景（每一幀）。步驟的順序就是前後層次，拆成具名函式之前是一整段（Task RF6b）；重播專用的步驟在 render-replay.js。
+ * 畫場景（每一幀）。步驟的順序就是前後層次，拆成具名函式之前是一整段；重播專用的步驟在 render-replay.js。
  * @param {CanvasRenderingContext2D} ctx
  * @param {Game} game 執行中的遊戲狀態（game.js 的 game）
  * @param {Sprites | null} sprites 圖還沒載好或載不到時是 null
@@ -459,7 +459,7 @@ export function drawScene(ctx, game, sprites, view, styleLabel) {
   drawFloats(f, hero); //                             6. 浮字
   const tagTop = drawHeadTags(f, hero); //            7. 暱稱與龍的碎念
   drawBubble(f, hero, tagTop); //                     8. 表情泡泡
-  // 9. labelOnTop 的標籤（例如神域的三根柱子）：畫在角色、名牌、舉著的道具之上，不調淡（Task FX17，T2 N10）
+  // 9. labelOnTop 的標籤（例如神域的三根柱子）：畫在角色、名牌、舉著的道具之上，不調淡
   for (const { obj, label } of painter.shown) if (obj.labelOnTop) painter.paint(obj, label, true);
 }
 
@@ -532,7 +532,7 @@ function collectObjects(f, includeFarDoors = false) {
     const { look, fr, w, h } = objectDisplay(f, obj);
     const topY = obj.y - h;
     tops.set(obj.id, topY);
-    if (look.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, view.focus?.id))) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤（Task FX17）
+    if (look.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, view.focus?.id))) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤
     const bar = objectBar(obj, topY, rdef?.clicks);
     if (bar) bars.push(bar);
     entities.push({
@@ -579,7 +579,7 @@ function drawObject(f, obj, look, fr, w, h, topY) {
   } else if (fr) {
     ctx.save();
     ctx.globalAlpha = look.alpha;
-    ctx.drawImage(obj.gray ? grayImage(fr.img) : fr.img, fr.sx, fr.sy, fr.sw, fr.sh, // gray：灰階（Task FX22）
+    ctx.drawImage(obj.gray ? grayImage(fr.img) : fr.img, fr.sx, fr.sy, fr.sw, fr.sh, // gray：灰階
       Math.round(wx(obj.x - w / 2)), Math.round(wy(topY)), Math.round(w * s), Math.round(h * s));
     ctx.restore();
   } else {
@@ -702,8 +702,8 @@ function drawBars(f, bars) {
 }
 
 /**
- * 4b、9. 標籤：寬螢幕全部畫；跟鏡頭時只畫離自己 labelRadius 以內的（免得疊在一起）。場景設了 labels 時只畫靠近的（labelsToDraw，Task FX2）。
- * 標籤夾在看得到的範圍裡（寬螢幕時躲開疊在場景上下緣的兩條列），跟角色重疊時調淡（Task FX1）。
+ * 4b、9. 標籤：寬螢幕全部畫；跟鏡頭時只畫離自己 labelRadius 以內的（免得疊在一起）。場景設了 labels 時只畫靠近的（labelsToDraw）。
+ * 標籤夾在看得到的範圍裡（寬螢幕時躲開疊在場景上下緣的兩條列），跟角色重疊時調淡。
  * 回傳這一幀要畫的標籤（shown）與畫一個標籤的函式（paint）。
  * @param {Frame} f @param {Hero} hero @param {{ obj: SceneObject, label: string }[]} labels
  * @param {LabelStyler} [styleLabel]
@@ -725,7 +725,7 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
     const style = styles?.get(obj);
     const labelFontPx = Math.max(8, Math.round((baseFont + (style?.fontDelta ?? 0)) * s));
     const text = view.t(label);
-    const [ldx, ldy] = Array.isArray(obj.labelOffset) ? obj.labelOffset : [0, 0]; // 場景可把標籤挪到背景裡那件東西身上（Task FX2）
+    const [ldx, ldy] = Array.isArray(obj.labelOffset) ? obj.labelOffset : [0, 0]; // 場景可把標籤挪到背景裡那件東西身上
     const x = wx(obj.x + ldx);
     const y = wy(obj.y + LABEL_OFFSET_Y + ldy);
     // 常駐名牌跟著場景捲出畫面，避免入口在鏡頭外時名牌黏在畫布邊緣。
@@ -734,7 +734,7 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
     box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge);
     box.y = clampSpan(box.y, box.h, labelMinY, labelMaxY);
     ctx.save();
-    // labelOnTop 疊到角色身上時挪到腳下（不蓋住角色、也不調淡）；其他標籤照舊調淡（Task FX17）
+    // labelOnTop 疊到角色身上時挪到腳下（不蓋住角色、也不調淡）；其他標籤照舊調淡
     if (onTop && rectsOverlap(box, playerBox)) box.y = clampSpan(Math.round(playerBox.y + playerBox.h) + edge, box.h, labelMinY, labelMaxY);
     if (!onTop && rectsOverlap(box, playerBox)) ctx.globalAlpha = LABEL_BEHIND_ALPHA;
     paintTag(ctx, text, box, focused ? { bg: COLORS.gold, fg: COLORS.ink } : style ?? undefined);
@@ -766,7 +766,7 @@ function bubbleFrame(f, hero) {
 }
 
 /**
- * 一個浮字的框，夾進畫面看得到的範圍（Task FX24）：長的台詞（例如系統管理員的「謝謝你整理經過，下次會更早發現」）站在畫面邊緣時
+ * 一個浮字的框，夾進畫面看得到的範圍：長的台詞（例如系統管理員的「謝謝你整理經過，下次會更早發現」）站在畫面邊緣時
  * 不會被右邊或左邊切掉，寬螢幕時也不會鑽進上方的條列底下。
  * @param {Frame} f @param {{ x: number, y: number, text: string }} fl @param {number} floatPx
  */
@@ -781,7 +781,7 @@ export function floatBox(f, fl, floatPx) {
 
 /**
  * 6. 浮字：從物件上方往上飄，慢慢淡出。
- * Task FX21（R13）：跟角色（含頭上的名牌、碎念、表情泡泡）左右重疊的浮字，整組推到最上面那一個的上方 FLOAT_HEAD_GAP。
+ * 跟角色（含頭上的名牌、碎念、表情泡泡）左右重疊的浮字，整組推到最上面那一個的上方 FLOAT_HEAD_GAP。
  * @param {Frame} f @param {Hero} hero
  */
 function drawFloats(f, hero) {

@@ -1,5 +1,5 @@
 // @ts-check
-// 測試用的最小 PNG 解碼（8 位元、灰階／RGB／索引色／灰階＋透明／RGBA、不交錯）→ RGBA 像素（Task RF9：比對合圖與單張圖）。
+// 測試用的最小 PNG 解碼（8 位元、灰階／RGB／索引色／灰階＋透明／RGBA、不交錯）→ RGBA 像素（比對合圖與單張圖）。
 import { inflateSync } from 'node:zlib';
 
 /**

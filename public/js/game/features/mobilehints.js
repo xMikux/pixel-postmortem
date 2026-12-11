@@ -1,10 +1,10 @@
 // @ts-check
-// 手機直式的兩個小調整（Task FX21，RV1 審查的 R19、R20）。
-//   R19：直式手機上方資訊列放不下「點地板走路，點東西調查」（#tip 在窄螢幕藏起來）。
-//        第一次進大廳、對話與面板都關掉之後，跳一次 toast（字沿用 core 的 ui.hintTouch，中英都有）。
-//        跳過就記在存檔 ext.mobilehints.touchHint，之後不再跳；「從頭開始」清掉 ext，新的一輪會再跳一次。
-//   R20：直式手機重播時，HUD 只留一行（標題＋倒數＋離開），目標搬到下方動作列（#dock-goal，取代面對的物件名稱）。
-//        #app 加上 has-replay-hud，版面規則在 css/mobilehints.css；寬螢幕（is-whole）與手機橫放（is-compact）不變。
+// 手機直式的兩個小調整。
+// 1. 直式手機上方資訊列放不下「點地板走路，點東西調查」（#tip 在窄螢幕藏起來）。
+//    第一次進大廳、對話與面板都關掉之後，跳一次 toast（字沿用 core 的 ui.hintTouch，中英都有）。
+//    跳過就記在存檔 ext.mobilehints.touchHint，之後不再跳；「從頭開始」清掉 ext，新的一輪會再跳一次。
+// 2. 直式手機重播時，HUD 只留一行（標題＋倒數＋離開），目標搬到下方動作列（#dock-goal，取代面對的物件名稱）。
+//    #app 加上 has-replay-hud，版面規則在 css/mobilehints.css；寬螢幕（is-whole）與手機橫放（is-compact）不變。
 // 「手機直式」＝觸控裝置（pointer: coarse）、縮放是鏡頭跟著角色（layout.whole 是 false）、不是橫放的併列（compact）。
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';

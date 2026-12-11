@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：調查展示物件、其他東西、小龍的角落時開哪個面板；紙簍、水晶球（製作紀錄）。
+// 開發者小房間：調查展示物件、其他東西、小龍的角落時開哪個面板；紙簍、水晶球（製作紀錄）。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import * as R from '../../devroom.js';
@@ -86,7 +86,7 @@ export function openBasket(ctx, exhibit) {
   draw();
 }
 
-/** 水晶球：DR-4 的製作紀錄面板；還沒交或載不到就先放「整理中」的卡。 @param {Ctx} ctx @param {any} exhibit */
+/** 水晶球：製作紀錄面板；還沒交或載不到就先放「整理中」的卡。 @param {Ctx} ctx @param {any} exhibit */
 export function openOrb(ctx, exhibit) {
   const fallback = () => openPanel(ctx, ctx.t(exhibit.name), [el('p', 'dr-intro', ctx.t(exhibit.intro)), el('p', 'dr-caption', ctx.t('devroom.room.pending'))], {
     className: 'dr-orb', panel: { kind: 'making', exhibit: exhibit.id, pending: true },

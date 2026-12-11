@@ -264,7 +264,7 @@ describe('換你防守（接上遊戲）', () => {
   });
 });
 
-describe('手機看重跑（Task FX1）', () => {
+describe('手機看重跑', () => {
   it('重跑時鏡頭跟著影子：一開始從玩家平移過去，之後就是影子的位置', () => {
     const player = /** @type {[number, number]} */ ([100, 300]);
     const shadow = /** @type {[number, number]} */ ([500, 200]);
@@ -297,7 +297,7 @@ describe('手機看重跑（Task FX1）', () => {
     expect(clampChipX(400, 60, 390, 2)).toBe(358);
   });
 
-  it('揭曉的用字是「押中」（Task FX1：原本的「蓋中」讀起來卡）', () => {
+  it('揭曉的用字是「押中」（原本的「蓋中」讀起來卡）', () => {
     for (const n of [0, 1, 2]) expect(lookup(dicts['zh-TW'], `defense.reveal.hits${n}`)).toContain('押中');
     expect(JSON.stringify(dicts['zh-TW'].defense ?? {})).not.toContain('蓋中');
   });

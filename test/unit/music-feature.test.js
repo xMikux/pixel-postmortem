@@ -98,7 +98,7 @@ describe('音樂模組：事件音效與換曲（模擬已互動）', () => {
     expect(listeners.pointerdown ?? []).toHaveLength(0);
   });
 
-  it('手機：pointerdown（觸控）還不建 AudioContext；第一次 resume() 卡住，之後 pointerup／touchend／click 再 resume 才解鎖，解鎖後才拿掉監聽（FX25）', async () => {
+  it('手機：pointerdown（觸控）還不建 AudioContext；第一次 resume() 卡住，之後 pointerup／touchend／click 再 resume 才解鎖，解鎖後才拿掉監聽', async () => {
     const fake = createFakeAudio({ hangFirstResumes: 1 });
     const listeners = {};
     const doc = {
@@ -164,7 +164,7 @@ describe('音樂模組：事件音效與換曲（模擬已互動）', () => {
     expect(listeners.keydown ?? []).toHaveLength(0);
   });
 
-  it('?mute=1：iPhone 上也不碰 audioSession、不建無聲 <audio>、不建 AudioContext（FX25）', async () => {
+  it('?mute=1：iPhone 上也不碰 audioSession、不建無聲 <audio>、不建 AudioContext', async () => {
     const fake = createFakeAudio();
     const listeners = {};
     const audioSession = { type: 'auto' };
@@ -324,7 +324,7 @@ describe('「關於」的音樂來源', () => {
       expect(sections.map((s) => s.kind)).toEqual(['music', 'sfx', 'font']);
       const authorOf = (e) => e.author.split(/[（( ]/)[0].trim();
       const [music_, sfx, font] = sections;
-      // MU1：自己合成的（xMikux，All rights reserved）放在最後一組
+      // 自己合成的（xMikux，All rights reserved）放在最後一組
       expect(music_.groups.map(authorOf)).toEqual(['PeriTune', 'Avgvsta', 'Juhani', 'xMikux']);
       expect(sfx.groups.map(authorOf)).toEqual(['Juhani', 'Kenney', 'xMikux']);
       expect(font.groups).toHaveLength(1);
@@ -349,7 +349,7 @@ describe('「關於」的音樂來源', () => {
       expect(sfx.groups[0].changes).toBe(i18n.t('music.unchanged'));
     }
   });
-  it('曲名之間的分隔照語言（Task FX1）：中文「、」，英文「, 」', () => {
+  it('曲名之間的分隔照語言：中文「、」，英文「, 」', () => {
     expect(createI18n(dicts, 'zh-TW').t('music.trackSep')).toBe('、');
     expect(createI18n(dicts, 'en').t('music.trackSep')).toBe(', ');
   });

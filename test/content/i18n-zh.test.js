@@ -75,7 +75,7 @@ describe('繁中字典：清理', () => {
     expect(room.images).not.toHaveProperty('efina-bust');
     for (const extra of room.extras ?? []) expect(extra).not.toHaveProperty('bust');
     expect(existsSync(new URL('../../public/assets/devroom/efina/bust.png', import.meta.url))).toBe(false);
-    // 公開 repo 沒有 art/（原稿存在私有 repo，Task RF9）：有 art/ 時才檢查原稿還在
+    // 公開 repo 沒有 art/（原稿存在私有 repo）：有 art/ 時才檢查原稿還在
     if (existsSync(new URL('../../art/', import.meta.url))) {
       expect(existsSync(new URL('../../art/raw3/efina-c3a5218a/bust.png', import.meta.url))).toBe(true);
     }

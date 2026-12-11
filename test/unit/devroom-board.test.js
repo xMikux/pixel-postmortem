@@ -1,4 +1,4 @@
-// T2 走查的新問題（N1 爆雷、N2 告示板、N3 幕後花絮 14 件、N7 浮字、N8 謊言分開、N9 一個出口、N10 出生點）。
+// 走查找到的問題：爆雷、告示板、幕後花絮 14 件、浮字、謊言分開、一個出口、出生點。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
@@ -55,7 +55,7 @@ function fullSave({ devroom = true } = {}) {
     cards: content.flow.flatMap((e) => e.cards),
     ext: {
       eggs: { found },
-      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品（Task FX12）
+      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
       event1208: { seen: [...PAGES] },
       ...(devroom ? { devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) } } : {}),
     },
@@ -64,20 +64,20 @@ function fullSave({ devroom = true } = {}) {
 
 registerAll();
 
-describe('N1：還沒進過開發者的小房間，成就面板不提它', () => {
+describe('還沒進過開發者的小房間，成就面板不提它', () => {
   it('進房間的旗標；舊存檔有房間裡的旗標或 ext.devroom 資料也算進過；只有門的旗標不算', () => {
     expect(R.ENTERED).toBe('devroom/entered');
     expect(R.roomVisited([])).toBe(false);
     expect(R.roomVisited(flagsFromV1([R.DOOR_FOUND, R.DOOR_HINT, R.DOOR_SEEN, 'plaza/ema'], {}))).toBe(false);
     expect(R.roomVisited([R.ENTERED])).toBe(true);
-    // 舊存檔（第 1 版）讀檔時由 save.js 的轉換步驟補上 ENTERED（Task RF12）
+    // 舊存檔（第 1 版）讀檔時由 save.js 的轉換步驟補上 ENTERED
     expect(R.roomVisited(flagsFromV1(['devroom/easel']))).toBe(true);
     expect(R.roomVisited(flagsFromV1([], { drawn: ['p1'] }))).toBe(true);
     expect(R.roomVisited(flagsFromV1([], { crate: { seen: ['x'] } }))).toBe(true);
     expect(R.roomVisited(flagsFromV1([], { dressed: true }))).toBe(true);
   });
 
-  it('收集：沒進過房間時不顯示「小房間」兩類，合計 192 → 138；進過之後照舊 192（Task FX15：扭蛋 8、籤 10；Task FX13：木箱 31、紙簍 23，Task DR6 加 6 張）', () => {
+  it('收集：沒進過房間時不顯示「小房間」兩類，合計 192 → 138；進過之後照舊 192（扭蛋 8、籤 10；木箱 31、紙簍 23，紙簍後來加了 6 張）', () => {
     const rows = collectionProgress(content, { inspected: [], cards: [], ext: {} });
     expect(rows.filter((r) => r.secret === 'devroom').map((r) => r.id)).toEqual(['crate', 'papers']);
     const hidden = visibleRows(rows, false);
@@ -131,7 +131,7 @@ describe('N1：還沒進過開發者的小房間，成就面板不提它', () =>
   });
 });
 
-describe('N3：幕後花絮的條件是 16 件（Task FX13 加上資料推車、無人機）', () => {
+describe('幕後花絮的條件是 16 件（加上資料推車、無人機）', () => {
   it('rule.flags 是 10 件展示物件＋草稿本、書架、藍圖、衣櫃＋兩件被砍的小物；進度 x / 16', () => {
     const rule = content.devroom.achievements.find((a) => a.id === 'devroom-all').rule;
     expect(rule.flags).toHaveLength(16);
@@ -144,7 +144,7 @@ describe('N3：幕後花絮的條件是 16 件（Task FX13 加上資料推車、
   });
 });
 
-describe('N2：告示板整塊都點得到', () => {
+describe('告示板整塊都點得到', () => {
   const scene = content.scenes.devroom;
   const board = scene.objects.find((o) => o.exhibit === 'board');
   const objs = scene.objects.map((o) => ({ ...o }));
@@ -167,7 +167,7 @@ describe('N2：告示板整塊都點得到', () => {
     }
   });
 
-  it('不管 pins.follow 把點選中心移到哪裡，點告示板上任何一點都選到告示板（含 T2 的 290、372、460）', () => {
+  it('不管 pins.follow 把點選中心移到哪裡，點告示板上任何一點都選到告示板（含走查時試過的 290、372、460）', () => {
     const [lo, hi] = board.pins.follow;
     const [x, y, w, h] = board.hitRect;
     for (const bx of [board.x, lo, hi, 300, 431 > hi ? hi : 431]) {
@@ -182,7 +182,7 @@ describe('N2：告示板整塊都點得到', () => {
   }, 30000); // PNG 高度記起來之後單跑不到 1 秒；留 30 秒的餘裕給高負載（預設 5 秒在整套一起跑時不夠）
 });
 
-describe('N8：小謊言走來走去也彼此隔開', () => {
+describe('小謊言走來走去也彼此隔開', () => {
   const WANDER = [[130, 190, 280, 86], [160, 292, 100, 22]];
   const minGap = (lies) => {
     let m = Infinity;
@@ -234,7 +234,7 @@ describe('N8：小謊言走來走去也彼此隔開', () => {
   });
 });
 
-describe('N7：同一個位置連續冒的浮字不疊在一起', () => {
+describe('同一個位置連續冒的浮字不疊在一起', () => {
   it('第二句疊在第一句的上方，之後一起往上飄、間距不變', () => {
     const first = { x: 320, y: 262, at: 1000 };
     const y2 = stackFloatY([first], 320, 262, 1250);
@@ -249,7 +249,7 @@ describe('N7：同一個位置連續冒的浮字不疊在一起', () => {
   });
 });
 
-describe('N10：出生點不站在物件標籤上、在可走格、不擋門', () => {
+describe('出生點不站在物件標籤上、在可走格、不擋門', () => {
   // 標籤的位置照 render.js（物件 (x + dx, y + 2 + dy)，高 11）；寬度用中英文較寬的估算（中文 8 px、英數 5 px）
   const width = (t) => [...t].reduce((s, c) => s + (/[⺀-￯]/.test(c) ? 8 : 5), 0) + 4;
   const labelBoxes = (scene) => scene.objects.filter((o) => o.label).flatMap((o) => [zh, en].map((i18n) => {
@@ -298,7 +298,7 @@ describe('N10：出生點不站在物件標籤上、在可走格、不擋門', (
   }
 });
 
-describe('N9：柱子面板、證據卡面板只有底下一個出口', async () => {
+describe('柱子面板、證據卡面板只有底下一個出口', async () => {
   // 很小的假 DOM：只做 sheet.js 用得到的部分
   class El {
     constructor(tag = 'div') { this.tagName = tag.toUpperCase(); this.id = ''; this.className = ''; this.hidden = false; this.children = []; this.parentNode = null; this.dataset = {}; this.listeners = {}; this._t = ''; this.scrollTop = 0; }
@@ -339,7 +339,7 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
     sheet.dismiss();
     expect(sheet.isOpen).toBe(false);
     expect(after).toBe(1);
-    // 沒有底下按鈕的面板右上關閉照舊（FX26：有底下按鈕的一律藏，見 sheet-exit.test.js）
+    // 沒有底下按鈕的面板右上關閉照舊（有底下按鈕的一律藏，見 sheet-exit.test.js）
     sheet.showPanel({ kind: 'settings', title: '設定', nodes: [] });
     expect($('sheet-close').hidden).toBe(false);
     sheet.close();
@@ -379,7 +379,7 @@ describe('N9：柱子面板、證據卡面板只有底下一個出口', async ()
   });
 });
 
-describe('N4：英文路徑沒有寫死的全形標點', () => {
+describe('英文路徑沒有寫死的全形標點', () => {
   it('lies、devroom、eggs、plaza、defense、music、intro 的組字用 i18n，英文是半形', () => {
     expect(en.t('lies.head', { kind: 'Lie', taste: 'sweet' })).toBe('Lie (sweet)');
     expect(en.t('lies.headClaim', { head: 'Lie (sweet)', claim: 'x' })).toBe('Lie (sweet): "x"');

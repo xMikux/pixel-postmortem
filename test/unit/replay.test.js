@@ -105,9 +105,9 @@ describe('一把一把試金鑰（路由快取）', () => {
   });
 });
 
-// 共享叢集 Task FX20 改成「兩個條件都要符合」（def.filter），規則測在 test/pacing.test.js；這裡只剩內部管理服務。
+// 共享叢集後來改成「兩個條件都要符合」（def.filter），規則測在 test/pacing.test.js；這裡只剩內部管理服務。
 describe.each(['mgmt'])('翻找物件找有用的東西（%s）', (room) => {
-  it('線索不夠時有用的那份看不懂；翻滿 4 份、每份 3 下之後才翻得出來（Task FX4 從 6 份 × 5 下減少）', () => {
+  it('線索不夠時有用的那份看不懂；翻滿 4 份、每份 3 下之後才翻得出來（從 6 份 × 5 下減少）', () => {
     const state = createReplay(def(room), { now: 0, rng: seededRng(7) });
     const { clicks, gate } = state.def;
     expect([clicks, gate]).toEqual([3, 4]);
@@ -226,10 +226,10 @@ describe('九區域叢集：讀到 865，再躲掃描打通內網節點', () => 
       }
     }
     expect(state.counter).toBe(865);
-    expect(reads).toBeGreaterThanOrEqual(6); // 865 ÷ 160（Task FX6：讀取＋節點約 15 下）
+    expect(reads).toBeGreaterThanOrEqual(6); // 865 ÷ 160（讀取＋節點約 15 下）
     expect(reads).toBeLessThanOrEqual(8); // 865 ÷ 120
     expect(toasts).toEqual(['replay.octcluster.bigkey', 'replay.octcluster.backup', 'replay.octcluster.secrets']);
-    // Task FX20：連線階段要先躲過一波掃描，節點才打得動、才出提示
+    // 連線階段要先躲過一波掃描，節點才打得動、才出提示
     expect(state.hint).toBeNull();
     expect(replayAct(state, 'node', t)[0]).toMatchObject({ key: 'replay.octcluster.float.wait' });
     let p = [100, 243];

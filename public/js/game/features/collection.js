@@ -1,11 +1,11 @@
 // @ts-check
-// 功能模組：收集進度（Task ACH3，提案 docs/achievements-proposal.md §3–§5）。
+// 功能模組：收集進度。
 // - collectionProgress(content, save, { dragon })：純函式，從內容檔與存檔算出每一類收集的 { id, n, total, rooms }。
 //   數字全部從資料算（證據卡＝flow 的卡、彩蛋＝圖鑑扣掉小龍格、道具、小玩具的 toy.collect、攤位獎品的 toy.prize、繪馬架頁數、木箱卡池、紙簍），不寫死。
 // - 收藏家 collect-all：一般的每一類都收齊就解開（完全看存檔，可以事後補發）。
-// - 龍龍愛好者 dragon-devotee：只看小龍專屬的五件事（小龍格的旗標＋四個小龍成就已解開），不包含收藏家（使用者 12/9 決定）。
-// - 給成就面板登記進度（achievements.js 的 registerProgress）：自己的兩個、既有的幾個，以及 ACH2 feats.js 的 featProgress。
-// - Task FX18（RV1 R4）：成就面板只放一行「收集 n / N」＋「打開圖鑑」；每一類的進度放在圖鑑最上面（祭典獎品四類合成一行），
+// - 龍龍愛好者 dragon-devotee：只看小龍專屬的五件事（小龍格的旗標＋四個小龍成就已解開），不包含收藏家。
+// - 給成就面板登記進度（achievements.js 的 registerProgress）：自己的兩個、既有的幾個，以及 feats.js 的 featProgress。
+// - 成就面板只放一行「收集 n / N」＋「打開圖鑑」；每一類的進度放在圖鑑最上面（祭典獎品四類合成一行），
 //   圖鑑多一頁「祭典獎品」（扭蛋、撈金魚、射擊攤、抽籤四段）。收藏家的算法不變（collectedAll 照樣看每一類）。
 // 字在 i18n 的 collection.*，樣式在 css/collection.css（init 時自己載入）。
 /** @import { Content, Ctx, SaveData, SceneObject } from '../../../../types/ctx' */
@@ -153,7 +153,7 @@ function fillUnlockedRows(out, unlocked) {
 /**
  * 每一類收集的進度。一般玩家的類別都算進收藏家；opts.dragon 時另外加上小龍專屬的類別（dragon: true）。
  * rooms：還沒收齊的東西在哪些房間（場景 id，照場景順序；不是房間的用 WHERE 的 * 開頭字）。
- * secret：整類都在開發者的小房間裡（'devroom'）；玩家還沒進過房間時面板不顯示這一類（Task FX10 N1），收藏家照樣要收齊。
+ * secret：整類都在開發者的小房間裡（'devroom'）；玩家還沒進過房間時面板不顯示這一類，收藏家照樣要收齊。
  * @param {Content} content
  * @param {{ inspected?: Iterable<string> | Set<string>, cards?: string[], ext?: Record<string, any> }} save
  * @param {{ dragon?: boolean, unlocked?: Record<string, number> }} [opts] unlocked 不給就讀 save.ext.achievements
@@ -186,7 +186,7 @@ export function collectionProgress(content, save, opts = {}) {
     add(c.key, Array.from({ length: c.total }, (_, i) => ({ have: got.has(i), room: c.scene })));
   }
 
-  // 攤位的獎品（扭蛋、撈金魚、射擊攤、抽籤，Task FX12／FX15）：獎池裡每一種拿過沒有（舊存檔的 toy.collect 也算）
+  // 攤位的獎品（扭蛋、撈金魚、射擊攤、抽籤）：獎池裡每一種拿過沒有（舊存檔的 toy.collect 也算）
   const prizes = savedPrizes(content, ext.stalls);
   for (const pool of prizePools(content)) {
     const got = new Set(prizes[pool.key] ?? []);
@@ -212,7 +212,7 @@ export function collectionProgress(content, save, opts = {}) {
 }
 
 /**
- * 面板上要顯示的類別：還沒進過小房間時，整類都在小房間裡的（secret）不顯示，合計也不算它們（Task FX10 N1）。
+ * 面板上要顯示的類別：還沒進過小房間時，整類都在小房間裡的（secret）不顯示，合計也不算它們。
  * 收藏家的判斷（collectedAll）不經過這裡，照樣要收齊。
  * @template {{ secret?: string }} T @param {T[]} rows @param {boolean} visited
  * @returns {T[]}
@@ -296,11 +296,11 @@ function whereName(ctx, room) {
   return scene ? ctx.t(scene.name) : room;
 }
 
-/** 祭典獎品（扭蛋、撈金魚、射擊攤、抽籤）合成一類時的 id（Task FX18）。 */
+/** 祭典獎品（扭蛋、撈金魚、射擊攤、抽籤）合成一類時的 id。 */
 export const PRIZES = 'prizes';
 
 /**
- * 顯示用：攤位獎品的幾類（獎池）合成一行「祭典獎品」，放在第一個獎池的位置（Task FX18，RV1 第 3 節）。
+ * 顯示用：攤位獎品的幾類（獎池）合成一行「祭典獎品」，放在第一個獎池的位置。
  * 只是顯示：收藏家照樣看每一類（collectedAll 不經過這裡），合計不變。
  * @template {{ id: string, n: number, total: number, rooms: string[] }} T
  * @param {Content} content @param {T[]} rows @returns {(T | { id: string, n: number, total: number, rooms: string[] })[]}
@@ -345,7 +345,7 @@ function collectionRow(ctx, row) {
 }
 
 /**
- * 成就面板最上面的「收集」縮成一行（Task FX18，RV1 R4）：「收集 n / N」＋進度條＋「打開圖鑑」。
+ * 成就面板最上面的「收集」縮成一行：「收集 n / N」＋進度條＋「打開圖鑑」。
  * 每一類的進度搬到圖鑑最上面（collectionSummary）。遊戲沒在跑（標題畫面）時沒有按鈕。
  * @param {Ctx} ctx
  */
@@ -371,7 +371,7 @@ export function collectionSection(ctx) {
 }
 
 /**
- * 圖鑑最上面的收集進度（Task FX18）：摺起來的一行「收集進度 n / N」，打開是每一類（祭典獎品合成一行）。
+ * 圖鑑最上面的收集進度：摺起來的一行「收集進度 n / N」，打開是每一類（祭典獎品合成一行）。
  * 從成就面板的「打開圖鑑」過來時一打開就展開。
  * @param {Ctx} ctx @param {{ open?: boolean }} [opts]
  */
@@ -393,7 +393,7 @@ export function collectionSummary(ctx, opts = {}) {
 }
 
 /**
- * 圖鑑的「祭典獎品」頁（Task FX18）：扭蛋、撈金魚、射擊攤、抽籤四段，照場景順序。
+ * 圖鑑的「祭典獎品」頁：扭蛋、撈金魚、射擊攤、抽籤四段，照場景順序。
  * 拿過的：圖＋名字，點開看那一句；沒拿過的：剪影＋ ？？？。抽籤沒有圖，只有名字。
  * @param {Ctx} ctx @param {HTMLElement} body
  */
@@ -448,7 +448,7 @@ export function registerAll() {
   registerSection(collectionSection);
   registerBookHeader((c, o) => collectionSummary(c, o));
   registerBookPage({ id: PRIZES, label: 'collection.cat.prizes', render: renderPrizes });
-  // 還沒進過小房間：房間裡的成就整個不顯示（不是 ？？？）；收藏家的線索不點名房間（Task FX10 N1）
+  // 還沒進過小房間：房間裡的成就整個不顯示（不是 ？？？）；收藏家的線索不點名房間
   registerHidden((c, a) => a?.room === DEVROOM && !devroomVisited(c));
   registerClue(COLLECT_ALL, (c) => (devroomVisited(c) ? null : c.t('collection.ach.all.clue')));
   registerProgress(COLLECT_ALL, (c) => collectionTotal(rowsOf(c)));
@@ -481,7 +481,7 @@ export function registerAll() {
     const inspected = new Set(liveSave(c).inspected ?? []);
     return { n: rule.flags.filter((/** @type {string} */ f) => inspected.has(f)).length, total: rule.flags.length };
   });
-  // ACH2（feats.js）的：跟上台上的倒數、叢集導覽、每扇門都敲過
+  // feats.js 的：跟上台上的倒數、叢集導覽、每扇門都敲過
   for (const id of PROGRESS_IDS) registerProgress(id, (c) => featProgress(c.content, liveSave(c).ext?.feats, id));
 }
 

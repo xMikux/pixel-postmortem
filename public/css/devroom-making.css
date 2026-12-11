@@ -1,4 +1,4 @@
-/* 開發者小房間的水晶球：製作紀錄面板（features/devroom-making.js，Task DR-4）。
+/* 開發者小房間的水晶球：製作紀錄面板（features/devroom-making.js）。
    面板本身是 sheet.js 的 showPanel，這裡只管裡面的三屏。翻頁列的樣子沿用 event1208.css。
    配色用 tokens.css 的變數；長條一格一格的，不用圓角與漸層模糊。
    數字從霧裡浮出來（.dm-rise）；系統「減少動態效果」或 ctx.reduced() 時（.dm.is-still）直接顯示。
@@ -237,14 +237,14 @@
   .dm-where { display: flex; justify-content: center; align-items: center; gap: 10px; }
 }
 
-/* MK1：費用區塊多了「PixelLab 實付」那行；預估與實付分開 */
+/* 費用區塊多了「PixelLab 實付」那行；預估與實付分開 */
 .dm-cost-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--paper); font-size: 14px; }
 .dm-cost-row strong { font-weight: normal; font-variant-numeric: tabular-nums; }
 .dm-cost-row.is-actual strong { color: var(--cyan); }
 .dm-cost-sub { display: block; color: var(--mist); font-size: 12px; }
 .dm-cost-row + .dm-cost-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); }
 
-/* MK1：公開版的時間（Agent 時數、使用者實測、合計） */
+/* 公開版的時間（Agent 時數、製作者實測、合計） */
 .dm-time { display: grid; gap: 4px; padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--lime); }
 .dm-time-row, .dm-time-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--paper); font-size: 14px; }
 .dm-time-row strong, .dm-time-total strong { font-weight: normal; font-variant-numeric: tabular-nums; }
@@ -252,7 +252,7 @@
 .dm-time-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); font-size: 15px; }
 .dm-time-total strong { color: var(--gold); font-size: 22px; }
 
-/* Task FX13：大數字是「Agent 工作時數＋製作者實際試玩＝合計」，經過時間退到下面一行小字 */
+/* 大數字是「Agent 工作時數＋製作者實際試玩＝合計」，經過時間退到下面一行小字 */
 .dm-big[data-op] strong { font-size: 30px; }
 .dm-line.dm-elapsed { color: var(--mist); font-size: 13px; }
 @media (max-width: 520px) {

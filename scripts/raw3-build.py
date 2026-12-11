@@ -1,12 +1,12 @@
 """把 art/raw3/ 的公開版新圖（PixelLab，2026-12-09）後製成 public/assets/ 的成品，並登記 manifest.json。
 
-這支只管 Task G 的六張：fragment、shadow、icon-evidence、calendar、config-cabinet、notice-board。
-（raw3 其他幾張——門、展示台、紀念碑、計數石、沒蓋完的牆——由各自的 Task 處理，不在這裡。）
+這支只管這六張：fragment、shadow、icon-evidence、calendar、config-cabinet、notice-board。
+（raw3 其他幾張——門、展示台、紀念碑、計數石、沒蓋完的牆——另外處理，不在這裡。）
 
 執行：uv run --with pillow python scripts/raw3-build.py
   只重畫這支腳本自己的成品、只改 manifest 裡自己的條目，別的條目與順序原樣保留。
 art-build.py 整批重建時也會呼叫這裡的 build()，所以這些圖不會被它清掉（做法跟 hat-build.py 一樣）。
-單獨跑完要再跑 npm run art:pack 重新打包合圖；圖放在哪個資料夾見 art_layout.py（Task RF9）。
+單獨跑完要再跑 npm run art:pack 重新打包合圖；圖放在哪個資料夾見 art_layout.py。
 原圖不要手改；要調整就改這支腳本再重跑。
 """
 import json

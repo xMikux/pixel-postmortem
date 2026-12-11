@@ -1,4 +1,4 @@
-// 存檔版本與轉換步驟（Task RF12）。
+// 存檔版本與轉換步驟。
 // 範例存檔在 test/fixtures/saves/（每一版至少一份）；test/fixtures/save-progress.json 是改成轉換步驟之前，
 // 各模組自己做舊存檔相容時，同一批存檔讀進來的關鍵進度（test/helpers/save-progress.js 算的）。
 import { readFileSync } from 'node:fs';
@@ -71,15 +71,15 @@ describe('範例存檔：每一版都轉得到最新版，關鍵進度不變', (
 describe('第 1 版 → 第 2 版', () => {
   const step = (/** @type {any} */ data) => /** @type {any} */ (migrateSave({ v: 1, ...data }, content)?.data);
 
-  it('Task FX22：<房間>/__enter、<房間>/entered → visited/<房間>（用轉換前的旗標算）', () => {
+  it('<房間>/__enter、<房間>/entered → visited/<房間>（用轉換前的旗標算）', () => {
     expect(step({ inspected: ['plaza/__enter', 'interlude/__enter', 'lobby/guide'] }).inspected)
       .toEqual(['plaza/__enter', 'interlude/__enter', 'lobby/guide', 'visited/plaza', 'visited/interlude']);
     expect(step({ inspected: ['devroom/entered', 'visited/devroom'] }).inspected).toEqual(['devroom/entered', 'visited/devroom']);
-    // 只有房間裡的調查旗標（FX10 之前）：補 devroom/entered，但不補 visited/devroom（以前地圖也不列）
+    // 只有房間裡的調查旗標（有 devroom/entered 之前）：補 devroom/entered，但不補 visited/devroom（以前地圖也不列）
     expect(step({ inspected: ['devroom/easel'] }).inspected).toEqual(['devroom/easel', 'devroom/entered']);
   });
 
-  it('Task FX10／FX11：房間裡的旗標或 ext.devroom 的資料 → devroom/entered；只有後台門的旗標不算', () => {
+  it('房間裡的旗標或 ext.devroom 的資料 → devroom/entered；只有後台門的旗標不算', () => {
     const doors = ['devroom/door-open', 'devroom/door-found', 'devroom/door-hint'];
     expect(step({ inspected: doors }).inspected).toEqual(doors);
     expect(step({ inspected: [], ext: { devroom: { drawn: [], eaten: [], spot: [], crate: { seen: [] }, dressed: false } } }).inspected).toEqual([]);
@@ -90,7 +90,7 @@ describe('第 1 版 → 第 2 版', () => {
     expect(step({ ext: { devroom: { drawn: [1, null], dressed: 'yes' } } }).inspected).toEqual([]);
   });
 
-  it('Task FX15：ext.stalls.collected 的舊扭蛋、抽籤 → ext.stalls.prizes，舊的那組拿掉，其他欄位照舊', () => {
+  it('ext.stalls.collected 的舊扭蛋、抽籤 → ext.stalls.prizes，舊的那組拿掉，其他欄位照舊', () => {
     const out = step({ ext: { stalls: { collected: { gacha: [0, 2, 3, 99], omikuji: [4, 0], other: [1] }, prizes: { omikuji: ['kyo', 'daikyo'], shoot: ['cat'] } }, music: { muted: true } } });
     expect(out.ext.stalls).toEqual({
       collected: { other: [1] },
@@ -133,7 +133,7 @@ describe('比這個程式新的版本：不讀、不覆蓋、提示', () => {
     store.set({ ...emptySave('zh-TW'), scene: 'lobby', pos: [300, 260] });
     expect(store.get().scene).toBe('lobby');
     expect(storage.data.get(SAVE_KEY)).toBe(future);
-    // 一般的 store 寫入前也會看一次：storage 裡是新版本，就轉成唯讀、不蓋掉（Task CQ-B，CQ1-01）
+    // 一般的 store 寫入前也會看一次：storage 裡是新版本，就轉成唯讀、不蓋掉
     const normal = createSaveStore(storage, emptySave('en'));
     expect(normal.readOnly).toBe(false);
     expect(normal.set(emptySave('en'))).toBe(true);
@@ -141,7 +141,7 @@ describe('比這個程式新的版本：不讀、不覆蓋、提示', () => {
     expect(storage.data.get(SAVE_KEY)).toBe(future);
   });
 
-  it('store 建立之後，另一個分頁把存檔升到新版本：下一次寫入就停手，轉成唯讀並通知（CQ1-01）', () => {
+  it('store 建立之後，另一個分頁把存檔升到新版本：下一次寫入就停手，轉成唯讀並通知', () => {
     const storage = memoryStorage();
     let notified = 0;
     const store = createSaveStore(storage, emptySave('en'), { onReadOnly: () => { notified++; } });

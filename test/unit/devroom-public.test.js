@@ -43,7 +43,7 @@ describe('告示板：公開版那一面', () => {
   it('boardMilestones：making.json 的里程碑在前，另加的段落接在後面，不重複', () => {
     const all = R.boardMilestones(making.milestones, room.boardSegments);
     expect(all.slice(0, making.milestones.length)).toEqual(making.milestones);
-    // 12/9 晚起的三段 making.json 已經有了（MK2），告示板另加的同 id 段落不再重複
+    // 12/9 晚起的三段 making.json 已經有了，告示板另加的同 id 段落不再重複
     expect(making.milestones.slice(-3).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch']);
     expect(all.map((m) => m.id)).toEqual(making.milestones.map((m) => m.id));
     expect(R.boardMilestones(making.milestones, [making.milestones[0]])).toHaveLength(making.milestones.length);
@@ -63,7 +63,7 @@ describe('告示板：公開版那一面', () => {
     expect(R.timelineFaces(groups, [])).toEqual([{ id: null, groups: groups.map((_, i) => i) }]);
   });
 
-  it('水晶球第二頁不再列里程碑（RV1：里程碑搬到告示板，水晶球只放數字）', () => {
+  it('水晶球第二頁不再列里程碑（里程碑搬到告示板，水晶球只放數字）', () => {
     for (const lang of ['zh-TW', 'en']) {
       for (const screen of [0, 1, 2]) {
         const shown = renderScreen({ making: content.making, devroom: { making: content.devroom.making } }, screen, lang);
@@ -142,7 +142,7 @@ describe('落選稿：公開版的全部收進木箱、紙簍、畫架', () => {
     }
   });
 
-  it('落選名冊：改名（RV1），數字從資料算', () => {
+  it('落選名冊：改名，數字從資料算', () => {
     expect(zh.t('devroom.crate.title')).toBe('落選名冊');
     expect(zh.t('devroom.crate.notesCount', { n: room.crate.notes.length })).toContain(String(room.crate.notes.length));
     expect(en.t('devroom.crate.leftRoom', { n: room.crate.cut.length })).toContain(String(room.crate.cut.length));
@@ -241,7 +241,7 @@ describe('被砍掉的兩件小物：資料推車、無人機', () => {
   });
 });
 
-describe('「關於」的捷徑：三種狀態（Task FX13 第 7 項）', () => {
+describe('「關於」的捷徑：三種狀態', () => {
   class El {
     constructor(tag = 'div') { this.tagName = tag.toUpperCase(); this.id = ''; this.className = ''; this.hidden = false; this.disabled = false; this.children = []; this.parentNode = null; this.dataset = {}; this.attrs = {}; this.listeners = {}; this._t = ''; }
     get textContent() { return this._t + this.children.map((c) => c.textContent).join(''); }
@@ -321,7 +321,7 @@ describe('「關於」的捷徑：三種狀態（Task FX13 第 7 項）', () => 
     expect(R.doorState(true, save.inspected.includes(R.DOOR_FOUND))).toBe('open');
     const plazaCtx = { ...ctx, game: { sceneId: 'plaza', inspected: new Set(save.inspected) } };
     devroomFeature.onLeaveScene(plazaCtx);
-    // 祭典廣場的門由後台門模組（Task RF6a 拆開）給；經過掛載點呼叫，跟遊戲一樣
+    // 祭典廣場的門由後台門模組給；經過掛載點呼叫，跟遊戲一樣
     const reg = createRegistry([devroomFeature, devroomDoor]);
     reg.setContext(/** @type {any} */ (plazaCtx));
     const list = reg.pipe('objects', []);
@@ -339,7 +339,7 @@ describe('「關於」的捷徑：三種狀態（Task FX13 第 7 項）', () => 
   });
 });
 
-describe('時間的寫法（第 8 項）', () => {
+describe('時間的寫法', () => {
   const data = buildMaking(making);
 
   it('主數字：Agent 工作時數 ＋ 製作者投入（兩個階段）＝ 合計；making.json 的數字沒動', () => {
@@ -351,7 +351,7 @@ describe('時間的寫法（第 8 項）', () => {
     expect(zh.t('making.field.activeHours')).toBe('經過時間（同時進行的只算一次）');
   });
 
-  it('說明寫了「三個工作者同時做一小時」的例子，也寫製作者投入兩個版本都算、是推算（MK2）', () => {
+  it('說明寫了「三個工作者同時做一小時」的例子，也寫製作者投入兩個版本都算、是推算', () => {
     const zhNote = zh.t('making.notes.time');
     expect(zhNote).toMatch(/三個/);
     expect(zhNote).toMatch(/兩個版本都算/);
@@ -362,7 +362,7 @@ describe('時間的寫法（第 8 項）', () => {
   });
 });
 
-describe('小龍的導覽與謊言提示（RV1 第 5 項、R22）', () => {
+describe('小龍的導覽與謊言提示', () => {
   it('旗標與台詞都有，兩種語言', () => {
     expect(R.LIES_HINT).toBe('devroom/lies-hint');
     expect(R.LIES_HINT_RADIUS).toBeGreaterThan(0);
@@ -389,7 +389,7 @@ describe('字典：devroom 的繁中、英文 key 一樣；英文照校對規則
   });
 });
 
-describe('私有存檔補進來的舊稿（主控 12/11 複製到 art/raw3/legacy-rejects/）', () => {
+describe('私有存檔補進來的舊稿（複製到 art/raw3/legacy-rejects/）', () => {
   const pagesOf = (exhibitId, setId) => {
     const ex = room.exhibits.find((e) => e.id === exhibitId);
     return (setId ? ex.sets.find((s) => s.id === setId) : ex.sets[0]).pages.map((p) => p.id);

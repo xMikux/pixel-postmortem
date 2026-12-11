@@ -127,13 +127,13 @@ export function pickNewHat(fresh) {
   return (scene.length ? scene : fresh).at(-1) ?? null;
 }
 
-/** 只有小龍拿得到的格子（第一次以小龍身分進來的 `dragon/arrived`）。成就 eggs-all 不算它們（Task FX9）。 @param {Content} content */
+/** 只有小龍拿得到的格子（第一次以小龍身分進來的 `dragon/arrived`）。成就 eggs-all 不算它們。 @param {Content} content */
 export function dragonOnlyIds(content) {
   return new Set(eggList(content).filter((/** @type {any} */ egg) => egg.flag === 'dragon/arrived').map((/** @type {any} */ egg) => egg.id));
 }
 
 /**
- * 全部找到了沒（成就 eggs-all）。傳找到的 id（Set／陣列）：小龍專屬的格子不算，一般玩家找齊其他格就算（Task FX9）。
+ * 全部找到了沒（成就 eggs-all）。傳找到的 id（Set／陣列）：小龍專屬的格子不算，一般玩家找齊其他格就算。
  * 傳數字是舊的算法：圖鑑 total 格都有。
  * @param {Content} content @param {Iterable<string> | number} found
  */
@@ -148,7 +148,7 @@ export function foundAll(content, found) {
 }
 
 /**
- * 圖鑑上的數字（Task FX18，RV1 R1）：一般玩家不算只有小龍拿得到的格子（分母 58），小龍玩家全部都算（59）。
+ * 圖鑑上的數字：一般玩家不算只有小龍拿得到的格子（分母 58），小龍玩家全部都算（59）。
  * 分母從資料算（eggs.list 的格數），不看寫死的 eggs.total。
  * @param {Content} content @param {Iterable<string>} found @param {boolean} dragon
  * @returns {{ n: number, total: number }}
@@ -188,7 +188,7 @@ export function toggleHat(content, current, id, counts) {
 
 /**
  * 圖鑑的分組：照 eggs.scenes 的場景順序，再來是到處亂跑的、小龍的。每格有沒有找到、標題與內文鍵。
- * special：只有小龍拿得到的格子（一般玩家的圖鑑把它摺起來、不算進分母，Task FX18）。
+ * special：只有小龍拿得到的格子（一般玩家的圖鑑把它摺起來、不算進分母）。
  * @param {Content} content @param {Set<string>} found
  * @returns {{ id: string, scene: string | null, entries: { id: string, found: boolean, title: string, body: string, special: boolean }[] }[]}
  */

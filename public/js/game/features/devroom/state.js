@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（features/devroom.js 拆出來的，Task RF6a）：常數、執行中的狀態 S（不存檔）、小工具。
+// 開發者小房間（features/devroom.js 拆出來的）：常數、執行中的狀態 S（不存檔）、小工具。
 // 小房間的模組（room.js）與祭典廣場的後台門（door.js）共用同一份 S。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { unlockedOf } from '../achievements.js';
@@ -7,10 +7,10 @@ import * as R from '../../devroom.js';
 
 export const ID = 'devroom';
 export const ACH = { all: 'devroom-all', spot: 'devroom-spot', nap: 'devroom-nap', fed: 'devroom-fed', crate: 'devroom-crate', dress: 'devroom-dress' };
-/** 謊言能晃的地方：房間中間的地板，避開家具、門口、草稿本、藍圖立牌、衣櫃與牆邊的展示物件（門左邊那塊地板放了資料推車與無人機，Task FX13 拿掉）。
- * 左邊 x 130–180 讓給點唱機（Task MU1：街機圖 x 134–170，謊言不飄到它身上）。 */
+/** 謊言能晃的地方：房間中間的地板，避開家具、門口、草稿本、藍圖立牌、衣櫃與牆邊的展示物件（門左邊那塊地板放了資料推車與無人機，後來拿掉）。
+ * 左邊 x 130–180 讓給點唱機（街機圖 x 134–170，謊言不飄到它身上）。 */
 export const WANDER = /** @type {R.Rect[]} */ ([[180, 190, 230, 86]]);
-/** 第一次進房間時小龍的導覽，等開場的對話關掉多久才說（毫秒；Task FX13）。 */
+/** 第一次進房間時小龍的導覽，等開場的對話關掉多久才說（毫秒）。 */
 export const GUIDE_MS = 700;
 export const PRE_MS = { stain: 1100 };
 /** 描邊／發光：玩家離物件多近才亮（跟 labels.radius 一樣）。 */
@@ -64,7 +64,7 @@ export const S = {
   /** @type {'hidden' | 'clue' | 'open' | null} 祭典廣場的後台門現在的樣子 */
   door: null,
   lastUnlockCheck: 0,
-  /** @type {number | null} 第一次進房間的時間（小龍的導覽還沒說；Task FX13） */
+  /** @type {number | null} 第一次進房間的時間（小龍的導覽還沒說） */
   guideAt: null,
   /** @type {any} 抽到的焦點（謊言自己畫箭頭） */
   lieFocus: null,
@@ -90,7 +90,7 @@ export const finale = (ctx) => R.roomUnlocked(unlockedOf(ctx), room(ctx)?.unlock
 export const doorFound = (ctx) => Boolean(ctx.game?.inspected?.has?.(R.DOOR_FOUND) || ctx.getSave?.()?.inspected?.includes?.(R.DOOR_FOUND));
 /** @param {Ctx} ctx */
 export const doorState = (ctx) => R.doorState(finale(ctx), doorFound(ctx));
-/** 告示板的分段：making.json 的里程碑＋devroom.json 的 boardSegments（Task FX13）。 @param {Ctx} ctx */
+/** 告示板的分段：making.json 的里程碑＋devroom.json 的 boardSegments。 @param {Ctx} ctx */
 export const boardMs = (ctx) => R.boardMilestones(ctx.content.making?.milestones ?? [], room(ctx)?.boardSegments);
 /** @param {Ctx} ctx */
 export const stored = (ctx) => R.cleanRoomData(ctx.featureData(ID));

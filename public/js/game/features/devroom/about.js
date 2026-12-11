@@ -1,12 +1,12 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：標題「關於」裡的捷徑。
+// 開發者小房間：標題「關於」裡的捷徑。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { $ } from '../../../engine/dom.js';
 import * as R from '../../devroom.js';
 import { ABOUT_BTN, finale } from './state.js';
 
 /**
- * 「關於」裡的捷徑（Task FX13）：謝幕之前一直看得到一顆停用的「???」，不透露房間名稱；
+ * 「關於」裡的捷徑：謝幕之前一直看得到一顆停用的「???」，不透露房間名稱；
  * 到過祭典廣場的謝幕之後，就算沒找到石板也能按。
  * @param {Ctx} ctx
  */

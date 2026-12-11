@@ -1,5 +1,5 @@
 // 功能模組（public/js/game/features/<id>.js）的介面：每個掛鉤的參數與回傳值。
-// 呼叫方式（emit／claim／pipe／takeover）在 `registry.js` 的 HOOKS，時機見 docs/architecture.md「每個掛鉤何時被呼叫」。
+// 呼叫方式（emit／claim／pipe／takeover）在 `registry.js` 的 HOOKS，時機寫在下面 Hooks 每個掛鉤的說明。
 // 只給 tsc 看（`npm run check`），不會部署。
 import type { Ctx } from './ctx';
 import type { SceneObject, Vec } from './content';

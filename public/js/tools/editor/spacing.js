@@ -26,7 +26,7 @@ export function* standingPoints(scene, [left, top, w, h], blocks, step = 2) {
 }
 
 /**
- * AU1：站得住、在 reach 以內的格點裡，按鍵會選到這個物件的比例。
+ * 站得住、在 reach 以內的格點裡，按鍵會選到這個物件的比例。
  * @param {SceneObject} obj @param {SceneObject[]} objects @param {number} reach
  * @param {Iterable<Vec>} stands @param {(pt: Vec) => void} [beforeSample] 模擬跟著玩家移動的物件
  */

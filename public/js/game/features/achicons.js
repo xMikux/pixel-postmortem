@@ -1,6 +1,6 @@
 // @ts-check
-// 成就圖示（Task ACH4）：每個成就一張 32×32 的方形圖，像 Steam 那樣。建議者：Luz。
-// 圖在 public/assets/ach/<icon>.png（主控用 PixelLab 畫的，原圖在 art/raw3/ach-icons/）；傳說級另有 <icon>-64.png。
+// 成就圖示：每個成就一張 32×32 的方形圖，像 Steam 那樣。建議者：Luz。
+// 圖在 public/assets/ach/<icon>.png（製作者用 PixelLab 畫的，原圖在 art/raw3/ach-icons/）；傳說級另有 <icon>-64.png。
 // 方形框由 CSS 畫（css/achicons.css，init 時自己載入）：深色底＋細金邊，底色照章節／分組；困難級多一道偶爾掃過的光澤，
 // 傳說級是彩虹流動的框。減少動態效果時光澤與彩虹都不動（tokens.css 全域關動畫，彩虹留著靜態漸層）。
 // 這個檔只放規則與 DOM 小工具，不是功能模組（不在 features/index.js）；achievements.js 用它。
@@ -123,7 +123,7 @@ let hideTimer;
 let partyTimer;
 
 /**
- * 讓提示往下挪多少（純函式，Task FX24）：自己（框）跟任何一個別的框在水平與垂直上重疊，就挪到那個框的下面（留 gap）。
+ * 讓提示往下挪多少（純函式）：自己（框）跟任何一個別的框在水平與垂直上重疊，就挪到那個框的下面（留 gap）。
  * 一個一個照由上到下的順序檢查，所以疊了兩層也挪得開。
  * @typedef {{ left: number, top: number, right: number, bottom: number }} Box
  * @param {Box} self @param {Box[]} others @param {number} [gap]

@@ -7,7 +7,7 @@ import { $, el } from '../engine/dom.js';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
 
 /**
- * 面板（aria-modal）開著時，Tab 在面板裡繞圈：回傳要聚焦第幾個；回傳 -1 表示交給瀏覽器照常往下（FX28 B5）。
+ * 面板（aria-modal）開著時，Tab 在面板裡繞圈：回傳要聚焦第幾個；回傳 -1 表示交給瀏覽器照常往下。
  * @param {number} count 面板裡可聚焦的元素數 @param {number} index 目前焦點是第幾個（不在面板裡是 -1） @param {boolean} back Shift+Tab
  */
 export function trapIndex(count, index, back) {
@@ -51,7 +51,7 @@ export function createSheet(i18n, content) {
     return /** @type {HTMLElement[]} */ ([...root.querySelectorAll(FOCUSABLE)])
       .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
   }
-  // 焦點圈在面板裡：最後一個再按 Tab 回到第一個，第一個按 Shift+Tab 到最後一個；焦點跑到外面時拉回來（FX28 B5）
+  // 焦點圈在面板裡：最後一個再按 Tab 回到第一個，第一個按 Shift+Tab 到最後一個；焦點跑到外面時拉回來
   document.addEventListener?.('keydown', (event) => { // 測試用的假 document 沒有這個方法
     if (kind === null || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
     const list = focusables();
@@ -81,7 +81,7 @@ export function createSheet(i18n, content) {
 
   /**
    * 面板關掉後要把焦點還給誰。遊戲畫面上（#app 裡：上方列、下方動作列）用滑鼠點開的按鈕不還：
-   * 還回去的話按鈕一直聚焦，之後按空白鍵會再按一次那顆按鈕，而不是在遊戲裡互動（試玩回饋第 2 項）。
+   * 還回去的話按鈕一直聚焦，之後按空白鍵會再按一次那顆按鈕，而不是在遊戲裡互動（試玩回饋）。
    * 用鍵盤（Tab）移過去的（:focus-visible）照樣還，標題畫面上的按鈕也照樣還。
    * @param {HTMLElement | null} active
    */
@@ -96,7 +96,7 @@ export function createSheet(i18n, content) {
   }
 
   /**
-   * 右上角 ✕ 的唯一規則（Task FX26，取代 FX10 的 single／dedupeClose）：
+   * 右上角 ✕ 的唯一規則（取代以前的 single／dedupeClose）：
    * 底下有按鈕（#sheet-foot），或內容裡自帶一個出口按鈕（翻頁面板最後一頁的「完成」，見 `setBodyExit`），那就是出口，✕ 藏起來；
    * 都沒有才留 ✕ 當唯一出口。每次加底下按鈕時自動算。
    */
@@ -208,7 +208,7 @@ export function createSheet(i18n, content) {
 
     /**
      * 功能模組用的一般面板（零信任柱子、謝幕、成就……）：標題、內容節點、底下的按鈕。
-     * 出口只有一個（Task FX26）：有底下按鈕，右上 ✕ 就藏起來；沒有才留 ✕。
+     * 出口只有一個：有底下按鈕，右上 ✕ 就藏起來；沒有才留 ✕。
      * Esc、點外面＝「最安全的那個出口」：只有一顆按鈕時就是它；有好幾顆時是標了 `escape` 的那顆
      * （沒標而給了 onClose 就是 onClose）。所以一定要完成的動作（收進背包、繼續）不會被 Esc 跳過。
      * 按鈕被按下或面板被關掉時先關面板，再執行該做的事；第一個按鈕拿到焦點。

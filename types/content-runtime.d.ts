@@ -1,4 +1,4 @@
-// 內容檔的型別裡「產生不出來」的部分（Task RF5）：
+// 內容檔的型別裡「產生不出來」的部分：
 // 1. 功能模組在執行中加在場景物件上的欄位（JSON 裡不會寫，所以不在 schema 裡）：用 module augmentation 接到
 //    產生的 `SceneObject` 上，程式拿到的 `SceneObject` 就同時有兩邊的欄位。
 // 2. 合併之後的 `Content`（`content.js` 的 `assembleContent` 回傳的那一份）：index ＋ 場景 ＋ 各 data 檔。
@@ -14,7 +14,7 @@ import type {
 declare module './content' {
   /** 執行中加上去的欄位。內容檔寫的欄位在 types/content.d.ts（由 schema 產生）。 */
   interface SceneObject {
-    /** 這一刻不畫標籤（模組在 `objects` 掛鉤加，Task FX17） */
+    /** 這一刻不畫標籤（模組在 `objects` 掛鉤加） */
     hideLabel?: boolean;
 
     // ── 重播的物件（`replay.js` 的 `createReplay` 複製一份再改） ──

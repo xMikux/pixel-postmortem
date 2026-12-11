@@ -27,7 +27,7 @@
           ]
         },
         "item": {"description": "拿到的道具（`features/stalls.js`）", "type": "string"},
-        "collect": {"description": "收集冊的種類（FX15 之前的寫法，舊存檔用）", "type": "string"},
+        "collect": {"description": "收集冊的種類（扭蛋、抽籤改用獎池之前的寫法，舊存檔用）", "type": "string"},
         "order": {"description": "`cycle`：照順序說；預設隨機", "type": "string"}
       }
     }

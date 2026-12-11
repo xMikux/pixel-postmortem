@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 從 features/devroom.js 拆出來）：祭典廣場的後台門，一個獨立的功能模組（id devroom-door）。
+// 開發者小房間（從 features/devroom.js 拆出來）：祭典廣場的後台門，一個獨立的功能模組（id devroom-door）。
 // 謝幕（成就 finale）之前什麼都沒有；謝幕之後，左邊那座石燈籠的火光會偶爾晃一下；調查兩座燈籠中間那塊鬆掉的石板，
 // 才會露出門（記在 game.inspected 的 devroom/door-found）。所有掛鉤都只在祭典廣場（scenes 宣告），小房間的事在 room.js。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
@@ -91,7 +91,7 @@ export default defineFeature({
     if (!room(ctx) || !ctx.content.scenes[R.SCENE] || ctx.replaying()) return list;
     const was = S.door;
     S.door = doorState(ctx);
-    if (was === 'hidden' && S.door !== 'hidden') S.plazaAt = now() + 1000; // 剛謝幕：燈籠提示等「祭典開始」的提示（features/festival.js）播完（Task FX17）
+    if (was === 'hidden' && S.door !== 'hidden') S.plazaAt = now() + 1000; // 剛謝幕：燈籠提示等「祭典開始」的提示（features/festival.js）播完
     if (S.door === 'clue') return /** @type {SceneObject[]} */ ([...list, R.lanternObject()]);
     if (S.door === 'open') return /** @type {SceneObject[]} */ ([...list, R.plazaDoor(true, /** @type {[number, number]} */ (ctx.content.scenes[R.SCENE].entry))]);
     return list;

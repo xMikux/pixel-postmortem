@@ -1,7 +1,7 @@
 // @ts-check
 // 存檔：目前場景、位置、語言、調查過的物件、選的角色與暱稱、收集到的證據卡，以及功能模組自己的資料（ext），存在 localStorage。
 // 讀寫都包 try/catch：無痕視窗、被擋掉的儲存空間、壞掉的資料，一律當作沒有存檔，從頭開始。
-// 存檔有版本號（`v`）：舊版本讀的時候照 MIGRATIONS 一步一步轉成最新版；比這個程式新的版本讀不懂，也不寫回去蓋掉它（Task RF12）。
+// 存檔有版本號（`v`）：舊版本讀的時候照 MIGRATIONS 一步一步轉成最新版；比這個程式新的版本讀不懂，也不寫回去蓋掉它。
 import { DEFAULT_LANG, isLang } from '../engine/i18n.js';
 import { clampToWalk } from '../engine/world.js';
 import { cleanName, DEFAULT_KIND, isKind } from './progress.js';
@@ -63,13 +63,13 @@ function migrateStallPrizes(ext, content) {
 }
 
 /**
- * 第 1 版 → 第 2 版（Task RF12）：把之前各功能「讀的時候順便看舊資料」的相容做法，一次寫進存檔。
+ * 第 1 版 → 第 2 版：把之前各功能「讀的時候順便看舊資料」的相容做法，一次寫進存檔。
  * 字串都寫死在這裡（不 import 各模組的常數），以後模組改名，這一步轉出來的東西也不會跟著變。
- * - Task FX22（地圖的尾聲）：以前看 `<房間>/__enter`（看過進場對話）、`<房間>/entered` 判斷到過，改記 `visited/<房間>`。
+ * - 地圖的尾聲：以前看 `<房間>/__enter`（看過進場對話）、`<房間>/entered` 判斷到過，改記 `visited/<房間>`。
  *   用轉換前的旗標算（下一點補上的 `devroom/entered` 不算），跟以前地圖看到的一樣。
- * - Task FX10（小房間）：`devroom/entered` 出現之前的存檔，房間裡有調查旗標（後台門的三個旗標不算），
- *   或 `ext.devroom` 有抽過的紙團、吃掉的謊言、找到的不同、木箱出來過的、換過衣服（Task FX11 的 `dressed`），補上 `devroom/entered`。
- * - Task FX15（扭蛋、抽籤）：以前用 toy.collect 記「抽到第幾句」（`ext.stalls.collected.<名稱>`）。
+ * - 小房間：`devroom/entered` 出現之前的存檔，房間裡有調查旗標（後台門的三個旗標不算），
+ *   或 `ext.devroom` 有抽過的紙團、吃掉的謊言、找到的不同、木箱出來過的、換過衣服（`dressed`），補上 `devroom/entered`。
+ * - 扭蛋、抽籤：以前用 toy.collect 記「抽到第幾句」（`ext.stalls.collected.<名稱>`）。
  *   照 `prizes.json` 的獎池 `legacy`（舊名稱）與品項 `legacy`（舊的第幾句）換成 `ext.stalls.prizes.<獎池>`，舊的那組拿掉。
  * @param {Record<string, any>} data @param {{ prizes?: Record<string, any> }} content
  */
@@ -100,7 +100,7 @@ function v1to2(data, content) {
   return { ...data, v: 2, inspected, ...(ext ? { ext } : {}) };
 }
 
-/** 把 FIN2 的柱子、結論碑和謝幕旗標帶到神域。廣場的其他旗標與停留位置照舊。 @param {Record<string, any>} data */
+/** 柱子、結論碑和謝幕旗標以前在廣場，搬到神域。廣場的其他旗標與停留位置照舊。 @param {Record<string, any>} data */
 function v2to3(data) {
   const pillars = ['pillar-verify', 'pillar-least', 'pillar-assume'];
   const moved = new Set([...pillars, 'conclusion-stone', 'finale']);
@@ -109,7 +109,7 @@ function v2to3(data) {
     const id = key.slice('plaza/'.length);
     return key.startsWith('plaza/') && moved.has(id) ? `sanctum/${id}` : key;
   }));
-  // FIN2 集滿三柱就升碑。已升起的碑跨版本保留，即使這份舊存檔缺卡。
+  // 柱子在廣場的那一版，集滿三柱就升碑。已升起的碑跨版本保留，即使這份舊存檔缺卡。
   if (pillars.every((id) => before.has(`plaza/${id}`))) inspected.add('sanctum/conclusion-stone');
   return { ...data, v: 3, inspected: [...inspected] };
 }
@@ -124,7 +124,7 @@ function v3to4(data) {
 /**
  * 存檔格式的轉換步驟：`MIGRATIONS[n - 1]` 把第 n 版轉成第 n + 1 版。讀到舊版本就從它的版本依序轉到 SAVE_VERSION。
  * **改存檔格式時**：SAVE_VERSION 加一、在最後面加一個函式（舊的步驟不要改），
- * 再在 `test/fixtures/saves/` 放一份新版本的範例存檔（見 docs/architecture.md 的「存檔」）。
+ * 再在 `test/fixtures/saves/` 放一份新版本的範例存檔（`test/unit/save-migrate.test.js` 會檢查每一版都有範例）。
  * 每一步拿到的是 JSON.parse 出來、還沒檢查過的物件，欄位可能缺、可能是壞的；只轉自己知道的，其他照原樣傳下去。
  * @type {readonly ((data: Record<string, any>, content: any) => Record<string, any>)[]}
  */
@@ -307,7 +307,7 @@ function isNewerRaw(raw) {
 }
 
 /**
- * 即時版本守門（Task CQ-B2，B-R-01／B-R-03）：寫 storage 之前看一次主存檔現在的版本。
+ * 即時版本守門：寫 storage 之前看一次主存檔現在的版本。
  * 主存檔（createSaveStore）與成就備份（achievements.js 的 writeKeep，pixel-postmortem-keep）都走這裡。
  * - 'ok'：可以寫（沒有存檔、同版或舊版、壞掉的資料）。
  * - 'newer'：別的分頁寫了比這個程式新的版本，不能寫。
@@ -344,7 +344,7 @@ export function fitsExt(value) {
 }
 
 /**
- * 寫入前整理 ext（Task CQ-B2，B-R-02）：跟 cleanExt 一樣只留 id 格式對的，但存不下的模組（超過 EXT_MAX_CHARS、轉不成 JSON）
+ * 寫入前整理 ext：跟 cleanExt 一樣只留 id 格式對的，但存不下的模組（超過 EXT_MAX_CHARS、轉不成 JSON）
  * 不是直接拿掉，而是改用 previous（上一次寫進 storage 的 ext）裡的值，讓 storage 至少保有上一次完整的資料。
  * over 是這次存不下的模組 id（previous 也沒有時就只能省略）；有的話這次寫入算失敗，呼叫的一方可以重試。
  * @param {unknown} ext @param {Record<string, any> | undefined} previous
@@ -373,13 +373,13 @@ export function fitExt(ext, previous) {
 /**
  * 目前的存檔放在記憶體，set 時同時寫進 storage。標題畫面與遊戲共用一個。
  * readOnly：storage 裡是比這個程式新的版本。這時只改記憶體、不寫回去，免得蓋掉新版的進度。
- * 開機時由 readSave 的 newer 決定；之後每次寫入前也用 probeSave 再看一次 storage（Task CQ-B，CQ1-01）：
+ * 開機時由 readSave 的 newer 決定；之後每次寫入前也用 probeSave 再看一次 storage：
  * 已經開著的舊分頁，在別的分頁把存檔升級之後，下一次寫入就轉成唯讀（之後不會再變回可寫），並呼叫 onReadOnly 讓畫面提示。
- * writable() 是同一個守門，給寫別的鍵（成就備份）之前問（Task CQ-B2，B-R-01）。
+ * writable() 是同一個守門，給寫別的鍵（成就備份）之前問。
  * 寫入的結果（set 的回傳值）：
  * - 寫進去了 → true；唯讀（保留了比較新的存檔）→ true。
- * - 這次看不到 storage 的版本（getItem 丟錯）→ 不寫，false；下次 set 再看（B-R-03）。
- * - 有模組的資料存不下（fitExt）→ 照樣寫，那個模組留著上一次寫進去的值，回傳 false（B-R-02）。
+ * - 這次看不到 storage 的版本（getItem 丟錯）→ 不寫，false；下次 set 再看。
+ * - 有模組的資料存不下（fitExt）→ 照樣寫，那個模組留著上一次寫進去的值，回傳 false。
  * - storage 寫不進去、沒有 storage → false。
  * 每一種情況記憶體都照樣更新，遊戲照常可以玩。
  * @param {Storage | null | undefined} storage

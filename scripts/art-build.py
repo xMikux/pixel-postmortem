@@ -1,4 +1,4 @@
-"""（從 zeabur-rpg 複製；Task RF9 改成只輸出、不刪檔，圖放進分類資料夾，最後打包合圖。）
+"""（從 zeabur-rpg 複製；改成只輸出、不刪檔，圖放進分類資料夾，最後打包合圖。）
 
 把 art/raw/、art/raw2/、art/raw3/、art/hats/ 的原圖後製成 public/assets/ 的成品，寫出 manifest.json，再打包合圖。
 
@@ -53,34 +53,34 @@ manifest = {}
 ROOMS_KEPT = tuple('room-' + k for k in ('lobby', 'services', 'cache', 'mgmt', 'cluster', 'interlude', 'octgate', 'octcluster',
                                          'defend', 'festival', 'proddb', 'rooftop', 'sanctum'))
 KEEP = ('parcel', 'prop-box', 'prop-ema', 'prop-mailbox', 'emotes',
-        # 公開版各 Task 直接從 art/raw3/ 複製進來的成品（Task I1 補列）。count-stone 與 pillar 改由下面「raw3 的計數石與柱子」產生，不在這裡。
+        # 公開版直接從 art/raw3/ 複製進來的成品。count-stone 與 pillar 改由下面「raw3 的計數石與柱子」產生，不在這裡。
         'door-locked', 'door-open', 'egg-spot', 'monument', 'pedestal', 'shadow', 'wall-unfinished',
         'conclusion-stone',
         # 十一張房間背景：原版後來直接提交重繪版（zeabur-rpg 94f22da、後巷 f349c67），art/raw2/ 的 pro-*.png 是舊稿。
         # 從舊稿重做會蓋掉重繪版（後巷會變回綠色法陣），所以不再產生，只保留提交的成品。room-platformdb、room-ending 照舊產生。
         *ROOMS_KEPT,
-        # 12/8 合照（主控放的公開版，已拿掉部分名字；Task K2 補列）。沒有原圖，刪掉就救不回來。
+        # 12/8 合照（製作者放的公開版，已拿掉部分名字）。沒有原圖，刪掉就救不回來。
         'event-photo-zh', 'event-photo-en',
-        # 開發者小房間的背景與四隻謊言小生物（Task DR-2，主控從 art/raw3/ 畫好直接複製）。
+        # 開發者小房間的背景與四隻謊言小生物（製作者在 art/raw3/ 畫好，直接複製）。
         'room-devroom', 'lie-blob', 'lie-flame', 'lie-horn', 'lie-ghost',
-        # 開發者小房間的實體物件（Task FX7a，主控畫在 art/raw3/devroom-props/，放在 public/assets/devroom/props/）。
-        # room-devroom.png 已由 FX7a 換成擦掉左上角舊木箱的版本（原版留在 devroom/trial/room-devroom-v1.png）。
+        # 開發者小房間的實體物件（製作者畫在 art/raw3/devroom-props/，放在 public/assets/devroom/props/）。
+        # room-devroom.png 已換成擦掉左上角舊木箱的版本（原版留在 devroom/trial/room-devroom-v1.png）。
         # dr-hit-<高>：透明的點選框（不畫圓圈，點選中心落在背景那件東西上）。
-        # dr-jukebox：點唱機（Task MU1 放進 devroom/props/，Task RF9 補列）。
+        # dr-jukebox：點唱機（放在 devroom/props/）。
         'dr-jukebox', 'dr-blueprint', 'dr-books', 'dr-chest-0', 'dr-chest-1', 'dr-chest-2', 'dr-chest-3', 'dr-chest-4',
         *('dr-hit-' + str(h) for h in (16, 24, 32, 48, 64, 80, 96, 112, 128, 144)),
-        # 場景門標記與真相小球（Task FX9，主控畫在 art/raw3/door-marks/、art/raw3/truth.png，直接複製）。
+        # 場景門標記與真相小球（製作者畫在 art/raw3/door-marks/、art/raw3/truth.png，直接複製）。
         'door-mark-doormat', 'door-mark-scifi-pad', 'door-mark-steel-grate', 'truth',
         'dr-plaque', 'dr-sketchbook', 'dr-wardrobe', 'dr-wardrobe-open',
-        # 小龍在開發者房間換上衣櫃的衣服後走路用的 32 px 圖（Task FX11，主控畫在 art/raw3/efina-dress-32/）。
+        # 小龍在開發者房間換上衣櫃的衣服後走路用的 32 px 圖（製作者畫在 art/raw3/efina-dress-32/）。
         'dr-efina-dress', 'dr-efina-dress-walk',
-        # 被砍掉的資料推車與無人機（Task FX13，主控放在 art/raw3/devroom-props/cut/，擺在小房間當落選展品）。
+        # 被砍掉的資料推車與無人機（製作者放在 art/raw3/devroom-props/cut/，擺在小房間當落選展品）。
         'dr-datacart', 'dr-drone',
-        # 金魚桶、提袋金魚、撈金魚與射擊攤的獎品（Task FX12，主控畫在 art/raw3/goldfish/、art/raw3/prizes/，直接複製）。
+        # 金魚桶、提袋金魚、撈金魚與射擊攤的獎品（製作者畫在 art/raw3/goldfish/、art/raw3/prizes/，直接複製）。
         # room-festival.png 已換成抹掉桶子的版本（art/raw3/goldfish/room-festival-notub.png）。
         'goldfish-tub', *('item-goldfish-' + k for k in ('red', 'black', 'redwhite', 'calico', 'gold')),
         *('prize-' + k for k in ('yoyo', 'duck', 'usb', 'sock', 'dragon', 'cat', 'daruma', 'candy', 'robot', 'ramune')),
-        # 扭蛋的八種獎品（Task FX15，主控畫在 art/raw3/gacha/g-*.png，直接複製成 gacha-*.png）。
+        # 扭蛋的八種獎品（製作者畫在 art/raw3/gacha/g-*.png，直接複製成 gacha-*.png）。
         *('gacha-' + k for k in ('padlock', 'oldcert', 'mfa', 'hwkey', 'firewall', 'floppy', 'shadow', 'golden')))
 # KEEP 裡不寫進 manifest 的：合照由 event1208 面板用 <img> 直接讀，放進 manifest 會在開機時跟著預載（兩張約 750 KB）。
 KEEP_UNLISTED = ('event-photo-zh', 'event-photo-en')
@@ -364,7 +364,7 @@ def pix(rows, pal):
 K, W_ = (26, 28, 44, 255), (244, 244, 244, 255)
 save(pix(['..####..', '.#SSSS#.', '#RRRRRR#', '#RWWWRR#', '#RRRRRR#', '#RRWWWR#', '#RRRRRR#', '#RRRRRR#', '.#SSSS#.', '..####..'],
          {'#': K, 'R': (177, 62, 83, 255), 'W': W_, 'S': (148, 176, 194, 255)}), 'hat-can')          # 販賣機掉出來的飲料
-# 撈金魚原本的 item-goldfish（一條魚）Task FX12 換成 raw3 的提袋金魚（item-goldfish-<種類>，在 KEEP），舊圖留在 art/raw3/goldfish/old-item-goldfish.png。
+# 撈金魚原本的 item-goldfish（一條魚）換成 raw3 的提袋金魚（item-goldfish-<種類>，在 KEEP），舊圖留在 art/raw3/goldfish/old-item-goldfish.png。
 
 # ── 彩蛋帽子（art/hats/ 的原圖，scripts/hat-build.py）──
 import runpy
@@ -372,14 +372,14 @@ runpy.run_path(os.path.join(ROOT, 'scripts', 'hat-build.py'))['build'](manifest,
 # ── 公開版新畫的圖（art/raw3/ 的碎片、影子、證據卡圖示、間奏三樣；scripts/raw3-build.py）──
 runpy.run_path(os.path.join(ROOT, 'scripts', 'raw3-build.py'))['build'](manifest, OUT)
 
-# ── raw3 的計數石與柱子（Task I1）──
+# ── raw3 的計數石與柱子──
 # 計數石：第二版（第一版像綠色史萊姆）。裁掉透明邊，底部就是石頭的底，畫的時候站在地上。
 RAW3 = os.path.join(ROOT, 'art', 'raw3')
 save(trim(load('count-stone-v2', RAW3)), 'count-stone')
 # 零信任柱子：三根共用這一張，中間那圈紅色帶由 features/plaza.js 依 data/plaza.json 的 color 換色。
 save(trim(load('pillar', RAW3)), 'pillar')
 
-# ── 網站圖示（Task I1）：紀錄碎片，最近鄰放大成 32×32（favicon）與 180×180（apple-touch-icon）──
+# ── 網站圖示：紀錄碎片，最近鄰放大成 32×32（favicon）與 180×180（apple-touch-icon）──
 # 原圖裁完 16 寬，沒有空間再加描邊，所以照原圖（跟 art/raw3 一樣沒描邊）。不寫進 manifest，放在 public/ 根目錄（--out 的上一層）。
 PUBLIC = os.path.dirname(OUT)
 fav = trim(load('fragment', RAW3))

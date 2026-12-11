@@ -1,4 +1,4 @@
-// Task MU1：開場、過場、過關／失敗的自製 8-bit 音樂，開發者小房間的點唱機。
+// 開場、過場、過關／失敗的自製 8-bit 音樂，開發者小房間的點唱機。
 // 一律用假的 Web Audio（test/helpers/fake-audio.js），不真的出聲。
 import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -82,7 +82,7 @@ function fakeCues() {
   };
 }
 
-describe('MU1 音檔與設定', () => {
+describe('自製音檔與設定', () => {
   it('audio.json：開場、繼續、過場循環、抵達登記在 cues；過關、失敗指到自製的新檔', () => {
     expect(audio.cues).toEqual({
       intro: '/audio/original/intro-noir.flac',
@@ -411,7 +411,7 @@ describe('開發者小房間：點唱機', () => {
     expect(zh(box.groups.find((g) => g.id === 'clear').verdict)).toMatch(/大調.*像失敗.*成對/s);
   });
 
-  it('場景裡有一台點唱機（專用圖 dr-jukebox，12/10 主控用 PixelLab 畫），不算進「幕後花絮」與落選名冊', () => {
+  it('場景裡有一台點唱機（專用圖 dr-jukebox，製作者用 PixelLab 畫），不算進「幕後花絮」與落選名冊', () => {
     const scene = content.scenes.devroom;
     const obj = scene.objects.find((o) => o.jukebox);
     expect(obj).toMatchObject({ id: 'jukebox', prop: { sprite: 'dr-jukebox' } });

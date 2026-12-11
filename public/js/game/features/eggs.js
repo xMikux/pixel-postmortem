@@ -88,7 +88,7 @@ const TOAST_MS = 3200;
 let toastTimer;
 
 /**
- * 右上角的小提示「找到彩蛋：○○（圖鑑 n / total）」（Task FX18）。跟核心中間上方的提示分開，不會互相蓋掉。
+ * 右上角的小提示「找到彩蛋：○○（圖鑑 n / total）」。跟核心中間上方的提示分開，不會互相蓋掉。
  * 沒有這個元素（測試、還沒 init）就用核心的 showToast。
  * @param {Ctx} ctx @param {string} text
  */
@@ -132,7 +132,7 @@ function showReward(ctx, nodes) {
 /**
  * 新道具與稱號的說明。
  * 新道具排成一個精簡的道具列（圖示＋名稱，自動舉起來的那一樣標「舉著」），只在最後說一次去哪裡換，
- * 不再每一樣都重複「拿到道具……已經舉在頭上了……」（試玩回饋第 12 項）。
+ * 不再每一樣都重複「拿到道具……已經舉在頭上了……」（試玩回饋）。
  * @param {Ctx} ctx @param {any[]} fresh @param {boolean} title @param {boolean} [canFirst] 頭上先舉著販賣機的罐子
  */
 function unlockNodes(ctx, fresh, title, canFirst = false) {
@@ -174,7 +174,7 @@ export function unlockList(ctx, fresh, worn, canFirst = false) {
 
 
 /**
- * 找到（或再看一次）一個自己放的彩蛋（Task FX18）：對話框說一句（圖鑑那一格的內文），新找到的右上角跳「圖鑑 n / total」；
+ * 找到（或再看一次）一個自己放的彩蛋：對話框說一句（圖鑑那一格的內文），新找到的右上角跳「圖鑑 n / total」；
  * 拿到新道具或稱號時，對話框關掉後才開面板。
  * @param {Ctx} ctx @param {string} id
  */
@@ -196,7 +196,7 @@ function discover(ctx, id) {
   const now = performance.now();
   ctx.game.visual.actions.set('player', { id: 'player', action: isNew ? 'egg' : 'look', at: now, object: `${OBJ_PREFIX}${id}` });
   const lines = [t(eggText(egg).body)];
-  // 販賣機的罐子：頭上先舉一分鐘罐子；同時解開新道具時說清楚罐子之後才換成哪一樣（Task FX10 N6，機制不變）
+  // 販賣機的罐子：頭上先舉一分鐘罐子；同時解開新道具時說清楚罐子之後才換成哪一樣（機制不變）
   const canFirst = Boolean(egg.toy && st.toy);
   if (canFirst) {
     const next = pickNewHat(info.fresh);
@@ -283,7 +283,7 @@ export default defineFeature({
       });
       menu.before(btn);
     }
-    // 找到彩蛋時右上角的小提示（Task FX18）：放在場景上，跟核心的 #toast 分開
+    // 找到彩蛋時右上角的小提示：放在場景上，跟核心的 #toast 分開
     const stage = document.getElementById('stage');
     if (stage && !document.getElementById(TOAST_ID)) {
       const toast = document.createElement('div');
@@ -372,7 +372,7 @@ export default defineFeature({
         found: [...have],
         n: have.size,
         total: ctx.content.eggs.total,
-        book: countOf(ctx, have), // 圖鑑上顯示的 n / total（一般玩家不算小龍那一格，Task FX18）
+        book: countOf(ctx, have), // 圖鑑上顯示的 n / total（一般玩家不算小龍那一格）
         hat: wornItem(ctx.content, st.state.hat, eggCounts(ctx.content, have))?.id ?? null,
         toy: st.toy && st.toyUntil > performance.now() ? st.toy : null,
         title: st.state.title,

@@ -1,4 +1,4 @@
-// 地圖面板要列的房間（panels.js 的 mapGroups）與整合時拿掉的舊字（Task I2）。
+// 地圖面板要列的房間（panels.js 的 mapGroups）與整合時拿掉的舊字。
 import { describe, expect, it } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';

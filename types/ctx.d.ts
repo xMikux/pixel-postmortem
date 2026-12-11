@@ -1,5 +1,5 @@
 // 遊戲的 ctx（`public/js/game.js` 的 `createGame` 建的）與執行中的狀態 game。
-// 功能模組的掛鉤、hud／actions／panels／travel 都拿同一個 ctx。完整說明見 docs/architecture.md「ctx 有什麼」。
+// 功能模組的掛鉤、hud／actions／panels／travel 都拿同一個 ctx。
 // 只給 tsc 看（`npm run check`），不會部署。
 //
 // 用法（.js 檔）：/** @import { Ctx, Feature } from '../../../types/ctx' */
@@ -139,14 +139,14 @@ export interface CtxCore {
   dialog: DialogBox;
   getSave(): SaveData;
   setSave(save: SaveData): boolean;
-  /** 現在可以寫 storage 嗎（主存檔的即時版本守門；別的分頁寫了新版本就是 false）。寫成就備份之前問（Task CQ-B2） */
+  /** 現在可以寫 storage 嗎（主存檔的即時版本守門；別的分頁寫了新版本就是 false）。寫成就備份之前問 */
   saveWritable?(): boolean;
   /** 是不是重播中 */
   replaying(): boolean;
   setScene(sceneId: string, pos: Vec, reason: 'start' | 'travel'): void;
   placePlayer(pos: Vec): void;
   refreshObjects(): void;
-  /** 存檔（場景、位置、旗標、證據卡、onSave）；ext 是同一次要一起寫的功能模組資料（Task CQ-B） */
+  /** 存檔（場景、位置、旗標、證據卡、onSave）；ext 是同一次要一起寫的功能模組資料 */
   persist(ext?: Record<string, unknown>): boolean;
   notifyScene(reason: 'start' | 'travel' | 'replay-start' | 'replay-end', from?: string): void;
   quitToMenu(): void;

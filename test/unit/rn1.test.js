@@ -1,4 +1,4 @@
-// Task RN1：遊戲名稱改成 Pixel Postmortem、依瀏覽器語言決定第一次的語言、開發者房間記 Alex。
+// 遊戲名稱改成 Pixel Postmortem、依瀏覽器語言決定第一次的語言、開發者房間記 Alex。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { guessLang } from '../../public/js/engine/i18n.js';

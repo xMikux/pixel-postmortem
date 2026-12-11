@@ -1,5 +1,5 @@
 // @ts-check
-// 重播專用的畫法（Task RF6b 從 render.js 的 drawScene 拆出來）：掃描區、下載區、偵測器與管理員、掃描倒數、提示目標的星星，
+// 重播專用的畫法（從 render.js 的 drawScene 拆出來）：掃描區、下載區、偵測器與管理員、掃描倒數、提示目標的星星，
 // 以及重播物件的樣子（lookOf）。由 render.js 的 drawScene 在固定的步驟呼叫（前後順序跟拆之前一樣，畫面逐像素相同）。
 /** @import { SceneObject } from '../../../types/ctx' */
 /** @import { Frame } from './render.js' */
@@ -12,7 +12,7 @@ export function scanning(replay) {
   return replay.kind === 'scan' || (replay.kind === 'octo' && replay.phase === 'connect');
 }
 
-/** 快取的寶箱（Task FX6）：跟 chest 同一套的動畫。試過的停在 chest-peek 蓋子掀開那格；中獎的播 chest-opening 再停在 chest-glow。 */
+/** 快取的寶箱：跟 chest 同一套的動畫。試過的停在 chest-peek 蓋子掀開那格；中獎的播 chest-opening 再停在 chest-glow。 */
 export const CHEST_LOOK = { peek: 'chest-peek', peekHold: 3, peekFps: 10, opening: 'chest-opening', openingFrames: 5, openingFps: 8, glow: 'chest-glow' };
 
 /** @param {SceneObject} obj @param {number} now @param {((name: string) => any) | null} meta */

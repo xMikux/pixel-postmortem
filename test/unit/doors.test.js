@@ -1,4 +1,4 @@
-// Task FX5：往下一間的門流程完成前藏起來、出現時閃一下；門的標記照場景（背景出口／地墊）；門不擋彩蛋。
+// 往下一間的門流程完成前藏起來、出現時閃一下；門的標記照場景（背景出口／地墊）；門不擋彩蛋。
 import { describe, expect, it } from 'vitest';
 import { content } from '../helpers/content.js';
 import doorsFeature, { concealed, hideLockedDoors, revealFrame, REVEAL_MS } from '../../public/js/game/features/doors.js';
@@ -152,8 +152,8 @@ describe('門的標記照場景', () => {
   });
 });
 
-describe('門不擋彩蛋（AU1 的算法：reach 48）', () => {
-  // FX6 會放回路由快取的彩蛋（還沒放回時用這些座標代替）
+describe('門不擋彩蛋（間距檢查的算法：reach 48）', () => {
+  // 路由快取的彩蛋會放回來（還沒放回時用這些座標代替）
   const PLANNED = { cache: [['graffiti', 256, 109], ['rack', 150, 125], ['conn', 490, 109], ['or7', 320, 124]] };
 
   it('每個彩蛋：站在 48 px 內的位置，按空白鍵被門搶走的不到 10%', () => {

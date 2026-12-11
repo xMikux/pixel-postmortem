@@ -8,7 +8,7 @@ import { prepareBackgroundEffectsSoon } from '../engine/background-effects.js';
 import { inspectKey } from './save.js';
 
 export const FADE_MS = 180;
-/** 換完場景後多久內、角色還沒動過時不接受調查（FX28 B1：連按兩下的第二下不該在新場景抽籤或進門）。 */
+/** 換完場景後多久內、角色還沒動過時不接受調查（連按兩下的第二下不該在新場景抽籤或進門）。 */
 export const ARRIVAL_GUARD_MS = 1000;
 
 /**
@@ -39,7 +39,7 @@ export async function fadeTransition(ctx, { swap }) {
 }
 
 /**
- * 過場一開始就在背景分批準備目的地的背景光效遮罩，進房首幀不必再讀像素（CQ1-02）。
+ * 過場一開始就在背景分批準備目的地的背景光效遮罩，進房首幀不必再讀像素。
  * 沒準備完也沒關係：畫的時候會在每幀的預算內補上。
  * @param {Ctx} ctx @param {string} sceneId
  */

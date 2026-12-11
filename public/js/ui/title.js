@@ -8,7 +8,7 @@ import { buildInfo } from '../game/build-info.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
 /**
- * 角色格（radiogroup）的方向鍵：回傳下一個要選的索引；不是方向鍵、Home、End 就回傳 null（FX28 B6）。
+ * 角色格（radiogroup）的方向鍵：回傳下一個要選的索引；不是方向鍵、Home、End 就回傳 null。
  * 左、上往前，右、下往後，頭尾相接。
  * @param {number} count @param {number} index @param {string} key `KeyboardEvent.key`
  * @returns {number | null}
@@ -23,7 +23,7 @@ export function radioStep(count, index, key) {
 }
 
 /**
- * 原始碼連結（FX28 第 12 項）：網址是空字串或沒有設定時，連結藏起來。回傳有沒有顯示。
+ * 原始碼連結：網址是空字串或沒有設定時，連結藏起來。回傳有沒有顯示。
  * @param {Pick<HTMLAnchorElement, 'href' | 'textContent' | 'hidden' | 'target' | 'rel'>} link
  * @param {Pick<HTMLElement, 'hidden'> | null} box 包著連結、要一起藏起來的元素（沒有就給 null）
  * @param {unknown} url `content.credits.sourceUrl` @param {string} label
@@ -43,7 +43,7 @@ export function renderSourceLink(link, box, url, label) {
 }
 
 /**
- * 開始／繼續只啟動一次（CQ1-03）。進場要等圖檔載完，這段時間再按（連按、或先按開始再按繼續）都不理：
+ * 開始／繼續只啟動一次。進場要等圖檔載完，這段時間再按（連按、或先按開始再按繼續）都不理：
  * 第一個 await 之前就鎖住並同步停用按鈕（`setBusy(true)`）。進場跑完才放開鎖，按鈕維持停用，回標題時由畫面還原；
  * 進場出錯就放開鎖、還原按鈕，錯誤照樣往外丟。
  * @template T
@@ -69,7 +69,7 @@ export function entryGuard(enter, setBusy) {
 }
 
 /**
- * 頭上名牌顯示的名字：有填暱稱就用暱稱；沒填就用所選角色的預設名（title.defaultName.<角色>，試玩回饋第 27 項）。
+ * 頭上名牌顯示的名字：有填暱稱就用暱稱；沒填就用所選角色的預設名（title.defaultName.<角色>，試玩回饋）。
  * @param {{ kind?: string, name?: string }} save @param {Translate} t
  */
 export function playerName(save, t) {
@@ -103,7 +103,7 @@ function renderVersion(t) {
  *   onEnter: (fresh: boolean) => void, notice?: string,
  *   onLanguageChange?: () => void }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
- * store.readOnly（存檔來自比較新的版本，Task RF12；開機之後才被別的分頁升級也算，CQ-B）時一律顯示 save.newer，
+ * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer，
  * 每次 render 都重讀；store 剛轉成唯讀時由 main.js 呼叫 renderNotice。
  */
 export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', onLanguageChange }) {
@@ -135,7 +135,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     });
     grid.append(btn);
   }
-  // 標準的 radiogroup：只有選中的那個在 Tab 順序裡，方向鍵換角色（FX28 B6）
+  // 標準的 radiogroup：只有選中的那個在 Tab 順序裡，方向鍵換角色
   grid.addEventListener('keydown', (event) => {
     const buttons = /** @type {HTMLButtonElement[]} */ ([...grid.querySelectorAll('.kind-btn')]);
     const index = buttons.indexOf(/** @type {HTMLButtonElement} */ (event.target));

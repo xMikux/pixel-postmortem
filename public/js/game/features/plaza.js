@@ -309,7 +309,7 @@ function openPillar(ctx, obj) {
     return true;
   }
   const built = new Set(lastBuilt(ctx.content.defense, ctx.featureData(DEFENSE_EXT)) ?? []);
-  const original = t(`${base}.en`); // 繁中版附英文原名；英文版標題就是原名，留空不顯示（FX28 B3）
+  const original = t(`${base}.en`); // 繁中版附英文原名；英文版標題就是原名，留空不顯示
   /** @type {HTMLElement[]} */
   const nodes = [
     ...(original ? [el('p', 'plaza-en', original)] : []),
@@ -348,7 +348,7 @@ function openPillar(ctx, obj) {
 }
 
 /**
- * 結論 → 反思題 → 謝幕。每頁只有底下「下一頁」一個出口，Esc、點外面＝按它（Task FX26：不再有跳到謝幕的捷徑）。
+ * 結論 → 反思題 → 謝幕。每頁只有底下「下一頁」一個出口，Esc、點外面＝按它（不再有跳到謝幕的捷徑）。
  * @param {Ctx} ctx
  */
 function playFinale(ctx) {
@@ -428,16 +428,16 @@ function showCredits(ctx) {
 }
 
 /**
- * 紀念碑（Task FX17 合併了計數石）：每調查一次，碑座上的數字加一（只存在這台裝置）；
+ * 紀念碑（合併了計數石）：每調查一次，碑座上的數字加一（只存在這台裝置）；
  * 第一次調查才念碑文與數字的由來（之後只冒「+1」，免得點一百下要關一百次對話框）。
- * 主線時間只在謝幕面板上（RV1 R17：不在碑上重複）。
+ * 主線時間只在謝幕面板上（不在碑上重複）。
  * @param {Ctx} ctx @param {SceneObject} obj
  */
 function touchMonument(ctx, obj) {
   const t = ctx.t;
   const clicks = stoneClicks(ctx) + 1;
   stoneCache = clicks;
-  keepWrite(ctx, { stone: clicks }); // 跟主存檔同一個版本守門（Task CQ-B2，B-R-01）
+  keepWrite(ctx, { stone: clicks }); // 跟主存檔同一個版本守門
   const total = stoneCount(cfg(ctx).stoneStart ?? 0, clicks);
   ctx.addFloat?.(obj.x, obj.y - 40, `+1`, '#ffcd75');
   if (clicks >= (cfg(ctx).stoneGoal ?? 100)) unlock(ctx, 'stone-100');

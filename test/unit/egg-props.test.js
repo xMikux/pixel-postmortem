@@ -16,7 +16,7 @@ const metaOf = (name) => {
   return typeof entry === 'object' ? { frames: entry.frames, fps: entry.fps } : { frames: 1, fps: 0 };
 };
 
-describe('寶箱圖（試玩第 8 項）：跟 chest 同一套，不再用 chest-open', () => {
+describe('寶箱圖（試玩回饋）：跟 chest 同一套，不再用 chest-open', () => {
   const chest = { id: 'key-1', act: true, sprite: 'chest', label: 'replay.cache.key' };
 
   it('還沒試：關著的 chest', () => {
@@ -57,7 +57,7 @@ describe('寶箱圖（試玩第 8 項）：跟 chest 同一套，不再用 chest
   });
 });
 
-describe('小蟲：好幾個長方形的場景也會換邊（FX2 回報）', () => {
+describe('小蟲：好幾個長方形的場景也會換邊', () => {
   const scene = content.scenes.platformdb;
   const every = content.eggs.runner.everyMs;
 
@@ -94,7 +94,7 @@ describe('重播的 toast 排隊（共享叢集第 4 則教學不再被「查得
     expect(c.wait).toBe(0);
   });
 
-  it('共享叢集：每查完一個沒用的服務跳一則教學，間隔設成跟一則 toast 顯示的時間一樣長（Task FX20 起沒有「查得夠多了」）', () => {
+  it('共享叢集：每查完一個沒用的服務跳一則教學，間隔設成跟一則 toast 顯示的時間一樣長（已經沒有「查得夠多了」）', () => {
     const def = content.scenes.cluster.replay;
     expect(def.toastGapMs).toBeGreaterThanOrEqual(3200);
     expect(def.hintToast).toBeUndefined();
@@ -111,7 +111,7 @@ describe('重播的 toast 排隊（共享叢集第 4 則教學不再被「查得
   });
 });
 
-describe('九區域叢集：點擊數降到約 15 下（FX4 留下的）', () => {
+describe('九區域叢集：點擊數降到約 15 下', () => {
   it('讀取次數＋節點血量 在 14～16', () => {
     const def = content.scenes.octcluster.replay;
     const node = def.objects.find((o) => o.node);
@@ -126,7 +126,7 @@ describe('九區域叢集：點擊數降到約 15 下（FX4 留下的）', () =>
 describe('彩蛋位置：拿得到、不被別的東西搶走', () => {
   const reach = content.world.reach;
 
-  /** 站在可走範圍裡、離彩蛋 reach 以內的位置中，按空白鍵選到它的比例（AU1 的算法）。 */
+  /** 站在可走範圍裡、離彩蛋 reach 以內的位置中，按空白鍵選到它的比例（間距檢查的算法）。 */
   function keyboardShare(sceneId, eggId) {
     const scene = content.scenes[sceneId];
     const objects = [...scene.objects.filter((o) => !o.dragon), ...sceneEggObjects(content, sceneId)];
@@ -145,7 +145,7 @@ describe('彩蛋位置：拿得到、不被別的東西搶走', () => {
     return near ? mine / near : 0;
   }
 
-  // 大廳、廣場的製作名單（team、teamend）跟 FX8 新加的告示牌、攤位互擋，由 FX8 移物件後用同一個算法重算（主控 12/9 決定），這裡不測
+  // 大廳、廣場的製作名單（team、teamend）跟後來新加的告示牌、攤位互擋，移物件後用同一個算法重算過，這裡不測
   it('快取放回的、平台資料庫新的 3 個、木柵欄、木箱：鍵盤選得到的比例都夠高', () => {
     const cases = [
       ['cache', 'rack'], ['cache', 'graffiti'], ['cache', 'conn'],
@@ -168,7 +168,7 @@ describe('彩蛋位置：拿得到、不被別的東西搶走', () => {
     }
   });
 
-  it('木柵欄彩蛋對準主控重畫的缺口（背景 138,307,24,32）', () => {
+  it('木柵欄彩蛋對準重畫過的缺口（背景 138,307,24,32）', () => {
     const fence = content.eggs.list.find((e) => e.id === 'fence');
     expect(fence.x).toBeGreaterThanOrEqual(138);
     expect(fence.x).toBeLessThanOrEqual(162);

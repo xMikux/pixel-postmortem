@@ -57,7 +57,7 @@ describe('章節解鎖順序', () => {
     }
   });
 
-  it('平台資料庫的「往影響與根因」：第二章解完才開，通往 causes，是程式畫的地墊（Task FX5）', () => {
+  it('平台資料庫的「往影響與根因」：第二章解完才開，通往 causes，是程式畫的地墊', () => {
     const door = content.scenes.platformdb.objects.find((obj) => obj.id === 'door-impact');
     expect(door.door.soon).toBeUndefined();
     expect(door.door.to).toBe('causes');

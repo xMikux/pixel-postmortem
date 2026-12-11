@@ -18,7 +18,7 @@
     },
     "ambient": {"description": "氣氛粒子（`fx.json` 的 `ambient`、`motion.json` 的 `ambient.types`）", "type": "string"},
     "bgFx": {
-      "description": "從背景圖本身挑像素做局部光效（BG1）",
+      "description": "從背景圖本身挑像素做局部光效",
       "type": "array",
       "items": {"$ref": "scene/bg-fx.schema.json#/definitions/effect"}
     },
@@ -27,7 +27,7 @@
     "replay": {"$ref": "scene/replay.schema.json#/definitions/replay"},
     "enterLines": {"description": "第一次走進來說的話（i18n 鍵）", "type": "array", "items": {"type": "string"}},
     "labels": {
-      "description": "只畫靠近的標籤（Task FX2）",
+      "description": "只畫靠近的標籤",
       "type": "object",
       "additionalProperties": false,
       "properties": {"radius": {"type": "number"}, "max": {"type": "number"}}
@@ -49,7 +49,7 @@
     },
     "sceneObject": {
       "title": "SceneObject",
-      "description": "場景裡的一件物件（內容檔寫的欄位）。核心看得懂的欄位見 docs/architecture.md「場景的選填欄位」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。",
+      "description": "場景裡的一件物件（內容檔寫的欄位）。常用欄位見 DEVELOPMENT.md 的「改內容」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "x", "y"],
@@ -68,10 +68,10 @@
         "door": {"$ref": "#/definitions/door"},
         "solid": {"type": "boolean"},
         "foot": {"description": "擋路的腳印 [寬, 高]", "$ref": "common.schema.json#/definitions/pair"},
-        "hitRect": {"description": "世界座標的點選框（Task FX8）", "$ref": "common.schema.json#/definitions/rect"},
-        "labelOffset": {"description": "標籤從腳下挪到 (x + dx, y + 2 + dy)（Task FX2）", "$ref": "common.schema.json#/definitions/vec"},
+        "hitRect": {"description": "世界座標的點選框", "$ref": "common.schema.json#/definitions/rect"},
+        "labelOffset": {"description": "標籤從腳下挪到 (x + dx, y + 2 + dy)", "$ref": "common.schema.json#/definitions/vec"},
         "labelAlways": {"description": "鏡頭內常駐顯示標籤，不受距離或數量限制", "type": "boolean"},
-        "labelOnTop": {"description": "主線的東西：標籤畫在角色之上（Task FX17）", "type": "boolean"},
+        "labelOnTop": {"description": "主線的東西：標籤畫在角色之上", "type": "boolean"},
         "mark": {"description": "門墊／出口的畫法", "enum": ["exit", "mat"]},
         "markSprite": {"description": "門墊的圖（manifest key）", "type": "string"},
         "dir": {"description": "出口箭頭的方向", "enum": ["up", "down", "left", "right"]},

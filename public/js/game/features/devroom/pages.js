@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：可以左右翻的圖頁面板（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌）、找不同、相框翻面。
+// 開發者小房間：可以左右翻的圖頁面板（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌）、找不同、相框翻面。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';

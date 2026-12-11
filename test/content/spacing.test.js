@@ -1,9 +1,9 @@
-// Task FX9：全場景可互動物件的間距（使用者 12/9：「有些物件彼此又太接近，導致點擊的時候不一定能點到另一個」）。
-// 規則（common.md 最後一條）：兩個可互動物件的點選中心 ≥ 52 px（2 × tapRadius 26）或點選範圍不重疊、圖不互相蓋住，
-// 用 AU1 的算法（world.js：reach 48、tapRadius 26、hitRect）每個都要鍵盤 ≥ 70%、點選 ≥ 90%。
+// 全場景可互動物件的間距（試玩回饋：「有些物件彼此又太接近，導致點擊的時候不一定能點到另一個」）。
+// 規則：兩個可互動物件的點選中心 ≥ 52 px（2 × tapRadius 26）或點選範圍不重疊、圖不互相蓋住，
+// 用跟遊戲一樣的算法（world.js：reach 48、tapRadius 26、hitRect）每個都要鍵盤 ≥ 70%、點選 ≥ 90%。
 // 物件清單＝場景檔 ＋ eggs.js 的彩蛋 ＋ 小龍玩家的謊言與真相（lies.json）＋ 廣場的後台門（devroom.js），
 // 門一律當作已經出現（藏著的往前門只會讓別人更好選，所以「門出現後」是最差的情況）。
-// 開發者房間（devroom）FX7a 還在改，先不掃：FX7a 做完之後把它從 helpers/spacing.js 的 scannedScenes() 拿掉排除即可。
+// 開發者房間（devroom）的擺位還在改，先不掃：改完之後把它從 helpers/spacing.js 的 scannedScenes() 拿掉排除即可。
 // 重播（小遊戲）會整批換成自己的物件，不在這裡算。
 import { describe, expect, it } from 'vitest';
 import { objectHeight } from '../../public/js/engine/render.js';
@@ -53,7 +53,7 @@ describe('間距檢查的算法', () => {
 });
 
 describe('全場景：可互動物件彼此留距離，鍵盤與點選都選得到', () => {
-  it('掃到的場景：除了開發者房間（FX7a 進行中）全部都掃', () => {
+  it('掃到的場景：除了開發者房間（擺位還在改）全部都掃', () => {
     const scenes = scannedScenes();
     expect(scenes).not.toContain('devroom');
     for (const id of Object.keys(content.scenes)) if (id !== 'devroom') expect(scenes).toContain(id);
@@ -90,7 +90,7 @@ describe('全場景：可互動物件彼此留距離，鍵盤與點選都選得�
   });
 });
 
-describe('門的標記（Task FX9，主控畫的圖）', () => {
+describe('門的標記（手繪的圖）', () => {
   const MARKS = {
     'door-mark-scifi-pad': [['octcluster', 'door-octgate'], ['octcluster', 'door-platformdb'], ['platformdb', 'door-impact']],
     'door-mark-steel-grate': [['proddb', 'door-interlude']],

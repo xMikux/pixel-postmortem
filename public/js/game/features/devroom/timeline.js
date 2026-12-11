@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：告示板。時間軸面板，以及牆上的圖釘（站在前面那一段亮起來）。
+// 開發者小房間：告示板。時間軸面板，以及牆上的圖釘（站在前面那一段亮起來）。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
@@ -10,7 +10,7 @@ import { button, fmtDate, kids, openPanel, quoteBlock, sourceLine } from './ui.j
 
 /**
  * 告示板：時間軸面板，依里程碑分組，開在玩家站的那一段。分兩面（上台版、公開版），用上面的分頁切換，
- * 一面最多二十幾個節點，不擠在同一面牆（RV1；Task FX13）。每一段標出經過時間（原本在水晶球第二頁）。
+ * 一面最多二十幾個節點，不擠在同一面牆。每一段標出經過時間（原本在水晶球第二頁）。
  * @param {Ctx} ctx @param {any} exhibit @param {number} segment
  */
 export function openTimeline(ctx, exhibit, segment) {

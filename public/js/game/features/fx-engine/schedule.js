@@ -1,5 +1,5 @@
 // @ts-check
-// 粒子引擎的排程（Task RF6c 從 fx-engine.js 拆出來）：換場景、換等級時補齊或砍掉粒子，每一幀走一步。
+// 粒子引擎的排程（從 fx-engine.js 拆出來）：換場景、換等級時補齊或砍掉粒子，每一幀走一步。
 
 /** @import { Fx } from './state.js' */
 import { path, react, seed, ambientLayers } from './ambient.js';

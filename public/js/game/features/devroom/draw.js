@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：畫圖的小工具（世界座標換成畫布座標、字牌），以及開面板前的法陣、打盹、擋住玩家的半透明物件。
+// 開發者小房間：畫圖的小工具（世界座標換成畫布座標、字牌），以及開面板前的法陣、打盹、擋住玩家的半透明物件。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
 import * as R from '../../devroom.js';

@@ -90,7 +90,7 @@
 .dr-reject-pics.is-many .dr-reject-img.is-tiny { width: 48px; height: 48px; }
 .dr-reject-pics.is-many .dr-reject-img:not(.is-tiny) { width: calc(50% - 3px); }
 
-/* ── 木箱：落選名冊（Task FX7a；FX13 改名）。還沒跳出來的格子是黑影加「？」 ── */
+/* ── 木箱：落選名冊。還沒跳出來的格子是黑影加「？」 ── */
 .dr .dr-codex-status { color: var(--gold); font-size: 15px; text-align: center; }
 .dr-codex { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; padding: 8px; background: var(--slate); }
 .dr-cell { position: relative; aspect-ratio: 1; min-width: 0; min-height: 44px; padding: 2px; border: 0; background: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 2px var(--steel); }
@@ -171,13 +171,13 @@
   .dr-dot { width: 28px; height: 28px; }
 }
 
-/* Task FX13：告示板的兩面（上台版／公開版）分頁 */
+/* 告示板的兩面（上台版／公開版）分頁 */
 .dr-tl-faces { display: flex; flex-wrap: wrap; gap: 6px; }
 .dr-tl-face { min-height: 36px; padding: 0 12px; font-size: 14px; box-shadow: inset 0 0 0 2px var(--steel); }
 .dr-tl-face.is-on { box-shadow: inset 0 0 0 2px var(--gold); color: var(--paper); }
-/* Task FX13：謝幕前的「???」看得出按不了 */
+/* 謝幕前的「???」看得出按不了 */
 .dr-about-btn:disabled { color: var(--steel); background: var(--ink); cursor: default; letter-spacing: 4px; }
-/* Task MU1：街機點唱機（落選的自製音樂、換掉的舊音效） */
+/* 街機點唱機（落選的自製音樂、換掉的舊音效） */
 .dr-jukebox { display: grid; gap: 12px; }
 .dr .dr-jukebox-status { margin: 0; padding: 6px 10px; color: var(--paper); font-size: 14px; background: var(--slate); box-shadow: inset 4px 0 0 var(--cyan); }
 .dr .dr-jukebox-status.is-silent { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold); }

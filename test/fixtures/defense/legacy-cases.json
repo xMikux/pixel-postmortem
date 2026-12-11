@@ -1,5 +1,5 @@
 {
-  "$comment": "ext.defend 的舊欄位案例（Task CQ-B，CQ1-04）。每一案包成第 4 版存檔讀進來；摘要的基準在 ../defense-summary.json。",
+  "$comment": "ext.defend 的舊欄位案例。每一案包成第 4 版存檔讀進來；摘要的基準在 ../defense-summary.json。",
   "cases": {
     "cq1-last-history": {
       "last": [

@@ -1,15 +1,15 @@
 // @ts-check
-// 祭典攤位的獎品（Task FX12）：撈金魚撈到的東西、射擊攤打到的獎品。純函式，亂數從外面傳進來。
+// 祭典攤位的獎品：撈金魚撈到的東西、射擊攤打到的獎品。純函式，亂數從外面傳進來。
 // 內容在 content/shared/data/prizes.json 的 prizes.<獎池>：
 //   { "items": [ { "id", "sprite", "weight", "quip"?, "jackpot"? } … ] }
 //   weight 是抽中的權重；quip: true 表示拿到時多說一句（i18n 的 prizes.<獎池>.<id>.quip）；
 //   jackpot: true 的只在大獎那幾句（場景物件的 toy.jackpot）出現，大獎那幾句也只抽 jackpot 的。
 // 場景物件用 toy.prize 指到獎池，toy.win 列出哪幾句才算拿到（features/stalls.js 接線）。
 // 拿過的記在存檔 ext.stalls.prizes.<獎池>（id 的陣列）。收集區塊（features/collection.js）從 prizePools 算每一類。
-// Task FX15（扭蛋、抽籤）多三件事：
+// 扭蛋、抽籤多三件事：
 //   - sprite 可以不寫：拿到時不飛到頭上，只出提示（抽籤）。
 //   - 舊存檔：扭蛋、抽籤以前用 toy.collect 記「抽到第幾句」（ext.stalls.collected.<名稱>）。獎池寫 "legacy": "<collect 名稱>"、
-//     品項寫 "legacy": <舊的第幾句>，讀檔時 save.js 的轉換步驟（v1 → v2，Task RF12）照這兩個欄位換成 ext.stalls.prizes。
+//     品項寫 "legacy": <舊的第幾句>，讀檔時 save.js 的轉換步驟（v1 → v2）照這兩個欄位換成 ext.stalls.prizes。
 //   - prizes.<獎池>.got 裡有 {quip} 的，那句話直接放進 got（抽籤：「大吉：……（1 / 10）」），不再另外接在後面。
 
 /** @import { Content, Translate } from '../../../types/ctx' */
@@ -115,7 +115,7 @@ export function cleanPrizes(raw) {
 }
 
 /**
- * 存檔裡拿過的獎品：{ 獎池: id[] }。舊存檔用 toy.collect 記的（Task FX15）讀檔時已經由 save.js 的轉換步驟（v1 → v2）換好了。
+ * 存檔裡拿過的獎品：{ 獎池: id[] }。舊存檔用 toy.collect 記的讀檔時已經由 save.js 的轉換步驟（v1 → v2）換好了。
  * @param {any} _content 沒用到（留著讓呼叫的地方不用改） @param {any} raw 存檔的 ext.stalls（{ collected, prizes }）
  * @returns {Record<string, string[]>}
  */

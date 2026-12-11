@@ -66,7 +66,7 @@ button:disabled { cursor: default; }
 .lang-btn[aria-pressed="true"] { background: var(--navy); color: var(--paper); box-shadow: inset 0 0 0 2px var(--gold); }
 .title-actions { display: grid; gap: 12px; }
 .title-actions .px-btn { min-height: 56px; font-size: 24px; }
-.title-actions .px-btn:disabled { cursor: progress; } /* 載入圖檔時鎖住開始／繼續（CQ-A） */
+.title-actions .px-btn:disabled { cursor: progress; } /* 載入圖檔時鎖住開始／繼續 */
 #about { display: grid; gap: 10px; padding: 12px; background: var(--slate); text-align: start; }
 #about h2 { margin: 0; color: var(--gold); font-size: 18px; font-weight: normal; }
 #about p { margin: 0; font-size: 16px; line-height: 1.5; }
@@ -81,7 +81,7 @@ button:disabled { cursor: default; }
 }
 .title-credit > * { max-width: 100%; box-shadow: 0 0 0 2px var(--steel); }
 .title-credit img { display: block; max-width: 100%; height: auto; }
-/* 原始碼連結（FX28 第 12 項）：徽章底下一行小字，不加框 */
+/* 原始碼連結：徽章底下一行小字，不加框 */
 .title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; white-space: nowrap; }
 .title-credit > .title-source:hover { color: var(--paper); }
 #about-source a { color: var(--gold); }
@@ -122,7 +122,7 @@ button:disabled { cursor: default; }
   }
   #menu-btn, #map-btn, #bag-btn { padding: 0 8px; font-size: 14px; }
 }
-/* 360 寬：四顆按鈕再收一點，場景名稱（例：「使用者的服務」）一行放得下（FX28 B8） */
+/* 360 寬：四顆按鈕再收一點，場景名稱（例：「使用者的服務」）一行放得下 */
 @media (max-width: 379px) {
   #tipbar { gap: 4px; }
   #menu-btn, #map-btn, #bag-btn, #eggs-btn { padding: 0 6px; font-size: 14px; }
@@ -157,7 +157,7 @@ button:disabled { cursor: default; }
 #app.is-whole #dock { bottom: calc(50% - var(--stage-h) / 2); height: 64px; padding-bottom: 0; }
 /* 寬螢幕的動作列疊在場景底部 64px：對話框放在它上面，不要被蓋住 */
 #app.is-whole #dialogue { bottom: calc(64px + 8px * var(--k, 1)); }
-/* （Task FX1）疊在場景上的兩條列不攔點擊：點在列的空白處（字、底色）會穿過去點到場景，底邊的門、物件點得到；
+/* 疊在場景上的兩條列不攔點擊：點在列的空白處（字、底色）會穿過去點到場景，底邊的門、物件點得到；
    列上的按鈕照常可以按。標籤由 render.js 夾在兩條列之間，不會被蓋住。 */
 #app.is-whole #tipbar, #app.is-whole #dock { pointer-events: none; }
 #app.is-whole #tipbar button, #app.is-whole #dock button { pointer-events: auto; }
@@ -331,7 +331,7 @@ button:disabled { cursor: default; }
   pointer-events: none;
 }
 #app.is-whole #toast { top: calc(60px + 100px * var(--k, 1)); }
-/* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」；FX28 T3a #3）。
+/* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」）。
    重播中 HUD 佔著那裡，照舊放在 HUD 下面。 */
 #app.is-whole:not(.has-replay-hud) #toast { top: calc(60px + 8px); }
 #banner {
@@ -344,7 +344,7 @@ button:disabled { cursor: default; }
   background: rgba(26, 28, 44, .85);
   color: var(--gold);
   font-size: calc(22px * var(--k, 1));
-  /* #stage 是 line-height: 0：不寫行高的話，窄螢幕換行後第二行會疊在第一行上（FX28 B2） */
+  /* #stage 是 line-height: 0：不寫行高的話，窄螢幕換行後第二行會疊在第一行上 */
   line-height: 1.3;
   overflow-wrap: anywhere;
   text-align: center;
@@ -434,7 +434,7 @@ button:disabled { cursor: default; }
   #sheet-body:has(> .map-room) > :not(.map-room) { grid-column: 1 / -1; }
 }
 
-/* ── 手機橫放（矮的橫向畫面，hud.js 依 render.js 的 compactBars 加 .is-compact；Task FX1）──
+/* ── 手機橫放（矮的橫向畫面，hud.js 依 render.js 的 compactBars 加 .is-compact）──
    提示列收進下方工具列：左邊場景名＋地圖、背包、圖鑑、選單，右邊面對的東西＋調查鈕，整條 44 px 高（COMPACT_BAR_HEIGHT），
    遊戲視野 844×390 時有 346 px 高。提示文字不顯示。 */
 #app.is-compact {
@@ -476,7 +476,7 @@ button:disabled { cursor: default; }
 .title-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .title-more > button { flex: 1 1 0; min-width: max-content; }
 
-/* ── 手機橫放的標題畫面（矮的橫向畫面；Task FX1）：面板分兩欄，不用捲動就看得到「開始」──
+/* ── 手機橫放的標題畫面（矮的橫向畫面）：面板分兩欄，不用捲動就看得到「開始」──
    左欄：標題、副標、語言、開始／繼續與次要按鈕；右欄：角色與暱稱。「關於」打開時橫跨兩欄放在最下面。 */
 @media (max-height: 500px) and (orientation: landscape) {
   #title { padding: 8px; }

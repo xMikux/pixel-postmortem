@@ -184,7 +184,7 @@ describe('開發者房間的時間軸：成就圖示是 Luz 的建議', () => {
   });
 });
 
-describe('ACH4 追加：白金不顯示進度、stone-100 是一般級', () => {
+describe('白金不顯示進度、stone-100 是一般級', () => {
   it('白金沒登記進度（progressOf 是 null），只顯示條件說明', async () => {
     const { progressOf, customClue } = await import('../../public/js/game/features/achievements.js');
     const ctx = fakeCtx();

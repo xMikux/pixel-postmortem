@@ -43,7 +43,7 @@
     "extra": {"description": "打開 `devroom.json` 的哪個額外展示（`extras[].id`）", "type": "string"},
     "corner": {"description": "小龍的角落（`devroom.json` 的 `corner[].id`）", "type": "string"},
     "cut": {"description": "動畫小品的圖（manifest key）", "type": "string"},
-    "jukebox": {"description": "街機點唱機（Task MU1）：打開 `devroom.json` 的 `jukebox`", "type": "boolean"},
+    "jukebox": {"description": "街機點唱機：打開 `devroom.json` 的 `jukebox`", "type": "boolean"},
     "zone": {"description": "小龍窩的範圍（睡午覺的判斷）", "$ref": "../common.schema.json#/definitions/rect"},
     "glow": {"description": "污漬發光的中心", "$ref": "../common.schema.json#/definitions/vec"}
   }

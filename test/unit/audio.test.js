@@ -283,7 +283,7 @@ describe('播放器（假的 Web Audio）', () => {
   });
 });
 
-describe('手機解鎖（FX25）', () => {
+describe('手機解鎖', () => {
   const settings = { music: 0.25, sfx: 0.25, musicMuted: false, sfxMuted: false };
 
   it('第一次 resume() 一直不回應：再呼叫 unlock() 會再 resume 一次，第二次才解鎖（以前被還沒結束的第一次擋掉，永遠沒聲音）', async () => {

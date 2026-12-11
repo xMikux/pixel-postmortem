@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：房間裡會動的角色。走來走去的小龍（不是小龍的玩家才看得到）與第一次進門的導覽、四隻謊言小生物。
+// 開發者小房間：房間裡會動的角色。走來走去的小龍（不是小龍的玩家才看得到）與第一次進門的導覽、四隻謊言小生物。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
@@ -102,10 +102,10 @@ export function drawEfina(ctx, g, view) {
   }
 }
 
-// ── 小龍的導覽（Task FX13） ──
+// ── 小龍的導覽 ──
 
 /**
- * 第一次進門的導覽（三塊：左邊、後牆、右邊），以及一般玩家第一次走近謊言小生物時的說明（RV1 R22，旗標記在存檔，只說一次）。
+ * 第一次進門的導覽（三塊：左邊、後牆、右邊），以及一般玩家第一次走近謊言小生物時的說明（旗標記在存檔，只說一次）。
  * 一般玩家由走來走去的小龍說；小龍玩家沒有那隻 NPC，導覽由自己說，謊言的說明不用（自己吃得到）。
  * @param {Ctx} ctx @param {number} at @param {[number, number]} pos
  */
@@ -140,7 +140,7 @@ export function lieDefs(ctx) {
 export function spawnLies(ctx) {
   const eaten = stored(ctx).eaten;
   const defs = R.liesLeft(lieDefs(ctx), eaten);
-  // 先放好每一隻的位置（彼此隔 R.LIE_GAP 以上），再挑目標（盡量也隔開；Task FX10 N8）
+  // 先放好每一隻的位置（彼此隔 R.LIE_GAP 以上），再挑目標（盡量也隔開）
   /** @type {[number, number][]} */
   const spots = [];
   for (let i = 0; i < defs.length; i++) spots.push(R.apartPoint(WANDER, S.rng, spots, R.LIE_GAP, 60));

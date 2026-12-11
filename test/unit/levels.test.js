@@ -1,4 +1,4 @@
-// 關卡手感修正（使用者 12/9 試玩回饋第 6、9、11、17、18、19、20、21 項）。
+// 關卡手感修正（試玩回饋）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createReplay, HIT_COOLDOWN_MS, replayAct, replayTick, revealOne, seededRng } from '../../public/js/game/replay.js';
@@ -29,7 +29,7 @@ function clicksFor(room) {
     return { min: target.hp, typical };
   }
   if (d.kind === 'search' && d.filter) {
-    // Task FX20：每個點一下看私有網路，連得到的再點到 clicks 下；照隨機順序查，期望值四捨五入
+    // 每個點一下看私有網路，連得到的再點到 clicks 下；照隨機順序查，期望值四捨五入
     const n = d.objects.length;
     const netDecoys = d.objects.filter((o) => o.net && !o.target).length;
     return { min: d.clicks, typical: Math.round((n + 1) / 2 + (netDecoys / 2) * (d.clicks - 1) + (d.clicks - 1)) };
@@ -43,7 +43,7 @@ function clicksFor(room) {
 }
 
 describe('第 6、9 項：各關點擊數', () => {
-  it('改後：內部管理 15 下，共享叢集一般 10 下（Task FX20 改成兩個條件），路由快取最多 13 下', () => {
+  it('改後：內部管理 15 下，共享叢集一般 10 下（後來改成兩個條件），路由快取最多 13 下', () => {
     expect(clicksFor('mgmt')).toEqual({ min: 15, typical: 15 });
     expect(clicksFor('cluster')).toEqual({ min: 3, typical: 10 });
     expect(clicksFor('cache')).toEqual({ min: 11, typical: 13 });
@@ -79,7 +79,7 @@ describe('第 6、9 項：各關點擊數', () => {
   it('說明文字的次數跟設定一致（中英文）', () => {
     const zhNum = { 3: '三', 4: '四' };
     const enNum = { 3: 'three', 4: 'four' };
-    for (const room of ['mgmt']) { // 共享叢集的說明在 test/pacing.test.js 檢查（Task FX20）
+    for (const room of ['mgmt']) { // 共享叢集的說明在 test/pacing.test.js 檢查
       const { clicks, gate } = def(room);
       const zh = lookup(dicts['zh-TW'], `replay.${room}.intro2`);
       const en = lookup(dicts.en, `replay.${room}.intro2`);
@@ -92,7 +92,7 @@ describe('第 6、9 項：各關點擊數', () => {
   });
 });
 
-describe('第 11 項：共享叢集查完的服務換成隨機的常見服務名', () => {
+describe('共享叢集查完的服務換成隨機的常見服務名', () => {
   const pool = def('cluster').reveal;
 
   it('名字與教學句中英文都有；名字夠沒用的服務每個都分到一個', () => {
@@ -154,7 +154,7 @@ describe('第 11 項：共享叢集查完的服務換成隨機的常見服務名
   });
 });
 
-describe('第 17 項：平台資料庫的下載區對齊背景上的圓台', () => {
+describe('平台資料庫的下載區對齊背景上的圓台', () => {
   // 背景 room-platformdb.png 的圓台（量像素）：頂面 x 276..364、y 194..245，側邊到 y 255
   const DISC = { cx: 320, cy: 220, bottom: 255 };
   const zone = def('platformdb').zone;
@@ -186,7 +186,7 @@ describe('第 17 項：平台資料庫的下載區對齊背景上的圓台', () 
   });
 });
 
-describe('第 18 項：影響與根因的編號不跟面對時的箭頭疊在一起', () => {
+describe('影響與根因的編號不跟面對時的箭頭疊在一起', () => {
   // 字牌高度：字 7 px＋上下各 1.5 px，一半約 5 px（世界像素）
   const span = (dy) => [dy - 5, dy + 5];
   const overlap = ([a0, a1], [b0, b1]) => a0 < b1 && b0 < a1;
@@ -220,7 +220,7 @@ function fakeDefenseCtx() {
   return ctx;
 }
 
-describe('第 19 項：沒蓋完的牆的進度', () => {
+describe('沒蓋完的牆的進度', () => {
   it('牆不再當成重播物件（render.js 不會另外畫一條血條），每面牆只帶自己的磚數', () => {
     const ctx = fakeDefenseCtx();
     buildWall(ctx, ctx.visible.find((o) => o.unfinished === 'wall-98'));
@@ -247,7 +247,7 @@ describe('第 19 項：沒蓋完的牆的進度', () => {
   });
 });
 
-describe('第 20 項：換你防守的資料庫入口有一張圖', () => {
+describe('換你防守的資料庫入口有一張圖', () => {
   it('三條路線的終點旁邊有伺服器櫃（rack），在畫面內、調查得到', () => {
     const scene = content.scenes.defend;
     const db = scene.objects.find((o) => o.id === 'db-entry');
@@ -273,7 +273,7 @@ function readImage(buf) {
   return { width, height, px: (x, y) => [...rgba.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)] };
 }
 
-describe('第 21 項：換你防守背景上的藥水瓶底有外框（不再是被遮罩切平的一條）', () => {
+describe('換你防守背景上的藥水瓶底有外框（不再是被遮罩切平的一條）', () => {
   const img = readImage(readFileSync(new URL('../../public/assets/rooms/room-defend.png', import.meta.url)));
   const dark = ([r, g, b]) => r + g + b < 40;
   const orange = ([r, g, b]) => r > 150 && g > 50 && b < 80;

@@ -36,7 +36,7 @@ describe('縮放倍率', () => {
   });
 });
 
-describe('手機橫放（Task FX1）', () => {
+describe('手機橫放', () => {
   it('矮的橫向畫面兩條列併成一條：844×390 的遊戲視野至少 300 px 高', () => {
     expect(compactBars(844, 390)).toBe(true);
     expect(compactBars(390, 844)).toBe(false);
@@ -54,7 +54,7 @@ describe('手機橫放（Task FX1）', () => {
   });
 });
 
-describe('疊在場景上的兩條列（Task FX1）', () => {
+describe('疊在場景上的兩條列', () => {
   it('寬螢幕：上下兩條列蓋住的世界像素（標籤要躲開）；手機是 0', () => {
     expect(overlayInsets(layoutFor(1280, 720, world))).toEqual({ top: 30, bottom: 32 });
     expect(overlayInsets(layoutFor(1920, 1080, world))).toEqual({ top: 20, bottom: 64 / 3 });
@@ -76,7 +76,7 @@ describe('疊在場景上的兩條列（Task FX1）', () => {
   });
 });
 
-describe('填滿視窗與像素完美（Task FX14）', () => {
+describe('填滿視窗與像素完美', () => {
   const FILL1 = { dpr: 1 };
   const FILL2 = { dpr: 2 };
 

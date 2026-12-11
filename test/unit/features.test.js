@@ -183,7 +183,7 @@ describe('重播與小龍改走掛載點', () => {
   const replay = features.find((f) => f.id === 'replay');
   const dragon = features.find((f) => f.id === 'dragon');
 
-  it('小龍：線索大家都看得到（回到原版，Task FX7b）；小龍玩家點到時多一句自己的話', () => {
+  it('小龍：線索大家都看得到（回到原版）；小龍玩家點到時多一句自己的話', () => {
     const list = [{ id: 'sign', lines: ['a'] }, { id: 'clue', dragon: true, lines: ['b'] }];
     const content = { lies: { clueLines: { clue: 'lies.clue.x' } } };
     const ctx = (name) => ({ content, getSave: () => ({ kind: 'robot', name }) });

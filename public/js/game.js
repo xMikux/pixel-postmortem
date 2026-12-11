@@ -1,6 +1,6 @@
 // @ts-check
 // 遊戲本體：建立共用的 ctx（狀態＋服務），把 HUD、動作、面板、換場景、輸入與功能模組接起來，跑遊戲迴圈。
-// 功能模組的掛鉤在哪裡被呼叫，請對照 docs/architecture.md 的表。
+// 每個掛鉤的呼叫方式在 `game/registry.js` 的 HOOKS，參數與呼叫時機在 `types/feature.d.ts` 的 Hooks。
 /** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
@@ -58,7 +58,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   };
 
   /**
-   * 功能模組與各個檔案共用的 ctx：狀態放在屬性上，服務是函式。完整清單見 docs/architecture.md、types/ctx.d.ts。
+   * 功能模組與各個檔案共用的 ctx：狀態放在屬性上，服務是函式。完整清單見 types/ctx.d.ts。
    * 先放 createGame 自己的部分，對話框、hud、actions、panels、travel 下面再併進來，所以這裡用型別轉換。
    */
   const ctx = /** @type {Ctx} */ ({
@@ -137,7 +137,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
 
   /**
    * 存檔：目前的場景、位置、旗標、證據卡，再讓功能模組補上（onSave），寫一次。
-   * ext：同一個動作改到的功能模組資料（{ 模組 id: 值 }，undefined 表示刪掉），跟遊戲進度併成同一次寫入（Task CQ-B，CQ1-15）；
+   * ext：同一個動作改到的功能模組資料（{ 模組 id: 值 }，undefined 表示刪掉），跟遊戲進度併成同一次寫入；
    * onSave 看到的已經是改好的資料。只改設定、不用存進度時用 setFeatureData。
    * @param {Record<string, unknown>} [ext]
    */

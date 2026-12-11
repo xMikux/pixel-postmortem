@@ -1,4 +1,4 @@
-// Task RF7：核心（public/js 裡 game/features/ 以外的檔）不依賴功能模組。RF10 之後功能模組在 game/features/，掛載點 registry 在 game/registry.js。
+// 核心（public/js 裡 game/features/ 以外的檔）不依賴功能模組。功能模組在 game/features/，掛載點 registry 在 game/registry.js。
 // - 核心檔沒有任何 import 指向 game/features/，只有 main.js 載入 game/features/index.js 那一條
 // - 核心靠掛鉤（menu、settings）讓功能模組加選單按鈕與設定面板的段落，不直接呼叫它們
 import { existsSync, readdirSync, readFileSync } from 'node:fs';

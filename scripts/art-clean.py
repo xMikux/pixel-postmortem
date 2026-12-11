@@ -1,4 +1,4 @@
-"""列出（加 --yes 才刪）public/assets/ 裡沒被用到的舊圖（Task RF9）。
+"""列出（加 --yes 才刪）public/assets/ 裡沒被用到的舊圖。
 
 執行：npm run art:clean            只列出要刪的檔，不刪
       npm run art:clean -- --yes   列出之後真的刪掉

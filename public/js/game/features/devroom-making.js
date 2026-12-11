@@ -1,13 +1,13 @@
 // @ts-check
-// 開發者小房間的水晶球：製作紀錄面板（Task DR-4）。
+// 開發者小房間的水晶球：製作紀錄面板。
 // 不是獨立的功能模組（不在 features/index.js），由 features/devroom.js 在玩家調查水晶球時呼叫：
 //   import { openMakingPanel } from './devroom-making.js';
 //   openMakingPanel(ctx, { onClose })
 // 三屏：大數字 → 兩個版本 → 依模型的 token 與預估成本。
-// 大數字以使用者的算法為準：Agent 工作時數（每個對話各自算再相加）＋製作者投入（試玩、指揮、決策，推算；兩個階段）＝合計（MK2）；
-// 「經過時間」（所有對話疊成一條時間線，同時進行的只算一次）放在下面一行小字（Task FX13）。
-// 里程碑的列表收進告示板的時間軸（RV1 R18），這裡只留數字；buildMaking 仍整理 groups（給測試與之後用）。
-// 數字一律從 content.making（rooms/devroom/making.json，K1 產生）讀；謝幕數字的改版與「要不要公開美元」在 content.devroom.making。
+// 大數字以製作者的算法為準：Agent 工作時數（每個對話各自算再相加）＋製作者投入（試玩、指揮、決策，推算；兩個階段）＝合計；
+// 「經過時間」（所有對話疊成一條時間線，同時進行的只算一次）放在下面一行小字。
+// 里程碑的列表收進告示板的時間軸，這裡只留數字；buildMaking 仍整理 groups（給測試與之後用）。
+// 數字一律從 content.making（rooms/devroom/making.json，事先統計好的）讀；謝幕數字的改版與「要不要公開美元」在 content.devroom.making。
 // 字在 i18n 的 making 命名空間（making.panel.*）與 devroom 命名空間（devroom.making.*）。
 // 上半部是純函式（測試在 test/devroom-making.test.js），下半部是畫面。
 /** @import { Ctx } from '../../../../types/ctx' */
@@ -69,7 +69,7 @@ export function formatHours(value) {
 }
 
 /**
- * 美元：100 以上取整數加千分位（"$1,077"），以下兩位小數（"$7.77"）；0 寫成 "< $0.01"（K1 四捨五入後是 0，實際不是 0）。
+ * 美元：100 以上取整數加千分位（"$1,077"），以下兩位小數（"$7.77"）；0 寫成 "< $0.01"（統計時四捨五入後是 0，實際不是 0）。
  * 不是數字回傳 "—"。
  * @param {unknown} value
  */
@@ -309,7 +309,7 @@ function bar(r, tone) {
 const langOf = (ctx) => ctx.i18n?.lang ?? 'zh-TW';
 
 /**
- * 第一屏的大數字：Agent 工作時數＋製作者投入（試玩、指揮、決策，推算）＝合計（使用者 12/9 的算法，12/11 MK2 改成兩個階段都算製作者投入）；
+ * 第一屏的大數字：Agent 工作時數＋製作者投入（試玩、指揮、決策，推算）＝合計（兩個階段都算製作者投入）；
  * 沒有製作者投入的資料就只有 Agent 時數。
  * @param {ReturnType<typeof buildMaking>} data
  * @returns {{ id: string, label: string, value: number | null, unit: string, op: '' | '+' | '=' }[]}
@@ -364,7 +364,7 @@ function screenNumbers(ctx, data) {
   return nodes;
 }
 
-/** 第二屏：兩個版本的橫條＋公開版的時間（里程碑的列表收進告示板的時間軸，RV1 R18）。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>} data */
+/** 第二屏：兩個版本的橫條＋公開版的時間（里程碑的列表收進告示板的時間軸）。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>} data */
 function screenVersions(ctx, data) {
   const t = ctx.t;
   const lang = langOf(ctx);
@@ -507,7 +507,7 @@ let panel = null;
 /** 面板開著時掛在 window 的鍵盤監聽（拆掉用 stopKeys(keyboard)）。 @type {{ keys: ((event: KeyboardEvent) => void) | null }} */
 const keyboard = { keys: null };
 
-/** 給 DR-2 的 snapshot 與自動化測試：面板沒開是 null。 */
+/** 給小房間的 snapshot 與自動化測試：面板沒開是 null。 */
 export function makingPanelState() {
   return panel ? { open: true, screen: SCREENS[panel.index], index: panel.index } : null;
 }
@@ -557,7 +557,7 @@ export function openMakingPanel(ctx, opts = {}) {
     page.replaceChildren(...RENDER[id](ctx, data));
     prev.disabled = index === 0;
     next.textContent = t(index === last ? 'making.panel.nav.done' : 'making.panel.nav.next');
-    ctx.sheet.setBodyExit?.(index === last); // 最後一頁的「完成」就是出口，右上 ✕ 讓位（Task FX26）
+    ctx.sheet.setBodyExit?.(index === last); // 最後一頁的「完成」就是出口，右上 ✕ 讓位
     count.textContent = t('making.panel.nav.pageOf', { n: index + 1, total: SCREENS.length });
     [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
     const scroller = wrap.closest('#sheet-body');

@@ -1,4 +1,4 @@
-/* 手機直式的重播 HUD 縮成一行、目標搬到下方動作列（Task FX21，features/mobilehints.js 加 #app.has-replay-hud 與 #dock-goal）。
+/* 手機直式的重播 HUD 縮成一行、目標搬到下方動作列（features/mobilehints.js 加 #app.has-replay-hud 與 #dock-goal）。
    只管「不是寬螢幕（is-whole）、不是手機橫放（is-compact）」的版面；寬螢幕與橫放照 game.css。 */
 #dock-goal { display: none; }
 #app.has-replay-hud:not(.is-whole):not(.is-compact) #replay-hud:not([hidden]) {

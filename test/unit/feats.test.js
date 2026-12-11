@@ -1,4 +1,4 @@
-// 每一關的成就（Task ACH2）：features/feats.js 的純函式與掛鉤、門檻資料、字、causes.js 放錯次數、replay.js 被掃到次數。
+// 每一關的成就：features/feats.js 的純函式與掛鉤、門檻資料、字、causes.js 放錯次數、replay.js 被掃到次數。
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import feats, {
@@ -12,7 +12,7 @@ import { createReplay, replayTick, seededRng } from '../../public/js/game/replay
 import { content, dicts } from '../helpers/content.js';
 import { extFromV1 } from '../helpers/old-save.js';
 
-/** 這個 Task 加的成就。 */
+/** feats.js 加的成就。 */
 const FEATS = [
   'lobby-homework', 'lobby-gacha', 'services-nohint', 'services-all', 'cache-onein42', 'mgmt-note', 'cluster-tour',
   'proddb-clean', 'alley-all', 'alley-cats', 'gate-wave', 'gate-gong', 'octo-unseen', 'pdb-fork', 'pdb-still',
@@ -111,7 +111,7 @@ describe('門檻與事實的出處', () => {
     const ids = (scene) => content.scenes[scene].objects.map((o) => o.id);
     for (const id of content.feats.homework.objects) expect(ids('lobby'), id).toContain(id);
     for (const id of content.feats.plazaStalls) expect(ids('plaza'), id).toContain(id);
-    expect(content.feats.plazaStalls).toHaveLength(10); // Task FX17 拿掉告示牌 festival-signs
+    expect(content.feats.plazaStalls).toHaveLength(10); // 告示牌 festival-signs 拿掉了
     for (const toy of Object.values(content.feats.toys)) {
       const obj = content.scenes[toy.scene].objects.find((o) => o.id === toy.object);
       expect(obj.lines.length).toBeGreaterThan(toy.line);
@@ -125,7 +125,7 @@ describe('門檻與事實的出處', () => {
     expect(lookup(dicts['zh-TW'], 'obj.gong.l4')).toContain('守衛還在睡');
   });
 
-  it('扭蛋機：歸 stalls 管、從獎池 gacha 抽（Task FX15）、全轉到的提示兩種語言都有', () => {
+  it('扭蛋機：歸 stalls 管、從獎池 gacha 抽、全轉到的提示兩種語言都有', () => {
     const gacha = content.scenes.lobby.objects.find((o) => o.id === 'gacha');
     expect(gacha.toy.prize).toBe('gacha');
     expect(isStallToy(gacha)).toBe(true);
@@ -190,7 +190,7 @@ describe('看存檔就知道的（可以事後補發）', () => {
     expect(savedUnlocks(content, saved())).toEqual([]);
   });
 
-  it('lobby-gacha：扭蛋全部種類；plaza-omikuji：籤全部種類（Task FX15：種數從 content.prizes 算）', () => {
+  it('lobby-gacha：扭蛋全部種類；plaza-omikuji：籤全部種類（種數從 content.prizes 算）', () => {
     const ids = (/** @type {string} */ pool) => content.prizes[pool].items.map((/** @type {any} */ it) => it.id);
     const gacha = ids('gacha');
     const omikuji = ids('omikuji');
@@ -201,7 +201,7 @@ describe('看存檔就知道的（可以事後補發）', () => {
     expect(has(saved({ ext: { stalls: { prizes: { omikuji: omikuji.slice(0, 9) } } } }), 'plaza-omikuji')).toBe(false);
     expect(has(saved({ ext: { stalls: { prizes: { omikuji } } } }), 'plaza-omikuji')).toBe(true);
     // 舊存檔：以前收齊的四種、五種只算對應的那幾種，不會自己解開（已經解開的存在 ext.achievements，不收回）
-    // （舊存檔的 ext 先經過 save.js 的轉換步驟，跟讀檔時一樣，Task RF12）
+    // （舊存檔的 ext 先經過 save.js 的轉換步驟，跟讀檔時一樣）
     expect(has(saved({ ext: extFromV1({ stalls: { collected: { gacha: [0, 1, 2, 3] } } }) }), 'lobby-gacha')).toBe(false);
     expect(has(saved({ ext: extFromV1({ stalls: { collected: { omikuji: [0, 1, 2, 3, 4] } } }) }), 'plaza-omikuji')).toBe(false);
     // 舊的再加上新的種類 → 全部

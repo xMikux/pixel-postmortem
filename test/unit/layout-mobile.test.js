@@ -17,7 +17,7 @@ vi.mock('../../public/js/engine/dom.js', async (orig) => ({ ...(await orig()), c
 const world = { w: 640, h: 360 };
 const DESK = { touch: false, dpr: 1 };
 
-describe('R9：非觸控的筆電也整個場景（小數倍率）', () => {
+describe('非觸控的筆電也整個場景（小數倍率）', () => {
   it('1366×657、1280×650（瀏覽器內容區）：1.75 倍、整個場景、不用鏡頭', () => {
     for (const [w, h] of [[1366, 657], [1280, 650]]) {
       const l = layoutFor(w, h, world, DESK);
@@ -34,7 +34,7 @@ describe('R9：非觸控的筆電也整個場景（小數倍率）', () => {
     expect(layoutFor(1280, 700, world, { touch: false, dpr: 2 }).scale).toBe(1.875);
   });
 
-  it('fit ≥ 2 的大螢幕跟 FX14 一樣；1440×760 是 2 倍、1915×950 是 2.5 倍', () => {
+  it('fit ≥ 2 的大螢幕跟原本的填滿模式一樣；1440×760 是 2 倍、1915×950 是 2.5 倍', () => {
     expect(layoutFor(1440, 760, world, DESK)).toMatchObject({ whole: true, scale: 2 });
     expect(layoutFor(1915, 950, world, DESK)).toMatchObject({ whole: true, scale: 2.5 });
     expect(layoutFor(1915, 950, world, DESK)).toEqual(layoutFor(1915, 950, world, { dpr: 1 }));
@@ -57,7 +57,7 @@ describe('R9：非觸控的筆電也整個場景（小數倍率）', () => {
     }
   });
 
-  it('fillScale 的下限可以指定；預設 2 跟 FX14 一樣', () => {
+  it('fillScale 的下限可以指定；預設 2 跟原本的填滿模式一樣', () => {
     expect(fillScale(1.83, 1)).toBe(2);
     expect(fillScale(1.83, 1, 1.5)).toBe(1.75);
     expect(fillScale(1.52, 1, 1.5)).toBe(1.5);
@@ -92,7 +92,7 @@ describe('R9：非觸控的筆電也整個場景（小數倍率）', () => {
   });
 });
 
-describe('R11：後巷底邊兩扇門的名牌', () => {
+describe('後巷底邊兩扇門的名牌', () => {
   const scene = readJson('content/rooms/interlude/scene.json');
   const doors = ['door-proddb', 'door-octgate'].map((id) => scene.objects.find((o) => o.id === id));
   // 標籤的世界座標：中心 x＋dx、上緣 y＋2＋dy；字 8 px、左右各 2 px、上下各 1.5 px（render.js 的 tagBox，2 倍時）
@@ -128,7 +128,7 @@ describe('R11：後巷底邊兩扇門的名牌', () => {
   });
 });
 
-describe('R13：浮字躲開角色頭上的名牌與表情泡泡', () => {
+describe('浮字躲開角色頭上的名牌與表情泡泡', () => {
   const fakeCanvas = { font: '', measureText: (t) => ({ width: [...t].length * 14 }) };
 
   it('headStackBox：上緣＝名牌、碎念、泡泡最上面，下緣＝腳底，寬取最寬的', () => {
@@ -194,7 +194,7 @@ function fakeCtx({ ext = {}, sceneId = 'lobby', layout = { whole: false, compact
   };
 }
 
-describe('R19：手機直式第一次進大廳的操作提示', () => {
+describe('手機直式第一次進大廳的操作提示', () => {
   it('isPhonePortrait：觸控＋鏡頭模式＋不是橫放＋高 > 寬', () => {
     const cam = { whole: false, compact: false };
     expect(isPhonePortrait(cam, true, 390, 844)).toBe(true);
@@ -278,7 +278,7 @@ describe('R19：手機直式第一次進大廳的操作提示', () => {
   });
 });
 
-describe('R20：手機直式重播 HUD 縮成一行', () => {
+describe('手機直式重播 HUD 縮成一行', () => {
   const css = readFileSync(new URL('../../public/css/mobilehints.css', import.meta.url), 'utf8');
 
   it('CSS 只管手機直式（不是 is-whole、不是 is-compact），藏目標與標籤、動作列換成目標', () => {
@@ -293,13 +293,13 @@ describe('R20：手機直式重播 HUD 縮成一行', () => {
   });
 
   it('模組排在 replay 後面（drawOverlay 抄 replay 剛寫好的目標）、doors 仍是最後一個', () => {
-    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
+    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids.indexOf('mobilehints')).toBeGreaterThan(ids.indexOf('replay'));
     expect(ids.at(-1)).toBe('doors');
   });
 
   it('掛鉤名字都對（validateFeatures 用的那套）', () => {
-    expect(validateFeatures([mobilehints])).toEqual([]); // 原本寫死允許的欄位清單；模組多了 order 宣告（Task RF4）
+    expect(validateFeatures([mobilehints])).toEqual([]); // 原本寫死允許的欄位清單；模組多了 order 宣告
     expect(Object.keys(mobilehints).filter((k) => typeof mobilehints[k] === 'function').sort())
       .toEqual(['drawOverlay', 'init', 'onEnterScene', 'onStart', 'tick']);
     expect(content.scenes[HINT_SCENE]).toBeTruthy();

@@ -1,8 +1,9 @@
-// 開發者小房間的展示資料（DR-1）：rooms/devroom/ 的展品與字典。
+// 開發者小房間的展示資料：rooms/devroom/ 的展品與字典。
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content, dicts, readJson } from '../helpers/content.js';
+import { DENY_HASHED } from '../helpers/privacy.js';
 
 const room = readJson('content/rooms/devroom/devroom.json').devroom;
 const zh = { devroom: readJson('content/rooms/devroom/zh-TW.json').devroom };
@@ -18,10 +19,10 @@ const FORBIDDEN = [
 ];
 
 /**
- * 課名、學校名、組別編號：repo 會公開，所以測試裡只放 SHA-256（[字數, 雜湊]），
- * 檢查時對每個字串的每一段同長度子字串算雜湊比對。原文由主控保管，不寫進 repo。
+ * 課名、學校名、組別編號：只放在 repo 外的私有清單（`hashed`，[字數, SHA-256]），
+ * 檢查時對每個字串的每一段同長度子字串算雜湊比對。沒有私有清單時這項檢查略過。
  */
-const FORBIDDEN_HASHED = [];
+const FORBIDDEN_HASHED = DENY_HASHED;
 
 /** 字串裡有沒有哪一段的雜湊在清單裡；有就回傳那一段的雜湊。 @param {string} text @param {Array<[number, string]>} [list] */
 function hashedHit(text, list = FORBIDDEN_HASHED) {
@@ -71,7 +72,7 @@ describe('開發者小房間：圖', () => {
       ...room.rejects.flatMap((reject) => [reject.img, reject.walk, ...(reject.imgs ?? [])]),
       ...room.papers.map((paper) => paper.img),
       room.spot.before, room.spot.after,
-      // 衣櫃：四個方向、跑步、對話頭像；書的封面（Task FX7a）
+      // 衣櫃：四個方向、跑步、對話頭像；書的封面
       ...(room.extras ?? []).flatMap((extra) => [...(extra.dirs ?? []), extra.run, extra.bust, ...(extra.sets ?? []).map((set) => set.book)]),
     ].filter(Boolean);
     for (const ref of refs) expect(room.images, ref).toHaveProperty(ref);
@@ -189,11 +190,11 @@ describe('開發者小房間：結構', () => {
     }
   });
 
-  it('草稿桶與落選卡 id 不重複；成就兩項，「幕後花絮」要的旗標是 10 件展示物件＋4 件其他東西＋2 件被砍的小物（16 件，Task FX13）', () => {
+  it('草稿桶與落選卡 id 不重複；成就兩項，「幕後花絮」要的旗標是 10 件展示物件＋4 件其他東西＋2 件被砍的小物（16 件）', () => {
     expect(new Set(room.papers.map((paper) => paper.id)).size).toBe(room.papers.length);
     expect(new Set(room.rejects.map((reject) => reject.id)).size).toBe(room.rejects.length);
     expect(room.achievements.map((ach) => ach.id)).toEqual(['devroom-all', 'devroom-spot']);
-    // 幕後花絮：10 件展示物件＋草稿本、書架、藍圖、衣櫃，共 14 件（說明寫 14；Task FX10 N3）
+    // 幕後花絮：10 件展示物件＋草稿本、書架、藍圖、衣櫃，共 14 件（說明寫 14）
     const cuts = content.scenes.devroom.objects.filter((o) => o.cut).map((o) => `devroom/${o.id}`);
     expect(room.achievements[0].rule.flags).toEqual([...[...room.exhibits, ...room.extras].map((exhibit) => exhibit.flag), ...cuts]);
     expect(room.achievements[0].rule.flags).toHaveLength(16);

@@ -48,7 +48,7 @@ License: https://creativecommons.org/licenses/by/4.0/
 
 ## 自己製作
 
-`original/` 底下是 xMikux 用 [`scripts/chiptune.mjs`](../../scripts/chiptune.mjs) 程式合成的 8-bit 音樂與音效（方波、三角波、NES 式 LFSR 雜訊）。**沒有取樣任何現成音源**，內容固定沒有亂數。`python3 scripts/audio-optimize.py` 會呼叫產生器重建自製音檔。使用者在 12/10 選定開場、過場與過關音樂，12/11 從三首房間主題曲裡選了「燭光與草稿」。落選曲目留在開發者小房間的點唱機。
+`original/` 底下是 xMikux 用 [`scripts/chiptune.mjs`](../../scripts/chiptune.mjs) 程式合成的 8-bit 音樂與音效（方波、三角波、NES 式 LFSR 雜訊）。**沒有取樣任何現成音源**，內容固定沒有亂數。`python3 scripts/audio-optimize.py` 會呼叫產生器重建自製音檔。開場、過場與過關音樂從幾個候選裡選定，開發者小房間的主題曲從三首裡選了「燭光與草稿」。落選曲目留在開發者小房間的點唱機。
 
 - 授權：**All rights reserved**，著作權人 xMikux（跟自製美術一樣，見 [`ASSETS-LICENSE.md`](../../ASSETS-LICENSE.md)）。產生器 `scripts/chiptune.mjs` 本身是程式碼（MIT）。
 - 處理：產生器先寫成 WAV（44.1 kHz、16-bit、單聲道），網站使用保留相同取樣的無失真 FLAC。`travel-loop.wav` 保留原本 WAV 的 73,028 個取樣（1656 ms），整段循環。循環段與抵達段共用同一個合成增益。

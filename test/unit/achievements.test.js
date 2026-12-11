@@ -108,7 +108,7 @@ describe('unlock(ctx, id)', () => {
   });
 });
 
-// ext.defend 的解讀在 game/defense-progress.js（Task CQ-B）；成就模組照它判斷，舊欄位照樣接受
+// ext.defend 的解讀在 game/defense-progress.js；成就模組照它判斷，舊欄位照樣接受
 describe('防守房間的資料（ext.defend）', () => {
   const defense = content.defense;
   it('組合正規化：三道不重複、都認得才算', () => {

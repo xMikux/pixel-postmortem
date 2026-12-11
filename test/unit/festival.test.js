@@ -1,4 +1,4 @@
-// 祭典廣場整理（RV1 R3、R10、R12、R16、R17、N10）。
+// 祭典廣場整理。
 // 謝幕前關閉攤位與彩蛋、走下台階才點燈、柱子標籤畫在角色之上（labelOnTop）、
 // 刪告示牌、紀念碑併計數石、第一次謝幕只留「下一頁」、回防守房間的門標籤不被焦點箭頭蓋住。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -126,7 +126,7 @@ describe('場景檔：廣場與神域的物件', () => {
     expect(lookup(dicts.en, 'ach.stone100.body')).toContain('monument');
   });
 
-  it('回防守房間的門：標籤整個在焦點箭頭上面（箭頭在地墊上方、標籤下方，RV1 R12）', () => {
+  it('回防守房間的門：標籤整個在焦點箭頭上面（箭頭在地墊上方、標籤下方）', () => {
     const door = byId('door-defend');
     const labelPx = content.world.labelPx ?? 8;
     const labelTop = door.y + 2 + door.labelOffset[1];
@@ -159,7 +159,7 @@ function arriveFromShrine(ctx, { door = true } = {}) {
 
 describe('祭典廣場的準備與點燈', () => {
   it('模組在清單裡，排在 plaza、devroom 後面（看得到它們給的物件）', () => {
-    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
+    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids).toContain('festival');
     expect(ids.indexOf('festival')).toBeGreaterThan(ids.indexOf('plaza'));
     expect(ids.indexOf('festival')).toBeGreaterThan(ids.indexOf('devroom'));

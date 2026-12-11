@@ -24,7 +24,7 @@
         "scenes": {"type": "object", "additionalProperties": {"type": "string"}},
         "replay": {"type": "object", "additionalProperties": {"type": "string"}},
         "sfx": {"type": "object", "additionalProperties": {"type": "string"}},
-        "cues": {"description": "開場、過場用的一次性音樂片段（MU1，`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。", "type": "object", "additionalProperties": {"type": "string"}}
+        "cues": {"description": "開場、過場用的一次性音樂片段（`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。", "type": "object", "additionalProperties": {"type": "string"}}
       }
     }
   }

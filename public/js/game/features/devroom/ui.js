@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：面板共用的 DOM 小工具、打開面板、按鍵、「幕後花絮」檢查、小龍說話。
+// 開發者小房間：面板共用的 DOM 小工具、打開面板、按鍵、「幕後花絮」檢查、小龍說話。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
@@ -118,7 +118,7 @@ export function checkAll(ctx) {
 }
 
 /**
- * 小龍說話。換上衣櫃的衣服之後也跟平常一樣（不換成 128 px 造型的半身頭像：使用者 12/9 覺得突兀，造型只留在衣櫃面板裡看；Task FX10）。
+ * 小龍說話。換上衣櫃的衣服之後也跟平常一樣（不換成 128 px 造型的半身頭像：試玩時覺得突兀，造型只留在衣櫃面板裡看）。
  * @param {Ctx} ctx @param {string[]} lines @param {(() => void) | null} [then]
  */
 export function dragonSay(ctx, lines, then = null) {

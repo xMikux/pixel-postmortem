@@ -17,7 +17,7 @@ export default defineFeature({
   id: 'dragon',
 
   /**
-   * 線索（鱗片、便條、叉子）大家都點得到（回到原版，Task FX7b）；小龍玩家點到時多一句自己的話（lies.json 的 clueLines）。
+   * 線索（鱗片、便條、叉子）大家都點得到（回到原版）；小龍玩家點到時多一句自己的話（lies.json 的 clueLines）。
    * @param {Ctx} ctx @param {SceneObject[]} list
    */
   objects(ctx, list) {

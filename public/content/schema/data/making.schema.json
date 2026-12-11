@@ -51,7 +51,7 @@
             "gapMinutes": {"type": "number"},
             "maker": {
               "type": "object",
-              "description": "製作者投入（試玩、指揮、決策）的推算時數：主控對話裡使用者訊息間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期",
+              "description": "製作者投入（試玩、指揮、決策）的推算時數：主要對話裡製作者訊息的間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期",
               "additionalProperties": false,
               "required": ["estimated", "gapHours", "readMinutes", "totalHours", "phases"],
               "properties": {

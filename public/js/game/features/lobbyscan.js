@@ -1,5 +1,5 @@
 // @ts-check
-// 大廳的練習掃描區（Task FX16，原版 show.json 的 zones.lobby-demo ＋ cue 0-3 的 autoScan）。
+// 大廳的練習掃描區（原版 show.json 的 zones.lobby-demo ＋ cue 0-3 的 autoScan）。
 // 單人版沒有老師按步驟：玩家第一次走進地板上那塊區域，地板閃紅、倒數兩秒，然後掃描。
 //   倒數結束還站在區域裡 → 被掃到，送回大廳入口（scene.entry），給「被掃到了：回到入口，再走一次」
 //   倒數結束人在區域外   → 躲過了

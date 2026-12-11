@@ -1,4 +1,4 @@
-// Task ACH3：收集進度、收藏家、龍龍愛好者、成就面板的分組與進度（純函式＋假 ctx）。
+// 收集進度、收藏家、龍龍愛好者、成就面板的分組與進度（純函式＋假 ctx）。
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import {
@@ -35,7 +35,7 @@ function fullSave() {
     cards: content.flow.flatMap((e) => e.cards),
     ext: {
       eggs: { found },
-      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品（Task FX12）
+      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
       event1208: { seen: [...PAGES] },
       devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) },
     },
@@ -61,7 +61,7 @@ function fakeCtx(save) {
 describe('collectionProgress：數字從資料算', () => {
   const rows = byId(collectionProgress(content, EMPTY));
 
-  it('一般玩家的類別與總數（證據卡 18、彩蛋 58、道具 23、扭蛋 8、撈金魚 9、射擊攤 6、籤 10、紀錄 6、木箱 31、紙簍 23；Task FX13 加了公開版的落選稿與兩件被砍的小物，Task DR6 紙簍再加 6 張）', () => {
+  it('一般玩家的類別與總數（證據卡 18、彩蛋 58、道具 23、扭蛋 8、撈金魚 9、射擊攤 6、籤 10、紀錄 6、木箱 31、紙簍 23；公開版加了落選稿與兩件被砍的小物，紙簍後來再加 6 張）', () => {
     expect(Object.keys(rows)).toEqual(['cards', 'eggs', 'items', 'gacha', 'goldfish', 'shoot', 'omikuji', 'record', 'crate', 'papers']);
     expect(rows.cards.total).toBe(content.flow.flatMap((e) => e.cards).length);
     expect(rows.eggs.total).toBe(content.eggs.total - dragonOnlyIds(content).size);
@@ -93,13 +93,13 @@ describe('collectionProgress：數字從資料算', () => {
     const save = {
       inspected: ['interlude/mailbox'],
       cards: ['ev-nextchat', 'ev-adminkey'],
-      ext: extFromV1({ eggs: { found: ['lamp'] }, stalls: { collected: { omikuji: [0, 1, 2, 3, 4], gacha: [1, 1, 99] } }, event1208: { seen: ['photo'] } }), // 舊存檔經過轉換步驟（Task RF12）
+      ext: extFromV1({ eggs: { found: ['lamp'] }, stalls: { collected: { omikuji: [0, 1, 2, 3, 4], gacha: [1, 1, 99] } }, event1208: { seen: ['photo'] } }), // 舊存檔經過轉換步驟
     };
     const r = byId(collectionProgress(content, save));
     expect(r.cards.n).toBe(2);
     expect(r.cards.rooms).not.toContain('services');
     expect(r.eggs.n).toBe(2);
-    expect(r.omikuji).toMatchObject({ n: 5, total: 10, rooms: ['plaza'] }); // 舊存檔的五種籤換算成獎池（Task FX15）
+    expect(r.omikuji).toMatchObject({ n: 5, total: 10, rooms: ['plaza'] }); // 舊存檔的五種籤換算成獎池
     expect(r.gacha.n).toBe(1); // 舊的第 2 句＝過期的憑證；99 不算
     expect(r.record.n).toBe(1);
   });
@@ -186,7 +186,7 @@ describe('成就清單：dragon 與 room 欄位', () => {
 
   it('一般玩家的總數不算小龍專屬', () => {
     const c = achievementCounts(list, { 'devroom-nap': 1, finale: 2 });
-    // 白金（Task ACH4）也不算進一般的總數
+    // 白金也不算進一般的總數
     expect(c).toEqual({ n: 1, total: list.length - 5 - 1, dragonN: 1, dragonTotal: 5 });
   });
 
@@ -214,7 +214,7 @@ describe('進度登記與自動解開', () => {
     expect(progressOf(ctx, 'nope')).toBeNull();
   });
 
-  it('registerAll 接上的進度：收藏家、龍龍愛好者、ACH2 的三個、既有的幾個', () => {
+  it('registerAll 接上的進度：收藏家、龍龍愛好者、feats.js 的三個、既有的幾個', () => {
     registerAll();
     const ctx = fakeCtx({ ext: { feats: { best: { octgate: 4000 }, tips: ['x'], svc: [] }, defend: { tried: [['m1', 'm4', 'm5']] } } });
     expect(progressOf(ctx, 'collect-all')).toEqual({ n: 0, total: 192 });

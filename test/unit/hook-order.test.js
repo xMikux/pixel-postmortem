@@ -1,4 +1,4 @@
-// Task RF4：掛鉤順序改成模組自己宣告（first／last、order.after／before），只在某些場景的掛鉤宣告 scenes。
+// 掛鉤順序改成模組自己宣告（first／last、order.after／before），只在某些場景的掛鉤宣告 scenes。
 // - 排出來的順序跟改之前（features/index.js 靠排列順序＋註解）在每個掛鉤上都一樣
 // - index.js 的清單怎麼挪，宣告的規則都還在
 // - 宣告矛盾、循環、形狀不對時丟出看得懂的錯誤
@@ -14,7 +14,7 @@ import devroom, { door as devroomDoor } from '../../public/js/game/features/devr
 import { content } from '../helpers/content.js';
 
 /**
- * 改之前（2026-12-10，Task RF4 動手前）每個掛鉤實際的呼叫順序：features/index.js 的清單順序，
+ * 改之前（2026-12-10，改用模組自己宣告的順序之前）每個掛鉤實際的呼叫順序：features/index.js 的清單順序，
  * 只留有實作那個掛鉤的模組。
  */
 const BEFORE = {
@@ -50,7 +50,7 @@ const RULES = [
   ['replay', 'mobilehints'], // drawOverlay 抄 replay 剛寫好的目標
   ['plaza', 'festival'], // festival 看得到 plaza、devroom 給的物件
   ['devroom', 'festival'],
-  ['devroom-door', 'festival'], // Task RF6a：祭典廣場的後台門從 devroom 拆成自己的模組
+  ['devroom-door', 'festival'], // 祭典廣場的後台門從 devroom 拆成自己的模組
 ];
 
 /** 只有 game.sceneId 的假 ctx。 @param {string} sceneId */
@@ -260,7 +260,7 @@ describe('拿掉的 sceneId 判斷改成 scenes 宣告：別的場景不呼叫�
     [causes, 'onEnterScene', 'causes'], [causes, 'onInteract', 'causes'], [causes, 'draw', 'causes'],
     [defense, 'objects', 'defend'], [defense, 'onInteract', 'defend'], [defense, 'draw', 'defend'],
     [festival, 'objects', 'plaza'],
-    // Task RF6a：devroom 拆成小房間（devroom）與祭典廣場的後台門（devroom-door）兩個模組，各自只在自己的場景
+    // devroom 拆成小房間（devroom）與祭典廣場的後台門（devroom-door）兩個模組，各自只在自己的場景
     [devroomDoor, 'onEnterScene', 'plaza'], [devroomDoor, 'onLeaveScene', 'plaza'], [devroomDoor, 'objects', 'plaza'], [devroomDoor, 'onInteract', 'plaza'],
     [devroomDoor, 'tick', 'plaza'], [devroomDoor, 'drawOptions', 'plaza'], [devroomDoor, 'draw', 'plaza'],
     [devroom, 'onEnterScene', 'devroom'], [devroom, 'objects', 'devroom'], [devroom, 'onInteract', 'devroom'], [devroom, 'tick', 'devroom'], [devroom, 'draw', 'devroom'],

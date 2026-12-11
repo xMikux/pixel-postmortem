@@ -382,7 +382,7 @@
         },
         "jukebox": {
           "title": "DevroomJukebox",
-          "description": "街機點唱機（Task MU1）：落選的自製音樂、被換掉的舊音效，點了播、再點停。不算進「幕後花絮」與落選名冊。",
+          "description": "街機點唱機：落選的自製音樂、被換掉的舊音效，點了播、再點停。不算進「幕後花絮」與落選名冊。",
           "type": "object",
           "additionalProperties": false,
           "required": ["name", "intro", "footer", "groups"],

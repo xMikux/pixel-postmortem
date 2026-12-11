@@ -1,10 +1,10 @@
 // 自製 8-bit 音樂產生器：純程式合成（方波、三角波、NES 式 LFSR 雜訊），不取樣任何現成音源，內容固定（沒有亂數）。
 // 用法：node scripts/chiptune.mjs [輸出資料夾，預設 audio-source/original]
 // 網站音檔請用 python3 scripts/audio-optimize.py 重產。
-// 12/10 使用者決定：開場用 C（偵探感）＋「繼續」短版；過場（走地圖）用 steps（偵探步伐）；
+// 選定的版本：開場用 C（偵探感）＋「繼續」短版；過場（走地圖）用 steps（偵探步伐）；
 // 過關選 solved（破案），失敗另做一個跟它成對的；
 // 其他候選（開場 A、B，過場 tick、hop，過關 fanfare、chime）落選，放開發者小房間。
-// 12/11 開發者小房間用 C（燭光與草稿），A、B 留給點唱機。
+// 開發者小房間用 C（燭光與草稿），A、B 留給點唱機。
 // 授權：這支程式是程式碼（MIT）；它產生的音檔跟自製美術一樣 All rights reserved（見 ASSETS-LICENSE.md）。
 //
 // 開場的時間點對齊 introTimeline([5,10])（public/js/game/intro.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
@@ -270,7 +270,7 @@ const C = {
     const b = makeBuf(2100);
     const n = [['G4', 0, 110], ['C5', 120, 110], ['E5', 240, 110], ['G5', 360, 220], ['E5', 600, 100], ['G5', 700, 100], ['C6', 800, 650]];
     n.forEach(([x, at, d], i) => P(b, at, x, d, { duty: i === n.length - 1 ? 0.5 : 0.25, vib: i === n.length - 1 ? 0.12 : 0, r: i === n.length - 1 ? 600 : 40 }));
-    // eslint-disable-next-line no-unused-vars -- 只加註解（MU1 不改產生器內容）
+    // eslint-disable-next-line no-unused-vars -- 只加註解（不改產生器內容）
     n.forEach(([x, at, d], i) => tone(b, { at, dur: d, freq: midi(NOTE(x) - 4), duty: 0.125, vol: 0.05, a: 1, d: 60, s: 0.5, r: 40 }));
     [['C3', 0, 340], ['G2', 360, 220], ['C3', 600, 180]].forEach(([x, at, d]) => B(b, at, x, d));
     thump(b, 800, NOTE('C3'));

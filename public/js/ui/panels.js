@@ -1,6 +1,6 @@
 // @ts-check
 // 地圖、背包、遊戲中的選單（設定、回標題，功能模組可以加按鈕）：把目前的進度整理成 sheet.js 要的資料再打開面板。
-// 核心不 import 功能模組（Task RF7）：選單的按鈕走 `menu` 掛鉤（成就由 features/achievements.js 加），
+// 核心不 import 功能模組：選單的按鈕走 `menu` 掛鉤（成就由 features/achievements.js 加），
 // 設定面板的各段走 `settings` 掛鉤（特效由 features/fx.js、畫面縮放由 features/display.js 加）。
 /** @import { Content, Ctx, SceneObject } from '../../../types/ctx' */
 /** @import { PanelsApi } from '../../../types/ui' */
@@ -28,7 +28,7 @@ export function mapGroups(content, cards, here, inspected = []) {
   const listed = new Set(groups.flatMap((group) => group.rooms));
   const reachable = new Set(Object.values(content.scenes ?? {}).flatMap((scene) => (scene.objects ?? []).map((/** @type {SceneObject} */ obj) => obj.door?.to)));
   const extra = Object.keys(content.scenes ?? {}).filter((id) => !listed.has(id) && reachable.has(id));
-  // Task FX22（R21）：沒有門通往的房間（開發者的小房間）進過才列在尾聲，沒進過不顯示（不爆雷）
+  // 沒有門通往的房間（開發者的小房間）進過才列在尾聲，沒進過不顯示（不爆雷）
   const hidden = Object.keys(content.scenes ?? {}).filter((id) => !listed.has(id) && !reachable.has(id) && roomVisited(flags, id, here));
   extra.push(...hidden);
   if (extra.length) groups.push({ id: EPILOGUE, rooms: extra });
@@ -38,7 +38,7 @@ export function mapGroups(content, cards, here, inspected = []) {
       id: room,
       unlocked: flowEntry(content, room) || room === start ? roomUnlocked(content, have, room)
         : hidden.includes(room) || offFlowUnlocked(content, have, room),
-      // 不在 flow 裡的房間（祭典廣場、小房間）沒有證據卡可收：到過就算「已解開」（Task FX22）
+      // 不在 flow 裡的房間（祭典廣場、小房間）沒有證據卡可收：到過就算「已解開」
       solved: flowEntry(content, room) ? roomSolved(content, have, room) : room !== start && roomVisited(flags, room),
       here: room === here,
     })),
@@ -46,8 +46,8 @@ export function mapGroups(content, cards, here, inspected = []) {
 }
 
 /**
- * 到過這間房間了沒（Task FX22）：`features/visits.js` 記的 `visited/<房間>`，或現在就在這一間。
- * 這個旗標出現之前的存檔（`<房間>/__enter`、`<房間>/entered`）讀檔時由 save.js 的轉換步驟（v1 → v2，Task RF12）補上。
+ * 到過這間房間了沒：`features/visits.js` 記的 `visited/<房間>`，或現在就在這一間。
+ * 這個旗標出現之前的存檔（`<房間>/__enter`、`<房間>/entered`）讀檔時由 save.js 的轉換步驟（v1 → v2）補上。
  * @param {Iterable<string>} inspected @param {string} room @param {string} [here]
  */
 export function roomVisited(inspected, room, here) {

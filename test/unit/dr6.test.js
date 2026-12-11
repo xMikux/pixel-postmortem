@@ -1,4 +1,4 @@
-// Task DR6（12/11）：開發者房間公開版補上 12/10–12/11 的內容。
+// 開發者房間公開版補上 12/10–12/11 的內容。
 // 告示板「上線之後」一段、四句製作者的話、箱底三張新的落選稿（六張圖）、紙簍六張紙。
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -42,7 +42,7 @@ describe('告示板：公開版「上線之後」', () => {
   });
 });
 
-describe('製作者的話（12/10，DR6）', () => {
+describe('製作者的話（12/10）', () => {
   it('四句都掛在節點或紙上；署名「製作者，12/10」，英文標 (translated)', () => {
     const used = new Set([...room.timeline, ...room.papers, ...room.rejects].map((x) => x.quote).filter(Boolean));
     for (const id of QUOTES) {
@@ -54,7 +54,7 @@ describe('製作者的話（12/10，DR6）', () => {
   });
 });
 
-describe('落選稿（DR6）', () => {
+describe('落選稿', () => {
   it('三張箱底的紙，六張圖都在 public/assets/devroom/，尺寸跟檔案一樣', () => {
     const byId = new Map(room.rejects.map((r) => [r.id, r]));
     const imgs = REJECTS.flatMap((id) => byId.get(id).imgs);

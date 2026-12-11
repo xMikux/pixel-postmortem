@@ -19,7 +19,7 @@ const CONTENT_BASE = '/content/';
 
 /**
  * 開機失敗（內容檔或兩個語言的核心字典都載不到）：顯示可以重新整理的訊息。
- * 字典可能就是載不到的那個，所以文字直接寫在這裡，兩種語言都列（CQ1-09）。原因已經在主控台印過一次。
+ * 字典可能就是載不到的那個，所以文字直接寫在這裡，兩種語言都列。原因已經在主控台印過一次。
  */
 function showBootError() {
   const retry = document.createElement('button');
@@ -51,12 +51,12 @@ async function boot() {
     showBootError();
     return;
   }
-  // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示（Task RF12）
+  // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示
   const englishEntry = location.pathname === '/en/' || location.pathname === '/en';
   const { save: saved, newer } = readSave(storage, content, englishEntry ? 'en' : DEFAULT_LANG);
   const wanted = saved?.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
   const i18n = createI18n(dicts, dicts[wanted] ? wanted : Object.keys(dicts)[0]);
-  // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示（Task CQ-B，CQ1-01）。
+  // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示。
   // 提示由 title.js 看 store.readOnly 畫（每次 render 都看），轉成唯讀的當下再叫它畫一次。
   /** @type {ReturnType<typeof createTitle> | undefined} */
   let titleView;

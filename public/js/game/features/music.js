@@ -1,7 +1,7 @@
 // @ts-check
 // 功能模組：音樂與音效。依場景（與是否重播中）換背景音樂，在拿到證據卡、過關、失敗、按選單時放音效。
 // 播放與規則在 ../audio.js（純函式＋可注入假 Web Audio 的播放器）；這裡只負責接線、設定面板裡的音量那一段（`settings` 掛鉤）與「關於」裡的素材來源。
-// 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗；MU1）。
+// 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗）。
 // 瀏覽器要使用者互動過才能出聲：第一次點擊或按鍵之後才建立 AudioContext 開始播。
 /** @import { Ctx, Snapshot, Translate } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -65,7 +65,7 @@ export function creditSections(credits, lang, t) {
         groups.set(key, group);
       }
       if (item.collection) group.collections.add(item.collection);
-      // 字型與沒有來源網址的（自己合成的音檔，MU1）直接列名稱
+      // 字型與沒有來源網址的（自己合成的音檔）直接列名稱
       if (kind === 'font' || !item.url) group.names.push(pickText(item.title, lang));
       if (item.note) group.notes.add(pickText(item.note, lang));
       // 音效只列出處（一整包），曲子與字型列各自的名稱；網址跟授權條款一樣的不重複列
@@ -109,7 +109,7 @@ export function muteRequested(env) {
 let shared = null;
 
 /**
- * 開場、過場用的音樂片段（MU1）：別的功能模組 import 這個來播 content/shared/data/audio.json 的 `cues`。
+ * 開場、過場用的音樂片段：別的功能模組 import 這個來播 content/shared/data/audio.json 的 `cues`。
  * 走「音樂」的音量與靜音；音樂模組沒建立播放器（?mute=1）、還沒解鎖、音樂靜音時都是安靜的空操作，也不下載。
  */
 export const musicCues = {
@@ -314,7 +314,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
         }
         const license = doc.createElement('p');
         license.className = 'music-credit-license';
-        // All rights reserved（自製的，MU1）沒有授權條款的網址：只寫名稱
+        // All rights reserved（自製的）沒有授權條款的網址：只寫名稱
         license.append(t('music.license'), entry.license.url ? link(entry.license.name, entry.license.url) : entry.license.name);
         item.append(license, text(`${t('music.changes')}${entry.changes}`, 'p', 'music-credit-changes'));
         for (const note of entry.notes) item.append(text(note, 'p', 'music-credit-note'));

@@ -1,4 +1,4 @@
-// 收集整合（背包＝證據卡、圖鑑＝所有收集、成就面板的收集縮成一行）＋彩蛋回饋改輕（RV1 R1、R2、R4）。
+// 收集整合（背包＝證據卡、圖鑑＝所有收集、成就面板的收集縮成一行）＋彩蛋回饋改輕。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';
@@ -59,7 +59,7 @@ function fakeCtx(save = {}) {
     setSave: (s) => { stored = s; },
     featureData: (id) => stored.ext?.[id],
     setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次（Task CQ-B）
+    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次
     persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
     showToast: (text) => toasts.push(text),
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
@@ -94,7 +94,7 @@ function fullSave() {
 const objOf = (id) => sceneEggObjects(content, eggList(content).find((e) => e.id === id).scene).find((o) => o.eggId === id);
 const own = eggList(content).filter((e) => !e.ref && !e.flag && !e.runner && content.scenes[e.scene]);
 
-describe('R1：圖鑑的分母（從資料算）', () => {
+describe('圖鑑的分母（從資料算）', () => {
   it('一般玩家不算只有小龍拿得到的格子（58），小龍玩家全部都算（59）', () => {
     expect(only.size).toBeGreaterThan(0);
     expect(bookCount(content, [], false)).toEqual({ n: 0, total: listSize - only.size });
@@ -116,7 +116,7 @@ describe('R1：圖鑑的分母（從資料算）', () => {
   });
 });
 
-describe('R2：彩蛋回饋改輕（對話框一句＋右上提示，只有新道具或稱號才開面板）', () => {
+describe('彩蛋回饋改輕（對話框一句＋右上提示，只有新道具或稱號才開面板）', () => {
   beforeEach(() => {
     vi.stubGlobal('document', { createElement: fakeNode, querySelector: () => null, getElementById: () => null, head: fakeNode('head') });
     vi.stubGlobal('performance', { now: () => 1000 });
@@ -206,7 +206,7 @@ describe('R2：彩蛋回饋改輕（對話框一句＋右上提示，只有新�
   });
 });
 
-describe('R4：背包＝證據卡、圖鑑＝所有收集、成就面板一行', () => {
+describe('背包＝證據卡、圖鑑＝所有收集、成就面板一行', () => {
   beforeEach(() => {
     vi.stubGlobal('document', { createElement: fakeNode, querySelector: () => null, getElementById: () => null, head: fakeNode('head') });
   });

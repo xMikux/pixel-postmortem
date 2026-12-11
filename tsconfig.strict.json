@@ -1,7 +1,7 @@
-// 逐檔開 strict（Task RF7b，RS1 第 9 步）。`npm run check` 先跑 tsconfig.json（全部檔、非 strict），再跑這個。
+// 逐檔開 strict。`npm run check` 先跑 tsconfig.json（全部檔、非 strict），再跑這個。
 // 只有 include 列出的檔會用 strict 檢查：這裡把 checkJs 關掉，列出的檔在第一行寫 `// @ts-check`，
 // 所以被 import 進來、還沒修完的檔不會報錯。修完一個檔（strict 0 錯誤）就在檔頭加 `// @ts-check`、加進下面的清單；
-// 兩邊要一致，test/unit/strict-list.test.js 會檢查。還沒加進來的檔與錯誤數見 docs/RF7b-report.md。
+// 兩邊要一致，test/unit/strict-list.test.js 會檢查。
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {

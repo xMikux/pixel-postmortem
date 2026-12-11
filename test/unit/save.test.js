@@ -77,7 +77,7 @@ describe('壞掉的存檔', () => {
     expect(save?.cards).toEqual(['ev-nextchat', 'ev-adminkey']);
   });
 
-  it('Task 1 的舊存檔（沒有角色、暱稱、證據卡）照樣讀得到', () => {
+  it('最早的舊存檔（沒有角色、暱稱、證據卡）照樣讀得到', () => {
     expect(read(JSON.stringify({ v: 1, lang: 'en', scene: 'services', pos: [300, 200], inspected: ['lobby/guide'] })))
       .toEqual({ lang: 'en', scene: 'services', pos: [300, 200], inspected: ['lobby/guide'], ...blank });
   });

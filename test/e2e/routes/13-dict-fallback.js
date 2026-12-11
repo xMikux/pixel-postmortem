@@ -1,5 +1,5 @@
 // @ts-check
-// 冒煙路線（CQ1-09）：核心字典（shared/i18n/<語言>/core.json）載不到。
+// 冒煙路線：核心字典（shared/i18n/<語言>/core.json）載不到。
 // - 兩個語言都載不到：標題畫面不出現鍵名，顯示可以重新整理的訊息（中英都有）；主控台只有一則缺檔警告、一則開機錯誤。
 // - 只有繁中載不到：改用英文開，按鈕不是鍵名。
 import { blockAnalytics, check, shot } from '../harness.js';

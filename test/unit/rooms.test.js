@@ -15,7 +15,7 @@ const obj = (/** @type {string} */ scene, /** @type {string} */ id) => content.s
 const rooms = (/** @type {any[]} */ groups) => groups.flatMap((g) => g.rooms);
 const room = (/** @type {any[]} */ groups, /** @type {string} */ id) => rooms(groups).find((r) => r.id === id);
 
-describe('R7：影響與根因的兩塊告示分工', () => {
+describe('影響與根因的兩塊告示分工', () => {
   const big = (/** @type {string} */ lang) => {
     const c = dicts[lang].causes.impactBig;
     return [1, 2, 3].flatMap((i) => [c[`n${i}`], c[`l${i}`]]).concat(IMPACT_SMALL.map((i) => c[`s${i}`])).join('\n');
@@ -63,7 +63,7 @@ describe('R7：影響與根因的兩塊告示分工', () => {
   });
 });
 
-describe('R8：換你防守的三道沒蓋完的牆', () => {
+describe('換你防守的三道沒蓋完的牆', () => {
   const walls = ['wall-98', 'wall-83', 'wall-147'];
 
   it('還在換你防守，名字寫明是 12/8 那天的', () => {
@@ -102,7 +102,7 @@ describe('R8：換你防守的三道沒蓋完的牆', () => {
   });
 });
 
-describe('R15：堆高機、路由器、機櫃的台詞', () => {
+describe('堆高機、路由器、機櫃的台詞', () => {
   it('堆高機只說堆高機的事；房間說明搬到使用者的服務的進場', () => {
     expect(obj('services', 'forklift').lines).toEqual(['obj.forklift.l1']);
     for (const lang of LANGS) expect(lookup(dicts[lang], 'obj.forklift.l2')).toBeUndefined();
@@ -122,13 +122,13 @@ describe('R15：堆高機、路由器、機櫃的台詞', () => {
   });
 });
 
-describe('R21：地圖的尾聲', () => {
+describe('地圖的尾聲', () => {
   const plazaCards = allCards;
 
   it('祭典廣場沒去過時沒有「已解開」；去過（新旗標或舊存檔的進場旗標）就有', () => {
     expect(room(mapGroups(content, plazaCards, 'lobby'), 'plaza').solved).toBe(false);
     expect(room(mapGroups(content, plazaCards, 'lobby', [visitedKey('plaza')]), 'plaza').solved).toBe(true);
-    expect(room(mapGroups(content, plazaCards, 'lobby', flagsFromV1(['plaza/__enter'])), 'plaza').solved).toBe(true); // 舊存檔經過轉換步驟（Task RF12）
+    expect(room(mapGroups(content, plazaCards, 'lobby', flagsFromV1(['plaza/__enter'])), 'plaza').solved).toBe(true); // 舊存檔經過轉換步驟
   });
 
   it('開發者的小房間沒進過不出現在地圖上（不爆雷）', () => {
@@ -166,7 +166,7 @@ describe('R21：地圖的尾聲', () => {
   });
 });
 
-describe('FX16 意見：導覽員與練習掃描區', () => {
+describe('導覽員與練習掃描區', () => {
   it('導覽員的練習掃描區邀請挪到最後（操作說明之後）', () => {
     const lines = obj('lobby', 'guide').lines;
     expect(lines.at(-1)).toBe('obj.guide.z4b');

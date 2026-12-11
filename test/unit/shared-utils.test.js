@@ -1,4 +1,4 @@
-// 共用小工具（RF2）：dom.js 的 el／stopKeys、geom.js 的 inRect／inRectInclusive／seededRng、palette.js 跟 tokens.css 是同一套色。
+// 共用小工具：dom.js 的 el／stopKeys、geom.js 的 inRect／inRectInclusive／seededRng、palette.js 跟 tokens.css 是同一套色。
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { el, stopKeys } from '../../public/js/engine/dom.js';

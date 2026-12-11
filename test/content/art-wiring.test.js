@@ -1,4 +1,4 @@
-// Task I1：美術接線（art-build 的 KEEP、計數石第二版、三根換色的柱子、防守房間的影子、網站圖示）。
+// 美術接線（art-build 的 KEEP、計數石第二版、三根換色的柱子、防守房間的影子、網站圖示）。
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parseManifestEntry, rgbToHsl } from '../../public/js/engine/sprites.js';
@@ -54,7 +54,7 @@ describe('art-build.py', () => {
       expect(keepKeys, key).toContain(key);
       expect(unlisted, key).toContain(`'${key}'`);
       expect(manifest[key], key).toBeUndefined();
-      pngSize(`public/assets/photos/${key}.png`); // 合照在 photos/（Task RF9）
+      pngSize(`public/assets/photos/${key}.png`); // 合照在 photos/
     }
     // 不在 manifest 的 KEEP 先跳過，不會走到「照抄舊 manifest／補 manifest 條目」
     expect(script).toMatch(/for key in KEEP:\n\s*if key in KEEP_UNLISTED:[\s\S]*?continue\n/);
@@ -70,7 +70,7 @@ describe('art-build.py', () => {
 describe('祭典廣場：計數石與柱子', () => {
   const objects = content.scenes.plaza.objects;
 
-  it('計數石用第二版（裁過邊，底部貼地）；Task FX17 起併進紀念碑，廣場上不再單獨擺', () => {
+  it('計數石用第二版（裁過邊，底部貼地）；後來併進紀念碑，廣場上不再單獨擺', () => {
     expect(objects.find((o) => o.id === 'count-stone')).toBeUndefined();
     expect(objects.find((o) => o.id === 'monument')?.sprite).toBe('monument');
     expect(spriteSize('count-stone')).toEqual({ width: 24, height: 24 });

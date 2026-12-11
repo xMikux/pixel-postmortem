@@ -1,4 +1,4 @@
-// Task FX16：大廳練習掃描區：進區觸發、倒數結束在區內被送回、走出去算躲過、只觸發一次。
+// 大廳練習掃描區：進區觸發、倒數結束在區內被送回、走出去算躲過、只觸發一次。
 import { describe, expect, it } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import feature, { FLAG, countdownSeconds, inRect, initialScan, sceneScan, stepScan } from '../../public/js/game/features/lobbyscan.js';

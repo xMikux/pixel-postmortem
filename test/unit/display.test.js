@@ -1,4 +1,4 @@
-// Task FX14：畫面縮放的設定（features/display.js）——存檔格式、切換立刻重算、「從頭開始」補寫回去。
+// 畫面縮放的設定（features/display.js）——存檔格式、切換立刻重算、「從頭開始」補寫回去。
 import { describe, expect, it, vi } from 'vitest';
 import display, { parseDisplaySetting, pixelPerfectOf, serializeDisplaySetting, setPixelPerfect } from '../../public/js/game/features/display.js';
 import { content, dicts } from '../helpers/content.js';
@@ -20,7 +20,7 @@ function fakeCtx(ext = {}) {
   };
 }
 
-describe('畫面縮放的設定（Task FX14）', () => {
+describe('畫面縮放的設定', () => {
   it('存檔格式：只有 pixelPerfect === true 才算開；預設（填滿）不存', () => {
     expect(parseDisplaySetting(undefined)).toEqual({ pixelPerfect: false });
     expect(parseDisplaySetting({ pixelPerfect: 'yes' })).toEqual({ pixelPerfect: false });

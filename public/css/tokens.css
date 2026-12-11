@@ -1,5 +1,4 @@
-/* 設計代幣：三個頁面共用。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。
-   規格見 docs/spec/2026-12-06-art-ui.md，畫面範例見 docs/ui/mock.html。 */
+/* 設計代幣：三個頁面共用。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
 @font-face {
   font-family: "Cubic 11";
   src: url("/fonts/Cubic_11.woff2") format("woff2");

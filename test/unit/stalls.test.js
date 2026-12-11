@@ -1,4 +1,4 @@
-// Task FX8：大廳的 Zeabur 介紹、祭典廣場的攤位、小玩具的表現（toys.js、actions.js 的 playToy、features/stalls.js）。
+// 大廳的 Zeabur 介紹、祭典廣場的攤位、小玩具的表現（toys.js、actions.js 的 playToy、features/stalls.js）。
 import { describe, expect, it, vi } from 'vitest';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';
@@ -18,7 +18,7 @@ const lobby = content.scenes.lobby;
 const plaza = content.scenes.plaza;
 const byId = (scene, id) => scene.objects.find((o) => o.id === id);
 
-/** 這個 Task 放進大廳、廣場（或搬動）的物件。 */
+/** 攤位這一批放進大廳、廣場（或搬動）的物件。 */
 const MINE = {
   lobby: ['sign-zeabur', 'sign-cloud', 'sign-container', 'sign-env', 'terminal', 'guide', 'lobby-chest', 'lobby-cloud', 'gacha', 'roomba'],
   plaza: ['stall-goldfish', 'stall-shoot', 'stall-omikuji',
@@ -133,7 +133,7 @@ describe('actions.js 的 playToy：冒字＋表情、不開對話框', () => {
 });
 
 describe('features/stalls.js 的規則', () => {
-  it('撈金魚：只有撈到的那兩句才從獎池抽（Task FX12）；販賣機給罐子；補給箱播掀蓋；抽籤收集', () => {
+  it('撈金魚：只有撈到的那兩句才從獎池抽；販賣機給罐子；補給箱播掀蓋；抽籤收集', () => {
     const fish = byId(plaza, 'stall-goldfish');
     expect(toyOutcome(fish, 0).prize).toBe('goldfish');
     expect(toyOutcome(fish, 3).prize).toBe('goldfish');
@@ -141,7 +141,7 @@ describe('features/stalls.js 的規則', () => {
     expect(toyOutcome(fish, 0).item).toBeNull();
     expect(toyOutcome(byId(plaza, 'festival-vending'), 0).hat).toBe('hat-can');
     expect(toyOutcome(byId(lobby, 'lobby-chest'), 0).anim).toBe('chest-peek');
-    expect(toyOutcome(byId(plaza, 'stall-omikuji'), 2).prize).toBe('omikuji'); // Task FX15：抽籤改成獎池
+    expect(toyOutcome(byId(plaza, 'stall-omikuji'), 2).prize).toBe('omikuji'); // 抽籤改成獎池
     expect(toyOutcome(byId(lobby, 'gacha'), 3).prize).toBeNull(); // 扭蛋卡住那句沒有獎品
     expect(isStallToy(fish)).toBe(true);
     expect(isStallToy(byId(plaza, 'taiko'))).toBe(false); // 只冒字的交給核心
@@ -198,7 +198,7 @@ describe('features/stalls.js 的掛鉤', () => {
   }
 
   it('在清單裡，排在 eggs 後面（頭上的東西蓋得過道具）', () => {
-    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
+    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids).toContain('stalls');
     expect(ids.indexOf('stalls')).toBeGreaterThan(ids.indexOf('eggs'));
   });
@@ -227,7 +227,7 @@ describe('features/stalls.js 的掛鉤', () => {
     expect(stalls.drawOptions(ctx, { now: 10 }).hat).toEqual({ sprite: 'hat-can', sink: 2, held: false });
   });
 
-  it('toy.collect（抽到第幾句；FX15 前的抽籤）：五種都抽到時提示一次，存在 ext.stalls', () => {
+  it('toy.collect（抽到第幾句；改用獎池前的抽籤）：五種都抽到時提示一次，存在 ext.stalls', () => {
     const { ctx, toasts, stored } = fakeCtx();
     stalls.onStart(ctx);
     const omikuji = { id: 'box', x: 0, y: 0, lines: ['a', 'b', 'c', 'd', 'e'], toy: { collect: 'omikuji' } };
@@ -273,16 +273,16 @@ describe('大廳與廣場的內容', () => {
     for (const id of ['lobby-chest', 'lobby-cloud', 'gacha', 'roomba']) expect(isToy(byId(lobby, id)), id).toBe(true);
   });
 
-  it('廣場：不再擺告示牌（跟大廳四塊重複，Task FX17 拿掉 festival-signs）', () => {
+  it('廣場：不再擺告示牌（跟大廳四塊重複，拿掉了 festival-signs）', () => {
     expect(byId(plaza, 'festival-signs')).toBeUndefined();
     expect(plaza.objects.filter((o) => /^sign-/.test(o.id))).toHaveLength(0);
   });
 
-  it('廣場：攤位都在，撈金魚是獨立的金魚桶（Task FX12），抽籤對準背景籤筒', () => {
+  it('廣場：攤位都在，撈金魚是獨立的金魚桶，抽籤對準背景籤筒', () => {
     const ids = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 'wishpond', 'festival-vending', 'festival-bot', 'festival-chest',
       'festival-admin', 'festival-cloud'];
     for (const id of ids) expect(byId(plaza, id), id).toBeTruthy();
-    expect(byId(plaza, 'stall-omikuji').toy.prize).toBe('omikuji'); // Task FX15：十種籤在獎池裡
+    expect(byId(plaza, 'stall-omikuji').toy.prize).toBe('omikuji'); // 十種籤在獎池裡
     // 金魚桶放在盆子前方，籤筒點選範圍對齊背景。
     const fish = byId(plaza, 'stall-goldfish');
     expect(fish.x).toBeGreaterThanOrEqual(90);
@@ -343,7 +343,7 @@ describe('大廳與廣場的內容', () => {
   });
 });
 
-describe('物件間距（使用者 12/9 的規則；AU1 的算法 reach 48、tapRadius 26）', () => {
+describe('物件間距（試玩回饋定下的規則；間距檢查的算法 reach 48、tapRadius 26）', () => {
   const reach = content.world.reach;
   const tapR = content.world.tapRadius;
   const sizes = new Map();
@@ -411,7 +411,7 @@ describe('物件間距（使用者 12/9 的規則；AU1 的算法 reach 48、tap
     it(`${sceneId}：每個彩蛋鍵盤 ≥ 70%、點選 ≥ 90%（不算彩蛋彼此搶的）`, () => {
       const all = objectsOf(sceneId);
       for (const egg of all.filter((o) => o.eggId)) {
-        // 只拿這次的東西跟彩蛋自己比（彩蛋彼此太近是 FX6 的範圍）
+        // 只拿這次的東西跟彩蛋自己比（彩蛋彼此太近另外處理）
         const objects = all.filter((o) => o === egg || !o.eggId);
         expect(keyboardShare(sceneId, egg, objects), `${egg.id} 鍵盤`).toBeGreaterThanOrEqual(0.7);
         expect(tapShare(egg, all), `${egg.id} 點選`).toBeGreaterThanOrEqual(0.9);

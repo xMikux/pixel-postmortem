@@ -13,7 +13,7 @@ const disabled = new URLSearchParams(globalThis.location?.search).get('bgfx') ==
 const BLINK_LEVELS = [0, 0, 1, 0, 0.35, 0.85, 0, 0, 0, 0.55, 0];
 const FLOW_LEVELS = [0.3, 1, 0.3];
 const REPLAY_ALPHA = 0.2;
-/** 每一幀最多花多少毫秒準備遮罩；超過就先畫原圖，下一幀再補（CQ1-02）。 */
+/** 每一幀最多花多少毫秒準備遮罩；超過就先畫原圖，下一幀再補。 */
 export const FRAME_BUDGET_MS = 4;
 /** 過場時在背景分批準備，每一批的毫秒數。 */
 const SLICE_MS = 4;

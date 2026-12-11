@@ -38,7 +38,7 @@
 .ach-dragon[open] > summary { margin-bottom: 4px; }
 .ach-dragon > .ach-item + .ach-item { margin-top: 6px; }
 
-/* Task FX18：成就面板的收集縮成一行，「打開圖鑑」在右邊 */
+/* 成就面板的收集縮成一行，「打開圖鑑」在右邊 */
 .col-line { grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
 .col-line .col-line-text { margin: 0; color: var(--gold); font-size: 16px; }
 .col-line .col-open { min-height: 36px; padding: 0 12px; font-size: 14px; }

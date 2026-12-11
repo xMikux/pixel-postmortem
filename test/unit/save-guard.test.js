@@ -1,6 +1,6 @@
-// 存檔的即時版本守門（Task CQ-B2）：主存檔（pixel-postmortem-save）與成就備份（pixel-postmortem-keep）走同一個守門。
-// - B-R-01：已經開著的舊分頁，在別的分頁把存檔升到新版本之後，解開成就、點計數石都不能改寫兩個鍵。
-// - B-R-03：這次讀不到版本（getItem 丟錯）就不寫，只改記憶體、回傳 false，下次再看。
+// 存檔的即時版本守門：主存檔（pixel-postmortem-save）與成就備份（pixel-postmortem-keep）走同一個守門。
+// - 已經開著的舊分頁，在別的分頁把存檔升到新版本之後，解開成就、點計數石都不能改寫兩個鍵。
+// - 這次讀不到版本（getItem 丟錯）就不寫，只改記憶體、回傳 false，下次再看。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSaveStore, decodeSave, probeSave, SAVE_KEY, serializeSave } from '../../public/js/game/save.js';
 import { KEEP_KEY, keepWrite, persistWithUnlocks, unlock, writeKeep } from '../../public/js/game/features/achievements.js';
@@ -44,7 +44,7 @@ function openTab(storage) {
   return { store, ctx, toasts, notified: () => notified };
 }
 
-describe('B-R-01：新版唯讀時，主存檔與成就備份兩個鍵都不動', () => {
+describe('新版唯讀時，主存檔與成就備份兩個鍵都不動', () => {
   beforeEach(() => vi.stubGlobal('document', undefined));
   afterEach(() => vi.unstubAllGlobals());
 
@@ -105,7 +105,7 @@ describe('B-R-01：新版唯讀時，主存檔與成就備份兩個鍵都不動'
   });
 });
 
-describe('B-R-03：版本探測讀取丟錯時不寫', () => {
+describe('版本探測讀取丟錯時不寫', () => {
   /** getItem 丟錯、setItem 可以寫的 storage（裡面先放一份 v5）。 */
   function readBroken() {
     const data = new Map([[SAVE_KEY, JSON.stringify({ v: 5, future: true })]]);

@@ -41,7 +41,7 @@ export function lookup(dict, key) {
 
 /**
  * 把 {name} 這種佔位字換成 vars 裡的值；沒給的保留原樣。
- * 英文的單複數寫成 {name:單數|複數}：值是 1 用單數，其他用複數（只換字，數字另外寫 {name}；FX28）。
+ * 英文的單複數寫成 {name:單數|複數}：值是 1 用單數，其他用複數（只換字，數字另外寫 {name}）。
  * 例：「{lies} {lies:lie|lies}」→「1 lie」「2 lies」。
  * @param {string} text
  * @param {Record<string, string | number>} [vars]
@@ -123,7 +123,7 @@ export function mergeDicts(parts) {
  *   某個檔載不到就略過（那些字退回繁中）；一個語言一個檔都沒載到，就當作沒有這個語言。
  * - pathsFor 是命名空間清單時，讀取 `${base}${lang}/${ns}.json`。
  * - 沒給 pathsFor：每個語言讀單一檔 `${base}${lang}.json`（舊格式，測試與工具用）。
- * 載不到的檔（語言、路徑、原因：HTTP 狀態、網路錯誤或 JSON 壞掉）全部載完後合成一則訊息交給 warn，不一個檔一則（CQ1-09）。
+ * 載不到的檔（語言、路徑、原因：HTTP 狀態、網路錯誤或 JSON 壞掉）全部載完後合成一則訊息交給 warn，不一個檔一則。
  * 缺了哪些字、要不要停下來，由呼叫端看合併好的字典決定。
  * @param {string} base 例如 '/content/'
  * @param {typeof fetch} [fetcher]

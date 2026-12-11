@@ -74,7 +74,7 @@ describe('根因對應表（rooms/causes/causes.json）', () => {
     }
   });
 
-  it('影響的數字照原版 show.impact / impactBig（Task FX22 分工：左邊大數字、右邊官方沒公布的）', () => {
+  it('影響的數字照原版 show.impact / impactBig（分工：左邊大數字、右邊官方沒公布的）', () => {
     const zh = dicts['zh-TW'].causes;
     expect(zh.impactBig.n1).toBe('3,218,965');
     expect(zh.impactBig.n2).toBe('321,810');
@@ -174,7 +174,7 @@ describe('影響與根因（接上遊戲）', () => {
     expect(roomUnlocked(content, CHAPTER_CARDS, 'causes')).toBe(true);
   });
 
-  it('平台資料庫的門改成程式畫的地墊（Task FX5）：沒有 openSprite，causes 不換它的圖', () => {
+  it('平台資料庫的門改成程式畫的地墊：沒有 openSprite，causes 不換它的圖', () => {
     const { ctx } = fakeCtx(CHAPTER_CARDS.slice(0, 3));
     const raw = content.scenes.platformdb.objects;
     expect(causesFeature.objects(ctx, raw).find((o) => o.id === 'door-impact')).toMatchObject({ sprite: 'none', mark: 'mat' });

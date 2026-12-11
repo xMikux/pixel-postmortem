@@ -1,4 +1,4 @@
-// RF13：素材的作者與授權（public/content/shared/credits.json）跟實際放在 public/audio、public/fonts 的檔案要一一對得上。
+// 素材的作者與授權（public/content/shared/credits.json）跟實際放在 public/audio、public/fonts 的檔案要一一對得上。
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assembleContent } from '../../public/js/game/content.js';
@@ -42,7 +42,7 @@ describe('credits.json：每一筆都有完整的出處', () => {
       for (const lang of ['zh-TW', 'en']) expect(pickText(item.title, lang), `${where} title ${lang}`).toBeTruthy();
       expect(credits.licenses, where).toHaveProperty(item.license);
       expect(item.author || item.copyright, `${where} 沒有作者也沒有著作權人`).toBeTruthy();
-      // 自己合成的（MU1，All rights reserved）沒有外部來源網址
+      // 自己合成的（All rights reserved）沒有外部來源網址
       if (item.license === 'arr') expect(item.url, where).toBe('');
       else expect(item.url, where).toMatch(/^(https:\/\/|\/fonts\/)/);
       expect(typeof item.modified, where).toBe('boolean');
@@ -67,7 +67,7 @@ describe('credits.json：每一筆都有完整的出處', () => {
         expect(item.author, item.file).toBeTruthy();
         expect(item.url, item.file).toMatch(/^https:\/\//);
       } else if (item.file.startsWith('/audio/original/')) {
-        // MU1：自己用 scripts/chiptune.mjs 合成的，跟自製美術一樣 All rights reserved，著作權人 xMikux
+        // 自己用 scripts/chiptune.mjs 合成的，跟自製美術一樣 All rights reserved，著作權人 xMikux
         expect(item.license, item.file).toBe('arr');
         expect(item.author, item.file).toBe('xMikux');
         expect(item.copyright, item.file).toBe('xMikux');
@@ -110,7 +110,7 @@ describe('credits.json 與 public/audio、public/fonts 的檔案一一對應', (
     for (const file of Object.values(content.audio.cues)) expect(byFile.get(file)?.kind, file).toBe('music');
   });
 
-  it('MU1：過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者小房間播', () => {
+  it('過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者小房間播', () => {
     expect(content.audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
     expect(content.audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
     for (const file of ['/audio/cc0/kenney-jingle-nes00.mp3', '/audio/cc0/sfx-negative1.wav']) {
@@ -169,7 +169,7 @@ describe('「關於」從 credits.json 產生（中英）', () => {
     expect(zh.find((s) => s.kind === 'sfx').groups.every((g) => g.changes === '沒有更動')).toBe(true);
     // 自己合成的（xMikux）沒有改別人的東西，其他曲子都有轉檔或調音量
     expect(zh.find((s) => s.kind === 'music').groups.filter((g) => g.license.id !== 'arr').every((g) => g.changes !== '沒有更動')).toBe(true);
-    // MU1：自製的那一組列出名稱、著作權人、說明
+    // 自製的那一組列出名稱、著作權人、說明
     const own = zh.find((s) => s.kind === 'music').groups.find((g) => g.license.id === 'arr');
     expect(own.author).toBe('xMikux');
     expect(own.copyright).toBe('xMikux');

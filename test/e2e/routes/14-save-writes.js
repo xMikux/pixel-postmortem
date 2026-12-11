@@ -1,12 +1,12 @@
 // @ts-check
-// 冒煙路線（Task CQ-B2，B-R-05）：一個動作只寫一次主存檔，而且第一筆就是完整的。
+// 冒煙路線：一個動作只寫一次主存檔，而且第一筆就是完整的。
 // 用真的遊戲入口（按空白鍵調查、點圖鑑的道具、跟攻擊者說話讓影子跑完），在頁面包一層 Storage.prototype.setItem，
 // 記下每一筆 pixel-postmortem-save 與 pixel-postmortem-keep 的寫入：
-// - 找到第 37 個彩蛋：主存檔一筆，裡面已經有新彩蛋、稱號成就（B-R-04）、目前的場景、位置、旗標；成就備份在主存檔之後才寫。
+// - 找到第 37 個彩蛋：主存檔一筆，裡面已經有新彩蛋、稱號成就、目前的場景、位置、旗標；成就備份在主存檔之後才寫。
 // - 圖鑑換道具：主存檔一筆，裡面是新的道具。
 // - 防守房間影子跑完：主存檔一筆，裡面有這次的組合、場景、位置、旗標。
 // 每一種都重新整理一次，從 storage 讀回來：存檔裡不認得的 ext 鍵（future-mod）還在。
-// 另外（B-R-01、CQ-B 的唯讀提示搬到 title.js）：同一個 context 兩頁，第二頁把主存檔與成就備份換成新版的之後，
+// 另外（唯讀提示在 title.js）：同一個 context 兩頁，第二頁把主存檔與成就備份換成新版的之後，
 // 第一頁在標題畫面換角色、換語言、進遊戲、回標題，兩個鍵都維持原字串，標題下方一直顯示「存檔來自比較新版」。
 import {
   advanceDialogue, allCards, blockAnalytics, check, closeSheet, enter, gameState, makeSave, nextFrames, noErrors, readSaveData,
@@ -124,7 +124,7 @@ async function eggsRoute(browser, url) {
     check(main.length === 1, `找到彩蛋只寫一次主存檔（寫了 ${main.length} 次）`);
     check(main[0].ext.eggs.found.includes('plant'), '第一筆就有新的彩蛋');
     check(main[0].ext.eggs.title === true, '第一筆就有稱號');
-    check(main[0].ext.achievements?.['eggs-37'] > 0, '第一筆就有稱號成就（同一次寫入，B-R-04）');
+    check(main[0].ext.achievements?.['eggs-37'] > 0, '第一筆就有稱號成就（同一次寫入）');
     checkComplete(main[0], state, '找到彩蛋');
     const mainAt = writes.findIndex((w) => w.k === SAVE_KEY);
     const keepAt = writes.findIndex((w) => w.k === KEEP_KEY && JSON.parse(w.v).achievements?.['eggs-37']);

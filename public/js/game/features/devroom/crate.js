@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：木箱（落選名冊）。抽一隻、房間裡跳出來的動畫、名冊面板；房間裡擺著的落選展品。
+// 開發者小房間：木箱（落選名冊）。抽一隻、房間裡跳出來的動畫、名冊面板；房間裡擺著的落選展品。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
@@ -30,7 +30,7 @@ export function rejectDetail(ctx, reject) {
   return card;
 }
 
-/** 擺在房間裡、不從箱子跳出來的落選展品（資料推車、無人機；Task FX13）。 @param {Ctx} ctx */
+/** 擺在房間裡、不從箱子跳出來的落選展品（資料推車、無人機）。 @param {Ctx} ctx */
 export const cutIds = (ctx) => /** @type {string[]} */ (room(ctx).crate?.cut ?? []);
 
 /** @param {Ctx} ctx @param {any[]} pool @param {Set<string>} seen @param {string | null | undefined} freshId */
@@ -81,7 +81,7 @@ function crateNotes(ctx) {
 
 /**
  * 木箱：落選名冊。出來過的格子是彩色的、點了看落選理由；還沒出來的是黑影加「？」。
- * 房間裡擺著的落選展品也在名冊裡，調查過才算「出來過」（Task FX13）。
+ * 房間裡擺著的落選展品也在名冊裡，調查過才算「出來過」。
  * @param {Ctx} ctx @param {any} exhibit @param {{ id: string | null, fresh: boolean } | null} popped 剛剛跳出來的那隻
  */
 export function openCrate(ctx, exhibit, popped) {
@@ -136,7 +136,7 @@ export function popCrate(ctx, obj, exhibit) {
 }
 
 /**
- * 房間裡擺著的落選展品（資料推車、無人機）：點了只說一兩句為什麼被砍，不開面板（RV1）；記成落選名冊裡「出來過」。
+ * 房間裡擺著的落選展品（資料推車、無人機）：點了只說一兩句為什麼被砍，不開面板；記成落選名冊裡「出來過」。
  * @param {Ctx} ctx @param {SceneObject} obj
  */
 export function inspectCut(ctx, obj) {

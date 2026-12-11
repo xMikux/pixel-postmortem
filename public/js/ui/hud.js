@@ -25,7 +25,7 @@ export function labelOf(obj) {
 export const FLOAT_GAP = 13;
 
 /**
- * 新浮字的 y：同一個點（±24 px）還有沒消失的浮字，就疊在最上面那一行的上方，不糊在一起（Task FX10 N7）。
+ * 新浮字的 y：同一個點（±24 px）還有沒消失的浮字，就疊在最上面那一行的上方，不糊在一起。
  * 舊浮字現在的位置＝y − 已經飄的距離；之後兩行一起往上飄，間距不變。
  * @param {{ x: number, y: number, at: number }[]} floats @param {number} x @param {number} y @param {number} now
  */
@@ -82,8 +82,8 @@ export function createHud(ctx) {
   }
 
   function resize() {
-    // 設定面板的「像素完美」（features/display.js 設 ctx.pixelPerfect）：只用整數倍；預設填滿視窗（Task FX14）
-    // 非觸控的筆電（1366×657 這類）也整個場景、小數倍率（Task FX21）
+    // 設定面板的「像素完美」（features/display.js 設 ctx.pixelPerfect）：只用整數倍；預設填滿視窗
+    // 非觸控的筆電（1366×657 這類）也整個場景、小數倍率
     const layout = layoutFor(innerWidth, innerHeight, ctx.world, { pixelPerfect: Boolean(ctx.pixelPerfect), touch: coarse() });
     ctx.layout = layout;
     fitCanvas(ctx.canvas, layout.viewW, layout.viewH, layout.scale);

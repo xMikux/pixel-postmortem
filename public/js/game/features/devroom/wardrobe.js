@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：衣櫃（製作者自己做的 128 px 造型，小龍玩家可以換上）。
+// 開發者小房間：衣櫃（製作者自己做的 128 px 造型，小龍玩家可以換上）。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';

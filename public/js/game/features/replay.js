@@ -9,7 +9,7 @@ import { flowEntry } from '../progress.js';
 import { $ } from '../../engine/dom.js';
 
 const WIN_PAUSE_MS = 900;
-/** 重播裡兩則 toast 至少隔多久（Task FX6）：畫面一次只顯示一則，同時來的兩則（例如共享叢集第 4 則教學和「查得夠多了」）排隊輪流出現。 */
+/** 重播裡兩則 toast 至少隔多久：畫面一次只顯示一則，同時來的兩則（例如共享叢集第 4 則教學和「查得夠多了」）排隊輪流出現。 */
 export const TOAST_GAP_MS = 2600;
 
 /** 重播 toast 的排隊狀態：下一則最早什麼時候能出現、還沒出現的計時器。 */

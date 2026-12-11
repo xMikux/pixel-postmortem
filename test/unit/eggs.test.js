@@ -41,7 +41,7 @@ describe('彩蛋資料（shared/data/eggs.json）', () => {
     expect(content.achievements.map((a) => a.id)).toEqual(expect.arrayContaining([data.achievement, data.achievementAll]));
   });
 
-  it('Task FX6：每個場景的數量（快取放回 5 個、平台資料庫新加 3 個）', () => {
+  it('每個場景的數量（快取放回 5 個、平台資料庫新加 3 個）', () => {
     const per = {};
     for (const egg of data.list) if (egg.scene) per[egg.scene] = (per[egg.scene] ?? 0) + 1;
     expect(per).toEqual({
@@ -106,7 +106,7 @@ describe('彩蛋資料（shared/data/eggs.json）', () => {
     for (const bad of [...DENY, '組員']) expect(text).not.toContain(bad);
   });
 
-  it('開發者彩蛋用英文代稱（使用者 12/9 指定）：塗鴉 Max（12/10 由 Efina 改）、紙箱 willson、值班表 ymz，製作名單三個都有', () => {
+  it('開發者彩蛋用英文代稱：塗鴉 Max（12/10 由 Efina 改）、紙箱 willson、值班表 ymz，製作名單三個都有', () => {
     const body = (lang, id) => lookup(dicts[lang], `eggs.list.${id}.body`);
     for (const lang of LANGS) {
       expect(body(lang, 'graffiti')).toContain('Max');
@@ -118,7 +118,7 @@ describe('彩蛋資料（shared/data/eggs.json）', () => {
     expect(at('graffiti')).toEqual(['cache', 256, 109]); // 原版的位置：快取牆上的笑臉塗鴉
     expect(at('carton')).toEqual(['mgmt', 40, 180]);
     expect(at('roster')).toEqual(['octcluster', 58, 210]); // 原版 (54,196)，挪到立架腳下，讓弧形的窗好選（兩個原版就靠很近）
-    expect(at('team')).toEqual(['lobby', 506, 170]); // Task FX9：往左 24 px（還在製作名單面板的攤子上），讓開 lamp 彩蛋
+    expect(at('team')).toEqual(['lobby', 506, 170]); // 往左 24 px（還在製作名單面板的攤子上），讓開 lamp 彩蛋
     expect(at('teamend')).toEqual(['plaza', 540, 152]);
   });
 
@@ -194,7 +194,7 @@ describe('放置（objects 掛鉤）', () => {
   });
 
   it('功能清單裡有 eggs，排在成就模組後面（才拿得到 unlock）', () => {
-    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
+    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids).toContain('eggs');
     expect(ids.indexOf('eggs')).toBeGreaterThan(ids.indexOf('achievements'));
   });
@@ -222,7 +222,7 @@ describe('找到與存檔', () => {
     expect(foundAll(content, data.total - 1)).toBe(false);
   });
 
-  it('成就 eggs-all 不算只有小龍拿得到的 dragon/arrived（Task FX9）：一般玩家找齊其他 58 格就解開', () => {
+  it('成就 eggs-all 不算只有小龍拿得到的 dragon/arrived：一般玩家找齊其他 58 格就解開', () => {
     const { state, inspected } = everything();
     const all = foundIds(content, state, inspected);
     expect([...dragonOnlyIds(content)]).toEqual(['dragon']);
@@ -330,10 +330,10 @@ function fakeCtx(save = {}) {
     setSave: (s) => { stored = s; },
     featureData: (id) => stored.ext?.[id],
     setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次（Task CQ-B）
+    // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次
     persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
     showToast: (text) => toasts.push(text),
-    // Task FX18：自己放的彩蛋改成對話框說一句；假的對話框馬上「看完」，接著做 then（拿到新道具或稱號時開面板）
+    // 自己放的彩蛋改成對話框說一句；假的對話框馬上「看完」，接著做 then（拿到新道具或稱號時開面板）
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
     features: { get: () => null },
     keepStorage: null,
@@ -350,13 +350,13 @@ describe('掛鉤（假的 ctx）', () => {
 
   const objOf = (id) => sceneEggObjects(content, content.eggs.list.find((e) => e.id === id).scene).find((o) => o.eggId === id);
 
-  it('調查看不見的彩蛋：接手、存進 ext.eggs、說一句＋提示（Task FX18：沒有新道具就不開面板）', () => {
+  it('調查看不見的彩蛋：接手、存進 ext.eggs、說一句＋提示（沒有新道具就不開面板）', () => {
     const { ctx, panels, toasts, dialogs, stored } = fakeCtx();
     eggs.onStart(ctx);
     expect(eggs.onInteract(ctx, { id: 'mailbox', lines: ['x'] })).toBe(false); // 不是彩蛋物件就不接手
     expect(eggs.onInteract(ctx, objOf('cat'))).toBe(true);
     expect(stored().ext.eggs.found).toEqual(['cat']);
-    // 找到彩蛋只存一次：ext.eggs 跟著 persist 一起寫，不另外先 setFeatureData（CQ1-15）
+    // 找到彩蛋只存一次：ext.eggs 跟著 persist 一起寫，不另外先 setFeatureData
     expect(ctx.persist).toHaveBeenCalledTimes(1);
     expect(ctx.persist.mock.calls[0][0].eggs.found).toEqual(['cat']);
     expect(panels).toHaveLength(0);
@@ -427,7 +427,7 @@ describe('掛鉤（假的 ctx）', () => {
     expect(last.nodes.some((n) => n.className?.includes('egg-title'))).toBe(true);
   });
 
-  it('第 37 種（CQ-B2，B-R-04）：彩蛋、稱號成就是同一次 persist；主存檔寫成功之後才抄到本機那份', () => {
+  it('第 37 種：彩蛋、稱號成就是同一次 persist；主存檔寫成功之後才抄到本機那份', () => {
     const own = content.eggs.list.filter((e) => !e.ref && !e.flag && !e.runner && content.scenes[e.scene]);
     const keep = memoryStorage();
     const { ctx } = fakeCtx({ ext: { eggs: { found: own.slice(0, 36).map((e) => e.id) } } });
@@ -476,12 +476,12 @@ describe('掛鉤（假的 ctx）', () => {
     }
   });
 
-  it('背包不再有「道具」分頁（Task FX18：換道具只在圖鑑）', () => {
+  it('背包不再有「道具」分頁（換道具只在圖鑑）', () => {
     expect(eggs.bag).toBeUndefined();
   });
 });
 
-describe('整合修正（Task I3）：名字、減少動態、小蟲的保護時間', () => {
+describe('整合修正：名字、減少動態、小蟲的保護時間', () => {
   it('看不見的彩蛋：畫面上沒有標籤，下方動作列有不爆雷的名字（繁中＋英文）', () => {
     const hidden = sceneEggObjects(content, 'interlude').filter((o) => o.hidden);
     for (const obj of hidden) {
@@ -571,7 +571,7 @@ describe('整合修正（Task I3）：名字、減少動態、小蟲的保護時
       ctx.game.player.pos = [r.x, r.y];
       eggs.tick(ctx, { now: later, frozen: false });
       expect(stored().ext.eggs.found).toContain('bug');
-      expect(panels).toHaveLength(0); // Task FX18：第一個彩蛋沒有新道具，只說一句＋提示
+      expect(panels).toHaveLength(0); // 第一個彩蛋沒有新道具，只說一句＋提示
       expect(dialogs).toHaveLength(1);
     });
 

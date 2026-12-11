@@ -15,9 +15,9 @@ export const ACHIEVEMENT = 'record-1208';
 export const PAGES = /** @type {const} */ (['photo', 'numbers', 'players', 'eggs', 'scenes', 'crowd']);
 /** 排行各列幾個。 */
 export const RANK_ROWS = 10;
-/** 紀念碑（Task FX17 起含計數石）：第一次說完話之後提示「紀錄在繪馬架上」。 */
+/** 紀念碑（含計數石）：第一次說完話之後提示「紀錄在繪馬架上」。 */
 /** @type {Set<string | undefined>} */
-const HINT_FROM = new Set(['monument']); // Task FX17：計數石併進紀念碑
+const HINT_FROM = new Set(['monument']); // 計數石併進紀念碑
 const SWIPE_PX = 56;
 
 // ── 純函式 ──
@@ -240,7 +240,7 @@ function pagePhoto(ctx) {
     show(cached);
     return [figure];
   }
-  const urls = photoFiles(event.photo, lang).map((file) => `/assets/photos/${file}`); // 合照在 public/assets/photos/（Task RF9）
+  const urls = photoFiles(event.photo, lang).map((file) => `/assets/photos/${file}`); // 合照在 public/assets/photos/
   let at = 0;
   img.addEventListener('load', () => {
     photoCache.set(lang, urls[at]);
@@ -498,7 +498,7 @@ export function openRecord(ctx, startAt = 0) {
     page.replaceChildren(...RENDER[id](ctx, ui));
     prev.disabled = index === 0;
     next.textContent = t(index === PAGES.length - 1 ? 'event1208.nav.done' : 'event1208.nav.next');
-    ctx.sheet.setBodyExit?.(index === PAGES.length - 1); // 最後一頁的「完成」就是出口，右上 ✕ 讓位（Task FX26）
+    ctx.sheet.setBodyExit?.(index === PAGES.length - 1); // 最後一頁的「完成」就是出口，右上 ✕ 讓位
     count.textContent = t('event1208.nav.pageOf', { n: index + 1, total: PAGES.length });
     [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
     const scroller = wrap.closest('#sheet-body');
@@ -593,7 +593,7 @@ export default defineFeature({
       ctx.markInspected?.(obj.id);
       return openRecord(ctx);
     }
-    // 只在第一次調查時提示（Task FX17，RV1 R17）：廣場模組在這之後才記下「調查過」
+    // 只在第一次調查時提示：廣場模組在這之後才記下「調查過」
     if (HINT_FROM.has(obj?.plaza) && !seenOf(ctx).length && !ctx.game?.inspected?.has?.(`plaza/${obj.id}`)) {
       hintStage = 1;
       hintTicks = 0;

@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 從 features/devroom.js 拆出來）：小房間這個場景的功能模組（id devroom），把各檔接到掛鉤上。
+// 開發者小房間（從 features/devroom.js 拆出來）：小房間這個場景的功能模組（id devroom），把各檔接到掛鉤上。
 // 祭典廣場的後台門在 door.js（另一個模組）；面板、畫圖、謊言與小龍各在自己的檔（見 features/devroom.js 的說明）。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../../types/ctx' */
 import { defineFeature } from '../../registry.js';
@@ -21,7 +21,7 @@ import { drawBoard } from './timeline.js';
 import { allFlags, button } from './ui.js';
 
 function resetRoom() {
-  stopJukebox(); // 離開房間、從頭開始：點唱機停（Task MU1）
+  stopJukebox(); // 離開房間、從頭開始：點唱機停
   S.guideAt = null;
   S.lies = null;
   S.eating = [];
@@ -128,12 +128,12 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onEnterScene(ctx) {
-    // 進過小房間：之後成就面板才提小房間（Task FX10 N1）
+    // 進過小房間：之後成就面板才提小房間
     if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
       ctx.game.inspected.add(R.ENTERED);
       ctx.persist?.();
       ctx.track?.('devroom_entered');
-      // 第一次進門：小龍說一句導覽，告訴玩家房間的三塊（Task FX13，RV1）
+      // 第一次進門：小龍說一句導覽，告訴玩家房間的三塊
       S.guideAt = now();
     }
     if (isDragon(ctx)) S.enterAt = now();
@@ -143,7 +143,7 @@ export default defineFeature({
     resetRoom();
   },
 
-  /** 回標題：點唱機停（Task MU1）。 */
+  /** 回標題：點唱機停。 */
   onStop() {
     stopJukebox();
   },
@@ -251,7 +251,7 @@ export default defineFeature({
    */
   drawOptions(ctx, opts) {
     if (!room(ctx)) return opts;
-    // 小龍換上衣櫃的衣服：不管在哪個場景，走路的角色都是 32 px 的換裝版（站立與走路），只有回衣櫃「換回來」才恢復（Task FX11）。
+    // 小龍換上衣櫃的衣服：不管在哪個場景，走路的角色都是 32 px 的換裝版（站立與走路），只有回衣櫃「換回來」才恢復。
     if (isDragon(ctx) && !ctx.replaying() && ctx.featureData(ID)?.dressed === true) opts = { ...opts, kind: R.DRESS_KIND };
     if (ctx.game.sceneId !== R.SCENE) return opts;
     const out = { ...opts };

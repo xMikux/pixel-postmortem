@@ -1,7 +1,7 @@
-// 節奏調整（RV1 的 R5、R6、R14）。
+// 節奏調整。
 // - 第四間（東京共享叢集）改成「兩個條件都要符合」：點一下看私有網路，連得到的再查資料庫憑證（原版卡 c-cleanup 的兩個條件）
 // - 第二章：管理介面的偵測器轉過來看、沒反應；9 區域要先躲過一波掃描才能打節點；平台資料庫下載時畫面下緣一行字
-// - R14：節點的目標列改成「還要打 N 下」
+// - 節點的目標列改成「還要打 N 下」
 import { describe, expect, it } from 'vitest';
 import pacing, {
   chipsFor, EDGE_FADE_MS, EDGE_HOLD_MS, edgeAlpha, GLANCE_RANGE, glanceOffset, LENS, sensorsToLook,
@@ -32,7 +32,7 @@ function tap(state, id, t0, n) {
   return { events: out, now: t };
 }
 
-describe('第四間：東京共享叢集改成兩個條件（R5）', () => {
+describe('第四間：東京共享叢集改成兩個條件', () => {
   const d = def('cluster');
 
   it('設定：filter、點三下（一下看網路＋兩下看憑證）；連得到私有網路的有三個，其中只有目標是對的', () => {
@@ -159,7 +159,7 @@ describe('第四間：東京共享叢集改成兩個條件（R5）', () => {
   });
 });
 
-describe('管理介面：偵測器轉過來看、沒反應（R6）', () => {
+describe('管理介面：偵測器轉過來看、沒反應', () => {
   const d = def('octgate');
 
   it('設定：兩個偵測器、靠近 60 px 內浮一句；字中英文都有', () => {
@@ -230,7 +230,7 @@ describe('管理介面：偵測器轉過來看、沒反應（R6）', () => {
   });
 });
 
-describe('9 區域的共享叢集：先躲過一波掃描才能打節點（R6）＋目標列（R14）', () => {
+describe('9 區域的共享叢集：先躲過一波掃描才能打節點＋目標列', () => {
   const d = def('octcluster');
 
   /** 讀到 865，進連線階段。 */
@@ -287,7 +287,7 @@ describe('9 區域的共享叢集：先躲過一波掃描才能打節點（R6）
     expect(state.caught).toBe(1);
   });
 
-  it('目標列（R14）：不再是「8 / 8」，改成還要打幾下；中英文都只用 {hp}', () => {
+  it('目標列：不再是「8 / 8」，改成還要打幾下；中英文都只用 {hp}', () => {
     const [zh, en] = both(d.goal2);
     expect(zh).toContain('還要打 {hp} 下');
     expect(zh).not.toMatch(/\{hp\} \/ \{max\}/);
@@ -300,7 +300,7 @@ describe('9 區域的共享叢集：先躲過一波掃描才能打節點（R6）
   });
 });
 
-describe('平台資料庫：下載時畫面下緣一行字（R6）', () => {
+describe('平台資料庫：下載時畫面下緣一行字', () => {
   const d = def('platformdb');
 
   it('字：中英文都有；用「警示」（校對規則），不說教（沒有「應該」「要記得」）', () => {
@@ -353,7 +353,7 @@ describe('平台資料庫：下載時畫面下緣一行字（R6）', () => {
 
 describe('接線', () => {
   it('features/index.js 有 pacing，排在 doors 前面', () => {
-    // 原本讀 index.js 的原始碼比位置；順序改成模組宣告後（Task RF4），改看實際的呼叫順序
+    // 原本讀 index.js 的原始碼比位置；順序改成模組宣告後，改看實際的呼叫順序
     const ids = sortFeatures(features).map((f) => f.id);
     expect(ids).toContain('pacing');
     expect(ids.indexOf('pacing')).toBeLessThan(ids.indexOf('doors'));

@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間（Task RF6a 拆出來的）：走近時描邊／發光（取代圓圈熱點）。
+// 開發者小房間：走近時描邊／發光（取代圓圈熱點）。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
 import * as R from '../../devroom.js';
@@ -12,7 +12,7 @@ export function bgPixels(ctx) {
   if (S.hl.has(key)) return S.hl.get(key);
   const scene = ctx.content.scenes[R.SCENE];
   const frame = ctx.sprites?.frame?.(scene?.bg, 0);
-  if (!(frame?.img?.naturalWidth || frame?.img?.width)) return null; // 合圖切出來的是 canvas（Task RF9）
+  if (!(frame?.img?.naturalWidth || frame?.img?.width)) return null; // 合圖切出來的是 canvas
   /** @type {HTMLCanvasElement | null} */
   let c;
   try {
@@ -58,7 +58,7 @@ export function outlineMask(ctx, sprite) {
   const key = `outline:${sprite}`;
   if (S.hl.has(key)) return S.hl.get(key);
   const frame = ctx.sprites?.frame?.(sprite, 0);
-  if (!(frame?.img?.naturalWidth || frame?.img?.width)) return null; // 合圖切出來的是 canvas（Task RF9）
+  if (!(frame?.img?.naturalWidth || frame?.img?.width)) return null; // 合圖切出來的是 canvas
   /** @type {HTMLCanvasElement | null} */
   let c;
   try {

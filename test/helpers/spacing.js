@@ -1,4 +1,4 @@
-// 測試用：全場景可互動物件的間距檢查（Task FX9；使用者 12/9 的規則，AU1 的算法）。
+// 測試用：全場景可互動物件的間距檢查（試玩回饋定下的規則）。
 // 規則：world.js 的 nearestInteractable（reach 48）、pickObject（tapRadius 26，含 hitRect）、canStand。
 // 物件清單＝場景檔的物件 ＋ eggs.js 放的彩蛋 ＋（小龍玩家）lies.js 放的謊言與真相 ＋ 廣場的後台門（devroom.js），
 // 門一律當作已經出現（最差的情況：藏著的門只會讓別人更好選）。
@@ -102,7 +102,7 @@ export function sceneObjects(sceneId, { dragon = false, devroomDoor = true } = {
   const list = [...scene.objects];
   list.push(...sceneEggObjects(content, sceneId));
   if (dragon) list.push(...(content.lies?.items ?? []).filter((/** @type {any} */ it) => it.scene === sceneId).map(snackObject));
-  // 廣場的後台門是 devroom.js 在執行時加的（FX7a 的範圍，還在改）：用它自己的 plazaDoor，當作已經開著（最差的情況）
+  // 廣場的後台門是 devroom.js 在執行時加的（擺位還在改）：用它自己的 plazaDoor，當作已經開著（最差的情況）
   const plazaDoor = /** @type {any} */ (devroomRules).plazaDoor;
   if (devroomDoor && sceneId === 'plaza' && content.scenes.devroom && typeof plazaDoor === 'function') {
     list.push(plazaDoor(true, content.scenes.devroom.entry ?? [320, 300]));
@@ -120,7 +120,7 @@ export function keyboardShare(sceneId, obj, objects, step = 2) {
   return keyboardShareAt(content.scenes[sceneId], obj, objects, REACH, blockers({ objects }), step);
 }
 
-/** 點選：沿用 FX9 的 2 px 取樣。 @param {any} obj @param {any[]} objects */
+/** 點選：沿用之前的 2 px 取樣。 @param {any} obj @param {any[]} objects */
 export function tapShare(obj, objects, step = 2) {
   return sampleTap(obj, objects, TAP_R, heightOf, step);
 }
@@ -167,7 +167,7 @@ export function sceneReport(sceneId, opts = {}) {
   }));
 }
 
-/** 要掃的場景（開發者房間 FX7a 還在改，先略過）。 */
+/** 要掃的場景（開發者房間的擺位還在改，先略過）。 */
 export function scannedScenes() {
   return Object.keys(content.scenes).filter((id) => id !== 'devroom');
 }

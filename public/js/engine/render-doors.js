@@ -86,7 +86,7 @@ function paintArrow(ctx, dir, cx, cy, u, color, outline) {
 }
 
 /**
- * 畫門的標記（Task FX5）。回傳 true＝畫了。
+ * 畫門的標記。回傳 true＝畫了。
  * @param {CanvasRenderingContext2D} ctx @param {SceneObject} obj
  * @param {{ wx: (x: number) => number, wy: (y: number) => number, s: number, now: number, reduced: boolean,
  *   locked: boolean | undefined, near: boolean, sprites?: any, spriteScale?: number }} o
@@ -95,7 +95,7 @@ export function drawDoorMark(ctx, obj, { wx, wy, s, now, reduced, locked, near, 
   const u = Math.max(1, Math.round(s));
   const tint = locked ? COLORS.steel : DOOR_TINTS[obj.tint ?? ''] ?? COLORS.gold;
   if (obj.mark === 'exit') {
-    // 背景的出口：門出現後一直有一個小箭頭指出口的方向（主控 12/9 決定，免得找不到；名牌仍然靠近才顯示），
+    // 背景的出口：門出現後一直有一個小箭頭指出口的方向（免得找不到；名牌仍然靠近才顯示），
     // 慢慢上下晃（減少動態效果時不晃），遠一點時淡一點
     const bob = reduced ? 0 : Math.round(Math.sin(now / 260) * 1.5);
     const [dx, dy] = obj.dir === 'down' ? [0, bob] : obj.dir === 'left' ? [-bob, 0] : obj.dir === 'right' ? [bob, 0] : [0, -bob];
@@ -107,7 +107,7 @@ export function drawDoorMark(ctx, obj, { wx, wy, s, now, reduced, locked, near, 
   }
   const pad = obj.mark === 'mat' && obj.markSprite ? sprites?.frame?.(obj.markSprite, 0) : null;
   if (pad) {
-    // 主控畫的門標記圖（Task FX9，48×32）：底邊中心對門的座標，當地板畫；上面一個指出口方向的小箭頭
+    // 手繪的門標記圖（48×32）：底邊中心對門的座標，當地板畫；上面一個指出口方向的小箭頭
     const w = pad.sw * spriteScale;
     const h = pad.sh * spriteScale;
     ctx.save();

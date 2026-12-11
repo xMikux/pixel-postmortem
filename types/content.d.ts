@@ -185,7 +185,7 @@ export interface Scene {
    */
   ambient?: string;
   /**
-   * 從背景圖本身挑像素做局部光效（BG1）
+   * 從背景圖本身挑像素做局部光效
    */
   bgFx?: BackgroundEffect[];
   entry?: Vec;
@@ -196,7 +196,7 @@ export interface Scene {
    */
   enterLines?: string[];
   /**
-   * 只畫靠近的標籤（Task FX2）
+   * 只畫靠近的標籤
    */
   labels?: {
     radius?: number;
@@ -261,7 +261,7 @@ export interface BackgroundFlow {
   span: number;
 }
 /**
- * 場景裡的一件物件（內容檔寫的欄位）。核心看得懂的欄位見 docs/architecture.md「場景的選填欄位」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。
+ * 場景裡的一件物件（內容檔寫的欄位）。常用欄位見 DEVELOPMENT.md 的「改內容」；執行中才加上去的欄位寫在 `types/content-runtime.d.ts`。
  *
  * This interface was referenced by `ContentFiles`'s JSON-Schema
  * via the `definition` "SceneObject".
@@ -309,7 +309,7 @@ export interface SceneObject {
    */
   labelAlways?: boolean;
   /**
-   * 主線的東西：標籤畫在角色之上（Task FX17）
+   * 主線的東西：標籤畫在角色之上
    */
   labelOnTop?: boolean;
   /**
@@ -392,7 +392,7 @@ export interface SceneObject {
    */
   cut?: string;
   /**
-   * 街機點唱機（Task MU1）：打開 `devroom.json` 的 `jukebox`
+   * 街機點唱機：打開 `devroom.json` 的 `jukebox`
    */
   jukebox?: boolean;
   zone?: Rect;
@@ -468,7 +468,7 @@ export interface Toy {
    */
   item?: string;
   /**
-   * 收集冊的種類（FX15 之前的寫法，舊存檔用）
+   * 收集冊的種類（扭蛋、抽籤改用獎池之前的寫法，舊存檔用）
    */
   collect?: string;
   /**
@@ -678,7 +678,7 @@ export interface Credits {
   $schema?: string;
   version: number;
   /**
-   * 遊戲原始碼的網址（「關於」與標題畫面底部的連結，FX28）。空字串或不寫就不顯示連結
+   * 遊戲原始碼的網址（「關於」與標題畫面底部的連結）。空字串或不寫就不顯示連結
    */
   sourceUrl?: string;
   licenses: {
@@ -841,7 +841,7 @@ export interface AudioData {
       [k: string]: string;
     };
     /**
-     * 開場、過場用的一次性音樂片段（MU1，`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。
+     * 開場、過場用的一次性音樂片段（`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。
      */
     cues?: {
       [k: string]: string;
@@ -1234,7 +1234,7 @@ export interface DevroomPage {
   dragon?: string;
 }
 /**
- * 街機點唱機（Task MU1）：落選的自製音樂、被換掉的舊音效，點了播、再點停。不算進「幕後花絮」與落選名冊。
+ * 街機點唱機：落選的自製音樂、被換掉的舊音效，點了播、再點停。不算進「幕後花絮」與落選名冊。
  */
 export interface DevroomJukebox {
   name: string;
@@ -1654,7 +1654,7 @@ export interface MakingData {
       agentHours: number;
       gapMinutes: number;
       /**
-       * 製作者投入（試玩、指揮、決策）的推算時數：主控對話裡使用者訊息間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期
+       * 製作者投入（試玩、指揮、決策）的推算時數：主要對話裡製作者訊息的間隔 ≤ gapHours 算連續，頭尾各加 readMinutes 分鐘閱讀時間；每階段另含沒有對話紀錄的線下時數。不放時段與日期
        */
       maker?: {
         estimated: boolean;
@@ -1901,7 +1901,7 @@ export interface PlazaData {
   };
 }
 /**
- * `shared/data/prizes.json`：獎品池（`prizes.js`、`features/stalls.js`）。鍵是獎池名稱（場景物件 `toy.prize` 引用），`legacy` 是舊存檔的換算（Task FX15）。
+ * `shared/data/prizes.json`：獎品池（`prizes.js`、`features/stalls.js`）。鍵是獎池名稱（場景物件 `toy.prize` 引用），`legacy` 是舊存檔的換算。
  *
  * This interface was referenced by `ContentFiles`'s JSON-Schema
  * via the `definition` "PrizesData".

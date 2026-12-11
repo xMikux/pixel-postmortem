@@ -43,8 +43,8 @@ describe('播哪一版', () => {
     expect(resumeScene(content, { scene: 'proddb' }, () => false)).toBe(content.start.scene);
   });
 
-  it('開場的背景是那個場景的背景（Task FX1：「繼續」不再固定是大廳）', () => {
-    // 房間背景在 public/assets/rooms/（Task RF9）
+  it('開場的背景是那個場景的背景（「繼續」不再固定是大廳）', () => {
+    // 房間背景在 public/assets/rooms/
     expect(introBackground(content, 'lobby')).toBe('/assets/rooms/room-lobby.png');
     expect(introBackground(content, 'defend')).toBe(`/assets/rooms/${content.scenes.defend.bg}.png`);
     expect(introBackground(content, 'plaza')).toBe('/assets/rooms/room-festival.png');

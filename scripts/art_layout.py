@@ -1,4 +1,4 @@
-"""public/assets/ 的資料夾與合圖分組（Task RF9）：art-build.py、hat-build.py、raw3-build.py、art-pack.py、art-clean.py 共用。
+"""public/assets/ 的資料夾與合圖分組：art-build.py、hat-build.py、raw3-build.py、art-pack.py、art-clean.py 共用。
 
 manifest 的鍵（例如 char-dragon、dr-jukebox）不改名；這裡只決定「這張圖放哪個資料夾」與「打包進哪一張合圖」。
 

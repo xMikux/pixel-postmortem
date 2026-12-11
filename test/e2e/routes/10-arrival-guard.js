@@ -1,5 +1,5 @@
 // @ts-check
-// 冒煙路線（FX28 B1）：在神域的下山出口連按兩下，第二下不能在廣場做事（不能抽籤、不能再進門）。
+// 冒煙路線：在神域的下山出口連按兩下，第二下不能在廣場做事（不能抽籤、不能再進門）。
 // 一般／減少動態 × 鍵盤（空白鍵）／滑鼠（點「進入」）／觸控（點「進入」）× 間隔 150、400、800 ms。
 import { check, makeSave, nextFrames, noErrors, openGame, readSaveData, shot, waitDialogue, waitState } from '../harness.js';
 

@@ -1,4 +1,4 @@
-// 用 public/content/schema/ 的 JSON Schema 產生 types/content.d.ts（Task RF5）。
+// 用 public/content/schema/ 的 JSON Schema 產生 types/content.d.ts。
 //   node scripts/content-types.mjs          重新產生
 //   node scripts/content-types.mjs --check  只比對，不一樣就以結束碼 1 結束（test/content/schema.test.js 也會比對）
 // 產生的檔只有內容檔「寫在 JSON 裡」的欄位；執行中才加上去的欄位、合併後的 Content 寫在 types/content-runtime.d.ts。

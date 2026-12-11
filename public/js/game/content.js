@@ -1,12 +1,12 @@
 // @ts-check
 // 讀內容檔（content/index.json ＋ rooms/ 的場景與資料 ＋ shared/ 的共用資料），合併成一份 content，
-// 並提供檢查內容檔用的函式（測試也用它找漏掉的字與壞掉的門）。檔案結構見 docs/architecture.md。
+// 並提供檢查內容檔用的函式（測試也用它找漏掉的字與壞掉的門）。檔案結構見 DEVELOPMENT.md 的「檔案在哪裡」與「改內容」。
 /** @import { Content, Scene, SceneObject } from '../../../types/ctx' */
 import { inWalk, walkRects } from '../engine/world.js';
 import { dist, clampToRect } from '../engine/geom.js';
 import { LANGS, lookup } from '../engine/i18n.js';
 
-/** index.json 裡只給載入器看、不併進 content 的欄位。`$schema` 是給編輯器與測試看的（Task RF5）。 */
+/** index.json 裡只給載入器看、不併進 content 的欄位。`$schema` 是給編輯器與測試看的。 */
 const INDEX_ONLY = new Set(['data', 'rooms', 'i18n', 'credits', '$schema']);
 
 /**
@@ -82,7 +82,7 @@ export function dictionaryPaths(index, lang) {
 }
 
 /**
- * 標題畫面一定要有的字（都在 shared/i18n/<語言>/core.json）。少了這些，畫面只會剩鍵名（CQ1-09）。
+ * 標題畫面一定要有的字（都在 shared/i18n/<語言>/core.json）。少了這些，畫面只會剩鍵名。
  * 只挑開機到標題畫面會用到的幾個當代表：core.json 載不到時這些一起不見。
  */
 export const CORE_KEYS = /** @type {const} */ (['meta.htmlLang', 'game.title', 'ui.loading', 'title.start', 'title.continue', 'title.newGame']);

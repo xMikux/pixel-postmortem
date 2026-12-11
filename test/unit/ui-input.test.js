@@ -1,4 +1,4 @@
-// 介面與輸入修正（試玩回饋第 1、2、4、12、27 項）。
+// 介面與輸入修正（試玩回饋）。
 // 測試環境是 node（沒有 DOM），這裡用一個很小的假 DOM 只模擬用得到的部分。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
@@ -381,8 +381,8 @@ describe('調查按鈕推進對話', () => {
   });
 });
 
-// ── 第 4 項：打字機不先露出上一段的全文 ──
-describe('第 4 項：對話框一打開就從第一個字開始打', () => {
+// ── 打字機不先露出上一段的全文 ──
+describe('對話框一打開就從第一個字開始打', () => {
   const els = () => ({
     root: new FakeElement(), speaker: new FakeElement(), portrait: new FakeElement('img'),
     text: new FakeElement('p'), next: new FakeElement(),
@@ -420,8 +420,8 @@ describe('第 4 項：對話框一打開就從第一個字開始打', () => {
   });
 });
 
-// ── 第 1 項：一個面板只有一個關閉鈕；空白鍵／Esc／點擊都能關 ──
-describe('第 1 項：彩蛋面板只有一個關閉鈕', async () => {
+// ── 一個面板只有一個關閉鈕；空白鍵／Esc／點擊都能關 ──
+describe('彩蛋面板只有一個關閉鈕', async () => {
   const { createSheet } = await import('../../public/js/ui/sheet.js');
 
   it('底下有「關閉」時藏起右上角的關閉鈕，焦點在底下那顆', () => {
@@ -440,7 +440,7 @@ describe('第 1 項：彩蛋面板只有一個關閉鈕', async () => {
     expect($('sheet-foot').children).toHaveLength(1);
   });
 
-  it('底下有按鈕（不管叫什麼，例如設定的「回選單」）右上角的關閉鈕就藏起來；只有右上關閉的面板（地圖）照舊有，換面板時也會再出現（FX26）', () => {
+  it('底下有按鈕（不管叫什麼，例如設定的「回選單」）右上角的關閉鈕就藏起來；只有右上關閉的面板（地圖）照舊有，換面板時也會再出現', () => {
     const i18n = zh();
     const sheet = createSheet(i18n, content);
     sheet.showPanel({ kind: 'egg', title: '彩蛋', nodes: [], buttons: [{ label: i18n.t('ui.close') }] });
@@ -476,8 +476,8 @@ describe('第 1 項：彩蛋面板只有一個關閉鈕', async () => {
   });
 });
 
-// ── 第 2 項：滑鼠點過的 HUD 按鈕不留焦點 ──
-describe('第 2 項：面板關掉後焦點不還給滑鼠點過的 HUD 按鈕', async () => {
+// ── 滑鼠點過的 HUD 按鈕不留焦點 ──
+describe('面板關掉後焦點不還給滑鼠點過的 HUD 按鈕', async () => {
   const { createSheet } = await import('../../public/js/ui/sheet.js');
   const { keyBelongsToControl } = await import('../../public/js/engine/input.js');
 
@@ -525,8 +525,8 @@ describe('第 2 項：面板關掉後焦點不還給滑鼠點過的 HUD 按鈕',
   });
 });
 
-// ── 第 12 項：新道具列 ──
-describe('第 12 項：找到彩蛋時的新道具列', async () => {
+// ── 新道具列 ──
+describe('找到彩蛋時的新道具列', async () => {
   const { unlockList } = await import('../../public/js/game/features/eggs.js');
   const items = content.eggs.items;
   const pick = (...ids) => ids.map((id) => items.find((it) => it.id === id));
@@ -565,8 +565,8 @@ describe('第 12 項：找到彩蛋時的新道具列', async () => {
   });
 });
 
-// ── 第 27 項：沒取名就用角色的預設名 ──
-describe('第 27 項：沒取名時頭上名牌用角色的預設名', async () => {
+// ── 沒取名就用角色的預設名 ──
+describe('沒取名時頭上名牌用角色的預設名', async () => {
   const { playerName } = await import('../../public/js/ui/title.js');
 
   it('每個可選角色（含小龍）中英文都有預設名，而且不重複、不超過暱稱長度', () => {

@@ -1,4 +1,4 @@
-// Task FX26：面板只留一個出口。
+// 面板只留一個出口。
 // 規則（ui/sheet.js 集中處理）：底下有按鈕（或翻頁面板最後一頁自帶的「完成」）→ 右上 ✕ 藏起來；都沒有 → ✕ 是唯一出口。
 // Esc＝最安全的那個出口：只有一顆按鈕時就是它；有好幾顆時是標了 escape 的那顆；沒有按鈕時就是 ✕。
 // 測試環境是 node（沒有 DOM），用一個很小的假 DOM 跑真的 sheet.js，再把真的功能模組（柱子、結論、防線）開的面板丟進去。
@@ -70,7 +70,7 @@ function oneExit(sheet, { bodyExit = false } = {}) {
   expect(sheet.isOpen).toBe(true);
 }
 
-describe('FX26：sheet 內建各種面板，畫面上只有一個關閉出口', () => {
+describe('sheet 內建各種面板，畫面上只有一個關閉出口', () => {
   it('證據卡（showCards）：只有「收進背包」；Esc＝按它，連續兩張都一樣', () => {
     const sheet = createSheet(zh, content);
     const ids = Object.keys(content.cards).slice(0, 2);
@@ -213,7 +213,7 @@ function realCtx(extra = {}) {
   return { ctx, sheet };
 }
 
-describe('FX26：真的功能模組開的面板', () => {
+describe('真的功能模組開的面板', () => {
   it('柱子：只有「知道了」，Esc＝按它', () => {
     const { ctx, sheet } = realCtx();
     const pillar = content.scenes.sanctum.objects.find((o) => o.zt);

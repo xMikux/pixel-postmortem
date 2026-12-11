@@ -18,3 +18,5 @@ export const DENY = Array.isArray(raw.words) ? raw.words : [];
 /** 只用在謝幕名單的單字（姓氏），範圍太寬，不拿來掃全部內容 */
 export const DENY_CREDITS = Array.isArray(raw.creditsOnly) ? raw.creditsOnly : [];
 export const HAS_DENYLIST = DENY.length > 0;
+/** 不能明寫的詞的雜湊：[字數, SHA-256]（課名、學校名、組別編號） */
+export const DENY_HASHED = Array.isArray(raw.hashed) ? raw.hashed.filter((e) => Array.isArray(e) && e.length === 2) : [];

@@ -1,4 +1,4 @@
-// 物件標籤畫哪些（render.js 的 labelsToDraw，Task FX2）：場景可以設「只在靠近時顯示」。
+// 物件標籤畫哪些（render.js 的 labelsToDraw）：場景可以設「只在靠近時顯示」。
 import { describe, expect, it } from 'vitest';
 import { labelsToDraw } from '../../public/js/engine/render.js';
 import { content } from '../helpers/content.js';

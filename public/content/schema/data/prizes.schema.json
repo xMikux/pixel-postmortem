@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "PrizesData",
-  "description": "`shared/data/prizes.json`：獎品池（`prizes.js`、`features/stalls.js`）。鍵是獎池名稱（場景物件 `toy.prize` 引用），`legacy` 是舊存檔的換算（Task FX15）。",
+  "description": "`shared/data/prizes.json`：獎品池（`prizes.js`、`features/stalls.js`）。鍵是獎池名稱（場景物件 `toy.prize` 引用），`legacy` 是舊存檔的換算。",
   "type": "object",
   "additionalProperties": false,
   "required": ["prizes"],

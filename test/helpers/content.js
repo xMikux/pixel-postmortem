@@ -16,7 +16,7 @@ export async function diskFetch(url) {
   }
 }
 
-/** 讀一個 JSON 檔；跟遊戲的載入器一樣拿掉第一行的 `$schema`（Task RF5）。 @param {string} path public/ 底下的路徑 */
+/** 讀一個 JSON 檔；跟遊戲的載入器一樣拿掉第一行的 `$schema`。 @param {string} path public/ 底下的路徑 */
 export function readJson(path) {
   return withoutSchema(JSON.parse(readFileSync(new URL(path, PUBLIC), 'utf8')));
 }

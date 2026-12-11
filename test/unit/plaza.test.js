@@ -138,7 +138,7 @@ describe('計數石', () => {
     const storage = memoryStorage();
     const ctx = fakeCtx({ storage });
     plaza.onStart(ctx);
-    const stone = content.scenes.plaza.objects.find((obj) => obj.plaza === 'monument'); // Task FX17：計數石併進紀念碑
+    const stone = content.scenes.plaza.objects.find((obj) => obj.plaza === 'monument'); // 計數石併進紀念碑
     for (let i = 0; i < 99; i += 1) expect(plaza.onInteract(ctx, stone)).toBe(true);
     expect(JSON.parse(storage.getItem(KEEP_KEY)).stone).toBe(99);
     expect(ctx.getSave().ext.achievements).toBeUndefined();

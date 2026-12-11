@@ -1,4 +1,4 @@
-// Task RF7b：tsconfig.strict.json 的 include 清單跟檔頭的 `// @ts-check` 要一致。
+// tsconfig.strict.json 的 include 清單跟檔頭的 `// @ts-check` 要一致。
 // strict 設定把 checkJs 關掉，只有寫了 `// @ts-check` 的檔會被檢查；
 // 清單裡有、檔頭沒寫 → 那個檔其實沒檢查；檔頭寫了、清單沒有 → 被 import 進來時才檢查，容易漏看。
 import { describe, expect, it } from 'vitest';

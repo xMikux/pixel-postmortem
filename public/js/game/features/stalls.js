@@ -1,13 +1,13 @@
 // @ts-check
-// 大廳與祭典廣場的小玩具裡，會「給你東西」的那幾個（Task FX8，原版 show.json 的 toys）。
+// 大廳與祭典廣場的小玩具裡，會「給你東西」的那幾個（原版 show.json 的 toys）。
 // 冒字、表情、小特效是核心 actions.js 的 playToy 做的；這裡只加上 toy 物件多出來的欄位：
 //   toy.item     撈到東西：從攤位飛到頭上，之後舉著 HOLD_MS。toy.win 列出哪幾句才算撈到，沒寫就每次都有
-//   toy.prize    跟 toy.item 一樣飛到頭上，但從獎池（content.prizes.<名稱>，js/prizes.js）照權重抽一個（Task FX12：撈金魚、射擊攤）。
+//   toy.prize    跟 toy.item 一樣飛到頭上，但從獎池（content.prizes.<名稱>，js/prizes.js）照權重抽一個（撈金魚、射擊攤）。
 //                toy.win 一樣決定哪幾句才算拿到；toy.jackpot 列出大獎的那幾句（只抽 jackpot 的品項）。拿過的存在 ext.stalls.prizes
-//                Task FX15：扭蛋（8 種，「卡住了」那句不在 toy.win 裡）、抽籤（10 種，品項沒有 sprite，只出提示）也改用獎池
+//                扭蛋（8 種，「卡住了」那句不在 toy.win 裡）、抽籤（10 種，品項沒有 sprite，只出提示）也改用獎池
 //   toy.hat      頭上頂一個東西 HOLD_MS（販賣機的罐子 hat-can），跟 features/eggs.js 的罐子一樣
 //   toy.anim     物件自己播一次動畫（大廳補給箱的 chest-peek）
-//   toy.collect  收集抽到的是第幾句，存在 ext.stalls.collected，全部抽過提示一次（FX15 起場景裡沒有用到；舊存檔的扭蛋、抽籤由 prizes.js 的 savedPrizes 換算）
+//   toy.collect  收集抽到的是第幾句，存在 ext.stalls.collected，全部抽過提示一次（扭蛋、抽籤改用獎池之後場景裡沒有用到；舊存檔的扭蛋、抽籤由 prizes.js 的 savedPrizes 換算）
 // 規則是純函式（下面 export 的），掛鉤只做接線。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -81,7 +81,7 @@ export function flyPoint(from, to, t, arc) {
   };
 }
 
-/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組，Task FX12）。壞掉的欄位用預設值。 @param {any} data */
+/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組）。壞掉的欄位用預設值。 @param {any} data */
 export function loadStalls(data) {
   /** @type {Record<string, number[]>} */
   const collected = {};
@@ -185,7 +185,7 @@ export default defineFeature({
   onStart(ctx) {
     const raw = ctx.featureData(DATA_ID);
     st.state = loadStalls(raw);
-    st.state.prizes = savedPrizes(ctx.content, raw); // 舊存檔的扭蛋、抽籤（toy.collect）算成拿過（Task FX15）
+    st.state.prizes = savedPrizes(ctx.content, raw); // 舊存檔的扭蛋、抽籤（toy.collect）算成拿過
     st.hold = null;
     st.fly = null;
     st.anim = null;

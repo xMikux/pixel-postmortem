@@ -1,6 +1,6 @@
 // @ts-check
-// 功能模組的掛載點（核心；純函式，不碰 DOM。Task RF7 從 features/ 搬出來，核心不能 import features/）：依模組自己宣告的順序（first／last、order.after／before）呼叫掛鉤，
-// 宣告了 scenes 的掛鉤只在那些場景呼叫。每個掛鉤的意思與呼叫時機寫在 docs/architecture.md；型別在 types/feature.d.ts。
+// 功能模組的掛載點（核心；純函式，不碰 DOM。放在 game/ 而不是 features/，因為核心不能 import features/）：依模組自己宣告的順序（first／last、order.after／before）呼叫掛鉤，
+// 宣告了 scenes 的掛鉤只在那些場景呼叫。每個掛鉤的意思、呼叫時機與型別在 types/feature.d.ts 的 Hooks。
 /** @import { Ctx } from '../../../types/ctx' */
 /** @import { ClaimHook, EmitHook, Feature, HookArgs, HookKinds, PipeHook, PipeRest, PipeValue, SceneHook, TakeoverHook } from '../../../types/feature' */
 

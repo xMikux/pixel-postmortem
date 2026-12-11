@@ -1,5 +1,5 @@
 // @ts-check
-// 冒煙路線（CQ1-03）：圖檔清單（manifest）晚 1.8 秒才回來，這段時間在標題畫面連按，只能進場一次。
+// 冒煙路線：圖檔清單（manifest）晚 1.8 秒才回來，這段時間在標題畫面連按，只能進場一次。
 // 「繼續」連按兩下、「開始」再按「繼續」；跟只按一下的同一種情況比：開場只出現一次、存檔寫入次數一樣。
 import { SAVE_KEY, blockAnalytics, check, makeSave, noErrors } from '../harness.js';
 

@@ -1,4 +1,4 @@
-// 換你防守的進度（ext.defend）只有一套解讀（Task CQ-B，CQ1-04）。
+// 換你防守的進度（ext.defend）只有一套解讀。
 // test/fixtures/defense-summary.json 是改之前（defense.js 的 cleanDefense、achievements.js 的 triedCombos／lastBuilt／wallsDone 各讀各的）
 // 用同一批存檔算出來的摘要：每份存檔讀出來的防線、試過的組合、補牆進度、成就與神域反思。
 // 範例存檔（test/fixtures/saves/、test/fixtures/defense/v*.json，遊戲寫過的格式）改完要一模一樣；
@@ -67,7 +67,7 @@ describe('改前摘要：遊戲寫過的存檔讀出來完全一樣', () => {
  * - 重複：同一道防線寫兩次，以前神域會列兩次。
  * - 正式欄位 built 是陣列時以它為準：以前成就讀者會略過沒蓋滿的 built、改讀別名，防守房間卻顯示 built，兩邊不一致。
  * - 牆：三道牆的 id 都蓋滿、旁邊多一個不是牆的數字，以前防守房間算蓋完、成就算沒蓋完。
- * - 小成就（feats.js，CQ-B2）：以前直接讀 ext.defend.tried 的原始字串，亂序的鍵（"m4+m1+m5"）、物件形式、別名欄位都讀不到；
+ * - 小成就（feats.js）：以前直接讀 ext.defend.tried 的原始字串，亂序的鍵（"m4+m1+m5"）、物件形式、別名欄位都讀不到；
  *   現在跟成就、收集頁一樣經過 readDefense，所以這四個案例的「第一次就選對」「蓋過 12/8 那天的三道」跟其他讀者一致。
  * @type {Record<string, Partial<ReturnType<typeof summary>>>}
  */
@@ -97,7 +97,7 @@ describe('舊欄位案例：成就、收集頁、神域、小成就讀到的跟�
     expect(data.walls.every((w) => room.walls[w.id] >= w.total)).toBe(rest.wallsDone);
   });
 
-  it('CQ1 報告的最小案例：last／history 現在防守房間也讀得到', () => {
+  it('程式審查找到的最小案例：last／history 現在防守房間也讀得到', () => {
     expect(readDefense(data, { last: ['m1', 'm2', 'm3'], history: ['m1+m2+m3'] })).toMatchObject({ built: ['m1', 'm2', 'm3'], tried: ['m1+m2+m3'] });
   });
 });
@@ -151,8 +151,8 @@ describe('寫回去：只換正式欄位，看不懂的資料留著', () => {
   });
 });
 
-describe('CQ-B2：組合鍵與牆的寫回', () => {
-  it('B-R-06：措施 id 有連字號時，正式組合鍵寫出去讀得回來（writeDefense → 存檔 → readDefense）', () => {
+describe('組合鍵與牆的寫回', () => {
+  it('措施 id 有連字號時，正式組合鍵寫出去讀得回來（writeDefense → 存檔 → readDefense）', () => {
     const rules = { measures: ['wall-a', 'wall-b', 'wall-c', 'wall-d'], limit: 3, walls: [] };
     const key = comboKey(rules, ['wall-c', 'wall-a', 'wall-b']);
     expect(key).toBe('wall-a+wall-b+wall-c');
@@ -163,17 +163,17 @@ describe('CQ-B2：組合鍵與牆的寫回', () => {
     expect(parseCombo(rules, 'wall-a+wall-b')).toBeNull();
   });
 
-  it('B-R-06：舊欄位照樣用寬鬆的分割（m1…m6）', () => {
+  it('舊欄位照樣用寬鬆的分割（m1…m6）', () => {
     expect(parseCombo(data, 'm5,m4,m1')).toEqual(['m1', 'm4', 'm5']);
     expect(parseCombo(data, 'm1 m4 m5')).toEqual(['m1', 'm4', 'm5']);
     expect(parseCombo(data, 'm4+m1+m5')).toEqual(['m1', 'm4', 'm5']);
     expect(parseCombo(data, 'm1+m4')).toBeNull();
   });
 
-  it('B-R-07：舊式的牆陣列第一次寫回就整欄換成牆 id 物件（陣列裡的元素不保留），其他欄位照樣留著', () => {
+  it('舊式的牆陣列第一次寫回就整欄換成牆 id 物件（陣列裡的元素不保留），其他欄位照樣留著', () => {
     const raw = { walls: [200, 200, 200, { future: true }], futureField: 'keep' };
     const written = writeDefense(raw, readDefense(data, raw));
-    // 有一項不是數字，D1 的「都蓋滿」不成立，三道牆照起始值算；陣列本身（含 { future: true }）不留
+    // 有一項不是數字，舊規則的「都蓋滿」不成立，三道牆照起始值算；陣列本身（含 { future: true }）不留
     expect(written.walls).toEqual(Object.fromEntries(data.walls.map((w) => [w.id, w.start])));
     expect(written.futureField).toBe('keep');
     // 全是到頂的數字：讀成蓋滿，寫回的物件也是蓋滿

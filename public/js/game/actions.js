@@ -70,7 +70,7 @@ export function createActions(ctx) {
   /** 調查（或說話、進門）。 @param {SceneObject | null} obj */
   function interact(obj) {
     if (!obj || ctx.busy || ctx.dialog.open || sheet.isOpen) return;
-    if (ctx.arrivalGuarded?.()) return; // 剛換完場景、還沒動過：連按的第二下不算（FX28 B1）
+    if (ctx.arrivalGuarded?.()) return; // 剛換完場景、還沒動過：連按的第二下不算
     // 會走到對話框的物件（門、一般物件）內容裡都有 label 與 lines
     const label = /** @type {string} */ (obj.label);
     const keys = /** @type {string[]} */ (obj.lines);
@@ -92,7 +92,7 @@ export function createActions(ctx) {
       return;
     }
 
-    // 小玩具（toy、cycle）：冒一句字＋表情＋小特效，不開對話框（原版的表現，Task FX8）
+    // 小玩具（toy、cycle）：冒一句字＋表情＋小特效，不開對話框（原版的表現）
     if (isToy(obj)) {
       playToy(obj, now);
       return;

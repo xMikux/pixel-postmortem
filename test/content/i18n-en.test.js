@@ -58,7 +58,7 @@ describe('英文字典：英文字典的機械規則', () => {
   });
 });
 
-describe('英文字典：結果句的列舉（J6）', () => {
+describe('英文字典：結果句的列舉', () => {
   it('英文三項以上加序列逗號，兩項用 and；繁中照舊用逗號', () => {
     const parts = ['blocked 2', 'limited 1', 'left 2 undefended'];
     expect(joinList(parts, en['defense.sum.sep'], en['defense.sum.lastSep'])).toBe('blocked 2, limited 1, and left 2 undefended');

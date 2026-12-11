@@ -1,4 +1,4 @@
-// 功能模組資料靠近上限（EXT_MAX_CHARS）時，存檔不能整份丟掉一個模組（Task CQ-B2，B-R-02）。
+// 功能模組資料靠近上限（EXT_MAX_CHARS）時，存檔不能整份丟掉一個模組。
 // fixture：test/fixtures/defense-limit/v4-defend-near-limit.json——ext.defend 的 JSON 剛好 3,999 字，有正式進度（蓋好 m1、m4、m5，
 // 試過 m1+m4+m5，wall-98 蓋到 150）與看不懂的欄位 futureField；旁邊還有 ext.eggs 與不認得的 ext.future-mod。
 // 防守房間第一次寫回會補上另外兩道牆（writeDefense），拆掉 m5 之後是 4,022 字，超過上限。
@@ -74,7 +74,7 @@ describe('fixture 靠近上限', () => {
   });
 });
 
-describe('B-R-02：防守資料合併後存不下', () => {
+describe('防守資料合併後存不下', () => {
   beforeEach(() => {
     vi.stubGlobal('document', { createElement: fakeNode });
     vi.stubGlobal('performance', { now: () => 1000 });
@@ -131,7 +131,7 @@ describe('B-R-02：防守資料合併後存不下', () => {
   });
 });
 
-describe('B-R-02：存檔這一層（每個模組都適用）', () => {
+describe('存檔這一層（每個模組都適用）', () => {
   const base = /** @type {import('../../public/js/game/save.js').SaveData} */ ({
     lang: 'zh-TW', scene: 'lobby', pos: null, inspected: [], kind: 'robot', name: '', cards: [], ext: { eggs: { found: ['cat'] }, plaza: { run: { ms: 5 } } },
   });

@@ -1,4 +1,4 @@
-// 小龍吃謊言（Task FX7b）：內容、規則、掛鉤。
+// 小龍吃謊言：內容、規則、掛鉤。
 import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { readFileSync } from 'node:fs';
@@ -72,7 +72,7 @@ describe('lies.json 內容', () => {
     }
   });
 
-  it('間距（common.md 最後一條）：跟每個可互動物件的點選中心 ≥ 52 px；鍵盤 ≥ 70%、點選 ≥ 90%（AU1 的算法）', () => {
+  it('間距：跟每個可互動物件的點選中心 ≥ 52 px；鍵盤 ≥ 70%、點選 ≥ 90%（間距檢查的算法）', () => {
     const report = [];
     for (const item of data.items) {
       const scene = content.scenes[item.scene];
@@ -115,7 +115,7 @@ describe('lies.json 內容', () => {
     if (process.env.LIES_REPORT) console.log(report.join('\n'));
   });
 
-  it('謊言用 lie-* 的圖、真相用 truth.png（Task FX9），都在 manifest 裡', () => {
+  it('謊言用 lie-* 的圖、真相用 truth.png，都在 manifest 裡', () => {
     for (const item of data.items) {
       if (item.kind === 'lie') expect(item.sprite).toMatch(/^lie-/);
       else expect(item.sprite).toBe('truth');
@@ -197,7 +197,7 @@ describe('規則（js/lies.js）', () => {
     const truth = L.snackObject(items[1]);
     expect(truth).toMatchObject({ snackKind: 'truth', sprite: 'none' }); // 沒給圖：程式畫
     expect(truth.dragon).toBeUndefined();
-    expect(L.snackObject({ ...items[1], sprite: 'truth' }).sprite).toBe('truth'); // 有圖就用圖（Task FX9）
+    expect(L.snackObject({ ...items[1], sprite: 'truth' }).sprite).toBe('truth'); // 有圖就用圖
   });
 
   it('減少動態效果：不飄、不哭', () => {
@@ -303,7 +303,7 @@ describe('掛鉤（假的 ctx）', () => {
   });
 });
 
-describe('Task FX9：紀錄頁沒去過的場景寫「？？？」', () => {
+describe('紀錄頁沒去過的場景寫「？？？」', () => {
   const list = [
     { id: 'a', kind: 'lie', scene: 'cache' },
     { id: 'b', kind: 'truth', scene: 'plaza' },

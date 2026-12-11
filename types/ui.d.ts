@@ -41,7 +41,7 @@ export interface HudApi {
   /** 場景上的浮字（世界座標）；同一點連續冒的會疊高 */
   addFloat(x: number, y: number, text: string, color?: string): void;
   clearFloats(): void;
-  /** 鏡頭要跟的點；null＝跟著玩家（Task FX1） */
+  /** 鏡頭要跟的點；null＝跟著玩家 */
   cameraTarget: Vec | null;
 }
 
@@ -57,7 +57,7 @@ export interface ActionsApi {
   afterRoomCards(fresh: string[]): void;
   /** 調查（或說話、進門） */
   interact(obj: SceneObject | null): void;
-  /** 小玩具：冒字、表情、小特效（Task FX8） */
+  /** 小玩具：冒字、表情、小特效 */
   playToy(obj: SceneObject, now?: number): { index: number, text: string } | null;
 }
 
@@ -76,7 +76,7 @@ export interface TravelApi {
   travel(sceneId: string, pos: Vec, then?: () => void): Promise<void>;
   /** 第一次走進有 enterLines 的場景說一段話 */
   maybeEnterLines(): void;
-  /** 剛換完場景、角色還沒動過時，不接受調查（連按兩下的第二下不在新場景做事；FX28 B1） */
+  /** 剛換完場景、角色還沒動過時，不接受調查（連按兩下的第二下不在新場景做事） */
   arrivalGuarded(now?: number): boolean;
 }
 

@@ -244,7 +244,7 @@ export function pickObject(pt, objects, tapRadius, heightOf) {
   for (const obj of objects) {
     if (!isInteractable(obj)) continue;
     const h = heightOf(obj);
-    // 選填的 hitRect [x, y, 寬, 高]：背景上畫好的東西（例如廣場的金魚盆），點在框裡就算點到（距離當 0，Task FX8）
+    // 選填的 hitRect [x, y, 寬, 高]：背景上畫好的東西（例如廣場的金魚盆），點在框裡就算點到（距離當 0）
     const d = Array.isArray(obj.hitRect) && inRectInclusive(pt, obj.hitRect) ? 0 : dist(pt, [obj.x, obj.y - h / 2]);
     if (d <= tapRadius && d < bestDist) {
       best = obj;

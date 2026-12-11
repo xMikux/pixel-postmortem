@@ -1,5 +1,5 @@
 // @ts-check
-// FX28 B1：換完場景、角色還沒動過的那一下不接受調查（減少動態時從神域連按兩下下山，第二下不能在廣場抽籤）。
+// 換完場景、角色還沒動過的那一下不接受調查（減少動態時從神域連按兩下下山，第二下不能在廣場抽籤）。
 import { describe, expect, it, vi } from 'vitest';
 import { ARRIVAL_GUARD_MS, arrivalGuarded, createTravel } from '../../public/js/game/travel.js';
 import { createRegistry } from '../../public/js/game/registry.js';

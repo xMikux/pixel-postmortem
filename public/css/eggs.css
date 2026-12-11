@@ -23,7 +23,7 @@
 .egg-item.is-worn { background: var(--navy); box-shadow: inset 0 0 0 2px var(--gold); }
 .egg-item.is-worn span { color: var(--gold); }
 
-/* 找到彩蛋時的新道具列（試玩回饋第 12 項）：標題一次、每樣一格（圖示＋名稱）、最後一句怎麼換 */
+/* 找到彩蛋時的新道具列（試玩回饋）：標題一次、每樣一格（圖示＋名稱）、最後一句怎麼換 */
 .egg-unlocks { display: grid; gap: 6px; padding: 10px 12px; background: var(--navy); box-shadow: inset 4px 0 0 var(--lime); }
 .egg-unlocks-head { margin: 0; color: var(--lime); font-size: 15px; font-weight: normal; }
 .egg-unlock-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
@@ -36,7 +36,7 @@
 .ev-card.egg-title { box-shadow: inset 4px 0 0 var(--gold); background: var(--navy); }
 .egg-found { display: grid; gap: 10px; }
 
-/* Task FX18：找到彩蛋時右上角的小提示（跟核心中間上方的 #toast 分開） */
+/* 找到彩蛋時右上角的小提示（跟核心中間上方的 #toast 分開） */
 #egg-toast {
   position: absolute;
   top: var(--toast-top, 96px);
@@ -52,10 +52,10 @@
   pointer-events: none;
 }
 #app.is-whole #egg-toast { top: calc(60px + 100px * var(--k, 1)); }
-#app.is-whole:not(.has-replay-hud) #egg-toast { top: calc(60px + 8px); } /* 跟 #toast 同一個位置（FX28 T3a #3） */
+#app.is-whole:not(.has-replay-hud) #egg-toast { top: calc(60px + 8px); } /* 跟 #toast 同一個位置 */
 @media (max-width: 520px) { #egg-toast { max-width: calc(100% - 20px); left: 10px; right: 10px; top: 10px; } }
 
-/* Task FX18：圖鑑的格子點開看內文；只有小龍拿得到的那一格摺起來 */
+/* 圖鑑的格子點開看內文；只有小龍拿得到的那一格摺起來 */
 .egg-tap { color: var(--mist); font-size: 13px; }
 .egg-detail > summary { cursor: pointer; list-style: none; }
 .egg-detail > summary::-webkit-details-marker { display: none; }

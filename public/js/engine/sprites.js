@@ -1,5 +1,5 @@
 // @ts-check
-// 從 zeabur-rpg 的 public/js/sprites.js 原樣複製。Task RF9 加上合圖（atlas）：manifest 的條目有 atlas、frame 時，
+// 從 zeabur-rpg 的 public/js/sprites.js 原樣複製，之後加上合圖（atlas）：manifest 的條目有 atlas、frame 時，
 // 從 public/assets/atlas/<名字>.json（TexturePacker／Aseprite 的 JSON Hash）找格子，切成跟原本單張圖一樣大小的 canvas。
 /**
  * @param {unknown} value @returns {string | undefined}

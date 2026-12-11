@@ -1,5 +1,5 @@
 // @ts-check
-// 功能模組：開發者的小房間（場景 devroom，Task DR-2；Task FX7a 重做；Task RF6a 拆成 features/devroom/ 資料夾）。
+// 功能模組：開發者的小房間（場景 devroom；各部分拆在 features/devroom/ 資料夾）。
 // 這個檔只是入口：預設匯出小房間的模組（id devroom），另外匯出祭典廣場的後台門（door，id devroom-door）。
 // - 祭典廣場的後台門（objects 掛鉤動態加，不改 plaza.json）：謝幕（成就 finale）之前什麼都沒有；
 //   謝幕之後，左邊那座石燈籠的火光會偶爾晃一下；調查兩座燈籠中間那塊鬆掉的石板，才會露出門（記在 game.inspected 的 devroom/door-found）。
@@ -10,7 +10,7 @@
 // - 衣櫃（製作者自己做的 128 px 造型）、草稿本、突出來的書、施工藍圖。
 // - 小龍的角落（窩、亮晶晶、糖果罐；小龍玩家在窩上停 3 秒會打盹）；不是小龍的玩家會看到小龍在房間裡走來走去。
 // - 四隻謊言小生物：在地板上飄；一般玩家點了冒出謊話、哭著飄開，再點一次看到真相；小龍玩家點了就吃掉。
-// 規則（純函式）在 js/devroom.js；水晶球的製作紀錄面板在 devroom-making.js（DR-4），用動態 import 載入。
+// 規則（純函式）在 js/devroom.js；水晶球的製作紀錄面板在 devroom-making.js，用動態 import 載入。
 // 存檔：看過的展示物件記在 game.inspected（devroom/<id>）；吃掉的謊言、抽過的紙團、找到的不同、木箱的順序與出來過的、
 // 換上的衣服記在 ext.devroom。
 //

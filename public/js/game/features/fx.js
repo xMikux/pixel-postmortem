@@ -1,7 +1,7 @@
 // @ts-check
 // 功能模組：粒子與特效。氣氛粒子（每個場景一種，會對玩家反應）、互動特效（走路揚塵、調查閃光、拿到證據卡、
 // 重播開始與結束、小遊戲過關／失敗、開門）。「特效」設定（自動、關、少、標準、多）的按鈕由這個模組的 `settings` 掛鉤
-// 加進 panels.js 的設定面板（Task RF7，標題畫面與遊戲中選單共用），按下去呼叫這裡匯出的 setFxChoice。
+// 加進 panels.js 的設定面板（標題畫面與遊戲中選單共用），按下去呼叫這裡匯出的 setFxChoice。
 // 這個檔只做接線：粒子在 fx-engine.js，等級的規則在 fx-level.js，數值在 content/shared/data/fx.json。
 // 宣告 first（排在所有模組前面），這樣重播接手的調查它也看得到（onInteract 一律回傳 false，不搶別人的）。
 /** @import { Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */

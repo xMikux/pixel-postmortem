@@ -1,5 +1,5 @@
 // @ts-check
-// 鍵盤操作（FX28 B5、B6）：面板開著時 Tab 在面板裡繞圈；標題畫面的角色格是標準 radiogroup，方向鍵換角色。
+// 鍵盤操作：面板開著時 Tab 在面板裡繞圈；標題畫面的角色格是標準 radiogroup，方向鍵換角色。
 import { describe, expect, it } from 'vitest';
 import { trapIndex } from '../../public/js/ui/sheet.js';
 import { radioStep } from '../../public/js/ui/title.js';

@@ -43,10 +43,10 @@ describe('event1208.json：數字', () => {
     expect(event.travelers).toBe(content.plaza.travelers);
     expect(event.taps).toBe(content.plaza.stoneStart);
     expect(event.minutes).toBe(content.plaza.fastMinutes);
-    expect(event.eggKinds).toBe(content.eggs.dayKinds); // Task FX6：公開版的圖鑑變 59 格，那天的 52 種另外記在 dayKinds
+    expect(event.eggKinds).toBe(content.eggs.dayKinds); // 公開版的圖鑑變 59 格，那天的 52 種另外記在 dayKinds
     expect(event.top[0].eggs).toBe(content.eggs.titleAt);
     expect(zh.plaza.monument.l1).toContain(String(event.travelers));
-    expect(zh.plaza.monument.count).toContain(formatCount(event.taps)); // Task FX17：計數石併進紀念碑
+    expect(zh.plaza.monument.count).toContain(formatCount(event.taps)); // 計數石併進紀念碑
   });
 
   it('自己對得起來（checkEvent 沒有問題）', () => {
@@ -106,7 +106,7 @@ describe('event1208.json：數字', () => {
 });
 
 describe('event1208.json：對得上公開版', () => {
-  it('每個彩蛋 id 都在公開版的 eggs.json；FX6 放回 team、teamend、or7、conn 之後沒有 gone 了（Task FX9）', () => {
+  it('每個彩蛋 id 都在公開版的 eggs.json；放回 team、teamend、or7、conn 之後沒有 gone 了', () => {
     const ids = new Set(eggList(content).map((e) => e.id));
     const used = event.eggs.filter((e) => e.id).map((e) => e.id);
     for (const id of used) expect(ids.has(id), id).toBe(true);
@@ -295,7 +295,7 @@ describe('接線', () => {
   }
 
   it('模組在清單裡，而且排在 plaza 之前（看得到紀念碑與計數石的調查）', () => {
-    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order，Task RF4）
+    const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids).toContain(EVENT_ID);
     expect(ids.indexOf(EVENT_ID)).toBeLessThan(ids.indexOf('plaza'));
     expect(feature.id).toBe(EVENT_ID);
@@ -358,7 +358,7 @@ describe('接線', () => {
     expect(seen.toasts).toEqual([]);
   });
 
-  it('紀念碑第二次以後（已經調查過）不提示（Task FX17：只在第一次）', () => {
+  it('紀念碑第二次以後（已經調查過）不提示（只在第一次）', () => {
     const ctx = fakeCtx();
     ctx.game.inspected.add('plaza/monument');
     feature.onStart(ctx);
@@ -373,7 +373,7 @@ describe('接線', () => {
   });
 });
 
-describe('英文場景名統一（Task FX1）', () => {
+describe('英文場景名統一', () => {
   it('路由快取在英文一律叫「Routing Cache」（場景名、圖鑑、12/8 紀錄）', () => {
     const en = JSON.stringify(dicts.en);
     expect(en).not.toContain('Route Cache');

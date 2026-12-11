@@ -1,5 +1,5 @@
 // @ts-check
-// 畫氣氛粒子（含煙火升空的那顆），再接著畫同一層的特效粒子（Task RF6c 從 fx-engine.js 拆出來）。
+// 畫氣氛粒子（含煙火升空的那顆），再接著畫同一層的特效粒子（從 fx-engine.js 拆出來）。
 
 /** @import { Fx } from './state.js' */
 import { drawBursts, paint } from './draw-bursts.js';

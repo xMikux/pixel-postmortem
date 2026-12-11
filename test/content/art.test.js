@@ -1,4 +1,4 @@
-// Task G：art/raw3 的新圖有沒有接好（manifest 條目、連續圖的格數與尺寸、場景用到的圖、圖示的樣式檔）。
+// art/raw3 的新圖有沒有接好（manifest 條目、連續圖的格數與尺寸、場景用到的圖、圖示的樣式檔）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseManifestEntry } from '../../public/js/engine/sprites.js';

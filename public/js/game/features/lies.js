@@ -1,5 +1,5 @@
 // @ts-check
-// 功能模組：小龍吃謊言（Task FX7b，試玩回饋第 24 項）。
+// 功能模組：小龍吃謊言（試玩回饋）。
 // - 只有小龍玩家（暱稱 Efina）看得到：一路上的幾個場景冒出謊言小生物（lie-*.png，飄浮、偶爾哭哭）和幾顆發亮的真相。
 // - 謊言＝事件裡被證明是錯的說法或假設；吃下去甜甜的，再說出後來被推翻的事實。真相吃下去很苦，但會說出那個真相。
 // - 吃掉的存在 ext.dragon.eaten；背包多一頁「吃過的謊言」；全部吃完解開成就 dragon-snacks。
@@ -110,7 +110,7 @@ function drawTruth(g, cx, cy, u, now, phase, reduced, scale = 1, img = null) {
 }
 
 /**
- * 沒有圖時程式畫的白色小球（FX7b 原本的畫法）。
+ * 沒有圖時程式畫的白色小球（原本的畫法）。
  * @param {CanvasRenderingContext2D} g @param {number} cx @param {number} cy @param {number} u @param {number} r @param {number} scale
  */
 function drawTruthBall(g, cx, cy, u, r, scale) {
@@ -174,7 +174,7 @@ function bubble(g, text, cx, bottom, s, { maxW = 150, tail = true, bg = COLORS.p
 function drawTruthSnack(ctx, g, obj, { wx, wy, u }, now, phase, reduced, bob) {
   const img = obj.sprite && obj.sprite !== 'none' ? ctx.sprites?.frame?.(obj.sprite, 0) : null;
   if (img) {
-    // 真相的圖（truth.png，Task FX9）：底邊離地 2 px 上下飄，外面一圈淡淡的光、四顆小亮點照舊
+    // 真相的圖（truth.png）：底邊離地 2 px 上下飄，外面一圈淡淡的光、四顆小亮點照舊
     drawTruth(g, Math.round(wx(obj.x)), Math.round(wy(obj.y - img.sh / 2 - bob - 2)), u, now, phase, reduced, 1, img);
     obj.top = obj.y - img.sh - bob - 2;
   } else {
@@ -313,14 +313,14 @@ function renderRecord(ctx, body) {
     const box = el('article', `ev-card is-egg${row.eaten ? '' : ' is-missing'}`);
     box.dataset.lie = row.id;
     if (row.eaten) {
-      // 標點放在 i18n（英文用半形；Task FX10 N4）
+      // 標點放在 i18n（英文用半形）
       const head = t('lies.head', { kind: t(`lies.kind.${row.kind}`), taste: t(`lies.taste.${row.kind}`) });
       box.append(el('h3', '', row.kind === 'lie' ? t('lies.headClaim', { head, claim: t(`lies.item.${row.id}.claim`) }) : head));
       box.append(el('p', '', t(`lies.item.${row.id}.fact`)));
     } else {
       const scene = content.scenes?.[row.scene];
       box.append(el('h3', '', t('ui.cardMissing')));
-      // 還沒去過的場景不說名字（Task FX9，跟彩蛋圖鑑一樣）
+      // 還沒去過的場景不說名字（跟彩蛋圖鑑一樣）
       const name = scene && known.has(row.scene) ? t(scene.name) : t('lies.unknownScene');
       box.append(el('span', 'ev-room', t('lies.missing', { scene: name })));
     }
@@ -341,7 +341,7 @@ export default defineFeature({
     S.eating = [];
   },
 
-  /** 小龍到過有謊言的場景：記一個旗標，紀錄頁才寫得出場景名（Task FX9）。 @param {Ctx} ctx @param {{ sceneId: string }} info */
+  /** 小龍到過有謊言的場景：記一個旗標，紀錄頁才寫得出場景名。 @param {Ctx} ctx @param {{ sceneId: string }} info */
   onEnterScene(ctx, { sceneId }) {
     if (!ctx.content.lies || !isDragon(ctx) || !items(ctx).some((/** @type {any} */ it) => it.scene === sceneId)) return;
     const flag = L.seenFlag(sceneId);

@@ -1,4 +1,4 @@
-// Task FX24：成就提示不要蓋住畫面上的字。面板開著先排隊、關掉才出現；連續解開照順序；
+// 成就提示不要蓋住畫面上的字。面板開著先排隊、關掉才出現；連續解開照順序；
 // 頂部提示條先出完；提示往下挪的算法；浮字夾在畫面內（系統管理員那句台詞不會被右邊切掉）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import achievements, {

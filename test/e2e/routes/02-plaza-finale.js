@@ -169,7 +169,7 @@ export default {
         title = (await page.locator('#sheet-title').textContent()) ?? '';
         if (i === 2) {
           await shot(page, outDir, 'plaza-04-credits');
-          check(!(await page.locator('#ach-toast').isVisible()), '謝幕卡片開著時成就提示不該出現（Task FX24）');
+          check(!(await page.locator('#ach-toast').isVisible()), '謝幕卡片開著時成就提示不該出現');
         }
         await nextSheetPage(page);
       }

@@ -14,7 +14,7 @@ import { cardOrder, roomSolved } from '../progress.js';
 export const SCENE = 'causes';
 const FLAG_REVEALED = 'causes/revealed';
 
-// 展示台上的字牌位置（相對台子的腳底 y，世界像素；Task FX4）。
+// 展示台上的字牌位置（相對台子的腳底 y，世界像素）。
 // 台座圖 48×48，看得到的部分在 y−41..y−8；正面（深紫的圓柱）在 y−24..y−12。
 // 面對台子時 render.js 在圖的上緣（y−48）再往上 5..11 畫金色箭頭，也就是 y−59..y−53（上下晃 ±1.5）。
 /** 編號：台座正面中間。 */
@@ -107,7 +107,7 @@ function state(ctx) {
 
 /** @param {Ctx} ctx @param {Record<string, string>} placed */
 function saveState(ctx, placed) {
-  ctx.setFeatureData('causes', { placed, wrong: ctx.featureData('causes')?.wrong ?? 0 }); // wrong：放錯幾次（成就 causes-perfect，Task ACH2）
+  ctx.setFeatureData('causes', { placed, wrong: ctx.featureData('causes')?.wrong ?? 0 }); // wrong：放錯幾次（成就 causes-perfect）
 }
 
 /** @param {Ctx} ctx @param {number} n */
@@ -115,7 +115,7 @@ const causeTitle = (ctx, n) => ctx.t(`scene.causes.cause${n}.title`);
 /** @param {Ctx} ctx @param {string} id */
 const cardTitle = (ctx, id) => ctx.t(ctx.content.cards[id].title);
 
-/** 左邊告示的小字（`causes.impactBig.s<n>`）與右邊「官方沒公布的」（`causes.impactList.i<n>`）各幾條（Task FX22）。 */
+/** 左邊告示的小字（`causes.impactBig.s<n>`）與右邊「官方沒公布的」（`causes.impactList.i<n>`）各幾條。 */
 export const IMPACT_SMALL = [1, 2, 3];
 export const IMPACT_UNDISCLOSED = [1, 2, 3];
 
@@ -131,7 +131,7 @@ function showImpact(ctx, which) {
       item.append(el('strong', 'rv-big-n', t(`causes.impactBig.n${i}`)), el('span', 'rv-big-label', t(`causes.impactBig.l${i}`)));
       big.append(item);
     }
-    // Task FX22（R7）：左邊只放公布的大數字（小字是同一類的數字與個資法），右邊只放官方沒公布的；兩塊不重複
+    // 左邊只放公布的大數字（小字是同一類的數字與個資法），右邊只放官方沒公布的；兩塊不重複
     const small = el('ul', 'rv-list');
     for (const i of IMPACT_SMALL) small.append(el('li', '', t(`causes.impactBig.s${i}`)));
     nodes.push(big, small);
@@ -209,7 +209,7 @@ export function tryPlace(ctx, n, cardId) {
     ctx.say([t('causes.placedOn', { n: /** @type {number} */ (res.on) })], label);
     return;
   }
-  if (res.result === 'wrong') ctx.setFeatureData('causes', { placed: before, wrong: (ctx.featureData('causes')?.wrong ?? 0) + 1 }); // Task ACH2
+  if (res.result === 'wrong') ctx.setFeatureData('causes', { placed: before, wrong: (ctx.featureData('causes')?.wrong ?? 0) + 1 });
   const lines = [t('causes.wrong', { card: cardTitle(ctx, cardId), title: causeTitle(ctx, n) })];
   if (res.other === null) lines.push(t('causes.wrongNone'));
   else lines.push(t('causes.otherHint', { title: causeTitle(ctx, /** @type {number} */ (res.other)) }));
@@ -317,7 +317,7 @@ export default defineFeature({
         g.restore();
       }
       const px = Math.max(8, Math.round(7 * p.s));
-      // Task FX4：編號貼在台座正面（不放台子上方），面對台子時頭上的金色箭頭就不會跟編號疊在一起
+      // 編號貼在台座正面（不放台子上方），面對台子時頭上的金色箭頭就不會跟編號疊在一起
       drawChip(g, String(obj.pedestal), cx, p.y(obj.y + NUMBER_DY), px, p.s, obj.lit ? '#ffcd75' : 'rgba(26, 28, 44, 0.8)', obj.lit ? '#1a1c2c' : '#94b0c2');
       if (revealed && causeOf(data, obj.pedestal)?.avoidable) {
         drawChip(g, ctx.t('causes.avoidTag'), cx, p.y(obj.y + AVOID_DY), px, p.s, '#b13e53', '#f4f4f4');

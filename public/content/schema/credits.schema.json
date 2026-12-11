@@ -8,7 +8,7 @@
   "properties": {
     "$schema": {"type": "string"},
     "version": {"type": "number"},
-    "sourceUrl": {"type": "string", "description": "遊戲原始碼的網址（「關於」與標題畫面底部的連結，FX28）。空字串或不寫就不顯示連結"},
+    "sourceUrl": {"type": "string", "description": "遊戲原始碼的網址（「關於」與標題畫面底部的連結）。空字串或不寫就不顯示連結"},
     "licenses": {
       "type": "object",
       "additionalProperties": {
@@ -45,7 +45,7 @@
           "licenseFile": {"type": "string"},
           "copyright": {"type": "string"},
           "note": {
-            "description": "補充說明（MU1：自製音檔怎麼做的、只在開發者小房間播放）；「關於」裡接在授權後面",
+            "description": "補充說明（自製音檔怎麼做的、只在開發者小房間播放）；「關於」裡接在授權後面",
             "$ref": "common.schema.json#/definitions/localized"
           }
         }

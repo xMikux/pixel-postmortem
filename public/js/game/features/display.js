@@ -1,11 +1,11 @@
 // @ts-check
-// 功能模組：畫面縮放的設定（Task FX14）。
+// 功能模組：畫面縮放的設定。
 // 預設「填滿視窗」：桌機用小數倍率放大到填滿（render.js 的 layoutFor／fillScale）；
 // 設定面板的「像素完美（整數倍放大）」打開時只用整數倍，每個像素一樣大，放不下下一個倍數時四周留邊。
 // 手機（fit < 2，鏡頭跟著角色）兩種模式一樣，不受影響。
 // 設定存在存檔的 ext.display（`{ pixelPerfect: true }`；關的時候整欄刪掉），跟特效、音量放在同一個地方。
 // 切換時設 ctx.pixelPerfect，再呼叫 ctx.resize()（hud.js），立刻重算畫布大小與疊在上面的兩條列。
-// 開關由這個模組的 `settings` 掛鉤加進 panels.js 的設定面板（Task RF7，標題畫面與遊戲中選單共用）。
+// 開關由這個模組的 `settings` 掛鉤加進 panels.js 的設定面板（標題畫面與遊戲中選單共用）。
 
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -40,9 +40,9 @@ export function setPixelPerfect(ctx, on) {
 }
 
 /**
- * 說明句後面要不要多一句（Task FX23）。看的是「填滿模式」在這個視窗會不會整個場景（fillWhole）：
+ * 說明句後面要不要多一句。看的是「填滿模式」在這個視窗會不會整個場景（fillWhole）：
  *   不會（手機、很小的視窗）→ display.note.small：這個設定暫時沒有作用。
- *   會、但像素完美開著時現在是鏡頭模式（筆電，Task FX21）→ display.note.camera：關掉就能看到整個場景。
+ *   會、但像素完美開著時現在是鏡頭模式（筆電）→ display.note.camera：關掉就能看到整個場景。
  *   其他 → 不加。
  * @param {{ on: boolean, fillWhole: boolean, nowWhole: boolean }} s @returns {string} i18n 鍵或空字串
  */
@@ -94,7 +94,7 @@ export function displaySection(ctx) {
     const on = Boolean(ctx.pixelPerfect);
     btn.setAttribute('aria-checked', String(on));
     state.textContent = t(on ? 'display.on' : 'display.off');
-    // Task FX23：看填滿模式會不會整個場景，不看現在的 layout（筆電開著像素完美時，現在的 layout 是鏡頭模式）
+    // 看填滿模式會不會整個場景，不看現在的 layout（筆電開著像素完美時，現在的 layout 是鏡頭模式）
     const extra = extraNoteKey({ on, fillWhole: fillWholeNow(ctx), nowWhole: Boolean(ctx.layout?.whole) });
     note.textContent = t(on ? 'display.note.on' : 'display.note.fill') + (extra ? ` ${t(extra)}` : '');
   };

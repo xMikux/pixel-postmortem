@@ -1,5 +1,5 @@
 // @ts-check
-// CQ1-03：標題畫面的開始／繼續只啟動一次（圖檔還沒載完時連按、或先按開始再按繼續）。
+// 標題畫面的開始／繼續只啟動一次（圖檔還沒載完時連按、或先按開始再按繼續）。
 import { describe, expect, it, vi } from 'vitest';
 import { entryGuard } from '../../public/js/ui/title.js';
 

@@ -1,5 +1,5 @@
 // @ts-check
-// 小龍吃謊言（Task FX7b）的規則：純函式，不碰畫面。接線在 features/lies.js，內容在 content/shared/data/lies.json。
+// 小龍吃謊言的規則：純函式，不碰畫面。接線在 features/lies.js，內容在 content/shared/data/lies.json。
 // - 謊言（kind: "lie"）：事件裡被證明是錯的說法或假設，吃起來甜。
 // - 真相（kind: "truth"）：事件真正的教訓，吃起來苦，但會說出那個真相。
 // 吃掉的記在存檔 ext.dragon.eaten（id 陣列）。
@@ -86,7 +86,7 @@ export function snackObject(item) {
     id: `snack-${item.id}`,
     x: item.x,
     y: item.y,
-    sprite: item.kind === 'truth' ? (item.sprite ?? 'none') : item.sprite, // 真相：有圖（truth.png，Task FX9）就用圖，沒有就由 features/lies.js 程式畫
+    sprite: item.kind === 'truth' ? (item.sprite ?? 'none') : item.sprite, // 真相：有圖（truth.png）就用圖，沒有就由 features/lies.js 程式畫
     label,
     lines: [label],
     solid: false,
@@ -123,11 +123,11 @@ export function sobbing(now, phase, reduced) {
   return t < 1200;
 }
 
-/** 小龍到過有謊言的場景時記在 game.inspected 的旗標（Task FX9；地圖路線外的祭典廣場也記得到）。 @param {string} sceneId */
+/** 小龍到過有謊言的場景時記在 game.inspected 的旗標（地圖路線外的祭典廣場也記得到）。 @param {string} sceneId */
 export const seenFlag = (sceneId) => `lies/seen/${sceneId}`;
 
 /**
- * 去過的場景（Task FX9：紀錄頁沒去過的場景寫「？？？」）：地圖上去過的站、自己的旗標、現在這一間、吃過的謊言所在的場景。
+ * 去過的場景（紀錄頁沒去過的場景寫「？？？」）：地圖上去過的站、自己的旗標、現在這一間、吃過的謊言所在的場景。
  * @param {any[]} items @param {{ visited?: Iterable<string>, inspected?: Iterable<string>, here?: string, eaten?: string[] }} state
  * @returns {Set<string>}
  */

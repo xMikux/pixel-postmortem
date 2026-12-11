@@ -1,5 +1,5 @@
 // @ts-check
-// 原始碼連結（FX28 第 12 項）：credits.json 的 sourceUrl 有值才顯示「關於」與標題畫面底部的連結。
+// 原始碼連結：credits.json 的 sourceUrl 有值才顯示「關於」與標題畫面底部的連結。
 import { describe, expect, it } from 'vitest';
 import { renderSourceLink } from '../../public/js/ui/title.js';
 import { content, dicts } from '../helpers/content.js';

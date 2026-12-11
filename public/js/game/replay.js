@@ -256,7 +256,7 @@ function actSearch(state, obj, now, events) {
 }
 
 /**
- * 共享叢集（Task FX20，def.filter）：要找「連得到私有網路」又「有資料庫憑證」的服務（原版卡 c-cleanup 的兩個條件）。
+ * 共享叢集（def.filter）：要找「連得到私有網路」又「有資料庫憑證」的服務（原版卡 c-cleanup 的兩個條件）。
  * 點第一下就看得出連不連得到私有網路（obj.net）：連不到的到此查完；連得到的再點到 clicks 下查憑證，
  * 只有目標兩個都有（過關），其餘標「沒有資料庫憑證」。沒有門檻、沒有提示，progress 是查過（點過第一下）幾個。
  * @param {ReplayState} state @param {SceneObject} obj @param {any[]} events
@@ -294,7 +294,7 @@ function actFilter(state, obj, events) {
 }
 
 /**
- * 查完一個沒用的物件之後，從 def.reveal 隨機抽一個名字換上（同一場不重複；抽完就不換）。Task FX4。
+ * 查完一個沒用的物件之後，從 def.reveal 隨機抽一個名字換上（同一場不重複；抽完就不換）。
  * @param {ReplayState} state @param {SceneObject} obj
  * @returns {{ label: string, toast?: string } | null}
  */
@@ -322,7 +322,7 @@ function actOcto(state, obj, now, events) {
       return events;
     }
     if (nodeLocked(state)) {
-      events.push(float(obj, floatsOf(def).wait)); // 先躲過一波掃描（Task FX20）
+      events.push(float(obj, floatsOf(def).wait)); // 先躲過一波掃描
       return events;
     }
     if (now < state.hitUntil) return events;
@@ -366,7 +366,7 @@ function actOcto(state, obj, now, events) {
 }
 
 /**
- * 九區域叢集的連線階段：還沒躲過 def.nodeAfterWaves 波掃描，內網節點打不動（Task FX20：讓玩家感覺到管理員在掃）。
+ * 九區域叢集的連線階段：還沒躲過 def.nodeAfterWaves 波掃描，內網節點打不動（讓玩家感覺到管理員在掃）。
  * @param {ReplayState} state
  */
 export function nodeLocked(state) {
@@ -450,14 +450,14 @@ function tickScans(state, now, pos, t0, events, speed) {
   }
   if (!caught) {
     const locked = nodeLocked(state);
-    state.dodged = (state.dodged ?? 0) + 1; // 躲過幾波（Task FX20）
+    state.dodged = (state.dodged ?? 0) + 1; // 躲過幾波
     if (locked && !nodeLocked(state)) {
       state.hint = state.objects.find((/** @type {SceneObject} */ o) => o.node)?.id ?? null;
       if (def.unlockToast) events.push({ type: 'toast', key: def.unlockToast });
     }
     return;
   }
-  state.caught = (state.caught ?? 0) + 1; // 被掃到幾次（成就 octo-unseen，Task ACH2）
+  state.caught = (state.caught ?? 0) + 1; // 被掃到幾次（成就 octo-unseen）
   if (def.onCaught === 'respawn') {
     events.push({ type: 'respawn', pos: [...def.spawn] }, { type: 'toast', key: floatsOf(def).caught });
   } else {

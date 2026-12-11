@@ -3,7 +3,7 @@
 // 「從頭開始」會清掉 ext，所以另外抄一份到 localStorage 的 pixel-postmortem-keep（計數石的次數也放這裡），開始遊戲時再併回 ext。
 // 別的模組要解開成就：import { unlock } from './achievements.js'; unlock(ctx, 'walls');
 // 防守房間（defend）放在 ext.defend 的資料，這裡也會自己讀（用 game/defense-progress.js）：試過的組合（20 種都試過）、三道牆蓋完。
-// 面板（Task ACH3）：最上面是別的模組登記的區塊（registerSection，收集進度）；成就照章節分組，沒 room 的放「跨關」；
+// 面板：最上面是別的模組登記的區塊（registerSection，收集進度）；成就照章節分組，沒 room 的放「跨關」；
 // 沒解開的顯示 room 當線索、有登記進度（registerProgress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -38,7 +38,7 @@ export function readKeep(storage) {
 
 /**
  * 併進去再寫回；寫不進去（無痕、被擋）回傳 false。
- * 寫之前走主存檔的即時版本守門（save.js 的 probeSave，Task CQ-B2，B-R-01）：同一個 storage 的主存檔是比這個程式新的版本
+ * 寫之前走主存檔的即時版本守門（save.js 的 probeSave）：同一個 storage 的主存檔是比這個程式新的版本
  * （別的分頁用新版程式寫的），或這次讀不到版本，就不寫，免得舊分頁用它認得的那幾個成就蓋掉新版的備份。
  * @param {Storage | null | undefined} storage @param {Record<string, any>} patch
  */
@@ -146,7 +146,7 @@ export function registerToastBlocker(fn) {
   if (typeof fn === 'function' && !blockers.includes(fn)) blockers.push(fn);
 }
 /**
- * 畫面上這些元素顯示著，成就提示就先等（Task FX24）：核心的上方提示條（#toast，例如「祭典開始了！」）、
+ * 畫面上這些元素顯示著，成就提示就先等：核心的上方提示條（#toast，例如「祭典開始了！」）、
  * 找到彩蛋的右上提示（#egg-toast）、大字橫幅（#banner）、開場動畫（#intro）、走地圖過場（#travelmap）。
  * 成就提示跟它們都在畫面上方，疊在一起會蓋住字，所以排在它們後面。
  */
@@ -160,7 +160,7 @@ function nodeShown(id) {
 }
 
 /**
- * 現在有什麼擋著、成就提示該先排隊（Task FX24）；沒有就是 null。
+ * 現在有什麼擋著、成就提示該先排隊；沒有就是 null。
  * - `sheet`：面板開著（卡片、背包、地圖、選單、設定、圖鑑、謝幕、開發者房間的告示板與小遊戲…全部走 `ctx.sheet`）。
  * - `busy`：換場景的過場中（淡出淡入、走地圖）。
  * - 上面 BLOCKING_NODES 的其中一個正顯示著，或登記的規則（registerToastBlocker）說先等。
@@ -215,8 +215,8 @@ function pump(ctx) {
 }
 
 /**
- * 一次解開好幾個時，提示一個一個出來。提示帶方形成就圖（Task ACH4，achicons.js 的 showAchToast）；
- * 沒有提示元素（測試）時退回核心的 showToast，只有字。面板開著等擋住畫面的東西（toastBlocker）還在時先排隊（Task FX24）。
+ * 一次解開好幾個時，提示一個一個出來。提示帶方形成就圖（achicons.js 的 showAchToast）；
+ * 沒有提示元素（測試）時退回核心的 showToast，只有字。面板開著等擋住畫面的東西（toastBlocker）還在時先排隊。
  * @param {Ctx} ctx @param {string} text @param {any} [def] 成就條目
  */
 function announce(ctx, text, def) {
@@ -230,7 +230,7 @@ function announce(ctx, text, def) {
 }
 
 /**
- * 白金（Task ACH4）：其他每一個成就（含小龍專屬）都解開了就解開。條件從清單算，之後新增的成就自動算進去；
+ * 白金：其他每一個成就（含小龍專屬）都解開了就解開。條件從清單算，之後新增的成就自動算進去；
  * 解開其他成就時、開始遊戲時、每秒的檢查都會看一次，所以舊存檔也會補發。
  * @param {Ctx} ctx
  */
@@ -298,7 +298,7 @@ export function unlock(ctx, id, at = Date.now()) {
 const deferred = [];
 
 /**
- * 存檔（ctx.persist）時把同一個動作解開的成就一起寫進同一筆主存檔（Task CQ-B2，B-R-04）：
+ * 存檔（ctx.persist）時把同一個動作解開的成就一起寫進同一筆主存檔：
  * 例如找到第 37 個彩蛋，彩蛋、位置、旗標與稱號成就是同一次寫入，不會只存到成就、沒存到觸發它的彩蛋。
  * 主存檔寫成功之後才抄到本機那份與跳提示；沒寫成功就先記著，之後每秒的檢查（tick）再存一次，成功了才補上。
  * @param {Ctx} ctx @param {Record<string, unknown>} ext 這次動作改到的功能模組資料（同 ctx.persist）
@@ -330,7 +330,7 @@ function retryDeferred(ctx) {
   for (const staged of deferred.splice(0)) commitUnlocks(ctx, staged);
 }
 
-// ── 進度與面板上的區塊（Task ACH3）：別的模組登記，面板打開時才算 ──
+// ── 進度與面板上的區塊：別的模組登記，面板打開時才算 ──
 
 /** @typedef {{ n: number, total: number }} Progress */
 /** @type {Map<string, (ctx: any) => Progress | null | undefined>} */
@@ -357,7 +357,7 @@ const hiders = [];
 const clueFns = new Map();
 
 /**
- * 登記「現在整個不顯示」的規則（Task FX10 N1）：回傳 true 的成就不出現在面板上，也不算進「解開了 n / total」與組內的總數。
+ * 登記「現在整個不顯示」的規則：回傳 true 的成就不出現在面板上，也不算進「解開了 n / total」與組內的總數。
  * 例如還沒進過開發者的小房間時，房間裡的成就整個藏起來（不是 ？？？）。
  * @param {(ctx: any, a: any) => boolean} fn
  */
@@ -413,11 +413,11 @@ export function progressOf(ctx, id) {
 }
 
 /**
- * 一般與小龍專屬分開數（Task ACH3）：一般玩家的「n / total」不算 dragon: true 的。
+ * 一般與小龍專屬分開數：一般玩家的「n / total」不算 dragon: true 的。
  * @param {any[]} list @param {Record<string, number>} unlocked
  */
 export function achievementCounts(list, unlocked) {
-  // 白金（Task ACH4）不算進一般的「n / total」：它要連小龍專屬一起解開，一般玩家拿不到，不該讓總數永遠差一個
+  // 白金不算進一般的「n / total」：它要連小龍專屬一起解開，一般玩家拿不到，不該讓總數永遠差一個
   const general = list.filter((a) => !a.dragon && !a.platinum);
   const dragon = list.filter((a) => a.dragon);
   const got = (/** @type {any[]} */ l) => l.filter((a) => a.id in unlocked).length;
@@ -474,7 +474,7 @@ export function achBody(ctx, a) {
 }
 
 /**
- * 一個成就的格子。左邊是方形成就圖（Task ACH4，achicons.js）：解開的彩色，沒解開的灰階＋變暗，標題是 ？？？ 的用問號圖。
+ * 一個成就的格子。左邊是方形成就圖（achicons.js）：解開的彩色，沒解開的灰階＋變暗，標題是 ？？？ 的用問號圖。
  * 沒解開的：標題 ？？？；有登記進度就顯示進度條，有 room 就顯示房間當線索（不說在哪個位置）。
  * hide：一般玩家看小龍區塊，沒解開的只給 ？？？。group：面板的分組 id（框的底色）。
  * @param {Ctx} ctx @param {any} a @param {boolean} got @param {boolean} [hide] @param {string} [group]
@@ -483,7 +483,7 @@ function achItem(ctx, a, got, hide = false, group = undefined) {
   const t = ctx.t;
   const box = el('article', `ach-item has-icon${got ? '' : ' is-locked'}`);
   box.dataset.ach = a.id;
-  // 白金沒解開時也看得到標題與條件（Task ACH4）：說明它為什麼大部分人拿不到
+  // 白金沒解開時也看得到標題與條件：說明它為什麼大部分人拿不到
   const reveal = !got && !hide && Boolean(a.platinum);
   box.append(iconNode(ctx, a, { got, reveal, group }));
   const text = el('div', 'ach-text');
@@ -515,7 +515,7 @@ function achItem(ctx, a, got, hide = false, group = undefined) {
 }
 
 /**
- * 成就面板：最上面是白金（Task ACH4），再來登記的區塊（收集進度）、一般的成就，最後是小龍專屬的區塊。
+ * 成就面板：最上面是白金，再來登記的區塊（收集進度）、一般的成就，最後是小龍專屬的區塊。
  * 一般玩家：小龍區塊摺起來、沒解開的只有 ？？？，上面的「n / total」不算它們。小龍玩家：區塊打開，每一條都有進度。
  * @param {Ctx} ctx
  */
@@ -571,7 +571,7 @@ export default defineFeature({
 
   /** 標題畫面（選單）多一個「成就」按鈕。 @param {Ctx} ctx */
   init(ctx) {
-    ensureIconStyles(); // 方形成就圖的框（Task ACH4）
+    ensureIconStyles(); // 方形成就圖的框
     ensureToast();
     registerClue('platinum', (c) => c.t('ach.platinum.clue'));
     const about = $('btn-about');

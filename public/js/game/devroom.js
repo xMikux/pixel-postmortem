@@ -12,12 +12,12 @@ export const SCENE = 'devroom';
 export const PLAZA = 'plaza';
 /**
  * 祭典廣場神社右邊、兩座石燈籠之間的後台門（腳底的位置；`plaza` 的 walk 上緣是 185）。
- * x 420：點選中心跟繪馬架（472, 171）、鳥居彩蛋（362, 152）都隔 52 px 以上（Task FX7a）。
+ * x 420：點選中心跟繪馬架（472, 171）、鳥居彩蛋（362, 152）都隔 52 px 以上。
  */
 export const PLAZA_DOOR = /** @type {const} */ ({ id: 'door-devroom', x: 420, y: 184, back: [420, 198] });
-/** DR-2 時代「第一次看到門打開」的旗標（FX7a 起不再用來開門，留著不刪）。 */
+/** 小房間第一版「第一次看到門打開」的旗標（重做之後不再用來開門，留著不刪）。 */
 export const DOOR_SEEN = 'devroom/door-open';
-/** 找到後台門的旗標（記在 game.inspected）：謝幕之後調查左邊那座石燈籠的底座才會記下（Task FX7a）。 */
+/** 找到後台門的旗標（記在 game.inspected）：謝幕之後調查左邊那座石燈籠的底座才會記下。 */
 export const DOOR_FOUND = 'devroom/door-found';
 /** 謝幕之後第一次在祭典廣場看到燈籠提示的旗標（只提示一次）。 */
 export const DOOR_HINT = 'devroom/door-hint';
@@ -25,21 +25,21 @@ export const DOOR_HINT = 'devroom/door-hint';
  * 暗門的線索：兩座石燈籠中間、之後門會出現的那塊石板（透明的點選框，點選中心 (420, 160) 跟門一樣）。
  * 提示是左邊那座石燈籠（火光在 (400, 140)）偶爾晃一下。沒有畫面標籤（寬螢幕會洩漏位置），只有動作列的名字。
  * 位置跟門一樣，是因為燈籠旁邊還有鳥居彩蛋（362, 152）與「假設入侵」柱子：點選框放在燈籠底座時，
- * 鍵盤玩家對到鳥居彩蛋的比例會掉到 55%（AU1 的算法），放在門的位置三個都在 70% 以上（Task FX7a）。
+ * 鍵盤玩家對到鳥居彩蛋的比例會掉到 55%（間距檢查的算法），放在門的位置三個都在 70% 以上。
  */
 export const LANTERN = /** @type {const} */ ({ id: 'devroom-lantern', x: 420, y: 184, sprite: 'dr-hit-48', flame: [400, 140] });
 export const SPOT_FLAG = 'devroom/spot';
-/** 小龍換上衣櫃的衣服之後，在這間房間裡走路用的圖（manifest 的 key；走路是 `-walk`；Task FX11）。沒換就是 `char-dragon`。 */
+/** 小龍換上衣櫃的衣服之後，在這間房間裡走路用的圖（manifest 的 key；走路是 `-walk`）。沒換就是 `char-dragon`。 */
 export const DRESS_KIND = 'dr-efina-dress';
-/** 走進過小房間的旗標（記在 game.inspected；Task FX10 N1：還沒進過的玩家，成就面板不提小房間）。 */
+/** 走進過小房間的旗標（記在 game.inspected；還沒進過的玩家，成就面板不提小房間）。 */
 export const ENTERED = 'devroom/entered';
-/** 一般玩家第一次走近謊言小生物時，小龍說明過了（Task FX13，RV1 R22；只說一次）。 */
+/** 一般玩家第一次走近謊言小生物時，小龍說明過了（只說一次）。 */
 export const LIES_HINT = 'devroom/lies-hint';
 /** 走到謊言多近，小龍才說明（世界像素）。 */
 export const LIES_HINT_RADIUS = 64;
 /**
  * 玩家進過小房間了沒：有 ENTERED。這個旗標出現之前的存檔（房間裡調查過東西、或 ext.devroom 有資料），
- * 讀檔時由 save.js 的轉換步驟（v1 → v2，Task RF12）補上 ENTERED。
+ * 讀檔時由 save.js 的轉換步驟（v1 → v2）補上 ENTERED。
  * @param {Iterable<string> | null | undefined} inspected
  */
 export function roomVisited(inspected) {
@@ -92,7 +92,7 @@ export function plazaDoor(open, entry) {
     : { ...base, sprite: 'door-locked', lines: ['devroom.door.locked'] };
 }
 
-// ── 標題「關於」裡的捷徑（Task FX13） ──
+// ── 標題「關於」裡的捷徑 ──
 
 /**
  * 「關於」裡那顆按鈕：謝幕之前是停用的「???」（不透露房間名稱）；謝幕之後就算沒找到石板也能按，直接進房間。
@@ -164,7 +164,7 @@ export function timelineGroups(nodes, milestones) {
 }
 
 /**
- * 告示板的分段：making.json 的里程碑，後面接上 devroom.json 自己的段落（boardSegments，例如 12/9 試玩之後的改版；Task FX13）。
+ * 告示板的分段：making.json 的里程碑，後面接上 devroom.json 自己的段落（boardSegments，例如 12/9 試玩之後的改版）。
  * making.json 之後重跑產生器、自己就有同一個 id 的里程碑時，用 making.json 的，不重複。
  * @param {any[]} milestones @param {any[] | null | undefined} [extra]
  */
@@ -175,7 +175,7 @@ export function boardMilestones(milestones, extra) {
 }
 
 /**
- * 時間軸分兩面（上台版、公開版），一面放不下就不會擠在同一面牆（RV1）。依 making.json 的 phases 順序；
+ * 時間軸分兩面（上台版、公開版），一面放不下就不會擠在同一面牆。依 making.json 的 phases 順序；
  * 沒有 phase 的段落放第一面。回傳每一面的 id 與裡面的段落索引。
  * @param {{ phase?: string | null }[]} groups @param {{ id: string }[]} phases
  */
@@ -437,7 +437,7 @@ export function fleeTarget(pos, from, dist, rects) {
 
 /**
  * 謊言彼此要隔多遠（腳底的距離，px）。四張圖都是 32×32，點選中心的距離一樣；
- * 規則是點選中心 ≥ 52（2 × tapRadius 26），多留 4 px（Task FX10 N8）。
+ * 規則是點選中心 ≥ 52（2 × tapRadius 26），多留 4 px。
  */
 export const LIE_GAP = 56;
 
@@ -482,7 +482,7 @@ function spotsOf(others) {
  * 一隻謊言這一幀怎麼動：嚇到就快跑到 flee 點；不然慢慢晃到目標，到了停一下再挑下一個。
  * reduced（減少動態效果）時不動。state 會被改掉並回傳。
  * others（別的謊言）：新目標離牠們現在的位置與目標都 ≥ gap；這一步會讓兩隻靠到 gap 以內就不走、改挑一個目標，
- * 所以只要一開始隔得夠遠，之後就一直隔得夠遠（Task FX10 N8）。
+ * 所以只要一開始隔得夠遠，之後就一直隔得夠遠。
  * @param {{ x: number, y: number, tx: number, ty: number, wait: number, fleeing: boolean }} s
  * @param {{ dt: number, rng: () => number, rects: Rect[], reduced: boolean, speed?: number, fleeSpeed?: number,
  *   others?: { x: number, y: number, tx?: number, ty?: number }[], gap?: number }} opts
@@ -552,7 +552,7 @@ export function inZone(pt, rect) {
 // 可重現的亂數搬到 geom.js 了；這裡轉出去，features/devroom.js 與測試照舊從 R.seededRng 拿。
 export { seededRng };
 
-// ── 木箱：落選角色一隻一隻跳出來（Task FX7a） ──
+// ── 木箱：落選角色一隻一隻跳出來 ──
 
 /** 洗牌（不改原陣列）。 @template T @param {T[]} list @param {() => number} rng @returns {T[]} */
 export function shuffle(list, rng) {
@@ -582,7 +582,7 @@ export function crateState(raw, ids) {
  */
 export function crateDraw(raw, ids, rng, drawable = ids) {
   const state = crateState(raw, ids);
-  // drawable：箱子裡跳得出來的（房間裡擺著的落選展品不從箱子跳出來，只在調查時記成「出來過」；Task FX13）
+  // drawable：箱子裡跳得出來的（房間裡擺著的落選展品不從箱子跳出來，只在調查時記成「出來過」）
   const can = new Set(drawable);
   const pool = ids.filter((id) => can.has(id));
   if (!pool.length) return { id: null, fresh: false, state };
@@ -680,7 +680,7 @@ export function crateTimeline(t, reduced) {
   return out;
 }
 
-// ── 房間裡走來走去的小龍（只有不是小龍的玩家看得到，Task FX7a） ──
+// ── 房間裡走來走去的小龍（只有不是小龍的玩家看得到） ──
 
 /** 小龍會去的地方：房間中間的幾個點，和窩（在窩裡睡覺）。 */
 export const EFINA_SPOTS = /** @type {Vec[]} */ ([[300, 232], [210, 252], [380, 268], [160, 262], [300, 276]]);
@@ -730,7 +730,7 @@ export function efinaStep(s, { dt, rng, reduced, talking = false, speed = 24 }) 
     s.gated = undefined;
   }
   // 窩在右下角：從房間中間進出窩，先走到窩口（進、出兩個方向都一樣）。
-  // 窩口在分界線 GATE_X 的右邊，所以不能只看「現在在哪一邊」：出窩時走到窩口、一往目標走就又被判成還沒過窩口，會在窩口來回（FX25）。
+  // 窩口在分界線 GATE_X 的右邊，所以不能只看「現在在哪一邊」：出窩時走到窩口、一往目標走就又被判成還沒過窩口，會在窩口來回。
   // 改成記下「這一趟已經過窩口」（gated）：開始走時，起點、終點同一邊就當作不用過；不同邊就要先到窩口；到目標或開始下一趟時重算。
   s.gated ??= (s.x < GATE_X) === (s.tx < GATE_X);
   const crossing = !s.gated;

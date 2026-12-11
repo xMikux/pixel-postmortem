@@ -1,5 +1,5 @@
 // @ts-check
-// 現成的一次性特效（Task RF6c 從 fx-engine.js 拆出來）：調查閃光、門、重播、小遊戲過關與失敗、打到東西、彩蛋。
+// 現成的一次性特效（從 fx-engine.js 拆出來）：調查閃光、門、重播、小遊戲過關與失敗、打到東西、彩蛋。
 // 腳步揚塵與落地在 steps.js，拿到卡在 cards.js。
 
 /** @import { Fx } from './state.js' */

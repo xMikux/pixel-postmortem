@@ -1,5 +1,5 @@
 // @ts-check
-// 拿到證據卡的特效（Task RF6c 從 fx-engine.js 拆出來）：場景裡的金光、卡片面板四周的星星、星星飛進背包。
+// 拿到證據卡的特效（從 fx-engine.js 拆出來）：場景裡的金光、卡片面板四周的星星、星星飛進背包。
 
 /** @import { Fx } from './state.js' */
 import { gather } from './ambient.js';

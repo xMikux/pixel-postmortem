@@ -1,4 +1,4 @@
-// Task RF9：manifest 的合圖欄位與從合圖找格子（sprites.js 的 parseManifestEntry、atlasCells）。
+// manifest 的合圖欄位與從合圖找格子（sprites.js 的 parseManifestEntry、atlasCells）。
 import { describe, expect, it } from 'vitest';
 import { atlasCells, parseManifestEntry } from '../../public/js/engine/sprites.js';
 

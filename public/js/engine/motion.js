@@ -67,7 +67,7 @@ export function emoteFrame(sprites, show, face) {
 }
 
 /**
- * 小蟲這一趟跑哪一塊可走矩形（Task FX2）。只有一塊（[x, y, w, h]）就是它；
+ * 小蟲這一趟跑哪一塊可走矩形。只有一塊（[x, y, w, h]）就是它；
  * 多塊（[[x, y, w, h], …]）時，從寬度至少是最寬那塊一半的矩形裡，照這一趟的 key 挑一塊（同一趟永遠同一塊）。
  * @param {any} walk @param {string} key @returns {number[] | null}
  */

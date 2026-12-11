@@ -1,5 +1,5 @@
 // @ts-check
-// 英文字典的用字（FX28）：單複數、英文介面沒有中文、多句的浮字句尾有句點；紀念碑提示的方位跟繪馬架一致。
+// 英文字典的用字：單複數、英文介面沒有中文、多句的浮字句尾有句點；紀念碑提示的方位跟繪馬架一致。
 import { describe, expect, it } from 'vitest';
 import { createI18n, format } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
@@ -64,7 +64,7 @@ describe('英文介面沒有中文（神域三根柱子）', () => {
   });
 });
 
-describe('多句的英文句尾有標點（B11）', () => {
+describe('多句的英文句尾有標點', () => {
   // 範本（intro.spoken 是程式組的念稿）與縮寫的短標籤不算句子
   const skip = new Set(['intro.spoken', 'making.field.costAllAgents', 'making.panel.costShort', 'stalls.wishpond.l3']);
   it('句中有句點、驚嘆號或問號的字串，最後也要有', () => {

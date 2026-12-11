@@ -1,4 +1,4 @@
-// 內容檔的 JSON Schema（Task RF5）：public/content/ 底下每個 JSON 第一行的 "$schema" 指向 public/content/schema/ 的 schema，
+// 內容檔的 JSON Schema：public/content/ 底下每個 JSON 第一行的 "$schema" 指向 public/content/schema/ 的 schema，
 // 這裡用 Ajv 驗證全部的內容檔。schema 都是 additionalProperties: false，拼錯的欄位名（例如 hitrect）會直接報錯。
 // 另外確認 types/content.d.ts 是用目前的 schema 產生的（改了 schema 要跑 `node scripts/content-types.mjs`）。
 import { describe, expect, it } from 'vitest';

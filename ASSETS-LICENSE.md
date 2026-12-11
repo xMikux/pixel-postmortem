@@ -16,13 +16,11 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 
 ## 美術 Art
 
-- 範圍：`public/assets/`（遊戲內的圖片，含 `public/assets/devroom/`、`public/assets/ach/`）、`art/` 底下的原圖與後製來源（`raw/`、`raw2/`、`raw3/`、`hats/`）、`public/favicon-32.png`、`public/apple-touch-icon.png`。
+- 範圍：`public/assets/`（遊戲內的圖片，含 `public/assets/devroom/`、`public/assets/ach/`）、`public/favicon-32.png`、`public/apple-touch-icon.png`。
 - 授權：**All rights reserved**，著作權人 xMikux。沒有事先取得書面同意，不可以複製、散布、修改，也不可以用在別的作品或專案裡。
-- 例外：`art/Cubic_11.ttf` 是字型，不屬於美術，見下面的「字型」。
 
-- Scope: `public/assets/` (the in-game images, including `public/assets/devroom/` and `public/assets/ach/`), the source images and build inputs under `art/` (`raw/`, `raw2/`, `raw3/`, `hats/`), `public/favicon-32.png` and `public/apple-touch-icon.png`.
+- Scope: `public/assets/` (the in-game images, including `public/assets/devroom/` and `public/assets/ach/`), `public/favicon-32.png` and `public/apple-touch-icon.png`.
 - License: **All rights reserved**, copyright xMikux. You may not copy, distribute, modify, or reuse the art in other works or projects without prior written permission.
-- Exception: `art/Cubic_11.ttf` is a font, not art; see "Font" below.
 
 ## 音樂與音效 Music and sound effects
 
@@ -42,8 +40,8 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 
 ## 字型 Font
 
-- 範圍：`public/fonts/Cubic_11.woff2`，以及 `art/Cubic_11.ttf`（後製腳本畫表情泡泡用）。
-- 授權：俐方體 11 號（Cubic 11），**SIL Open Font License 1.1**。授權全文在 [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt) 與 [`art/Cubic_11-OFL.txt`](art/Cubic_11-OFL.txt)。轉散布時要附上這份授權與著作權聲明。
+- 範圍：`public/fonts/Cubic_11.woff2`。
+- 授權：俐方體 11 號（Cubic 11），**SIL Open Font License 1.1**。授權全文在 [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt)。轉散布時要附上這份授權與著作權聲明。
 
-- Scope: `public/fonts/Cubic_11.woff2`, and `art/Cubic_11.ttf` (used by the art build script to draw emote bubbles).
-- License: Cubic 11, under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt) and [`art/Cubic_11-OFL.txt`](art/Cubic_11-OFL.txt). If you redistribute the font, include the license and the copyright notice.
+- Scope: `public/fonts/Cubic_11.woff2`.
+- License: Cubic 11, under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt). If you redistribute the font, include the license and the copyright notice.

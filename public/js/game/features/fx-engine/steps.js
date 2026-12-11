@@ -1,5 +1,5 @@
 // @ts-check
-// 腳底的特效（Task RF6c 從 fx-engine.js 拆出來）：走路揚塵、走進場景時落地的一圈塵、攤位的水花。
+// 腳底的特效（從 fx-engine.js 拆出來）：走路揚塵、走進場景時落地的一圈塵、攤位的水花。
 
 /** @import { Fx } from './state.js' */
 import { push } from './ambient.js';

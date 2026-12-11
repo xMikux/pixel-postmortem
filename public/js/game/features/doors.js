@@ -1,5 +1,5 @@
 // @ts-check
-// 往下一間的門（Task FX5）：這間房間的流程完成（拿到 flow 的證據卡）之前不畫、不顯示名牌、不能選；
+// 往下一間的門：這間房間的流程完成（拿到 flow 的證據卡）之前不畫、不顯示名牌、不能選；
 // 拿到卡的那一下門「出現」：對話與卡片面板都關掉之後，在門的位置閃一下（減少動態效果時不閃）。
 // 提示文字是核心 actions.js 的 afterRoomCards 發的 toast（ui.doorOpened）。回頭的門（沒有 requires）照舊。
 // 做法：objects 掛鉤把鎖著的往前門從看得到的物件拿掉，所以 render.js、world.js 的點選與空白鍵都看不到它。
@@ -77,7 +77,7 @@ export default defineFeature({
     if (st.sceneId === game.sceneId) {
       const appeared = [...st.hidden].filter((id) => !hidden.includes(id));
       const door = appeared.length ? shown.find((obj) => obj.id === appeared[0]) : null;
-      // dy：閃光的中心離腳底多高＝點選中心（地墊換成主控畫的圖時跟著圖的高度，Task FX9）
+      // dy：閃光的中心離腳底多高＝點選中心（地墊換成手繪的圖時跟著圖的高度）
       if (door) st.reveal = { id: door.id, x: door.x, y: door.y, mark: door.mark ?? '', tint: door.tint, at: null, dy: objectHeight(door, ctx.sprites, ctx.world?.spriteScale ?? 1) / 2 };
     } else {
       st.reveal = null;
