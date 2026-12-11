@@ -17,6 +17,7 @@ import { SAVE_VERSION } from '../../public/js/game/save.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const SAVE_KEY = 'pixel-postmortem-save';
+export const KEEP_KEY = 'pixel-postmortem-keep';
 
 const CHROME_CANDIDATES = [
   process.env.E2E_CHROME,
@@ -138,12 +139,13 @@ export function blockAnalytics(context) {
  * 一頁遊戲。`errors` 收：未捕捉的例外、console.error、同源請求失敗（>= 400）。
  * @param {import('playwright-core').Browser} browser
  * @param {string} baseUrl
- * @param {{ mobile?: boolean, save?: object | null, lang?: string, path?: string, query?: string }} [opts]
- *   mobile：390×844 觸控；save：先寫進 localStorage 的存檔（null／省略＝新存檔）。
+ * @param {{ mobile?: boolean, width?: number, save?: object | null, keep?: object | null, lang?: string, path?: string, query?: string }} [opts]
+ *   mobile：390×844 觸控（width 可以改寬度）；save：先寫進 localStorage 的存檔（null／省略＝新存檔）；
+ *   keep：一起寫進 pixel-postmortem-keep（成就備份、紀念碑點的次數）。
  */
 export async function openGame(browser, baseUrl, opts = {}) {
   const context = await browser.newContext(opts.mobile
-    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW' }
+    ? { viewport: { width: opts.width ?? 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW' }
     : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW' });
   await blockAnalytics(context);
   const page = await context.newPage();
@@ -153,11 +155,12 @@ export async function openGame(browser, baseUrl, opts = {}) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
   page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) errors.push(`${r.status()} ${r.url()}`); });
   // 只在第一次載入時寫存檔（之後重新整理要保留遊戲自己存的）
-  await page.addInitScript(({ key, save }) => {
+  await page.addInitScript(({ key, save, keepKey, keep }) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
     sessionStorage.setItem('e2e-seeded', '1');
     if (save) localStorage.setItem(key, JSON.stringify(save)); else localStorage.removeItem(key);
-  }, { key: SAVE_KEY, save: opts.save ?? null });
+    if (keep) localStorage.setItem(keepKey, JSON.stringify(keep));
+  }, { key: SAVE_KEY, save: opts.save ?? null, keepKey: KEEP_KEY, keep: opts.keep ?? null });
   const query = opts.query ? `&${opts.query}` : '';
   await page.goto(`${baseUrl}${opts.path ?? '/'}?mute=1${query}`, { waitUntil: 'load' });
   // 開機完成＝標題畫面的按鈕已經填了字（HTML 一開始就有按鈕，但事件還沒接上）

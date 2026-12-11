@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { objectHeight } from '../../public/js/engine/render.js';
 import { isInteractable } from '../../public/js/engine/world.js';
 import {
-  distance, drawnImage, heightOf, imageOverlap, keyboardShare, MIN_GAP, REACH, sceneObjects, sceneReport, scannedScenes, spriteImage,
+  distance, drawnImage, heightOf, imageOverlap, KEY_EXCEPTIONS, keyboardShare, keyMin, MIN_GAP, REACH, sceneObjects, sceneReport, scannedScenes, spriteImage,
   TAP_R, tapAreasOverlap, tapCenter, tapShare,
 } from '../helpers/spacing.js';
 import { content, readJson } from '../helpers/content.js';
@@ -70,7 +70,7 @@ describe('全場景：可互動物件彼此留距離，鍵盤與點選都選得�
           const tag = `${sceneId} ${row.id} (${row.x},${row.y})`;
           expect(row.close, `${tag} 點選範圍跟這些重疊`).toEqual([]);
           expect(row.overlaps, `${tag} 圖蓋到這些`).toEqual([]);
-          if (row.key !== null) expect(row.key, `${tag} 鍵盤 ${pct(row.key)}`).toBeGreaterThanOrEqual(0.7);
+          if (row.key !== null) expect(row.key, `${tag} 鍵盤 ${pct(row.key)}`).toBeGreaterThanOrEqual(keyMin(sceneId, row.id));
           expect(row.tap, `${tag} 點選 ${pct(row.tap)}`).toBeGreaterThanOrEqual(0.9);
         }
         if (process.env.SPACING_REPORT) {
@@ -79,6 +79,15 @@ describe('全場景：可互動物件彼此留距離，鍵盤與點選都選得�
       });
     }
   }
+
+  it('鍵盤比例的例外只有廣場的扳手一個（不算數的小玩具），而且不在彩蛋與小玩具成就裡；它的鄰居照原本的門檻', () => {
+    expect(Object.keys(KEY_EXCEPTIONS)).toEqual(['plaza/festival-wrench']);
+    const wrench = content.scenes.plaza.objects.find((/** @type {any} */ o) => o.id === 'festival-wrench');
+    expect(wrench).toMatchObject({ sprite: 'egg-spot', solid: false, toy: { emote: 'dots' } });
+    expect(content.eggs.list.some((/** @type {any} */ e) => e.id === wrench.id || e.ref === wrench.id)).toBe(false);
+    expect(content.feats.plazaStalls).not.toContain(wrench.id);
+    for (const id of ['taiko', 'wishpond', 'stall-omikuji', 'door-defend']) expect(keyMin('plaza', id), id).toBe(0.7);
+  });
 
   it('站在地上按得到：場景檔的可互動物件，每個都至少有一格站得到的地方在 reach 以內', () => {
     for (const sceneId of scannedScenes()) {

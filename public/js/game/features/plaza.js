@@ -53,6 +53,15 @@ export function stoneCount(start, clicks) {
   return start + Math.max(0, Math.floor(Number.isFinite(clicks) ? clicks : 0));
 }
 
+/**
+ * 點到第 clicks 下時要不要說一句（plaza.json 的 stoneMarks：鍵是第幾下，值是字典鍵）；沒有就回傳 null。
+ * @param {Record<string, string> | undefined} marks @param {number} clicks
+ */
+export function stoneMark(marks, clicks) {
+  const key = marks && Object.hasOwn(marks, String(clicks)) ? marks[String(clicks)] : null;
+  return typeof key === 'string' ? key : null;
+}
+
 /** 千分位逗號（兩種語言都用）。 @param {number} n */
 export function formatCount(n) {
   return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -442,6 +451,8 @@ function touchMonument(ctx, obj) {
   const total = stoneCount(cfg(ctx).stoneStart ?? 0, clicks);
   ctx.addFloat?.(obj.x, obj.y - 40, `+1`, '#ffcd75');
   if (clicks >= (cfg(ctx).stoneGoal ?? 100)) unlock(ctx, 'stone-100');
+  const mark = stoneMark(cfg(ctx).stoneMarks, clicks);
+  if (mark) ctx.showToast?.(t(mark));
   if (!ctx.game.inspected.has(inspectKey(PLAZA, obj.id))) {
     ctx.markInspected(obj.id);
     ctx.say([

@@ -4713,6 +4713,7 @@
         "devroom.efina.talk2",
         "devroom.efina.talk3"
       ],
+      "complete": "devroom.efina.complete",
       "sleep": "devroom.efina.sleep",
       "nestSleeping": "devroom.efina.nestSleeping"
     },
