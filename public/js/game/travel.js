@@ -4,6 +4,7 @@
 /** @import { TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
 import { $ } from '../engine/dom.js';
+import { prepareBackgroundEffectsSoon } from '../engine/background-effects.js';
 import { inspectKey } from './save.js';
 
 export const FADE_MS = 180;
@@ -37,6 +38,18 @@ export async function fadeTransition(ctx, { swap }) {
   await wait(ctx.reduced() ? 0 : FADE_MS);
 }
 
+/**
+ * 過場一開始就在背景分批準備目的地的背景光效遮罩，進房首幀不必再讀像素（CQ1-02）。
+ * 沒準備完也沒關係：畫的時候會在每幀的預算內補上。
+ * @param {Ctx} ctx @param {string} sceneId
+ */
+export function prepareArrival(ctx, sceneId) {
+  const scene = ctx.content?.scenes?.[sceneId];
+  if (!scene?.bgFx?.length || !scene.bg || ctx.reduced()) return;
+  const bg = ctx.sprites?.frame?.(scene.bg, performance.now());
+  prepareBackgroundEffectsSoon(scene.bgFx, bg, ctx.layout?.whole === false ? 'pulse' : 'whole');
+}
+
 /** @param {Ctx} ctx createGame 的 ctx @returns {TravelApi} */
 export function createTravel(ctx) {
   const { game } = ctx;
@@ -51,6 +64,7 @@ export function createTravel(ctx) {
     if (ctx.busy) return;
     ctx.busy = true;
     const from = game.sceneId;
+    prepareArrival(ctx, sceneId);
     let swapped = false;
     const swap = () => {
       if (swapped) return;

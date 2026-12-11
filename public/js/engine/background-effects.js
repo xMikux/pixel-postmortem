@@ -6,16 +6,31 @@
 /** @typedef {{ img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number }} BackgroundFrame */
 /** @typedef {{ canvas: HTMLCanvasElement, x: number, y: number }} Mask */
 /** @typedef {{ mask: Mask, x: number, y: number, scaleX: number, scaleY: number }} Projection */
+/** @typedef {'whole' | 'pulse'} PrepareMode 'whole'：全部效果；'pulse'：只要呼吸光（手機鏡頭與重播） */
+/** @typedef {{ bg: BackgroundFrame, x: number, y: number, w: number, h: number, data: Uint8ClampedArray }} Pixels */
 
 const disabled = new URLSearchParams(globalThis.location?.search).get('bgfx') === '0';
 const BLINK_LEVELS = [0, 0, 1, 0, 0.35, 0.85, 0, 0, 0, 0.55, 0];
 const FLOW_LEVELS = [0.3, 1, 0.3];
 const REPLAY_ALPHA = 0.2;
+/** 每一幀最多花多少毫秒準備遮罩；超過就先畫原圖，下一幀再補（CQ1-02）。 */
+export const FRAME_BUDGET_MS = 4;
+/** 過場時在背景分批準備，每一批的毫秒數。 */
+const SLICE_MS = 4;
 
 /** @type {WeakMap<BackgroundEffect, { bg: BackgroundFrame, mask: Mask | null }>} */
 const masks = new WeakMap();
+/** 同一張背景畫格只讀回一次像素，所有遮罩共用；該畫格要的遮罩都做好就放掉。 @type {WeakMap<object, Pixels>} */
+const shared = new WeakMap();
+/** 最近一次有背景效果的場景是不是「不畫背景效果」（特效關閉、減少動態），過場時就不預先準備。 */
+let lastSkipped = false;
 /** @type {HTMLCanvasElement | undefined} */
 let overlay;
+
+/** @param {BackgroundFrame} a @param {BackgroundFrame} b */
+function sameFrame(a, b) {
+  return a.img === b.img && a.sx === b.sx && a.sy === b.sy && a.sw === b.sw && a.sh === b.sh;
+}
 
 /** @param {number} r @param {number} g @param {number} b @param {number} hi @param {number} chroma */
 function hueOf(r, g, b, hi, chroma) {
@@ -47,48 +62,143 @@ export function backgroundLevel(kind, phase) {
   return (1 - Math.cos(phase * 2 * Math.PI)) / 2;
 }
 
-/** @param {BackgroundEffect} effect @param {BackgroundFrame} bg @returns {Mask | null} */
-function makeMask(effect, bg) {
-  const [x, y, w, h] = effect.rect;
-  const width = Math.min(w, bg.sw - x);
-  const height = Math.min(h, bg.sh - y);
-  if (width <= 0 || height <= 0 || typeof document === 'undefined') return null;
+/** 效果區域裁到背景畫格內。 @param {BackgroundEffect} effect @param {BackgroundFrame} bg @returns {Rect} */
+function clipped({ rect: [x, y, w, h] }, bg) {
+  return [x, y, Math.min(w, bg.sw - x), Math.min(h, bg.sh - y)];
+}
 
+/** 共用像素有沒有涵蓋這一塊。 @param {Pixels} pixels @param {Rect} rect */
+function covers({ x, y, w, h }, [rx, ry, rw, rh]) {
+  return rx >= x && ry >= y && rx + rw <= x + w && ry + rh <= y + h;
+}
+
+/**
+ * 把要準備的效果區域的外框一次畫到可讀的暫存畫布、讀回一次（以前每個效果各讀一次）。
+ * @param {BackgroundEffect[]} effects @param {BackgroundFrame} bg @returns {Pixels | null}
+ */
+function readPixels(effects, bg) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const effect of effects) {
+    const [x, y, w, h] = clipped(effect, bg);
+    if (w <= 0 || h <= 0) continue;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h);
+  }
+  if (x1 <= x0 || y1 <= y0 || typeof document === 'undefined') return null;
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  if (!g) return null;
+  g.drawImage(bg.img, bg.sx + x0, bg.sy + y0, w, h, 0, 0, w, h);
+  return { bg, x: x0, y: y0, w, h, data: g.getImageData(0, 0, w, h).data };
+}
+
+/** 從共用的像素挑出選中的顏色；一個都沒選中就不建畫布。 @param {BackgroundEffect} effect @param {Pixels} pixels @returns {Mask | null} */
+function makeMask(effect, pixels) {
+  const [x, y, width, height] = clipped(effect, pixels.bg);
+  if (width <= 0 || height <= 0) return null;
+  const out = new Uint8ClampedArray(width * height * 4);
+  const src = pixels.data;
+  let selected = false;
+  for (let row = 0; row < height; row++) {
+    let i = ((y - pixels.y + row) * pixels.w + (x - pixels.x)) * 4;
+    let o = row * width * 4;
+    for (let col = 0; col < width; col++, i += 4, o += 4) {
+      out[o] = src[i];
+      out[o + 1] = src[i + 1];
+      out[o + 2] = src[i + 2];
+      if (src[i + 3] && matchesBackgroundPixel(src[i], src[i + 1], src[i + 2], effect.select)) {
+        out[o + 3] = src[i + 3];
+        selected = true;
+      }
+    }
+  }
+  if (!selected) return null;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext('2d');
   if (!g) return null;
-  const { img, sx, sy } = bg;
-  g.drawImage(img, sx + x, sy + y, width, height, 0, 0, width, height);
-
-  let selected = false;
-  const data = g.getImageData(0, 0, width, height);
-  const px = data.data;
-  for (let i = 0; i < px.length; i += 4) {
-    if (px[i + 3] && matchesBackgroundPixel(px[i], px[i + 1], px[i + 2], effect.select)) selected = true;
-    else px[i + 3] = 0;
-  }
-  if (!selected) return null;
-  g.putImageData(data, 0, 0);
+  const image = g.createImageData(width, height);
+  image.data.set(out);
+  g.putImageData(image, 0, 0);
   return { canvas, x, y };
 }
 
-/** @param {BackgroundEffect} effect @param {BackgroundFrame} bg */
-function maskFor(effect, bg) {
+/** 已經為這個畫格做好的遮罩（做好但沒有選中像素時是 null）；還沒做是 undefined。
+ * @param {BackgroundEffect} effect @param {BackgroundFrame} bg @returns {Mask | null | undefined} */
+function readyMask(effect, bg) {
   const cached = masks.get(effect);
-  const prev = cached?.bg;
-  if (prev && prev.img === bg.img && prev.sx === bg.sx && prev.sy === bg.sy && prev.sw === bg.sw && prev.sh === bg.sh) {
-    return cached.mask;
-  }
-  let mask = null;
+  return cached && sameFrame(cached.bg, bg) ? cached.mask : undefined;
+}
+
+/**
+ * 這張背景畫格共用的像素：沿用還涵蓋得到的，不然就讀一次（fresh）。讀不到（例如跨來源的背景）是 null。
+ * @param {BackgroundEffect[]} pending @param {BackgroundFrame} bg @returns {(Pixels & { fresh?: boolean }) | null}
+ */
+function pixelsFor(pending, bg) {
+  const key = /** @type {object} */ (bg.img);
+  const kept = shared.get(key);
+  if (kept && sameFrame(kept.bg, bg) && pending.every((effect) => covers(kept, clipped(effect, bg)))) return kept;
+  let read = null;
   try {
-    mask = makeMask(effect, bg);
+    read = readPixels(pending, bg);
   } catch {
-    // 讀不到像素（例如跨來源的背景）時，仍可繼續畫原圖。
+    // 讀不到像素時，仍可繼續畫原圖。
   }
-  masks.set(effect, { bg, mask });
-  return mask;
+  if (read) shared.set(key, read);
+  return read && { ...read, fresh: true };
+}
+
+/**
+ * 準備背景效果的遮罩，最多花 budgetMs 毫秒（至少做一步）；全部做好回傳 true。
+ * 第一步是整張背景共用的像素讀回，之後每一步做一個遮罩。來源畫格（圖、裁切位置、大小）改了就重做。
+ * @param {BackgroundEffect[] | undefined} effects @param {BackgroundFrame | null | undefined} bg
+ * @param {PrepareMode} mode @param {number} [budgetMs]
+ */
+export function prepareBackgroundEffects(effects, bg, mode, budgetMs = Infinity) {
+  if (!effects?.length || !bg || disabled) return true;
+  const deadline = performance.now() + budgetMs;
+  const pending = effects.filter((effect) => (mode === 'whole' || effect.kind === 'pulse') && readyMask(effect, bg) === undefined);
+  const key = /** @type {object} */ (bg.img);
+  if (!pending.length) {
+    const pixels = shared.get(key);
+    if (pixels && sameFrame(pixels.bg, bg)) shared.delete(key);
+    return true;
+  }
+  const pixels = pixelsFor(pending, bg);
+  if (!pixels) {
+    for (const effect of pending) masks.set(effect, { bg, mask: null });
+    return true;
+  }
+  if (pixels.fresh && performance.now() >= deadline) return false;
+  for (let i = 0; i < pending.length; i++) {
+    let mask = null;
+    try {
+      mask = makeMask(pending[i], pixels);
+    } catch {
+      // 建不出遮罩就只畫原圖。
+    }
+    masks.set(pending[i], { bg, mask });
+    if (i < pending.length - 1 && performance.now() >= deadline) return false;
+  }
+  shared.delete(key);
+  return true;
+}
+
+/**
+ * 進房過場時在背景分批準備（每批 SLICE_MS 毫秒，批與批之間讓出主執行緒），到了新場景首幀就不用再讀像素。
+ * 特效關閉（`?bgfx=0`、最近一次看到的特效設定是關）時不做。
+ * @param {BackgroundEffect[] | undefined} effects @param {BackgroundFrame | null | undefined} bg @param {PrepareMode} mode
+ */
+export function prepareBackgroundEffectsSoon(effects, bg, mode) {
+  if (!effects?.length || !bg || disabled || lastSkipped) return;
+  const step = () => {
+    if (!prepareBackgroundEffects(effects, bg, mode, SLICE_MS)) setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
 }
 
 /** @param {CanvasRenderingContext2D} ctx @param {Projection} p @param {Rect} part @param {number} alpha */
@@ -130,7 +240,7 @@ function drawLayers(ctx, effects, bg, [bx, by, bw, bh], now, pulseOnly, brightne
   ctx.globalCompositeOperation = 'lighter';
   for (const effect of effects) {
     if (pulseOnly && effect.kind !== 'pulse') continue;
-    const mask = maskFor(effect, bg);
+    const mask = readyMask(effect, bg);
     if (!mask) continue;
     const { width, height } = mask.canvas;
     const x = bx + mask.x * scaleX;
@@ -156,8 +266,12 @@ function drawLayers(ctx, effects, bg, [bx, by, bw, bh], now, pulseOnly, brightne
  * @param {{ now: number, reduced: boolean, replay: unknown, view: Pick<DrawView, 'whole' | 'bgFxOff'> }} frame
  */
 export function drawBackgroundEffects(ctx, effects, bg, destination, { now, reduced, replay, view }) {
-  if (!effects?.length || reduced || disabled || view.bgFxOff || globalThis.document?.hidden) return;
+  if (!effects?.length) return;
+  lastSkipped = Boolean(reduced || view.bgFxOff);
+  if (lastSkipped || disabled || globalThis.document?.hidden) return;
   const pulseOnly = !view.whole || Boolean(replay);
+  // 遮罩還沒做好的效果這一幀先不加亮（只有原圖），下一幀再補。
+  prepareBackgroundEffects(effects, bg, pulseOnly ? 'pulse' : 'whole', FRAME_BUDGET_MS);
   const brightness = replay ? REPLAY_ALPHA : 1;
   const [bx, by, bw, bh] = destination;
   if (bw % bg.sw === 0 && bh % bg.sh === 0) {
