@@ -4925,6 +4925,46 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lantern",
+          "title": "devroom.jukebox.group.lantern.title",
+          "verdict": "devroom.jukebox.group.lantern.verdict",
+          "tracks": [
+            {
+              "id": "lantern-a",
+              "status": "chosen",
+              "name": "devroom.jukebox.track.lantern-a.name",
+              "note": "devroom.jukebox.track.lantern-a.note",
+              "parts": [
+                {
+                  "file": "/audio/original/lantern-a.flac"
+                }
+              ]
+            },
+            {
+              "id": "lantern-b",
+              "status": "reject",
+              "name": "devroom.jukebox.track.lantern-b.name",
+              "note": "devroom.jukebox.track.lantern-b.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-lantern-b.flac"
+                }
+              ]
+            },
+            {
+              "id": "lantern-c",
+              "status": "reject",
+              "name": "devroom.jukebox.track.lantern-c.name",
+              "note": "devroom.jukebox.track.lantern-c.note",
+              "parts": [
+                {
+                  "file": "/audio/original/reject-lantern-c.flac"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
