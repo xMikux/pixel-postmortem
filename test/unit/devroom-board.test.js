@@ -77,13 +77,13 @@ describe('還沒進過開發者的小房間，成就面板不提它', () => {
     expect(R.roomVisited(flagsFromV1([], { dressed: true }))).toBe(true);
   });
 
-  it('收集：沒進過房間時不顯示「小房間」兩類，合計 192 → 138；進過之後照舊 192（扭蛋 8、籤 10；木箱 31、紙簍 23，紙簍後來加了 6 張）', () => {
+  it('收集：沒進過房間時不顯示「小房間」兩類，合計 198 → 138；進過之後照舊 198（扭蛋 8、籤 10；木箱 31、紙簍 29，紙簍後來加了兩次各 6 張）', () => {
     const rows = collectionProgress(content, { inspected: [], cards: [], ext: {} });
     expect(rows.filter((r) => r.secret === 'devroom').map((r) => r.id)).toEqual(['crate', 'papers']);
     const hidden = visibleRows(rows, false);
     expect(hidden.map((r) => r.id)).toEqual(['cards', 'eggs', 'items', 'gacha', 'goldfish', 'shoot', 'omikuji', 'record']);
     expect(collectionTotal(hidden)).toEqual({ n: 0, total: 138 });
-    expect(collectionTotal(visibleRows(rows, true))).toEqual({ n: 0, total: 192 });
+    expect(collectionTotal(visibleRows(rows, true))).toEqual({ n: 0, total: 198 });
     // 顯示的類別名稱裡沒有小房間
     for (const r of hidden) {
       expect(zh.t(`collection.cat.${r.id}`)).not.toMatch(/小房間/);
@@ -91,12 +91,12 @@ describe('還沒進過開發者的小房間，成就面板不提它', () => {
     }
   });
 
-  it('收藏家：沒進過房間時其他類收齊也不會解開（仍要兩類）；進度照樣 n / 192，線索不點名房間', () => {
+  it('收藏家：沒進過房間時其他類收齊也不會解開（仍要兩類）；進度照樣 n / 198，線索不點名房間', () => {
     const almost = fullSave({ devroom: false });
     expect(collectedAll(collectionProgress(content, almost))).toBe(false);
     expect(collectedAll(collectionProgress(content, fullSave()))).toBe(true);
     const ctx = fakeCtx(almost);
-    expect(progressOf(ctx, 'collect-all')).toEqual({ n: 138, total: 192 });
+    expect(progressOf(ctx, 'collect-all')).toEqual({ n: 138, total: 198 });
     for (const i18n of [zh, en]) {
       const clue = customClue(fakeCtx(almost, i18n.t), 'collect-all');
       expect(clue).toBe(i18n.t('collection.ach.all.clue'));

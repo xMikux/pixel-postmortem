@@ -2209,6 +2209,34 @@
         "by": "devroom.quote.reusePlaza.by",
         "lang": "zh-TW",
         "source": "devroom.src.devlog"
+      },
+      "afterSanctum": {
+        "date": "2026-12-11",
+        "text": "devroom.quote.afterSanctum.text",
+        "by": "devroom.quote.afterSanctum.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.devlog"
+      },
+      "letterHard": {
+        "date": "2026-12-11",
+        "text": "devroom.quote.letterHard.text",
+        "by": "devroom.quote.letterHard.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.devlog"
+      },
+      "cleanCode": {
+        "date": "2026-12-11",
+        "text": "devroom.quote.cleanCode.text",
+        "by": "devroom.quote.cleanCode.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.tasks"
+      },
+      "myHours": {
+        "date": "2026-12-11",
+        "text": "devroom.quote.myHours.text",
+        "by": "devroom.quote.myHours.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.tasks"
       }
     },
     "spot": {
@@ -3105,6 +3133,48 @@
         "date": "2026-12-10",
         "source": "devroom.src.devlog",
         "text": "devroom.paper.no-rewrite"
+      },
+      {
+        "id": "deaf-composer",
+        "kind": "story",
+        "date": "2026-12-11",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.deaf-composer"
+      },
+      {
+        "id": "quota",
+        "kind": "story",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.quota"
+      },
+      {
+        "id": "event-art",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.event-art"
+      },
+      {
+        "id": "two-rounds",
+        "kind": "idea",
+        "date": "2026-12-08",
+        "source": "devroom.src.ideas",
+        "text": "devroom.paper.two-rounds"
+      },
+      {
+        "id": "room-code",
+        "kind": "idea",
+        "date": "2026-12-09",
+        "source": "devroom.src.tasks",
+        "text": "devroom.paper.room-code"
+      },
+      {
+        "id": "japanese",
+        "kind": "idea",
+        "date": "2026-12-10",
+        "source": "devroom.src.devlog",
+        "text": "devroom.paper.japanese"
       }
     ],
     "timeline": [
@@ -3338,6 +3408,17 @@
         "quote": null,
         "source": "devroom.src.commits",
         "exhibit": "orb"
+      },
+      {
+        "id": "audience-sim",
+        "at": "2026-12-08 03:15",
+        "showTime": true,
+        "milestone": "script",
+        "title": "devroom.tl.audience-sim.title",
+        "body": "devroom.tl.audience-sim.body",
+        "quote": null,
+        "source": "devroom.src.design",
+        "exhibit": null
       },
       {
         "id": "intro",
@@ -3703,6 +3784,17 @@
         "exhibit": null
       },
       {
+        "id": "tidy-code",
+        "at": "2026-12-10 14:30",
+        "showTime": false,
+        "milestone": "prelaunch",
+        "title": "devroom.tl.tidy-code.title",
+        "body": "devroom.tl.tidy-code.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": "basket"
+      },
+      {
         "id": "source-egg",
         "at": "2026-12-10 14:51",
         "showTime": false,
@@ -3866,6 +3958,94 @@
         "quote": "reusePlaza",
         "source": "devroom.src.devlog",
         "exhibit": null
+      },
+      {
+        "id": "lights-after",
+        "at": "2026-12-11 02:35",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.lights-after.title",
+        "body": "devroom.tl.lights-after.body",
+        "quote": "afterSanctum",
+        "source": "devroom.src.devlog",
+        "exhibit": null
+      },
+      {
+        "id": "third-walk",
+        "at": "2026-12-11 10:10",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.third-walk.title",
+        "body": "devroom.tl.third-walk.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "second-opinion",
+        "at": "2026-12-11 11:48",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.second-opinion.title",
+        "body": "devroom.tl.second-opinion.body",
+        "quote": "cleanCode",
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "source-open",
+        "at": "2026-12-11 11:53",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.source-open.title",
+        "body": "devroom.tl.source-open.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "old-site",
+        "at": "2026-12-11 11:59",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.old-site.title",
+        "body": "devroom.tl.old-site.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "maker-hours",
+        "at": "2026-12-11 12:02",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.maker-hours.title",
+        "body": "devroom.tl.maker-hours.body",
+        "quote": "myHours",
+        "source": "devroom.src.making",
+        "exhibit": "orb"
+      },
+      {
+        "id": "history-rewrite",
+        "at": "2026-12-11 13:31",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.history-rewrite.title",
+        "body": "devroom.tl.history-rewrite.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "letter",
+        "at": "2026-12-11 15:51",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.letter.title",
+        "body": "devroom.tl.letter.body",
+        "quote": "letterHard",
+        "source": "devroom.src.devlog",
+        "exhibit": null
       }
     ],
     "boardSegments": [
@@ -3888,6 +4068,13 @@
         "phase": "public",
         "labelKey": "devroom.tl.seg.launch",
         "start": "2026-12-10 17:18",
+        "end": null
+      },
+      {
+        "id": "wrapup",
+        "phase": "public",
+        "labelKey": "devroom.tl.seg.wrapup",
+        "start": "2026-12-11 02:35",
         "end": null
       }
     ],
@@ -4523,7 +4710,8 @@
       ],
       "talk": [
         "devroom.efina.talk1",
-        "devroom.efina.talk2"
+        "devroom.efina.talk2",
+        "devroom.efina.talk3"
       ],
       "sleep": "devroom.efina.sleep",
       "nestSleeping": "devroom.efina.nestSleeping"

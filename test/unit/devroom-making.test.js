@@ -459,8 +459,8 @@ describe('文字', () => {
     expect(names).toMatch(/Gemini/);
   });
 
-  it('最後一句是「這裡的數字也還會再變」', () => {
-    expect(createI18n(dicts, 'zh-TW').t(data.revisions.lastKey)).toBe('這裡的數字也還會再變。');
+  it('最後一句是「這裡的數字，停在公開前的最後一次重算」', () => {
+    expect(createI18n(dicts, 'zh-TW').t(data.revisions.lastKey)).toBe('這裡的數字，停在公開前的最後一次重算。');
     expect(createI18n(dicts, 'zh-TW').t(data.revisions.titleKey, { n: 11 })).toContain('11');
   });
 });

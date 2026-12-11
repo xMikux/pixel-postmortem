@@ -249,6 +249,22 @@
       "reusePlaza": {
         "text": "We can rearrange the festival plaza now that some of it is empty. We can use those areas again.",
         "by": "The maker, Dec 11 (translated)"
+      },
+      "afterSanctum": {
+        "text": "Players should go up to the Hilltop Sanctuary and finish Zero Trust first, and only then join the festival.",
+        "by": "The maker, Dec 11 (translated)"
+      },
+      "letterHard": {
+        "text": "It feels a bit hard to find if it's in the developer's room.",
+        "by": "The maker, Dec 11 (translated)"
+      },
+      "cleanCode": {
+        "text": "Look for code that's too complicated, not clean, or not optimized, and fix whatever turns up.",
+        "by": "The maker, Dec 11 (translated)"
+      },
+      "myHours": {
+        "text": "The playtest time needs to be worked out again, because I've put a lot of time into this project.",
+        "by": "The maker, Dec 11 (translated)"
       }
     },
     "set": {
@@ -619,7 +635,7 @@
       },
       "board": {
         "name": "Notice board: the timeline",
-        "intro": "Notes pinned across the wooden board on the back wall: the {n} changes this game went through, from the first night until now."
+        "intro": "Notes pinned across the wooden board on the back wall: the {n} changes this game went through, from the first night to the last commit before it went public."
       },
       "orb": {
         "name": "Crystal ball: how it was made",
@@ -882,11 +898,17 @@
       "whole-anim": "Redrawing whole backgrounds as animations: one 640×360 picture costs 25 PixelLab credits, only about 85 were left, and frame-by-frame generation jitters. The backgrounds got small light effects made from their own pixels instead.",
       "omikuji-box": "Once the shrine steps became the entrance to the Hilltop Sanctuary, the fortune box beside them overlapped the entrance's tap area. The first attempt moved the fortunes into a cardboard box in the middle of the plaza. That was sent back after a look at the screenshots, and the fortune box in the background came back.",
       "no-tracking": "Stats we never collected: audio state and JavaScript errors. The maker worried those two might run into the analytics service's terms.",
-      "no-rewrite": "Rewriting in TypeScript, Astro, or Phaser: all looked into, none adopted. The code got JSDoc type checks and an esbuild bundle instead."
+      "no-rewrite": "Rewriting in TypeScript, Astro, or Phaser: all looked into, none adopted. The code got JSDoc type checks and an esbuild bundle instead.",
+      "deaf-composer": "This room's theme was synthesized in code by an AI that can't hear. It could only check the loop seam and the loudness by the numbers. It made three, and the maker chose by ear.",
+      "quota": "Halfway through reviewing the anonymous analytics, the AI doing it ran out of quota. A different model finished the job and caught four bugs.",
+      "event-art": "Event art: a full-screen pixel illustration at key moments, such as the instant a key is taken or a detector lights up.",
+      "two-rounds": "Two rounds of defense: see the result, swap in three other defenses, and compare the two runs side by side.",
+      "room-code": "A mode where a few people join with a room code. The public version went single-player first, and this was never started.",
+      "japanese": "A Japanese version. In the end only Traditional Chinese and English were made."
     },
     "making": {
       "revTitle": "The development numbers in the credits changed {n} times on show day",
-      "revLast": "These numbers will keep changing too.",
+      "revLast": "The numbers here stop at the last recount before the game went public.",
       "costNote": "Dollar amounts are estimates at API list prices, not actual bills."
     },
     "tl": {
@@ -912,7 +934,7 @@
       },
       "first-commit": {
         "title": "The first line of code",
-        "body": "The first commit, then seven more within 20 minutes to stand up the skeleton."
+        "body": "The first commit: seven in all within 20 minutes, to stand up the skeleton."
       },
       "trial-out": {
         "title": "40 tries, all gone",
@@ -997,7 +1019,8 @@
       "seg": {
         "playtest": "Public version: after the playtest",
         "launch": "Public version: after launch",
-        "prelaunch": "Public version: getting ready to launch"
+        "prelaunch": "Public version: getting ready to launch",
+        "wrapup": "Public version: wrapping up"
       },
       "playtest28": {
         "title": "28 notes from a playtest",
@@ -1045,7 +1068,7 @@
       },
       "game-name": {
         "title": "The game's name: Pixel Postmortem",
-        "body": "Alex suggested the name Pixel Postmortem and picked template A from several opening-logo mock-ups: \"CASE FILE 2026\" on top, with the two gold lines stacked below it."
+        "body": "Alex picked the name Pixel Postmortem from a few candidates, and chose template A from several opening-logo mock-ups: \"CASE FILE 2026\" on top, with the two gold lines stacked below it."
       },
       "original-music": {
         "title": "Home-made 8-bit music",
@@ -1170,6 +1193,46 @@
       "plaza-layout": {
         "title": "What goes where once the pillars are gone?",
         "body": "Moving the pillars uphill freed the middle of the plaza. Three layouts were tried: a central square, a path that narrows toward the shrine, and separate play and rest areas. The drum and pond ended up on either side of the stone path, leaving a clear walk to the shrine."
+      },
+      "audience-sim": {
+        "title": "Fifty fake audience members",
+        "body": "One person can't test 50 people connecting at once, so a crowd of fake audience members that wander and tap at random was written for rehearsals. In the small hours of Dec 8, 50 real browsers ran the live site end to end: no lag, and under 1.3% of every quota."
+      },
+      "tidy-code": {
+        "title": "No new framework, just a tidy-up",
+        "body": "Switching frameworks or languages was looked into, and the answer was to keep what was there and tidy it. This room's code was one 2,075-line file and became 13. Content files got format checks, so a mistyped field name now fails loudly. Small images were packed into seven sheets, taking the dev build from 406 requests to 243."
+      },
+      "lights-after": {
+        "title": "Up the hill first, then the lanterns",
+        "body": "The plaza used to open every stall the moment you walked in. After playing it, the maker felt the order was wrong. Now the plaza stays dark before the finale, with only the path to the shrine lit. Read the conclusion on the hilltop, walk back down the steps yourself, and the lanterns come on one by one, with a single \"The attacker is gone, but the festival goes on.\" The map-walk transitions used to stop at Your Turn to Defend; they now cover the last stretch too."
+      },
+      "third-walk": {
+        "title": "The third walkthrough",
+        "body": "Two AIs each played from the start, one on desktop, one on a phone and in English. Neither got stuck. The oddest catch: with reduced motion on, pressing twice on the way down from the hilltop drew a fortune by accident, 9 times out of 9. The landing spot was only 13 px from the fortune box. After the fix, across every kind of input: 0 out of 18."
+      },
+      "second-opinion": {
+        "title": "Asking another AI to find fault",
+        "body": "Before going public, another vendor's AI reviewed the code from top to bottom. It found three that mattered: an old tab left open could overwrite a newer save, the first frame of the Zeabur Platform Database stuttered, and mashing Continue before the images loaded started the game twice. Once those were fixed, it was asked to attack the fixes themselves and caught two more. Last, the old code was put back one place at a time to make sure a test really failed."
+      },
+      "source-open": {
+        "title": "A link to the source",
+        "body": "The code was going to be public in the end, so the title screen and the About page got a source link. The project's front page became an introduction to the game. In its screenshots, every in-game word except on the title screen was swapped for made-up symbols: to find out what they say, you have to play."
+      },
+      "maker-hours": {
+        "title": "Recounting the maker's hours",
+        "body": "The crystal ball used to count only two of the maker's playtests, 2.2 hours in all. The maker said it had been far more than that, thinking time included. The count now comes from the gaps between messages, plus two offline sessions from the stage version that left no record. The result and the method are both in the crystal ball."
+      },
+      "old-site": {
+        "title": "Lights out for the stage version's site",
+        "body": "The stage version used a few tracks that were only cleared until the presentation was over, so that site was always going to close. It now serves a single page that explains this and links to the single-player version; the music and images are no longer served. Every track in the public version is either free to share or home-made."
+      },
+      "history-rewrite": {
+        "title": "Rewriting history, once",
+        "body": "The last check before going public found a piece of test data that should never have been kept, sitting in the history since the very first commit. Deleting the current file wasn't enough, because older versions could still be dug up. So the whole history was rewritten: 22 commits re-signed, with the final contents identical to before. This game is about things left where they shouldn't be, and it ran into one of its own."
+      },
+      "letter": {
+        "title": "A letter, left on the hilltop",
+        "body": "The maker wanted to write a letter about how this game went from a presentation to what it is now. It was meant for this room, then moved to the Hilltop Sanctuary, because everyone who finishes the main story ends up there. The maker wrote it themselves; the AI's first round of edits came out too polished and was sent back. The envelope was drawn 64 times in one go, and the amber one won. After it went live, one more rule was added: once you've read the conclusion, you read the letter before leaving the sanctuary."
       }
     },
     "obj": {
@@ -1221,7 +1284,7 @@
     "lie": {
       "one-day": {
         "lie": "Sniff… this game was made in one day…",
-        "truth": "Truth: it took {days} days, about {hours} hours of actual work."
+        "truth": "Truth: it took {days} days, and {hours} hours even when work done in parallel is counted once."
       },
       "one-ai": {
         "lie": "O-one single AI made all of it… sniff.",
@@ -1312,7 +1375,8 @@
       "sleep": "(Zzz… zzz…)",
       "nestSleeping": "The little dragon is curled up asleep in her nest.",
       "guide": "On the left: how everyone used to look. The back wall: how this game was made. On the right: things that never got used. Take your time!",
-      "liesHint": "Those are lies. Only I can eat them."
+      "liesHint": "Those are lies. Only I can eat them.",
+      "talk3": "The wall at the back is pinned all the way to the last note. …So I can go back to my nest and sleep now, right?"
     },
     "jukebox": {
       "name": "8-bit Jukebox",

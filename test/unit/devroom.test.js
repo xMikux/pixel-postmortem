@@ -386,7 +386,7 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     expect(devroomFeature.objects(dragon, []).some((o) => o.efina)).toBe(false);
   });
 
-  it('跟醒著的小龍說話：先碎念＋提木箱、再提草稿本，之後只碎念', () => {
+  it('跟醒著的小龍說話：先碎念＋提木箱、再提草稿本、再說告示牌釘到最後，之後只碎念', () => {
     const ctx = fakeCtx({ sceneId: 'devroom' });
     devroomFeature.onLeaveScene(ctx);
     const efina = devroomFeature.objects(ctx, []).find((o) => o.efina);
@@ -397,8 +397,11 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
     devroomFeature.onInteract(ctx, efina, { now: 0 });
     expect(ctx.say.mock.calls[1][0]).toEqual([zh.t('devroom.efina.talk2')]);
     devroomFeature.onInteract(ctx, efina, { now: 0 });
-    expect(ctx.say.mock.calls[2][0]).toHaveLength(1);
-    expect(ctx.say.mock.calls[2][1]).toBe(zh.t('kinds.dragon'));
+    expect(ctx.say.mock.calls[2][0]).toEqual([zh.t('devroom.efina.talk3')]);
+    devroomFeature.onInteract(ctx, efina, { now: 0 });
+    expect(ctx.say.mock.calls[3][0]).toHaveLength(1);
+    expect(ctx.say.mock.calls[3][0][0]).not.toBe(zh.t('devroom.efina.talk3'));
+    expect(ctx.say.mock.calls[3][1]).toBe(zh.t('kinds.dragon'));
   });
 
   it('打開木箱：抽一隻、存進 ext.devroom.crate、播動畫（播完才開圖鑑）', () => {

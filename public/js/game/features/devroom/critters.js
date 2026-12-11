@@ -18,7 +18,7 @@ export function spawnEfina(ctx) {
   return { id: 'devroom-efina', sprite: 'char-dragon', solid: false, label: def.label, lines: [def.label], efina: true, ...st };
 }
 
-/** 跟小龍說話：先碎念、再提木箱、再提草稿本，之後都是碎念。睡著時叫不醒。 @param {Ctx} ctx @param {SceneObject} obj */
+/** 跟小龍說話：先碎念、再提木箱、再提草稿本、再說告示牌釘到最後一張，之後都是碎念。睡著時叫不醒。 @param {Ctx} ctx @param {SceneObject} obj */
 export function talkEfina(ctx, obj) {
   const t = ctx.t;
   const def = room(ctx).efina;
