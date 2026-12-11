@@ -17,7 +17,7 @@ const HALO = { ms: 420, alpha: 0.6, grow: [1.2, 2.6] };
 // 終點半徑要讓柔邊的內緣蓋過離神社最遠的角落（約 383 px），夜色停畫的那一幀才不會跳。
 export const WAVE = { from: 1000, to: 3200, r: [0, 480], edge: 90, center: [320, 150] };
 const STALL_EDGE = 70;
-const PULSE = { from: 3200, to: LIGHTUP_MS, alpha: 0.35 };
+const PULSE = { from: 3200, to: LIGHTUP_MS, alpha: 0.6 };
 const STONE_COUNT = 4;
 
 /** @param {number} p */

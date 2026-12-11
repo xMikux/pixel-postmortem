@@ -93,7 +93,7 @@ describe('點燈的時間軸（一般）', () => {
     expect(lightupFrame(3199, false).night).toBe(1);
     expect(lightupFrame(3200, false).night).toBe(0);
     expect(lightupFrame(3100, false).pulse).toBe(0);
-    expect(lightupFrame(3400, false).pulse).toBeCloseTo(0.35);
+    expect(lightupFrame(3400, false).pulse).toBeCloseTo(0.6);
     expect(lightupFrame(3600, false).pulse).toBe(0);
     expect(lightupFrame(3599, false).done).toBe(false);
     expect(lightupFrame(3600, false).done).toBe(true);
