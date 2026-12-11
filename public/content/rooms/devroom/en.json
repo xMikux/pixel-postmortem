@@ -52,14 +52,14 @@
       "fail640": "A failed attempt to draw 640×360 directly",
       "spare": "A spare from the Dec 7 character batch",
       "hatTrial": "The first hat tests from Dec 8 (the \"worn\" version)",
-      "stone": "The counting stone for the public version, Dec 9",
+      "stone": "The counting stone for the single-player version, Dec 9",
       "dragonRaw": "The original dragon sprite from Dec 7",
-      "commits": "Commit history of the stage version",
+      "commits": "Commit history of the multiplayer version",
       "chat": "Chat logs with the AI during development",
       "notes": "Development notes",
-      "design": "Design doc of the stage version",
-      "publicDesign": "Design doc of the public version",
-      "artNotes": "Art notes for the public version",
+      "design": "Design doc of the multiplayer version",
+      "publicDesign": "Design doc of the single-player version",
+      "artNotes": "Art notes for the single-player version",
       "ideas": "The idea list written on the morning of Dec 8",
       "charReport": "Report on the Dec 7 character batch",
       "making": "Development stats",
@@ -72,17 +72,17 @@
       "devroomTrial": "Drafts of this very room, Dec 9",
       "fileNames": "File names in the art folder",
       "playtest": "The maker's playtest notes, Dec 9",
-      "reports": "Task reports from the public version",
+      "reports": "Task reports from the single-player version",
       "dress": "Outfit walking-sprite tests, evening of Dec 9",
       "achIcons": "Achievement icon tests, Dec 10",
       "goldfish": "Goldfish tub and prize tests, evening of Dec 9",
       "devroomProps": "Furniture tests for this room, Dec 9",
       "mapTool": "A sample made with PixelLab's map tool, early Dec 7",
       "alleyProps": "Alley prop drafts, Dec 7",
-      "devlog": "The public version's dev log",
+      "devlog": "The single-player version's dev log",
       "stoneCandidates": "Conclusion stone candidates, Dec 10 (PixelLab)",
       "bgCandidates": "Background candidates for the new scenes, Dec 10 (PixelLab, 640×360)",
-      "tasks": "Public version plans and task reports",
+      "tasks": "Single-player version plans and task reports",
       "jukeboxDrafts": "Jukebox sketches, Dec 10 (PixelLab)"
     },
     "quote": {
@@ -620,7 +620,7 @@
       "plaque": {
         "text": "The little dragon is a fan-made character the maker drew, inspired by Efina from LiEat (Miwashiba). Enter \"Efina\" as your nickname on the title screen and you become the dragon.",
         "note": "This is a fan tribute and is not affiliated with the original work.",
-        "history": "In the stage version, becoming the dragon took a special link plus a key. In the public version, a nickname is enough.",
+        "history": "In the multiplayer version shown on Dec 8, becoming the dragon took a special link plus a key. In the single-player version, a nickname is enough.",
         "name": "Tribute plaque: the little dragon",
         "intro": "A small wooden plaque, with a little dragon figurine on the shelf beside it.",
         "footer": "The sketchbook next to the crate has her older looks."
@@ -767,7 +767,7 @@
       },
       "g17-attacker": {
         "name": "The retired attacker",
-        "reason": "The stage version's attacker (purple hood, red eyes). The public version uses a see-through shadow instead, so it won't be mistaken for players who pick the ghost.",
+        "reason": "The multiplayer version's attacker (purple hood, red eyes). The single-player version uses a see-through shadow instead, so it won't be mistaken for players who pick the ghost.",
         "line": "Retired. The shadow works now."
       },
       "g09-legs": {
@@ -827,7 +827,7 @@
       },
       "old-goldfish": {
         "name": "The old goldfish",
-        "reason": "In the stage version, this one little fish was all you could scoop. On Dec 9 it was replaced by five kinds of goldfish in bags, plus some odd things.",
+        "reason": "In the multiplayer version, this one little fish was all you could scoop. On Dec 9 it was replaced by five kinds of goldfish in bags, plus some odd things.",
         "line": "The old goldfish"
       },
       "room-props": {
@@ -903,13 +903,13 @@
       "quota": "Halfway through reviewing the anonymous analytics, the AI doing it ran out of quota. A different model finished the job and caught four bugs.",
       "event-art": "Event art: a full-screen pixel illustration at key moments, such as the instant a key is taken or a detector lights up.",
       "two-rounds": "Two rounds of defense: see the result, swap in three other defenses, and compare the two runs side by side.",
-      "room-code": "A mode where a few people join with a room code. The public version went single-player first, and this was never started.",
+      "room-code": "A mode where a few people join with a room code. The single-player version came first, and this was never started.",
       "japanese": "A Japanese version. In the end only Traditional Chinese and English were made."
     },
     "making": {
       "revTitle": "The development numbers in the credits changed {n} times on show day",
       "revLast": "The numbers here stop at the last recount before the game went public.",
-      "costNote": "Dollar amounts are estimates at API list prices, not actual bills."
+      "costNote": "US dollar amounts are estimates at API list prices, not actual bills."
     },
     "tl": {
       "start": {
@@ -1006,21 +1006,21 @@
       },
       "stage": {
         "title": "Show day",
-        "body": "The show ran that afternoon: the presenter pressed \"Next\" 42 times. Afterwards came the decision to make a single-player public version. The record of that day hangs on the ema rack in Festival Plaza."
+        "body": "The show ran that afternoon: the presenter pressed \"Next\" 42 times. Afterwards came the decision to make a single-player version too. The record of that day hangs on the ema rack in Festival Plaza."
       },
       "public": {
         "title": "This version",
-        "body": "The public version: single-player, fully static, multilingual. You went from attacker to investigator, and the dragon now appears when you enter the nickname Efina."
+        "body": "The single-player version: fully static, multilingual. You went from attacker to investigator, and the dragon now appears when you enter the nickname Efina."
       },
       "slime": {
         "title": "The slime stone",
-        "body": "The first counting stone for the public version looked like a green slime, so it was redrawn."
+        "body": "The first counting stone for the single-player version looked like a green slime, so it was redrawn."
       },
       "seg": {
-        "playtest": "Public version: after the playtest",
-        "launch": "Public version: after launch",
-        "prelaunch": "Public version: getting ready to launch",
-        "wrapup": "Public version: wrapping up"
+        "playtest": "Single-player version: after the playtest",
+        "launch": "Single-player version: after launch",
+        "prelaunch": "Single-player version: getting ready to launch",
+        "wrapup": "Single-player version: wrapping up"
       },
       "playtest28": {
         "title": "28 notes from a playtest",
@@ -1060,7 +1060,7 @@
       },
       "this-room": {
         "title": "This room itself",
-        "body": "The maker said every extra design idea they brought up could go into this room. That's why the board has this second side, and the crate, the wastebasket, and the easel picked up the public version's rejects."
+        "body": "The maker said every extra design idea they brought up could go into this room. That's why the board has this second side, and the crate, the wastebasket, and the easel picked up the single-player version's rejects."
       },
       "ach-icons": {
         "title": "Achievement icons: Luz's idea",
@@ -1116,15 +1116,15 @@
       },
       "replay-files": {
         "title": "Turning the incident into playable evidence",
-        "body": "The host used to move the story along. The solo version split it into two chapters and eight replays. Follow the fragments dropped by the shadow in the opening, collect 16 evidence cards, and use them to match the root causes."
+        "body": "The host used to move the story along. The single-player version split it into two chapters and eight replays. Follow the fragments dropped by the shadow in the opening, collect 16 evidence cards, and use them to match the root causes."
       },
       "defense-choices": {
         "title": "Which three defenses would you build?",
-        "body": "The live version had everyone build defenses together. Playing solo, you pick three out of six and watch the shadow retrace three routes. There are 20 combinations to try, and swapping one defense can change where the shadow stops."
+        "body": "On stage, everyone built defenses together. In the single-player version, you pick three out of six and watch the shadow retrace three routes. There are 20 combinations to try, and swapping one defense can change where the shadow stops."
       },
       "festival-clock": {
         "title": "17 minutes and 16:01",
-        "body": "The Dec 8 event took about 17 minutes, which became a timed achievement in the public version. Open the game at 16:01 on Dec 8 in any year and lanterns appear over the plaza, marking the time the event began."
+        "body": "The Dec 8 event took about 17 minutes, which became a timed achievement in the single-player version. Open the game at 16:01 on Dec 8 in any year and lanterns appear over the plaza, marking the time the event began."
       },
       "map-fold": {
         "title": "One map, two ways to travel",
@@ -1132,11 +1132,11 @@
       },
       "egg-index": {
         "title": "Easter eggs get a collection book",
-        "body": "The first public collection book had 52 Easter egg slots and 23 items you could hold over your head. For an early entry, watch for the little bug that runs past every 50 seconds."
+        "body": "The single-player version's first collection book had 52 Easter egg slots and 23 items you could hold over your head. For an early entry, watch for the little bug that runs past every 50 seconds."
       },
       "fireflies": {
         "title": "The fireflies come back",
-        "body": "In a solo game, particles can react to you. Footsteps kick up dust and little lights gather around what you investigate. The alley fireflies scatter when you approach, then get curious and come back if you stand still for two and a half seconds."
+        "body": "In the single-player version, particles can react to you. Footsteps kick up dust and little lights gather around what you investigate. The alley fireflies scatter when you approach, then get curious and come back if you stand still for two and a half seconds."
       },
       "walk-around": {
         "title": "Tap across the room and take the long way",
@@ -1168,7 +1168,7 @@
       },
       "lobby-drill": {
         "title": "Dodging a practice scan in the lobby",
-        "body": "The live version let everyone practice dodging a scan in the lobby. In the solo game, the first time you step into the practice area, the floor flashes red and you have two seconds to get out before it sends you back to the entrance."
+        "body": "On stage, everyone practiced dodging a scan in the lobby. In the single-player version, the first time you step into the practice area, the floor flashes red and you have two seconds to get out before it sends you back to the entrance."
       },
       "replay-pacing": {
         "title": "Changing the rhythm of the replays",
@@ -1220,11 +1220,11 @@
       },
       "maker-hours": {
         "title": "Recounting the maker's hours",
-        "body": "The crystal ball used to count only two of the maker's playtests, 2.2 hours in all. The maker said it had been far more than that, thinking time included. The count now comes from the gaps between messages, plus two offline sessions from the stage version that left no record. The result and the method are both in the crystal ball."
+        "body": "The crystal ball used to count only two of the maker's playtests, 2.2 hours in all. The maker said it had been far more than that, thinking time included. The count now comes from the gaps between messages, plus two offline sessions from the multiplayer version that left no record. The result and the method are both in the crystal ball."
       },
       "old-site": {
-        "title": "Lights out for the stage version's site",
-        "body": "The stage version used a few tracks that were only cleared until the presentation was over, so that site was always going to close. It now serves a single page that explains this and links to the single-player version; the music and images are no longer served. Every track in the public version is either free to share or home-made."
+        "title": "Lights out for the multiplayer version's site",
+        "body": "The multiplayer version used a few tracks that were only cleared until the presentation was over, so that site was always going to close. It now serves a single page that explains this and links to the single-player version; the music and images are no longer served. Every track in the single-player version is either free to share or home-made."
       },
       "history-rewrite": {
         "title": "Rewriting history, once",
@@ -1513,8 +1513,8 @@
       "totalHours": "Total"
     },
     "phase": {
-      "staged": "Stage version (multiplayer, shown on December 8)",
-      "public": "Public version (single-player, this one)"
+      "staged": "Multiplayer version (on stage, Dec 8)",
+      "public": "Single-player version (this one)"
     },
     "milestone": {
       "design": "Concept and design spec",
@@ -1599,16 +1599,18 @@
         "pageOf": "{n} / {total}",
         "keys": "← → Turn pages · Esc Close"
       },
-      "caveat": "Dollar amounts are estimates at each vendor's API prices, not actual bills. The work ran on subscription plans.",
+      "caveat": "US dollar amounts are estimates at each vendor's API prices, not actual bills. The work ran on subscription plans.",
       "costArt": "PixelLab art generation (actually paid)",
       "costWithArt": "Total (estimate + paid)",
       "caveatActual": "AI conversation costs are estimates at each vendor's API prices, not actual bills; the work ran on subscription plans. The PixelLab art cost is what was actually paid.",
-      "timeTitle": "Time on this version (single-player)",
+      "timeTitleStaged": "Time on the multiplayer version",
+      "timeTitlePublic": "Time on the single-player version",
+      "timeOffline": "includes {n} offline hours with no chat record",
       "timeAgent": "Agent hours",
       "timeMaker": "Maker's time (playtesting, directing, deciding; est.)",
       "timeMakerExact": "Maker's time (playtesting, directing, deciding)",
       "timeTotal": "Total",
-      "timeNote": "Maker's time is an estimate, not a stopwatch reading. Messages from the maker less than two hours apart count as one continuous stretch. Each stretch starts 15 minutes early, for catching up on the earlier replies, and runs until the AI's last reply plus another 15 minutes. The stage version also adds two offline sessions with no chat record, a rehearsal and a round of testing and research with other people, 2 hours each. Page 1 covers both the stage version and this one; this box counts this version only.",
+      "timeNote": "Maker's time is an estimate, not a stopwatch reading. Messages from the maker less than two hours apart count as one continuous stretch. Each stretch starts 15 minutes early, for catching up on the earlier replies, and runs until the AI's last reply plus another 15 minutes. The multiplayer version also adds two offline sessions with no chat record, a rehearsal and a round of testing and research with other people, 2 hours each. The two versions add up to the numbers on page 1.",
       "sep": ", "
     }
   }

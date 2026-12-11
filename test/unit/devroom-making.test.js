@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import {
-  SCREENS, bigNumbers, buildMaking, costLines, publicTimeLines, formatBig, formatHours, formatRange, formatUsd, groupDigits, makingPanelState, openMakingPanel, ratio,
+  SCREENS, VERSION_IDS, bigNumbers, buildMaking, costLines, versionTimeLines, formatBig, formatHours, formatRange, formatUsd, groupDigits, makingPanelState, openMakingPanel, ratio,
 } from '../../public/js/game/features/devroom-making.js';
 import features from '../../public/js/game/features/index.js';
 import { content, dicts } from '../helpers/content.js';
@@ -54,12 +54,16 @@ describe('其他格式化', () => {
     expect(formatHours(undefined)).toBe('—');
   });
 
-  it('美元：100 以上取整數加逗號，以下兩位小數，0 寫成不到一分', () => {
-    expect(formatUsd(1077.18)).toBe('$1,077');
-    expect(formatUsd(229.27)).toBe('$229');
-    expect(formatUsd(7.77)).toBe('$7.77');
-    expect(formatUsd(0)).toBe('< $0.01');
+  it('美元：一律寫 US$；100 以上取整數加逗號，以下兩位小數，0 寫成不到一分', () => {
+    expect(formatUsd(1077.18)).toBe('US$1,077');
+    expect(formatUsd(1780)).toBe('US$1,780');
+    expect(formatUsd(229.27)).toBe('US$229');
+    expect(formatUsd(12.6)).toBe('US$12.60');
+    expect(formatUsd(7.77)).toBe('US$7.77');
+    expect(formatUsd(0)).toBe('< US$0.01');
     expect(formatUsd(null)).toBe('—');
+    // 不會只寫 $（台灣玩家會看成新台幣）
+    for (const v of [0, 0.5, 99.99, 100, 1366.15, 1e6]) expect(formatUsd(v), String(v)).toMatch(/^(< )?US\$\d/);
   });
 
   it('千分位', () => {
@@ -213,7 +217,7 @@ describe('PixelLab 實付費用', () => {
     expect(data.cost.caveatKey).toBe('making.panel.caveatActual');
     // 各模型的列表與三家的明細不含 PixelLab（它不是語言模型）
     expect(data.cost.parts.map((p) => p.agent)).toEqual(['claude', 'codex', 'gemini']);
-    expect(formatUsd(data.cost.art.usd)).toBe('$12.60');
+    expect(formatUsd(data.cost.art.usd)).toBe('US$12.60');
     expect(formatUsd(data.cost.art.total)).toBe(formatUsd(making.costUsd.all + 12.6));
   });
 
@@ -270,7 +274,7 @@ describe('PixelLab 實付費用', () => {
     for (const lang of LANGS) {
       const { t } = createI18n(dicts, lang);
       const text = lines.map((l) => `${t(l.labelKey)} ${formatUsd(l.usd)}`).join('\n');
-      expect(text).toContain('$12.60');
+      expect(text).toContain('US$12.60');
       expect(text).toContain(formatUsd(making.costUsd.all));
       expect(text).toContain(formatUsd(making.costUsd.allWithArt));
       expect(text).toMatch(lang === 'en' ? /PixelLab.*paid/ : /PixelLab.*實際付費/);
@@ -286,12 +290,12 @@ describe('PixelLab 實付費用', () => {
   });
 });
 
-describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時數＋製作者投入', () => {
+describe('製作者投入：兩個階段都算，兩個版本各自的時間＝Agent 時數＋製作者投入', () => {
   const pub = making.time.public;
   const maker = making.time.maker;
   const makerOf = (id) => maker.phases.find((p) => p.id === id);
 
-  it('資料：每階段的製作者投入（含線下時數），合計是相加；公開版的時間跟階段資料對得上', () => {
+  it('資料：每階段的製作者投入（含線下時數），合計是相加；單人版的時間跟階段資料對得上', () => {
     expect(maker.estimated).toBe(true);
     expect(maker.phases.map((p) => p.id)).toEqual(making.phases.map((p) => p.id));
     for (const p of maker.phases) {
@@ -300,7 +304,7 @@ describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時�
       expect(p.offlineHours, p.id).toBeLessThanOrEqual(p.hours);
     }
     expect(maker.totalHours).toBe(Math.round(maker.phases.reduce((sum, p) => sum + p.hours, 0) * 10) / 10);
-    // 上台版另含線下的演練與測試（沒有對話紀錄）；公開版沒有
+    // 多人版另含線下的演練與測試（沒有對話紀錄）；單人版沒有
     expect(makerOf('staged').offlineHours).toBeGreaterThan(0);
     // Agent 時數就是 public 階段的 agentHours；製作者投入就是 public 階段的製作者投入
     expect(pub.agentHours).toBe(making.phases.find((p) => p.id === 'public').agentHours);
@@ -335,17 +339,34 @@ describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時�
     }
   });
 
-  it('第二屏：Agent、製作者投入（推算）、合計三行，兩種語言都有字', () => {
-    expect(data.publicTime).toEqual({ agentHours: pub.agentHours, makerHours: pub.makerHours, estimated: true, totalHours: pub.totalHours });
-    const lines = publicTimeLines(data.publicTime);
-    expect(lines.map((l) => [l.kind, l.labelKey, l.hours])).toEqual([
-      ['agent', 'making.panel.timeAgent', pub.agentHours], ['user', 'making.panel.timeMaker', pub.makerHours], ['total', 'making.panel.timeTotal', pub.totalHours],
-    ]);
+  it('第二屏：兩個版本各一框，Agent、製作者投入（推算）、合計三行，兩種語言都有字', () => {
+    const staged = making.phases.find((p) => p.id === 'staged');
+    expect(data.versionTimes.map((v) => v.id)).toEqual(['staged', 'public']);
+    const [multi, single] = data.versionTimes;
+    // 多人版：Agent＝phases 的 staged、製作者投入＝time.maker 的 staged（含線下），合計相加
+    expect(multi).toEqual({
+      id: 'staged', agentHours: staged.agentHours, makerHours: makerOf('staged').hours, offlineHours: makerOf('staged').offlineHours,
+      estimated: true, totalHours: Math.round((staged.agentHours + makerOf('staged').hours) * 10) / 10,
+    });
+    // 單人版：照 time.public
+    expect(single).toEqual({ id: 'public', agentHours: pub.agentHours, makerHours: pub.makerHours, offlineHours: 0, estimated: true, totalHours: pub.totalHours });
+    for (const v of data.versionTimes) {
+      const lines = versionTimeLines(v);
+      expect(lines.map((l) => [l.kind, l.labelKey, l.hours])).toEqual([
+        ['agent', 'making.panel.timeAgent', v.agentHours], ['user', 'making.panel.timeMaker', v.makerHours], ['total', 'making.panel.timeTotal', v.totalHours],
+      ]);
+      expect(lines[1].offlineHours).toBe(v.offlineHours);
+    }
     for (const lang of LANGS) {
       const { t } = createI18n(dicts, lang);
-      for (const l of lines) expect(typeof lookup(dicts[lang], l.labelKey), `${lang}: ${l.labelKey}`).toBe('string');
-      expect(t(lines[1].labelKey)).toMatch(lang === 'en' ? /est/i : /推算/);
-      // 說明：兩小時內算連續、頭尾加閱讀時間、上台版的線下時間、是推算；不寫本機路徑或對話檔名
+      for (const key of ['making.panel.timeTitleStaged', 'making.panel.timeTitlePublic', 'making.panel.timeOffline', 'making.panel.timeAgent', 'making.panel.timeMaker', 'making.panel.timeTotal']) {
+        expect(typeof lookup(dicts[lang], key), `${lang}: ${key}`).toBe('string');
+      }
+      expect(lookup(dicts[lang], 'making.panel.timeTitle'), `${lang}: 舊的 timeTitle 不留`).toBeUndefined();
+      expect(t('making.panel.timeMaker')).toMatch(lang === 'en' ? /est/i : /推算/);
+      expect(t('making.panel.timeTitleStaged')).toMatch(lang === 'en' ? /multiplayer/ : /多人版/);
+      expect(t('making.panel.timeTitlePublic')).toMatch(lang === 'en' ? /single-player/ : /單人版/);
+      // 說明：兩小時內算連續、頭尾加閱讀時間、多人版的線下時間、是推算；不寫本機路徑或對話檔名
       const note = t('making.panel.timeNote');
       expect(note).toMatch(lang === 'en' ? /estimate/i : /推算/);
       expect(note).toMatch(lang === 'en' ? /two hours/ : /兩小時/);
@@ -353,42 +374,89 @@ describe('製作者投入：兩個階段都算，公開版的時間＝Agent 時�
       expect(note).toMatch(lang === 'en' ? /offline/ : /線下/);
       expect(note).not.toMatch(/\/Users|\.jsonl|~\//);
     }
-    // 畫面上第二屏列出這幾行的時數
+    // 畫面上第二屏：兩個標題、各行的字與時數、多人版註明線下時數；單人版沒有線下就不註明
     for (const lang of LANGS) {
       const { t } = createI18n(dicts, lang);
       const shown = renderScreen({ making }, 1, lang);
-      for (const l of lines) expect(shown.text, `${lang} ${l.labelKey}`).toContain(t(l.labelKey));
+      expect(shown.text).toContain(t('making.panel.timeTitleStaged'));
+      expect(shown.text).toContain(t('making.panel.timeTitlePublic'));
+      expect(shown.text.indexOf(t('making.panel.timeTitleStaged'))).toBeLessThan(shown.text.indexOf(t('making.panel.timeTitlePublic')));
+      for (const v of data.versionTimes) {
+        for (const l of versionTimeLines(v)) {
+          expect(shown.text, `${lang} ${v.id} ${l.labelKey}`).toContain(t(l.labelKey));
+          expect(shown.text, `${lang} ${v.id} ${l.hours}`).toContain(t('making.field.hours', { n: formatHours(l.hours) }));
+        }
+      }
+      expect(shown.text).toContain(t('making.panel.timeOffline', { n: formatHours(makerOf('staged').offlineHours) }));
+      expect(shown.keys.has('making.panel.timeOffline')).toBe(true);
+      expect(shown.classes.has('dm-times')).toBe(true);
+      expect(shown.classes.has('is-staged') && shown.classes.has('is-public')).toBe(true);
     }
   });
 
-  it('沒給合計就自己加；公開版沒給 makerHours 就用 time.maker 的公開版階段', () => {
+  it('兩個版本加起來等於總數：Agent 工作時數、製作者投入、合計（容許四捨五入 0.1）', () => {
+    const sum = (key) => data.versionTimes.reduce((acc, v) => acc + v[key], 0);
+    expect(data.versionTimes).toHaveLength(VERSION_IDS.length);
+    expect(Math.abs(sum('agentHours') - making.time.agentHours)).toBeLessThanOrEqual(0.1 + 1e-9);
+    expect(Math.abs(sum('makerHours') - maker.totalHours)).toBeLessThanOrEqual(0.1 + 1e-9);
+    expect(Math.abs(sum('totalHours') - data.totals.totalHours)).toBeLessThanOrEqual(0.1 + 1e-9);
+    // 目前的數字：Agent 127.3、製作者投入 93.7
+    expect(making.time.agentHours).toBe(127.3);
+    expect(maker.totalHours).toBe(93.7);
+    expect(data.versionTimes.map((v) => [v.id, v.agentHours, v.makerHours])).toEqual([['staged', 64.2, 56.7], ['public', 63.1, 37]]);
+  });
+
+  it('沒給合計就自己加；單人版沒給 makerHours 就用 time.maker 的單人版階段', () => {
     const only = buildMaking({ time: { agentHours: 100, public: { agentHours: 9.3, makerHours: 2.2 } } }, undefined);
-    expect(only.publicTime.totalHours).toBe(11.5);
-    const fromPhases = buildMaking({ time: { agentHours: 100, maker: { phases: [{ id: 'staged', hours: 10.25 }, { id: 'public', hours: 0.1 }] }, public: { agentHours: 0.2 } } }, undefined);
-    expect(fromPhases.publicTime).toMatchObject({ makerHours: 0.1, totalHours: 0.3 });
+    expect(only.versionTimes.map((v) => v.id)).toEqual(['public']);
+    expect(only.versionTimes[0].totalHours).toBe(11.5);
+    const fromPhases = buildMaking({
+      time: { agentHours: 100, maker: { phases: [{ id: 'staged', hours: 10.25, offlineHours: 4 }, { id: 'public', hours: 0.1 }] }, public: { agentHours: 0.2 } },
+      phases: [{ id: 'staged', agentHours: 99.8 }, { id: 'public', agentHours: 0.2 }],
+    }, undefined);
+    expect(fromPhases.versionTimes).toEqual([
+      { id: 'staged', agentHours: 99.8, makerHours: 10.25, offlineHours: 4, estimated: true, totalHours: 110.1 },
+      { id: 'public', agentHours: 0.2, makerHours: 0.1, offlineHours: 0, estimated: true, totalHours: 0.3 },
+    ]);
     expect(fromPhases.totals).toMatchObject({ makerHours: 10.4, totalHours: 110.4 });
   });
 
-  it('退路：只有一個階段的製作者投入就只算那個；沒有製作者投入就只畫 Agent 一行；沒有 time.public 就不畫公開版那塊', () => {
+  it('退路：缺 Agent 時數的版本那一框不畫；沒有製作者投入就只畫 Agent 一行', () => {
     const one = buildMaking({ time: { agentHours: 50, maker: { estimated: true, phases: [{ id: 'staged', hours: 20 }, { id: 'public', hours: 'x' }] }, public: { agentHours: 9 } } }, undefined);
     expect(one.totals).toMatchObject({ makerHours: 20, totalHours: 70 });
     expect(one.totals.makerPhases.map((p) => p.id)).toEqual(['staged']);
-    expect(one.publicTime).toMatchObject({ agentHours: 9, makerHours: null, totalHours: null });
-    expect(publicTimeLines(one.publicTime).map((l) => l.kind)).toEqual(['agent']);
+    // 沒有 phases：多人版沒有 Agent 時數，那一框不畫
+    expect(one.versionTimes.map((v) => v.id)).toEqual(['public']);
+    expect(one.versionTimes[0]).toMatchObject({ agentHours: 9, makerHours: null, offlineHours: 0, totalHours: null });
+    expect(versionTimeLines(one.versionTimes[0]).map((l) => l.kind)).toEqual(['agent']);
     expect(bigNumbers(one).map((b) => b.id)).toEqual(['agentHours', 'makerHours', 'totalHours']);
 
-    const none = buildMaking({ time: { agentHours: 50, public: { agentHours: 9.3 } } }, undefined);
+    const none = buildMaking({ time: { agentHours: 50, public: { agentHours: 9.3 } }, phases: [{ id: 'staged', agentHours: 40.7 }] }, undefined);
     expect(none.totals).toMatchObject({ agentHours: 50, makerHours: null, totalHours: null });
     expect(bigNumbers(none).map((b) => b.id)).toEqual(['agentHours']);
-    expect(none.publicTime).toMatchObject({ agentHours: 9.3, makerHours: null, totalHours: null });
-    expect(publicTimeLines(none.publicTime).map((l) => l.kind)).toEqual(['agent']);
-    for (const input of [{}, { time: {} }, { time: { public: null } }, { time: { public: { makerHours: 2 } } }, { time: { public: { agentHours: 'x' } } }]) {
-      expect(buildMaking(input, undefined).publicTime, JSON.stringify(input)).toBeNull();
+    expect(none.versionTimes.map((v) => [v.id, v.agentHours, v.makerHours, v.totalHours])).toEqual([['staged', 40.7, null, null], ['public', 9.3, null, null]]);
+    for (const v of none.versionTimes) expect(versionTimeLines(v).map((l) => l.kind)).toEqual(['agent']);
+
+    // 舊格式、讀不到：兩框都不畫，不丟錯
+    for (const input of [{}, { time: {} }, { time: { public: null } }, { time: { public: { makerHours: 2 } } }, { time: { public: { agentHours: 'x' } } },
+      { phases: null }, { phases: [{ id: 'staged' }, null, 'x'] }, { phases: [{ id: 'staged', agentHours: 'x' }] }]) {
+      expect(buildMaking(input, undefined).versionTimes, JSON.stringify(input)).toEqual([]);
     }
+    // 只有多人版有資料：只畫多人版那一框；畫面上沒有單人版的標題
+    const stagedOnly = { time: { maker: { phases: [{ id: 'staged', hours: 3, offlineHours: 1 }] } }, phases: [{ id: 'staged', agentHours: 5 }] };
+    expect(buildMaking(stagedOnly, undefined).versionTimes.map((v) => [v.id, v.totalHours])).toEqual([['staged', 8]]);
+    for (const lang of LANGS) {
+      const shown = renderScreen({ making: stagedOnly }, 1, lang);
+      expect(shown.keys.has('making.panel.timeTitleStaged')).toBe(true);
+      expect(shown.keys.has('making.panel.timeTitlePublic')).toBe(false);
+    }
+    // 兩框都沒有：不畫時間的說明
+    expect(renderScreen({ making: { phases: [{ id: 'staged', activeHours: 3 }] } }, 1).keys.has('making.panel.timeNote')).toBe(false);
+
     // 標成不是推算時用沒有「推算」的字
     const exact = buildMaking({ time: { agentHours: 1, maker: { estimated: false, phases: [{ id: 'public', hours: 1 }] }, public: { agentHours: 1, makerEstimated: false } } }, undefined);
     expect(bigNumbers(exact)[1].label).toBe('making.field.makerExact');
-    expect(publicTimeLines(exact.publicTime)[1].labelKey).toBe('making.panel.timeMakerExact');
+    expect(versionTimeLines(exact.versionTimes[0])[1].labelKey).toBe('making.panel.timeMakerExact');
   });
 });
 

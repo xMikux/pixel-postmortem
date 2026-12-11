@@ -194,7 +194,7 @@
       "hide": "Hide names again",
       "hiddenNote": "Eggs you haven't found yet are listed only by where they are now.",
       "gone": "{name}*",
-      "goneNote": "* Not included in the public version."
+      "goneNote": "* Not included in the single-player version."
     },
     "gone": {
       "team": "Credits",
@@ -206,7 +206,7 @@
       "lead": "Discovery rate = finds ÷ (eggs × {records} player records). The {records} records include the host's {host}.",
       "row": "{name} ({eggs} {eggs:egg|eggs})",
       "finds": "{n} {n:find|finds}",
-      "note": "Scenes and egg counts are from that day's build, which differs slightly from this public version."
+      "note": "Scenes and egg counts are from that day's build, which differs slightly from the current single-player version."
     },
     "crowd": {
       "objects": "Most-tapped things",

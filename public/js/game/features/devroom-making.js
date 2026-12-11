@@ -68,17 +68,19 @@ export function formatHours(value) {
   return n === null ? '—' : String(Math.round(n * 10) / 10);
 }
 
+const USD = 'US$';
+
 /**
- * 美元：100 以上取整數加千分位（"$1,077"），以下兩位小數（"$7.77"）；0 寫成 "< $0.01"（統計時四捨五入後是 0，實際不是 0）。
- * 不是數字回傳 "—"。
+ * 美元，一律寫 US$（只寫 $ 容易被看成新台幣）：100 以上取整數加千分位（"US$1,077"），以下兩位小數（"US$7.77"）；
+ * 0 寫成 "< US$0.01"（統計時四捨五入後是 0，實際不是 0）。不是數字回傳 "—"。
  * @param {unknown} value
  */
 export function formatUsd(value) {
   const n = num(value);
   if (n === null) return '—';
-  if (n <= 0) return '< $0.01';
-  if (n >= 100) return `$${groupDigits(n)}`;
-  return `$${n.toFixed(2)}`;
+  if (n <= 0) return `< ${USD}0.01`;
+  if (n >= 100) return `${USD}${groupDigits(n)}`;
+  return `${USD}${n.toFixed(2)}`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -135,20 +137,42 @@ function makerTime(m) {
   };
 }
 
+/** 「兩個版本」那一頁的順序：先多人版（12/8 上台），再單人版。 */
+export const VERSION_IDS = /** @type {const} */ (['staged', 'public']);
+
 /**
- * 公開版（單人）的時間：Agent 時數＋製作者投入（公開版）＝合計。沒有製作者投入就只給 Agent 時數；沒有 Agent 時數就是 null。
- * @param {any} m @param {ReturnType<typeof makerTime>} maker
+ * 一個版本從 making.json 讀到的原始欄位：單人版讀 time.public（agentHours、makerHours、totalHours、makerEstimated），
+ * 多人版只有 phases 裡同 id 的 agentHours。
+ * @param {any} m @param {string} id
+ * @returns {{ agentHours: number | null, makerHours: number | null, totalHours: number | null, estimated: boolean }}
  */
-function publicTimeOf(m, maker) {
+function versionSource(m, id) {
+  if (id !== 'public') {
+    const phase = arr(m.phases).find((p) => p && typeof p === 'object' && p.id === id);
+    return { agentHours: num(phase?.agentHours), makerHours: null, totalHours: null, estimated: true };
+  }
   const pub = m.time?.public && typeof m.time.public === 'object' ? m.time.public : {};
-  const agent = num(pub.agentHours);
-  if (agent === null) return null;
-  const hours = num(pub.makerHours) ?? maker.phases.find((p) => p.id === 'public')?.hours ?? null;
+  return { agentHours: num(pub.agentHours), makerHours: num(pub.makerHours), totalHours: num(pub.totalHours), estimated: pub.makerEstimated !== false };
+}
+
+/**
+ * 一個版本的時間：Agent 時數＋製作者投入（那個階段，含線下）＝合計。
+ * 製作者投入、合計有現成的就用（單人版的 time.public），沒有就用 time.maker 的同一階段、自己相加。
+ * 沒有 Agent 時數就是 null（那一框不畫）；沒有製作者投入就只給 Agent 時數。
+ * @param {any} m @param {ReturnType<typeof makerTime>} maker @param {string} id
+ */
+function versionTimeOf(m, maker, id) {
+  const src = versionSource(m, id);
+  if (src.agentHours === null) return null;
+  const makerPhase = maker.phases.find((p) => p.id === id);
+  const hours = src.makerHours ?? makerPhase?.hours ?? null;
   return {
-    agentHours: agent,
+    id,
+    agentHours: src.agentHours,
     makerHours: hours,
-    estimated: pub.makerEstimated !== false && maker.estimated,
-    totalHours: hours === null ? null : num(pub.totalHours) ?? round1(agent + hours),
+    offlineHours: hours === null ? 0 : makerPhase?.offlineHours ?? 0,
+    estimated: src.estimated && maker.estimated,
+    totalHours: hours === null ? null : src.totalHours ?? round1(src.agentHours + hours),
   };
 }
 
@@ -166,7 +190,10 @@ function makingTimes(m) {
     workers: num(m.counts?.workers),
   };
   const maker = makerTime(m);
-  const publicTime = publicTimeOf(m, maker);
+  const versionTimes = VERSION_IDS.flatMap((id) => {
+    const time = versionTimeOf(m, maker, id);
+    return time ? [time] : [];
+  });
   // 整個專案的時間：Agent 工作時數（兩個階段）＋製作者投入（兩個階段，含線下）＝合計
   const totals = numbers.agentHours === null ? null : {
     agentHours: numbers.agentHours,
@@ -175,7 +202,7 @@ function makingTimes(m) {
     estimated: maker.estimated,
     totalHours: maker.total === null ? null : round1(numbers.agentHours + maker.total),
   };
-  return { numbers, extras, totals, publicTime };
+  return { numbers, extras, totals, versionTimes };
 }
 
 /** @param {any} m @param {boolean} showCost */
@@ -248,7 +275,7 @@ export function buildMaking(making, extra) {
   const x = extra && typeof extra === 'object' ? extra : {};
   const showCost = x.showCost === true;
 
-  const { numbers, extras, totals, publicTime } = makingTimes(m);
+  const { numbers, extras, totals, versionTimes } = makingTimes(m);
 
   const { phases, groups } = makingPhases(m, showCost);
   const modelList = arr(m.claude?.byModel).filter((r) => r && typeof r === 'object');
@@ -276,7 +303,7 @@ export function buildMaking(making, extra) {
   return {
     numbers,
     totals,
-    publicTime,
+    versionTimes,
     extras,
     phases,
     groups,
@@ -364,7 +391,26 @@ function screenNumbers(ctx, data) {
   return nodes;
 }
 
-/** 第二屏：兩個版本的橫條＋公開版的時間（里程碑的列表收進告示板的時間軸）。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>} data */
+/** 每個版本那一框的標題。 */
+const TIME_TITLE = /** @type {Record<string, string>} */ ({ staged: 'making.panel.timeTitleStaged', public: 'making.panel.timeTitlePublic' });
+
+/** 一個版本的時間框：標題、Agent／製作者投入（多人版註明含線下時數）／合計。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>['versionTimes'][number]} time */
+function timeBox(ctx, time) {
+  const t = ctx.t;
+  const box = el('section', `dm-time is-${time.id}`);
+  box.dataset.version = time.id;
+  box.append(el('h4', 'dm-h', t(TIME_TITLE[time.id] ?? 'making.panel.timeTitlePublic')));
+  for (const line of versionTimeLines(time)) {
+    const row = el('p', line.kind === 'total' ? 'dm-time-total' : `dm-time-row is-${line.kind}`);
+    const label = el('span', '', t(line.labelKey));
+    if (line.offlineHours) label.append(el('small', 'dm-time-sub', t('making.panel.timeOffline', { n: formatHours(line.offlineHours) })));
+    row.append(label, el('strong', '', t('making.field.hours', { n: formatHours(line.hours) })));
+    box.append(row);
+  }
+  return box;
+}
+
+/** 第二屏：兩個版本的橫條＋兩個版本各自的時間（里程碑的列表收進告示板的時間軸）。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>} data */
 function screenVersions(ctx, data) {
   const t = ctx.t;
   const lang = langOf(ctx);
@@ -388,32 +434,26 @@ function screenVersions(ctx, data) {
     nodes.push(list);
     nodes.push(el('p', 'sheet-note', t('making.panel.barNote')));
   }
-  if (data.publicTime) {
-    const box = el('section', 'dm-time');
-    box.append(el('h4', 'dm-h', t('making.panel.timeTitle')));
-    for (const line of publicTimeLines(data.publicTime)) {
-      const row = el('p', line.kind === 'total' ? 'dm-time-total' : `dm-time-row is-${line.kind}`);
-      row.append(el('span', '', t(line.labelKey)), el('strong', '', t('making.field.hours', { n: formatHours(line.hours) })));
-      box.append(row);
-    }
-    box.append(el('p', 'sheet-note', t('making.panel.timeNote')));
-    nodes.push(box);
+  if (data.versionTimes.length) {
+    const boxes = el('div', 'dm-times');
+    for (const time of data.versionTimes) boxes.append(timeBox(ctx, time));
+    nodes.push(boxes, el('p', 'sheet-note', t('making.panel.timeNote')));
   }
   if (!nodes.length) nodes.push(el('p', 'sheet-note', t('making.panel.empty')));
   return nodes;
 }
 
 /**
- * 公開版（單人）時間的幾行：Agent 時數、製作者投入（推算）、合計；沒有製作者投入就只有 Agent 一行。
- * @param {NonNullable<ReturnType<typeof buildMaking>['publicTime']>} time
- * @returns {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number }[]}
+ * 一個版本時間框的幾行：Agent 時數、製作者投入（推算；有線下時數就帶著）、合計；沒有製作者投入就只有 Agent 一行。
+ * @param {ReturnType<typeof buildMaking>['versionTimes'][number]} time
+ * @returns {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number, offlineHours?: number }[]}
  */
-export function publicTimeLines(time) {
-  const lines = /** @type {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number }[]} */ ([
+export function versionTimeLines(time) {
+  const lines = /** @type {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number, offlineHours?: number }[]} */ ([
     { kind: 'agent', labelKey: 'making.panel.timeAgent', hours: time.agentHours },
   ]);
   if (time.makerHours !== null && time.totalHours !== null) {
-    lines.push({ kind: 'user', labelKey: time.estimated ? 'making.panel.timeMaker' : 'making.panel.timeMakerExact', hours: time.makerHours },
+    lines.push({ kind: 'user', labelKey: time.estimated ? 'making.panel.timeMaker' : 'making.panel.timeMakerExact', hours: time.makerHours, offlineHours: time.offlineHours },
       { kind: 'total', labelKey: 'making.panel.timeTotal', hours: time.totalHours });
   }
   return lines;

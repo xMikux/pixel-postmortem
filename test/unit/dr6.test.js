@@ -20,8 +20,8 @@ describe('告示板：公開版「上線之後」', () => {
 
   it('新段落接在試玩之後，屬於公開版；十個節點都在 12/10–12/11，兩種語言都有標題與內文', () => {
     expect(seg).toMatchObject({ phase: 'public', labelKey: 'devroom.tl.seg.launch', end: null });
-    expect(zh.t(seg.labelKey)).toBe('公開版：上線之後');
-    expect(en.t(seg.labelKey)).toBe('Public version: after launch');
+    expect(zh.t(seg.labelKey)).toBe('單人版：上線之後');
+    expect(en.t(seg.labelKey)).toBe('Single-player version: after launch');
     expect(nodes.map((n) => n.id)).toEqual(NODES);
     for (const n of nodes) {
       expect(n.milestone, n.id).toBe('launch');

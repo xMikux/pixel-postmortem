@@ -10,7 +10,7 @@
     },
     "tapHint": "點找到的那一格，看它寫了什麼。",
     "count": "找到 {n} / {total} 種",
-    "note": "那天全場有 {day} 種彩蛋，一個人最多找到 {top} 種。公開版一共藏了 {total} 種。",
+    "note": "那天全場有 {day} 種彩蛋，一個人最多找到 {top} 種。單人版一共藏了 {total} 種。",
     "unknown": "？？？",
     "newFound": "找到彩蛋：{name}（圖鑑 {n} / {total}）",
     "toastFound": "找到彩蛋：{name}（圖鑑 {n} / {total}）",

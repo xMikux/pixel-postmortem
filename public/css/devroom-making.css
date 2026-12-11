@@ -143,8 +143,9 @@
 .dm-mile-hours { color: var(--gold); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ── 第三屏：依模型 ── */
+/* 金額欄要放得下最長的「< US$0.01」 */
 .dm-models, .dm-models-head {
-  --cols: minmax(0, 38%) minmax(24px, 1fr) 4.4em 4.6em;
+  --cols: minmax(0, 38%) minmax(24px, 1fr) 4.4em 6em;
 }
 .dm-models.is-nocost, .dm-models-head.is-nocost { --cols: minmax(0, 40%) minmax(24px, 1fr) 4.4em; }
 .dm-models { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
@@ -213,7 +214,7 @@
   .dm-mile { grid-template-columns: minmax(0, 1fr) 4em; row-gap: 0; }
   .dm-mile-when { grid-column: 1; grid-row: 2; }
   .dm-mile-hours { grid-row: 1 / span 2; align-self: center; }
-  .dm-models, .dm-models-head { --cols: minmax(0, 1fr) 4.2em 4.6em; }
+  .dm-models, .dm-models-head { --cols: minmax(0, 1fr) 4.2em 6em; }
   .dm-models.is-nocost, .dm-models-head.is-nocost { --cols: minmax(0, 1fr) 4.2em; }
   .dm-models-head span:nth-child(2) { display: none; }
   .dm-model .dm-bar { grid-column: 1 / -1; grid-row: 2; height: 10px; }
@@ -244,12 +245,18 @@
 .dm-cost-sub { display: block; color: var(--mist); font-size: 12px; }
 .dm-cost-row + .dm-cost-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); }
 
-/* 公開版的時間（Agent 時數、製作者實測、合計） */
-.dm-time { display: grid; gap: 4px; padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--lime); }
-.dm-time-row, .dm-time-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; color: var(--paper); font-size: 14px; }
-.dm-time-row strong, .dm-time-total strong { font-weight: normal; font-variant-numeric: tabular-nums; }
+/* 兩個版本各一框的時間（Agent 時數、製作者投入、合計）：寬的時候並排，窄的時候上下排；左邊的色條跟上面橫條同色 */
+.dm-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+.dm-time { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--lime); }
+.dm-time.is-staged { box-shadow: inset 4px 0 0 var(--gold); }
+.dm-time-sub { display: block; color: var(--mist); font-size: 12px; }
+/* 字太長就在左邊換行，時數固定在右邊；並排時兩框的合計對齊在底部 */
+.dm-time-row, .dm-time-total { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; color: var(--paper); font-size: 14px; }
+.dm-time .dm-time-total { margin-top: auto; }
+.dm-time-row > span, .dm-time-total > span { word-break: keep-all; overflow-wrap: anywhere; }
+.dm-time-row strong, .dm-time-total strong { font-weight: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-time-row.is-user strong { color: var(--cyan); }
-.dm-time-total { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--steel); font-size: 15px; }
+.dm-time-total { padding-top: 6px; border-top: 1px dashed var(--steel); font-size: 15px; }
 .dm-time-total strong { color: var(--gold); font-size: 22px; }
 
 /* 大數字是「Agent 工作時數＋製作者實際試玩＝合計」，經過時間退到下面一行小字 */
