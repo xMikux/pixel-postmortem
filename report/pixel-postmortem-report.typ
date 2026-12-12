@@ -1,11 +1,11 @@
 // Zeabur 2026 年兩次資安事件案例分析（公開版）
-// 作者：Max 與組員。相關作品：像素 RPG「Pixel Postmortem」https://pixel-postmortem.pages.dev
+// 作者：Max、willson、ymz。相關作品：像素 RPG「Pixel Postmortem」https://pixel-postmortem.pages.dev
 // 編譯：typst compile pixel-postmortem-report.typ pixel-postmortem-report.pdf
 
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 
 // ───────────────────────── 版面
-#set document(title: "Zeabur 2026 年兩次資安事件案例分析", author: "Max 與組員")
+#set document(title: "Zeabur 2026 年兩次資安事件案例分析", author: "Max、willson、ymz")
 #set page(paper: "a4", margin: (x: 2.2cm, y: 2.3cm))
 #set text(font: ("Times New Roman", "Songti TC", "PingFang TC"), size: 11pt, lang: "zh", region: "tw")
 // 行距：Typst 的 leading 是行框之間的額外間距；這組字型的行框約 0.69em，leading 0.61em 時基線間距約 1.3em（11 pt 時約 14.3 pt，約 1.3 倍行距）
@@ -59,7 +59,7 @@
 #align(center)[
   #text(size: 20pt, weight: "bold")[Zeabur 2026 年兩次資安事件案例分析]
   #v(0.5cm)
-  #text(size: 12pt)[Max 與組員]
+  #text(size: 12pt)[Max、willson、ymz]
   #v(0.4cm)
   #text(size: 10.5pt)[事件名稱：Zeabur 八月與十月資安事件（憑證外洩／雲端設定錯誤）\ 發生年份：2026 年　受害組織：Zeabur（台灣團隊創立的雲端部署平台）]
 ]
