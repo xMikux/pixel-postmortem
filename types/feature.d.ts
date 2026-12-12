@@ -108,7 +108,7 @@ export interface Hooks {
   /** emit：每一幀最後（畫布最上層，或更新自己的 DOM HUD）。 */
   drawOverlay(ctx: Ctx, g: CanvasRenderingContext2D, view: DrawView): void;
   /** claim：玩家調查物件，核心處理門與對話之前；回傳 true＝我接手了。 */
-  onInteract(ctx: Ctx, obj: SceneObject, info: { now: number }): Flag;
+  onInteract(ctx: Ctx, obj: SceneObject, info: { now: number; fromCanvasTouch?: boolean }): Flag;
   /** claim：要換到別的場景（門、地圖、`ctx.travel`），過場開始之前；回傳 true＝不讓走（模組自己告訴玩家為什麼）。進遊戲時放場景不經過這裡。 */
   leaveScene(ctx: Ctx, info: LeaveSceneInfo): Flag;
   /** pipe：這個場景看得到、擋路的物件。回傳 undefined＝不改。 */

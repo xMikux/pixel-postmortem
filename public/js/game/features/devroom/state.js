@@ -42,7 +42,7 @@ export const S = {
   enterAt: -Infinity,
   /** @type {{ kind: 'stain', at: number, ms: number, then: () => void } | null} 開面板前在房間裡播的小動畫 */
   pre: null,
-  /** @type {{ at: number, id: string, reject: any, img: string | null, fresh: boolean, obj: any } | null} 木箱打開、一隻落選角色跳出來 */
+  /** @type {{ at: number, id: string, reject: any, img: string | null, fresh: boolean, obj: any, fromCanvasTouch: boolean } | null} 木箱打開、一隻落選角色跳出來 */
   crate: null,
   /** @type {any} 房間裡走來走去的小龍（物件；不是小龍的玩家才有） */
   efina: null,

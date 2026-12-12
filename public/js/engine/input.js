@@ -65,8 +65,8 @@ export function bindInput(ctx) {
     return pickObject(point, ctx.visible, world.tapRadius, (obj) => objectHeight(obj, ctx.sprites, world.spriteScale));
   }
 
-  /** @param {number} x @param {number} y */
-  function tapCanvas(x, y) {
+  /** @param {number} x @param {number} y @param {boolean} fromCanvasTouch */
+  function tapCanvas(x, y, fromCanvasTouch) {
     if (!ctx.running || ctx.busy || sheet.isOpen) return;
     if (ctx.dialog.open) {
       ctx.dialog.advance(performance.now());
@@ -77,11 +77,12 @@ export function bindInput(ctx) {
     const obj = objectAt(point);
     if (obj) {
       if (withinReach(player.pos, obj, world.reach)) {
-        ctx.interact(obj);
+        ctx.interact(obj, fromCanvasTouch);
         return;
       }
       player.target = approachPoint(player.pos, obj, world.standOff, game.scene);
       player.targetObj = obj;
+      player.targetFromCanvasTouch = fromCanvasTouch;
       player.marker = null;
     } else {
       player.target = floorTarget(point, game.scene);
@@ -90,11 +91,11 @@ export function bindInput(ctx) {
     }
   }
 
-  const joystick = bindJoystick(ctx, tapCanvas);
+  const joystick = bindJoystick(ctx, (x, y) => tapCanvas(x, y, true));
   canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
     if (!ctx.running || ctx.busy || sheet.isOpen) return;
     event.preventDefault();
-    if (!joystick.start(event)) tapCanvas(event.clientX, event.clientY);
+    if (!joystick.start(event)) tapCanvas(event.clientX, event.clientY, event.pointerType === 'touch');
   });
 
   // 取消瀏覽器合成的 click，免得同一次點擊按到剛開啟的面板按鈕。

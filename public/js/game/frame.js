@@ -24,9 +24,10 @@ export function createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty }) 
     const stick = sampleJoystick(frozen);
     if (!frozen) {
       const dir = stick ?? keyDirection(ctx.held);
+      const fromCanvasTouch = player.targetFromCanvasTouch;
       const moved = advancePlayer(player, { dir, analog: Boolean(stick), step, from, scene: game.scene, blocks: game.blocks });
       distance = moved.distance;
-      if (moved.reached && withinReach(player.pos, moved.reached, world.reach)) ctx.interact(moved.reached);
+      if (moved.reached && withinReach(player.pos, moved.reached, world.reach)) ctx.interact(moved.reached, fromCanvasTouch);
       if (player.moving && !ctx.replaying()) markPositionDirty();
     }
     features.emit('tick', { now, dt, frozen, distance });

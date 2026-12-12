@@ -56,7 +56,7 @@ export interface ActionsApi {
   /** 收完卡之後：這間房間剛好解完，就提示下一扇門開了 */
   afterRoomCards(fresh: string[]): void;
   /** 調查（或說話、進門） */
-  interact(obj: SceneObject | null): void;
+  interact(obj: SceneObject | null, fromCanvasTouch?: boolean): void;
   /** 小玩具：冒字、表情、小特效 */
   playToy(obj: SceneObject, now?: number): { index: number, text: string } | null;
 }

@@ -121,8 +121,8 @@ export function openCrate(ctx, exhibit, popped) {
   if (!left && ids.length) unlock(ctx, room(ctx).crate?.achievement ?? ACH.crate);
 }
 
-/** 打開木箱：抽下一隻、存起來、在房間裡播跳出來的動畫（減少動態效果時只有出現、說話、消失），播完開圖鑑。 @param {Ctx} ctx @param {SceneObject} obj @param {any} exhibit */
-export function popCrate(ctx, obj, exhibit) {
+/** 打開木箱：抽下一隻、存起來、在房間裡播跳出來的動畫，播完開圖鑑。 @param {Ctx} ctx @param {SceneObject} obj @param {any} exhibit @param {boolean} [fromCanvasTouch] */
+export function popCrate(ctx, obj, exhibit, fromCanvasTouch = false) {
   const pool = cratePool(ctx);
   const ids = pool.map((r) => r.id);
   const cut = new Set(cutIds(ctx));
@@ -131,7 +131,7 @@ export function popCrate(ctx, obj, exhibit) {
   store(ctx, { crate: result.state });
   const reject = pool.find((r) => r.id === result.id);
   const key = R.popImage(reject, S.rng);
-  S.crate = { at: now(), id: result.id, reject, img: key, fresh: result.fresh, obj };
+  S.crate = { at: now(), id: result.id, reject, img: key, fresh: result.fresh, obj, fromCanvasTouch };
   return undefined;
 }
 

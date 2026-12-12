@@ -10,8 +10,8 @@ import { openTimeline } from './timeline.js';
 import { button, checkAll, dragonSay, fmtDate, imageUrl, img, kids, openPanel, quoteBlock, sourceLine } from './ui.js';
 import { openWardrobe } from './wardrobe.js';
 
-/** 調查一件展示物件。 @param {Ctx} ctx @param {SceneObject} obj @param {any} exhibit */
-export function openExhibit(ctx, obj, exhibit) {
+/** 調查一件展示物件。 @param {Ctx} ctx @param {SceneObject} obj @param {any} exhibit @param {boolean} [fromCanvasTouch] */
+export function openExhibit(ctx, obj, exhibit, fromCanvasTouch = false) {
   ctx.markInspected(obj.id);
   const reduced = ctx.reduced();
   switch (exhibit.panel) {
@@ -20,14 +20,17 @@ export function openExhibit(ctx, obj, exhibit) {
       return openPages(ctx, exhibit);
     case 'card':
       if (exhibit.anim && !reduced) {
-        S.pre = { kind: 'stain', at: now(), ms: PRE_MS.stain, then: () => openPages(ctx, exhibit) };
+        S.pre = { kind: 'stain', at: now(), ms: PRE_MS.stain, then: () => {
+          openPages(ctx, exhibit);
+          if (fromCanvasTouch) ctx.sheet.guardOpeningTouch();
+        } };
         return undefined;
       }
       return openPages(ctx, exhibit);
     case 'flip':
       return openFlip(ctx, exhibit);
     case 'crate':
-      return popCrate(ctx, obj, exhibit);
+      return popCrate(ctx, obj, exhibit, fromCanvasTouch);
     case 'timeline': {
       const pins = /** @type {NonNullable<SceneObject['pins']>} */ (obj.pins); // 時間軸的物件一定有 pins
       const n = boardMs(ctx).length;
@@ -36,7 +39,7 @@ export function openExhibit(ctx, obj, exhibit) {
       return openTimeline(ctx, exhibit, seg);
     }
     case 'making':
-      return openOrb(ctx, exhibit);
+      return openOrb(ctx, exhibit, fromCanvasTouch);
     case 'draw':
       return openBasket(ctx, exhibit);
     default:
@@ -86,8 +89,8 @@ export function openBasket(ctx, exhibit) {
   draw();
 }
 
-/** 水晶球：製作紀錄面板；還沒交或載不到就先放「整理中」的卡。 @param {Ctx} ctx @param {any} exhibit */
-export function openOrb(ctx, exhibit) {
+/** 水晶球：製作紀錄面板；還沒交或載不到就先放「整理中」的卡。 @param {Ctx} ctx @param {any} exhibit @param {boolean} [fromCanvasTouch] */
+export function openOrb(ctx, exhibit, fromCanvasTouch = false) {
   const fallback = () => openPanel(ctx, ctx.t(exhibit.name), [el('p', 'dr-intro', ctx.t(exhibit.intro)), el('p', 'dr-caption', ctx.t('devroom.room.pending'))], {
     className: 'dr-orb', panel: { kind: 'making', exhibit: exhibit.id, pending: true },
   });
@@ -100,6 +103,8 @@ export function openOrb(ctx, exhibit) {
   }).catch((error) => {
     console.warn('devroom: 製作紀錄面板載不到', error);
     fallback();
+  }).then(() => {
+    if (fromCanvasTouch) ctx.sheet.guardOpeningTouch();
   });
 }
 

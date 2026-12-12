@@ -63,7 +63,10 @@ function finishRoomAnimations(ctx, at) {
     const pop = S.crate;
     S.crate = null;
     const exhibit = room(ctx).exhibits.find((/** @type {any} */ e) => e.id === pop.obj.exhibit);
-    if (exhibit) openCrate(ctx, exhibit, { id: pop.id, fresh: pop.fresh });
+    if (exhibit) {
+      openCrate(ctx, exhibit, { id: pop.id, fresh: pop.fresh });
+      if (pop.fromCanvasTouch) ctx.sheet.guardOpeningTouch();
+    }
   }
 }
 
@@ -176,8 +179,8 @@ export default defineFeature({
     return [...list, ...S.lies, ...(S.efina ? [S.efina] : [])];
   },
 
-  /** @param {Ctx} ctx @param {SceneObject} obj @param {{ now: number }} info */
-  onInteract(ctx, obj, { now: at }) {
+  /** @param {Ctx} ctx @param {SceneObject} obj @param {{ now: number, fromCanvasTouch?: boolean }} info */
+  onInteract(ctx, obj, { now: at, fromCanvasTouch }) {
     if (!room(ctx) || S.pre || S.crate) return false;
     // 回祭典廣場的門一律開著（requires 只是讓地圖照 defend 判斷廣場解開了沒）
     if (obj.door?.to === R.PLAZA) {
@@ -195,7 +198,7 @@ export default defineFeature({
     if (obj.exhibit) {
       const exhibit = room(ctx).exhibits.find((/** @type {any} */ e) => e.id === obj.exhibit);
       if (!exhibit) return false;
-      openExhibit(ctx, obj, exhibit);
+      openExhibit(ctx, obj, exhibit, fromCanvasTouch);
       return true;
     }
     if (obj.cut) {
