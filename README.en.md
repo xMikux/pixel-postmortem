@@ -52,12 +52,15 @@ The main story takes about 12 to 14 minutes. Exploring the other corners takes l
 
 It began as a multiplayer game for a live presentation: the audience joined the same pixel world from their phones and played along during the talk. Afterwards it was rewritten as a single-player game, so anyone can play it from start to finish on their own.
 
+The art was generated with PixelLab, then picked and touched up one by one. The code and text were written by several AI agents directed by the author. The process is recorded in *The Developer's Den* inside the game.
+
 ## License and credits
 
 - Code: MIT, copyright xMikux. See [`LICENSE`](LICENSE).
 - Text content (`public/content/`): MIT. Quotations from reports and announcements on the evidence cards belong to their original sources.
 - Art (`public/assets/`) and the original audio (`public/audio/original/`): All rights reserved.
 - Other music and sound effects keep their own licenses (CC0 or CC BY 4.0); the font, Cubic 11, is under the SIL OFL 1.1. The author, source, and any changes for every track are listed in [`public/content/shared/credits.json`](public/content/shared/credits.json), and on the in-game About page.
+- Written report (`report/`): All rights reserved. See [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md#書面報告-written-report).
 - The full notes (in Chinese and English) are in [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md).
 
 ## Privacy

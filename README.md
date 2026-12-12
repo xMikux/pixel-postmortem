@@ -52,12 +52,15 @@
 
 原本是一場報告用的多人互動遊戲：台下的人用手機連進同一個像素世界，一邊玩一邊聽報告。報告結束後改寫成單人版，一個人也能從頭玩到尾。
 
+美術用 PixelLab 生成，再逐張挑選與修改；程式與文字由作者指揮多個 AI 代理撰寫，過程記錄在遊戲裡的開發者的小房間。
+
 ## 授權與致謝
 
 - 程式碼：MIT，著作權人 xMikux，見 [`LICENSE`](LICENSE)。
 - 文字內容（`public/content/`）：MIT；證據卡引用的報導與公告原文屬於各自的來源。
 - 美術（`public/assets/`）與自製音檔（`public/audio/original/`）：All rights reserved。
 - 其他音樂與音效照各自的授權（CC0 或 CC BY 4.0），字型俐方體 11 號採用 SIL OFL 1.1。每一首的作者、來源與有沒有修改都在 [`public/content/shared/credits.json`](public/content/shared/credits.json)，遊戲裡的「關於」頁也看得到。
+- 書面報告（`report/`）：All rights reserved，見 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md#書面報告-written-report)。
 - 完整說明（中英）在 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)。
 
 ## 隱私
