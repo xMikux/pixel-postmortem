@@ -152,6 +152,23 @@ describe('門的標記照場景', () => {
   });
 });
 
+/**
+ * 彩蛋周圍 48 px 內站得到的位置（每 2 px 取一點）有幾個，其中按空白鍵會先選到門的有幾個。
+ * @param {any} egg @param {any} scene @param {any[]} objs @param {any} blocks
+ */
+function doorShare(egg, scene, objs, blocks) {
+  let total = 0;
+  let door = 0;
+  for (let x = egg.x - 48; x <= egg.x + 48; x += 2) {
+    for (let y = egg.y - 48; y <= egg.y + 48; y += 2) {
+      if (Math.hypot(x - egg.x, y - egg.y) > 48 || !canStand([x, y], scene, blocks)) continue;
+      total += 1;
+      if (nearestInteractable([x, y], objs, 48)?.door) door += 1;
+    }
+  }
+  return { total, door };
+}
+
 describe('門不擋彩蛋（間距檢查的算法：reach 48）', () => {
   // 路由快取的彩蛋會放回來（還沒放回時用這些座標代替）
   const PLANNED = { cache: [['graffiti', 256, 109], ['rack', 150, 125], ['conn', 490, 109], ['or7', 320, 124]] };
@@ -166,15 +183,7 @@ describe('門不擋彩蛋（間距檢查的算法：reach 48）', () => {
       }
       const blocks = blockers({ objects: objs });
       for (const egg of objs.filter((o) => o.eggId)) {
-        let total = 0;
-        let door = 0;
-        for (let x = egg.x - 48; x <= egg.x + 48; x += 2) {
-          for (let y = egg.y - 48; y <= egg.y + 48; y += 2) {
-            if (Math.hypot(x - egg.x, y - egg.y) > 48 || !canStand([x, y], scene, blocks)) continue;
-            total += 1;
-            if (nearestInteractable([x, y], objs, 48)?.door) door += 1;
-          }
-        }
+        const { total, door } = doorShare(egg, scene, objs, blocks);
         if (total) expect(door / total, `${id}/${egg.eggId}`).toBeLessThan(0.1);
       }
     }
