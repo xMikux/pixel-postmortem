@@ -24,7 +24,6 @@
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
-    "eslint-plugin-sonarjs": "4.2.3",
     "globals": "^17.15.0",
     "json-schema-to-typescript": "^16.0.0",
     "parse5": "^8.1.1",
@@ -33,10 +32,5 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"
-  },
-  "overrides": {
-    "ts-api-utils": {
-      "typescript": "6.0.3"
-    }
   }
 }

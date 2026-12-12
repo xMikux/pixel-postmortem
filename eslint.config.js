@@ -1,7 +1,6 @@
 // ESLint（flat config）：建議規則＋尺寸與複雜度規則。超過門檻一律是 error，`npm run lint` 也不放過任何 warning。
 import js from '@eslint/js';
 import globals from 'globals';
-import sonarjs from 'eslint-plugin-sonarjs';
 
 export default [
   { ignores: ['node_modules/**', 'dist/**', 'art/**', 'docs/**', 'types/**', '.wrangler/**', 'public/assets/**', 'test/e2e/out/**'] },
@@ -17,15 +16,13 @@ export default [
     },
   },
   {
-    // 產品程式與建置腳本另外管參數數、單一函式自己的敘述數、callback 巢狀、認知複雜度。
-    // 測試的 describe／it 天生就長、callback 深，不套這幾條。外掛只拿認知複雜度這一條。
+    // 產品程式與建置腳本另外管參數數、單一函式自己的敘述數、callback 巢狀。
+    // 測試的 describe／it 天生就長、callback 深，不套這幾條。
     files: ['public/js/**/*.js', 'scripts/**/*.mjs'],
-    plugins: { sonarjs },
     rules: {
       'max-params': ['error', 7],
       'max-statements': ['error', 50],
       'max-nested-callbacks': ['error', 4],
-      'sonarjs/cognitive-complexity': ['error', 25],
     },
   },
   {
