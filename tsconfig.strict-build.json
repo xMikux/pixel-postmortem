@@ -11,6 +11,7 @@
     "test/unit/sanctum.test.js", "test/helpers/png.js", "test/helpers/storage.js", "test/helpers/fake-dom.js", "test/helpers/fake-canvas.js", "test/helpers/fake-ctx.js", "test/unit/title-entry.test.js",
     "test/unit/arrival-guard.test.js", "test/e2e/routes/10-arrival-guard.js", "test/e2e/routes/11-not-found.js", "test/e2e/routes/12-title-once.js", "test/e2e/routes/13-dict-fallback.js",
     "test/e2e/routes/14-save-writes.js", "test/e2e/routes/15-mobile-defend-plates.js",
+    "test/e2e/routes/18-entry-reload.js",
     "test/unit/a11y-focus.test.js", "test/unit/source-link.test.js", "test/content/en-wording.test.js", "test/unit/travelmap-draw.test.js"
   ]
 }

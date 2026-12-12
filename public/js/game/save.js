@@ -33,6 +33,23 @@ export function emptySave(lang = DEFAULT_LANG, who = {}) {
   };
 }
 
+/** 新局第一筆就要保留裝置偏好，不能等開場播完。只帶列出的欄位，不帶進度。 @param {SaveData} save */
+export function devicePreferences({ ext }) {
+  const fields = {
+    analytics: ['enabled'], joystick: ['enabled'], display: ['pixelPerfect'],
+    music: ['music', 'sfx', 'musicMuted', 'sfxMuted'], fx: ['level', 'auto'],
+  };
+  /** @type {Record<string, unknown>} */
+  const preferences = {};
+  for (const [id, keys] of Object.entries(fields)) {
+    const data = ext?.[id];
+    if (!isObject(data)) continue;
+    const settings = Object.entries(data).filter(([key]) => keys.includes(key));
+    if (settings.length) preferences[id] = Object.fromEntries(settings);
+  }
+  return preferences;
+}
+
 /** 調查過的物件用「場景/物件 id」記，不同場景的同名物件才不會混在一起。 @param {string} sceneId @param {string} objId */
 export function inspectKey(sceneId, objId) {
   return `${sceneId}/${objId}`;

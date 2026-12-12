@@ -6,7 +6,7 @@ import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
 import { contentFetcher } from './game/content-bundle.js';
 import { loadSprites } from './engine/sprites.js';
-import { browserStorage, createSaveStore, emptySave, readSave } from './game/save.js';
+import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
 import { ensurePixelFont } from './engine/render.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
@@ -86,6 +86,7 @@ async function boot() {
       if (save.scene) game.ctx.track?.('game_reset');
       store.set({
         ...emptySave(i18n.lang, { kind: save.kind, name: save.name }),
+        ext: devicePreferences(save),
         scene: content.start.scene,
         pos: /** @type {[number, number]} */ ([...content.start.at]),
       });

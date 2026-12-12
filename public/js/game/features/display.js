@@ -137,7 +137,7 @@ export default defineFeature({
     watchDpr(ctx);
   },
 
-  /** 「從頭開始」會清掉 ext；畫面設定是這台裝置的偏好，不是進度，所以補寫回去。 @param {Ctx} ctx */
+  /** 進場時若存檔與裝置偏好不同，補寫回去。 @param {Ctx} ctx */
   onStart(ctx) {
     if (pixelPerfectOf(ctx) !== Boolean(ctx.pixelPerfect)) {
       ctx.setFeatureData(ID, serializeDisplaySetting(Boolean(ctx.pixelPerfect)));
