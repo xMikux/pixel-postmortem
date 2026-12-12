@@ -9,7 +9,7 @@ import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
 import { buildVersion } from './build-version.mjs';
 import { englishPage } from './og-page.mjs';
-import { smallerImage } from './webp.mjs';
+import { canvasImage, smallerImage } from './webp.mjs';
 import { hashedAsset } from '../public/js/engine/assets.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -104,18 +104,28 @@ const IMAGE = /^assets\/(?!atlas\/).+\.png$/;
 
 /**
  * 單張圖轉無損 WebP（較小時）、改名成內容雜湊，放到 assets/hashed/ 底下。
- * 回傳給 engine/assets.js 的對照表：public/assets/ 底下的原路徑 → 「雜湊」（WebP）或「雜湊.png」。
+ * 轉好的檔完全相同（像素一樣）的圖只輸出一份：照路徑排序的第一張輸出，其他的在對照表裡指到它（「=原路徑」）。
+ * 回傳給 engine/assets.js 的對照表：public/assets/ 底下的原路徑 → 「雜湊」（WebP）、「雜湊.png」或「=另一張的原路徑」。
  * @param {string[]} sourceFiles
  * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
  */
 async function hashImages(sourceFiles, writeHashed) {
   /** @type {Record<string, string>} */
   const table = {};
+  /** @type {Map<string, string>} 轉好的檔的雜湊 → 第一張的原路徑 */
+  const firstOf = new Map();
   const images = sourceFiles.filter((file) => IMAGE.test(file));
   const converted = await Promise.all(images.map((file) => smallerImage(readFileSync(join(source, file)))));
   images.forEach((file, i) => {
     const { ext, bytes } = converted[i];
     const path = file.replace(/^assets\//, '');
+    const digest = `${ext}:${createHash('sha256').update(bytes).digest('hex')}`;
+    const first = firstOf.get(digest);
+    if (first) {
+      table[path] = `=${first}`;
+      return;
+    }
+    firstOf.set(digest, path);
     const written = writeHashed(`assets/hashed/${path.replace(/\.png$/, ext)}`, bytes);
     const hash = written.slice(written.lastIndexOf('-') + 1, -ext.length);
     table[path] = ext === '.webp' ? hash : `${hash}${ext}`;
@@ -131,23 +141,41 @@ async function hashImages(sourceFiles, writeHashed) {
 const updateImagePaths = (text, table) => text.replace(/\/assets\/[\w./-]+\.png\b/g, (url) => hashedAsset(table, url));
 
 /**
+ * 文字裡的 /fonts/<字型>.woff2 換成帶內容雜湊的 /fonts/hashed/ 網址（CSS、HTML）；用到哪個才寫哪個。
+ * 原檔照樣複製到 fonts/（credits.json 列的檔，以及部署當下還開著的舊頁面）。
+ * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
+ */
+function fontHasher(writeHashed) {
+  /** @type {Map<string, string>} */
+  const paths = new Map();
+  /** @param {string} text */
+  return (text) => text.replace(/\/fonts\/[\w.-]+\.woff2\b/g, (url) => {
+    if (!paths.has(url)) paths.set(url, writeHashed(`fonts/hashed${url.slice('/fonts'.length)}`, readFileSync(join(source, url.slice(1)))));
+    return /** @type {string} */ (paths.get(url));
+  });
+}
+
+/**
  * @param {string[]} sourceFiles
  * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
  * @param {(file: string, contents: string) => void} write
  * @param {Record<string, string>} images hashImages 的對照表
  */
-function hashMedia(sourceFiles, writeHashed, write, images) {
+async function hashMedia(sourceFiles, writeHashed, write, images) {
   const audioPaths = new Map();
   const atlasPaths = new Map();
   for (const file of sourceFiles) {
     if (/^audio\/.*\.(mp3|wav|ogg|flac)$/.test(file)) {
       audioPaths.set(`/${file}`, writeHashed(file.replace('audio/', 'audio/hashed/'), readFileSync(join(source, file))));
     }
-    if (/^assets\/atlas\/[^/]+\.png$/.test(file)) {
-      const key = file.replace('assets/', '');
-      atlasPaths.set(key, writeHashed(file.replace('atlas/', 'atlas/hashed/'), readFileSync(join(source, file))));
-    }
   }
+  // 合圖跟單張圖一樣轉無損 WebP（比較小時），但有半透明像素的留 PNG（見 webp.mjs 的 canvasImage）；合圖的 JSON 指到轉好的檔。
+  const atlasImages = sourceFiles.filter((file) => /^assets\/atlas\/[^/]+\.png$/.test(file));
+  const atlasConverted = await Promise.all(atlasImages.map((file) => canvasImage(readFileSync(join(source, file)))));
+  atlasImages.forEach((file, i) => {
+    const { ext, bytes } = atlasConverted[i];
+    atlasPaths.set(file.replace('assets/', ''), writeHashed(file.replace('atlas/', 'atlas/hashed/').replace(/\.png$/, ext), bytes));
+  });
   for (const file of sourceFiles.filter((file) => /^assets\/atlas\/[^/]+\.json$/.test(file))) {
     const data = JSON.parse(readFileSync(join(source, file), 'utf8'));
     const image = atlasPaths.get(`atlas/${data.meta.image}`);
@@ -204,7 +232,8 @@ export async function buildSite(out = join(root, 'dist')) {
   try {
     const version = buildVersion(root);
     const images = await hashImages(sourceFiles, writeHashed);
-    const { audioPaths, manifestPath } = hashMedia(sourceFiles, writeHashed, write, images);
+    const { audioPaths, manifestPath } = await hashMedia(sourceFiles, writeHashed, write, images);
+    const updateFontPaths = fontHasher(writeHashed);
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {
@@ -216,15 +245,19 @@ export async function buildSite(out = join(root, 'dist')) {
           typeof value === 'string' ? audioPaths.get(value) ?? value : value
         ));
         content.set(file, data);
-      } else write(file);
+      } else if (file === '404.html') write(file, updateFontPaths(readFileSync(join(source, file), 'utf8')));
+      else write(file);
     }
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
     const phrasePattern = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
     for (const [file, data] of content) write(file, stringifyContent(data, phrasePattern));
-    write('version.json', JSON.stringify(version));
+    // 開機要讀的內容檔合成一個（鍵是相對於 content/ 的路徑），永久快取；個別的檔留著，合成檔載不到時退回去讀。
+    const bundle = Object.fromEntries([...content].map(([file, data]) => [file.slice('content/'.length), data]));
+    const contentPath = writeHashed('bundle/content.json', stringifyContent(bundle, phrasePattern));
 
     const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
-      const { code } = await transform(updateImagePaths(readFileSync(join(source, file), 'utf8'), images), { loader: 'css', sourcefile: file, minify: true });
+      const text = updateFontPaths(updateImagePaths(readFileSync(join(source, file), 'utf8'), images));
+      const { code } = await transform(text, { loader: 'css', sourcefile: file, minify: true });
       return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
     })));
     /** @param {string} text */
@@ -238,7 +271,7 @@ export async function buildSite(out = join(root, 'dist')) {
       entryPoints: [entry],
       bundle: true,
       minify: true,
-      define: { __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images) },
+      define: { __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images), __CONTENT__: JSON.stringify(contentPath) },
       format: 'esm',
       splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
       sourcemap: false,
@@ -253,7 +286,7 @@ export async function buildSite(out = join(root, 'dist')) {
     });
     const jsPath = writeHashed(entry, outputFiles[0].contents);
     const html = readFileSync(join(source, 'index.html'), 'utf8');
-    const linkedHtml = updateImagePaths(updateCssPaths(html), images).replace(`src="/${entry}"`, `src="${jsPath}"`);
+    const linkedHtml = updateFontPaths(updateImagePaths(updateCssPaths(html), images)).replace(`src="/${entry}"`, `src="${jsPath}"`);
     write('index.html', minifyHtml(linkedHtml));
     write('en/index.html', minifyHtml(englishPage(linkedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));

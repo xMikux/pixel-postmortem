@@ -2,10 +2,10 @@
   "extends": "./tsconfig.strict.json",
   "compilerOptions": { "types": ["node"] },
   "include": [
-    "scripts/build.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
+    "scripts/build.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/font-chars.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
     "test/unit/background-effects.test.js",
     "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",
-    "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/assets.test.js", "test/helpers/woff2.js", "test/content/title-font.test.js", "test/unit/build-version.test.js", "test/unit/update-check.test.js",
+    "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/assets.test.js", "test/helpers/woff2.js", "test/content/title-font.test.js", "test/content/game-font.test.js", "test/unit/content-bundle.test.js", "test/unit/build-version.test.js",
     "test/e2e/routes/05-scene-editor.js", "test/e2e/routes/06-version.js", "test/e2e/routes/07-mobile-joystick.js",
     "test/e2e/routes/08-english-entry.js", "test/e2e/routes/09-causes-rooftop.js",
     "test/unit/sanctum.test.js", "test/helpers/png.js", "test/helpers/storage.js", "test/unit/title-entry.test.js",

@@ -32,7 +32,7 @@ npm run dev
 English: Fix map layout on mobile
 ```
 
-只改測試、文件或內部工具時，可在內文寫 `Notice: silent`，讓建置更新版本號並略過玩家提示。一次 push 多個 commit 時，「有新版本」只顯示最後一個 commit 的標題，請把寫給玩家看的更新放在最後。
+只改測試、文件或內部工具時，可在內文寫 `Notice: silent` 代替英文標題。
 
 ## 測試與檢查
 
@@ -64,7 +64,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-light.test.js`（點燈的時間軸）、`festival-sfx.test.js`（點燈音效）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
 | 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js` |
-| 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`build-version.test.js`、`update-check.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
+| 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔）、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查
 
@@ -96,7 +96,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 | `public/assets/`、`public/fonts/` | 美術成品（合圖在 `assets/atlas/`，鍵登記在 `assets/manifest.json`）與字型 |
 | `public/audio/cc0/`、`public/audio/ccby/`、`public/audio/original/` | 可以散布的音樂與音效。`original/` 是用 `scripts/chiptune.mjs` 自己合成的；來源與授權在 `public/content/shared/credits.json`，`public/audio/CREDITS.md` 記轉檔做法 |
 | `types/` | 型別定義（不部署） |
-| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`） |
+| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`） |
 | `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/` |
 | `report/` | 書面報告的 Typst 原始檔。跟遊戲無關，遊戲與建置都不讀它 |
 
@@ -109,6 +109,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 - 門加 `requires: "<房間>"` 表示那間解開才開；`door: { soon: true }` 是還沒做的門，只說 `lines`。
 - 改重播的難度：改那間 `replay` 的數值（例如 `hp`、`winAt`、`clicks`、`waves`、`seconds`、`timeLimit`），`npm test` 會檢查出生點、掃描區、下載區有沒有在可走範圍裡。
 - `walk` 可以是一個長方形 `[左, 上, 寬, 高]`，也可以是好幾個長方形的陣列。
+- 用到遊戲裡還沒出現過的字（新的漢字或符號）時，執行 `sh scripts/game-font.sh` 重產分段字型（見「建置與部署」）；`game-font.test.js` 會提醒。
 - 字放在自己的子樹：場景用 `scene.<場景 id>.*`、`replay.<場景 id>.*`，物件用 `obj.<物件名>.*`，功能本身的字用 `<功能 id>.*`。同一個鍵出現在兩個檔，測試會擋下來。
 
 ## 改圖
@@ -129,9 +130,11 @@ npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML�
 npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
 
-- 程式、樣式、音檔、合圖與單張圖在 `dist/` 都改成帶內容雜湊的檔名，`_headers` 讓它們永久快取；`index.html`、`version.json`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
-- 單張圖（`public/assets/` 底下合圖以外的 PNG）在建置時用 sharp 轉成無損 WebP，放到 `assets/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
+- 程式、樣式、音檔、合圖、單張圖、字型與內容合成檔在 `dist/` 都改成帶內容雜湊的檔名，`_headers` 讓音檔、圖、字型與內容合成檔永久快取；`index.html`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 單張圖（`public/assets/` 底下合圖以外的 PNG）與合圖（`assets/atlas/`）在建置時用 sharp 轉成無損 WebP，單張圖放到 `assets/hashed/`、合圖放到 `assets/atlas/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。轉好的檔完全相同的單張圖只輸出一份（照路徑排序的第一張），其他路徑都指到它。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
 - 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
+- `content/` 底下的 JSON 在建置時另外合成一個檔 `bundle/content-<雜湊>.json`，開機只下載這一個（`js/game/content-bundle.js`）；個別的檔照樣放在 `content/`，合成檔載不到時退回去讀。開發版沒有合成檔，一個一個讀。
+- 俐方體分成兩段：`fonts/Cubic_11-game.woff2` 是遊戲畫面用得到的字（內容檔、字典、HTML、CSS 與程式裡的字串，開機就下載），`fonts/Cubic_11-other.woff2` 是其他的字（暱稱打了遊戲沒用過的字才下載）。兩段都從 Cubic 11 衍生，同樣 SIL OFL 1.1。`css/tokens.css` 用 `unicode-range` 分開兩段，範圍由 `sh scripts/game-font.sh` 跟字型一起產生（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。完整的 `fonts/Cubic_11.woff2` 照樣放著，頁面不直接載入。
 - 標題畫面的 h1 直接寫在 `index.html`，用只含標題字元的小字型 `fonts/Cubic_11-title.woff2`（從 Cubic 11 衍生，同樣 SIL OFL 1.1）。改了 `game.title` 就要同時改 h1，並執行 `sh scripts/title-font.sh` 重產這個字型（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。`title-font.test.js` 會檢查。
 
 Cloudflare Pages 連著這個 GitHub repo，push 到 `main` 就自動建置部署（建置指令 `npm run build`、輸出資料夾 `dist`）。編輯器與 JSON Schema 不會進 `dist/`。

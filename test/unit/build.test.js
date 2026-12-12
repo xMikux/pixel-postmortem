@@ -11,7 +11,8 @@ import { LANGS, loadDicts, lookup } from '../../public/js/engine/i18n.js';
 import { decodeText, encodeText } from '../../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../../public/js/game/content.js';
 import { buildSite } from '../../scripts/build.mjs';
-import { samePixels } from '../../scripts/webp.mjs';
+import { buildVersion } from '../../scripts/build-version.mjs';
+import { hasSemiTransparency, samePixels } from '../../scripts/webp.mjs';
 import { hashedAsset } from '../../public/js/engine/assets.js';
 
 const source = fileURLToPath(new URL('../../public/', import.meta.url));
@@ -47,15 +48,14 @@ describe('發行版建置', () => {
     if (temporary) rmSync(temporary, { recursive: true, force: true });
   });
 
-  it('產生六欄版本資料，JS bundle 內含同一個短雜湊', () => {
-    const version = JSON.parse(read(dist, 'version.json'));
-    expect(Object.keys(version).sort()).toEqual(['commit', 'date', 'en', 'notice', 'short', 'zh']);
-    expect(version).toEqual({
-      commit: expect.any(String), short: version.commit.slice(0, 7), date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-      notice: expect.any(Boolean), zh: expect.any(String), en: expect.any(String),
-    });
+  it('版本資料（commit、短雜湊）放進 JS bundle，不再產生 version.json', () => {
+    const { commit, short } = buildVersion(fileURLToPath(new URL('../../', import.meta.url)));
     const [js] = readdirSync(join(dist, 'js'));
-    expect(read(dist, `js/${js}`)).toContain(JSON.stringify(version.short));
+    const bundle = read(dist, `js/${js}`);
+    expect(bundle).toContain(JSON.stringify(commit));
+    expect(bundle).toContain(JSON.stringify(short));
+    expect(existsSync(join(dist, 'version.json'))).toBe(false);
+    expect(read(dist, '_headers')).not.toContain('version.json');
   });
 
   it('音訊與合圖使用內容雜湊，穩定入口維持重新確認', () => {
@@ -87,11 +87,14 @@ describe('發行版建置', () => {
       const { meta } = JSON.parse(read(dist, `assets/${atlas}`));
       verifyHash(`assets/atlas/hashed/${meta.image}`);
     }
+    for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*', '/bundle/*', '/fonts/hashed/*']) {
+      expect(read(dist, '_headers')).toContain(`${path}\n  Cache-Control: public, max-age=31536000, immutable`);
+    }
     const headers = read(dist, '_headers');
     for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=31536000, immutable`);
     }
-    for (const path of ['/index.html', '/version.json', '/content/*', '/assets/manifest.json']) {
+    for (const path of ['/index.html', '/content/*', '/assets/manifest.json']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=0, must-revalidate`);
     }
     expect(existsSync(join(dist, 'audio/ccby/peritune-oboro2-loop.mp3'))).toBe(false);
@@ -131,13 +134,74 @@ describe('發行版建置', () => {
     for (const page of ['index.html', 'en/index.html']) {
       expect(read(dist, page)).toContain('<h1 id="title-name">Pixel Postmortem</h1>');
       expect([...read(dist, page).matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin/g)].map((m) => m[1]))
-        .toEqual(['/fonts/Cubic_11-title.woff2']);
+        .toEqual([expect.stringMatching(/^\/fonts\/hashed\/Cubic_11-title-[0-9a-f]{12}\.woff2$/)]);
     }
     expect(css).toContain(`url(${hashedAsset(table, '/assets/ui/ui-frame.png')})`);
+
+    // 內容相同的圖只輸出一份：大廳背景跟小房間的 lobby-v3 共用同一個檔。
+    expect(table['rooms/room-lobby.png']).toBe('=devroom/lobby-v3.png');
+    expect(hashedAsset(table, '/assets/rooms/room-lobby.png')).toBe(hashedAsset(table, '/assets/devroom/lobby-v3.png'));
+    const urls = new Set(images.map((file) => hashedAsset(table, `/assets/${file}`)));
+    const written = readdirSync(join(dist, 'assets/hashed'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+    expect(written.length).toBe(urls.size);
+    expect(urls.size).toBeLessThan(images.length);
+    const digests = written.map((entry) => createHash('sha256').update(readFileSync(join(entry.parentPath, entry.name))).digest('hex'));
+    expect(new Set(digests).size, '輸出的圖不能有內容相同的兩份').toBe(digests.length);
     for (const file of ['og-image.png', 'og-image-en.png', 'favicon-32.png', 'apple-touch-icon.png']) {
       expect(readFileSync(join(dist, file)).equals(readFileSync(join(source, file))), file).toBe(true);
     }
   }, 60_000);
+
+  it('合圖轉成無損 WebP（比較小、而且沒有半透明像素時），解出來跟原圖逐像素相同', async () => {
+    const atlases = readdirSync(join(source, 'assets/atlas')).filter((file) => file.endsWith('.json')).sort();
+    expect(atlases).toHaveLength(7);
+    const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
+    const hashedJson = new Map([...new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []))]
+      .map((path) => [path.replace(/^atlas\/hashed\/(.+)-[0-9a-f]{12}\.json$/, '$1'), path]));
+    for (const file of atlases) {
+      const name = file.replace(/\.json$/, '');
+      const { meta } = JSON.parse(read(dist, `assets/${hashedJson.get(name)}`));
+      const original = readFileSync(join(source, 'assets/atlas', JSON.parse(read(source, `assets/atlas/${file}`)).meta.image));
+      const bytes = readFileSync(join(dist, 'assets/atlas/hashed', meta.image));
+      expect(meta.image, name).toMatch(new RegExp(`^${name}-[0-9a-f]{12}\\.(webp|png)$`));
+      if (meta.image.endsWith('.webp')) expect(bytes.length, name).toBeLessThan(original.length);
+      else expect(bytes.equals(original), name).toBe(true);
+      expect(meta.image.endsWith('.png'), name).toBe(await hasSemiTransparency(original));
+      expect(await samePixels(original, bytes), name).toBe(true);
+    }
+  });
+
+  it('CSS 與 HTML 的字型改成雜湊檔名；原檔仍在 fonts/', () => {
+    const css = readdirSync(join(dist, 'css')).map((file) => read(dist, `css/${file}`)).join('\n');
+    const pages = ['index.html', 'en/index.html', '404.html'].map((page) => read(dist, page));
+    const fonts = new Set([css, ...pages].flatMap((text) => [...text.matchAll(/\/fonts\/[\w./-]+\.woff2/g)].map((m) => m[0])));
+    expect([...fonts].map((url) => url.replace(/-[0-9a-f]{12}\.woff2$/, '')).sort())
+      .toEqual(['/fonts/hashed/Cubic_11-game', '/fonts/hashed/Cubic_11-other', '/fonts/hashed/Cubic_11-title']);
+    for (const url of fonts) {
+      const bytes = readFileSync(join(dist, url));
+      expect(url).toContain(`-${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.woff2`);
+      expect(bytes.equals(readFileSync(join(source, url.replace(/\/hashed\/(.+)-[0-9a-f]{12}/, '/$1')))), url).toBe(true);
+    }
+    expect(pages[2]).toMatch(/src: url\("\/fonts\/hashed\/Cubic_11-game-[0-9a-f]{12}\.woff2"\)/);
+    for (const file of ['Cubic_11.woff2', 'Cubic_11-LICENSE.txt']) expect(existsSync(join(dist, 'fonts', file)), file).toBe(true);
+  });
+
+  it('內容檔合成一個帶雜湊的檔，跟個別的檔內容一樣；JS 裡是它的網址', () => {
+    const [bundleFile, ...rest] = readdirSync(join(dist, 'bundle'));
+    expect(rest).toEqual([]);
+    expect(bundleFile).toMatch(/^content-[0-9a-f]{12}\.json$/);
+    const text = read(dist, `bundle/${bundleFile}`);
+    expect(bundleFile).toContain(createHash('sha256').update(text).digest('hex').slice(0, 12));
+    const bundle = JSON.parse(text);
+    const files = readdirSync(join(dist, 'content'), { recursive: true }).map(String).filter((file) => file.endsWith('.json')).sort();
+    expect(Object.keys(bundle).sort()).toEqual(files);
+    for (const file of files) expect(bundle[file], file).toEqual(JSON.parse(read(dist, `content/${file}`)));
+    expect(Object.keys(bundle)).toEqual(expect.arrayContaining(['index.json', 'shared/i18n/zh-TW/core.json', 'rooms/lobby/scene.json', 'shared/credits.json']));
+    const [js] = readdirSync(join(dist, 'js'));
+    expect(read(dist, `js/${js}`)).toContain(JSON.stringify(`/bundle/${bundleFile}`));
+    // 成就的字一樣編碼過，合成檔裡也看不到明文。
+    expect(text).not.toContain('謝幕');
+  });
 
   it('原始版與發行版都保留 Simple Analytics 腳本及免費方案徽章', () => {
     const badgeUrl = 'https://www.simpleanalytics.com?utm_source=pixel-postmortem.pages.dev&amp;utm_content=badge';

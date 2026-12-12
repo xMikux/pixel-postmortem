@@ -49,7 +49,10 @@ export function compactBars(width, height) {
 /** @type {Promise<void> | null} */
 let pixelFontPromise = null;
 
-/** canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。 */
+/**
+ * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。
+ * 只載含空白的那一段（遊戲用得到的字，見 css/tokens.css），其他的字畫面上出現時瀏覽器才下載。
+ */
 export function ensurePixelFont() {
   if (!pixelFontPromise) {
     const fonts = globalThis.document?.fonts;

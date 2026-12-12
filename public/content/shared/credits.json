@@ -712,6 +712,44 @@
         "zh-TW": "只留下標題「Pixel Postmortem」用到的字元，讓標題畫面不必等完整字型；同樣採 SIL OFL 1.1",
         "en": "subset to the characters of the title \"Pixel Postmortem\" so the title screen does not wait for the full font. Same SIL OFL 1.1 license"
       }
+    },
+    {
+      "id": "cubic-11-game",
+      "kind": "font",
+      "file": "/fonts/Cubic_11-game.woff2",
+      "licenseFile": "/fonts/Cubic_11-LICENSE.txt",
+      "title": {
+        "zh-TW": "俐方體 11 號（Cubic 11）遊戲用字",
+        "en": "Cubic 11 (in-game characters)"
+      },
+      "author": "ACh-K",
+      "copyright": "M+ FONTS PROJECT (2005); COZ (2002-2004)",
+      "url": "https://github.com/ACh-K/Cubic-11",
+      "license": "ofl",
+      "modified": true,
+      "changes": {
+        "zh-TW": "把完整字型分成兩段，這一段只留下遊戲畫面用得到的字元，讓標題畫面不必等完整字型；同樣採 SIL OFL 1.1",
+        "en": "split from the full font: this part keeps only the characters the game shows, so the title screen does not wait for the full font. Same SIL OFL 1.1 license"
+      }
+    },
+    {
+      "id": "cubic-11-other",
+      "kind": "font",
+      "file": "/fonts/Cubic_11-other.woff2",
+      "licenseFile": "/fonts/Cubic_11-LICENSE.txt",
+      "title": {
+        "zh-TW": "俐方體 11 號（Cubic 11）其他字",
+        "en": "Cubic 11 (other characters)"
+      },
+      "author": "ACh-K",
+      "copyright": "M+ FONTS PROJECT (2005); COZ (2002-2004)",
+      "url": "https://github.com/ACh-K/Cubic-11",
+      "license": "ofl",
+      "modified": true,
+      "changes": {
+        "zh-TW": "把完整字型分成兩段，這一段是遊戲用字以外的字元，畫面上出現（例如暱稱）才下載；同樣採 SIL OFL 1.1",
+        "en": "split from the full font: this part has the characters the game itself does not use, downloaded only when they appear (for example in a nickname). Same SIL OFL 1.1 license"
+      }
     }
   ]
 }

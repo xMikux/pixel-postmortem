@@ -39,6 +39,27 @@ export async function smallerImage(png) {
 }
 
 /**
+ * 有沒有半透明的像素（alpha 不是 0 也不是 255）。
+ * @param {Uint8Array} png
+ */
+export async function hasSemiTransparency(png) {
+  const { data } = await rgba(png);
+  for (let i = 3; i < data.length; i += 4) if (data[i] !== 0 && data[i] !== 255) return true;
+  return false;
+}
+
+/**
+ * 畫進 canvas 的圖（合圖）在發行版用哪種格式。瀏覽器解碼時會把顏色乘上 alpha 存起來，Chrome 的 WebP 解碼無條件捨去、
+ * PNG 解碼四捨五入，半透明像素畫出來會差一點（例如 (255,190,92,56) 讀回來是 191 與 187）；
+ * 所以有半透明像素的圖一律留 PNG，其他的照 smallerImage。
+ * @param {Uint8Array} png
+ * @returns {Promise<{ ext: '.webp' | '.png', bytes: Uint8Array }>}
+ */
+export async function canvasImage(png) {
+  return (await hasSemiTransparency(png)) ? { ext: '.png', bytes: png } : smallerImage(png);
+}
+
+/**
  * WebP 比 PNG 小才用 WebP（一樣大也留 PNG）。
  * @param {Uint8Array} png @param {Uint8Array} webp
  * @returns {{ ext: '.webp' | '.png', bytes: Uint8Array }}

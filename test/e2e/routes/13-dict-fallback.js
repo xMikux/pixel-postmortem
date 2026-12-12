@@ -14,6 +14,8 @@ async function open(browser, url, langs, outDir, name) {
     await blockAnalytics(context);
     const broken = new RegExp(`/shared/i18n/(${langs.join('|')})/core\\.json(\\?|$)`);
     await context.route(broken, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
+    // 發行版先讀合成的內容檔，它載不到才一個一個讀：一起擋掉，才會走到個別字典檔。
+    await context.route(/\/bundle\/content-[0-9a-f]+\.json(\?|$)/, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
     const page = await context.newPage();
     /** @type {{ type: string, text: string }[]} */
     const logs = [];

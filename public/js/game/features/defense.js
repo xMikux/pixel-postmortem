@@ -284,7 +284,7 @@ export function joinList(parts, sep, last) {
 const withPatch = (ctx, patch) => writeDefense(ctx.featureData(EXT_ID), { ...load(ctx), ...patch });
 
 /** 存不下：跳「無法儲存進度，請再試一次。」 @param {Ctx} ctx */
-const saveFailed = (ctx) => ctx.showToast(ctx.t('update.saveFailed'));
+const saveFailed = (ctx) => ctx.showToast(ctx.t('ui.saveFailed'));
 
 /**
  * 改幾個欄位寫回存檔（只寫 ext.defend）。

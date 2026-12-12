@@ -100,13 +100,12 @@ function renderVersion(t) {
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
  *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean },
  *   game: { renderText: () => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
- *   onEnter: (fresh: boolean) => void, notice?: string,
- *   onLanguageChange?: () => void }} opts
+ *   onEnter: (fresh: boolean) => void, notice?: string }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
  * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer，
  * 每次 render 都重讀；store 剛轉成唯讀時由 main.js 呼叫 renderNotice。
  */
-export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', onLanguageChange }) {
+export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '' }) {
   // ── 選角色 ──
   const grid = $('kind-grid');
   /** @type {import('../../../types/ctx').Sprites | null} */ let loaded = null;
@@ -222,7 +221,6 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
       i18n.setLang(/** @type {HTMLElement} */ (btn).dataset.lang ?? DEFAULT_LANG);
       store.set({ ...store.get(), lang: i18n.lang });
       render();
-      onLanguageChange?.();
     });
   }
   $('btn-about').addEventListener('click', () => {

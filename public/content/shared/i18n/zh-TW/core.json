@@ -48,14 +48,6 @@
     "label": "匿名統計",
     "note": "關閉後停止送出遊玩事件，頁面瀏覽仍會計入流量統計。"
   },
-  "update": {
-    "title": "有新版本：{summary}",
-    "available": "有新版本",
-    "detail": "重新整理即可更新，進度會保留",
-    "reload": "重新整理",
-    "close": "關閉更新提示",
-    "saveFailed": "無法儲存進度，請再試一次。"
-  },
   "kinds": {
     "robot": "機器人",
     "bug": "小蟲",
@@ -74,6 +66,7 @@
   "ui": {
     "loading": "載入中……",
     "loadFailed": "內容載入失敗，請重新整理頁面。",
+    "saveFailed": "無法儲存進度，請再試一次。",
     "menu": "選單",
     "settings": "設定",
     "virtualJoystick": "虛擬搖桿",

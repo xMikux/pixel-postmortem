@@ -1,0 +1,63 @@
+// @ts-check
+// 發行版的內容合成檔（game/content-bundle.js）：合成檔裡有的檔不再發請求，其他照常讀；合成檔載不到就退回一個一個讀。
+import { describe, expect, it, vi } from 'vitest';
+import { contentFetcher } from '../../public/js/game/content-bundle.js';
+import { fetchJson } from '../../public/js/game/content.js';
+import { loadDicts } from '../../public/js/engine/i18n.js';
+
+const BUNDLE = '/bundle/content-0123456789ab.json';
+const files = {
+  'index.json': { rooms: ['lobby'] },
+  'shared/i18n/zh-TW/core.json': { ui: { loading: '載入中' } },
+  'shared/i18n/en/core.json': { ui: { loading: 'Loading' } },
+};
+
+/** @param {Record<string, unknown>} served 網址 → JSON；沒有的回 404 */
+function network(served) {
+  return vi.fn(/** @type {typeof fetch} */ (async (input) => {
+    const url = String(input);
+    return url in served ? Response.json(served[url]) : new Response('missing', { status: 404 });
+  }));
+}
+
+describe('contentFetcher', () => {
+  it('開發版沒有合成檔：直接用原本的 fetch', async () => {
+    const fetcher = network({});
+    expect(await contentFetcher('/content/', fetcher, null)).toBe(fetcher);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('合成檔裡的檔直接拿，只發一個請求；字典照樣合併', async () => {
+    const fetcher = network({ [BUNDLE]: files });
+    const get = await contentFetcher('/content/', fetcher, BUNDLE);
+    expect(await fetchJson('/content/index.json', get)).toEqual({ rooms: ['lobby'] });
+    const dicts = await loadDicts('/content/', get, (lang) => [`shared/i18n/${lang}/core.json`]);
+    expect(dicts['zh-TW'].ui.loading).toBe('載入中');
+    expect(dicts.en.ui.loading).toBe('Loading');
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([BUNDLE]);
+  });
+
+  it('合成檔沒有的檔、content/ 以外的網址照常向伺服器要', async () => {
+    const fetcher = network({ [BUNDLE]: files, '/content/rooms/lobby/scene.json': { id: 'lobby' }, '/assets/manifest.json': {} });
+    const get = await contentFetcher('/content/', fetcher, BUNDLE);
+    expect(await fetchJson('/content/rooms/lobby/scene.json', get)).toEqual({ id: 'lobby' });
+    expect(await fetchJson('/assets/manifest.json', get)).toEqual({});
+    await expect(fetchJson('/content/nope.json', get)).rejects.toThrow('404');
+  });
+
+  it('合成檔載不到或壞掉：退回一個一個讀', async () => {
+    const single = { '/content/index.json': { rooms: [] } };
+    for (const fetcher of [
+      network(single),
+      vi.fn(/** @type {typeof fetch} */ (async (input) => String(input) === BUNDLE ? new Response('{oops') : Response.json(single['/content/index.json']))),
+      vi.fn(/** @type {typeof fetch} */ (async (input) => {
+        if (String(input) === BUNDLE) throw new TypeError('offline');
+        return Response.json(single['/content/index.json']);
+      })),
+    ]) {
+      const get = await contentFetcher('/content/', fetcher, BUNDLE);
+      expect(get).toBe(fetcher);
+      expect(await fetchJson('/content/index.json', get)).toEqual({ rooms: [] });
+    }
+  });
+});

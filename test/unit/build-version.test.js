@@ -36,7 +36,7 @@ it('建置優先採用 Pages 的 SHA，依台北時間跨日，沒有 git 資料
   expect(buildVersion(process.cwd(), now).commit).toBe(head);
   const dir = mkdtempSync(join(tmpdir(), 'pixel-postmortem-no-git-'));
   try {
-    expect(buildVersion(dir, now)).toEqual({ commit: 'unknown', short: 'unknown', date: '2026-12-10', notice: true, zh: '', en: '' });
+    expect(buildVersion(dir, now)).toEqual({ commit: 'unknown', short: 'unknown', date: '2026-12-10' });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

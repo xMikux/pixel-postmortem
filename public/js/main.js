@@ -4,14 +4,13 @@
 // 遊戲本體在 game.js（把三層接起來）；目錄、指令與開發流程見 repo 根目錄的 DEVELOPMENT.md。
 import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js';
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
+import { contentFetcher } from './game/content-bundle.js';
 import { loadSprites } from './engine/sprites.js';
 import { browserStorage, createSaveStore, emptySave, readSave } from './game/save.js';
-import { buildInfo } from './game/build-info.js';
 import { ensurePixelFont } from './engine/render.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
 import { createTitle } from './ui/title.js';
-import { createUpdateNotice, watchForUpdates } from './ui/update-check.js';
 import { createDebugHandle, printGreeting } from './ui/console-note.js';
 import { $ } from './engine/dom.js';
 import features from './game/features/index.js';
@@ -40,10 +39,12 @@ async function boot() {
   /** @type {Awaited<ReturnType<typeof loadDicts>>} */
   let dicts;
   try {
-    const index = await fetchJson(`${CONTENT_BASE}index.json`);
+    // 發行版的內容檔合成一個檔，一次下載；開發版一個一個讀（content-bundle.js）。
+    const fetcher = await contentFetcher(CONTENT_BASE);
+    const index = await fetchJson(`${CONTENT_BASE}index.json`, fetcher);
     [content, dicts] = await Promise.all([
-      assembleContent(index, CONTENT_BASE),
-      loadDicts(CONTENT_BASE, fetch, (lang) => dictionaryPaths(index, lang)),
+      assembleContent(index, CONTENT_BASE, fetcher),
+      loadDicts(CONTENT_BASE, fetcher, (lang) => dictionaryPaths(index, lang)),
     ]);
     // 核心字典（標題畫面的字）兩個語言都缺就停下來；只缺一個就用另一個語言開（缺的檔 loadDicts 已經印過）
     const ready = coreLangs(dicts);
@@ -99,16 +100,8 @@ async function boot() {
     game.start(sprites, store.get());
   }
 
-  /** @type {ReturnType<typeof createUpdateNotice> | undefined} */
-  let update;
-  const title = createTitle({
-    i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame, onLanguageChange: () => update?.render(),
-  });
+  const title = createTitle({ i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame });
   titleView = title;
-  watchForUpdates(buildInfo, (next) => {
-    update ??= createUpdateNotice(i18n, () => game.ctx.running ? game.ctx.persist() : store.set(store.get()));
-    update.show(next);
-  });
   game.onMenu = () => title.show();
 
   $('loading').textContent = '';

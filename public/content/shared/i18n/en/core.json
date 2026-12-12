@@ -48,14 +48,6 @@
     "label": "Anonymous analytics",
     "note": "Turning this off stops gameplay events. Page views still count toward traffic statistics."
   },
-  "update": {
-    "title": "New version: {summary}",
-    "available": "A new version is available",
-    "detail": "Reload to update. Your progress is kept.",
-    "reload": "Reload",
-    "close": "Dismiss update notice",
-    "saveFailed": "Could not save your progress. Please try again."
-  },
   "kinds": {
     "robot": "Robot",
     "bug": "Bug",
@@ -74,6 +66,7 @@
   "ui": {
     "loading": "Loading…",
     "loadFailed": "Couldn't load the game. Please refresh the page.",
+    "saveFailed": "Could not save your progress. Please try again.",
     "menu": "Menu",
     "settings": "Settings",
     "virtualJoystick": "Virtual joystick",

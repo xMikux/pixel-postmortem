@@ -84,7 +84,7 @@ describe('防守資料合併後存不下', () => {
   it('拆掉 m5：存不下（4,022 字）→ 什麼都不改、提示可以再試；重新整理後防守進度、看不懂的欄位、其他模組都在', () => {
     const { storage, store, ctx, log, reload } = boot(FIXTURE);
     toggle(ctx, 'm5');
-    expect(log).toContain('toast update.saveFailed');
+    expect(log).toContain('toast ui.saveFailed');
     expect(log).not.toContain('toast defense.removedToast');
     expect(storage.getItem(SAVE_KEY)).toBe(FIXTURE); // 一筆都沒寫
     expect(store.get().ext?.defend).toEqual(ORIGINAL.ext.defend); // 記憶體也還是上一次完整的
@@ -97,7 +97,7 @@ describe('防守資料合併後存不下', () => {
   it('補牆：存不下一樣不改、提示失敗；牆的磚數不變', () => {
     const { storage, ctx, log, reload } = boot(FIXTURE);
     buildWall(ctx, ctx.visible.find((/** @type {any} */ o) => o.unfinished === 'wall-83'));
-    expect(log).toContain('toast update.saveFailed');
+    expect(log).toContain('toast ui.saveFailed');
     expect(storage.getItem(SAVE_KEY)).toBe(FIXTURE);
     expect(reload()?.ext?.defend).toEqual(ORIGINAL.ext.defend);
   });
@@ -109,7 +109,7 @@ describe('防守資料合併後存不下', () => {
     defenseFeature.tick(ctx, /** @type {any} */ ({ now: 1e9 }));
     expect(ctx.persist).toHaveBeenCalledTimes(1);
     expect(ctx.persist.mock.calls[0][0]).toBeUndefined(); // 沒有帶 ext.defend
-    expect(log).toContain('toast update.saveFailed');
+    expect(log).toContain('toast ui.saveFailed');
     expect(panels[0]?.kind).toBe('defense-result');
     const back = reload();
     expect(back?.ext?.defend).toEqual(ORIGINAL.ext.defend);

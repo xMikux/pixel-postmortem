@@ -1,7 +1,7 @@
 // @ts-check
 import { execFileSync } from 'node:child_process';
 
-/** @param {string} message */
+/** commit 訊息的中文標題、英文標題與靜默標記（.githooks/commit-msg 用來檢查格式）。 @param {string} message */
 export function parseCommitMessage(message) {
   const [first, ...body] = message.split(/\r?\n/);
   const subject = first.trim();
@@ -26,5 +26,5 @@ function git(root, args) {
 export function buildVersion(root, now = new Date()) {
   const commit = process.env.CF_PAGES_COMMIT_SHA?.trim() || git(root, ['rev-parse', 'HEAD']).trim() || 'unknown';
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now);
-  return { commit, short: commit.slice(0, 7), date, ...parseCommitMessage(git(root, ['log', '-1', '--format=%B'])) };
+  return { commit, short: commit.slice(0, 7), date };
 }

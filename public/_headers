@@ -7,6 +7,12 @@
 /assets/hashed/*
   Cache-Control: public, max-age=31536000, immutable
 
+/bundle/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/hashed/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -17,9 +23,6 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /en/
-  Cache-Control: public, max-age=0, must-revalidate
-
-/version.json
   Cache-Control: public, max-age=0, must-revalidate
 
 /content/*
