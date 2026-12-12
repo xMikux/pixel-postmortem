@@ -1522,7 +1522,8 @@
       "events": "Game events",
       "autoGroup": "Measured automatically on every load",
       "none": "Nothing recorded in this period.",
-      "source": "Source: public stats from Simple Analytics. Opening the board makes your browser connect to Simple Analytics to read them.",
+      "source": "Source: public stats from Simple Analytics.",
+      "connect": "Opening the board makes your browser connect to Simple Analytics to read them.",
       "caveat": "Anyone can send data to the stats service, and bots may be counted too, so treat these numbers as rough.",
       "event": {
         "play_language_detected": "Language on load",

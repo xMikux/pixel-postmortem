@@ -49,7 +49,12 @@ describe('事件的顯示名稱', () => {
     const all = JSON.stringify(dicts['zh-TW'].devroom.stats);
     expect(all).not.toMatch(/累計|延遲|分鐘延遲/);
     expect(zh.t('devroom.stats.auto')).toBe('開著時每分鐘重新讀取，統計以來源更新為準。');
-    expect(zh.t('devroom.stats.source')).toBe('資料來源：Simple Analytics 的公開統計。打開看板時，瀏覽器會連到 Simple Analytics 讀取。');
+    expect(zh.t('devroom.stats.source')).toBe('資料來源：Simple Analytics 的公開統計。');
+    expect(zh.t('devroom.stats.connect')).toBe('打開看板時，瀏覽器會連到 Simple Analytics 讀取。');
+    expect(en.t('devroom.stats.source')).toBe('Source: public stats from Simple Analytics.');
+    expect(en.t('devroom.stats.connect')).toBe('Opening the board makes your browser connect to Simple Analytics to read them.');
+    // 示範資料的說明（沒有連線）跟連線告知分開：資料來源那句本身不提連線
+    for (const lang of ['zh-TW', 'en']) expect(dicts[lang].devroom.stats.source, lang).not.toMatch(/連到|connect/);
     for (const lang of ['zh-TW', 'en']) {
       for (const key of ['consent', 'readOnce', 'once', 'notYet']) expect(dicts[lang].devroom.stats, `${lang} ${key}`).not.toHaveProperty(key);
     }

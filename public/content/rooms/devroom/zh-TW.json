@@ -1522,7 +1522,8 @@
       "events": "遊戲事件",
       "autoGroup": "每次載入自動送的量測",
       "none": "這段期間沒有紀錄。",
-      "source": "資料來源：Simple Analytics 的公開統計。打開看板時，瀏覽器會連到 Simple Analytics 讀取。",
+      "source": "資料來源：Simple Analytics 的公開統計。",
+      "connect": "打開看板時，瀏覽器會連到 Simple Analytics 讀取。",
       "caveat": "任何人都能對統計服務送資料，機器人也可能被算進去，數字只能當參考。",
       "event": {
         "play_language_detected": "載入時的語言",

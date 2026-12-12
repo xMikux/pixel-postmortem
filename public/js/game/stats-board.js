@@ -21,6 +21,8 @@ export const LIMITS = Object.freeze({ events: 1000, name: 200, bytes: 512 * 1024
  * 被限流：讀得到 Retry-After 就照它等（不截短）；讀不到時至少等 2 分鐘、之後加倍，最多 30 分鐘。
  */
 export const TIMING = Object.freeze({ intervalMs: 60_000, timeoutMs: 8_000, rateMinMs: 120_000, rateMaxMs: 1_800_000, maxFailures: 3 });
+/** setTimeout 一次能等的最長毫秒數（2^31 - 1）；比這更久的等待分段排，每段醒來再看到期了沒。 */
+export const MAX_TIMER_MS = 2_147_483_647;
 /** fetch 的選項：簡單的 CORS GET，不帶憑證、不送 Referer、不跟轉址、不用快取，不加自訂標頭。 */
 export const FETCH_INIT = Object.freeze({
   method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store',
@@ -225,8 +227,10 @@ export function createCooldown() {
 /**
  * 定時讀取：打開就讀，成功後每 60 秒再讀；同一時間只有一個請求；逾時就讓那次請求作廢（晚到的結果不用）；失敗保留上一次的數字並標成過期。
  * 被限流時照 cooldown 等，冷卻中手動重試也不送。423 或連續失敗 3 次停自動重試（這個面板），按重試還能再讀。
+ * 讀取函式回了 429：不管面板還在不在、分頁在不在背景、這次請求是不是已經作廢，都先記進共用冷卻，之後才決定要不要更新畫面。
  * 送出、套用結果、排下一次之前都先看 isActive（面板還在）與 isHidden（分頁在背景）：面板不在就停，分頁在背景就暫停。
- * pause()（分頁隱藏、pagehide）停計時與在途請求；resume() 沿用原本排定的時間；stop() 之後什麼都不做。
+ * 等待超過計時器上限（約 24.8 天）時分段排：每段醒來還沒到期就再排下一段，不送請求。
+ * pause()（分頁隱藏、pagehide）停計時與在途請求；resume() 沿用原本排定的時間，還在冷卻就先寫要等到什麼時候；stop() 之後什麼都不做。
  * @param {{ load: (signal: AbortSignal) => Promise<LoadResult>, onChange: (state: FeedState) => void, cooldown?: Cooldown,
  *   isActive?: () => boolean, isHidden?: () => boolean, onInactive?: () => void,
  *   now?: () => number, setTimer?: (fn: () => void, ms: number) => any, clearTimer?: (id: any) => void, timing?: typeof TIMING }} opts
@@ -286,29 +290,33 @@ export function createStatsFeed({
     return true;
   }
 
-  /** @param {number} at */
+  /** 排在 at 讀下一次；離 at 超過計時器上限就先排一段，醒來還沒到 at 就再排下一段。 @param {number} at */
   function schedule(at) {
     clearSchedule();
     nextAt = at;
     if (state.halted || stopped || paused || !usable()) return;
     timer = setTimer(() => {
       timer = null;
-      void request(false);
-    }, Math.max(0, at - now()));
+      if (now() < at) schedule(at);
+      else void request(false);
+    }, Math.min(MAX_TIMER_MS, Math.max(0, at - now())));
+  }
+
+  /** 被限流：把要等到什麼時候記進共用冷卻（有 Retry-After 照它，沒有就退避）。 @param {Extract<LoadResult, { ok: false }>} result */
+  function noteRate(result) {
+    if (result.reason !== 'rate') return;
+    cooldown.strikes += 1;
+    const header = result.retryAfterMs;
+    const wait = typeof header === 'number' && Number.isFinite(header) && header >= 0
+      ? header
+      : Math.min(timing.rateMaxMs, timing.rateMinMs * 2 ** (cooldown.strikes - 1));
+    cooldown.until = Math.max(cooldown.until, now() + wait);
   }
 
   /** @param {Extract<LoadResult, { ok: false }>} result */
   function failed(result) {
     failures += 1;
     Object.assign(state, { status: 'error', stale: Boolean(state.data), reason: result.reason });
-    if (result.reason === 'rate') {
-      cooldown.strikes += 1;
-      const header = result.retryAfterMs;
-      const wait = typeof header === 'number' && Number.isFinite(header) && header >= 0
-        ? header
-        : Math.min(timing.rateMaxMs, timing.rateMinMs * 2 ** (cooldown.strikes - 1));
-      cooldown.until = Math.max(cooldown.until, now() + wait);
-    }
     state.waitUntil = cooldown.until;
     if (result.reason === 'locked' || failures >= timing.maxFailures) state.halted = true;
     schedule(Math.max(now() + timing.intervalMs, cooldown.until));
@@ -348,6 +356,8 @@ export function createStatsFeed({
       result = { ok: false, reason: ctl.signal.aborted ? 'timeout' : 'network' };
     }
     ctl.abort(); // 讀完了：還沒讀完的本體（如果有）一起停掉
+    // 限流先記下來：就算這次的結果不用，關掉再打開或回到前景也要等
+    if (!result.ok) noteRate(/** @type {Extract<LoadResult, { ok: false }>} */ (result));
     if (mine !== gen || stopped) return; // 舊的回應、逾時作廢，或已經關掉
     if (!usable()) return; // 面板不在或分頁在背景：這次的結果不用
     finishRequest();
@@ -395,11 +405,13 @@ export function createStatsFeed({
       cancelRequest();
       if (busy) emit();
     },
-    /** 分頁回來：照原本排定的時間繼續。 */
+    /** 分頁回來：照原本排定的時間繼續；還在冷卻就先寫要等到什麼時候，到期才讀。 */
     resume() {
       if (stopped || !paused) return;
       paused = false;
-      if (!state.halted) schedule(Math.max(nextAt, cooldown.until));
+      if (state.halted) return;
+      if (now() < cooldown.until) coolingDown(false);
+      else schedule(nextAt);
     },
     /** 關掉：停計時、中止在途請求，之後的回應與計時都不理。 */
     stop() {

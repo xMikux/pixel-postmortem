@@ -61,6 +61,22 @@ export function clock(at) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * 要等到的時間（本機時間）：跟現在同一天只寫 HH:MM；不同天加上日期（中文 12/13 14:05、英文 Dec 13, 14:05），不同年再加年份。
+ * @param {number} at @param {number} now @param {string} lang
+ */
+export function untilText(at, now, lang) {
+  const d = new Date(at);
+  const today = new Date(now);
+  const time = clock(at);
+  if (d.toDateString() === today.toDateString()) return time;
+  const year = d.getFullYear() !== today.getFullYear();
+  if (lang === 'en') return `${MONTHS[d.getMonth()]} ${d.getDate()}${year ? `, ${d.getFullYear()}` : ''}, ${time}`;
+  return `${year ? `${d.getFullYear()}/` : ''}${d.getMonth() + 1}/${d.getDate()} ${time}`;
+}
+
 /** 一列：名字＋數字。 @param {string} name @param {string} value */
 function row(name, value) {
   const item = el('li', 'dr-stats-row');
@@ -85,19 +101,23 @@ function eventGroup(ctx, heading, rows) {
   return section;
 }
 
-/** 狀態那一行的字。 @param {Ctx} ctx @param {FeedState} state */
-function statusText(ctx, state) {
+/** 狀態那一行的字。 @param {Ctx} ctx @param {FeedState} state @param {number} now */
+function statusText(ctx, state, now) {
   const t = ctx.t;
   const parts = [];
+  // 剛被限流（rate）或冷卻中不送（wait）
+  const waiting = state.reason === 'wait' || state.reason === 'rate';
   if (state.status === 'loading') parts.push(t('devroom.stats.loading'));
   else if (state.status === 'ready' && state.readAt !== null) {
     parts.push(t('devroom.stats.readAt', { time: clock(state.readAt) }), t('devroom.stats.auto'));
   } else if (state.status === 'error') {
     parts.push(t('devroom.stats.error'));
     if (state.stale && state.readAt !== null) parts.push(t('devroom.stats.stale', { time: clock(state.readAt) }));
-    parts.push(t(state.halted ? 'devroom.stats.halted' : 'devroom.stats.retrySoon'));
+    // 被限流時改寫要等到什麼時候，不寫「稍後會自動再試」
+    if (state.halted) parts.push(t('devroom.stats.halted'));
+    else if (!waiting) parts.push(t('devroom.stats.retrySoon'));
   }
-  if (state.reason === 'wait') parts.push(t('devroom.stats.wait', { time: clock(state.waitUntil) }));
+  if (waiting) parts.push(t('devroom.stats.wait', { time: untilText(state.waitUntil, now, ctx.i18n.lang) }));
   return parts.join(ctx.i18n.lang === 'en' ? ' ' : '');
 }
 
@@ -116,11 +136,13 @@ export function openStats(ctx, obj) {
   const actions = el('div', 'dr-stats-actions');
   actions.append(action);
   const data = el('div', 'dr-stats-data');
+  const space = ctx.i18n.lang === 'en' ? ' ' : '';
   const nodes = [
     el('p', 'dr-intro', t('devroom.stats.intro')),
     ...(source === 'sample' ? [el('p', 'dr-tag', t('devroom.stats.sample'))] : []),
     status, actions, data,
-    el('p', 'dr-source', t('devroom.stats.source')),
+    // 示範資料不連線：只寫資料來源，不寫「瀏覽器會連到 Simple Analytics」
+    el('p', 'dr-source', source === 'sample' ? t('devroom.stats.source') : `${t('devroom.stats.source')}${space}${t('devroom.stats.connect')}`),
     el('p', 'dr-source', t('devroom.stats.caveat')),
   ];
 
@@ -136,7 +158,7 @@ export function openStats(ctx, obj) {
       halt();
       return;
     }
-    status.textContent = statusText(ctx, state);
+    status.textContent = statusText(ctx, state, Date.now());
     status.classList.toggle('is-error', state.status === 'error');
     action.textContent = t('devroom.stats.retry');
     action.hidden = state.status !== 'error';

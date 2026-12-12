@@ -214,42 +214,7 @@ describe('讀取一次（loadStats）', () => {
   });
 });
 
-/** 假的時鐘與計時器：tick(ms) 往前走、到時間的計時器照順序跑。 */
-function fakeClock() {
-  let t = 1_000_000;
-  let id = 0;
-  /** @type {Map<number, { at: number, fn: () => void }>} */
-  const timers = new Map();
-  return {
-    now: () => t,
-    setTimer: (fn, ms) => { timers.set(++id, { at: t + ms, fn }); return id; },
-    clearTimer: (n) => { timers.delete(n); },
-    get pending() { return [...timers.values()].map((x) => x.at - t).sort((a, b) => a - b); },
-    async tick(ms) {
-      const end = t + ms;
-      for (;;) {
-        const next = [...timers.entries()].filter(([, x]) => x.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
-        if (!next) break;
-        timers.delete(next[0]);
-        t = next[1].at;
-        next[1].fn();
-        await flush();
-      }
-      t = end;
-      await flush();
-    },
-  };
-}
-const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
-const good = (pageviews = 68) => ({ ok: true, data: { pageviews, visitors: 42, events: [], auto: [] } });
-
-/** 可以手動決定什麼時候回應的讀取函式。 */
-function deferredLoader() {
-  /** @type {{ signal: AbortSignal, resolve: (r: any) => void }[]} */
-  const calls = [];
-  const load = vi.fn((signal) => new Promise((resolve) => { calls.push({ signal, resolve }); }));
-  return { load, calls };
-}
+import { deferredLoader, fakeClock, flush, good } from '../helpers/stats-clock.js';
 
 describe('定時讀取（createStatsFeed）', () => {
   it('打開就讀一次，成功後每 60 秒再讀；畫面上的最後讀取時間跟著更新', async () => {

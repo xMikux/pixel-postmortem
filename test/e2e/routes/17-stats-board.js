@@ -2,7 +2,8 @@
 // 不連到真的 simpleanalytics.com：harness 預設中止這個網域；這條路線只對看板的那個網址（精確比對）回 fixture 或失敗，
 // 只用 fulfill／abort。頁面上用注入的讀取函式走同一個網址與解析（正式網站以外不會自己連線）。
 // 用攔截次數證明：打開前 0 次、打開讀 1 次、快轉 60 秒再讀 1 次；Esc、點遮罩、換面板、分頁隱藏、pagehide 之後快轉也不再讀；
-// 設定裡關掉匿名統計也一樣照常讀；沒有注入讀取函式時（非正式環境）0 次。時間用 Playwright 的 clock 快轉。
+// 設定裡關掉匿名統計也一樣照常讀；被限流 30 天時寫日期與時間、冷卻中重開不送；沒有注入讀取函式時（非正式環境）0 次、不寫連線告知。
+// 時間用 Playwright 的 clock 快轉。
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -16,11 +17,14 @@ import { dicts } from '../../helpers/content.js';
 const FIXTURE = readFileSync(path.join(ROOT, 'test/fixtures/simple-analytics.json'), 'utf8');
 /** 中止請求時 Chrome 自己印的那一行（只在故意讓它失敗時出現）。 */
 const ABORT_LOG = /^console\.error: Failed to load resource: net::ERR_FAILED$/;
+/** mode rate 的 Retry-After：30 天（超過 setTimeout 一次能等的上限）。 */
+const RATE_WAIT_S = 30 * 86_400;
 /** 快轉超過一次更新間隔。 */
 const PAST_INTERVAL = TIMING.intervalMs + 5_000;
 
 /**
- * 攔截 simpleanalytics.com。看板的網址（精確比對的 GET）：mode ok 回 fixture、fail 中止、http 回 500、hold 先不回（等 release）；
+ * 攔截 simpleanalytics.com。看板的網址（精確比對的 GET）：mode ok 回 fixture、fail 中止、http 回 500、rate 回 429（Retry-After 30 天）、
+ * hold 先不回（等 release）；
  * hits 記攔到幾次，stray 記其他打到這個網域的網址，aborted 記頁面自己中止的看板請求。
  * inject 為 false 時不注入讀取函式（看板用示範資料，應該 0 次）。
  * @param {import('playwright-core').BrowserContext} context @param {{ inject?: boolean }} [o]
@@ -42,6 +46,12 @@ async function interceptStats(context, { inject = true } = {}) {
     box.hits += 1;
     if (box.mode === 'fail') return route.abort('failed');
     if (box.mode === 'http') return route.fulfill({ status: 500, body: 'oops', headers: { 'Access-Control-Allow-Origin': '*' } });
+    if (box.mode === 'rate') {
+      return route.fulfill({
+        status: 429, body: 'slow down',
+        headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After', 'Retry-After': String(RATE_WAIT_S) },
+      });
+    }
     if (box.mode === 'hold') await new Promise((go) => { held.push(() => go(undefined)); });
     return route.fulfill({
       status: 200, contentType: 'application/json', body: FIXTURE, headers: { 'Access-Control-Allow-Origin': '*' },
@@ -157,7 +167,7 @@ async function desktop(browser, url, outDir) {
     check(box.hits === 1, `打開看板讀一次（${box.hits} 次）`);
     for (const want of [
       t('zh-TW', 'devroom.stats.event.achievement_unlocked'), '140 次', '68 次', '42',
-      t('zh-TW', 'devroom.stats.autoGroup'), t('zh-TW', 'devroom.stats.event.viewport_measured'), '最後讀取', t('zh-TW', 'devroom.stats.source'),
+      t('zh-TW', 'devroom.stats.autoGroup'), t('zh-TW', 'devroom.stats.event.viewport_measured'), '最後讀取', t('zh-TW', 'devroom.stats.source') + t('zh-TW', 'devroom.stats.connect'),
     ]) check(text.includes(want), `看板上有「${want}」`);
     check(!/spam_event|onerror|999/.test(text), '不在清單裡的事件不顯示');
     check(!text.includes(t('zh-TW', 'devroom.stats.sample')), '注入讀取函式時不是示範資料');
@@ -345,8 +355,41 @@ async function stalledBody(browser, url) {
   }
 }
 
+/**
+ * 被限流、Retry-After 30 天（電腦版中文）：寫明要等到哪一天幾點（跨日加日期）；快轉兩小時不再讀，關掉再打開也不送，照樣寫等待。
+ */
+async function rateLimited(browser, url, outDir) {
+  let box;
+  const { page, context, errors } = await openGame(browser, url, {
+    save: devroomSave(), query: 'seed=7', setup: async (c) => { box = await interceptStats(c); box.mode = 'rate'; },
+  });
+  const waitLine = /統計服務要求稍等，請 (\d{4}\/)?\d{1,2}\/\d{1,2} \d{2}:\d{2} 之後再試。/;
+  try {
+    await standInRoom(page, false);
+    await openBoard(page, false);
+    await waitBoard(page, 'error');
+    check(box.hits === 1, `429：讀一次（${box.hits} 次）`);
+    let text = await boardText(page);
+    check(waitLine.test(text), `等待超過當天：寫日期與時間（${text.match(/統計服務[^。]*。/)?.[0]}）`);
+    check(!text.includes(t('zh-TW', 'devroom.stats.retrySoon')), '被限流：不寫「稍後會自動再試」');
+    await shot(page, outDir, 'sa2-panel-wait-zh');
+    await fastForward(page, 2 * 3_600_000);
+    check(box.hits === 1, `冷卻中快轉兩小時也不讀（${box.hits} 次）`);
+    await closeBoard(page);
+    await openBoard(page, false);
+    await waitBoard(page, 'error');
+    text = await boardText(page);
+    check(box.hits === 1 && waitLine.test(text), `冷卻中重開：不送，寫要等到什麼時候（${box.hits} 次）`);
+    await closeBoard(page);
+    check(box.stray.length === 0, '沒有其他打到 simpleanalytics.com 的請求');
+    noErrors(errors.filter((e) => !/status of 429/.test(e)));
+  } finally {
+    await context.close();
+  }
+}
+
 /** 非正式環境、沒有注入讀取函式：看板用示範資料，攔截器看到 0 次外連。 */
-async function sampleOnly(browser, url) {
+async function sampleOnly(browser, url, outDir) {
   let box;
   const { page, context, errors } = await openGame(browser, url, {
     save: devroomSave(), query: 'seed=7', setup: async (c) => { box = await interceptStats(c, { inject: false }); },
@@ -355,7 +398,11 @@ async function sampleOnly(browser, url) {
     await standInRoom(page, false);
     await openBoard(page, false);
     await waitBoard(page, 'ready');
-    check((await boardText(page)).includes(t('zh-TW', 'devroom.stats.sample')), '沒有注入：顯示示範資料的說明');
+    const text = await boardText(page);
+    check(text.includes(t('zh-TW', 'devroom.stats.sample')), '沒有注入：顯示示範資料的說明');
+    check(text.includes(t('zh-TW', 'devroom.stats.source')) && !text.includes(t('zh-TW', 'devroom.stats.connect')),
+      '示範資料：只寫資料來源，不寫瀏覽器會連到 Simple Analytics');
+    await shot(page, outDir, 'sa2-panel-sample-zh');
     await fastForward(page, PAST_INTERVAL);
     await closeBoard(page);
     check(box.hits === 0 && box.stray.length === 0, `沒有注入：0 次連到 simpleanalytics.com（${box.hits}＋${box.stray.length}）`);
@@ -380,6 +427,7 @@ async function mobile(browser, url, outDir) {
       await waitBoard(page, variant === 'error' ? 'error' : 'ready');
       const text = await boardText(page);
       if (variant !== 'error') check(box.hits === 1 && text.includes('140 times') && text.includes('Last read'), `手機英文看得到數字（${variant}）`);
+      check(text.includes(`${t('en', 'devroom.stats.source')} ${t('en', 'devroom.stats.connect')}`), `手機英文：資料來源與連線告知（${variant}）`);
       if (variant === 'error') check(text.includes(t('en', 'devroom.stats.error')), '手機英文讀不到');
       await shot(page, outDir, `sa2-panel-${variant}-en-360`);
       if (variant === 'data') {
@@ -401,7 +449,8 @@ export default {
     await optedOut(browser, url, outDir);
     await lifecycle(browser, url);
     await stalledBody(browser, url);
-    await sampleOnly(browser, url);
+    await rateLimited(browser, url, outDir);
+    await sampleOnly(browser, url, outDir);
     await mobile(browser, url, outDir);
   },
 };
