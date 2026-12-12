@@ -54,4 +54,14 @@ describe('render.js：hideLabel 不畫、labelOnTop 畫在名牌之上', () => {
     expect(faded.order).toBeLessThan(plain.find((t) => t.text === 'NAME').order);
     expect(faded.alpha).toBeLessThan(1);
   });
+
+  it('標籤疊到角色時調淡，但目前選中（金色）的標籤不調淡', () => {
+    const pillar = shrineObj('pillar-least');
+    const objects = sanctum.objects.map((o) => (o === pillar ? { ...o, labelOnTop: undefined } : o));
+    const pos = [pillar.x, pillar.y + 22];
+    const idle = draw(objects, { room: sanctum, pos }).find((t) => t.text === pillar.label);
+    const focused = draw(objects, { room: sanctum, pos, camera: { focus: { id: pillar.id } } }).find((t) => t.text === pillar.label);
+    expect(idle.alpha).toBeLessThan(1);
+    expect(focused.alpha).toBe(1);
+  });
 });

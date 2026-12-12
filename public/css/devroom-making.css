@@ -93,7 +93,7 @@
 .dm-bigs { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; text-align: center; }
 .dm-big { display: grid; gap: 2px; }
 .dm-big strong { color: var(--gold); font-size: 36px; font-weight: normal; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 var(--ink); }
-.dm-big span { color: var(--mist); font-size: 13px; }
+.dm-big span { color: var(--mist); font-size: 13px; background: rgba(26, 28, 44, .72); justify-self: center; padding: 1px 8px; }
 .dm-line { color: var(--paper); font-size: 15px; line-height: 1.6; text-align: center; }
 .dm-note { text-align: center; font-size: 12px; }
 
@@ -167,7 +167,7 @@
 .dm-sources { font-size: 12px; }
 .dm-sources a { color: var(--cyan); text-underline-offset: 2px; }
 .dm-sources a:hover { color: var(--paper); }
-.dm-revs { color: var(--steel); font-size: 12px; line-height: 1.5; }
+.dm-revs { color: var(--mist); font-size: 12px; line-height: 1.5; }
 
 /* ── 翻頁列：黏在面板底部，右下角是更新日期 ── */
 .dm-nav {
@@ -190,7 +190,7 @@
 .dm-dots i.is-on { background: var(--gold); box-shadow: none; }
 .dm-count { color: var(--paper); }
 .dm-keys { font-size: 12px; }
-.dm-updated { grid-column: 1 / -1; justify-self: end; color: var(--steel); font-size: 11px; }
+.dm-updated { grid-column: 1 / -1; justify-self: end; color: var(--mist); font-size: 12px; }
 .dm-updated:empty { display: none; }
 @media (hover: none), (max-width: 560px) {
   .dm-keys { display: none; }

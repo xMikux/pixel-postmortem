@@ -140,8 +140,9 @@
 .dr-basket { display: grid; gap: 10px; }
 .dr-paper { padding: 12px 14px; background: #e8dcc0; color: #3b2a1a; display: grid; gap: 6px; }
 .dr-paper .dr-caption { color: #3b2a1a; }
-.dr-paper .dr-label { color: #8a5a2b; }
-.dr-paper .dr-tag { color: #8a5a2b; }
+.dr-paper .dr-label { color: #7a4e24; }
+.dr-paper .dr-tag { color: #7a4e24; }
+.dr-paper .dr-quote cite { color: #6b5a48; }
 .dr-paper .dr-source { color: #6b5a48; }
 .dr-paper .dr-quote { background: rgba(0, 0, 0, .08); }
 .dr-paper .dr-quote p { color: #3b2a1a; }
