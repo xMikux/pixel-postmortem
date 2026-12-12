@@ -84,6 +84,8 @@ export interface Player {
   target: Vec | null;
   /** 走到後要調查的物件 */
   targetObj: SceneObject | null;
+  /** 這次走去調查是否由觸碰畫布發起（只在 targetObj 有值時使用） */
+  targetFromCanvasTouch?: boolean;
   /** 點擊的地板記號 */
   marker: Vec | null;
   /** 正在做動作的物件 */

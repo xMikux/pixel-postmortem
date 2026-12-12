@@ -29,7 +29,10 @@ beforeEach(() => {
   doc.body.append(opener);
   opener.focus();
 });
-afterEach(() => { globalThis.document = saved; });
+afterEach(() => {
+  vi.restoreAllMocks();
+  globalThis.document = saved;
+});
 
 /** 整個 #sheet，加上焦點在誰身上。 */
 function view() {
@@ -41,13 +44,66 @@ function view() {
 const cardIds = Object.keys(content.cards);
 const sheetOf = (lang = 'zh-TW') => createSheet(createI18n(dicts, lang), content);
 
+describe('直接觸碰畫布開啟面板的保護', () => {
+  it('前 300 ms 攔截觸控啟動及背景觸控，滑鼠和鍵盤可立即啟動', () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const sheet = sheetOf();
+    const root = doc.getElementById('sheet');
+    const preventDefault = vi.fn();
+    const stopPropagation = vi.fn();
+    const click = (/** @type {string} */ pointerType) => root.fire('click', { pointerType, preventDefault, stopPropagation });
+    sheet.showPanel({ kind: 'demo', title: 'Demo', nodes: [] });
+    sheet.guardOpeningTouch();
+
+    click('mouse');
+    click(''); // 鍵盤產生的 click 沒有 pointerType
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(stopPropagation).not.toHaveBeenCalled();
+
+    clock.mockReturnValue(1299);
+    root.fire('touchstart', { preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    click('touch');
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+    expect(stopPropagation).toHaveBeenCalledOnce();
+    root.fire('pointerdown', { pointerType: 'touch', preventDefault, stopPropagation });
+    expect(preventDefault).toHaveBeenCalledTimes(3);
+    expect(stopPropagation).toHaveBeenCalledTimes(2);
+    expect(sheet.isOpen).toBe(true);
+
+    clock.mockReturnValue(1300);
+    root.fire('touchstart', { preventDefault });
+    click('touch');
+    expect(preventDefault).toHaveBeenCalledTimes(3);
+    expect(stopPropagation).toHaveBeenCalledTimes(2);
+    root.fire('pointerdown', { pointerType: 'touch' });
+    expect(sheet.isOpen).toBe(false);
+  });
+
+  it('關著時啟用保護不會影響下次開啟，換面板也會重置', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const sheet = sheetOf();
+    const root = doc.getElementById('sheet');
+    const preventDefault = vi.fn();
+    const open = () => sheet.showPanel({ kind: 'demo', title: 'Demo', nodes: [] });
+    sheet.guardOpeningTouch();
+    open();
+    root.fire('touchstart', { preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
+    sheet.guardOpeningTouch();
+    open();
+    root.fire('touchstart', { preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
+});
+
 describe('面板的 DOM', () => {
   it('拿到兩張證據卡：一張一張看，收完執行 then', () => {
     const sheet = sheetOf();
     const then = vi.fn();
     sheet.showCards(cardIds.slice(0, 2), then);
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "拿到證據卡"
         <button hidden=true id="sheet-close" onclick×1>
@@ -79,7 +135,7 @@ describe('面板的 DOM', () => {
     `);
     doc.getElementById('sheet-foot').children[0].click();
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "拿到證據卡"
         <button hidden=true id="sheet-close" onclick×1>
@@ -106,7 +162,7 @@ describe('面板的 DOM', () => {
     doc.getElementById('sheet-foot').children[0].click();
     expect(then).toHaveBeenCalledTimes(1);
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=true id="sheet" onpointerdown×1>
+      "<div hidden=true id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "拿到證據卡"
         <button hidden=true id="sheet-close" onclick×1>
@@ -161,7 +217,7 @@ describe('面板的 DOM', () => {
     const sheet = sheetOf();
     sheet.showEgg({ title: 'ui.eggTag', body: 'ui.mapNote' });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "彩蛋"
         <button hidden=true id="sheet-close" onclick×1>
@@ -182,7 +238,7 @@ describe('面板的 DOM', () => {
     node.textContent = 'panel body';
     sheet.showPanel({ kind: 'demo', title: 'Demo', nodes: [node], className: 'demo-body', buttons: [{ label: 'A' }, { label: 'B', primary: false, escape: true }] });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "Demo"
         <button hidden=true id="sheet-close" onclick×1>
@@ -201,7 +257,7 @@ describe('面板的 DOM', () => {
     `);
     sheet.showLost('reason text', { retry: vi.fn(), leave: vi.fn() });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "重播中斷"
         <button hidden=true id="sheet-close" onclick×1>
@@ -237,7 +293,7 @@ describe('面板的 DOM', () => {
       onPick: vi.fn(),
     });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "地圖"
         <button hidden=false id="sheet-close" onclick×1>
@@ -311,7 +367,7 @@ describe('面板的 DOM', () => {
       pages: [{ id: 'extra', label: 'Extra', render }],
     });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "背包"
         <button hidden=false id="sheet-close" onclick×1>
@@ -355,7 +411,7 @@ describe('面板的 DOM', () => {
     const tabs = doc.getElementById('sheet-tabs').children;
     tabs[1].click();
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "背包"
         <button hidden=false id="sheet-close" onclick×1>
@@ -386,7 +442,7 @@ describe('面板的 DOM', () => {
     `);
     tabs[2].click();
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "背包"
         <button hidden=false id="sheet-close" onclick×1>
@@ -409,7 +465,7 @@ describe('面板的 DOM', () => {
     const sheet = sheetOf('en');
     sheet.showBag({ cards: [{ id: cardIds[2], have: false, room: 'Lobby' }], dragon: null });
     expect(view()).toMatchInlineSnapshot(`
-      "<div hidden=false id="sheet" onpointerdown×1>
+      "<div hidden=false id="sheet" onclick×1 onpointerdown×1 ontouchstart×1>
         <h2 id="sheet-title">
           "Bag"
         <button hidden=false id="sheet-close" onclick×1>

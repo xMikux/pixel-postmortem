@@ -67,8 +67,8 @@ export function createActions(ctx) {
     return;
   }
 
-  /** 調查（或說話、進門）。 @param {SceneObject | null} obj */
-  function interact(obj) {
+  /** 調查（或說話、進門）。 @param {SceneObject | null} obj @param {boolean} [fromCanvasTouch] */
+  function interact(obj, fromCanvasTouch = false) {
     if (!obj || ctx.busy || ctx.dialog.open || sheet.isOpen) return;
     if (ctx.arrivalGuarded?.()) return; // 剛換完場景、還沒動過：連按的第二下不算
     // 會走到對話框的物件（門、一般物件）內容裡都有 label 與 lines
@@ -85,7 +85,10 @@ export function createActions(ctx) {
     });
 
     // 功能模組先看（重播中的物件、紀錄碎片……），有人接手就到此為止
-    if (ctx.features.claim('onInteract', obj, { now })) return;
+    if (ctx.features.claim('onInteract', obj, { now, fromCanvasTouch })) {
+      if (fromCanvasTouch) sheet.guardOpeningTouch();
+      return;
+    }
 
     if (obj.door) {
       useDoor(obj, obj.door, keys, label);

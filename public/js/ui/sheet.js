@@ -6,6 +6,7 @@ import { $, el } from '../engine/dom.js';
 import { cardElement, dragonPage, eggElement, evidencePage, mapRoomButton } from './sheet-views.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
+const OPENING_TOUCH_GUARD_MS = 300;
 
 /**
  * 面板（aria-modal）開著時，Tab 在面板裡繞圈：回傳要聚焦第幾個；回傳 -1 表示交給瀏覽器照常往下。
@@ -59,6 +60,9 @@ export function createSheet(i18n, content) {
   let bodyExit = false;
   /** @type {(() => void) | null} 目前這個面板離開時（任何方式關掉，或被下一個面板取代）要做的事 */
   let onRemoved = null;
+  let openingTouchUntil = -Infinity;
+
+  const openingTouchGuarded = () => kind !== null && performance.now() < openingTouchUntil;
 
   /** 目前的面板離開了：叫它的 onRemoved（只叫一次）。 */
   function removed() {
@@ -69,8 +73,21 @@ export function createSheet(i18n, content) {
 
   closeBtn.addEventListener('click', () => api.dismiss());
   root.addEventListener('pointerdown', (event) => {
-    if (event.target === root) api.dismiss();
-  });
+    if (!blockOpeningTouch(event) && event.target === root) api.dismiss();
+  }, true);
+  // 觸控一開始就取消合成 click，手指留到門檻之後才放開也不會點到按鈕。
+  root.addEventListener('touchstart', (event) => {
+    if (openingTouchGuarded()) event.preventDefault();
+  }, { capture: true, passive: false });
+  root.addEventListener('click', blockOpeningTouch, true);
+
+  /** @param {PointerEvent} event */
+  function blockOpeningTouch(event) {
+    if (event.pointerType !== 'touch' || !openingTouchGuarded()) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  }
 
   /** 面板裡看得到、Tab 停得到的元素（照文件順序）。 */
   function focusables() {
@@ -91,6 +108,7 @@ export function createSheet(i18n, content) {
   function open(name, heading) {
     if (!kind) returnFocus = focusToReturn(/** @type {HTMLElement | null} */ (document.activeElement));
     kind = name;
+    openingTouchUntil = -Infinity;
     title.textContent = heading;
     closeBtn.textContent = t('ui.close');
     closeBtn.hidden = false;
@@ -147,6 +165,11 @@ export function createSheet(i18n, content) {
   const api = {
     get isOpen() { return kind !== null; },
     get kind() { return kind; },
+
+    /** 直接觸碰畫布而開啟的面板，留一小段時間給玩家看見畫面已換。 */
+    guardOpeningTouch() {
+      if (kind !== null) openingTouchUntil = performance.now() + OPENING_TOUCH_GUARD_MS;
+    },
 
     /** 新拿到的證據卡一張一張給玩家看，最後執行 then。 @param {string[]} ids @param {() => void} then */
     showCards(ids, then) {
