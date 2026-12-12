@@ -118,16 +118,15 @@ export function pillarsSeen(inspected, pillars) {
   return pillars.filter((p) => have.has(inspectKey(SANCTUM, p.object))).length;
 }
 
-/** ?now=2026-12-08T16:01:30 可以假裝現在的時間（測燈籠用）。 @param {string} search @returns {Date | null} */
+/** 測燈籠用的本機時間，只接受 YYYY-MM-DDTHH:mm:ss，例如 ?now=2026-12-08T16:01:30。 @param {string} search @returns {Date | null} */
 export function fakeNow(search) {
-  try {
-    const value = new URLSearchParams(search).get('now');
-    if (!value) return null;
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  } catch {
-    return null;
-  }
+  const value = new URLSearchParams(search).get('now');
+  if (value?.length !== 19) return null;
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(value);
+  if (!parts) return null;
+  const date = new Date(value);
+  const local = [date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds()];
+  return local.every((field, i) => field === Number(parts[i + 1])) ? date : null;
 }
 
 // ── 柱子換色 ──

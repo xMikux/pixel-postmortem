@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { validateContent } from '../../public/js/game/content.js';
 import plaza, {
@@ -111,6 +111,44 @@ describe('12 月 8 日 16:01 的燈籠', () => {
     expect(date && isLanternTime(date)).toBe(true);
     expect(fakeNow('?now=garbage')).toBeNull();
     expect(fakeNow('')).toBeNull();
+  });
+
+  it.each([
+    '0', '2026-02-30T16:01:00', '2026-02-29T16:01:00', '2026-04-31T16:01:00',
+    '2026-12-08T24:00:00', '2026-12-08T16:60:00', '2026-12-08T16:01:60',
+    '2026-12-08', '2026-12-08T16:01', '2026-12-08 16:01:30', '2026-12-08T16:01:30.000',
+    '2026-12-08T16:01:30Z', '2026-12-08T16:01:30+08:00',
+  ])('拒絕無效或非本機完整格式 %s', (value) => {
+    expect(fakeNow(`?now=${encodeURIComponent(value)}`)).toBeNull();
+  });
+
+  it('閏年與四位數年份依本機時間解讀', () => {
+    expect(fakeNow('?now=2028-02-29T16:01:30')).toEqual(new Date(2028, 1, 29, 16, 1, 30));
+    expect(fakeNow('?now=0099-01-02T03:04:05')?.getFullYear()).toBe(99);
+  });
+
+  it('無效網址回到真實時間，成就以實際解開時的時間戳記錄', () => {
+    vi.useFakeTimers();
+    try {
+      const when = new Date(2026, 11, 8, 16, 1, 15);
+      vi.setSystemTime(when);
+      vi.stubGlobal('location', { search: '?now=0' });
+      const fallback = fakeCtx();
+      plaza.init(fallback);
+      expect(plaza.snapshot(fallback, {}).plaza.lanterns).toBe(true);
+
+      const recordedAt = new Date(2026, 11, 9, 13, 0, 0);
+      vi.setSystemTime(recordedAt);
+      vi.stubGlobal('location', { search: '?now=2026-12-08T16:01:30' });
+      const withOverride = fakeCtx();
+      plaza.init(withOverride);
+      plaza.onEnterScene(withOverride);
+      expect(withOverride.featureData('achievements').lanterns).toBe(recordedAt.getTime());
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+      plaza.init(fakeCtx());
+    }
   });
 });
 
