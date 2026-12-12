@@ -286,8 +286,9 @@ async function lifecycle(browser, url) {
     check(box.hits === 3, `pagehide 之後不讀（${box.hits} 次）`);
     box.mode = 'ok';
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    // 請求由計時器排送，送出前面板仍是上一次的 ready。
+    check(await hitsBecome(box, 4), `pageshow 回來再讀（${box.hits} 次）`);
     await waitBoard(page, 'ready');
-    check(box.hits === 4, `pageshow 回來再讀（${box.hits} 次）`);
 
     // 讀取中換成地圖面板（不經過關閉）：中止，之後快轉不讀
     box.mode = 'hold';

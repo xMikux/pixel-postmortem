@@ -115,6 +115,7 @@
     "public/js/game/movement.js",
     "public/js/game/prizes.js",
     "public/js/game/progress.js",
+    "public/js/game/query.js",
     "public/js/game/registry.js",
     "public/js/game/replay.js",
     "public/js/game/save.js",

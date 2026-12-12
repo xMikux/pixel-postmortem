@@ -202,6 +202,8 @@ describe('匿名事件的頁面生命週期', () => {
 
   it.each([
     [HOST + '?mute=1', false], [HOST + '?track=0', false], [HOST + '?test=1', false], [HOST + '?edit=1', false],
+    [HOST + '?mute=0&mute=1', false], [HOST + '?mute=1&mute=0', false],
+    [HOST + '?track=1&track=0', false], [HOST + '?track=0&track=1', false],
     ['http://localhost:8787/', false], ['http://sub.localhost./', false],
     ['http://127.0.0.1:8787/', false], ['http://127.7.0.1/', false], ['http://[::1]:8787/', false],
     ['file:///index.html', false], [HOST, true],
