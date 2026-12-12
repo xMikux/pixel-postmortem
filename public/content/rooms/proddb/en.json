@@ -20,6 +20,7 @@
       "intro2": "By now they'd been active for about 24 hours, without a single alert from the platform.",
       "intro3": "Only when a user reported a stolen key did the admins start scanning. When the floor flashes red, get out of the way. The scans get denser.",
       "goal": "Stay out of the red zones ({s}s to go)",
+      "mapHint": "Watch your feet and move away from the red. Can't see it? Check the map at the top.",
       "final": "Full sweep: nowhere left to hide",
       "caught": "Caught by the scan",
       "outro1": "At 02:34 UTC on August 28, a user reported a stolen key to Zeabur. Only then was the breach discovered."

@@ -328,6 +328,28 @@ button:disabled { cursor: default; }
 .hud-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #hud-tag { flex: none; background: var(--red); color: var(--paper); font-size: max(12px, calc(12px * var(--k, 1))); }
 #hud-title { flex: 1; min-width: 0; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 掃描縮圖跟標題同列。固定斜線避免閃爍，腳下那格用亮色的像素人形標記。 */
+#hud-scan { display: flex; flex: none; gap: 2px; pointer-events: none; }
+#hud-scan > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 20px;
+  border: 2px solid var(--mist);
+  background: var(--slate);
+}
+#hud-scan .is-red {
+  border-color: var(--red);
+  background: repeating-linear-gradient(135deg, var(--red-dark) 0 4px, var(--orange) 4px 6px);
+}
+#hud-scan .is-here::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-bottom: 6px;
+  background: var(--lime);
+  box-shadow: 0 0 0 2px var(--ink), 0 7px 0 1px var(--lime), 0 7px 0 3px var(--ink);
+}
 #hud-time { flex: none; color: var(--paper); }
 #hud-time.is-low { color: var(--orange); }
 #hud-goal { flex: 1; min-width: 0; color: var(--paper); }
@@ -349,6 +371,7 @@ button:disabled { cursor: default; }
   pointer-events: none;
 }
 #app.is-whole #toast { top: calc(60px + 100px * var(--k, 1)); }
+#replay-hud:has(#hud-scan:not([hidden])) + #toast { width: max-content; text-wrap: balance; }
 /* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」）。
    重播中 HUD 佔著那裡，照舊放在 HUD 下面。 */
 #app.is-whole:not(.has-replay-hud) #toast { top: calc(60px + 8px); }

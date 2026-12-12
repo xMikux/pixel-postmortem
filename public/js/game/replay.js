@@ -414,7 +414,9 @@ function warnScanWaves(state, now, pos, t0, events, speed) {
     const busy = new Set(state.scans.map((/** @type {ReplayScan} */ scan) => scan.zone));
     const zoneDefs = /** @type {NonNullable<ReplayDef['zones']>} */ (def.zones); // 有掃描（waves）的玩法都有 zones
     const free = zoneDefs.filter((/** @type {any} */ zone) => !busy.has(zone.id));
-    const reachPx = speed * delay / 1000 * 0.8;
+    // 一掃到就失敗的玩法，留 0.5 秒給判斷與起步，再留 0.1 秒跨過安全區邊界。
+    const travelMs = state.kind === 'scan' ? Math.max(0, delay - 600) : delay * 0.8;
+    const reachPx = speed * travelMs / 1000;
     const zones = wave.zones === 'all'
       ? zoneDefs.map((/** @type {any} */ zone) => zone.id)
       : pickScanZones(free, wave.zones, pos, reachPx, state.rng, state.lastWave);

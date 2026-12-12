@@ -26,16 +26,13 @@
       {"id": "db-q4", "rect": [435, 189, 116, 80]}
     ],
     "waves": [
-      {"at": 3, "zones": 1, "delay": 2200},
-      {"at": 7, "zones": 1, "delay": 2200},
-      {"at": 10.5, "zones": 2, "delay": 2200},
-      {"at": 14, "zones": 2, "delay": 2200},
-      {"at": 17, "zones": 2, "delay": 2000},
-      {"at": 20.5, "zones": 3, "delay": 2000},
-      {"at": 24, "zones": 3, "delay": 2000},
-      {"at": 27.5, "zones": 3, "delay": 1800},
-      {"at": 31, "zones": 3, "delay": 1800},
-      {"at": 34.5, "zones": "all", "delay": 2000, "banner": "replay.proddb.final"}
+      {"at": 2.4, "zones": 1, "delay": 2300},
+      {"at": 5.5, "zones": 1, "delay": 2300},
+      {"at": 8.4, "zones": 2, "delay": 2200},
+      {"at": 11.1, "zones": 2, "delay": 2100},
+      {"at": 13.6, "zones": 3, "delay": 2000},
+      {"at": 15.9, "zones": 3, "delay": 1900},
+      {"at": 18, "zones": "all", "delay": 2000, "banner": "replay.proddb.final"}
     ],
     "onCaught": "lose",
     "floats": {

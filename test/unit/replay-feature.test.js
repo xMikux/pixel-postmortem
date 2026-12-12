@@ -12,6 +12,7 @@ function setup(room = 'services') {
   add(hud, 'span', 'hud-title');
   add(hud, 'span', 'hud-goal');
   add(hud, 'span', 'hud-time');
+  add(hud, 'span', 'hud-scan').hidden = true;
   const quit = add(hud, 'button', 'hud-quit');
   const ctx = baseCtx({ sceneId: room });
   Object.assign(ctx.game, { replay: null, player: { pos: [300, 260] }, visual: { particles: [] } });
@@ -106,6 +107,56 @@ describe('重播過關結算', () => {
 });
 
 describe('重播 HUD', () => {
+  it('依鏡頭範圍顯示掃描圖，整片入鏡或結束就隱藏', () => {
+    const { ctx, start, quit } = setup('proddb');
+    const { state } = start();
+    const map = $('hud-scan');
+    const draw = (camX, viewW, camY = 0, viewH = 360) => {
+      replay.drawOverlay(ctx, null, { now: 0, camX, viewW, camY, viewH });
+      return map.hidden;
+    };
+    expect(draw(0, 640)).toBe(true);
+    expect(draw(90, 461)).toBe(true);
+    expect(draw(91, 461)).toBe(false);
+    expect(draw(89, 461)).toBe(false);
+    expect(draw(0, 640, 190, 90)).toBe(false);
+    expect(draw(0, 640, 188, 80)).toBe(false);
+    expect(draw(222.5, 195)).toBe(false);
+    expect(draw(0, 640)).toBe(true);
+    expect(draw(230, 180)).toBe(false);
+    state.status = 'lost';
+    expect(draw(230, 180)).toBe(true);
+    state.status = 'playing';
+    draw(230, 180);
+    quit.click();
+    expect(map.hidden).toBe(true);
+  });
+
+  it('按場地順序標出預告、分界線上的角色與末波，同格移動不重寫 DOM', () => {
+    const { ctx, start } = setup('proddb');
+    const { state } = start();
+    const map = $('hud-scan');
+    const draw = (x, now = 1) => {
+      ctx.game.player.pos = [x, 230];
+      replay.drawOverlay(ctx, null, { now, camX: x - 90, viewW: 180, camY: 0, viewH: 338 });
+      return map.children.map((cell) => cell.className);
+    };
+    state.scans = ['db-q4', 'db-q2'].map((zone) => ({ zone, fireAt: 1000 }));
+    expect(draw(320)).toEqual(['', 'is-red is-here', '', 'is-red']);
+    const writes = vi.fn();
+    for (const [node, key] of [[map, 'hidden'], ...map.children.map((cell) => [cell, 'className'])]) {
+      let value = node[key];
+      Object.defineProperty(node, key, { get: () => value, set: (v) => { writes(); value = v; } });
+    }
+    for (let x = 319; x > 280; x--) draw(x, 400);
+    expect(writes).not.toHaveBeenCalled();
+    expect(draw(321)).toEqual(['', 'is-red', 'is-here', 'is-red']);
+    expect(writes).toHaveBeenCalledTimes(2);
+    expect(draw(321, 1000)).toEqual(['', '', 'is-here', '']);
+    state.scans = state.def.zones.map(({ id }) => ({ zone: id, fireAt: 3000, final: true }));
+    expect(draw(501, 2000)).toEqual(['is-red', 'is-red', 'is-red', 'is-red is-here']);
+  });
+
   it('同一秒目標和倒數沒有變化時不再寫入文字', () => {
     vi.useFakeTimers();
     const { ctx, start } = setup();
@@ -144,6 +195,7 @@ describe('重播 HUD', () => {
     expect(text('hud-goal')).toBe(ctx.t(state.def.goal, { n: 160, total: 865 }));
     state.phase = 'connect';
     draw();
+    expect($('hud-scan').hidden).toBe(true);
     expect(text('hud-goal')).toBe(ctx.t(state.def.goalWait));
     state.deadline = 10_000;
     draw();
