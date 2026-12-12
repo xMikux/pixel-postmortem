@@ -40,26 +40,33 @@ export function mergeContent(index, scenes, parts) {
   /** @type {any} */
   const content = {};
   for (const [key, value] of Object.entries(index ?? {})) if (!INDEX_ONLY.has(key)) content[key] = value;
-  for (const { path, data } of parts) {
-    for (const [key, value] of Object.entries(withoutSchema(data) ?? {})) {
-      if (!(key in content)) {
-        content[key] = isPlainObject(value) ? { ...value } : value;
-      } else if (isPlainObject(content[key]) && isPlainObject(value) && !(key in index)) {
-        for (const [id, item] of Object.entries(value)) {
-          if (Object.hasOwn(content[key], id)) conflicts.push(`${path}: ${key}.${id} 重複`);
-          else content[key][id] = item;
-        }
-      } else {
-        conflicts.push(`${path}: ${key} 重複`);
-      }
-    }
-  }
+  for (const part of parts) mergePart(content, index, part, conflicts);
   content.scenes = {};
   for (const { id, scene } of scenes) {
     if (Object.hasOwn(content.scenes, id)) conflicts.push(`rooms/${id}/scene.json: 場景重複`);
     else content.scenes[id] = withoutSchema(scene);
   }
   return { content, conflicts };
+}
+
+/**
+ * 把一個 data 檔的頂層欄位併進 content（規則見 mergeContent），衝突記進 conflicts。
+ * @param {any} content 合併到一半的 content（會被改） @param {any} index content/index.json
+ * @param {{ path: string, data: any }} part @param {string[]} conflicts
+ */
+function mergePart(content, index, { path, data }, conflicts) {
+  for (const [key, value] of Object.entries(withoutSchema(data) ?? {})) {
+    if (!(key in content)) {
+      content[key] = isPlainObject(value) ? { ...value } : value;
+    } else if (isPlainObject(content[key]) && isPlainObject(value) && !(key in index)) {
+      for (const [id, item] of Object.entries(value)) {
+        if (Object.hasOwn(content[key], id)) conflicts.push(`${path}: ${key}.${id} 重複`);
+        else content[key][id] = item;
+      }
+    } else {
+      conflicts.push(`${path}: ${key} 重複`);
+    }
+  }
 }
 
 /** 讀一個 JSON 檔；狀態碼不是 2xx 就丟錯。 @param {string} url @param {typeof fetch} [fetcher] */
