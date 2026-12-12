@@ -42,7 +42,8 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 
 - `npm test` 只測不碰畫面的部分：`test/unit/` 測程式的規則與行為，`test/content/` 測內容檔、schema、字典、manifest 這類「資料對不對」。共用的 helper 在 `test/helpers/`，範例存檔在 `test/fixtures/`。
 - 新增的 `.js` 檔第一行寫 `// @ts-check`，並加進 `tsconfig.strict.json` 的 `include`（`strict-list.test.js` 會比對）。
-- `privacy.test.js` 讀 repo 外的私有禁字清單：先看環境變數 `PIXEL_POSTMORTEM_DENYLIST` 指的檔，沒設才找預設位置；都沒有時（例如別人 clone 下來）自動略過。
+- 隱私測試會從 `PIXEL_POSTMORTEM_DENYLIST` 環境變數讀取私有清單的路徑，也支援舊的 `PIXEL_RPG_DENYLIST` 環境變數。兩者都未設定時，會讀取 repo 根目錄的 `.denylist-path`。此檔已被 Git 忽略，只需填一行清單的絕對路徑，也可用 `~` 代表家目錄。沒有清單檔時，依賴清單的檢查會自動略過。
+- 清單的 `fragments` 欄位是選填的字串陣列。開發者房間測試會比對這些片段與內建的通用樣本。
 
 測試檔依主題命名（★ 在 `test/content/`，其他在 `test/unit/`）：
 
