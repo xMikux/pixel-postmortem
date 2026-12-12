@@ -83,6 +83,47 @@ function renderBook(ctx, body) {
   }
 }
 
+/**
+ * 道具的狀態字：舉著的寫「舉著」、能舉的不寫；還沒解開的寫還差幾個（場景限定的帶房間名，房間不在內容裡就用 sceneName 的字）。
+ * @param {Ctx} ctx @param {any} item @param {number} missing @param {boolean} worn
+ */
+function itemStateText(ctx, item, missing, worn) {
+  const { t, content } = ctx;
+  if (missing === 0) return worn ? t('eggs.items.holding') : '';
+  if (!item.scene) return t('eggs.items.locked', { n: missing });
+  const room = content.scenes[item.scene]?.name;
+  return t('eggs.items.lockedScene', { n: missing, room: room ? t(room) : t(`eggs.sceneName.${item.scene}`) });
+}
+
+/**
+ * 一個道具按鈕：圖、名字（沒解開是 ？？？）、狀態。點一下舉起來／收起來，存檔後整頁重畫、焦點留在同一個道具。
+ * @param {Ctx} ctx @param {HTMLElement} body @param {any} item
+ * @param {ReturnType<typeof eggCounts>} counts @param {{ id: string } | null} worn
+ */
+function itemButton(ctx, body, item, counts, worn) {
+  const { t, content } = ctx;
+  const missing = itemMissing(item, counts);
+  const isWorn = worn?.id === item.id;
+  const btn = el('button', `egg-item${missing ? ' is-locked' : ''}${isWorn ? ' is-worn' : ''}`);
+  btn.type = 'button';
+  btn.dataset.item = item.id;
+  btn.disabled = missing > 0;
+  btn.setAttribute('aria-pressed', String(isWorn));
+  const img = el('img');
+  img.src = spriteUrl(ctx, item.sprite);
+  img.alt = '';
+  btn.append(img, el('strong', undefined, missing ? t('eggs.unknown') : t(`eggs.item.${item.id}`)), el('span', undefined, itemStateText(ctx, item, missing, isWorn)));
+  btn.addEventListener('click', () => {
+    const previous = st.state.hat;
+    st.state.hat = toggleHat(content, st.state.hat, item.id, counts);
+    saveState(ctx);
+    if (st.state.hat && st.state.hat !== previous) ctx.track?.('hat_raised', { id: st.state.hat });
+    renderItems(ctx, body);
+    /** @type {HTMLElement | null} */ (body.querySelector(`[data-item="${item.id}"]`))?.focus();
+  });
+  return btn;
+}
+
 /** 道具頁：通用與場景限定，點一下舉起來／收起來。 @param {Ctx} ctx @param {HTMLElement} body */
 function renderItems(ctx, body) {
   const { t, content } = ctx;
@@ -95,33 +136,7 @@ function renderItems(ctx, body) {
     ['scene', items.filter((/** @type {any} */ i) => i.scene !== undefined)]]) {
     body.append(el('h3', 'map-chapter', t(`eggs.items.${key}`)));
     const grid = el('div', 'egg-items');
-    for (const item of /** @type {any[]} */ (list)) {
-      const missing = itemMissing(item, counts);
-      const btn = el('button', `egg-item${missing ? ' is-locked' : ''}${worn?.id === item.id ? ' is-worn' : ''}`);
-      btn.type = 'button';
-      btn.dataset.item = item.id;
-      btn.disabled = missing > 0;
-      btn.setAttribute('aria-pressed', String(worn?.id === item.id));
-      const img = el('img');
-      img.src = spriteUrl(ctx, item.sprite);
-      img.alt = '';
-      const room = item.scene ? content.scenes[item.scene]?.name : null;
-      const state = missing === 0
-        ? (worn?.id === item.id ? t('eggs.items.holding') : '')
-        : item.scene
-          ? t('eggs.items.lockedScene', { n: missing, room: room ? t(room) : t(`eggs.sceneName.${item.scene}`) })
-          : t('eggs.items.locked', { n: missing });
-      btn.append(img, el('strong', undefined, missing ? t('eggs.unknown') : t(`eggs.item.${item.id}`)), el('span', undefined, state));
-      btn.addEventListener('click', () => {
-        const previous = st.state.hat;
-        st.state.hat = toggleHat(content, st.state.hat, item.id, counts);
-        saveState(ctx);
-        if (st.state.hat && st.state.hat !== previous) ctx.track?.('hat_raised', { id: st.state.hat });
-        renderItems(ctx, body);
-        /** @type {HTMLElement | null} */ (body.querySelector(`[data-item="${item.id}"]`))?.focus();
-      });
-      grid.append(btn);
-    }
+    for (const item of /** @type {any[]} */ (list)) grid.append(itemButton(ctx, body, item, counts, worn));
     body.append(grid);
   }
 }

@@ -57,6 +57,46 @@ export function talkEfina(ctx, obj) {
 
 // ── 走來走去的小龍 ──
 
+/** 一個世界座標換成畫布座標的投影（viewport 的回傳值）。 @typedef {ReturnType<typeof viewport>} Projection */
+
+/**
+ * 睡在窩裡：壓扁、慢慢呼吸的圖，加上往上飄的 z。減少動態效果時不呼吸，z 停在半空。
+ * @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} o
+ * @param {Projection & { now: number, reduced: boolean }} at
+ */
+function drawSleeping(ctx, g, o, { s, wx, wy, now, reduced }) {
+  const frame = ctx.sprites?.frame?.('char-dragon', 0);
+  if (frame) {
+    const breathe = reduced ? 0 : Math.sin(now / 700) * 0.04;
+    const w = frame.sw * 1.15 * s;
+    const h = frame.sh * (0.62 + breathe) * s;
+    g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(o.x) - w / 2), Math.round(wy(o.y) - h), Math.round(w), Math.round(h));
+  }
+  g.save();
+  g.textAlign = 'left';
+  g.textBaseline = 'bottom';
+  g.fillStyle = COLORS.paper;
+  g.strokeStyle = COLORS.ink;
+  g.lineWidth = Math.max(2, s);
+  const p = reduced ? 0.5 : (now / 1800) % 1;
+  g.globalAlpha = reduced ? 1 : Math.sin(p * Math.PI);
+  g.font = `${Math.round(Math.max((8 + p * 4) * s, 10))}px ${FONT}`;
+  g.strokeText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
+  g.fillText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
+  g.restore();
+  o.top = o.y - 22;
+}
+
+/** 頭上的焦點小箭頭（金色，外面一圈墨色）。 @param {CanvasRenderingContext2D} g @param {SceneObject} o @param {Projection & { u: number }} at */
+function drawFocusArrow(g, o, { wx, wy, u }) {
+  const ax = Math.round(wx(o.x));
+  const y0 = Math.round(wy((o.top ?? o.y - 32) - 3)) - 6 * u;
+  g.fillStyle = COLORS.ink;
+  for (let row = 0; row < 4; row++) g.fillRect(ax - (5 - row) * u, y0 + row * u - u, (5 - row) * 2 * u, u * 2);
+  g.fillStyle = COLORS.gold;
+  for (let row = 0; row < 4; row++) g.fillRect(ax - (4 - row) * u, y0 + row * u, (4 - row) * 2 * u, u);
+}
+
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 export function drawEfina(ctx, g, view) {
   const o = S.efina;
@@ -72,26 +112,7 @@ export function drawEfina(ctx, g, view) {
   g.fill();
   g.restore();
   if (o.mode === 'sleep') {
-    const frame = ctx.sprites?.frame?.('char-dragon', 0);
-    if (frame) {
-      const breathe = reduced ? 0 : Math.sin(view.now / 700) * 0.04;
-      const w = frame.sw * 1.15 * s;
-      const h = frame.sh * (0.62 + breathe) * s;
-      g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(o.x) - w / 2), Math.round(wy(o.y) - h), Math.round(w), Math.round(h));
-    }
-    g.save();
-    g.textAlign = 'left';
-    g.textBaseline = 'bottom';
-    g.fillStyle = COLORS.paper;
-    g.strokeStyle = COLORS.ink;
-    g.lineWidth = Math.max(2, s);
-    const p = reduced ? 0.5 : (view.now / 1800) % 1;
-    g.globalAlpha = reduced ? 1 : Math.sin(p * Math.PI);
-    g.font = `${Math.round(Math.max((8 + p * 4) * s, 10))}px ${FONT}`;
-    g.strokeText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
-    g.fillText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
-    g.restore();
-    o.top = o.y - 22;
+    drawSleeping(ctx, g, o, { s, wx, wy, now: view.now, reduced });
   } else {
     const walking = o.mode === 'walk' && !o.talking && !reduced;
     const frame = ctx.sprites?.frame?.(walking ? 'char-dragon-walk' : 'char-dragon', view.now);
@@ -110,14 +131,7 @@ export function drawEfina(ctx, g, view) {
       o.top = o.y - frame.sh;
     }
   }
-  if (S.efinaFocus === o) {
-    const ax = Math.round(wx(o.x));
-    const y0 = Math.round(wy((o.top ?? o.y - 32) - 3)) - 6 * u;
-    g.fillStyle = COLORS.ink;
-    for (let row = 0; row < 4; row++) g.fillRect(ax - (5 - row) * u, y0 + row * u - u, (5 - row) * 2 * u, u * 2);
-    g.fillStyle = COLORS.gold;
-    for (let row = 0; row < 4; row++) g.fillRect(ax - (4 - row) * u, y0 + row * u, (4 - row) * 2 * u, u);
-  }
+  if (S.efinaFocus === o) drawFocusArrow(g, o, { s, wx, wy, u });
 }
 
 // ── 小龍的導覽 ──

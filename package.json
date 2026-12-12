@@ -16,7 +16,7 @@
     "art:pack": "uv run --with pillow python scripts/art-pack.py",
     "art:clean": "uv run --with pillow python scripts/art-clean.py",
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json && tsc -p tsconfig.strict-build.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "e2e": "node test/e2e/run.js"
   },
   "devDependencies": {

@@ -473,68 +473,87 @@ export function costLines(cost) {
   ];
 }
 
-/** 第三屏：依模型的 token、預估成本與說明、謝幕數字的改版。 @param {Ctx} ctx @param {ReturnType<typeof buildMaking>} data */
-function screenModels(ctx, data) {
+/** @typedef {ReturnType<typeof buildMaking>} MakingData */
+
+/** 第三屏的模型表：欄名一列（只給眼睛看）＋每個模型一列（名字、橫條、token、有費用時加金額）。 @param {Ctx} ctx @param {MakingData} data */
+function modelTable(ctx, data) {
   const t = ctx.t;
   const lang = langOf(ctx);
-  const nodes = [];
-  if (data.models.length) {
-    const list = el('ol', `dm-models${data.cost ? '' : ' is-nocost'}`);
-    data.models.forEach((r, i) => {
-      const li = rise(el('li', 'dm-model'), i);
-      li.dataset.model = r.model;
-      li.dataset.agent = r.agent;
-      li.append(el('span', 'dm-model-name', t(r.labelKey)), bar(r.ratio, AGENT_TONE[r.agent] ?? 'steel'),
-        el('span', 'dm-model-tokens', formatBig(r.total, lang)));
-      if (data.cost) li.append(el('span', 'dm-model-cost', formatUsd(r.cost)));
-      list.append(li);
+  const list = el('ol', `dm-models${data.cost ? '' : ' is-nocost'}`);
+  data.models.forEach((r, i) => {
+    const li = rise(el('li', 'dm-model'), i);
+    li.dataset.model = r.model;
+    li.dataset.agent = r.agent;
+    li.append(el('span', 'dm-model-name', t(r.labelKey)), bar(r.ratio, AGENT_TONE[r.agent] ?? 'steel'),
+      el('span', 'dm-model-tokens', formatBig(r.total, lang)));
+    if (data.cost) li.append(el('span', 'dm-model-cost', formatUsd(r.cost)));
+    list.append(li);
+  });
+  const head = el('div', `dm-models-head${data.cost ? '' : ' is-nocost'}`);
+  head.setAttribute('aria-hidden', 'true');
+  head.append(el('span', '', ''), el('span', '', ''), el('span', '', t('making.field.tokens')));
+  if (data.cost) head.append(el('span', '', t('making.panel.costShort')));
+  return [head, list];
+}
+
+/** 價格來源一行（連結＋查詢日期）；兩樣都沒有就是 null。 @param {Ctx} ctx @param {NonNullable<MakingData['cost']>} cost */
+function costSources(ctx, cost) {
+  const t = ctx.t;
+  if (!cost.sources.length && !cost.checked) return null;
+  const src = el('p', 'sheet-note dm-sources');
+  if (cost.sources.length) {
+    src.append(t('making.panel.sources'));
+    cost.sources.forEach((s, i) => {
+      if (i) src.append(t('making.panel.sep'));
+      const a = el('a', '', s.labelKey ? t(s.labelKey) : s.agent);
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      src.append(a);
     });
-    const head = el('div', `dm-models-head${data.cost ? '' : ' is-nocost'}`);
-    head.setAttribute('aria-hidden', 'true');
-    head.append(el('span', '', ''), el('span', '', ''), el('span', '', t('making.field.tokens')));
-    if (data.cost) head.append(el('span', '', t('making.panel.costShort')));
-    nodes.push(head, list);
   }
-  if (data.cost) {
-    const box = el('section', 'dm-cost');
-    for (const line of costLines(data.cost)) {
-      const row = el('p', line.kind === 'total' ? 'dm-cost-total' : `dm-cost-row is-${line.kind}`);
-      const label = el('span', '', t(line.labelKey));
-      if (line.calls !== null) {
-        const sub = line.checked ? t('making.panel.line.pixellabAsOf', { n: groupDigits(line.calls), date: line.checked }) : t('making.panel.line.pixellab', { n: groupDigits(line.calls) });
-        label.append(el('small', 'dm-cost-sub', sub));
-      }
-      row.append(label, el('strong', '', formatUsd(line.usd)));
-      box.append(row);
+  if (cost.checked) src.append(t('making.panel.checked', { date: cost.checked }));
+  return src;
+}
+
+/** 費用區塊：每一行（PixelLab 那行帶呼叫次數與查詢日期）、說明、價格來源。 @param {Ctx} ctx @param {NonNullable<MakingData['cost']>} cost */
+function costBox(ctx, cost) {
+  const t = ctx.t;
+  const box = el('section', 'dm-cost');
+  for (const line of costLines(cost)) {
+    const row = el('p', line.kind === 'total' ? 'dm-cost-total' : `dm-cost-row is-${line.kind}`);
+    const label = el('span', '', t(line.labelKey));
+    if (line.calls !== null) {
+      const sub = line.checked ? t('making.panel.line.pixellabAsOf', { n: groupDigits(line.calls), date: line.checked }) : t('making.panel.line.pixellab', { n: groupDigits(line.calls) });
+      label.append(el('small', 'dm-cost-sub', sub));
     }
-    box.append(el('p', 'dm-caveat', t(data.cost.caveatKey)));
-    // 價格來源：Anthropic、OpenAI、Google（2026-12-09 查詢）
-    if (data.cost.sources.length || data.cost.checked) {
-      const src = el('p', 'sheet-note dm-sources');
-      if (data.cost.sources.length) {
-        src.append(t('making.panel.sources'));
-        data.cost.sources.forEach((s, i) => {
-          if (i) src.append(t('making.panel.sep'));
-          const a = el('a', '', s.labelKey ? t(s.labelKey) : s.agent);
-          a.href = s.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          src.append(a);
-        });
-      }
-      if (data.cost.checked) src.append(t('making.panel.checked', { date: data.cost.checked }));
-      box.append(src);
-    }
-    nodes.push(box);
+    row.append(label, el('strong', '', formatUsd(line.usd)));
+    box.append(row);
   }
-  if (data.revisions) {
-    const r = data.revisions;
-    const line = el('p', 'dm-revs');
-    const chain = r.hours.length ? t('making.panel.revChain', { list: r.hours.join(' → ') }) : '';
-    line.textContent = [t(r.titleKey, { n: r.count }), chain, t(r.lastKey)].filter(Boolean).join(' ');
-    nodes.push(line);
-  }
-  if (!nodes.length) nodes.push(el('p', 'sheet-note', t('making.panel.empty')));
+  box.append(el('p', 'dm-caveat', t(cost.caveatKey)));
+  // 價格來源：Anthropic、OpenAI、Google（2026-12-09 查詢）
+  const src = costSources(ctx, cost);
+  if (src) box.append(src);
+  return box;
+}
+
+/** 謝幕數字改了幾次的那一行。 @param {Ctx} ctx @param {NonNullable<MakingData['revisions']>} r */
+function revisionLine(ctx, r) {
+  const t = ctx.t;
+  const line = el('p', 'dm-revs');
+  const chain = r.hours.length ? t('making.panel.revChain', { list: r.hours.join(' → ') }) : '';
+  line.textContent = [t(r.titleKey, { n: r.count }), chain, t(r.lastKey)].filter(Boolean).join(' ');
+  return line;
+}
+
+/** 第三屏：依模型的 token、預估成本與說明、謝幕數字的改版。 @param {Ctx} ctx @param {MakingData} data */
+function screenModels(ctx, data) {
+  /** @type {HTMLElement[]} */
+  const nodes = [];
+  if (data.models.length) nodes.push(...modelTable(ctx, data));
+  if (data.cost) nodes.push(costBox(ctx, data.cost));
+  if (data.revisions) nodes.push(revisionLine(ctx, data.revisions));
+  if (!nodes.length) nodes.push(el('p', 'sheet-note', ctx.t('making.panel.empty')));
   return nodes;
 }
 

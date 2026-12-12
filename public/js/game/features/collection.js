@@ -392,6 +392,35 @@ export function collectionSummary(ctx, opts = {}) {
 }
 
 /**
+ * 祭典獎品的一格：拿過的寫名字、沒拿過的寫 ？？？；有圖就放圖（沒有圖的加 no-art）。拿過而且有一句話的可以點開看那句。
+ * @param {Ctx} ctx @param {string} poolKey @param {{ id: string, sprite?: string, quip?: boolean }} item @param {boolean} mine 拿過了
+ */
+function prizeCell(ctx, poolKey, item, mine) {
+  const t = ctx.t;
+  const li = el('li', `prize-cell${mine ? ' is-found' : ''}${item.sprite ? '' : ' no-art'}`);
+  li.dataset.prize = item.id;
+  const img = () => {
+    const node = el('img');
+    node.src = spriteUrl(ctx, /** @type {string} */ (item.sprite));
+    node.alt = '';
+    return node;
+  };
+  const name = mine ? t(`prizes.${poolKey}.${item.id}.name`) : t('eggs.unknown');
+  if (mine && item.quip) {
+    const box = el('details', 'prize-detail');
+    const summary = el('summary');
+    if (item.sprite) summary.append(img());
+    summary.append(el('strong', '', name));
+    box.append(summary, el('span', 'prize-quip', t(`prizes.${poolKey}.${item.id}.quip`)));
+    li.append(box);
+  } else {
+    if (item.sprite) li.append(img());
+    li.append(el('strong', '', name));
+  }
+  return li;
+}
+
+/**
  * 圖鑑的「祭典獎品」頁：扭蛋、撈金魚、射擊攤、抽籤四段，照場景順序。
  * 拿過的：圖＋名字，點開看那一句；沒拿過的：剪影＋ ？？？。抽籤沒有圖，只有名字。
  * @param {Ctx} ctx @param {HTMLElement} body
@@ -413,30 +442,7 @@ export function renderPrizes(ctx, body) {
     const head = el('h3', 'map-chapter', t('eggs.groupHead', { name: t(`collection.cat.${pool.key}`), n, total: pool.items.length }));
     section.append(head, el('p', 'prize-where', t('collection.prizes.where', { room: whereName(ctx, pool.scene) })));
     const grid = el('ul', 'prize-grid');
-    for (const item of pool.items) {
-      const mine = got.has(item.id);
-      const li = el('li', `prize-cell${mine ? ' is-found' : ''}${item.sprite ? '' : ' no-art'}`);
-      li.dataset.prize = item.id;
-      const img = () => {
-        const node = el('img');
-        node.src = spriteUrl(ctx, /** @type {string} */ (item.sprite));
-        node.alt = '';
-        return node;
-      };
-      const name = mine ? t(`prizes.${pool.key}.${item.id}.name`) : t('eggs.unknown');
-      if (mine && item.quip) {
-        const box = el('details', 'prize-detail');
-        const summary = el('summary');
-        if (item.sprite) summary.append(img());
-        summary.append(el('strong', '', name));
-        box.append(summary, el('span', 'prize-quip', t(`prizes.${pool.key}.${item.id}.quip`)));
-        li.append(box);
-      } else {
-        if (item.sprite) li.append(img());
-        li.append(el('strong', '', name));
-      }
-      grid.append(li);
-    }
+    for (const item of pool.items) grid.append(prizeCell(ctx, pool.key, item, got.has(item.id)));
     section.append(grid);
     body.append(section);
   }

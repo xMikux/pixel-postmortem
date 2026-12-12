@@ -36,7 +36,7 @@ npm run dev
 
 ```sh
 npm run check   # 型別檢查（tsconfig.json、tsconfig.strict.json、tsconfig.strict-build.json）
-npm run lint    # ESLint，error 要維持 0 個（max-lines、complexity 只警告）
+npm run lint    # ESLint，error 與 warning 都要維持 0 個（尺寸與複雜度規則也是 error，見 eslint.config.js）
 npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 ```
 
@@ -52,14 +52,14 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 功能模組機制 | `features.test.js`、`hook-order.test.js`、`core-independence.test.js`、`layers.test.js`（engine／game／ui 三層的 import 方向） |
 | 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`save-guard.test.js`（新版存檔唯讀、寫入前看版本）、`save-limits.test.js`（存不下時保留上一次）、`defense-progress.test.js`、`progress.test.js` |
 | 字典 | `i18n.test.js`★、`i18n-zh.test.js`★、`i18n-en.test.js`★、`en-wording.test.js`★（英文用字：單複數、沒有中文、句尾句點）、`version-names.test.js`★（兩個版本叫「多人版／單人版」、金額寫 US$） |
-| 世界與操作 | `world.test.js`、`pathfind.test.js`、`movement.test.js`（每一幀的角色移動：鍵盤、搖桿、牆、點擊移動的到達與卡住）、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`ui-panels.test.js`（對話框打字、面板的關閉鈕與焦點）、`spacing.test.js`★（可互動物件的間距）、`arrival-guard.test.js`（剛換完場景先不接受調查）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`shared-utils.test.js`、`strict-list.test.js`、`a11y-focus.test.js`（鍵盤：面板裡 Tab 繞圈、角色格用方向鍵） |
+| 世界與操作 | `world.test.js`、`pathfind.test.js`、`movement.test.js`（每一幀的角色移動：鍵盤、搖桿、牆、點擊移動的到達與卡住）、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`ui-panels.test.js`（對話框打字、面板的關閉鈕與焦點）、`spacing.test.js`★（可互動物件的間距）、`arrival-guard.test.js`（剛換完場景先不接受調查）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`sheet-dom.test.js`（拿卡、地圖、背包等面板畫出來的 DOM）、`shared-utils.test.js`、`strict-list.test.js`、`a11y-focus.test.js`（鍵盤：面板裡 Tab 繞圈、角色格用方向鍵） |
 | 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js`、`motion-pose.test.js`（角色動作逐幀的姿勢）、`tags.test.js`（根因與防守共用的字牌） |
 | 重播與關卡 | `replay.test.js`、`levels.test.js`、`pacing.test.js`、`egg-props.test.js` |
 | 粒子、音樂與畫面 | `fx.test.js`、`fx-burst.test.js`（互動特效）、`fx-feature.test.js`（特效模組接上遊戲）、`fx-level.test.js`、`fx-dom.test.js`（特效設定與拿卡星星的 DOM）、`audio.test.js`、`audio-calls.test.js`（播放器對 Web Audio 的呼叫記錄）、`audio-lifecycle.test.js`（播放器建立、停止與結束的時機）、`music-feature.test.js`、`music-dom.test.js`（素材來源與音量設定的 DOM）、`mu1.test.js`（自製音樂）、`mu1-jukebox.test.js`（點唱機）、`intro.test.js`、`travelmap.test.js`、`travelmap-stations.test.js`（地圖版面與每一站）、`travelmap-draw.test.js`（過場地圖逐幀的畫面記錄）、`display.test.js`、`background-effects.test.js` |
-| 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-hooks.test.js`（彩蛋的掛鉤）、`eggs-book.test.js` |
+| 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-hooks.test.js`（彩蛋的掛鉤）、`eggs-book.test.js`、`egg-book-dom.test.js`（圖鑑道具頁的 DOM）、`collection-prizes-dom.test.js`（祭典獎品頁的 DOM） |
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-light.test.js`（點燈的時間軸）、`festival-sfx.test.js`（點燈音效）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
-| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、限流冷卻、面板離開就停）、`stats-board-names.test.js`（看板事件的顯示名稱與文案） |
+| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`creature-draw-calls.test.js`（小龍與謊言、真相的畫布呼叫記錄）、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、限流冷卻、面板離開就停）、`stats-board-names.test.js`（看板事件的顯示名稱與文案） |
 | 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔）、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查

@@ -3,6 +3,7 @@
 // 只有一個面板元素（#sheet），每次打開時重新填內容。字都從 i18n 讀，網址從內容檔讀。
 /** @import { Content } from '../../../types/ctx' */
 import { $, el } from '../engine/dom.js';
+import { cardElement, dragonPage, eggElement, evidencePage, mapRoomButton } from './sheet-views.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
 
@@ -16,6 +17,22 @@ export function trapIndex(count, index, back) {
   if (back && index === 0) return count - 1;
   if (!back && index === count - 1) return 0;
   return -1;
+}
+
+/**
+ * 面板關掉後要把焦點還給誰。遊戲畫面上（#app 裡：上方列、下方動作列）用滑鼠點開的按鈕不還：
+ * 還回去的話按鈕一直聚焦，之後按空白鍵會再按一次那顆按鈕，而不是在遊戲裡互動（試玩回饋）。
+ * 用鍵盤（Tab）移過去的（:focus-visible）照樣還，標題畫面上的按鈕也照樣還。
+ * @param {HTMLElement | null} active
+ */
+function focusToReturn(active) {
+  if (!active || active === document.body) return null;
+  if (!active.closest?.('#app')) return active;
+  let keyboard = false;
+  try {
+    keyboard = active.matches(':focus-visible');
+  } catch { /* 不支援 :focus-visible：當作不是鍵盤 */ }
+  return keyboard ? active : null;
 }
 
 /**
@@ -90,22 +107,6 @@ export function createSheet(i18n, content) {
   }
 
   /**
-   * 面板關掉後要把焦點還給誰。遊戲畫面上（#app 裡：上方列、下方動作列）用滑鼠點開的按鈕不還：
-   * 還回去的話按鈕一直聚焦，之後按空白鍵會再按一次那顆按鈕，而不是在遊戲裡互動（試玩回饋）。
-   * 用鍵盤（Tab）移過去的（:focus-visible）照樣還，標題畫面上的按鈕也照樣還。
-   * @param {HTMLElement | null} active
-   */
-  function focusToReturn(active) {
-    if (!active || active === document.body) return null;
-    if (!active.closest?.('#app')) return active;
-    let keyboard = false;
-    try {
-      keyboard = active.matches(':focus-visible');
-    } catch { /* 不支援 :focus-visible：當作不是鍵盤 */ }
-    return keyboard ? active : null;
-  }
-
-  /**
    * 右上角 ✕ 的唯一規則（取代以前的 single／dedupeClose）：
    * 底下有按鈕（#sheet-foot），或內容裡自帶一個出口按鈕（翻頁面板最後一頁的「完成」，見 `setBodyExit`），那就是出口，✕ 藏起來；
    * 都沒有才留 ✕ 當唯一出口。每次加底下按鈕時自動算。
@@ -123,41 +124,6 @@ export function createSheet(i18n, content) {
     foot.append(btn);
     syncExit();
     return btn;
-  }
-
-  /** 一張證據卡：標題、2–3 句事實、來源（原文＋Wayback 備份）。 @param {string} id */
-  function cardElement(id) {
-    const card = content.cards[id];
-    const box = el('article', 'ev-card');
-    box.dataset.card = id;
-    box.append(el('h3', '', t(card.title)), el('p', '', t(card.body)));
-    const list = el('ul', 'ev-sources');
-    list.setAttribute('aria-label', t('ui.sources'));
-    for (const key of card.sources) {
-      const source = content.sources[key];
-      const links = i18n.lang === 'en' && source.en ? source.en : source;
-      const item = el('li', '', `${t(source.name)} `);
-      const original = el('a', '', t('ui.original'));
-      original.href = /** @type {string} */ (links.url); // 證據卡的來源（含英文版）都有網址與 Wayback 備份
-      const archive = el('a', '', t('ui.archive'));
-      archive.href = /** @type {string} */ (links.archive);
-      for (const a of [original, archive]) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      }
-      item.append(original, archive);
-      list.append(item);
-    }
-    box.append(list);
-    return box;
-  }
-
-  /** 彩蛋卡（龍的專屬卡、線索）：沒有來源。 @param {string} titleKey @param {string} bodyKey */
-  function eggElement(titleKey, bodyKey, found = true) {
-    const box = el('article', `ev-card is-egg${found ? '' : ' is-missing'}`);
-    box.append(el('h3', '', found ? t(titleKey) : t('ui.cardMissing')));
-    if (found) box.append(el('p', '', t(bodyKey)));
-    return box;
   }
 
   function finish() {
@@ -191,7 +157,7 @@ export function createSheet(i18n, content) {
       let index = 0;
       const showOne = () => {
         open('card', t('ui.newCard'));
-        body.append(cardElement(ids[index]));
+        body.append(cardElement(i18n, content, ids[index]));
         const next = () => {
           index += 1;
           if (index < ids.length) showOne();
@@ -209,13 +175,13 @@ export function createSheet(i18n, content) {
     /** @param {{ title: string, body: string }} card */
     showEgg(card) {
       open('egg', t('ui.eggTag'));
-      body.append(eggElement(card.title, card.body));
+      body.append(eggElement(t, card.title, card.body));
       onDismiss = finish;
       focusDefault(button(t('ui.close'), finish));
     },
 
     /** 證據卡的元素（功能模組的面板用）。 @param {string} id */
-    cardElement,
+    cardElement: (id) => cardElement(i18n, content, id),
 
     /**
      * 功能模組用的一般面板（零信任柱子、謝幕、成就……）：標題、內容節點、底下的按鈕。
@@ -257,18 +223,10 @@ export function createSheet(i18n, content) {
       for (const group of groups) {
         body.append(el('h3', 'map-chapter', group.title));
         for (const room of group.rooms) {
-          const btn = el('button', `map-room${room.here ? ' is-here' : ''}`);
-          btn.type = 'button';
-          btn.dataset.room = room.id;
-          btn.disabled = !room.unlocked || room.here;
-          btn.append(el('span', '', room.unlocked ? room.name : `🔒 ${room.name}`));
-          const state = room.here ? t('ui.here') : room.solved ? t('ui.solved') : room.unlocked ? '' : t('ui.lockedRoom');
-          btn.append(el('span', `map-state${room.solved && !room.here ? ' is-solved' : ''}`, state));
-          btn.addEventListener('click', () => {
+          body.append(mapRoomButton(t, room, () => {
             finish();
             onPick(room.id);
-          });
-          body.append(btn);
+          }));
         }
       }
       closeBtn.focus();
@@ -294,22 +252,7 @@ export function createSheet(i18n, content) {
           custom.render(body);
           return;
         }
-        if (page === 'dragon' && dragon) {
-          body.append(eggElement(dragon.card.title, dragon.card.body));
-          for (const clue of dragon.clues) body.append(eggElement(clue.label, clue.body, clue.found));
-          return;
-        }
-        const have = cards.filter((card) => card.have).length;
-        body.append(el('p', 'sheet-note', t('ui.cardsCount', { n: have, total: cards.length })));
-        for (const card of cards) {
-          if (card.have) {
-            body.append(cardElement(card.id));
-          } else {
-            const box = el('article', 'ev-card is-missing');
-            box.append(el('h3', '', t('ui.cardMissing')), el('span', 'ev-room', t('ui.foundIn', { room: card.room })));
-            body.append(box);
-          }
-        }
+        body.append(...(page === 'dragon' && dragon ? dragonPage(t, dragon) : evidencePage(i18n, content, cards)));
       };
       tabs.hidden = false;
       for (const page of pages) {

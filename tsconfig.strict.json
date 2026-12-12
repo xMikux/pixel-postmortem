@@ -132,11 +132,19 @@
     "public/js/ui/dialog.js",
     "public/js/ui/hud.js",
     "public/js/ui/panels.js",
+    "public/js/ui/sheet-views.js",
     "public/js/ui/sheet.js",
     "public/js/ui/title.js",
     "public/js/game/content-bundle.js",
     "test/unit/frame.test.js",
     "test/unit/movement.test.js",
-    "test/unit/particle-canvas.test.js"
+    "test/unit/particle-canvas.test.js",
+    "test/helpers/dom-tree.js",
+    "test/unit/devroom-pager-dom.test.js",
+    "test/unit/sheet-dom.test.js",
+    "test/unit/egg-book-dom.test.js",
+    "test/unit/collection-prizes-dom.test.js",
+    "test/unit/devroom-making-dom.test.js",
+    "test/unit/creature-draw-calls.test.js"
   ]
 }

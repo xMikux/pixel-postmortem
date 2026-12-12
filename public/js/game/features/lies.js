@@ -89,11 +89,12 @@ function pixelDisc(g, cx, cy, r, u) {
 
 /**
  * 一顆真相：沒有臉的白色小球，外面一圈淡淡的光。減少動態效果時光不閃、不轉。
- * @param {CanvasRenderingContext2D} g @param {number} cx @param {number} cy @param {number} u @param {number} now
- * @param {number} phase @param {boolean} reduced @param {number} [scale]
- * @param {{ img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number } | null} [img] truth.png 的一格（沒有就程式畫）
+ * scale：吃掉時縮小；img：truth.png 的一格（沒有就程式畫）。
+ * @param {CanvasRenderingContext2D} g @param {number} cx @param {number} cy @param {number} u
+ * @param {{ now: number, phase: number, reduced: boolean, scale?: number,
+ *   img?: { img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number } | null }} look
  */
-function drawTruth(g, cx, cy, u, now, phase, reduced, scale = 1, img = null) {
+function drawTruth(g, cx, cy, u, { now, phase, reduced, scale = 1, img = null }) {
   const r = Math.max(1, Math.round(6 * scale));
   g.save();
   g.globalAlpha = reduced ? 0.22 : 0.16 + 0.1 * (Math.sin(now / 600 + phase) + 1) / 2;
@@ -180,15 +181,15 @@ function bubble(g, text, cx, bottom, s, { maxW = 150, tail = true, bg = COLORS.p
 
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} obj
  * @param {{wx: (x: number) => number, wy: (y: number) => number, u: number}} projection
- * @param {number} now @param {number} phase @param {boolean} reduced @param {number} bob */
-function drawTruthSnack(ctx, g, obj, { wx, wy, u }, now, phase, reduced, bob) {
+ * @param {{ now: number, phase: number, reduced: boolean, bob: number }} motion bob：往上飄的高度 */
+function drawTruthSnack(ctx, g, obj, { wx, wy, u }, { now, phase, reduced, bob }) {
   const img = obj.sprite && obj.sprite !== 'none' ? ctx.sprites?.frame?.(obj.sprite, 0) : null;
   if (img) {
     // 真相的圖（truth.png）：底邊離地 2 px 上下飄，外面一圈淡淡的光、四顆小亮點照舊
-    drawTruth(g, Math.round(wx(obj.x)), Math.round(wy(obj.y - img.sh / 2 - bob - 2)), u, now, phase, reduced, 1, img);
+    drawTruth(g, Math.round(wx(obj.x)), Math.round(wy(obj.y - img.sh / 2 - bob - 2)), u, { now, phase, reduced, img });
     obj.top = obj.y - img.sh - bob - 2;
   } else {
-    drawTruth(g, Math.round(wx(obj.x)), Math.round(wy(obj.y - 14 - bob)), u, now, phase, reduced);
+    drawTruth(g, Math.round(wx(obj.x)), Math.round(wy(obj.y - 14 - bob)), u, { now, phase, reduced });
     obj.top = obj.y - 26 - bob;
   }
 }
@@ -206,7 +207,7 @@ function drawSnack(ctx, g, obj, { s, wx, wy, u }, now, reduced) {
   g.fill();
   g.restore();
   if (obj.snackKind === 'truth') {
-    drawTruthSnack(ctx, g, obj, { wx, wy, u }, now, phase, reduced, bob);
+    drawTruthSnack(ctx, g, obj, { wx, wy, u }, { now, phase, reduced, bob });
     return;
   }
   const frame = ctx.sprites?.frame?.(/** @type {string} */ (obj.sprite), 0);
@@ -251,7 +252,7 @@ function drawEatenSnacks(ctx, g, { s, wx, wy, u }, now, reduced, player) {
     g.globalAlpha = reduced ? Math.max(0, 1 - p) : 1;
     if (e.item.kind === 'truth') {
       const img = e.item.sprite ? ctx.sprites?.frame?.(e.item.sprite, 0) : null;
-      drawTruth(g, Math.round(wx(x)), Math.round(wy(y - (img ? img.sh / 2 + 2 : 14))), u, now, 0, true, k, img);
+      drawTruth(g, Math.round(wx(x)), Math.round(wy(y - (img ? img.sh / 2 + 2 : 14))), u, { now, phase: 0, reduced: true, scale: k, img });
     } else {
       const frame = ctx.sprites?.frame?.(e.item.sprite, 0);
       if (frame) {
