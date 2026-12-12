@@ -132,6 +132,7 @@
     "public/js/ui/dialog.js",
     "public/js/ui/hud.js",
     "public/js/ui/panels.js",
+    "public/js/ui/sheet-views.js",
     "public/js/ui/sheet.js",
     "public/js/ui/title.js",
     "public/js/game/content-bundle.js",
