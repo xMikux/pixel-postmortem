@@ -137,6 +137,13 @@
     "public/js/game/content-bundle.js",
     "test/unit/frame.test.js",
     "test/unit/movement.test.js",
-    "test/unit/particle-canvas.test.js"
+    "test/unit/particle-canvas.test.js",
+    "test/helpers/dom-tree.js",
+    "test/unit/devroom-pager-dom.test.js",
+    "test/unit/sheet-dom.test.js",
+    "test/unit/egg-book-dom.test.js",
+    "test/unit/collection-prizes-dom.test.js",
+    "test/unit/devroom-making-dom.test.js",
+    "test/unit/creature-draw-calls.test.js"
   ]
 }
