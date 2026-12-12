@@ -211,12 +211,13 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     if (!features.emit('onReady')) ctx.maybeEnterLines();
   }
 
-  /** 回標題：先讓功能模組收尾（例如結束重播），存檔，再停下遊戲迴圈。 */
+  /** 回標題是取消對話。先丟掉看完才該做的動作，再收尾與存檔。 */
   function quitToMenu() {
+    ctx.afterDialog = null;
+    ctx.dialog.close();
     features.emit('onStop');
     persist();
     ctx.running = false;
-    ctx.dialog.close();
     sheet.close();
     ctx.held.clear();
     api.onMenu();

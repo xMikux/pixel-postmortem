@@ -260,7 +260,7 @@ export default defineFeature({
   /** 進來時：五座都亮了但還沒拿到根因卡（例如看揭曉時關掉了），補上。 @param {Ctx} ctx */
   onEnterScene(ctx) {
     if (allLit(ctx.content.causes, state(ctx)) && !roomSolved(ctx.content, ctx.game.cards, SCENE) && ctx.game.inspected.has(FLAG_REVEALED)) {
-      setTimeout(() => { if (ctx.game.sceneId === SCENE && !ctx.dialog.open && !ctx.sheet.isOpen) finish(ctx); }, 400);
+      setTimeout(() => { if (ctx.running && ctx.game.sceneId === SCENE && !ctx.dialog.open && !ctx.sheet.isOpen) finish(ctx); }, 400);
     }
   },
 
