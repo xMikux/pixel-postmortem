@@ -100,7 +100,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       next?.();
     },
   });
-  Object.assign(ctx, createHud(ctx), createActions(ctx), createPanels(ctx), createTravel(ctx));
+  const panels = createPanels(ctx);
+  Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
   features.setContext(ctx);
 
   /** 把玩家放到某一點，停下走路。 @param {[number, number]} pos */
@@ -154,7 +155,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       cards: [...game.cards],
     }));
     lastSavedAt = performance.now();
-    positionDirty = false;
+    positionDirty = !saved; // 寫入失敗仍要重試，沿用位置存檔間隔。
     return saved;
   }
 
@@ -287,6 +288,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     start,
     intro,
     renderText: () => ctx.renderText(),
+    renderSaveNotice: panels.renderSaveNotice,
     snapshot,
     /** 回標題時呼叫（main.js 設定）。 */
     onMenu: () => {},

@@ -13,6 +13,7 @@
     "test/e2e/routes/14-save-writes.js", "test/e2e/routes/15-mobile-defend-plates.js",
     "test/e2e/routes/18-entry-reload.js",
     "test/e2e/routes/19-dialog-exit.js",
+    "test/e2e/routes/20-save-failure.js",
     "test/unit/a11y-focus.test.js", "test/unit/source-link.test.js", "test/content/en-wording.test.js", "test/unit/travelmap-draw.test.js"
   ]
 }

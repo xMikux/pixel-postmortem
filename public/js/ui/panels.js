@@ -54,7 +54,7 @@ export function roomVisited(inspected, room, here) {
   return room === here || new Set(inspected).has(`visited/${room}`);
 }
 
-/** @param {Ctx} ctx createGame 的 ctx @returns {PanelsApi} */
+/** @param {Ctx} ctx createGame 的 ctx @returns {PanelsApi & {renderSaveNotice: (key: string) => void}} */
 export function createPanels(ctx) {
   const { content, game, sheet } = ctx;
   const t = ctx.t;
@@ -93,6 +93,15 @@ export function createPanels(ctx) {
 
   // ── 遊戲中的選單：設定、回標題（`menu` 掛鉤讓功能模組加按鈕，例如成就） ──
 
+  const saveNote = el('p', 'sheet-note');
+  /** @param {string} key */
+  function renderSaveNotice(key) {
+    saveNote.textContent = t(key || 'ui.menuSaved');
+    const warning = $('save-warning');
+    warning.hidden = key !== 'save.tabOnly';
+    warning.textContent = warning.hidden ? '' : saveNote.textContent;
+  }
+
   /** @param {MenuItem} item */
   function menuButton(item) {
     const btn = el('button', 'plain-btn menu-item', item.label);
@@ -116,7 +125,7 @@ export function createPanels(ctx) {
     const items = ctx.features.pipe('menu', base).map(menuButton);
     const list = el('div', 'menu-list');
     list.append(...items);
-    sheet.showPanel({ kind: 'menu', title: t('ui.menu'), nodes: [list, el('p', 'sheet-note', t('ui.menuSaved'))], className: 'menu-panel' });
+    sheet.showPanel({ kind: 'menu', title: t('ui.menu'), nodes: [list, saveNote], className: 'menu-panel' });
     items[0].focus();
   }
 
@@ -137,5 +146,5 @@ export function createPanels(ctx) {
     panel.focus?.focus();
   }
 
-  return { openMap, openBag, openMenu, openSettings };
+  return { openMap, openBag, openMenu, openSettings, renderSaveNotice };
 }

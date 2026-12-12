@@ -401,11 +401,12 @@ export function fitExt(ext, previous) {
  * 每一種情況記憶體都照樣更新，遊戲照常可以玩。
  * @param {Storage | null | undefined} storage
  * @param {SaveData} initial
- * @param {{ readOnly?: boolean, onReadOnly?: () => void }} [opts]
+ * @param {{ readOnly?: boolean, onReadOnly?: () => void, onWriteChange?: () => void }} [opts]
  */
-export function createSaveStore(storage, initial, { readOnly = false, onReadOnly } = {}) {
+export function createSaveStore(storage, initial, { readOnly = false, onReadOnly, onWriteChange } = {}) {
   let save = initial;
   let locked = readOnly;
+  let writeFailed = false;
   /** @type {string | null} 上一次自己寫進 storage 的字串 */
   let written = null;
   /** @type {Record<string, any> | undefined} storage 裡現在的 ext（開機讀進來的，或上一次寫進去的） */
@@ -425,28 +426,38 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
   return {
     /** 唯讀（storage 裡是比這個程式新的版本）。 */
     get readOnly() { return locked; },
+    get writeFailed() { return writeFailed; },
     get: () => save,
     /** 現在可以寫 storage 嗎（同一個版本守門；看到新版就轉唯讀）。寫成就備份之前問。 */
     writable: () => guard() === 'ok',
     /** @param {SaveData} next @returns {boolean} 已完整寫入，或保留了較新的唯讀存檔 */
     set(next) {
       save = next;
-      const state = guard();
-      if (state === 'newer') return true;
-      if (state === 'unknown' || !storage) return false;
-      try {
-        const fit = fitExt(save.ext, stored);
-        const text = serializeSave({ ...save, ext: fit.ext });
-        storage.setItem(SAVE_KEY, text);
-        written = text;
-        stored = fit.ext;
-        if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
-        return fit.over.length === 0;
-      } catch {
-        return false;
+      const ok = write();
+      if (writeFailed !== !ok) {
+        writeFailed = !ok;
+        onWriteChange?.();
       }
+      return ok;
     },
   };
+
+  function write() {
+    const state = guard();
+    if (state === 'newer') return true;
+    if (state === 'unknown' || !storage) return false;
+    try {
+      const fit = fitExt(save.ext, stored);
+      const text = serializeSave({ ...save, ext: fit.ext });
+      storage.setItem(SAVE_KEY, text);
+      written = text;
+      stored = fit.ext;
+      if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
+      return fit.over.length === 0;
+    } catch {
+      return false;
+    }
+  }
 }
 
 /** 取得 localStorage；連存取都會丟錯的環境回傳 null。 @returns {Storage | null} */

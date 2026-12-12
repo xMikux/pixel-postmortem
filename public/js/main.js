@@ -61,11 +61,12 @@ async function boot() {
   const wanted = saved?.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
   const i18n = createI18n(dicts, dicts[wanted] ? wanted : Object.keys(dicts)[0]);
   // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示。
-  // 提示由 title.js 看 store.readOnly 畫（每次 render 都看），轉成唯讀的當下再叫它畫一次。
+  // 標題、遊戲與選單共用主存檔狀態，只有狀態改變時才刷新提示。
   /** @type {ReturnType<typeof createTitle> | undefined} */
   let titleView;
+  const refreshNotice = () => titleView?.renderNotice();
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, {
-    readOnly: newer, onReadOnly: () => titleView?.renderNotice(),
+    readOnly: newer, onReadOnly: refreshNotice, onWriteChange: refreshNotice,
   });
 
   $('loading').textContent = i18n.t('ui.loading');
