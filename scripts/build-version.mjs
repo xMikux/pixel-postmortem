@@ -1,16 +1,10 @@
 // @ts-check
 import { execFileSync } from 'node:child_process';
 
-/** commit 訊息的中文標題、英文標題與靜默標記（.githooks/commit-msg 用來檢查格式）。 @param {string} message */
-export function parseCommitMessage(message) {
-  const [first, ...body] = message.split(/\r?\n/);
-  const subject = first.trim();
-  const english = body.find((line) => line.startsWith('English:'));
-  return {
-    zh: /^[\w-]+-by:/i.test(subject) ? '' : subject,
-    en: english?.slice('English:'.length).trim() ?? '',
-    notice: !body.some((line) => /^Notice:\s*silent$/i.test(line.trim())),
-  };
+/** commit 訊息的標題（第一行；只有署名的訊息沒有標題）。.githooks/commit-msg 用來檢查格式。 @param {string} message */
+export function commitSubject(message) {
+  const subject = message.split(/\r?\n/)[0].trim();
+  return /^[\w-]+-by:/i.test(subject) ? '' : subject;
 }
 
 /** @param {string} root @param {string[]} args */

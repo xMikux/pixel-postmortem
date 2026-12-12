@@ -1,9 +1,9 @@
 // @ts-check
 import { Linter } from 'eslint';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultTreeAdapter, parse } from 'parse5';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -87,7 +87,7 @@ describe('發行版建置', () => {
       const { meta } = JSON.parse(read(dist, `assets/${atlas}`));
       verifyHash(`assets/atlas/hashed/${meta.image}`);
     }
-    for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*', '/bundle/*', '/fonts/hashed/*']) {
+    for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*', '/bundle/*', '/fonts/hashed/*', '/js/*', '/css/*']) {
       expect(read(dist, '_headers')).toContain(`${path}\n  Cache-Control: public, max-age=31536000, immutable`);
     }
     const headers = read(dist, '_headers');
@@ -186,6 +186,28 @@ describe('發行版建置', () => {
     for (const file of ['Cubic_11.woff2', 'Cubic_11-LICENSE.txt']) expect(existsSync(join(dist, 'fonts', file)), file).toBe(true);
   });
 
+  it('_headers 的 immutable 規則只套到帶正確雜湊的檔', () => {
+    const headers = read(dist, '_headers');
+    const rules = [...headers.matchAll(/^(\/\S+\*)\n {2}Cache-Control: (.+)$/gm)].map(([, pattern, value]) => ({ pattern, value }));
+    expect(new Set(rules.map((rule) => rule.pattern)).size).toBe(rules.length);
+    const immutable = rules.filter((rule) => rule.value.includes('immutable')).map((rule) => rule.pattern.slice(0, -1));
+    const files = readdirSync(dist, { recursive: true }).map((file) => String(file).split(sep).join('/')).filter((file) => statSync(join(dist, file)).isFile());
+    for (const prefix of immutable) {
+      const matched = files.filter((file) => `/${file}`.startsWith(prefix));
+      expect(matched.length, prefix).toBeGreaterThan(0);
+      for (const file of matched) {
+        const name = /^(.+)-([0-9a-f]{12})\.[a-z0-9]+$/.exec(file);
+        expect(name, file).not.toBeNull();
+        expect(createHash('sha256').update(readFileSync(join(dist, file))).digest('hex').slice(0, 12), file).toBe(name?.[2]);
+      }
+    }
+    // 沒有規則重疊，不會被 Pages 把標頭合併。
+    for (const a of immutable) for (const b of immutable) if (a !== b) expect(a.startsWith(b), `${a} ${b}`).toBe(false);
+    for (const rule of rules.filter((r) => !r.value.includes('immutable'))) {
+      for (const prefix of immutable) expect(rule.pattern.startsWith(prefix) || prefix.startsWith(rule.pattern.slice(0, -1))).toBe(false);
+    }
+  });
+
   it('內容檔合成一個帶雜湊的檔，跟個別的檔內容一樣；JS 裡是它的網址', () => {
     const [bundleFile, ...rest] = readdirSync(join(dist, 'bundle'));
     expect(rest).toEqual([]);
@@ -199,6 +221,12 @@ describe('發行版建置', () => {
     expect(Object.keys(bundle)).toEqual(expect.arrayContaining(['index.json', 'shared/i18n/zh-TW/core.json', 'rooms/lobby/scene.json', 'shared/credits.json']));
     const [js] = readdirSync(join(dist, 'js'));
     expect(read(dist, `js/${js}`)).toContain(JSON.stringify(`/bundle/${bundleFile}`));
+    // 兩個入口 HTML 預載合成檔：網址跟 JS 裡的一致，crossorigin 跟 fetch 的模式相符。
+    for (const page of ['index.html', 'en/index.html']) {
+      const html = read(dist, page);
+      expect(html.match(/<link rel="preload" href="\/bundle\/[^"]+" as="fetch" crossorigin(?:="")?>/g), page)
+        .toEqual([expect.stringContaining(`href="/bundle/${bundleFile}" as="fetch" crossorigin`)]);
+    }
     // 成就的字一樣編碼過，合成檔裡也看不到明文。
     expect(text).not.toContain('謝幕');
   });

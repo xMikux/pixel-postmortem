@@ -4,26 +4,17 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildVersion, parseCommitMessage } from '../../scripts/build-version.mjs';
+import { buildVersion, commitSubject } from '../../scripts/build-version.mjs';
 
 afterEach(() => vi.unstubAllEnvs());
 
 describe('commit 訊息', () => {
-  it('取雙語標題、略過一般內文與 trailer', () => {
-    expect(parseCommitMessage('加入版本提示\r\n\r\n更新說明\r\nEnglish: Add update notice\r\nCo-Authored-By: Example <example@example.com>\r\n'))
-      .toEqual({ zh: '加入版本提示', en: 'Add update notice', notice: true });
+  it('標題取第一行，略過內文與 trailer', () => {
+    expect(commitSubject('加入版本號\r\n\n更新說明\r\nCo-Authored-By: Example <example@example.com>\r\n')).toBe('加入版本號');
   });
 
-  it('沒有英文標題時留空，空訊息與僅有署名的訊息沒有標題', () => {
-    expect(parseCommitMessage('更新畫面\n\nSigned-off-by: Example')).toEqual({ zh: '更新畫面', en: '', notice: true });
-    for (const message of ['', 'Co-Authored-By: Example']) {
-      expect(parseCommitMessage(message)).toEqual({ zh: '', en: '', notice: true });
-    }
-  });
-
-  it('靜默標記須獨立一行，英文字大小寫皆可', () => {
-    expect(parseCommitMessage('補測試\n\nNOTICE: SiLeNt\nEnglish: Add tests').notice).toBe(false);
-    expect(parseCommitMessage('補測試\n\n提到 Notice: silent').notice).toBe(true);
+  it('空訊息與僅有署名的訊息沒有標題', () => {
+    for (const message of ['', 'Co-Authored-By: Example']) expect(commitSubject(message)).toBe('');
   });
 });
 
@@ -42,18 +33,18 @@ it('建置優先採用 Pages 的 SHA，依台北時間跨日，沒有 git 資料
   }
 });
 
-it('commit hook 接受雙語與靜默格式，格式不符時附上範例', () => {
+it('commit hook 只要求第一行有中文，不要求英文標題', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pixel-postmortem-hook-'));
   try {
     const file = join(dir, 'message');
     for (const [message, status] of /** @type {const} */ ([
-      ['修正地圖\n\nEnglish: Fix map layout', 0], ['補測試\n\nNotice: silent', 0],
-      ['Fix map\n\nEnglish: Fix map layout', 1], ['修正地圖\n\nEnglish:', 1],
+      ['修正地圖', 0], ['修正地圖\n\n內文只有說明', 0], ['補測試\n\nEnglish: Add tests', 0],
+      ['Fix map', 1], ['Fix map\n\n修正地圖', 1], ['', 1],
     ])) {
       writeFileSync(file, message);
       const result = spawnSync(process.execPath, ['.githooks/commit-msg', file], { encoding: 'utf8' });
-      expect(result.status, result.stderr).toBe(status);
-      if (status) expect(result.stderr).toContain('English: Fix map layout on mobile');
+      expect(result.status, `${message}\n${result.stderr}`).toBe(status);
+      if (status) expect(result.stderr).toContain('修正地圖在手機上的顯示');
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

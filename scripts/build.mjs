@@ -287,8 +287,10 @@ export async function buildSite(out = join(root, 'dist')) {
     const jsPath = writeHashed(entry, outputFiles[0].contents);
     const html = readFileSync(join(source, 'index.html'), 'utf8');
     const linkedHtml = updateFontPaths(updateImagePaths(updateCssPaths(html), images)).replace(`src="/${entry}"`, `src="${jsPath}"`);
-    write('index.html', minifyHtml(linkedHtml));
-    write('en/index.html', minifyHtml(englishPage(linkedHtml)));
+    // 內容合成檔在 HTML 就開始下載；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
+    const preloadedHtml = linkedHtml.replace('</head>', `<link rel="preload" href="${contentPath}" as="fetch" crossorigin></head>`);
+    write('index.html', minifyHtml(preloadedHtml));
+    write('en/index.html', minifyHtml(englishPage(preloadedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));
 
     const before = sizes(source, sourceFiles);

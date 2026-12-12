@@ -1081,7 +1081,7 @@
       },
       "version": {
         "title": "Version number and footer badge",
-        "body": "The About page got a version number, and an open tab that spots a new version shows a notice with that commit's title, so commit titles now have to be written for players. The empty left side of the footer got a \"HOSTED ON / Cloudflare Pages\" badge, text only, as the trademark rules require."
+        "body": "The About page got a version number, and an open tab that spots a new version shows a notice with that commit's title, so commit titles now have to be written for players. Before launch (12/12) that notice came out again: it seemed to have little use, since most players play one round and close the tab, and commit messages now only require a Chinese title. The empty left side of the footer got a \"HOSTED ON / Cloudflare Pages\" badge, text only, as the trademark rules require."
       },
       "analytics": {
         "title": "Anonymous analytics",
