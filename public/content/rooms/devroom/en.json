@@ -526,7 +526,7 @@
       },
       "octcluster-v2": {
         "tag": "v2 · 640×360",
-        "caption": "Enlarged to 640×360. The Dec 7 redraw changed only a little: the vents and the duty roster on the wall."
+        "caption": "Enlarged to 640×360. The Dec 7 redraw changed only a little: the vents and the on-call roster on the wall."
       },
       "platformdb-v1": {
         "tag": "v1 · 400×224",
@@ -1007,7 +1007,7 @@
       },
       "stage": {
         "title": "Show day",
-        "body": "The show ran that afternoon: the presenter pressed \"Next\" 42 times. Afterwards came the decision to make a single-player version too. The record of that day hangs on the ema rack in Festival Plaza."
+        "body": "The show ran that afternoon: the presenter pressed \"Next\" 42 times. Afterwards came the decision to make a single-player version too. The record of that day hangs on the ema rack in the Festival Plaza."
       },
       "public": {
         "title": "This version",
@@ -1057,7 +1057,7 @@
       },
       "goldfish": {
         "title": "The goldfish tub and festival prizes",
-        "body": "The goldfish tub used to be painted into the background, away from where you could actually tap, so it became an object of its own. You can scoop five kinds of goldfish, plus a water-balloon yo-yo, a rubber duck, a USB stick, and a sock, and the shooting stall has six prizes."
+        "body": "The goldfish tub used to be painted into the background, away from where you could actually tap, so it became an object of its own. You can scoop five kinds of goldfish, plus a water yo-yo, a rubber duck, a USB drive, and a sock, and the shooting stall has six prizes."
       },
       "this-room": {
         "title": "This room itself",
@@ -1073,15 +1073,15 @@
       },
       "original-music": {
         "title": "Home-made 8-bit music",
-        "body": "Intro, travel and level-clear music: candidates synthesized in code, then picked: the noir intro, the detective-steps travel theme, and the \"solved\" clear jingle (with a matching fail jingle). The ones that didn't make it are in the jukebox."
+        "body": "Intro, travel, and stage-clear music: candidates synthesized in code, then picked: the noir intro, the detective-steps travel theme, and the \"solved\" clear jingle (with a matching fail jingle). The ones that didn't make it are in the jukebox."
       },
       "joystick": {
         "title": "A phone joystick: Luz's idea",
-        "body": "Luz said phones needed a virtual joystick, and the investigate button should dismiss dialogue too. Drag on the left half and a joystick appears; during dialogue the button becomes \"Next.\" Then the joystick turned out frozen inside Log Fragments: the spec had switched it off during replays, exactly where you walk the most."
+        "body": "Luz said phones needed a virtual joystick, and the Look button should dismiss dialogue too. Drag on the left half and a joystick appears; during dialogue the button becomes \"Next.\" Then the joystick turned out frozen inside log fragments: the spec had switched it off during replays, exactly where you walk the most."
       },
       "version": {
         "title": "Version number and footer badge",
-        "body": "The About page got a version number, and an open tab that spots a new version shows a notice with that commit's title, so commit titles now have to be written for players. Before launch (12/12) that notice came out again: it seemed to have little use, since most players play one round and close the tab, and commit messages now only require a Chinese title. The empty left side of the footer got a \"HOSTED ON / Cloudflare Pages\" badge, text only, as the trademark rules require."
+        "body": "The About page got a version number, and an open tab that spots a new version shows a notice with that commit's title, so commit titles now have to be written for players. Before launch (Dec 12) that notice came out again: it seemed to have little use, since most players play one round and close the tab, and commit messages now only require a Chinese title. The empty left side of the footer got a \"HOSTED ON / Cloudflare Pages\" badge, text only, as the trademark rules require."
       },
       "analytics": {
         "title": "Anonymous analytics",
@@ -1137,19 +1137,19 @@
       },
       "fireflies": {
         "title": "The fireflies come back",
-        "body": "In the single-player version, particles can react to you. Footsteps kick up dust and little lights gather around what you investigate. The alley fireflies scatter when you approach, then get curious and come back if you stand still for two and a half seconds."
+        "body": "In the single-player version, particles can react to you. Footsteps kick up dust and little lights gather around what you look at. The alley fireflies scatter when you approach, then get curious and come back if you stand still for two and a half seconds."
       },
       "walk-around": {
         "title": "Tap across the room and take the long way",
         "body": "Early on, tapping far away sent your character straight toward the spot, where furniture could stop them. With pathfinding, they can go around obstacles, so a tap on the other side of a table works on a phone too."
       },
       "ema-record": {
-        "title": "34,978 clicks on the Ema Rack",
-        "body": "Dec 8 brought 42 travelers, and the count stone picked up at that day's 34,978 clicks. The Ema Rack got a six-page record with stats like Easter egg discovery rates: about 39% in the alley and under 6% in Routing Cache."
+        "title": "34,978 taps on the ema rack",
+        "body": "Dec 8 brought 42 travelers, and the counting stone picked up at that day's 34,978 taps. The ema rack got a six-page record with stats like Easter egg discovery rates: about 39% in the alley and under 6% in the Routing Cache."
       },
       "fewer-taps": {
         "title": "61 taps was too many",
-        "body": "On the first playthrough, the maker found that making a room a little harder didn't have to mean tapping over and over. User Services went from 61 taps to 18, and Internal Admin Service from 35 to 15."
+        "body": "While playtesting, the maker found that making a room a little harder didn't have to mean tapping over and over. User Services went from 61 taps to 18, and Internal Admin Service from 35 to 15."
       },
       "dragon-snacks": {
         "title": "Lies taste sweet",
@@ -1161,7 +1161,7 @@
       },
       "pixel-scale": {
         "title": "Making more room for the pixels",
-        "body": "The maker found the game too small. With whole-number scaling, a 1915 × 950 window only got a 1280 × 720 game view. Fractional scaling became the default, with Pixel-perfect scaling still available in settings."
+        "body": "The maker found the game too small. With whole-number scaling, a 1915×950 window only got a 1280×720 game view. Fractional scaling became the default, with Pixel-perfect scaling still available in Settings."
       },
       "capsules-and-fortunes": {
         "title": "A golden capsule and ten fortunes",
@@ -1173,7 +1173,7 @@
       },
       "replay-pacing": {
         "title": "Changing the rhythm of the replays",
-        "body": "Reviewers found the early rooms too similar and Chapter Two so easy it barely registered. The fourth room now changes which service you look for. Later a detector turns to watch the shadow, and the download points out that the real read set off no alerts."
+        "body": "Reviewers found the early rooms too similar and Chapter 2 so easy it barely registered. The fourth room now changes which service you look for. In Chapter 2, a detector now turns to watch the shadow, and the download points out that the real read set off no alerts."
       },
       "collection-home": {
         "title": "The collection book takes over",
@@ -1213,7 +1213,7 @@
       },
       "second-opinion": {
         "title": "Asking another AI to find fault",
-        "body": "Before going public, another vendor's AI reviewed the code from top to bottom. It found three that mattered: an old tab left open could overwrite a newer save, the first frame of the Zeabur Platform Database stuttered, and mashing Continue before the images loaded started the game twice. Once those were fixed, it was asked to attack the fixes themselves and caught two more. Last, the old code was put back one place at a time to make sure a test really failed."
+        "body": "Before going public, another vendor's AI reviewed the code from top to bottom. It found three that mattered: an old tab left open could overwrite a newer save, the first frame of the Zeabur Platform Database stuttered, and mashing Continue before the images loaded started the game twice. Once those were fixed, it was asked to attack the fixes themselves and caught two more. Finally, just one spot was put back to the old code, to confirm the test really fails."
       },
       "source-open": {
         "title": "A link to the source",
@@ -1416,14 +1416,14 @@
         },
         "clear": {
           "title": "Stage clear",
-          "verdict": "Picked solved: the last note flips to major, like a mystery cracking open. The developer felt the old Kenney jingle sounded like failing, so the fail sound was replaced too, with an original one that pairs with it."
+          "verdict": "Picked solved: the last note flips to major, like a mystery cracking open. The maker felt the old Kenney jingle sounded like failing, so the fail sound was replaced too, with an original one that pairs with it."
         },
         "fail": {
           "title": "Fail",
           "verdict": "Replaced along with the clear jingle: both use the same arpeggio, one climbing and one falling, so you can hear they're a pair."
         },
         "lantern": {
-          "title": "Festival Lighting",
+          "title": "Festival lighting",
           "verdict": "The sound for lighting the Festival Plaza. Three were made, and the maker listened and chose A. The AI cannot hear, so it could only check the seams and loudness with numbers."
         }
       },
@@ -1442,7 +1442,7 @@
         },
         "intro-c": {
           "name": "C · Noir",
-          "note": "A walking bass line; the falling letters, the landing and the hero's entrance all hit the beat, and it stops on an unresolved chord."
+          "note": "A walking bass line; the falling letters, the landing, and the hero's entrance all hit the beat, and it stops on an unresolved chord."
         },
         "intro-a": {
           "name": "A · Case Opened",
@@ -1450,7 +1450,7 @@
         },
         "intro-b": {
           "name": "B · Minimal",
-          "note": "Just the falling letters, the landing and a ding-dong, with almost no melody."
+          "note": "Just the falling letters, the landing, and a ding-dong, with almost no melody."
         },
         "travel-steps": {
           "name": "steps · Detective Steps",
@@ -1664,7 +1664,7 @@
         "gemini": "Google"
       },
       "revChain": "(as revised: {list})",
-      "empty": "The orb is all mist. No numbers yet.",
+      "empty": "The crystal ball is all mist. No numbers yet.",
       "nav": {
         "label": "Pages",
         "prev": "Previous",

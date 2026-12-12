@@ -25,7 +25,7 @@
       "label": "Back to Internal Admin Service"
     },
     "doorProddb": {
-      "label": "To Production Database"
+      "label": "To the Production Database"
     }
   },
   "replay": {
@@ -46,7 +46,7 @@
       },
       "svc": {
         "web": "Web Frontend",
-        "api": "API Server",
+        "api": "API Service",
         "db": "Database",
         "cache": "Cache",
         "queue": "Message Queue",
@@ -59,7 +59,7 @@
       },
       "tip": {
         "web": "Web Frontend: serves pages to browsers. It shares a node with other people's services, so when the node goes down, they all go down together.",
-        "api": "API Server: the door apps use to read and write data. If a neighbor on the same node eats all the CPU, it slows down too.",
+        "api": "API Service: the door apps use to read and write data. If a neighbor on the same node eats all the CPU, it slows down too.",
         "db": "Database: where the data lives. If the disk on its node fills up or slows down, every database on that node feels it.",
         "cache": "Cache: keeps frequently used data in memory for speed. When the node runs short of memory, the biggest memory users can be killed first.",
         "queue": "Message Queue: passes work between services in order. If it stops, everything waiting on it gets stuck.",

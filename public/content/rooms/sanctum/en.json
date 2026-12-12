@@ -3,10 +3,10 @@
   "scene": {
     "sanctum": {
       "name": "Hilltop Sanctuary",
-      "enterMissing": "The three pillars on the stone platform are dark. Inspect one to see how much evidence you still need.",
+      "enterMissing": "The three pillars on the stone platform are dark. Look at one to see how much evidence you still need.",
       "enterReady": "Three Zero Trust pillars stand on the platform. Each holds a principle that was overlooked.",
       "missing": "Evidence cards still missing: {n}. Return to the sanctuary once you have them all.",
-      "stoneRaised": "Three beams met on the stone platform. The conclusion stone has risen in the sanctuary. Take a closer look."
+      "stoneRaised": "Three beams meet on the stone platform. The conclusion stone has risen in the sanctuary. Take a closer look."
     }
   },
   "letter": {

@@ -110,15 +110,15 @@ describe('credits.json 與 public/audio、public/fonts 的檔案一一對應', (
     for (const file of Object.values(content.audio.cues)) expect(byFile.get(file)?.kind, file).toBe('music');
   });
 
-  it('過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者小房間播', () => {
+  it('過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者的小房間播', () => {
     expect(content.audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
     expect(content.audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
     for (const file of ['/audio/cc0/kenney-jingle-nes00.mp3', '/audio/cc0/sfx-negative1.wav']) {
       expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
       const item = credits.items.find((i) => i.file === file);
       expect(item.license, file).toBe('cc0');
-      expect(pickText(item.note, 'zh-TW'), file).toMatch(/開發者小房間/);
-      expect(pickText(item.note, 'en'), file).toMatch(/developer room/);
+      expect(pickText(item.note, 'zh-TW'), file).toMatch(/開發者的小房間/);
+      expect(pickText(item.note, 'en'), file).toMatch(/Developer's Den/);
     }
   });
 

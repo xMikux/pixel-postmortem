@@ -66,11 +66,11 @@ describe('影響與根因的兩塊告示分工', () => {
 describe('換你防守的三道沒蓋完的牆', () => {
   const walls = ['wall-98', 'wall-83', 'wall-147'];
 
-  it('還在換你防守，名字寫明是 12/8 那天的', () => {
+  it('還在換你防守，名字寫明是 12 月 8 日那天的', () => {
     for (const id of walls) {
       const wall = obj('defend', id);
       expect(wall, id).toBeTruthy();
-      expect(lookup(dicts['zh-TW'], wall.label)).toBe('12/8 那天沒蓋完的牆');
+      expect(lookup(dicts['zh-TW'], wall.label)).toBe('12 月 8 日那天沒蓋完的牆');
       expect(lookup(dicts.en, wall.label)).toContain('Dec 8');
     }
   });

@@ -102,7 +102,7 @@ describe('系統管理員：收齊之後換一句', () => {
   });
 
   it('字典：兩種語言都有，繁中短（頭上冒的字），英文句尾有句點', () => {
-    expect(zh.t(ADMIN_LINE)).toBe('一個都沒漏。這份報告可以結案了');
+    expect(zh.t(ADMIN_LINE)).toBe('一個都沒漏。這份報告可以結案了。');
     expect(en.t(ADMIN_LINE)).toBe('Nothing missed. This report can be closed.');
     expect(zh.t(ADMIN_LINE).length).toBeLessThanOrEqual(16);
   });

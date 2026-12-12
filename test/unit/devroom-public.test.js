@@ -280,7 +280,7 @@ describe('「關於」的捷徑：三種狀態', () => {
     try { return fn(); } finally { globalThis.document = saved; }
   };
 
-  it('謝幕前：一直看得到一顆停用的「???」，按了沒反應（中英文都是 ???）', () => {
+  it('謝幕前：一直看得到一顆停用的「？？？」，按了沒反應（中文是全形 ？？？，英文是 ???）', () => {
     const { doc, ctx, save, clicked } = setup();
     withDoc(doc, () => {
       devroomFeature.init(ctx);
@@ -288,7 +288,7 @@ describe('「關於」的捷徑：三種狀態', () => {
       expect(btn.hidden).toBe(false);
       expect(btn.disabled).toBe(true);
       expect(btn.getAttribute('aria-disabled')).toBe('true');
-      expect(btn.textContent).toBe('???');
+      expect(btn.textContent).toBe('？？？');
       expect(en.t('devroom.about.hidden')).toBe('???');
       btn.click();
       expect(clicked).toEqual([]);

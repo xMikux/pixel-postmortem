@@ -126,8 +126,8 @@
     },
     "script": {
       "s1": {
-        "block": "Step one, August's lateral movement: you cleared the keys out of the cache. Blocked.",
-        "none": "Step one, August's lateral movement: the keys are still in the cache, and the attacker walks right through."
+        "block": "Step one, August's lateral movement: you cleared the credentials out of the cache. Blocked.",
+        "none": "Step one, August's lateral movement: the credentials are still in the cache, and the attacker walks right through."
       },
       "s2": {
         "limit": "Step two, privilege escalation: the key is in the vault, but other AWS keys are still in the config, so this only limits the damage.",
@@ -178,7 +178,7 @@
     "rechoose": "You can go back and choose again to see what other combinations do.",
     "tried": "Combinations tried: {n} / 20",
     "reveal": {
-      "l1": "The answer: the three that actually block are clearing keys from the cache, taking the admin interface off the internet, and closing public SSH.",
+      "l1": "The answer: the three that actually block are clearing credentials from the cache, taking the admin interface off the internet, and closing public SSH.",
       "hits3": "You picked all three.",
       "hits2": "You picked two of them.",
       "hits1": "You picked only one of them.",

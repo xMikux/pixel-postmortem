@@ -70,7 +70,7 @@
     },
     "reflection": {
       "title": "Reflection",
-      "question": "If you were the head of security, what would you fix first?",
+      "question": "If you were the security lead, what would you fix first?",
       "yours": "The three defenses you built",
       "ours": "Our answer",
       "a1": "Inventory every admin credential first, and replace every one the attacker could have touched.",
@@ -123,14 +123,14 @@
       "l1": "The record from December 8 hangs on the ema rack."
     },
     "hint": "The record from that day hangs on the ema rack on the left side of the plaza, right above this monument.",
-    "title": "December 8: the record",
+    "title": "Record of December 8",
     "nav": {
       "label": "Pages",
-      "prev": "Back",
+      "prev": "Previous",
       "next": "Next",
       "done": "Done",
       "pageOf": "{n} / {total}",
-      "keys": "← → turn pages · Esc closes"
+      "keys": "← → Turn pages · Esc Close"
     },
     "page": {
       "photo": "Group photo",
@@ -218,7 +218,7 @@
         "cacheKey": "A key in the Routing Cache",
         "practiceDoor": "The practice door in the Public Lobby",
         "mgmtConfig": "A config file in the Internal Admin Service",
-        "region": "One of the nine regions",
+        "region": "One of the 9 regions",
         "wall": "Defense: {name}",
         "alleyBoard": "The notice board in the back alley"
       },

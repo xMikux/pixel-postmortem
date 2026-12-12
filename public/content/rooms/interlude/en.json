@@ -41,7 +41,7 @@
       "l4": "You find an expired access pass."
     },
     "doorProddb2": {
-      "label": "Back to Production Database"
+      "label": "Back to the Production Database"
     },
     "doorOctgate": {
       "label": "To Cluster Admin (October)"

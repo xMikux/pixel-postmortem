@@ -51,7 +51,7 @@
     },
     "secrets": {
       "title": "About 53 production secrets",
-      "body": "Zeabur's assessment: using another over-privileged key in the cluster, the attacker read an old cluster backup that held a key that could read the secrets management service. Between 14:52 and 16:51 UTC on October 15, about 53 production secrets were read (confirmed), including the internal network admin credential, the platform database account, and the GitHub App private key. For pacing, the game puts this step before the attack was noticed; it actually happened after the investigation began."
+      "body": "Zeabur's assessment: using another over-privileged key in the cluster, the attacker read an old cluster backup containing a key to the secrets management service. Between 14:52 and 16:51 UTC on October 15, about 53 production secrets were read (confirmed), including the internal network admin credential, the platform database account, and the GitHub App private key. For pacing, the game puts this step before the attack was noticed; it actually happened after the investigation began."
     },
     "node": {
       "title": "About 36 hours, no alerts",

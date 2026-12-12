@@ -23,12 +23,12 @@
     "head": "{kind} ({taste})",
     "headClaim": "{head}: \"{claim}\"",
     "count": "Eaten {n} / {total} ({lies} {lies:lie|lies}, {truths} {truths:truth|truths})",
-    "note": "Only the little dragon can see the lies. They're scattered along the whole journey. Walk up and investigate to eat one.",
+    "note": "Only the little dragon can see the lies. They're scattered along the whole journey. Walk up and look at one to eat it.",
     "kind": {
       "lie": "Lie",
       "truth": "Truth"
     },
-    "missing": "Not eaten yet: probably somewhere around \"{scene}\"",
+    "missing": "Not eaten yet: probably somewhere around {scene}",
     "unknownScene": "???",
     "taste": {
       "lie": "sweet",
@@ -53,11 +53,11 @@
         "fact": "A scheduled cleanup job in the cluster had both a private network connection and over-privileged database credentials. Borrowing its identity was enough to get in."
       },
       "no-alarm": {
-        "fact": "Both times, the attacker used valid credentials and came in through official channels. Roughly 24 hours passed the first time, and 36 the second, without a single alert. Both breaches were found only after outside reports."
+        "fact": "Both times, the attacker used valid credentials and came in through legitimate channels. Roughly 24 hours passed the first time, and 36 the second, without a single alert. Both breaches were found only after outside reports."
       },
       "all-rotated": {
         "claim": "Every key got changed after August. Nothing to worry about now…",
-        "fact": "After August, only the keys confirmed as leaked and the GitHub App private key were rotated. The plaintext admin token and AWS keys in the config repository stayed the same. Zeabur's October report also admitted that its earlier line, \"all internal admin keys have been disabled or rotated,\" was incomplete."
+        "fact": "After August, only the keys confirmed as leaked and the GitHub App private key were rotated. The plaintext admin token and AWS key in the config repository stayed the same. Zeabur's October report also admitted that its earlier line, \"all internal admin keys have been disabled or rotated,\" was incomplete."
       },
       "old-token": {
         "claim": "That token is from 2024. Surely it doesn't work anymore…",
@@ -65,7 +65,7 @@
       },
       "inner-net": {
         "claim": "Any node that joins the internal network must be one of us…",
-        "fact": "Using the internal network admin credential it had stolen, the attacker joined its own node to Zeabur's internal network. The network rules let nodes like that reach the platform database."
+        "fact": "Using the internal network admin credential it had stolen, the attacker joined their own node to Zeabur's internal network. The network rules let nodes like that reach the platform database."
       },
       "employee": {
         "claim": "I'm an employee account, honest. Let me in…",

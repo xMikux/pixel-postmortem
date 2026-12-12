@@ -81,7 +81,7 @@ describe('扭蛋 8 種', () => {
   it('提示：「轉到：硬體安全金鑰（3 / 8）」接一句；原本三句的意思留在對應的獎品', () => {
     const at = (/** @type {string} */ id) => /** @type {any} */ (gacha.find((p) => p.id === id));
     expect(prizeToast(zh.t, 'gacha', at('hwkey'), { n: 3, total: 8 })).toMatch(/^轉到：硬體安全金鑰（3 \/ 8）./);
-    expect(prizeToast(zh.t, 'gacha', at('golden'), { n: 8, total: 8 })).toBe('轉到：金色扭蛋（8 / 8）金色的！裡面是……一張『記得輪替金鑰』的紙條。');
+    expect(prizeToast(zh.t, 'gacha', at('golden'), { n: 8, total: 8 })).toBe('轉到：金色扭蛋（8 / 8）金色的！裡面是……一張「記得輪替金鑰」的紙條。');
     expect(prizeToast(en.t, 'gacha', at('hwkey'), { n: 3, total: 8 })).toMatch(/^You got: Hardware security key \(3 \/ 8\) ./);
     expect(zh.t('prizes.gacha.padlock.quip')).toContain('強密碼');
     expect(zh.t('prizes.gacha.oldcert.name')).toBe('過期的憑證');
