@@ -41,11 +41,11 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 ## 字型 Font
 
 - 範圍：`public/fonts/Cubic_11.woff2`、`public/fonts/Cubic_11-title.woff2`、`public/fonts/Cubic_11-game.woff2`、`public/fonts/Cubic_11-other.woff2`。
-- 授權：俐方體 11 號（Cubic 11），**SIL Open Font License 1.1**。授權全文在 [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt)。轉散布時要附上這份授權與著作權聲明。
+- 授權：俐方體 11 號（Cubic 11），Copyright (c) 2022-2025 ACh、Copyright (c) 2022 Cubic 11 Project Authors（字型內含的 M+ FONTS PROJECT、COZ 著作權聲明見授權檔），**SIL Open Font License 1.1**。授權全文在 [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt)。轉散布時要附上這份授權與著作權聲明。
 - `Cubic_11-title.woff2` 是從 Cubic 11 衍生的子集，只留下標題「Pixel Postmortem」用到的字元（`scripts/title-font.sh` 產生），同樣採 SIL OFL 1.1。
 - `Cubic_11-game.woff2`、`Cubic_11-other.woff2` 是把 Cubic 11 分成兩段的衍生字型：前者是遊戲畫面用得到的字元，後者是其他字元（`scripts/game-font.sh` 產生），兩段合起來就是完整字型的所有字元，同樣採 SIL OFL 1.1。
 
 - Scope: `public/fonts/Cubic_11.woff2`, `public/fonts/Cubic_11-title.woff2`, `public/fonts/Cubic_11-game.woff2` and `public/fonts/Cubic_11-other.woff2`.
-- License: Cubic 11, under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt). If you redistribute the font, include the license and the copyright notice.
+- License: Cubic 11, Copyright (c) 2022-2025 ACh and Copyright (c) 2022 Cubic 11 Project Authors (the M+ FONTS PROJECT and COZ notices it includes are in the license file), under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt). If you redistribute the font, include the license and the copyright notice.
 - `Cubic_11-title.woff2` is a subset derived from Cubic 11 that keeps only the characters of the title "Pixel Postmortem" (made by `scripts/title-font.sh`). It is under the same SIL OFL 1.1.
 - `Cubic_11-game.woff2` and `Cubic_11-other.woff2` are derived from Cubic 11 by splitting it in two: the characters the game shows, and all the other characters (made by `scripts/game-font.sh`). Together they hold every character of the full font. They are under the same SIL OFL 1.1.

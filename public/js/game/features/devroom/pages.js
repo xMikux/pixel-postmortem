@@ -70,12 +70,13 @@ export function pager(ctx, exhibit, opts) {
   // setIndex／pageIndex 是「想看的頁」；shownSet／shownPage 是畫面上實際顯示的頁。新圖解碼完才讓兩者對上。
   let shownSet = setIndex;
   let shownPage = R.clampIndex(pageIndex, sets[setIndex].pages.length);
-  /** 每次換頁請求遞增，晚到的舊請求靠它丟掉。 */
-  let seq = 0;
+  /** 換頁與「按住看上一版」各有一條請求：n 每次遞增，晚到的舊請求靠它丟掉。 */
+  const makeChannel = () => ({ n: 0, dim: /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), limit: /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined) });
+  const flip = makeChannel();
+  const peek = makeChannel();
   let disposed = false;
+  /** 這個翻頁器所屬的面板（開好面板後由 bind() 綁定，之後不會換）。沒綁定前只寫自己的畫面。 */
   let owner = /** @type {any} */ (null);
-  let dim = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
-  let limit = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
   const note = el('p', 'dr-loadfail');
   note.setAttribute('role', 'status');
   note.hidden = true;
@@ -83,14 +84,17 @@ export function pager(ctx, exhibit, opts) {
 
   /** 面板還開著，而且沒被別的面板取代。 */
   function alive() {
-    if (disposed) return false;
-    if (S.panel && !owner) owner = S.panel;
-    return !owner || S.panel === owner;
+    return !disposed && (!owner || S.panel === owner);
+  }
+
+  /** @param {{ dim?: ReturnType<typeof setTimeout>, limit?: ReturnType<typeof setTimeout> }} channel */
+  function clearTimers(channel) {
+    clearTimeout(channel.dim);
+    clearTimeout(channel.limit);
   }
 
   function settle() {
-    clearTimeout(dim);
-    clearTimeout(limit);
+    clearTimers(flip);
     figure.classList.remove('is-loading');
   }
 
@@ -120,7 +124,7 @@ export function pager(ctx, exhibit, opts) {
 
   /** 等不到新圖：留在原本顯示的頁，想看的頁退回去，玩家可以再按一次。 */
   function fail() {
-    seq += 1;
+    flip.n += 1;
     settle();
     setIndex = shownSet;
     pageIndex = shownPage;
@@ -130,32 +134,38 @@ export function pager(ctx, exhibit, opts) {
   }
 
   /**
-   * 把圖換成這一頁的：新圖解碼完才換（等的時候舊圖留著，超過 0.2 秒變暗）；第一張、文字頁、同一張圖直接換。
-   * 只有最後一次請求會執行 apply；解碼失敗或等太久就 fail()。
-   * @param {any} page @param {() => void} apply
+   * 把圖換成這一頁的：新圖解碼完才換；第一張、文字頁、同一張圖直接換。
+   * 只有這條請求的最後一次會執行 apply；解碼失敗或等太久就執行 giveUp。換頁的等待超過 0.2 秒會把舊圖變暗。
+   * @param {ReturnType<typeof makeChannel>} channel @param {any} page @param {() => void} apply @param {() => void} giveUp
    */
-  function show(page, apply) {
-    const mine = ++seq;
-    settle();
+  function load(channel, page, apply, giveUp) {
+    const mine = ++channel.n;
+    clearTimers(channel);
+    if (channel === flip) figure.classList.remove('is-loading');
     const src = page?.img ? imageUrl(ctx, page.img) : '';
     if (!src || !picture.getAttribute('src') || picture.hidden || picture.getAttribute('src') === src) {
       apply();
       return;
     }
-    dim = setTimeout(() => figure.classList.add('is-loading'), DIM_MS);
-    limit = setTimeout(() => {
-      if (mine !== seq || !alive()) return;
+    if (channel === flip) channel.dim = setTimeout(() => figure.classList.add('is-loading'), DIM_MS);
+    channel.limit = setTimeout(() => {
+      if (mine !== channel.n || !alive()) return;
       forgetImage(src);
-      fail();
+      giveUp();
     }, LOAD_LIMIT_MS);
     void decodedImage(src).then((ok) => {
-      if (mine !== seq || !alive()) return;
-      if (ok) {
-        settle();
+      if (mine !== channel.n || !alive()) return;
+      clearTimers(channel);
+      if (!ok) giveUp();
+      else {
+        if (channel === flip) figure.classList.remove('is-loading');
         apply();
-      } else fail();
+      }
     });
   }
+
+  /** @param {any} page @param {() => void} apply */
+  const show = (page, apply) => load(flip, page, apply, fail);
 
   /** 上一頁／下一頁以「想看的頁」為準，等圖的時候也能繼續按。 */
   function syncNav() {
@@ -167,13 +177,13 @@ export function pager(ctx, exhibit, opts) {
   function commit(set, index) {
     const data = sets[set];
     const page = data.pages[index];
+    endHold(false);
     shownSet = set;
     shownPage = index;
     note.hidden = true;
     for (const dot of dots.children) dot.setAttribute('aria-selected', String(/** @type {HTMLElement} */ (dot).dataset.set === data.id));
     setName.replaceChildren(...kids(data.book ? img(imageUrl(ctx, data.book), '', 'dr-book') : null, document.createTextNode(data.label ? t(data.label) : '')));
     paintImage(page);
-    figure.classList.remove('is-holding');
     count.textContent = t('devroom.ui.page', { n: index + 1, total: data.pages.length });
     prev.disabled = index === 0;
     next.disabled = index === data.pages.length - 1;
@@ -184,7 +194,15 @@ export function pager(ctx, exhibit, opts) {
     const spotBtn = page.spot && exhibit.spot && opts.onSpot
       ? button(t('devroom.room.spotStart'), () => opts.onSpot?.(set), 'px-btn dr-spot-btn') : null;
     meta.replaceChildren(...kids(tag, caption, quoteBlock(ctx, page.quote), ...(opts.extra?.(page) ?? []), sourceLine(ctx, page.source), spotBtn));
-    if (S.panel) Object.assign(S.panel, { set: data.id, page: page.id, index });
+    snapshot();
+  }
+
+  /** 把目前顯示的頁寫進自己的面板。 */
+  function snapshot() {
+    if (!owner) return;
+    const data = sets[shownSet];
+    const page = data.pages[shownPage];
+    Object.assign(owner, { set: data.id, page: page.id, index: shownPage, holding });
   }
 
   /** 想看的頁變了（或第一次畫）：安排預載，圖到了再整頁換上。 */
@@ -192,6 +210,7 @@ export function pager(ctx, exhibit, opts) {
     const set = sets[setIndex];
     pageIndex = R.clampIndex(pageIndex, set.pages.length);
     const [target, index] = [setIndex, pageIndex];
+    endHold(true);
     warm(index);
     syncNav();
     note.hidden = true;
@@ -206,16 +225,30 @@ export function pager(ctx, exhibit, opts) {
     render();
   }
 
+  /** 結束按住：還原圖示與旗標，預覽請求作廢；restore 為真時把圖換回目前顯示的頁。 @param {boolean} restore */
+  function endHold(restore) {
+    if (!holding) return;
+    holding = false;
+    peek.n += 1;
+    clearTimers(peek);
+    figure.classList.remove('is-holding');
+    if (owner) owner.holding = false;
+    if (restore) paintImage(sets[shownSet].pages[shownPage]);
+  }
+
   /** @param {boolean} on */
   function hold(on) {
+    if (!on) {
+      endHold(true);
+      return;
+    }
     const back = R.holdTarget(shownPage);
-    if (on === holding || back === null) return;
-    holding = on;
-    if (on) {
-      figure.classList.add('is-holding');
-      show(sets[shownSet].pages[back], () => paintImage(sets[shownSet].pages[back]));
-    } else render();
-    if (S.panel) S.panel.holding = on;
+    if (holding || back === null) return;
+    holding = true;
+    figure.classList.add('is-holding');
+    if (owner) owner.holding = true;
+    const page = sets[shownSet].pages[back];
+    load(peek, page, () => paintImage(page), () => endHold(false));
   }
 
   // 手指左右滑
@@ -237,10 +270,17 @@ export function pager(ctx, exhibit, opts) {
     root,
     go,
     hold,
-    /** 面板關掉：清掉計時器，還在等的請求作廢。 */
+    /** 開好面板後綁定它：之後只寫這個面板，並補上目前頁的快照。 @param {any} panel */
+    bind(panel) {
+      owner = panel;
+      snapshot();
+    },
+    /** 面板關掉或被取代：清掉計時器，還在等的請求作廢。 */
     dispose() {
       disposed = true;
-      seq += 1;
+      flip.n += 1;
+      peek.n += 1;
+      clearTimers(peek);
       settle();
     },
     /** @param {KeyboardEvent} event */
@@ -283,6 +323,7 @@ export function openPages(ctx, exhibit, at = {}) {
     exhibit.footer ? el('p', 'dr-footer', t(exhibit.footer)) : null,
   );
   openPanel(ctx, t(exhibit.name), nodes, { className: `dr-${exhibit.panel}`, panel: { kind: exhibit.panel, exhibit: exhibit.id }, onClose: p.dispose });
+  p.bind(S.panel);
   p.root.closest('.dr')?.setAttribute('data-exhibit', exhibit.id);
   listenKeys(ctx, (e) => p.key(e));
 }
@@ -393,5 +434,6 @@ export function openFlip(ctx, exhibit) {
   openPanel(ctx, t(exhibit.name), [el('p', 'dr-intro', t(exhibit.intro)), card, toggle], {
     className: 'dr-flip-panel', panel: { kind: 'flip', exhibit: exhibit.id, flipped: false }, onClose: p.dispose,
   });
+  p.bind(S.panel);
   listenKeys(ctx, (e) => p.key(e));
 }

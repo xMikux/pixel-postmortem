@@ -7,7 +7,7 @@
 const bundleUrl = typeof __CONTENT__ === 'undefined' ? null : __CONTENT__;
 
 /**
- * 讀內容檔用的 fetcher：base 底下、合成檔裡有的檔直接從合成檔拿；其他網址、或合成檔載不到時照常 fetch。
+ * 讀內容檔用的 fetcher：base 底下、合成檔裡有的檔（值是物件或陣列）直接從合成檔拿；其他網址、值無效、或合成檔載不到時照常 fetch。
  * 拿到的是同一個物件（每個檔開機只讀一次），不再複製。
  * @param {string} base content 資料夾的網址，例如 '/content/'
  * @param {typeof fetch} [fetcher]
@@ -30,8 +30,9 @@ export async function contentFetcher(base, fetcher = fetch, url = bundleUrl) {
   const get = async (input, init) => {
     const href = String(input);
     const path = href.startsWith(base) ? href.slice(base.length) : '';
-    if (!path || !Object.hasOwn(bundled, path)) return fetcher(input, init);
-    const data = bundled[path];
+    const data = path && Object.hasOwn(bundled, path) ? bundled[path] : undefined;
+    // 值不是物件或陣列（例如 null）就當作合成檔沒有這個檔，改讀個別檔。
+    if (!data || typeof data !== 'object') return fetcher(input, init);
     return /** @type {Response} */ (/** @type {unknown} */ ({ ok: true, status: 200, json: async () => data }));
   };
   return get;

@@ -108,12 +108,19 @@ export function listenKeys(ctx, handler) {
   addEventListener('keyup', wrapped, true);
 }
 
+/** 目前面板的收尾函式（被取代時由 openPanel 呼叫）。 @type {(() => void) | null} */
+let release = null;
+
 /**
  * 打開展示面板（sheet.js 的一般面板），關掉時檢查「幕後花絮」。
  * @param {Ctx} ctx @param {string} title @param {Node[]} nodes @param {{ className?: string, panel: any, onClose?: () => void }} opts
  */
 export function openPanel(ctx, title, nodes, { className = '', panel, onClose }) {
   stopKeys(S, true);
+  // 面板被另一個面板直接取代時，舊面板的收尾（計時器、待提交的請求）也要做。
+  const replaced = release;
+  release = onClose ?? null;
+  replaced?.();
   S.panel = panel;
   const wrap = el('div', `dr ${className}`.trim());
   wrap.append(...nodes);
@@ -125,6 +132,7 @@ export function openPanel(ctx, title, nodes, { className = '', panel, onClose })
     onClose: () => {
       stopKeys(S, true);
       S.panel = null;
+      if (release === (onClose ?? null)) release = null;
       onClose?.();
       checkAll(ctx);
     },

@@ -2,7 +2,7 @@
 // 測試環境是 node：用很小的假 DOM 與可以手動決定「解碼何時完成」的假 Image 跑真的 pager()。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pager } from '../../public/js/game/features/devroom/pages.js';
-import { forgetImage } from '../../public/js/game/features/devroom/ui.js';
+import { forgetImage, openPanel } from '../../public/js/game/features/devroom/ui.js';
 import { S } from '../../public/js/game/features/devroom/state.js';
 
 class ClassList {
@@ -82,12 +82,14 @@ beforeEach(() => {
   for (const { img } of pagesData) forgetImage(`/assets/x/${img}.png`);
   S.panel = { kind: 'gallery' };
   p = pager(ctx, {}, { sets, dots: false });
+  p.bind(S.panel);
 });
 afterEach(() => {
   vi.useRealTimers();
   globalThis.document = saved.document;
   globalThis.Image = saved.Image;
   S.panel = null;
+  S.keys = null;
 });
 
 describe('開發者房間翻頁', () => {
@@ -168,5 +170,111 @@ describe('開發者房間翻頁', () => {
     expect(state()).toMatchObject(SHOWN('a', 1));
     expect(vi.getTimerCount()).toBe(0);
     expect(S.panel.page).toBe('a');
+  });
+
+  it('開好面板後補上目前頁的快照', () => {
+    expect(S.panel).toMatchObject({ set: 's', page: 'a', index: 0, holding: false });
+  });
+
+  describe('面板被另一個面板取代', () => {
+    const sheetCtx = { ...ctx, sheet: { showPanel: vi.fn() } };
+    const open = (opts) => {
+      const mine = pager(ctx, {}, { sets, dots: false, hold: true });
+      openPanel(sheetCtx, 't', [mine.root], { panel: { kind: 'gallery', ...opts }, onClose: mine.dispose });
+      mine.bind(S.panel);
+      return mine;
+    };
+
+    it('換組還在等 → 點找不同取代面板 → 舊解碼完成：新面板與舊畫面都不變', async () => {
+      const old = open();
+      const oldPanel = S.panel;
+      const oldImg = old.root.children.flatMap(function walk(n) { return [n, ...n.children.flatMap(walk)]; }).find((n) => n.className.split(' ').includes('dr-img'));
+      old.go(1);
+      await vi.advanceTimersByTimeAsync(300);
+      const spot = { kind: 'spot', spotFound: [] };
+      openPanel(sheetCtx, 'spot', [], { panel: spot });
+      expect(vi.getTimerCount()).toBe(0);
+      await ok('b');
+      expect(spot).toEqual({ kind: 'spot', spotFound: [] });
+      expect(oldPanel).toMatchObject({ page: 'a', index: 0 });
+      expect(oldImg.getAttribute('src')).toBe('/assets/x/a.png');
+    });
+
+    it('舊翻頁器只寫自己的面板，即使新面板已經是 S.panel', async () => {
+      const old = open();
+      const oldPanel = S.panel;
+      old.go(1);
+      S.panel = { kind: 'spot' }; // 沒經過 openPanel 的取代
+      await ok('b');
+      expect(S.panel).toEqual({ kind: 'spot' });
+      expect(oldPanel.page).toBe('a');
+    });
+  });
+
+  describe('按住看上一版', () => {
+    beforeEach(async () => {
+      p.go(1);
+      await ok('b'); // 在第 2 頁，上一版是 a
+    });
+
+    it('按住中連翻：先結束按住，圖示與旗標還原，翻頁照常完成', async () => {
+      p.hold(true);
+      expect(find('dr-figure').classList.contains('is-holding')).toBe(true);
+      expect(S.panel.holding).toBe(true);
+      p.go(1);
+      expect(find('dr-figure').classList.contains('is-holding')).toBe(false);
+      expect(S.panel.holding).toBe(false);
+      await ok('c');
+      expect(state()).toMatchObject(SHOWN('c', 3));
+      expect(find('dr-img').getAttribute('src')).toBe('/assets/x/c.png');
+    });
+
+    it('按住中的預覽解碼完成時，換頁後的舊預覽不會再蓋掉圖', async () => {
+      p.hold(true);
+      p.go(1);
+      await ok('c');
+      await ok('a');
+      expect(find('dr-img').getAttribute('src')).toBe('/assets/x/c.png');
+    });
+
+    it('按住中換組（點頁籤）也結束按住', async () => {
+      p.hold(true);
+      await ok('a');
+      expect(find('dr-img').getAttribute('src')).toBe('/assets/x/a.png');
+      p.go(-1);
+      expect(S.panel.holding).toBe(false);
+      expect(find('dr-figure').classList.contains('is-holding')).toBe(false);
+      expect(state()).toMatchObject({ count: '2 / 4' });
+    });
+
+    it('換到沒有上一版的頁後放開：按住狀態一定清掉', async () => {
+      p.hold(true);
+      await ok('a');
+      p.go(-1);
+      await ok('a');
+      expect(state().count).toBe('1 / 4');
+      p.hold(false);
+      expect(S.panel.holding).toBe(false);
+      expect(find('dr-figure').classList.contains('is-holding')).toBe(false);
+    });
+
+    it('放開後圖回到目前顯示的頁', async () => {
+      p.hold(true);
+      await ok('a');
+      p.hold(false);
+      expect(find('dr-img').getAttribute('src')).toBe('/assets/x/b.png');
+      expect(S.panel.holding).toBe(false);
+    });
+
+    it('預覽解碼失敗：只收掉按住，不丟掉待翻的頁', async () => {
+      p.go(1); // 想看第 3 頁，等待中
+      p.hold(true);
+      await bad('a');
+      expect(S.panel.holding).toBe(false);
+      expect(find('dr-figure').classList.contains('is-holding')).toBe(false);
+      expect(state().fail).toBe('');
+      await ok('c');
+      expect(state()).toMatchObject(SHOWN('c', 3));
+    });
   });
 });

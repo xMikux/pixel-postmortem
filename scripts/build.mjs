@@ -245,6 +245,10 @@ export async function buildSite(out = join(root, 'dist')) {
           typeof value === 'string' ? audioPaths.get(value) ?? value : value
         ));
         content.set(file, data);
+      } else if (file === '_headers') {
+        // dist/js、dist/css 只有帶雜湊的檔，才加一年 immutable；開發時的 public/js、public/css 是固定檔名，不能快取一年。
+        const rules = ['/js/*', '/css/*'].map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('\n');
+        write(file, `${readFileSync(join(source, file), 'utf8').trimEnd()}\n\n${rules}`);
       } else if (file === '404.html') write(file, updateFontPaths(readFileSync(join(source, file), 'utf8')));
       else write(file);
     }

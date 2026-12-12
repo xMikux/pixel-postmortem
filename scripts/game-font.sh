@@ -4,7 +4,7 @@
 # - Cubic_11-other.woff2：完整字型裡其他的字（暱稱等打進來的字才用到）。
 # 加了新字（改內容、字典或介面文字）就要重跑；test/content/game-font.test.js 會提醒。
 # fonttools 裝在系統暫存資料夾的臨時 venv，做完就刪，不加進 package.json。
-# 衍生字型照 Cubic 11 的 SIL OFL 1.1（public/fonts/Cubic_11-LICENSE.txt），name 表全部保留（含著作權與授權欄）。
+# 衍生字型照 Cubic 11 的 SIL OFL 1.1（public/fonts/Cubic_11-LICENSE.txt），只保留 Windows 平台（platform 3）的 name 記錄（含 name ID 0 的著作權與授權文字，原版 Cubic 11 的 Mac 舊平台記錄不保留）。
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VENV=$(mktemp -d "${TMPDIR:-/tmp}/game-font-venv.XXXXXX")

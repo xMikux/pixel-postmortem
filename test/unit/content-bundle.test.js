@@ -45,6 +45,16 @@ describe('contentFetcher', () => {
     await expect(fetchJson('/content/nope.json', get)).rejects.toThrow('404');
   });
 
+  it('合成檔裡的值是 null、字串或數字：當作沒有這筆，改讀個別檔', async () => {
+    const served = { '/content/index.json': { rooms: ['lobby'] }, '/content/rooms/lobby/scene.json': { id: 'lobby' }, '/content/shared/data.json': [1] };
+    const fetcher = network({ [BUNDLE]: { 'index.json': null, 'rooms/lobby/scene.json': 'oops', 'shared/data.json': 7, 'shared/list.json': [2] }, ...served });
+    const get = await contentFetcher('/content/', fetcher, BUNDLE);
+    expect(await fetchJson('/content/index.json', get)).toEqual({ rooms: ['lobby'] });
+    expect(await fetchJson('/content/rooms/lobby/scene.json', get)).toEqual({ id: 'lobby' });
+    expect(await fetchJson('/content/shared/data.json', get)).toEqual([1]);
+    expect(await fetchJson('/content/shared/list.json', get)).toEqual([2]); // 陣列有效
+  });
+
   it('合成檔載不到或壞掉：退回一個一個讀', async () => {
     const single = { '/content/index.json': { rooms: [] } };
     for (const fetcher of [

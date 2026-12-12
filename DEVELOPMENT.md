@@ -24,7 +24,7 @@ npm run dev
 
 ## Commit 訊息
 
-執行 `npm run hooks` 啟用 commit 訊息檢查。第一行寫含有中文字的標題就好，不需要英文標題或其他標記。
+執行 `npm run hooks` 啟用 commit 訊息檢查。第一行寫含有中文字的標題就好，不需要英文標題或其他標記。檢查的是 Git 清理掉註解行（依 `core.commentString`／`core.commentChar`，預設 `#`）之後的第一個非空行，所以 `# 中文註解` 不算標題。合併時 Git 自動產生的英文訊息（例如 `Merge branch ...`）會被擋下，請自己改寫成中文標題。
 
 ```text
 修正地圖在手機上的顯示
@@ -126,7 +126,7 @@ npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML�
 npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
 
-- 程式、樣式、音檔、合圖、單張圖、字型與內容合成檔在 `dist/` 都改成帶內容雜湊的檔名；`_headers` 裡列的目錄（音檔、合圖、單張圖、字型、內容合成檔、`js/`、`css/`）是一年 `immutable`，這些目錄裡只放帶雜湊的檔（`build.test.js` 會重算雜湊比對）；`index.html`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 程式、樣式、音檔、合圖、單張圖、字型與內容合成檔在 `dist/` 都改成帶內容雜湊的檔名；`_headers` 裡列的目錄（音檔、合圖、單張圖、字型、內容合成檔）是一年 `immutable`，這些目錄裡只放帶雜湊的檔；建置時再替 `dist/_headers` 加上 `js/`、`css/` 同樣的規則（開發時 `public/js`、`public/css` 是固定檔名，不加）。`build.test.js` 會重算雜湊比對；`index.html`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
 - 單張圖（`public/assets/` 底下合圖以外的 PNG）與合圖（`assets/atlas/`）在建置時用 sharp 轉成無損 WebP，單張圖放到 `assets/hashed/`、合圖放到 `assets/atlas/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。轉好的檔完全相同的單張圖只輸出一份（照路徑排序的第一張），其他路徑都指到它。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
 - 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
 - `content/` 底下的 JSON 在建置時另外合成一個檔 `bundle/content-<雜湊>.json`，開機只下載這一個（`js/game/content-bundle.js`），兩個入口 HTML 也用 `<link rel="preload" as="fetch" crossorigin>` 提早下載它；個別的檔照樣放在 `content/`，合成檔載不到時退回去讀。開發版沒有合成檔，一個一個讀。

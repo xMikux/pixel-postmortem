@@ -2,7 +2,7 @@
 # 產生標題用的小字型 public/fonts/Cubic_11-title.woff2：從 Cubic_11.woff2 取出兩種語言 game.title 用到的字元。
 # 標題畫面的 h1 先用它畫，不必等 400 KB 的完整字型；改了 game.title 就要重跑（test/content/title-font.test.js 會提醒）。
 # fonttools 裝在系統暫存資料夾的臨時 venv，做完就刪，不加進 package.json。
-# 衍生字型照 Cubic 11 的 SIL OFL 1.1（public/fonts/Cubic_11-LICENSE.txt），name 表全部保留（含著作權與授權欄）。
+# 衍生字型照 Cubic 11 的 SIL OFL 1.1（public/fonts/Cubic_11-LICENSE.txt），只保留 Windows 平台（platform 3）的 name 記錄（含 name ID 0 的著作權與授權文字，原版 Cubic 11 的 Mac 舊平台記錄不保留）。
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TEXT=$(node --input-type=module -e "
