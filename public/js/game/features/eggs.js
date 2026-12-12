@@ -265,7 +265,7 @@ export default defineFeature({
 
   /** 樣式、上方列的「圖鑑」按鈕、點小蟲。 @param {Ctx} ctx */
   init(ctx) {
-    ensureStylesheet(CSS_HREF);
+    ensureStylesheet(CSS_HREF, document);
     const menu = document.getElementById('menu-btn');
     if (menu && !document.getElementById('eggs-btn')) {
       const btn = document.createElement('button');
@@ -339,7 +339,7 @@ export default defineFeature({
     moveRunner(ctx, now, frozen);
   },
 
-  /** 頭上的道具：販賣機的罐子在手上的那段時間（toyUntil 之前）優先，時間到了換回選好的道具。 @param {Ctx} ctx @param {DrawView} opts */
+  /** 頭上的道具：有效的玩具（opts.now < toyUntil）畫在頭頂、held 設為 false，優先；否則走已選且可用的道具。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
     const eggs = ctx.content.eggs;
     if (!eggs) return opts;

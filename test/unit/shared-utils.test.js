@@ -102,6 +102,18 @@ describe('util.js', () => {
     expect(clamp(5, 1, 8)).toBe(5);
     expect(clamp(12, 1, 8)).toBe(8);
   });
+
+  it('clamp：固定現有的邊界結果（NaN 傳遞、-0 變 0、反向上下限回傳下限參數）', () => {
+    expect(clamp(NaN)).toBeNaN();
+    expect(Object.is(clamp(-0), 0)).toBe(true);
+    expect(clamp(5, 8, 1)).toBe(8);
+    expect(clamp(0, 8, 1)).toBe(8);
+  });
+
+  it('isObject：Date、類別實例也算', () => {
+    expect(isObject(new Date())).toBe(true);
+    expect(isObject(new (class A {})())).toBe(true);
+  });
 });
 
 describe('dom.js：ensureStylesheet', () => {
@@ -117,6 +129,11 @@ describe('dom.js：ensureStylesheet', () => {
     ensureStylesheet('/css/x.css', doc);
     ensureStylesheet('/css/y.css', doc);
     expect(head).toEqual([{ rel: 'stylesheet', href: '/css/x.css' }, { rel: 'stylesheet', href: '/css/y.css' }]);
-    expect(() => ensureStylesheet('/css/x.css', undefined)).not.toThrow();
+  });
+
+  it('不容錯：缺 querySelector、缺 head 都照樣拋錯', () => {
+    expect(() => ensureStylesheet('/css/x.css', /** @type {any} */ ({}))).toThrow(TypeError);
+    const noHead = /** @type {any} */ ({ querySelector: () => null, createElement: () => ({}) });
+    expect(() => ensureStylesheet('/css/x.css', noHead)).toThrow(TypeError);
   });
 });

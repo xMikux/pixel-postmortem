@@ -6,7 +6,7 @@ import { clampSpan } from './render-layout.js';
 /** 畫布上的像素字（俐方體 11 號，載不到用等寬字）。 */
 export const PIXEL_FONT_STACK = '"Cubic 11", ui-monospace, monospace';
 
-/** 物件標籤的上緣在腳底（y）下方幾個世界 px（開發版擺位工具也用同一個錨點）。 */
+/** 物件標籤的上緣預設在腳底（y）下方幾個世界 px（再加上各物件的 labelOffset；開發版擺位工具也用同一個錨點）。 */
 export const LABEL_OFFSET_Y = 2;
 
 /** @type {Promise<void> | null} */

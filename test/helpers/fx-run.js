@@ -2,15 +2,15 @@
 import { createFxEngine } from '../../public/js/game/features/fx-engine.js';
 import { seededRng } from '../../public/js/game/replay.js';
 import { content } from './content.js';
-import { fakeCanvas as sharedFakeCanvas } from './fake-canvas.js';
+import { strictFakeCanvas } from './fake-canvas.js';
 
 export const fx = content.fx;
 export const WORLD = { w: content.world.w, h: content.world.h };
 export const VIEW = { camX: 0, camY: 0, viewW: WORLD.w, viewH: WORLD.h };
 export const FAR = { x: -999, y: -999, vx: 0, vy: 0, moving: false, stillMs: 0 };
 
-/** 只數畫了幾次（fillRect、stroke）的假畫布。 */
-export const fakeCanvas = (width = 1280, height = 720) => sharedFakeCanvas({ width, height, count: ['fillRect', 'stroke'] }).g;
+/** 只數畫了幾次（fillRect、stroke）的嚴格假畫布：用到沒列出的方法會拋錯。 */
+export const fakeCanvas = (width = 1280, height = 720) => strictFakeCanvas({ width, height, count: ['fillRect', 'stroke'] }).g;
 
 export function engine(level = 'std', type = 'motes', seed = 7) {
   const e = createFxEngine(fx, { rng: seededRng(seed), motion: content.motion });

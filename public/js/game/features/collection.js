@@ -495,7 +495,7 @@ export default defineFeature({
   id: COLLECTION_ID,
 
   init() {
-    ensureStylesheet(CSS_HREF);
+    if (typeof document !== 'undefined') ensureStylesheet(CSS_HREF, document);
     registerAll();
   },
 

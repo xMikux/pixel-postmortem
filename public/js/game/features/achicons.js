@@ -85,7 +85,9 @@ export function iconNode(ctx, a, opts) {
 
 /** 樣式表載入一次。 */
 export function ensureIconStyles() {
-  ensureStylesheet(CSS_HREF);
+  const doc = globalThis.document;
+  if (typeof doc?.querySelector !== 'function' || !doc.head) return;
+  ensureStylesheet(CSS_HREF, doc);
 }
 
 // ── 白金：解開其他全部的成就（含小龍專屬）。條件從清單算，之後新增的成就自動算進去 ──

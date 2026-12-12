@@ -10,7 +10,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { EXT_MAX_CHARS, parseSave, serializeSave } from '../../public/js/game/save.js';
 
 import { content, dicts } from '../helpers/content.js';
-import { fakeCanvas } from '../helpers/fake-canvas.js';
+import { strictFakeCanvas } from '../helpers/fake-canvas.js';
 import { baseCtx, spacedKeyText } from '../helpers/fake-ctx.js';
 
 const data = content.defense;
@@ -309,7 +309,8 @@ describe('手機看重跑', () => {
 
   describe('牆牌、「已蓋」字牌：物件整個在畫面外就不畫', () => {
     /** 只記 fillText 的假畫布（字寬 = 字數 × 字級）。 @param {number} width */
-    const fakeG = (width) => fakeCanvas({
+    const fakeG = (width) => strictFakeCanvas({
+      methods: ['save', 'restore', 'setTransform', 'fillRect', 'strokeRect', 'measureText', 'fillText'],
       width, height: 656, font: '8px x', measure: (text, font) => text.length * Number(/^(\d+)px/.exec(font)?.[1] ?? 8),
     });
     /** @param {number} camX @param {number} viewW @param {number} canvasW */

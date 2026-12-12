@@ -43,14 +43,16 @@ export const reduced = () => Boolean(reducedQuery?.matches);
 export const coarse = () => Boolean(coarseQuery?.matches);
 
 /**
- * 功能模組自己的樣式表：同一個網址只加一次 <link>。沒有 document（測試環境）就不做。
+ * 功能模組自己的樣式表：同一個網址只加一次 <link>。
+ * 只負責查同一個 href、沒有就建立連結；不容錯：doc 缺 querySelector 或 head 時照樣拋錯，
+ * 由呼叫端決定「沒有 document」「DOM 不完整」要略過還是讓初始化失敗（registry 會回報）。
  * href 要在呼叫端寫成 '/css/….css' 的字串常數：發行版建置會把這種字串換成帶雜湊的檔名。
- * @param {string} href @param {Document | undefined} [doc]
+ * @param {string} href @param {Document} doc
  */
-export function ensureStylesheet(href, doc = globalThis.document) {
-  if (typeof doc?.querySelector !== 'function' || doc.querySelector(`link[href="${href}"]`)) return;
+export function ensureStylesheet(href, doc) {
+  if (doc.querySelector(`link[href="${href}"]`)) return;
   const link = doc.createElement('link');
   link.rel = 'stylesheet';
   link.href = href;
-  doc.head?.append(link);
+  doc.head.append(link);
 }

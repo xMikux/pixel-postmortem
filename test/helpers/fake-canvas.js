@@ -56,3 +56,29 @@ export function fakeCanvas({ width = 1280, height = 720, font = '10px sans-serif
   });
   return { g: /** @type {any} */ (g), texts };
 }
+
+/** 嚴格版支援的方法：特效引擎與牆牌用到的那幾個。沒列的（strokeRect、拼錯的 fillRekt）一呼叫就拋錯。 */
+const STRICT_METHODS = [
+  'save', 'restore', 'setTransform', 'beginPath', 'moveTo', 'lineTo', 'clearRect', 'fillRect', 'stroke',
+  'fillText', 'measureText', 'createRadialGradient', 'createLinearGradient',
+];
+
+/**
+ * 跟 fakeCanvas 一樣，但只認 STRICT_METHODS（或 methods）：呼叫沒列出的方法或讀到沒定義的屬性會拋錯。
+ * 要偵測「多畫了不該畫的東西」的測試用這個，不要用寬鬆版。
+ * @param {Parameters<typeof fakeCanvas>[0] & { methods?: string[] }} [o] methods 換掉預設的支援清單
+ */
+export function strictFakeCanvas({ methods = STRICT_METHODS, ...o } = {}) {
+  const { g, texts } = fakeCanvas(o);
+  const allowed = new Set(methods);
+  const plain = new Set(['canvas', 'font', 'fillStyle', 'strokeStyle', 'globalAlpha', 'globalCompositeOperation', 'lineWidth', 'calls',
+    'textAlign', 'textBaseline', 'lineCap', 'lineJoin', 'imageSmoothingEnabled']);
+  const strict = new Proxy({}, {
+    get(_, key) {
+      if (typeof key === 'string' && !allowed.has(key) && !plain.has(key)) throw new Error(`假畫布不支援 ${key}`);
+      return g[key];
+    },
+    set(_, key, value) { g[key] = value; return true; },
+  });
+  return { g: /** @type {any} */ (strict), texts };
+}
