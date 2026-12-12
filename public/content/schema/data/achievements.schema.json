@@ -22,7 +22,8 @@
           "platinum": {"type": "boolean"},
           "room": {"type": "string"},
           "dragon": {"type": "boolean"},
-          "progress": {"type": "string"}
+          "progress": {"type": "string"},
+          "once": {"type": "boolean", "description": "鎖定時提示這個成就在每輪遊戲只有一次機會。"}
         }
       }
     }

@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { lookup } from '../../public/js/engine/i18n.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { cleanExt, parseSave, serializeSave } from '../../public/js/game/save.js';
 import achievements, {
-  addUnlock, autoUnlocks, cleanUnlocked, KEEP_KEY, mergeUnlocked, readKeep, unlock,
+  addUnlock, autoUnlocks, cleanUnlocked, KEEP_KEY, mergeUnlocked, openAchievements, readKeep, unlock,
   unlockedOf, writeKeep,
 } from '../../public/js/game/features/achievements.js';
 import { lastBuilt, parseCombo, readDefense, wallsDone } from '../../public/js/game/defense-progress.js';
 import { content, dicts } from '../helpers/content.js';
 import { memoryStorage } from '../helpers/storage.js';
+
+const ONCE_IDS = ['causes-october', 'causes-perfect', 'defend-first', 'fast-run', 'lobby-homework', 'mgmt-note', 'proddb-clean'];
 
 function fakeCtx({ save = {}, storage = memoryStorage() } = {}) {
   let current = { lang: 'zh-TW', scene: 'lobby', pos: null, inspected: [], kind: 'robot', name: '', cards: [], ...save };
@@ -43,6 +45,45 @@ describe('成就清單', () => {
         expect(lookup(dicts.en, key), `en ${key}`).toBeTypeOf('string');
       }
     }
+  });
+
+  it('只有七個指定成就標為一次性', () => {
+    const marked = content.achievements.filter((a) => a.once).map((a) => a.id).sort();
+    expect(marked).toEqual(ONCE_IDS);
+  });
+});
+
+describe('成就面板的一次性提示', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['zh-TW', 'en'])('%s：只在標記成就鎖定時顯示提示', (lang) => {
+    vi.stubGlobal('document', {
+      createElement: () => ({
+        children: [], dataset: {},
+        append(...nodes) { this.children.push(...nodes); },
+        setAttribute() {},
+        addEventListener() {},
+      }),
+    });
+    const ctx = fakeCtx({ save: { lang } });
+    ctx.t = createI18n(dicts, lang).t;
+    const showPanel = vi.fn();
+    ctx.sheet = { showPanel };
+
+    function hints() {
+      openAchievements(ctx);
+      const { nodes } = showPanel.mock.lastCall[0];
+      return nodes.flatMap((section) => section.children).flatMap((item) => {
+        const line = item.children.find((node) => node.className === 'ach-text')?.children
+          .find((node) => node.className === 'ach-once');
+        return line ? [{ id: item.dataset.ach, text: line.textContent }] : [];
+      }).sort((a, b) => a.id.localeCompare(b.id));
+    }
+
+    expect(lookup(dicts[lang], 'ach.once')).toBeTypeOf('string');
+    expect(hints()).toEqual(ONCE_IDS.map((id) => ({ id, text: ctx.t('ach.once') })));
+    ctx.setFeatureData('achievements', Object.fromEntries(ONCE_IDS.map((id) => [id, 1])));
+    expect(hints()).toEqual([]);
   });
 });
 

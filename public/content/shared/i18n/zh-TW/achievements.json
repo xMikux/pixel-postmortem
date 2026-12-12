@@ -4,6 +4,7 @@
     "title": "成就",
     "count": "解開了 {n} / {total} 個",
     "locked": "？？？",
+    "once": "只有一次機會：錯過要從頭開始。",
     "toast": "解開成就：{name}",
     "fastRun": {"title": "跟那天一樣快", "body": "17 分鐘內從頭走到謝幕。"},
     "allCombos": {"title": "二十種組合", "body": "「換你防守」的 20 種防線組合都試過。"},

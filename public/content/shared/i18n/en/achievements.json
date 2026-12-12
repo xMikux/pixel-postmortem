@@ -4,6 +4,7 @@
     "title": "Achievements",
     "count": "{n} / {total} unlocked",
     "locked": "???",
+    "once": "One chance only: if you miss it, you have to start over.",
     "toast": "Achievement unlocked: {name}",
     "fastRun": {"title": "Just as fast as that day", "body": "Reached the credits within 17 minutes of starting."},
     "allCombos": {"title": "20 combos", "body": "Tried all 20 defense combinations in Your Turn to Defend."},

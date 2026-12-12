@@ -213,7 +213,7 @@ export function tryPlace(ctx, n, cardId) {
   const lines = [t('causes.wrong', { card: cardTitle(ctx, cardId), title: causeTitle(ctx, n) })];
   if (res.other === null) lines.push(t('causes.wrongNone'));
   else lines.push(t('causes.otherHint', { title: causeTitle(ctx, /** @type {number} */ (res.other)) }));
-  lines.push(`${t(`scene.causes.cause${n}.hint`)}${t('causes.noPenalty')}`);
+  lines.push(`${t(`scene.causes.cause${n}.hint`)} ${t('causes.noPenalty')}`);
   ctx.say(lines, label);
 }
 

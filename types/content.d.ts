@@ -751,6 +751,10 @@ export interface AchievementsData {
     room?: string;
     dragon?: boolean;
     progress?: string;
+    /**
+     * 鎖定時提示這個成就在每輪遊戲只有一次機會。
+     */
+    once?: boolean;
   }[];
 }
 /**
