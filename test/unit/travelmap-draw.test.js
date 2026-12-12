@@ -101,6 +101,30 @@ function makeCtx({ inspected = [], cards = [], reduced = false } = {}) {
 }
 
 /**
+ * 過場中途的一個動作：轉向（視窗寬高對調）、點一下地圖、按跳過鈕，或按一個鍵（記下有沒有被攔下來）。
+ * @param {string} what @param {{ w: number, h: number }} scene @param {FakeEl} view @param {any[]} records
+ */
+function fire(what, scene, view, records) {
+  if (what === 'resize') {
+    globalThis.innerWidth = scene.h;
+    globalThis.innerHeight = scene.w;
+    for (const fn of win.listeners.resize ?? []) fn();
+  } else if (what === 'pointer') {
+    for (const fn of view.listeners.pointerdown ?? []) fn({ preventDefault() {} });
+  } else if (what === 'button') {
+    for (const fn of view.children[2].children[1].listeners.click ?? []) fn();
+  } else {
+    const key = { code: what, key: what === 'Space' ? ' ' : what, repeat: false, ctrlKey: false, metaKey: false, altKey: false };
+    let stopped = false;
+    let prevented = false;
+    for (const fn of win.listeners.keydown ?? []) {
+      fn({ ...key, preventDefault() { prevented = true; }, stopImmediatePropagation() { stopped = true; } });
+    }
+    records.push({ label: `key ${what}`, prevented, stopped });
+  }
+}
+
+/**
  * 播一場過場，每 step 毫秒一幀，回傳整段的記錄。events 的 at 是從過場開始算的毫秒。
  * @param {{ from: string, to: string, w: number, h: number, dpr: number, reduced?: boolean, inspected?: string[], cards?: string[],
  *   step?: number, events?: { at: number, do: string }[] }} scene
@@ -131,23 +155,7 @@ async function playScene(scene) {
     win.clock += scene.step ?? 40;
     for (const event of events.filter((e) => e.at <= win.clock - 1000)) {
       events.splice(events.indexOf(event), 1);
-      if (event.do === 'resize') {
-        globalThis.innerWidth = scene.h;
-        globalThis.innerHeight = scene.w;
-        for (const fn of win.listeners.resize ?? []) fn();
-      } else if (event.do === 'pointer') {
-        for (const fn of view.listeners.pointerdown ?? []) fn({ preventDefault() {} });
-      } else if (event.do === 'button') {
-        for (const fn of view.children[2].children[1].listeners.click ?? []) fn();
-      } else {
-        const key = { code: event.do, key: event.do === 'Space' ? ' ' : event.do, repeat: false, ctrlKey: false, metaKey: false, altKey: false };
-        let stopped = false;
-        let prevented = false;
-        for (const fn of win.listeners.keydown ?? []) {
-          fn({ ...key, preventDefault() { prevented = true; }, stopImmediatePropagation() { stopped = true; } });
-        }
-        records.push({ label: `key ${event.do}`, prevented, stopped });
-      }
+      fire(event.do, scene, view, records);
     }
     const tick = win.frame;
     win.frame = null;
