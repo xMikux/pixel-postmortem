@@ -1,12 +1,12 @@
 // @ts-check
 // 功能模組：重播。調查紀錄碎片 → 操作半透明的影子玩一段小遊戲 → 過關拿證據卡。
 // 規則（純函式）在 ../replay.js；這裡只負責接上遊戲：換物件、凍結、HUD、勝負之後的對話與卡。
-/** @import { Ctx, DrawView, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { Ctx, DrawView, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { createReplay, replayAct, replayGoal, replayTick, timeLeft } from '../replay.js';
+import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from '../replay.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
-import { $ } from '../../engine/dom.js';
+import { $, el } from '../../engine/dom.js';
 
 const WIN_PAUSE_MS = 900;
 /** 重播裡兩則 toast 至少隔多久：畫面一次只顯示一則，同時來的兩則（例如共享叢集第 4 則教學和「查得夠多了」）排隊輪流出現。 */
@@ -47,6 +47,30 @@ function clearToastQueue() {
   toastQueue.freeAt = 0;
 }
 
+/** 鏡頭與場地都用世界座標，縮放或轉向時跟著實際可見範圍判斷。
+ * @param {ReplayState} state @param {Pick<DrawView, 'camX' | 'camY' | 'viewW' | 'viewH'>} view */
+function needsScanMap(state, { camX, camY, viewW, viewH }) {
+  return state.kind === 'scan' && state.status === 'playing' && state.def.zones?.some(({ rect: [x, y, w, h] }) =>
+    x < camX || x + w > camX + viewW || y < camY || y + h > camY + viewH);
+}
+
+/** @param {ReplayState} state @param {[number, number]} pos @param {DrawView} view */
+function updateScanMap(state, pos, view) {
+  const map = $('hud-scan');
+  const hidden = !needsScanMap(state, view);
+  if (map.hidden !== hidden) map.hidden = hidden;
+  const zones = state.def.zones;
+  if (hidden || !zones) return;
+  if (map.children.length !== zones.length) map.replaceChildren(...zones.map(() => el('span')));
+  const here = zoneAt(state.def, pos);
+  zones.forEach(({ id }, index) => {
+    const red = state.scans.some((scan) => scan.zone === id && scan.fireAt > view.now);
+    const cell = map.children[index];
+    const classes = `${red ? 'is-red' : ''} ${here === id ? 'is-here' : ''}`.trim();
+    if (cell.className !== classes) cell.className = classes;
+  });
+}
+
 /** @param {Ctx} ctx @param {string} room @param {boolean} [retry] */
 function startReplay(ctx, room, retry = false) {
   const { content, game } = ctx;
@@ -70,6 +94,7 @@ function startReplay(ctx, room, retry = false) {
 
 function hideHud() {
   $('replay-hud').hidden = true;
+  $('hud-scan').hidden = true;
   $('hud-time').textContent = '';
   /** @type {HTMLButtonElement} */ ($('hud-quit')).disabled = false;
 }
@@ -257,10 +282,12 @@ export default defineFeature({
     return { ...opts, replay: rp.state, kind: ghost.kind, playerAlpha: ghost.alpha, name: '' };
   },
 
-  /** 上方的重播 HUD：目標與倒數。 @param {Ctx} ctx @param {CanvasRenderingContext2D} _g @param {{ now: number }} view */
-  drawOverlay(ctx, _g, { now }) {
+  /** 上方的重播 HUD：目標、倒數與掃描縮圖。 @param {Ctx} ctx @param {CanvasRenderingContext2D} _g @param {DrawView} view */
+  drawOverlay(ctx, _g, view) {
     const rp = ctx.game.replay;
     if (!rp) return;
+    const { now } = view;
+    if (rp.state.kind === 'scan') updateScanMap(rp.state, ctx.game.player.pos, view);
     const goal = replayGoal(rp.state, now);
     const goalEl = $('hud-goal');
     const goalText = ctx.t(goal.key, goal.vars);
