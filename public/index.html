@@ -75,11 +75,12 @@
       <div class="title-actions">
         <button type="button" id="btn-continue" class="px-btn" hidden></button>
         <button type="button" id="btn-start" class="px-btn"></button>
-        <!-- 次要按鈕排一列（窄的時候自己換行）：設定、成就（features/achievements.js 插在「關於」前面）、關於。
+        <!-- 次要按鈕排一列（窄的時候自己換行）：設定、成就（features/achievements.js 插在「關於」前面）、關於、意見回饋。
              設定打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋借來的音量面板） -->
         <div class="title-more">
           <button type="button" id="btn-settings" class="plain-btn" aria-haspopup="dialog"></button>
           <button type="button" id="btn-about" class="plain-btn"></button>
+          <a id="title-feedback" class="plain-btn" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden></a>
         </div>
       </div>
       <div id="about" hidden>
@@ -97,7 +98,6 @@
           <img src="/simple-analytics-badge.svg" width="168" height="40" alt="Simple Analytics">
         </a>
         <a id="title-source" class="title-source" target="_blank" rel="noopener noreferrer" hidden></a>
-        <a id="title-feedback" class="title-source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden></a>
       </footer>
     </div>
   </section>

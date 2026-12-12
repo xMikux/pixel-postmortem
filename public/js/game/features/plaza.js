@@ -421,16 +421,11 @@ function showCredits(ctx) {
     assets.append(item);
   }
   nodes.push(assets, el('p', 'sheet-note', t('plaza.credits.musicNote')), el('p', 'credits-thanks', t('plaza.credits.thanks')));
-  const row = el('p', 'credits-assets');
-  const feedback = el('a');
+  const feedback = el('a', 'plain-btn');
   const stopFeedback = renderFeedbackLink(feedback, ctx.content.credits?.feedback, ctx.i18n, (focused) => {
     if (focused) $('sheet-foot').querySelector('button')?.focus();
-    row.remove();
+    feedback.remove();
   });
-  if (!feedback.hidden) {
-    row.append(feedback);
-    nodes.push(row);
-  }
   const end = () => {
     if (!first) return;
     ctx.markInspected(FINALE, SANCTUM);
@@ -443,7 +438,7 @@ function showCredits(ctx) {
   };
   ctx.sheet.showPanel({
     kind: 'credits', title: t('plaza.credits.title'), className: 'plaza-credits', nodes,
-    buttons: [{ label: t('plaza.credits.back'), onClick: end }], onRemoved: stopFeedback,
+    footLink: feedback, buttons: [{ label: t('plaza.credits.back'), onClick: end }], onRemoved: stopFeedback,
   });
 }
 

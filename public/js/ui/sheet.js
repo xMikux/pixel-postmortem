@@ -130,7 +130,7 @@ export function createSheet(i18n, content) {
    * 都沒有才留 ✕ 當唯一出口。每次加底下按鈕時自動算。
    */
   function syncExit() {
-    closeBtn.hidden = foot.children.length > 0 || bodyExit;
+    closeBtn.hidden = bodyExit || [...foot.children].some((node) => node.tagName === 'BUTTON');
   }
 
   /** @param {string} label @param {() => void} onClick @param {boolean} [primary] */
@@ -212,12 +212,13 @@ export function createSheet(i18n, content) {
      * Esc、點外面＝「最安全的那個出口」：只有一顆按鈕時就是它；有好幾顆時是標了 `escape` 的那顆
      * （沒標而給了 onClose 就是 onClose）。所以一定要完成的動作（收進背包、繼續）不會被 Esc 跳過。
      * 按鈕被按下或面板被關掉時先關面板，再執行該做的事；第一個按鈕拿到焦點。
+     * footLink：在按鈕前放入可見的連結，保留原生導覽與 Tab 順序，不關面板，也不當作出口或預設動作。
      * onRemoved：面板不管怎麼離開（Esc、按鈕、close() 直接收掉、被別的面板取代）都會叫一次。
      * @param {{ kind: string, title: string, nodes: Node[], className?: string,
      *   buttons?: { label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[], onClose?: () => void,
-     *   onRemoved?: () => void }} opts
+     *   footLink?: HTMLAnchorElement, onRemoved?: () => void }} opts
      */
-    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], onClose, onRemoved: leave }) {
+    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], footLink, onClose, onRemoved: leave }) {
       open(name, heading);
       onRemoved = leave ?? null;
       const wrap = el('div', `sheet-panel-body ${className}`.trim());
@@ -229,6 +230,10 @@ export function createSheet(i18n, content) {
       };
       const escape = buttons.find((b) => b.escape) ?? (buttons.length === 1 ? buttons[0] : undefined);
       onDismiss = done(escape ? escape.onClick : onClose);
+      if (footLink && !footLink.hidden) {
+        foot.hidden = false;
+        foot.append(footLink);
+      }
       const made = buttons.map((b) => button(b.label, done(b.onClick), b.primary ?? true));
       syncExit();
       if (made[0]) focusDefault(made[0]);

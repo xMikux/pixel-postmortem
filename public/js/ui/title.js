@@ -210,7 +210,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     renderSourceLink(/** @type {HTMLAnchorElement} */ ($('title-source')), null, sourceUrl, t('title.source'));
     stopFeedback?.();
     stopFeedback = renderFeedbackLink(/** @type {HTMLAnchorElement} */ ($('title-feedback')), feedback, i18n, (focused) => {
-      if (focused) $($('title-source').hidden ? 'btn-settings' : 'title-source').focus();
+      if (focused) $($('btn-about').hidden ? 'btn-settings' : 'btn-about').focus();
     });
     $('btn-about-back').textContent = t('title.back');
     renderNotice();

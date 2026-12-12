@@ -32,6 +32,8 @@ const textOf = (node) => (typeof node === 'string' ? node : node.childNodes.map(
 /** 很小的選擇器：`#id`、`.class`、`[attr="v"]`、`[data-x="v"]`、標籤名，可以接在一起（不支援子孫選擇）。 @param {any} node @param {string} sel */
 function matches(node, sel) {
   if (typeof node === 'string') return false;
+  if (sel === 'a[href]') return node.tagName === 'A' && node.getAttribute('href') !== null;
+  if (sel === 'button:not([disabled])') return node.tagName === 'BUTTON' && !node.disabled;
   for (const [, kind, name, value] of sel.matchAll(/([#.]?)([\w-]+)(?:="([^"]*)"\])?/g)) {
     if (kind === '#' && node.id !== name) return false;
     if (kind === '.' && !String(node.className).split(' ').includes(name)) return false;

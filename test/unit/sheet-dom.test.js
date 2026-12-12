@@ -98,6 +98,44 @@ describe('直接觸碰畫布開啟面板的保護', () => {
 });
 
 describe('面板的 DOM', () => {
+  it('底部連結加入 Tab 循環，預設動作與 Esc 仍是原本的按鈕', () => {
+    const sheet = sheetOf();
+    const foot = doc.getElementById('sheet-foot');
+    const footLink = doc.createElement('a');
+    footLink.href = 'https://example.org/';
+    const back = vi.fn();
+    const open = () => sheet.showPanel({ kind: 'demo', title: '', nodes: [], footLink, buttons: [{ label: '返回', onClick: back }] });
+    open();
+    const button = foot.querySelector('button');
+    expect(foot.children).toEqual([footLink, button]);
+    expect(doc.getElementById('sheet-close').hidden).toBe(true);
+    expect(doc.activeElement).toBe(button);
+    // 假 DOM 沒有瀏覽器內建的 tabIndex。
+    button.tabIndex = footLink.tabIndex = 0;
+    const tab = (/** @type {boolean} */ shiftKey) => doc.listeners.keydown[0]({ key: 'Tab', shiftKey, preventDefault() {} });
+    tab(false);
+    expect(doc.activeElement).toBe(footLink);
+    tab(true);
+    expect(doc.activeElement).toBe(button);
+    sheet.dismiss();
+    expect(back).toHaveBeenCalledOnce();
+    open();
+    expect(sheet.activateDefault()).toBe(true);
+    expect(back).toHaveBeenCalledTimes(2);
+  });
+
+  it('底部只有連結時仍保留右上關閉鈕', () => {
+    const sheet = sheetOf();
+    const footLink = doc.createElement('a');
+    footLink.href = 'https://example.org/';
+    sheet.showPanel({ kind: 'demo', title: '', nodes: [], footLink });
+    const close = doc.getElementById('sheet-close');
+    expect(doc.getElementById('sheet-foot').hidden).toBe(false);
+    expect(close.hidden).toBe(false);
+    expect(doc.activeElement).toBe(close);
+    expect(sheet.activateDefault()).toBe(false);
+  });
+
   it('拿到兩張證據卡：一張一張看，收完執行 then', () => {
     const sheet = sheetOf();
     const then = vi.fn();

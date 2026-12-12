@@ -20,6 +20,7 @@ button:disabled { cursor: default; }
   font-size: 16px;
 }
 .plain-btn:hover { background: var(--navy); }
+a.plain-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* ── 標題畫面 ── */
 #title {
@@ -81,8 +82,8 @@ button:disabled { cursor: default; }
 }
 .title-credit > * { max-width: 100%; box-shadow: 0 0 0 2px var(--steel); }
 .title-credit img { display: block; max-width: 100%; height: auto; }
-/* 原始碼與意見回饋：徽章底下的小字，不加框 */
-.title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; }
+/* 原始碼連結：徽章底下一行小字，不加框 */
+.title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; white-space: nowrap; }
 .title-credit > .title-source:hover { color: var(--paper); }
 #about-source a { color: var(--gold); }
 
@@ -513,9 +514,9 @@ button:disabled { cursor: default; }
 #sheet .music-hint { display: none; }
 
 /* ── 標題畫面的「設定」：音量與特效都在設定面板裡（跟遊戲中選單同一個），標題上不放 ── */
-/* 次要按鈕（設定、成就、關於）排一列，放不下就換行；有「繼續」時 720 高的螢幕也不用捲動 */
+/* 次要按鈕排一列，放不下就換行 */
 .title-more { display: flex; flex-wrap: wrap; gap: 8px; }
-.title-more > button { flex: 1 1 0; min-width: max-content; }
+.title-more > .plain-btn { flex: 1 1 0; min-width: max-content; }
 
 /* ── 手機橫放的標題畫面（矮的橫向畫面）：面板分兩欄，不用捲動就看得到「開始」──
    左欄：標題、副標、語言、開始／繼續與次要按鈕；右欄：角色與暱稱。「關於」打開時橫跨兩欄放在最下面。 */
@@ -540,7 +541,7 @@ button:disabled { cursor: default; }
   .kind-btn { min-height: 42px; }
   .title-actions { grid-column: 1; grid-row: 5; gap: 8px; }
   .title-actions .px-btn { min-height: 44px; font-size: 20px; }
-  .title-more > button { min-height: 38px; }
+  .title-more > .plain-btn { min-height: 38px; }
   #loading { grid-column: 2; grid-row: 5; align-self: end; justify-self: end; }
   #about { grid-column: 1 / -1; grid-row: 6; }
   .title-credit { grid-column: 1 / -1; grid-row: 7; }
@@ -555,5 +556,6 @@ button:disabled { cursor: default; }
   #title-name { font-size: 34px; }
   #kind-grid { gap: 4px; }
   #sheet .menu-fx .fx-btn { padding: 0; font-size: 14px; }
+  #sheet-foot a.plain-btn + .px-btn { padding: 0 12px; font-size: 16px; }
   .title-actions .px-btn { min-height: 52px; font-size: 22px; }
 }
