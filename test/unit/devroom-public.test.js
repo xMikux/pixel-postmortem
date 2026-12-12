@@ -43,10 +43,9 @@ describe('告示板：公開版那一面', () => {
   it('boardMilestones：making.json 的里程碑在前，另加的段落接在後面，不重複', () => {
     const all = R.boardMilestones(making.milestones, room.boardSegments);
     expect(all.slice(0, making.milestones.length)).toEqual(making.milestones);
-    // 12/9 晚起的三段 making.json 已經有了，告示板另加的同 id 段落不再重複；making.json 還沒有的「收尾與公開」接在最後
-    expect(making.milestones.slice(-3).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch']);
-    const extra = making.milestones.some((m) => m.id === 'wrapup') ? [] : ['wrapup'];
-    expect(all.map((m) => m.id)).toEqual([...making.milestones.map((m) => m.id), ...extra]);
+    // 12/9 晚起的段落 making.json 都有了（12/12 起連告示板的「收尾」wrapup 也在，後面再接公開前的四段），告示板另加的同 id 段落不再重複
+    expect(making.milestones.slice(-8).map((m) => m.id)).toEqual(['playtest', 'prelaunch', 'launch', 'wrapup', 'tidy', 'review', 'fixes', 'final']);
+    expect(all.map((m) => m.id)).toEqual(making.milestones.map((m) => m.id));
     expect(R.boardMilestones(making.milestones, [making.milestones[0]])).toHaveLength(making.milestones.length);
     expect(R.boardMilestones(null, undefined)).toEqual([]);
   });
@@ -59,7 +58,7 @@ describe('告示板：公開版那一面', () => {
     expect(faces.map(count)).toEqual([25, 55]);
     const displayed = faces.flatMap((face) => face.groups.flatMap((i) => groups[i].nodes));
     expect(displayed.map((n) => n.id)).toEqual(room.timeline.map((n) => n.id));
-    expect(faces[1].groups.map((i) => groups[i].id).slice(-4)).toEqual(['playtest', 'prelaunch', 'launch', 'wrapup']);
+    expect(faces[1].groups.map((i) => groups[i].id).slice(-8)).toEqual(['playtest', 'prelaunch', 'launch', 'wrapup', 'tidy', 'review', 'fixes', 'final']);
     // 沒有階段資料：一面全部
     expect(R.timelineFaces(groups, [])).toEqual([{ id: null, groups: groups.map((_, i) => i) }]);
   });

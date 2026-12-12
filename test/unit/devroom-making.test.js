@@ -221,25 +221,25 @@ describe('PixelLab 實付費用', () => {
     expect(formatUsd(data.cost.art.total)).toBe(formatUsd(making.costUsd.all + 12.6));
   });
 
-  it('PixelLab 次數是帳號上的生成次數：1,915 次付費 + 40 次試用 = 1,955（12/11 查帳），附查詢日期；畫面與謊言的真相都這樣寫', () => {
-    expect(making.counts.pixellabGenerations).toBe(1955);
+  it('PixelLab 次數是帳號上的生成次數：1,925 次付費 + 40 次試用 = 1,965（12/12 查帳），附查詢日期；畫面與謊言的真相都這樣寫', () => {
+    expect(making.counts.pixellabGenerations).toBe(1965);
     expect(making.counts.pixellabTrial).toBe(40);
-    expect(making.counts.pixellabGenerations - making.counts.pixellabTrial).toBe(1915);
-    expect(making.counts.pixellabChecked).toBe('2026-12-11');
+    expect(making.counts.pixellabGenerations - making.counts.pixellabTrial).toBe(1925);
+    expect(making.counts.pixellabChecked).toBe('2026-12-12');
     expect(making.counts).not.toHaveProperty('pixellabCalls'); // 舊的 384 是「對話裡呼叫工具的次數」，不是生成次數
     for (const phase of making.phases) expect(phase).not.toHaveProperty('pixellabCalls');
     for (const lang of LANGS) {
       const { t } = createI18n(dicts, lang);
       const shown = renderScreen({ making, devroom: { making: { showCost: true } } }, 2, lang);
-      expect(shown.text, lang).toContain('1,955');
-      expect(shown.text, lang).toContain('2026-12-11');
+      expect(shown.text, lang).toContain('1,965');
+      expect(shown.text, lang).toContain('2026-12-12');
       expect(shown.text, lang).not.toContain('384');
       expect(t('making.notes.pixellab'), lang).not.toMatch(/呼叫|tool calls/);
       expect(t('making.notes.pixellab'), lang).toContain('40');
-      expect(t('devroom.lie.hand-drawn.truth', { calls: '1,955' }), lang).toMatch(/1,955.*(試用|trial)/);
+      expect(t('devroom.lie.hand-drawn.truth', { calls: '1,965' }), lang).toMatch(/1,965.*(試用|trial)/);
     }
     const first = renderScreen({ making, devroom: { making: { showCost: false } } }, 0, 'zh-TW');
-    expect(first.text).toContain('1,955');
+    expect(first.text).toContain('1,965');
   });
 
   it('沒給 allWithArt 就自己加：預估 + 實付', () => {
@@ -400,10 +400,11 @@ describe('製作者投入：兩個階段都算，兩個版本各自的時間＝A
     expect(Math.abs(sum('agentHours') - making.time.agentHours)).toBeLessThanOrEqual(0.1 + 1e-9);
     expect(Math.abs(sum('makerHours') - maker.totalHours)).toBeLessThanOrEqual(0.1 + 1e-9);
     expect(Math.abs(sum('totalHours') - data.totals.totalHours)).toBeLessThanOrEqual(0.1 + 1e-9);
-    // 目前的數字：Agent 127.3、製作者投入 93.7
-    expect(making.time.agentHours).toBe(127.3);
-    expect(maker.totalHours).toBe(93.7);
-    expect(data.versionTimes.map((v) => [v.id, v.agentHours, v.makerHours])).toEqual([['staged', 64.2, 56.7], ['public', 63.1, 37]]);
+    // 多人版的數字已經定了（Agent 64.2、製作者投入 56.7）；單人版跟著 making.json 的 time.public，只會比 12/11 那次（63.1、37）多
+    expect(data.versionTimes.map((v) => [v.id, v.agentHours, v.makerHours]))
+      .toEqual([['staged', 64.2, 56.7], ['public', making.time.public.agentHours, making.time.public.makerHours]]);
+    expect(making.time.public.agentHours).toBeGreaterThan(63.1);
+    expect(making.time.public.makerHours).toBeGreaterThan(37);
   });
 
   it('沒給合計就自己加；單人版沒給 makerHours 就用 time.maker 的單人版階段', () => {

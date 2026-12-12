@@ -1608,7 +1608,12 @@
       "integrate": "Integration and records",
       "playtest": "Playtest feedback and fixes",
       "prelaunch": "Getting ready to launch",
-      "launch": "After launch"
+      "launch": "After launch",
+      "wrapup": "Wrapping up: a letter to players, the lanterns, and faster loading",
+      "tidy": "Code cleanup and lint",
+      "review": "Pre-release review: history, code, and a full playthrough",
+      "fixes": "Fixes after the review, and a final check: mis-taps, saves, the scan minimap",
+      "final": "One last pass before going public: docs, licenses, and the making stats"
     },
     "model": {
       "fable52": "Claude Fable 5.2",
@@ -1620,6 +1625,7 @@
       "haiku55": "Claude Haiku 5.5",
       "other": "Other models",
       "gpt62sol": "GPT-6.2 Sol (Codex)",
+      "gpt63astra": "GPT-6.3 Astra (Codex)",
       "gemini4neon": "Gemini 4 Neon (Antigravity)"
     },
     "agent": {

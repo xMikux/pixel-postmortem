@@ -2,23 +2,23 @@
   "$schema": "../../schema/data/making.schema.json",
   "making": {
     "version": 1,
-    "updated": "2026-12-11",
+    "updated": "2026-12-12",
     "timezone": "Asia/Taipei",
     "calendar": {
       "start": "2026-12-05",
-      "end": "2026-12-11",
-      "days": 7,
-      "activeDays": 7
+      "end": "2026-12-12",
+      "days": 8,
+      "activeDays": 8
     },
     "time": {
-      "activeHours": 58.3,
-      "agentHours": 127.3,
+      "activeHours": 72.4,
+      "agentHours": 159.3,
       "gapMinutes": 15,
       "maker": {
         "estimated": true,
         "gapHours": 2.0,
         "readMinutes": 15,
-        "totalHours": 93.7,
+        "totalHours": 110.6,
         "phases": [
           {
             "id": "staged",
@@ -27,58 +27,58 @@
           },
           {
             "id": "public",
-            "hours": 37.0,
+            "hours": 53.9,
             "offlineHours": 0.0
           }
         ]
       },
       "public": {
-        "agentHours": 63.1,
-        "makerHours": 37.0,
-        "totalHours": 100.1,
+        "agentHours": 95.1,
+        "makerHours": 53.9,
+        "totalHours": 149.0,
         "makerEstimated": true
       }
     },
     "claude": {
-      "input": 33038,
-      "output": 14940080,
-      "cacheWrite": 46720383,
-      "cacheRead": 2776201026,
-      "total": 2837894527,
-      "costUsd": 1366.15,
+      "input": 42398,
+      "output": 18371544,
+      "cacheWrite": 57682639,
+      "cacheRead": 3539648960,
+      "total": 3615745541,
+      "costUsd": 1672.31,
       "byModel": [
         {
           "model": "claude-opus-5-5",
           "agent": "claude",
           "labelKey": "making.model.opus55",
-          "input": 23206,
-          "output": 9490387,
-          "cacheWrite": 29006494,
-          "cacheRead": 1980245164,
-          "total": 2018765251,
-          "costUsd": 817.57
+          "input": 30256,
+          "output": 12092808,
+          "cacheWrite": 36515883,
+          "cacheRead": 2593383514,
+          "total": 2642022461,
+          "costUsd": 1052.35
         },
         {
           "model": "gpt-6.2-sol",
           "agent": "codex",
           "labelKey": "making.model.gpt62sol",
-          "input": 8711662,
-          "output": 2204363,
+          "input": 10829755,
+          "output": 2540450,
           "cacheWrite": 0,
-          "cacheRead": 784932736,
-          "total": 795848761,
-          "costUsd": 302.84
+          "cacheRead": 844772352,
+          "total": 858142557,
+          "costUsd": 330.0
         },
         {
           "model": "claude-fable-5-2",
           "agent": "claude",
           "labelKey": "making.model.fable52",
-          "input": 7480,
-          "output": 4423659,
-          "cacheWrite": 14068789,
-          "cacheRead": 653394684,
-          "total": 671894612,
-          "costUsd": 510.9
+          "input": 8062,
+          "output": 4783277,
+          "cacheWrite": 15708923,
+          "cacheRead": 696544700,
+          "total": 717044962,
+          "costUsd": 560.16
         },
         {
           "model": "gemini-4-neon",
@@ -95,39 +95,51 @@
           "model": "claude-sonnet-5-5",
           "agent": "claude",
           "labelKey": "making.model.sonnet55",
-          "input": 2348,
-          "output": 1023546,
-          "cacheWrite": 3624923,
-          "cacheRead": 142556849,
-          "total": 147207666,
-          "costUsd": 37.67
+          "input": 4068,
+          "output": 1481520,
+          "cacheWrite": 5308800,
+          "cacheRead": 249482060,
+          "total": 256276448,
+          "costUsd": 59.68
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "agent": "codex",
+          "labelKey": "making.model.gpt63astra",
+          "input": 688023,
+          "output": 96188,
+          "cacheWrite": 0,
+          "cacheRead": 32962432,
+          "total": 33746643,
+          "costUsd": 45.07
         },
         {
           "model": "claude-haiku-5-5",
           "agent": "claude",
           "labelKey": "making.model.haiku55",
-          "input": 4,
-          "output": 2488,
-          "cacheWrite": 20177,
-          "cacheRead": 4329,
-          "total": 26998,
-          "costUsd": 0.0
+          "input": 12,
+          "output": 13939,
+          "cacheWrite": 149033,
+          "cacheRead": 238686,
+          "total": 401670,
+          "costUsd": 0.12
         }
       ]
     },
-    "tokensAllAgents": 3919339171,
+    "tokensAllAgents": 4793230624,
     "otherAgents": [
       {
         "id": "codex",
         "labelKey": "making.agent.codex",
-        "sessions": 38,
-        "total": 795848761,
-        "input": 8711662,
-        "output": 2204363,
-        "cacheRead": 784932736,
-        "costUsd": 302.84,
+        "sessions": 61,
+        "total": 891889200,
+        "input": 11517778,
+        "output": 2636638,
+        "cacheRead": 877734784,
+        "costUsd": 375.08,
         "models": [
-          "gpt-6.2-sol"
+          "gpt-6.2-sol",
+          "gpt-6.3-astra"
         ]
       },
       {
@@ -145,15 +157,15 @@
       }
     ],
     "costUsd": {
-      "claude": 1366.15,
-      "codex": 302.84,
+      "claude": 1672.31,
+      "codex": 375.08,
       "gemini": 111.74,
-      "all": 1780.74,
+      "all": 2159.14,
       "pixellab": 12.6,
       "actual": [
         "pixellab"
       ],
-      "allWithArt": 1793.34
+      "allWithArt": 2171.74
     },
     "pricing": {
       "checked": "2026-12-09",
@@ -166,13 +178,13 @@
       }
     },
     "counts": {
-      "sessions": 223,
-      "subagents": 22,
-      "workers": 275,
-      "commits": 185,
-      "pixellabGenerations": 1955,
+      "sessions": 294,
+      "subagents": 23,
+      "workers": 347,
+      "commits": 307,
+      "pixellabGenerations": 1965,
       "pixellabTrial": 40,
-      "pixellabChecked": "2026-12-11"
+      "pixellabChecked": "2026-12-12"
     },
     "phases": [
       {
@@ -268,68 +280,90 @@
         "id": "public",
         "labelKey": "making.phase.public",
         "start": "2026-12-09",
-        "end": "2026-12-11",
-        "days": 3,
-        "activeHours": 25.0,
-        "agentHours": 63.1,
+        "end": "2026-12-12",
+        "days": 4,
+        "activeHours": 39.1,
+        "agentHours": 95.1,
         "claude": {
-          "input": 22270,
-          "output": 9538803,
-          "cacheWrite": 28300418,
-          "cacheRead": 1927430745,
-          "total": 1965292236,
-          "costUsd": 803.78
+          "input": 31630,
+          "output": 12970267,
+          "cacheWrite": 39262674,
+          "cacheRead": 2690878679,
+          "total": 2743143250,
+          "costUsd": 1109.94
         },
         "byModel": [
           {
             "model": "claude-opus-5-5",
             "agent": "claude",
             "labelKey": "making.model.opus55",
-            "input": 19280,
-            "output": 7930917,
-            "cacheWrite": 23276090,
-            "cacheRead": 1711086215,
-            "total": 1742312502,
-            "costUsd": 687.12
+            "input": 26330,
+            "output": 10533338,
+            "cacheWrite": 30785479,
+            "cacheRead": 2324224565,
+            "total": 2365569712,
+            "costUsd": 921.9
           },
           {
             "model": "gpt-6.2-sol",
             "agent": "codex",
             "labelKey": "making.model.gpt62sol",
-            "input": 3815993,
-            "output": 818363,
+            "input": 5934086,
+            "output": 1154450,
             "cacheWrite": 0,
-            "cacheRead": 193272320,
-            "total": 197906676,
-            "costUsd": 73.57
+            "cacheRead": 253111936,
+            "total": 260200472,
+            "costUsd": 100.73
           },
           {
             "model": "claude-sonnet-5-5",
             "agent": "claude",
             "labelKey": "making.model.sonnet55",
-            "input": 1984,
-            "output": 845714,
-            "cacheWrite": 2781316,
-            "cacheRead": 124647413,
-            "total": 128276427,
-            "costUsd": 31.94
+            "input": 3704,
+            "output": 1303688,
+            "cacheWrite": 4465193,
+            "cacheRead": 231572624,
+            "total": 237345209,
+            "costUsd": 53.95
           },
           {
             "model": "claude-fable-5-2",
             "agent": "claude",
             "labelKey": "making.model.fable52",
-            "input": 1006,
-            "output": 762172,
-            "cacheWrite": 2243012,
-            "cacheRead": 91697117,
-            "total": 94703307,
-            "costUsd": 84.72
+            "input": 1588,
+            "output": 1121790,
+            "cacheWrite": 3883146,
+            "cacheRead": 134847133,
+            "total": 139853657,
+            "costUsd": 133.98
+          },
+          {
+            "model": "gpt-6.3-astra",
+            "agent": "codex",
+            "labelKey": "making.model.gpt63astra",
+            "input": 688023,
+            "output": 96188,
+            "cacheWrite": 0,
+            "cacheRead": 32962432,
+            "total": 33746643,
+            "costUsd": 45.07
+          },
+          {
+            "model": "claude-haiku-5-5",
+            "agent": "claude",
+            "labelKey": "making.model.haiku55",
+            "input": 8,
+            "output": 11451,
+            "cacheWrite": 128856,
+            "cacheRead": 234357,
+            "total": 374672,
+            "costUsd": 0.11
           }
         ],
-        "tokensAllAgents": 2163198912,
-        "costUsdAllAgents": 877.35,
-        "workers": 144,
-        "commits": 19
+        "tokensAllAgents": 3037090365,
+        "costUsdAllAgents": 1255.75,
+        "workers": 216,
+        "commits": 141
       }
     ],
     "milestones": [
@@ -678,20 +712,120 @@
         "phase": "public",
         "labelKey": "making.milestone.launch",
         "start": "2026-12-10 15:34",
-        "end": "2026-12-11 11:57",
-        "activeHours": 8.9,
-        "agentHours": 18.7,
-        "commits": 18,
+        "end": "2026-12-11 02:29",
+        "activeHours": 5.6,
+        "agentHours": 10.0,
+        "commits": 10,
         "claude": {
-          "input": 4884,
-          "output": 1624729,
-          "cacheWrite": 5341964,
-          "cacheRead": 410207888,
-          "total": 417179465,
-          "costUsd": 158.25
+          "input": 2048,
+          "output": 622601,
+          "cacheWrite": 2342833,
+          "cacheRead": 168792518,
+          "total": 171760000,
+          "costUsd": 64.97
         },
-        "tokensAllAgents": 599529161,
-        "costUsdAllAgents": 225.23
+        "tokensAllAgents": 340392452,
+        "costUsdAllAgents": 125.96
+      },
+      {
+        "id": "wrapup",
+        "phase": "public",
+        "labelKey": "making.milestone.wrapup",
+        "start": "2026-12-11 02:30",
+        "end": "2026-12-12 11:07",
+        "activeHours": 13.2,
+        "agentHours": 25.3,
+        "commits": 34,
+        "claude": {
+          "input": 7466,
+          "output": 2774582,
+          "cacheWrite": 8731490,
+          "cacheRead": 617042271,
+          "total": 628555809,
+          "costUsd": 254.42
+        },
+        "tokensAllAgents": 662965542,
+        "costUsdAllAgents": 270.22
+      },
+      {
+        "id": "tidy",
+        "phase": "public",
+        "labelKey": "making.milestone.tidy",
+        "start": "2026-12-12 11:08",
+        "end": "2026-12-12 13:23",
+        "activeHours": 2.3,
+        "agentHours": 11.4,
+        "commits": 66,
+        "claude": {
+          "input": 3862,
+          "output": 1337256,
+          "cacheWrite": 4212413,
+          "cacheRead": 310943667,
+          "total": 316497198,
+          "costUsd": 111.06
+        },
+        "tokensAllAgents": 330745700,
+        "costUsdAllAgents": 118.86
+      },
+      {
+        "id": "review",
+        "phase": "public",
+        "labelKey": "making.milestone.review",
+        "start": "2026-12-12 13:24",
+        "end": "2026-12-12 13:59",
+        "activeHours": 0.6,
+        "agentHours": 1.2,
+        "commits": 0,
+        "claude": {
+          "input": 232,
+          "output": 69298,
+          "cacheWrite": 138206,
+          "cacheRead": 18621895,
+          "total": 18829631,
+          "costUsd": 4.6
+        },
+        "tokensAllAgents": 30342447,
+        "costUsdAllAgents": 16.44
+      },
+      {
+        "id": "fixes",
+        "phase": "public",
+        "labelKey": "making.milestone.fixes",
+        "start": "2026-12-12 14:00",
+        "end": "2026-12-12 14:59",
+        "activeHours": 1.0,
+        "agentHours": 2.1,
+        "commits": 24,
+        "claude": {
+          "input": 420,
+          "output": 173322,
+          "cacheWrite": 577077,
+          "cacheRead": 41334644,
+          "total": 42085463,
+          "costUsd": 21.98
+        },
+        "tokensAllAgents": 85069236,
+        "costUsdAllAgents": 58.08
+      },
+      {
+        "id": "final",
+        "phase": "public",
+        "labelKey": "making.milestone.final",
+        "start": "2026-12-12 15:00",
+        "end": "2026-12-12 15:20",
+        "activeHours": 0.3,
+        "agentHours": 0.7,
+        "commits": 6,
+        "claude": {
+          "input": 216,
+          "output": 79134,
+          "cacheWrite": 302201,
+          "cacheRead": 16920827,
+          "total": 17302378,
+          "costUsd": 7.39
+        },
+        "tokensAllAgents": 23905237,
+        "costUsdAllAgents": 14.08
       }
     ],
     "notesKey": "making.notes"

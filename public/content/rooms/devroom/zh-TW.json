@@ -1608,7 +1608,12 @@
       "integrate": "整合與紀錄",
       "playtest": "試玩回饋與改版",
       "prelaunch": "上線前的調整",
-      "launch": "上線之後"
+      "launch": "上線之後",
+      "wrapup": "收尾：給玩家的信、點燈與載入加速",
+      "tidy": "程式整理與 lint 收尾",
+      "review": "公開前審核：歷史、程式、實際玩到全成就",
+      "fixes": "審核後的修正與總審：誤觸、存檔、掃描小地圖",
+      "final": "公開前最後一次整理：文件、授權與製作統計"
     },
     "model": {
       "fable52": "Claude Fable 5.2",
@@ -1620,6 +1625,7 @@
       "haiku55": "Claude Haiku 5.5",
       "other": "其他模型",
       "gpt62sol": "GPT-6.2 Sol（Codex）",
+      "gpt63astra": "GPT-6.3 Astra（Codex）",
       "gemini4neon": "Gemini 4 Neon（Antigravity）"
     },
     "agent": {
