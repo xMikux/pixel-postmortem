@@ -44,6 +44,7 @@
     "corner": {"description": "小龍的角落（`devroom.json` 的 `corner[].id`）", "type": "string"},
     "cut": {"description": "動畫小品的圖（manifest key）", "type": "string"},
     "jukebox": {"description": "街機點唱機：打開 `devroom.json` 的 `jukebox`", "type": "boolean"},
+    "stats": {"description": "統計螢幕：打開即時統計看板（讀 Simple Analytics 的公開統計）", "type": "boolean"},
     "zone": {"description": "小龍窩的範圍（睡午覺的判斷）", "$ref": "../common.schema.json#/definitions/rect"},
     "glow": {"description": "污漬發光的中心", "$ref": "../common.schema.json#/definitions/vec"}
   }

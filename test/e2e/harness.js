@@ -32,6 +32,7 @@ const ANALYTICS_HOSTS = new Set([
   'scripts.simpleanalyticscdn.com',
   'queue.simpleanalyticscdn.com',
   'simpleanalyticsbadges.com',
+  'simpleanalytics.com',
 ]);
 
 /** @returns {Promise<number>} */
@@ -129,25 +130,32 @@ export async function startBrowser() {
   return { browser, pid, stop };
 }
 
-/** @param {import('playwright-core').BrowserContext} context */
+/**
+ * 統計服務一律攔下，不連到外面：統計腳本回空的 JS；開發者房間看板讀的公開統計（simpleanalytics.com）直接中止。
+ * 要看板讀到資料的路線自己再加一條精確比對網址的路由（後加的優先）。
+ * @param {import('playwright-core').BrowserContext} context
+ */
 export function blockAnalytics(context) {
-  return context.route(({ hostname }) => ANALYTICS_HOSTS.has(hostname), (route) =>
-    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  return context.route(({ hostname }) => ANALYTICS_HOSTS.has(hostname), (route) => (new URL(route.request().url()).hostname === 'simpleanalytics.com'
+    ? route.abort('blockedbyclient')
+    : route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })));
 }
 
 /**
  * 一頁遊戲。`errors` 收：未捕捉的例外、console.error、同源請求失敗（>= 400）。
  * @param {import('playwright-core').Browser} browser
  * @param {string} baseUrl
- * @param {{ mobile?: boolean, width?: number, save?: object | null, keep?: object | null, lang?: string, path?: string, query?: string }} [opts]
+ * @param {{ mobile?: boolean, width?: number, save?: object | null, keep?: object | null, lang?: string, path?: string, query?: string,
+ *   setup?: (context: import('playwright-core').BrowserContext) => Promise<void> }} [opts]
  *   mobile：390×844 觸控（width 可以改寬度）；save：先寫進 localStorage 的存檔（null／省略＝新存檔）；
- *   keep：一起寫進 pixel-postmortem-keep（成就備份、紀念碑點的次數）。
+ *   keep：一起寫進 pixel-postmortem-keep（成就備份、紀念碑點的次數）；setup：開頁面之前再加路由或初始腳本。
  */
 export async function openGame(browser, baseUrl, opts = {}) {
   const context = await browser.newContext(opts.mobile
-    ? { viewport: { width: opts.width ?? 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW' }
-    : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW' });
+    ? { viewport: { width: opts.width ?? 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' }
+    : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' });
   await blockAnalytics(context);
+  await opts.setup?.(context);
   const page = await context.newPage();
   /** @type {string[]} */
   const errors = [];

@@ -59,7 +59,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-book.test.js` |
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-light.test.js`（點燈的時間軸）、`festival-sfx.test.js`（點燈音效）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
-| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js` |
+| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、關掉匿名統計時只讀一次、事件的顯示名稱） |
 | 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔）、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查
@@ -72,6 +72,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 
 - 用本機的 Chrome（headless，`--mute-audio`，網址帶 `?mute=1`）；路徑可以用環境變數 `E2E_CHROME` 指定。伺服器與 Chrome 都由 `test/e2e/harness.js` 自己開、只用記下的 PID 關。
 - 路線放 `test/e2e/routes/NN-名稱.js`，用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
+- Simple Analytics 的網域一律攔下，不連到外面；開發者房間的統計看板在正式網站以外不會自己連線（用示範資料），`stats-board` 路線注入讀取函式，再對看板的網址回 `test/fixtures/simple-analytics.json` 或失敗。
 - 比較慢，所以不併進 `npm test`。
 
 ## 檔案在哪裡

@@ -1234,6 +1234,10 @@
       "letter": {
         "title": "A letter, left on the hilltop",
         "body": "The maker wanted to write a letter about how this game went from a presentation to what it is now. It was meant for this room, then moved to the Hilltop Sanctuary, because everyone who finishes the main story ends up there. The maker wrote it themselves; the AI's first round of edits came out too polished and was sent back. The envelope was drawn 64 times in one go, and the amber one won. After it went live, one more rule was added: once you've read the conclusion, you read the letter before leaving the sanctuary."
+      },
+      "stats-board": {
+        "title": "A live stats board",
+        "body": "On 12/12 the maker suggested putting the event counts from Simple Analytics on a board in the game: live, and without leaking any key. The site's stats were already public, so the board reads the public stats and the code holds no key. It sits in this room because the \"Anonymous analytics\" note on the back wall records which events were added, and the board lays out what came of them. The Festival Plaza is the celebration after the finale, and it was already full. With anonymous analytics turned off in Settings, the board doesn't connect on its own; it reads only when you press \"Load once\"."
       }
     },
     "obj": {
@@ -1256,7 +1260,8 @@
       "blueprint": "Blueprint Sign",
       "datacart": "Data Cart",
       "drone": "Drone",
-      "jukebox": "Jukebox"
+      "jukebox": "Jukebox",
+      "stats": "Stats Screen"
     },
     "corner": {
       "nest": {
@@ -1495,6 +1500,60 @@
           "name": "C · Stone Lamps and a Bell",
           "note": "Four notes for the stone lamps, the last a long bell-like tone."
         }
+      }
+    },
+    "stats": {
+      "title": "Live stats (last 30 days)",
+      "intro": "Anonymous stats sent by players' browsers over the last 30 days, today included. Totals only.",
+      "consent": "Anonymous analytics is off, so this board won't load anything on its own. Press \"Load once\" to fetch the public stats from Simple Analytics.",
+      "readOnce": "Load once",
+      "retry": "Retry",
+      "loading": "Loading…",
+      "notYet": "Not loaded yet.",
+      "readAt": "Last read {time}.",
+      "auto": "While open, it reloads every minute. The stats update whenever the source updates them.",
+      "once": "Loaded just this once. It won't reload on its own.",
+      "error": "Can't load the stats right now.",
+      "stale": "The numbers below are from {time} and may be out of date.",
+      "retrySoon": "It will try again shortly.",
+      "halted": "Automatic retries have stopped. Press Retry to try again.",
+      "wait": "The stats service asked for a pause. Try again after {time}.",
+      "sample": "Development build: sample data, not connected to Simple Analytics.",
+      "pageviews": "Page views",
+      "visitors": "Visitors",
+      "views": "{n}",
+      "times": "{n} {n:time|times}",
+      "events": "Game events",
+      "autoGroup": "Measured automatically on every load",
+      "none": "Nothing recorded in this period.",
+      "source": "Source: public stats from Simple Analytics.",
+      "caveat": "Anyone can send data to the stats service, and bots may be counted too, so treat these numbers as rough.",
+      "event": {
+        "play_language_detected": "Language on load",
+        "game_started": "Game started (new or continued)",
+        "room_solved": "Room solved",
+        "replay_failed": "Replay failed (time ran out or caught)",
+        "replay_won": "Replay cleared",
+        "achievement_unlocked": "Achievement unlocked",
+        "egg_found": "New Easter egg found",
+        "finale_reached": "Reached the finale",
+        "play_summarized": "Play summary (at the finale or when the tab is hidden)",
+        "devroom_entered": "First visit to the Developer's Den",
+        "lie_eaten": "A lie eaten by the dragon for the first time",
+        "jukebox_played": "Jukebox track played",
+        "settings_changed": "Setting changed",
+        "load_perf_measured": "Load time and frame rate",
+        "viewport_measured": "Screen orientation, pixel-perfect mode, and touch",
+        "defense_built": "Your Turn to Defend: all three defenses built",
+        "source_opened": "Evidence card source opened (original or archive)",
+        "intro_skipped": "Intro skipped",
+        "travel_skipped": "Travel map skipped",
+        "gacha_resolved": "Capsule machine: a new capsule, or a jam",
+        "omikuji_drawn": "A fortune slip not drawn before",
+        "outfit_changed": "Dragon changed outfits",
+        "hat_raised": "Item held overhead",
+        "game_reset": "Started over (old progress cleared)",
+        "language_switched": "Language switched mid-game"
       }
     }
   },

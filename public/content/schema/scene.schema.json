@@ -99,6 +99,7 @@
         "corner": {"$ref": "scene/devroom.schema.json#/definitions/corner"},
         "cut": {"$ref": "scene/devroom.schema.json#/definitions/cut"},
         "jukebox": {"$ref": "scene/devroom.schema.json#/definitions/jukebox"},
+        "stats": {"$ref": "scene/devroom.schema.json#/definitions/stats"},
         "zone": {"$ref": "scene/devroom.schema.json#/definitions/zone"},
         "glow": {"$ref": "scene/devroom.schema.json#/definitions/glow"},
         "target": {"$ref": "scene/replay.schema.json#/definitions/target"},

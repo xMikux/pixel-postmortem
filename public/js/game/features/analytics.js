@@ -16,6 +16,11 @@ const ID = 'analytics';
 /** @type {WeakSet<Ctx>} */
 const optedOut = new WeakSet();
 
+/** 玩家在設定裡關掉匿名統計了沒（設定開關按下去就生效）。 @param {Ctx} ctx */
+export function analyticsOptedOut(ctx) {
+  return optedOut.has(ctx) || ctx.featureData(ID)?.enabled === false;
+}
+
 /** @param {Pick<Location, 'hostname' | 'protocol' | 'search'>} location @param {boolean} webdriver @param {boolean} [enabled] */
 export function trackingAllowed(location, webdriver, enabled = true) {
   const { hostname, protocol, search } = location;

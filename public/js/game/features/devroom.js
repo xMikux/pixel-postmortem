@@ -28,5 +28,7 @@
 // - draw.js       畫圖的小工具（viewport、字牌）、法陣、打盹、半透明的前排物件
 // - highlights.js 走近時描邊／發光
 // - about.js      標題「關於」裡的捷徑
+// - stats.js      統計螢幕：即時統計看板的面板（讀取、驗證與排程在 js/game/stats-board.js）
+// - stats-art.js  統計螢幕的圖（程式一格一格畫的離屏 canvas，不在合圖裡）
 export { default } from './devroom/room.js';
 export { default as door } from './devroom/door.js';
