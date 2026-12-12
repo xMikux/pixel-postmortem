@@ -94,8 +94,8 @@ describe('翻頁面板的 DOM', () => {
         <button className="plain-btn dr-hold" disabled=true hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
           "按住看前一版""
     `);
-    p.go(1);
-    await flush();
+    const click = async (/** @type {string} */ sel) => { /** @type {any} */ (p.root).querySelector(sel).click(); await flush(); };
+    await click('.dr-next');
     p.hold(true);
     await flush();
     expect(tree(p.root)).toMatchInlineSnapshot(`
@@ -158,6 +158,9 @@ describe('翻頁面板的 DOM', () => {
         <button className="plain-btn dr-hold" disabled=false hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
           "按住看前一版""
     `);
+    await click('.dr-prev');
+    expect(/** @type {any} */ (p.root).querySelector('.dr-count').textContent).toBe('1 / 3');
+    expect(/** @type {any} */ (p.root).querySelector('.dr-tag').textContent).toBe('tag-a');
   });
 
   it('點圓點換到只有一頁的文字頁', async () => {

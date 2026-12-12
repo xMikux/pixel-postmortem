@@ -274,6 +274,34 @@ describe('面板的 DOM', () => {
     `);
   });
 
+  it('地圖：點可選的房間，先關面板、還焦點，再把房間 ID 交給 onPick', () => {
+    const sheet = sheetOf();
+    /** @type {{ room: string, hidden: boolean, focus: unknown }[]} */
+    const seen = [];
+    const onPick = vi.fn((/** @type {string} */ room) => seen.push({ room, hidden: doc.getElementById('sheet').hidden, focus: doc.activeElement }));
+    sheet.showMap({ groups: [{ title: 'C', rooms: [
+      { id: 'r1', name: 'Room 1', unlocked: true, solved: false, here: false },
+      { id: 'r2', name: 'Room 2', unlocked: false, solved: false, here: false },
+    ] }], onPick });
+    const rooms = doc.getElementById('sheet-body').children.filter((/** @type {any} */ n) => n.dataset?.room);
+    rooms.find((/** @type {any} */ n) => n.dataset.room === 'r2').click();
+    expect(onPick).not.toHaveBeenCalled();
+    rooms.find((/** @type {any} */ n) => n.dataset.room === 'r1').click();
+    expect(seen).toEqual([{ room: 'r1', hidden: true, focus: doc.getElementById('opener') }]);
+  });
+
+  it('建好之後切語言：公開的 cardElement 用現在的語言取來源連結', () => {
+    const i18n = createI18n(dicts, 'zh-TW');
+    const sheet = createSheet(i18n, content);
+    const withEn = cardIds.find((id) => content.cards[id].sources.some((/** @type {string} */ k) => content.sources[k].en)) ?? cardIds[0];
+    const source = content.sources[content.cards[withEn].sources.find((/** @type {string} */ k) => content.sources[k].en)];
+    const href = () => dump(sheet.cardElement(withEn)).join('\n').match(/<a href="([^"]+)"/)?.[1];
+    expect(href()).toBe(source.url);
+    i18n.setLang('en');
+    expect(href()).toBe(source.en.url);
+    expect(source.en.url).not.toBe(source.url);
+  });
+
   it('背包：證據、小龍、功能模組加的分頁', () => {
     const sheet = sheetOf();
     const render = vi.fn((/** @type {any} */ body) => body.append('custom page'));
