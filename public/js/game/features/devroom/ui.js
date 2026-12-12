@@ -140,15 +140,24 @@ export function openPanel(ctx, title, nodes, { className = '', panel, onClose })
   return wrap;
 }
 
-/** 展示物件與其他東西（草稿本、書、藍圖、衣櫃）的旗標。 @param {Ctx} ctx @returns {string[]} */
+/**
+ * 「幕後花絮」要看過的東西：devroom.json 成就規則的 flags（10 件展示物件、草稿本、書、藍圖、衣櫃、資料推車、無人機），
+ * 跟成就面板的進度同一份。規則沒寫 flags 時退回展示物件＋其他東西。
+ * @param {Ctx} ctx @returns {string[]}
+ */
 export function allFlags(ctx) {
+  const rule = (room(ctx).achievements ?? []).find((/** @type {any} */ a) => a.id === ACH.all)?.rule;
+  if (Array.isArray(rule?.flags) && rule.flags.length) return rule.flags.filter((/** @type {any} */ f) => typeof f === 'string');
   return [...room(ctx).exhibits, ...(room(ctx).extras ?? [])].map((/** @type {any} */ e) => e.flag);
 }
 
-/** 10 件展示物件＋4 件其他東西都看過：解開「幕後花絮」。 @param {Ctx} ctx */
-export function checkAll(ctx) {
+/**
+ * 規則裡的東西都看過：解開「幕後花絮」。已經解開的 unlock 會略過，不會再跳提示。
+ * @param {Ctx} ctx @param {Iterable<string>} [inspected] 預設看 game.inspected；剛讀檔、場景還沒進時傳存檔的 inspected
+ */
+export function checkAll(ctx, inspected = ctx.game.inspected) {
   const flags = allFlags(ctx);
-  if (R.seenAll(ctx.game.inspected, flags)) unlock(ctx, ACH.all);
+  if (R.seenAll(inspected, flags)) unlock(ctx, ACH.all);
 }
 
 /**

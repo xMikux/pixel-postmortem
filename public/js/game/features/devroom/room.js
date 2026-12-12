@@ -9,7 +9,7 @@ import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { renderAbout, enterFromTitle } from './about.js';
 import { cratePool, drawCrate, inspectCut, openCrate } from './crate.js';
-import { drawEfina, drawLies, guideTick, spawnEfina, spawnLies, talkEfina, touchLie } from './critters.js';
+import { drawEfina, drawLies, guideTick, lieDefs, spawnEfina, spawnLies, talkEfina, touchLie } from './critters.js';
 import { drawFaded, drawNap, drawPre } from './draw.js';
 import { openCorner, openExhibit, openExtra } from './exhibits.js';
 import { openJukebox, stopJukebox } from './jukebox.js';
@@ -18,7 +18,18 @@ import {
   ABOUT_BTN, ACH, boardMs, doorFound, doorState, ENTER_MURMUR_MS, finale, ID, isDragon, now, room, S, stored, WANDER,
 } from './state.js';
 import { drawBoard } from './timeline.js';
-import { allFlags, button } from './ui.js';
+import { allFlags, button, checkAll } from './ui.js';
+
+/**
+ * 補發小房間的成就：四隻謊言已經吃完（吃飽了）、規則裡的東西都看過（幕後花絮），但當時的對話或面板沒有正常關掉
+ * （例如吃完最後一隻、對話還開著就重新整理）。已經解開的 unlock 會略過，不會重複跳提示。
+ * @param {Ctx} ctx @param {Iterable<string>} inspected
+ */
+export function catchUpUnlocks(ctx, inspected) {
+  if (!room(ctx)) return;
+  if (R.allEaten(lieDefs(ctx), stored(ctx).eaten)) unlock(ctx, ACH.fed);
+  checkAll(ctx, inspected);
+}
 
 function resetRoom() {
   stopJukebox(); // 離開房間、從頭開始：點唱機停
@@ -125,10 +136,13 @@ export default defineFeature({
     S.panel = null;
     stopKeys(S, true);
     renderAbout(ctx);
+    // 讀檔、繼續：onStart 時 game.inspected 還是上一局的，看存檔的
+    catchUpUnlocks(ctx, ctx.getSave()?.inspected ?? []);
   },
 
   /** @param {Ctx} ctx */
   onEnterScene(ctx) {
+    catchUpUnlocks(ctx, ctx.game.inspected);
     // 進過小房間：之後成就面板才提小房間
     if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
       ctx.game.inspected.add(R.ENTERED);

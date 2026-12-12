@@ -6,6 +6,7 @@ import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { approachPoint, blockers, canStand, clearPathCache, inWalk, isInteractable, moveToward, nearestInteractable, withinReach } from '../../public/js/engine/world.js';
 import { keyboardShare, KEY_MIN, standingPoints, TAP_MIN, tapCenter, tapShare } from '../../public/js/tools/editor/spacing.js';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
+import { allFlags } from '../../public/js/game/features/devroom/ui.js';
 import { createRegistry } from '../../public/js/game/registry.js';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 
@@ -623,12 +624,16 @@ describe('衣櫃、草稿本、書、藍圖', () => {
     expect(extras.get('blueprint').sets[0].pages).toHaveLength(8);
   });
 
-  it('幕後花絮算 14 件：10 件展示物件＋草稿本、書、藍圖、衣櫃；成就說明寫 14', () => {
-    const flags = [...room.exhibits, ...room.extras].map((e) => e.flag);
-    expect(flags).toHaveLength(14);
-    expect(new Set(flags).size).toBe(14);
+  it('幕後花絮算 16 件：10 件展示物件＋草稿本、書、藍圖、衣櫃＋資料推車、無人機；判定跟成就規則同一份，成就說明寫 16', () => {
+    const flags = allFlags(/** @type {any} */ ({ content }));
+    const rule = room.achievements.find((a) => a.id === 'devroom-all').rule;
+    expect(flags).toEqual(rule.flags);
+    expect(flags).toHaveLength(16);
+    expect(new Set(flags).size).toBe(16);
+    expect(flags).toEqual(expect.arrayContaining([...room.exhibits, ...room.extras].map((e) => e.flag)));
+    expect(flags).toEqual(expect.arrayContaining(['devroom/datacart', 'devroom/drone']));
     for (const f of flags) expect(f).toMatch(/^devroom\//);
-    expect(zh.t('ach.devroomAll.body', { total: flags.length })).toContain('14'); // 繁中用 {total}，由進度帶入（PZ-fix）
-    expect(en.t('ach.devroomAll.body', { total: flags.length })).toContain('14'); // 英文也用 {total}（PE-fix）
+    expect(zh.t('ach.devroomAll.body', { total: flags.length })).toContain('16'); // 繁中用 {total}，由進度帶入
+    expect(en.t('ach.devroomAll.body', { total: flags.length })).toContain('16'); // 英文也用 {total}
   });
 });
