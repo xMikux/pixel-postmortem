@@ -1,6 +1,7 @@
-// ESLint（flat config）：建議規則＋尺寸規則。尺寸（行數、複雜度）只警告，抓得到「太大」但不擋。
+// ESLint（flat config）：建議規則＋尺寸與複雜度規則。超過門檻一律是 error，`npm run lint` 也不放過任何 warning。
 import js from '@eslint/js';
 import globals from 'globals';
+import sonarjs from 'eslint-plugin-sonarjs';
 
 export default [
   { ignores: ['node_modules/**', 'dist/**', 'art/**', 'docs/**', 'types/**', '.wrangler/**', 'public/assets/**', 'test/e2e/out/**'] },
@@ -9,8 +10,22 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true, caughtErrors: 'none' }],
-      'max-lines': ['warn', { max: 600, skipBlankLines: true, skipComments: true }],
-      complexity: ['warn', 20],
+      // 尺寸與複雜度：檔案行數、分支數、巢狀層數，全 repo 都管（測試的 helper 一樣會長歪）
+      'max-lines': ['error', { max: 600, skipBlankLines: true, skipComments: true }],
+      complexity: ['error', 20],
+      'max-depth': ['error', 4],
+    },
+  },
+  {
+    // 產品程式與建置腳本另外管參數數、單一函式自己的敘述數、callback 巢狀、認知複雜度。
+    // 測試的 describe／it 天生就長、callback 深，不套這幾條。外掛只拿認知複雜度這一條。
+    files: ['public/js/**/*.js', 'scripts/**/*.mjs'],
+    plugins: { sonarjs },
+    rules: {
+      'max-params': ['error', 7],
+      'max-statements': ['error', 50],
+      'max-nested-callbacks': ['error', 4],
+      'sonarjs/cognitive-complexity': ['error', 25],
     },
   },
   {

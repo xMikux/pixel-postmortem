@@ -36,7 +36,7 @@ npm run dev
 
 ```sh
 npm run check   # 型別檢查（tsconfig.json、tsconfig.strict.json、tsconfig.strict-build.json）
-npm run lint    # ESLint，error 要維持 0 個（max-lines、complexity 只警告）
+npm run lint    # ESLint，error 與 warning 都要維持 0 個（尺寸與複雜度規則也是 error，見 eslint.config.js）
 npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 ```
 
