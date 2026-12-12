@@ -2,27 +2,26 @@
 // 功能模組：粒子與特效。氣氛粒子（每個場景一種，會對玩家反應）、互動特效（走路揚塵、調查閃光、拿到證據卡、
 // 重播開始與結束、小遊戲過關／失敗、開門）。「特效」設定（自動、關、少、標準、多）的按鈕由這個模組的 `settings` 掛鉤
 // 加進 panels.js 的設定面板（標題畫面與遊戲中選單共用），按下去呼叫這裡匯出的 setFxChoice。
-// 這個檔只做接線：粒子在 fx-engine.js，等級的規則在 fx-level.js，數值在 content/shared/data/fx.json。
+// 這個檔只做接線：粒子在 fx-engine.js，等級的規則在 fx-level.js，數值在 content/shared/data/fx.json；
+// 設定面板的那一段在 fx-settings.js，拿到卡的星星在 fx-card.js，從核心接事件（灰塵、重播、門）的比對在 fx-watch.js。
 // 宣告 first（排在所有模組前面），這樣重播接手的調查它也看得到（onInteract 一律回傳 false，不搶別人的）。
 /** @import { Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { createFxEngine } from './fx-engine.js';
 import {
-  createGovernor, effectiveLevel, FX_CHOICES, initialAutoLevel, isFxChoice, median, parseFxSetting, screenEffects,
-  serializeFxSetting,
+  createGovernor, effectiveLevel, initialAutoLevel, isFxChoice, median, parseFxSetting, screenEffects, serializeFxSetting,
 } from './fx-level.js';
-import { el } from '../../engine/dom.js';
-import { objectHeight } from '../../engine/render.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
+import { drawTop, watchCard } from './fx-card.js';
+import { fxSettingsSection } from './fx-settings.js';
+import { centerOf, drainCore, watchDoors, watchReplay } from './fx-watch.js';
 
 const ID = 'fx';
-const DOOR_CHECK_MS = 300;
 const STATS = 240;
-const hasDom = () => typeof document !== 'undefined';
 
-/** 每個遊戲一份狀態；測試可以自己建一份。回傳 hooks（放進 features/index.js 的模組物件）、setChoice、state。 */
-export function createFxFeature() {
-  const S = {
+/** 特效模組的全部狀態（一個遊戲一份）；fx-card.js、fx-watch.js 的函式也讀寫這一份。 @typedef {ReturnType<typeof createFxState>} FxState */
+function createFxState() {
+  return {
     engine: /** @type {ReturnType<typeof createFxEngine> | null} */ (null),
     choice: /** @type {import('./fx-level.js').FxChoice} */ ('auto'),
     auto: /** @type {import('./fx-level.js').FxLevel} */ ('std'),
@@ -50,6 +49,11 @@ export function createFxFeature() {
     lastDraws: 0,
     ctx: /** @type {any} */ (null),
   };
+}
+
+/** 每個遊戲一份狀態；測試可以自己建一份。回傳 hooks（放進 features/index.js 的模組物件）、setChoice、state。 */
+export function createFxFeature() {
+  const S = createFxState();
 
   /** @param {Ctx} ctx */
   const reducedNow = (ctx) => Boolean(ctx.reduced?.());
@@ -86,193 +90,14 @@ export function createFxFeature() {
     if (choice !== previous) ctx.track?.('settings_changed', { setting: 'effects', value: choice });
   }
 
-  /** 設定面板裡的「特效」一段：四個等級加自動，單選（role=radiogroup）。 @param {Ctx} ctx */
-  function settingsSection(ctx) {
-    const t = ctx.t;
-    const box = el('section', 'menu-section menu-fx');
-    const label = el('p', 'menu-heading', t('fx.label'));
-    label.id = 'menu-fx-label';
-    const group = el('div', 'fx-choices');
-    group.setAttribute('role', 'radiogroup');
-    group.setAttribute('aria-labelledby', label.id);
-    const note = el('p', 'menu-note');
-    note.setAttribute('aria-live', 'polite');
-    const render = () => {
-      for (const btn of group.children) btn.setAttribute('aria-checked', String(/** @type {HTMLElement} */ (btn).dataset.fx === S.choice));
-      if (reducedNow(ctx) && S.choice !== 'off') note.textContent = t('fx.noteReduced');
-      else if (S.choice === 'auto') note.textContent = t('fx.noteAuto', { level: t(`fx.choice.${S.level}`) });
-      else note.textContent = t(`fx.note.${S.choice}`);
-    };
-    for (const choice of FX_CHOICES) {
-      const btn = el('button', 'fx-btn', t(`fx.choice.${choice}`));
-      btn.type = 'button';
-      btn.dataset.fx = choice;
-      btn.setAttribute('role', 'radio');
-      btn.addEventListener('click', () => {
-        setChoice(ctx, choice);
-        render();
-      });
-      group.append(btn);
-    }
-    box.append(label, group, note);
-    render();
-    return box;
-  }
-
-  // ── 疊在面板上面的那張畫布（拿到卡的星星） ──
-
-  function ensureTop() {
-    if (S.top || !hasDom()) return S.top;
-    const canvas = document.createElement('canvas');
-    canvas.id = 'fx-top';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.append(canvas);
-    S.top = canvas;
-    return canvas;
-  }
-
-  /** @param {Ctx} ctx */
-  function drawTop(ctx) {
-    const engine = S.engine;
-    if (!engine) return;
-    const live = engine.state.tops.length > 0;
-    if (!live && !S.topDirty) return;
-    const canvas = ensureTop();
-    const g = canvas?.getContext('2d');
-    if (!canvas || !g) return;
-    if (canvas.width !== innerWidth || canvas.height !== innerHeight) {
-      canvas.width = innerWidth;
-      canvas.height = innerHeight;
-    }
-    g.clearRect(0, 0, canvas.width, canvas.height);
-    S.topDirty = live;
-    if (live) engine.drawTop(g, 1, Math.max(2, Math.round(ctx.layout?.scale ?? 2)));
-  }
-
-  /** 拿到卡的面板：每出現一張就在四周冒星星；收下之後星星飛進背包。 @param {Ctx} ctx */
-  function watchCard(ctx) {
-    const engine = S.engine;
-    if (!engine || !hasDom()) return;
-    const open = ctx.sheet.kind === 'card';
-    if (!open && S.card.shown === null) return;
-    const unit = Math.max(2, Math.round(ctx.layout?.scale ?? 2));
-    if (open) {
-      const id = /** @type {HTMLElement | null} */ (document.querySelector('#sheet-body .ev-card'))?.dataset.card ?? '';
-      if (id === S.card.shown) return;
-      const panel = document.querySelector('#sheet .sheet-panel');
-      if (!panel) return;
-      if (S.card.shown !== null && S.card.rect) flyToBag(S.card.rect, unit);
-      S.card.shown = id;
-      S.card.rect = panel.getBoundingClientRect();
-      engine.cardShine(S.card.rect, unit);
-      return;
-    }
-    if (S.card.rect) flyToBag(S.card.rect, unit);
-    S.card.shown = null;
-    S.card.rect = null;
-  }
-
-  /** @param {{ left: number, top: number, width: number, height: number }} rect @param {number} unit */
-  function flyToBag(rect, unit) {
-    const bag = document.getElementById('bag-btn')?.getBoundingClientRect();
-    if (!bag || !bag.width) return;
-    S.engine?.cardFly([rect.left + rect.width / 2, rect.top + rect.height / 2],
-      [bag.left + bag.width / 2, bag.top + bag.height / 2], unit);
-  }
-
-  // ── 從核心接事件 ──
-
-  /** 物件看起來的中心（世界座標）。 @param {Ctx} ctx @param {SceneObject} obj @returns {[number, number]} */
-  function centerOf(ctx, obj) {
-    const h = objectHeight(obj, ctx.sprites, ctx.world.spriteScale ?? 1);
-    return [obj.x, obj.y - Math.min(h * 0.55, 24)];
-  }
-
-  /** @param {Ctx} ctx @param {ReturnType<typeof createFxEngine>} engine @param {{ x: number, y: number }} p */
-  function drawStepDust(ctx, engine, p) {
-    const a = S.actor;
-    const speed = Math.hypot(a.vx, a.vy);
-    const style = ctx.replaying() ? 'ghost' : undefined;
-    if (performance.now() - S.sceneAt < 700 && !a.moving) engine.arrive(p.x, p.y);
-    else if (a.moving && speed > 1) engine.step(p.x, p.y, a.vx / speed, a.vy / speed, { style });
-    else engine.step(p.x, p.y, 0, 0, { style });
-  }
-
-  /**
-   * 核心（motion.js）在走路、落地、打到東西時會把灰塵丟進 game.visual.particles；這裡把它們收走，換成自己的特效。
-   * @param {Ctx} ctx
-   */
-  function drainCore(ctx) {
-    const list = ctx.game.visual?.particles;
-    if (!list?.length) return;
-    const engine = S.engine;
-    const [px, py] = ctx.game.player.pos;
-    let lastKey = '';
-    for (const p of list) {
-      const key = `${p.kind}|${p.x}|${p.y}|${p.at}`;
-      if (key === lastKey) continue;
-      lastKey = key;
-      if (!engine) continue;
-      const near = Math.abs(p.x - px) < 10 && Math.abs(p.y - py) < 10;
-      if (p.kind === 'dust' && near) {
-        drawStepDust(ctx, engine, p);
-      } else if (p.kind === 'dust' || p.kind === 'impact') {
-        if (!near && Math.abs(p.y - (py - 8)) > 4) engine.hit(p.x, p.y);
-      } else if (p.kind === 'egg') {
-        engine.egg(p.x, p.y);
-      } else if (p.kind === 'splash') {
-        engine.water(p.x, p.y);
-      }
-    }
-    list.length = 0;
-  }
-
   /** 交給 render.js 的 drawScene：在場景裡畫兩層粒子。 */
   function fxLayer(/** @type {'under' | 'over'} */ pass, /** @type {CanvasRenderingContext2D} */ g, /** @type {any} */ view) {
     const engine = S.engine;
     if (!engine) return;
     const t0 = performance.now();
-    if (pass === 'over' && S.ctx) drainCore(S.ctx);
+    if (pass === 'over' && S.ctx) drainCore(S, S.ctx);
     S.draws += engine.draw(g, pass, view);
     S.cost += performance.now() - t0;
-  }
-  /** 重播的物件被打開、試完、翻完時放特效（看狀態有沒有變，不改重播模組）。 @param {Ctx} ctx */
-  function watchReplay(ctx) {
-    const engine = S.engine;
-    const rp = ctx.game.replay;
-    if (!engine) return;
-    if (!rp) {
-      S.replayStatus = null;
-      return;
-    }
-    const state = rp.state;
-    const [px, py] = ctx.game.player.pos;
-    S.ghost = [px, py];
-    for (const obj of state.objects) {
-      const sig = `${Boolean(obj.cleared)}|${Boolean(obj.done)}|${obj.result ?? ''}`;
-      const before = S.replayObjects.get(obj.id);
-      S.replayObjects.set(obj.id, sig);
-      if (before === undefined || before === sig) continue;
-      const [x, y] = centerOf(ctx, obj);
-      engine.pop(x, y, obj.result !== 'dead');
-    }
-    if (S.replayStatus === 'playing' && state.status === 'won') engine.won(px, py, ctx.view());
-    if (S.replayStatus === 'playing' && state.status === 'lost') engine.lost(px, py);
-    S.replayStatus = state.status;
-  }
-
-  /** 門剛解鎖的那一下（面板與對話都關掉之後才放，免得被擋住）。 @param {Ctx} ctx @param {number} now */
-  function watchDoors(ctx, now) {
-    if (now - S.doorAt < DOOR_CHECK_MS || ctx.sheet.isOpen || ctx.dialog.open || ctx.replaying()) return;
-    S.doorAt = now;
-    for (const obj of ctx.visible) {
-      if (!obj.door || obj.door.soon) continue;
-      const key = `${ctx.game.sceneId}/${obj.id}`;
-      const open = Boolean(ctx.game.doorOpen(obj));
-      const before = S.doors.get(key);
-      S.doors.set(key, open);
-      if (before === false && open) S.engine?.doorUnlock(obj.x, obj.y - 11);
-    }
   }
 
   /** @param {number[]} list @param {number} value */
@@ -317,7 +142,7 @@ export function createFxFeature() {
       if (S.shaking) ctx.canvas.style.transform = '';
       S.shaking = false;
       if (S.engine) S.engine.state.tops.length = 0;
-      drawTop(ctx);
+      drawTop(S, ctx);
     },
 
     /** @param {Ctx} ctx @param {{ reason: string }} info */
@@ -404,8 +229,8 @@ export function createFxFeature() {
       a.stillMs = a.moving ? 0 : a.stillMs + dt * 1000;
       S.last = [x, y];
 
-      watchReplay(ctx);
-      watchDoors(ctx, now);
+      watchReplay(S, ctx);
+      watchDoors(S, ctx, now);
       engine.update(dt, now, a);
       S.cost += performance.now() - t0;
     },
@@ -415,7 +240,7 @@ export function createFxFeature() {
      * @param {Ctx} ctx @param {import('../../../../types/feature').SettingsPanel} panel
      */
     settings(ctx, panel) {
-      const section = settingsSection(ctx);
+      const section = fxSettingsSection(ctx, { choice: () => S.choice, level: () => S.level, pick: (choice) => setChoice(ctx, choice) });
       return {
         ...panel,
         sections: [...panel.sections, section],
@@ -447,8 +272,8 @@ export function createFxFeature() {
       const shaking = dx !== 0 || dy !== 0;
       if (shaking || S.shaking) ctx.canvas.style.transform = shaking ? `translate(${dx}px, ${dy}px)` : '';
       S.shaking = shaking;
-      watchCard(ctx);
-      drawTop(ctx);
+      watchCard(S, ctx);
+      drawTop(S, ctx);
       record(S.costs, S.cost + performance.now() - t0);
       S.cost = 0;
       S.lastDraws = S.draws;

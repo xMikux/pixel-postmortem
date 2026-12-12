@@ -1,0 +1,67 @@
+// @ts-check
+// 拿到證據卡的面板：每出現一張就在面板四周冒星星，收下之後星星飛進背包。
+// 星星畫在疊在面板上面的另一張畫布（#fx-top），第一次需要時才建立。狀態放在 fx.js 的 S（top、topDirty、card）。
+/** @import { Ctx } from '../../../../types/ctx' */
+/** @import { FxState } from './fx.js' */
+
+const hasDom = () => typeof document !== 'undefined';
+
+/** 上層畫布；沒有就建一張接在 body 最後。沒有 DOM 時是 null。 @param {FxState} S */
+function ensureTop(S) {
+  if (S.top || !hasDom()) return S.top;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'fx-top';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.append(canvas);
+  S.top = canvas;
+  return canvas;
+}
+
+/** 畫上層畫布：有星星就清掉重畫；星星剛放完時再清一次。 @param {FxState} S @param {Ctx} ctx */
+export function drawTop(S, ctx) {
+  const engine = S.engine;
+  if (!engine) return;
+  const live = engine.state.tops.length > 0;
+  if (!live && !S.topDirty) return;
+  const canvas = ensureTop(S);
+  const g = canvas?.getContext('2d');
+  if (!canvas || !g) return;
+  if (canvas.width !== innerWidth || canvas.height !== innerHeight) {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+  }
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  S.topDirty = live;
+  if (live) engine.drawTop(g, 1, Math.max(2, Math.round(ctx.layout?.scale ?? 2)));
+}
+
+/** 拿到卡的面板：每出現一張就在四周冒星星；收下之後星星飛進背包。 @param {FxState} S @param {Ctx} ctx */
+export function watchCard(S, ctx) {
+  const engine = S.engine;
+  if (!engine || !hasDom()) return;
+  const open = ctx.sheet.kind === 'card';
+  if (!open && S.card.shown === null) return;
+  const unit = Math.max(2, Math.round(ctx.layout?.scale ?? 2));
+  if (open) {
+    const id = /** @type {HTMLElement | null} */ (document.querySelector('#sheet-body .ev-card'))?.dataset.card ?? '';
+    if (id === S.card.shown) return;
+    const panel = document.querySelector('#sheet .sheet-panel');
+    if (!panel) return;
+    if (S.card.shown !== null && S.card.rect) flyToBag(S, S.card.rect, unit);
+    S.card.shown = id;
+    S.card.rect = panel.getBoundingClientRect();
+    engine.cardShine(S.card.rect, unit);
+    return;
+  }
+  if (S.card.rect) flyToBag(S, S.card.rect, unit);
+  S.card.shown = null;
+  S.card.rect = null;
+}
+
+/** @param {FxState} S @param {{ left: number, top: number, width: number, height: number }} rect @param {number} unit */
+function flyToBag(S, rect, unit) {
+  const bag = document.getElementById('bag-btn')?.getBoundingClientRect();
+  if (!bag || !bag.width) return;
+  S.engine?.cardFly([rect.left + rect.width / 2, rect.top + rect.height / 2],
+    [bag.left + bag.width / 2, bag.top + bag.height / 2], unit);
+}

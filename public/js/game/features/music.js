@@ -1,13 +1,18 @@
 // @ts-check
 // 功能模組：音樂與音效。依場景（與是否重播中）換背景音樂，在拿到證據卡、過關、失敗、按選單、祭典點燈時放音效。
-// 播放與規則在 ../audio.js（純函式＋可注入假 Web Audio 的播放器）；這裡只負責接線、設定面板裡的音量那一段（`settings` 掛鉤）與「關於」裡的素材來源。
+// 播放與規則在 ../audio.js（純函式＋可注入假 Web Audio 的播放器）；這裡只負責接線。設定面板裡的音量那一段（`settings` 掛鉤）
+// 畫在 music-settings.js，「關於」裡的素材來源畫在 music-credits.js。
 // 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗、祭典點燈）。
 // 瀏覽器要使用者互動過才能出聲：第一次點擊或按鍵之後才建立 AudioContext 開始播。
-/** @import { Ctx, Snapshot, Translate } from '../../../../types/ctx' */
+/** @import { Ctx, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { createAudioEngine, defaultSettings, normalizeSettings, roundVolume, selectTrack } from '../../engine/audio.js';
+import { createAudioEngine, defaultSettings, normalizeSettings, selectTrack } from '../../engine/audio.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
 import { lightupStatus } from './festival.js';
+import { renderCredits } from './music-credits.js';
+import { createVolumeSection } from './music-settings.js';
+
+export { creditSections, pickText } from './music-credits.js';
 
 export const ID = 'music';
 // 互動手勢：手機的觸控 pointerdown 不算「使用者啟用」（只有 pointerup／touchend／click 算），所以這幾種都要聽；
@@ -15,89 +20,6 @@ export const ID = 'music';
 const GESTURES = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'];
 /** 點燈快轉時，整段的點燈音效在這麼久內淡出（音效不跟著加速）。 */
 export const LANTERN_FADE_MS = 150;
-
-/** credits.json 裡的欄位可以是一個字串（所有語言一樣），也可以是 { 'zh-TW': …, en: … }。 @param {any} value @param {string} lang */
-export function pickText(value, lang) {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  return String(value[lang] ?? value['zh-TW'] ?? '');
-}
-
-/** 「關於」的素材區塊，照這個順序；音樂與音效放在同一個標題底下，字型另開一個。 */
-const KINDS = /** @type {const} */ (['music', 'sfx', 'font']);
-
-/** 同一組曲目可能共用一句說明，後面再接各自的補充。 @param {Set<string>} notes @param {string} lang */
-function creditNotes(notes, lang) {
-  const sentences = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(lang, { granularity: 'sentence' }) : null;
-  const seen = new Set();
-  const lines = [];
-  for (const note of notes) {
-    const parts = sentences
-      ? [...sentences.segment(note)].map(({ segment }) => segment)
-      : note.split(/(?<=[。！？])|(?<=[.!?])(?=\s)/u);
-    const fresh = parts.filter((part) => {
-      const text = part.trim();
-      if (!text || seen.has(text)) return false;
-      seen.add(text);
-      return true;
-    }).join('').trim();
-    if (fresh) lines.push(fresh);
-  }
-  return lines;
-}
-
-/**
- * 「關於」裡的素材來源（content.credits，檔案是 content/shared/credits.json）：依種類（音樂、音效、字型）分區，
- * 同一個作者、同一種授權的合成一組，附來源連結（連到來源網址）、授權（連到授權條款）、更動。
- * @param {any} credits content.credits @param {string} lang @param {Translate} t
- */
-export function creditSections(credits, lang, t) {
-  /** @type {any[]} */
-  const items = credits?.items ?? [];
-  return KINDS.map((kind) => {
-    /** @type {Map<string, any>} */
-    const groups = new Map();
-    for (const item of items.filter((i) => i.kind === kind)) {
-      const key = `${item.author ?? item.copyright}\n${item.license}`;
-      let group = groups.get(key);
-      if (!group) {
-        const license = credits.licenses?.[item.license] ?? { name: item.license, url: '' };
-        group = {
-          author: item.author ?? '', copyright: item.copyright ?? '', names: [], license: { id: item.license, ...license },
-          collections: new Set(), sources: [], changes: new Set(), modified: false, notes: new Set(),
-        };
-        groups.set(key, group);
-      }
-      if (item.collection) group.collections.add(item.collection);
-      // 字型與沒有來源網址的（自己合成的音檔）直接列名稱
-      if (kind === 'font' || !item.url) group.names.push(pickText(item.title, lang));
-      if (item.note) group.notes.add(pickText(item.note, lang));
-      // 音效只列出處（一整包），曲子與字型列各自的名稱；網址跟授權條款一樣的不重複列
-      const label = kind === 'sfx' ? (item.collection ?? pickText(item.title, lang)) : pickText(item.title, lang);
-      if (item.url && item.url !== group.license.url && !group.sources.some((/** @type {any} */ s) => s.title === label && s.url === item.url)) {
-        group.sources.push({ title: label, url: item.url });
-      }
-      if (item.modified) {
-        group.modified = true;
-        if (item.changes) group.changes.add(pickText(item.changes, lang));
-      }
-    }
-    return {
-      kind,
-      groups: [...groups.values()].map((group) => ({
-        author: group.author && kind === 'music' && group.collections.size === 1
-          ? `${group.author}${t('music.fromCollection', { name: [...group.collections][0] })}`
-          : group.author,
-        copyright: group.copyright,
-        names: group.names,
-        license: group.license,
-        sources: group.sources,
-        changes: group.modified ? [...group.changes].join(t('music.trackSep')) : t('music.unchanged'),
-        notes: creditNotes(group.notes, lang),
-      })),
-    };
-  }).filter((section) => section.groups.length);
-}
 
 /** 網址有 ?mute=1：測試時用，音樂與音效完全不播。 @param {any} env */
 export function muteRequested(env) {
@@ -146,7 +68,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
   let engine = null;
   /** @type {any} */ let audio = null;
   /** @type {import('../../engine/audio.js').AudioSettings} */ let settings = { music: 0, sfx: 0, musicMuted: false, sfxMuted: false };
-  /** @type {any} */ let ui = null;
+  /** @type {ReturnType<typeof createVolumeSection> | null} 最後打開的那一份音量面板 */ let ui = null;
   let forcedMute = false;
   let cardCount = 0;
   let wonSeen = false;
@@ -195,141 +117,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
     settings = { ...settings, ...patch };
     engine?.setSettings(settings);
     saveSettings(ctx);
-    renderUi(ctx);
-  }
-
-  // ── 音量面板（設定面板裡的一段，由 settings 掛鉤加）──
-  /** 建一段新的音量面板（每次打開設定面板建一份），之後音量、語言變了就更新這一份。 @param {Ctx} ctx @param {Document} doc */
-  function buildSection(ctx, doc) {
-    const root = doc.createElement('section');
-    root.id = 'music-settings';
-    root.className = 'music-settings';
-    root.setAttribute('aria-labelledby', 'music-settings-title');
-    const heading = doc.createElement('p');
-    heading.id = 'music-settings-title';
-    heading.className = 'music-heading';
-    root.append(heading);
-    const rows = /** @type {Record<string, any>} */ ({});
-    for (const kind of /** @type {const} */ (['music', 'sfx'])) {
-      const row = doc.createElement('div');
-      row.className = 'music-row';
-      const label = doc.createElement('label');
-      label.htmlFor = `music-vol-${kind}`;
-      const slider = doc.createElement('input');
-      slider.type = 'range';
-      slider.id = `music-vol-${kind}`;
-      slider.min = '0';
-      slider.max = '100';
-      slider.step = '5';
-      const out = doc.createElement('output');
-      out.htmlFor = slider.id;
-      const mute = doc.createElement('button');
-      mute.type = 'button';
-      mute.className = 'plain-btn music-mute';
-      slider.addEventListener('input', () => {
-        change(ctx, { [kind]: roundVolume(Number(slider.value) / 100) });
-      });
-      // 放開滑桿時給一聲，才聽得出音效多大聲（音樂本來就在播）
-      slider.addEventListener('change', () => { if (kind === 'sfx') void engine?.play('select'); });
-      mute.addEventListener('click', () => {
-        const key = kind === 'music' ? 'musicMuted' : 'sfxMuted';
-        change(ctx, { [key]: !settings[key] });
-        ctx.track?.('settings_changed', { setting: kind === 'music' ? 'music_muted' : 'sfx_muted', value: settings[key] });
-      });
-      row.append(label, slider, out, mute);
-      root.append(row);
-      rows[kind] = { label, slider, out, mute };
-    }
-    const hint = doc.createElement('p');
-    hint.className = 'music-hint';
-    root.append(hint);
-    ui = { heading, rows, hint };
-    renderUi(ctx);
-    return root;
-  }
-
-  /** @param {Ctx} ctx */
-  function renderUi(ctx) {
-    if (!ui) return;
-    const t = ctx.t;
-    ui.heading.textContent = t('music.settings');
-    ui.hint.textContent = t('music.hint');
-    for (const kind of ['music', 'sfx']) {
-      const row = ui.rows[kind];
-      const muted = kind === 'music' ? settings.musicMuted : settings.sfxMuted;
-      const volume = settings[/** @type {'music' | 'sfx'} */ (kind)];
-      row.label.textContent = t(`music.${kind}`);
-      row.slider.value = String(Math.round(volume * 100));
-      row.slider.disabled = false;
-      row.slider.setAttribute('aria-valuetext', muted ? t('music.mute') : t('music.percent', { n: Math.round(volume * 100) }));
-      row.out.textContent = muted ? '—' : t('music.percent', { n: Math.round(volume * 100) });
-      row.mute.textContent = t(muted ? 'music.unmute' : 'music.mute');
-      row.mute.setAttribute('aria-pressed', String(muted));
-      row.mute.setAttribute('aria-label', t('music.rowLabel', { kind: t(`music.${kind}`), action: t(muted ? 'music.unmute' : 'music.mute') }));
-    }
-  }
-
-  // ── 關於：音樂、音效、字型的來源與授權 ──
-  /** @param {Ctx} ctx */
-  function renderCredits(ctx) {
-    const about = doc?.getElementById?.('about');
-    const credits = ctx.content.credits;
-    if (!doc || !about || !credits) return;
-    let box = doc.getElementById('about-music');
-    if (!box) {
-      box = doc.createElement('div');
-      box.id = 'about-music';
-      box.className = 'about-music';
-      about.insertBefore(box, doc.getElementById('btn-about-back'));
-    }
-    const t = ctx.t;
-    /** @param {string} text_ @param {string} [tag] */
-    const text = (text_, tag = 'p', className = '') => {
-      const node = doc.createElement(tag);
-      if (className) node.className = className;
-      node.textContent = text_;
-      return node;
-    };
-    /** @param {string} label @param {string} href */
-    const link = (label, href) => {
-      const a = doc.createElement('a');
-      a.textContent = label;
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      return a;
-    };
-    const nodes = [text(t('music.aboutHeading'), 'h3'), text(t('music.aboutNote'), 'p', 'about-music-note')];
-    for (const section of creditSections(credits, ctx.i18n.lang, t)) {
-      if (section.kind === 'font') nodes.push(text(t('music.fontHeading'), 'h3'));
-      else nodes.push(text(t(`music.${section.kind}`), 'h4'));
-      for (const entry of section.groups) {
-        const item = doc.createElement('div');
-        item.className = 'music-credit';
-        item.dataset.credit = `${section.kind}:${entry.author || entry.copyright}`;
-        if (entry.names.length) item.append(text(`${t('music.name')}${entry.names.join(t('music.trackSep'))}`, 'p', 'music-credit-by'));
-        if (entry.author) item.append(text(`${t('music.by')}${entry.author}`, 'p', 'music-credit-by'));
-        if (entry.copyright) item.append(text(`${t('music.copyright')}${entry.copyright}`, 'p', 'music-credit-by'));
-        if (entry.sources.length) {
-          const tracks = doc.createElement('p');
-          tracks.className = 'music-credit-tracks';
-          tracks.append(t('music.source'));
-          entry.sources.forEach((/** @type {any} */ track, /** @type {number} */ i) => {
-            if (i) tracks.append(t('music.trackSep'));
-            tracks.append(link(track.title, track.url));
-          });
-          item.append(tracks);
-        }
-        const license = doc.createElement('p');
-        license.className = 'music-credit-license';
-        // All rights reserved（自製的）沒有授權條款的網址：只寫名稱
-        license.append(t('music.license'), entry.license.url ? link(entry.license.name, entry.license.url) : entry.license.name);
-        item.append(license, text(`${t('music.changes')}${entry.changes}`, 'p', 'music-credit-changes'));
-        for (const note of entry.notes) item.append(text(note, 'p', 'music-credit-note'));
-        nodes.push(item);
-      }
-    }
-    box.replaceChildren(...nodes);
+    ui?.render(ctx);
   }
 
   // ── 事件音效 ──
@@ -429,7 +217,13 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
      * @param {Ctx} ctx @param {import('../../../../types/feature').SettingsPanel} panel
      */
     settings(ctx, panel) {
-      if (doc) panel.footer.push(buildSection(ctx, doc));
+      if (!doc) return panel;
+      ui = createVolumeSection(doc, ctx, {
+        settings: () => settings,
+        change: (patch) => change(ctx, patch),
+        preview: () => { void engine?.play('select'); },
+      });
+      panel.footer.push(ui.root);
       return panel;
     },
 
@@ -439,8 +233,8 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
     },
 
     onRenderText(/** @type {Ctx} */ ctx) {
-      renderUi(ctx);
-      renderCredits(ctx);
+      ui?.render(ctx);
+      renderCredits(doc, ctx);
     },
 
     /** @param {Ctx} ctx @param {{ sceneId: string, replaying: boolean, reason: string }} info */
