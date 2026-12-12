@@ -161,10 +161,14 @@ function updateWalk(visual, m, memory, actor, now, reduced, speed) {
 /** 互動動作會轉身面向物件、往物件撲一下的那幾種。 */
 const REACH_ACTIONS = ['open', 'toy', 'look', 'talk'];
 
+/** 動作開始到現在幾毫秒（沒有動作時是無限大）。 @param {MotionAction | undefined} act @param {number} now */
+const actionAge = (act, now) => now - (act?.at ?? -Infinity);
+
 /** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory @param {MotionAction} act
- * @param {SceneObject | null | undefined} object @param {number} effectAge @param {number} now @param {boolean} reduced */
-function markActorAction(visual, m, memory, act, object, effectAge, now, reduced) {
+ * @param {SceneObject | null | undefined} object @param {number} now @param {boolean} reduced */
+function markActorAction(visual, m, memory, act, object, now, reduced) {
   if (memory.effectAt === act) return;
+  const effectAge = actionAge(act, now);
   const [x, y] = memory.position;
   memory.effectAt = act;
   if (object && REACH_ACTIONS.includes(act.action)) {
@@ -217,10 +221,14 @@ function animateAction(m, position, pose, act, effectAge, object) {
   }
 }
 
-/** @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose
- * @param {number} arrival @param {number} now @param {MotionAction | undefined} act @param {number} effectAge
- * @param {SceneObject | null | undefined} object */
-function animatePose(m, memory, pose, arrival, now, act, effectAge, object) {
+/** 剛出現時從上面落下的進度（0..1）。 @param {MotionView} m @param {ActorMemory} memory @param {number} now */
+const arrivalAt = (m, memory, now) => clamp((now - memory.arrived) / m.dropMs);
+
+/** @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose @param {number} now
+ * @param {MotionAction | undefined} act @param {SceneObject | null | undefined} object */
+function animatePose(m, memory, pose, now, act, object) {
+  const arrival = arrivalAt(m, memory, now);
+  const effectAge = actionAge(act, now);
   const phase = memory.travel / m.stepPx % 1;
   if (pose.moving) {
     pose.lift = Math.sin(Math.PI * phase) * m.hopPx;
@@ -261,17 +269,16 @@ export function actorPose(visual, m, actor, object, now, reduced, speed) {
   const [x, y] = position;
   const moving = updateWalk(visual, m, memory, actor, now, reduced, speed);
 
-  const arrival = clamp((now - memory.arrived) / m.dropMs);
-  if (arrival === 1 && !memory.dust) {
+  if (arrivalAt(m, memory, now) === 1 && !memory.dust) {
     burst(visual, m, reduced, 'dust', x, y, now);
     memory.dust = true;
     if (!moving) memory.landing = now;
   }
 
   const act = visual.actions.get(actor.id);
-  const effectAge = now - (act?.at ?? -Infinity);
+  const effectAge = actionAge(act, now);
   const faceEffect = act && effectAge >= 0 && effectAge < m.emoteDuration;
-  if (act) markActorAction(visual, m, memory, act, object, effectAge, now, reduced);
+  if (act) markActorAction(visual, m, memory, act, object, now, reduced);
 
   const pose = restingPose(m, memory, moving, now, reduced);
   if (faceEffect) {
@@ -280,7 +287,7 @@ export function actorPose(visual, m, actor, object, now, reduced, speed) {
     const shown = faces[act.action];
     if (shown) { pose.bubble = shown; pose.bubbleAge = effectAge; }
   }
-  if (!reduced) animatePose(m, memory, pose, arrival, now, act, effectAge, object);
+  if (!reduced) animatePose(m, memory, pose, now, act, object);
   return pose;
 }
 
