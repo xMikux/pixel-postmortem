@@ -262,11 +262,14 @@ export default defineFeature({
     const rp = ctx.game.replay;
     if (!rp) return;
     const goal = replayGoal(rp.state, now);
-    $('hud-goal').textContent = ctx.t(goal.key, goal.vars);
+    const goalEl = $('hud-goal');
+    const goalText = ctx.t(goal.key, goal.vars);
+    if (goalEl.textContent !== goalText) goalEl.textContent = goalText;
     const left = timeLeft(rp.state, now);
-    const el = $('hud-time');
-    el.textContent = left === null ? '' : ctx.t('ui.timeLeft', { s: left });
-    el.classList.toggle('is-low', left !== null && left <= 10);
+    const timeEl = $('hud-time');
+    const timeText = left === null ? '' : ctx.t('ui.timeLeft', { s: left });
+    if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
+    timeEl.classList.toggle('is-low', left !== null && left <= 10);
   },
 
   /** @param {Ctx} ctx @param {Snapshot} snap @param {number} now */

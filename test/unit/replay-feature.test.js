@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import replay from '../../public/js/game/features/replay.js';
 import { HIT_COOLDOWN_MS } from '../../public/js/game/replay.js';
 import { baseCtx } from '../helpers/fake-ctx.js';
-import { add, fakeDoc, useFakePage } from '../helpers/ui-page.js';
+import { $, add, en, FakeElement, fakeDoc, useFakePage, zh } from '../helpers/ui-page.js';
 
 useFakePage();
 afterEach(() => { vi.useRealTimers(); });
@@ -102,5 +102,55 @@ describe('重播過關結算', () => {
     vi.advanceTimersByTime(900);
     expect(ctx.game.replay).toBe(second);
     expect(ctx.say).not.toHaveBeenCalled();
+  });
+});
+
+describe('重播 HUD', () => {
+  it('同一秒目標和倒數沒有變化時不再寫入文字', () => {
+    vi.useFakeTimers();
+    const { ctx, start } = setup();
+    start();
+    replay.drawOverlay(ctx, null, { now: 50 });
+    const writes = vi.spyOn(FakeElement.prototype, 'textContent', 'set');
+    try {
+      for (let now = 66; now < 550; now += 16) replay.drawOverlay(ctx, null, { now });
+      expect(writes).not.toHaveBeenCalled();
+      replay.drawOverlay(ctx, null, { now: 1000 });
+      expect(writes).toHaveBeenCalledTimes(1);
+      expect($('hud-time').textContent).toBe(ctx.t('ui.timeLeft', { s: 89 }));
+    } finally {
+      writes.mockRestore();
+    }
+  });
+
+  it('語言、目標數量、階段和有無倒數改變時仍即時更新', () => {
+    vi.useFakeTimers();
+    const { ctx, start } = setup('octcluster');
+    const { state } = start();
+    ctx.t = zh().t;
+    const draw = () => replay.drawOverlay(ctx, null, { now: 0 });
+    const text = (id) => $(id).textContent;
+    draw();
+    expect(text('hud-goal')).toBe(ctx.t(state.def.goal, { n: 0, total: 865 }));
+    expect(text('hud-time')).toBe(ctx.t('ui.timeLeft', { s: 120 }));
+
+    ctx.t = en().t;
+    draw();
+    expect(text('hud-goal')).toBe(ctx.t(state.def.goal, { n: 0, total: 865 }));
+    expect(text('hud-time')).toBe(ctx.t('ui.timeLeft', { s: 120 }));
+
+    state.counter = 160;
+    draw();
+    expect(text('hud-goal')).toBe(ctx.t(state.def.goal, { n: 160, total: 865 }));
+    state.phase = 'connect';
+    draw();
+    expect(text('hud-goal')).toBe(ctx.t(state.def.goalWait));
+    state.deadline = 10_000;
+    draw();
+    expect($('hud-time').classList.contains('is-low')).toBe(true);
+    state.deadline = null;
+    draw();
+    expect(text('hud-time')).toBe('');
+    expect($('hud-time').classList.contains('is-low')).toBe(false);
   });
 });
