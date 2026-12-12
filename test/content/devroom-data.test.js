@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content, dicts, readJson } from '../helpers/content.js';
-import { DENY_HASHED } from '../helpers/privacy.js';
+import { DENY_FRAGMENTS, DENY_HASHED } from '../helpers/privacy.js';
 
 const room = readJson('content/rooms/devroom/devroom.json').devroom;
 const zh = { devroom: readJson('content/rooms/devroom/zh-TW.json').devroom };
@@ -16,6 +16,7 @@ const FORBIDDEN = [
   '組別', '組員', '小組', '期末', '大學',
   '老師', '同學', '課堂', '課程', '上課', '學號',
   '/Users/', '~/', 'Library/', 'iCloud', 'obsidian',
+  ...DENY_FRAGMENTS,
 ];
 
 /**
