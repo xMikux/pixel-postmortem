@@ -57,18 +57,18 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-gold">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "26.4 億"
+              "26.5 億"
             <span className="dm-model-cost">
-              "US$1,052"
+              "US$1,056"
           <li className="dm-model dm-rise" data-agent="codex" data-model="gpt-6.2-sol">
             <span className="dm-model-name">
               "GPT-6.2 Sol（Codex）"
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "8.58 億"
+              "8.59 億"
             <span className="dm-model-cost">
-              "US$330"
+              "US$331"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-fable-5-2">
             <span className="dm-model-name">
               "Claude Fable 5.2"
@@ -102,9 +102,9 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "3375 萬"
+              "3834 萬"
             <span className="dm-model-cost">
-              "US$45.07"
+              "US$50.37"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-haiku-5-5">
             <span className="dm-model-name">
               "Claude Haiku 5.5"
@@ -119,7 +119,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span>
               "全部 AI agent 的預估成本"
             <strong>
-              "US$2,159"
+              "US$2,169"
           <p className="dm-cost-row is-actual">
             <span>
               "PixelLab 美術生成（實際付費）"
@@ -131,7 +131,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span>
               "合計（預估＋實付）"
             <strong>
-              "US$2,172"
+              "US$2,182"
           <p className="dm-caveat">
             "AI 對話的美元是照各家 API 定價換算的預估，不是實際帳單；實際用的是各自的訂閱方案。PixelLab 的美術生成費用則是實際付的錢。"
           <p className="sheet-note dm-sources">
@@ -144,7 +144,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             "、"
             <a href="https://aistudio.google.com/docs/pricing" rel="noopener noreferrer" target="_blank">
               "Google"
-            "（2026-12-09 查詢）"
+            "（2026-12-12 查詢）"
         <p className="dm-revs">
           "謝幕上的製作數字，12/8 那天改了 11 次 （先後寫過的時數：46 → 49 → 52 → 42+ → 51+ → 52+ → 55+ → 56+） 這裡的數字，停在公開前的最後一次重算。""
     `);
@@ -165,14 +165,14 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-gold">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "2.64B"
+              "2.65B"
           <li className="dm-model dm-rise" data-agent="codex" data-model="gpt-6.2-sol">
             <span className="dm-model-name">
               "GPT-6.2 Sol (Codex)"
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "858M"
+              "859M"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-fable-5-2">
             <span className="dm-model-name">
               "Claude Fable 5.2"
@@ -200,7 +200,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "33.7M"
+              "38.3M"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-haiku-5-5">
             <span className="dm-model-name">
               "Claude Haiku 5.5"
@@ -231,18 +231,18 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-gold">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "26.4 億"
+              "26.5 億"
             <span className="dm-model-cost">
-              "US$1,052"
+              "US$1,056"
           <li className="dm-model dm-rise" data-agent="codex" data-model="gpt-6.2-sol">
             <span className="dm-model-name">
               "GPT-6.2 Sol（Codex）"
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "8.58 億"
+              "8.59 億"
             <span className="dm-model-cost">
-              "US$330"
+              "US$331"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-fable-5-2">
             <span className="dm-model-name">
               "Claude Fable 5.2"
@@ -276,9 +276,9 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
             <span className="dm-bar is-cyan">
               <span className="dm-bar-fill">
             <span className="dm-model-tokens">
-              "3375 萬"
+              "3834 萬"
             <span className="dm-model-cost">
-              "US$45.07"
+              "US$50.37"
           <li className="dm-model dm-rise" data-agent="claude" data-model="claude-haiku-5-5">
             <span className="dm-model-name">
               "Claude Haiku 5.5"

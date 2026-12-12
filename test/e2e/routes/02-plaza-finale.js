@@ -56,7 +56,7 @@ async function readLetter(page, outDir, name, { touch = false, first = '' } = {}
   await waitState(page, (s) => s.sheet === 'letter');
   check(await page.locator('.letter-paper p').first().isVisible(), '信紙的第一段看得到');
   check(((await page.locator('.letter-paper p').first().textContent()) ?? '').startsWith(first), '信紙第一段的字對');
-  check(await page.locator('.letter-paper time[datetime="2026-12-11"]').count() === 1, '署名的日期用 <time datetime>');
+  check(await page.locator('.letter-paper time[datetime="2026-12-12"]').count() === 1, '署名的日期用 <time datetime>');
   if (name) await shot(page, outDir, name);
   check(await closeSheet(page) === 1, '信只有一頁、一個出口');
   check((await readSaveData(page)).inspected.includes('sanctum/letter'), '讀過信記在存檔');

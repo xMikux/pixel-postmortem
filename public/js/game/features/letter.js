@@ -12,7 +12,7 @@ import { registerToastBlocker } from './achievements.js';
 export const LETTER = 'letter';
 export const HINT = 'letter-hint';
 export const PARAGRAPHS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
-export const LETTER_DATE = '2026-12-11';
+export const LETTER_DATE = '2026-12-12';
 const READ_FLAG = inspectKey(SANCTUM, LETTER);
 const HINT_FLAG = inspectKey(SANCTUM, HINT);
 /** 跟提示條一樣在畫面上方的元素：顯示著就先不提示，免得蓋住。 */

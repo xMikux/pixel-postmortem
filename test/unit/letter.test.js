@@ -182,14 +182,21 @@ describe('信紙與字典', () => {
     expect(sign.className).toBe('letter-sign');
     expect(sign.children[0].tag).toBe('time');
     expect(sign.children[0].dateTime).toBe(LETTER_DATE);
-    expect(textOf(sign)).toBe('2026/12/11　Max 筆');
+    expect(textOf(sign)).toBe('2026/12/12　Max 筆');
   });
 
   it('英文：日期和名字各一行', () => {
     const [paper] = letterNodes(/** @type {any} */ (fakeCtx({ inspected: [FINALE_FLAG], lang: 'en' })));
     const sign = paper.children.at(-1);
     expect(sign.children.map((n) => typeof n === 'string' ? n : n.tag)).toEqual(['time', 'br', 'Max']);
-    expect(sign.children[0].textContent).toBe('December 11, 2026');
+    expect(sign.children[0].textContent).toBe('December 12, 2026');
+  });
+
+  it('機器可讀的日期跟兩種語言字典裡的日期是同一天', () => {
+    const [y, m, d] = LETTER_DATE.split('-').map(Number);
+    expect(lookup(dicts['zh-TW'], 'letter.date')).toBe(`${y}/${m}/${d}`);
+    const en = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    expect(lookup(dicts.en, 'letter.date')).toBe(en);
   });
 });
 
