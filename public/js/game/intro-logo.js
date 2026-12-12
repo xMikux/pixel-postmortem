@@ -81,20 +81,7 @@ export function styledPiece(source, from, to, { zoom, outline, depth, bands, pal
       if (source.mask[sy * source.width + sx]) face[(y + pad) * W + x + pad] = 1;
     }
   }
-  const ring = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      if (!face[y * W + x]) continue;
-      for (let dy = -outline; dy <= outline; dy++) {
-        for (let dx = -outline; dx <= outline; dx++) {
-          if (Math.abs(dx) + Math.abs(dy) > outline + 1) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx >= 0 && ny >= 0 && nx < W && ny < H) ring[ny * W + nx] = 1;
-        }
-      }
-    }
-  }
+  const ring = outlineRing(face, W, H, outline);
   /** 一層一層塗：每層是「這一格要不要塗」＋顏色。 @param {[(x: number, y: number) => boolean, string][]} layers */
   const paint = (layers) => {
     const canvas = document.createElement('canvas');
@@ -119,6 +106,35 @@ export function styledPiece(source, from, to, { zoom, outline, depth, bands, pal
     [(x, y) => face[y * W + x] === 1 && y >= split, bands[1]],
   ]);
   return { back, face: front, w: W, h: H };
+}
+
+/**
+ * 字面往外描 outline 格的外框遮罩（含字面本身）。
+ * @param {Uint8Array} face @param {number} W @param {number} H @param {number} outline
+ */
+function outlineRing(face, W, H, outline) {
+  const ring = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (face[y * W + x]) stampOutline(ring, x, y, W, H, outline);
+    }
+  }
+  return ring;
+}
+
+/**
+ * 在 (x, y) 周圍蓋外框：|dx|、|dy| 都不超過 outline，而且 |dx| + |dy| 不超過 outline + 1（四個角切掉）；超出圖的部分不畫。
+ * @param {Uint8Array} ring @param {number} x @param {number} y @param {number} W @param {number} H @param {number} outline
+ */
+function stampOutline(ring, x, y, W, H, outline) {
+  for (let dy = -outline; dy <= outline; dy++) {
+    for (let dx = -outline; dx <= outline; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) > outline + 1) continue;
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < W && ny < H) ring[ny * W + nx] = 1;
+    }
+  }
 }
 
 /**
