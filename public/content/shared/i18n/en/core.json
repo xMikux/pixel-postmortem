@@ -44,6 +44,10 @@
       "dragon": "Efina"
     }
   },
+  "feedback": {
+    "link": "Report a bug or share feedback",
+    "newTab": "{link} (opens in a new tab)"
+  },
   "analytics": {
     "label": "Anonymous analytics",
     "note": "Turning this off stops gameplay events. Page views still count toward traffic statistics."

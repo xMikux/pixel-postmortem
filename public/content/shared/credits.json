@@ -2,6 +2,10 @@
   "$schema": "../schema/credits.schema.json",
   "version": 1,
   "sourceUrl": "https://github.com/xMikux/pixel-postmortem",
+  "feedback": {
+    "forms": { "zh-TW": "1WrbkQ", "en": "jeB0y6" },
+    "closesAt": "2027-01-31T23:59:00+08:00"
+  },
   "licenses": {
     "cc0": {
       "name": "CC0 1.0",

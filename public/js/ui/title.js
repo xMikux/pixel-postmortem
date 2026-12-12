@@ -5,6 +5,7 @@
 import { $, el } from '../engine/dom.js';
 import { DEFAULT_LANG } from '../engine/i18n.js';
 import { buildInfo } from '../game/build-info.js';
+import { renderFeedbackLink } from '../game/feedback-link.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
 /**
@@ -174,6 +175,8 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   }
 
   // ── 標題畫面 ──
+  /** @type {(() => void) | undefined} */
+  let stopFeedback;
   function render() {
     const t = i18n.t;
     document.documentElement.lang = t('meta.htmlLang');
@@ -202,9 +205,13 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $('about-body').textContent = t('title.aboutBody');
     $('about-analytics').textContent = t('title.aboutAnalytics');
     renderVersion(t);
-    const sourceUrl = game.ctx?.content?.credits?.sourceUrl;
+    const { sourceUrl, feedback } = game.ctx?.content?.credits ?? {};
     renderSourceLink(/** @type {HTMLAnchorElement} */ ($('about-source-link')), $('about-source'), sourceUrl, t('title.source'));
     renderSourceLink(/** @type {HTMLAnchorElement} */ ($('title-source')), null, sourceUrl, t('title.source'));
+    stopFeedback?.();
+    stopFeedback = renderFeedbackLink(/** @type {HTMLAnchorElement} */ ($('title-feedback')), feedback, i18n, (focused) => {
+      if (focused) $($('title-source').hidden ? 'btn-settings' : 'title-source').focus();
+    });
     $('btn-about-back').textContent = t('title.back');
     renderNotice();
     game.renderText();

@@ -2,7 +2,8 @@
 // 山頂神域的零信任三柱、結論碑與謝幕；祭典廣場的紀念碑與 12 月 8 日燈籠；跨場景的主線計時。
 /** @import { Ctx, DrawView, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { el } from '../../engine/dom.js';
+import { $, el } from '../../engine/dom.js';
+import { renderFeedbackLink } from '../feedback-link.js';
 import { inspectKey } from '../save.js';
 import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
@@ -420,6 +421,16 @@ function showCredits(ctx) {
     assets.append(item);
   }
   nodes.push(assets, el('p', 'sheet-note', t('plaza.credits.musicNote')), el('p', 'credits-thanks', t('plaza.credits.thanks')));
+  const row = el('p', 'credits-assets');
+  const feedback = el('a');
+  const stopFeedback = renderFeedbackLink(feedback, ctx.content.credits?.feedback, ctx.i18n, (focused) => {
+    if (focused) $('sheet-foot').querySelector('button')?.focus();
+    row.remove();
+  });
+  if (!feedback.hidden) {
+    row.append(feedback);
+    nodes.push(row);
+  }
   const end = () => {
     if (!first) return;
     ctx.markInspected(FINALE, SANCTUM);
@@ -432,7 +443,7 @@ function showCredits(ctx) {
   };
   ctx.sheet.showPanel({
     kind: 'credits', title: t('plaza.credits.title'), className: 'plaza-credits', nodes,
-    buttons: [{ label: t('plaza.credits.back'), onClick: end }],
+    buttons: [{ label: t('plaza.credits.back'), onClick: end }], onRemoved: stopFeedback,
   });
 }
 

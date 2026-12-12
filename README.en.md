@@ -67,6 +67,8 @@ The art was generated with PixelLab, then picked and touched up one by one. The 
 
 The site uses Simple Analytics to measure traffic and anonymous gameplay events. It uses no cookies, records no IP addresses, and collects no nicknames or personal data. To stop sending gameplay events, turn off "Anonymous analytics" in Settings. The in-game About page has the details.
 
+The in-game feedback link opens a form hosted by Tally, and your answers are stored by Tally. The form accepts responses until January 31, 2027, 23:59 Taiwan time (UTC+8).
+
 ## Development
 
 To run it locally, run the tests, edit content, or deploy, see [`DEVELOPMENT.md`](DEVELOPMENT.md) (in Traditional Chinese).

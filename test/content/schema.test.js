@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv from 'ajv';
+import { feedbackDeadline } from '../../public/js/game/feedback.js';
 import { CONTENT_DIR, SCHEMA_DIR, generateContentTypes, TYPES_FILE } from '../../scripts/content-types.mjs';
 
 /** 資料夾底下所有 .json（含子資料夾），回傳相對路徑。 @param {URL} dir @returns {string[]} */
@@ -22,6 +23,7 @@ const dataPaths = contentFiles.filter((f) => /^shared\/data\//.test(f) || (f.sta
 /** 每個 schema 的 $id 用它的檔案網址，這樣檔案之間的相對 $ref（`../common.schema.json#/…`）跟編輯器解析的一樣。 */
 function createAjv() {
   const ajv = new Ajv({ allErrors: true, strict: true, allowUnionTypes: true });
+  ajv.addFormat('date-time', (value) => Number.isFinite(feedbackDeadline(value)));
   for (const file of schemaFiles) ajv.addSchema({ ...readJson(new URL(file, SCHEMA_DIR)), $id: new URL(file, SCHEMA_DIR).href });
   return ajv;
 }
@@ -126,6 +128,26 @@ describe('schema 抓得到拼錯的欄位', () => {
     expect(validateI18n?.({ ui: { start: '開始', n: 3 } })).toBe(false);
     expect(validateI18n?.({ ui: { start: '開始', list: ['a'] } })).toBe(false);
     expect(validateI18n?.({ $schema: '../../schema/i18n.schema.json', ui: { start: '開始', deep: { x: 'y' } } })).toBe(true);
+  });
+});
+
+describe('credits.json 的意見回饋設定', () => {
+  const validate = ajv.getSchema(new URL('credits.schema.json', SCHEMA_DIR).href);
+  const { feedback, ...credits } = readJson(new URL('shared/credits.json', CONTENT_DIR));
+
+  it('可以省略整份設定，有設定時要提供兩種語言和截止時間', () => {
+    expect(validate(credits)).toBe(true);
+    expect(validate({ ...credits, feedback: { forms: feedback.forms } })).toBe(false);
+    expect(validate({ ...credits, feedback: { ...feedback, forms: { en: 'abc' } } })).toBe(false);
+  });
+
+  it('只收英數字的表單 ID 和含時區的有效時間', () => {
+    for (const forms of [{ ...feedback.forms, en: '' }, { ...feedback.forms, 'zh-TW': 'abc?x' }]) {
+      expect(validate({ ...credits, feedback: { ...feedback, forms } })).toBe(false);
+    }
+    for (const closesAt of ['2027-01-31T23:59:00', '2027-02-29T10:00:00Z', 'invalid']) {
+      expect(validate({ ...credits, feedback: { ...feedback, closesAt } })).toBe(false);
+    }
   });
 });
 

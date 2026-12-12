@@ -24,6 +24,13 @@ describe('credits.json：每一筆都有完整的出處', () => {
     expect(content.audio.licenses).toBeUndefined();
   });
 
+  it('載入已發布的中英文意見回饋表單與台灣時間的收件期限', () => {
+    expect(credits.feedback).toEqual({
+      forms: { 'zh-TW': '1WrbkQ', en: 'jeB0y6' },
+      closesAt: '2027-01-31T23:59:00+08:00',
+    });
+  });
+
   it('沒有宣告 credits 的 index（舊的測試、別的專案）照樣載得進來，不去要 credits.json', async () => {
     const fetched = [];
     const fetcher = async (url) => { fetched.push(url); return { ok: true, status: 200, json: async () => ({}) }; };

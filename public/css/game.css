@@ -81,8 +81,8 @@ button:disabled { cursor: default; }
 }
 .title-credit > * { max-width: 100%; box-shadow: 0 0 0 2px var(--steel); }
 .title-credit img { display: block; max-width: 100%; height: auto; }
-/* 原始碼連結：徽章底下一行小字，不加框 */
-.title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+/* 原始碼與意見回饋：徽章底下的小字，不加框 */
+.title-credit > .title-source { grid-column: 1 / -1; box-shadow: none; color: var(--mist); font-size: 12px; line-height: 1.4; }
 .title-credit > .title-source:hover { color: var(--paper); }
 #about-source a { color: var(--gold); }
 

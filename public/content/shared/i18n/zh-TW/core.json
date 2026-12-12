@@ -44,6 +44,10 @@
       "dragon": "Efina"
     }
   },
+  "feedback": {
+    "link": "回報問題或分享心得",
+    "newTab": "{link}（另開分頁）"
+  },
   "analytics": {
     "label": "匿名統計",
     "note": "關閉後停止送出遊玩事件，頁面瀏覽仍會計入流量統計。"
