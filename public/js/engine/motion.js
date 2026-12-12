@@ -2,6 +2,7 @@
 // 角色動作與粒子：單人角色的朝向、走路、落地、待機與表情泡泡，互動動作（調查、開門、說話、玩玩具、撿彩蛋），
 // 走路揚起的小粒子，以及場景的氣氛粒子（沒有特效模組時由核心畫）。
 /** @import { Content, Scene, SceneObject, Sprites, Vec } from '../../../types/ctx' */
+import { clamp } from './util.js';
 
 /** `motion.json` 的 `motion`（`content.motion`）。 @typedef {NonNullable<Content['motion']>} MotionConfig */
 /** 畫面用的動作設定：`render.js` 的 `frameFor` 在 `content.motion` 加上表情顯示時間。 @typedef {MotionConfig & { emoteDuration: number }} MotionView */
@@ -24,8 +25,6 @@
 /** `actorPose` 算出來的姿勢。 @typedef {{ moving: boolean, face: string, offsetX: number, offsetY: number, lift: number, sx: number, sy: number, alpha: number, bubble: string, bubbleAge: number }} ActorPose */
 
 const TAU = Math.PI * 2;
-/** @param {number} x */
-const clamp = (x) => Math.min(1, Math.max(0, x));
 /** @type {Map<string, { durations: number[], cycle: number }>} */
 const fireworksSchedules = new Map();
 

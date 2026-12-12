@@ -28,6 +28,7 @@
     "public/js/engine/render.js",
     "public/js/engine/sprites.js",
     "public/js/engine/text-codec.js",
+    "public/js/engine/util.js",
     "public/js/engine/world.js",
     "public/js/game.js",
     "public/js/game/actions.js",

@@ -8,6 +8,7 @@
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { $, el } from '../../engine/dom.js';
+import { isObject } from '../../engine/util.js';
 import { browserStorage, probeSave } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
@@ -22,8 +23,6 @@ const TOAST_GAP_MS = 2200;
 
 // ── 本機的「留著」資料（不跟著從頭開始清掉） ──
 
-/** @param {any} value */
-const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** @param {Storage | null | undefined} storage @returns {Record<string, any>} */
 export function readKeep(storage) {

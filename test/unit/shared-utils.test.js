@@ -1,9 +1,10 @@
-// 共用小工具：dom.js 的 el／stopKeys、geom.js 的 inRect／inRectInclusive／seededRng、palette.js 跟 tokens.css 是同一套色。
+// 共用小工具：dom.js 的 el／stopKeys／ensureStylesheet、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／clamp、palette.js 跟 tokens.css 是同一套色。
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { el, stopKeys } from '../../public/js/engine/dom.js';
+import { el, ensureStylesheet, stopKeys } from '../../public/js/engine/dom.js';
 import { inRect, inRectInclusive, seededRng } from '../../public/js/engine/geom.js';
 import { COLORS } from '../../public/js/engine/palette.js';
+import { clamp, isObject } from '../../public/js/engine/util.js';
 
 describe('geom.js', () => {
   const RECT = [10, 20, 30, 40];
@@ -83,5 +84,39 @@ describe('dom.js', () => {
     expect(removed).toEqual([['keydown', handler, true], ['keyup', handler, true]]);
     stopKeys(holder);
     expect(removed).toHaveLength(2);
+  });
+});
+
+describe('util.js', () => {
+  it('isObject：只有一般物件算，null、陣列、字串、數字都不算', () => {
+    expect(isObject({})).toBe(true);
+    expect(isObject({ a: 1 })).toBe(true);
+    for (const v of [null, undefined, [], [1], 'x', 0, 1, true]) expect(isObject(v), String(v)).toBe(false);
+  });
+
+  it('clamp：預設夾進 0..1，也可以給上下限', () => {
+    expect(clamp(-0.5)).toBe(0);
+    expect(clamp(0.25)).toBe(0.25);
+    expect(clamp(3)).toBe(1);
+    expect(clamp(0, 1, 8)).toBe(1);
+    expect(clamp(5, 1, 8)).toBe(5);
+    expect(clamp(12, 1, 8)).toBe(8);
+  });
+});
+
+describe('dom.js：ensureStylesheet', () => {
+  it('同一個網址只加一次 <link>；沒有 document 時不做事', () => {
+    /** @type {any[]} */
+    const head = [];
+    const doc = /** @type {any} */ ({
+      querySelector: (/** @type {string} */ sel) => head.find((l) => sel === `link[href="${l.href}"]`) ?? null,
+      createElement: () => ({}),
+      head: { append: (/** @type {any} */ l) => head.push(l) },
+    });
+    ensureStylesheet('/css/x.css', doc);
+    ensureStylesheet('/css/x.css', doc);
+    ensureStylesheet('/css/y.css', doc);
+    expect(head).toEqual([{ rel: 'stylesheet', href: '/css/x.css' }, { rel: 'stylesheet', href: '/css/y.css' }]);
+    expect(() => ensureStylesheet('/css/x.css', undefined)).not.toThrow();
   });
 });

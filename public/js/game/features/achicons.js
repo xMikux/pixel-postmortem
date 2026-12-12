@@ -7,6 +7,7 @@
 
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { assetUrl } from '../../engine/assets.js';
+import { ensureStylesheet } from '../../engine/dom.js';
 /** 圖檔的資料夾（網址）。 */
 const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
@@ -84,11 +85,7 @@ export function iconNode(ctx, a, opts) {
 
 /** 樣式表載入一次。 */
 export function ensureIconStyles() {
-  if (typeof globalThis.document?.querySelector !== 'function' || document.querySelector(`link[href="${CSS_HREF}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = CSS_HREF;
-  document.head?.append(link);
+  ensureStylesheet(CSS_HREF);
 }
 
 // ── 白金：解開其他全部的成就（含小龍專屬）。條件從清單算，之後新增的成就自動算進去 ──

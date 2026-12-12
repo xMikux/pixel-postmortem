@@ -1,6 +1,7 @@
 // @ts-check
 /** @import { Rect } from '../../engine/geom.js' */
 /** @import { Sprites } from '../../../../types/ui' */
+import { clamp } from '../../engine/util.js';
 /** @typedef {NonNullable<ReturnType<Sprites['frame']>>} Background */
 
 export const LIGHTUP_MS = 3600;
@@ -20,8 +21,6 @@ const STALL_EDGE = 70;
 const PULSE = { from: 3200, to: LIGHTUP_MS, alpha: 0.6 };
 const STONE_COUNT = 4;
 
-/** @param {number} p */
-const clamp = (p) => Math.max(0, Math.min(1, p));
 /** @param {number} p */
 const easeOutCubic = (p) => 1 - (1 - p) ** 3;
 /** @param {number} p */

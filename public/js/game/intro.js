@@ -5,7 +5,7 @@
 
 /** @import { Content } from '../../../types/ctx' */
 import { assetUrl } from '../engine/assets.js';
-const clamp = (/** @type {number} */ value, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, value));
+import { clamp } from '../engine/util.js';
 /** 往上移 n 個像素（n 是 0 時回傳 0，不是 -0）。 @param {number} n */
 const up = (n) => (n > 0 ? -n : 0);
 

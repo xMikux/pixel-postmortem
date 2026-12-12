@@ -11,6 +11,7 @@
 // 範例存檔與各版程式都找不到寫過別名的證據。為了不改變成就、神域與收集頁原本讀得到的東西，別名照當時的寬鬆規則讀進來，
 // 但一律排在正式欄位後面：正式欄位在（例如 built 是陣列）就用正式欄位。
 // 寫回去時（writeDefense）只換掉四個正式欄位，其他欄位（別名、看不懂的欄位、walls 裡不是牆 id 的鍵）原封不動地留著。
+import { isObject } from '../engine/util.js';
 
 /** 存檔 ext 裡的鍵。 */
 export const EXT_ID = 'defend';
@@ -28,8 +29,6 @@ const WALLS_DONE_ALIAS = 'wallsDone';
  * @typedef {{ built: string[], tried: string[], walls: Record<string, number>, achievement: boolean }} DefenseProgress
  */
 
-/** @param {unknown} v @returns {v is Record<string, any>} */
-const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /** 組合的鍵：照 measures 的順序排好、用 + 連起來。 @param {DefenseRules} data @param {string[]} ids */
 export function comboKey(data, ids) {

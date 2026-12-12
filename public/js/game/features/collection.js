@@ -10,7 +10,8 @@
 // 字在 i18n 的 collection.*，樣式在 css/collection.css（init 時自己載入）。
 /** @import { Content, Ctx, SaveData, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { el } from '../../engine/dom.js';
+import { el, ensureStylesheet } from '../../engine/dom.js';
+import { isObject } from '../../engine/util.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import {
   keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
@@ -45,8 +46,6 @@ export const DEVOTEE_STEPS = /** @type {const} */ ([
 
 // ── 純函式 ──
 
-/** @param {any} v */
-const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /** 房間照 content.scenes 的順序排、去掉重複（不是房間的 * 開頭排最後）。 @param {Content} content @param {Iterable<string | null | undefined>} list */
 export function orderRooms(content, list) {
@@ -496,12 +495,7 @@ export default defineFeature({
   id: COLLECTION_ID,
 
   init() {
-    if (typeof document !== 'undefined' && !document.querySelector(`link[href="${CSS_HREF}"]`)) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = CSS_HREF;
-      document.head.append(link);
-    }
+    ensureStylesheet(CSS_HREF);
     registerAll();
   },
 

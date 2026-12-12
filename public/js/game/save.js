@@ -4,6 +4,7 @@
 // 存檔有版本號（`v`）：舊版本讀的時候照 MIGRATIONS 一步一步轉成最新版；比這個程式新的版本讀不懂，也不寫回去蓋掉它。
 import { DEFAULT_LANG, isLang } from '../engine/i18n.js';
 import { clampToWalk } from '../engine/world.js';
+import { isObject } from '../engine/util.js';
 import { cleanName, DEFAULT_KIND, isKind } from './progress.js';
 
 export const SAVE_KEY = 'pixel-postmortem-save';
@@ -39,7 +40,6 @@ export function inspectKey(sceneId, objId) {
 
 // ── 版本轉換 ──
 
-const isObject = (/** @type {unknown} */ v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 
 /** @param {Record<string, any> | undefined} ext @param {{ prizes?: Record<string, any> }} content */

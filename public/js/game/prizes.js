@@ -13,11 +13,9 @@
 //   - prizes.<獎池>.got 裡有 {quip} 的，那句話直接放進 got（抽籤：「大吉：……（1 / 10）」），不再另外接在後面。
 
 /** @import { Content, Translate } from '../../../types/ctx' */
+import { isObject } from '../engine/util.js';
 /** @typedef {{ id: string, sprite?: string, weight: number, quip?: boolean, jackpot?: boolean, legacy?: number }} Prize */
 /** @typedef {{ key: string, scene: string, items: Prize[] }} PrizePool */
-
-/** @param {any} v */
-const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /** 整理一個獎池的品項：id 是字串、sprite 不寫或是字串，weight 是非負數（壞的丟掉、重複的 id 只留第一個）。 @param {any} def @returns {Prize[]} */
 export function poolItems(def) {

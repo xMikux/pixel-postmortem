@@ -41,3 +41,16 @@ const coarseQuery = globalThis.matchMedia?.('(pointer: coarse)');
 export const reduced = () => Boolean(reducedQuery?.matches);
 /** 主要的指標是手指（手機、平板）。 */
 export const coarse = () => Boolean(coarseQuery?.matches);
+
+/**
+ * 功能模組自己的樣式表：同一個網址只加一次 <link>。沒有 document（測試環境）就不做。
+ * href 要在呼叫端寫成 '/css/….css' 的字串常數：發行版建置會把這種字串換成帶雜湊的檔名。
+ * @param {string} href @param {Document | undefined} [doc]
+ */
+export function ensureStylesheet(href, doc = globalThis.document) {
+  if (typeof doc?.querySelector !== 'function' || doc.querySelector(`link[href="${href}"]`)) return;
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  doc.head?.append(link);
+}
