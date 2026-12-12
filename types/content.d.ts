@@ -395,6 +395,10 @@ export interface SceneObject {
    * 街機點唱機：打開 `devroom.json` 的 `jukebox`
    */
   jukebox?: boolean;
+  /**
+   * 統計螢幕：打開即時統計看板（讀 Simple Analytics 的公開統計）
+   */
+  stats?: boolean;
   zone?: Rect;
   glow?: Vec;
   /**

@@ -1,0 +1,125 @@
+{
+  "docs": "https://docs.simpleanalytics.com/api",
+  "info": true,
+  "hostname": "pixel-postmortem.pages.dev",
+  "url": "http://pixel-postmortem.pages.dev",
+  "path": "*",
+  "start": "2026-11-11T16:00:00.000Z",
+  "end": "2026-12-11T15:59:59.999Z",
+  "version": 6,
+  "timezone": "Asia/Taipei",
+  "ok": true,
+  "pageviews": 68,
+  "visitors": 42,
+  "events": [
+    {
+      "name": "play_language_detected",
+      "total": 169
+    },
+    {
+      "name": "viewport_measured",
+      "total": 168
+    },
+    {
+      "name": "achievement_unlocked",
+      "total": 140
+    },
+    {
+      "name": "spam_event_from_elsewhere",
+      "total": 999
+    },
+    {
+      "name": "load_perf_measured",
+      "total": 120
+    },
+    {
+      "name": "egg_found",
+      "total": 96
+    },
+    {
+      "name": "game_started",
+      "total": 61
+    },
+    {
+      "name": "room_solved",
+      "total": 44
+    },
+    {
+      "name": "replay_won",
+      "total": 40
+    },
+    {
+      "name": "play_summarized",
+      "total": 30
+    },
+    {
+      "name": "intro_skipped",
+      "total": 22
+    },
+    {
+      "name": "travel_skipped",
+      "total": 17
+    },
+    {
+      "name": "settings_changed",
+      "total": 14
+    },
+    {
+      "name": "replay_failed",
+      "total": 12
+    },
+    {
+      "name": "source_opened",
+      "total": 9
+    },
+    {
+      "name": "jukebox_played",
+      "total": 8
+    },
+    {
+      "name": "hat_raised",
+      "total": 7
+    },
+    {
+      "name": "gacha_resolved",
+      "total": 6
+    },
+    {
+      "name": "omikuji_drawn",
+      "total": 5
+    },
+    {
+      "name": "devroom_entered",
+      "total": 4
+    },
+    {
+      "name": "defense_built",
+      "total": 3
+    },
+    {
+      "name": "language_switched",
+      "total": 3
+    },
+    {
+      "name": "finale_reached",
+      "total": 2
+    },
+    {
+      "name": "game_reset",
+      "total": 2
+    },
+    {
+      "name": "lie_eaten",
+      "total": 1
+    },
+    {
+      "name": "outfit_changed",
+      "total": 1
+    },
+    {
+      "name": "<img src=x onerror=alert(1)>",
+      "total": 5
+    }
+  ],
+  "generated_in_ms": 12
+}

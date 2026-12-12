@@ -40,6 +40,15 @@ export function createSheet(i18n, content) {
   let defaultBtn = null;
   /** 內容裡自帶出口按鈕（翻頁面板的最後一頁） */
   let bodyExit = false;
+  /** @type {(() => void) | null} 目前這個面板離開時（任何方式關掉，或被下一個面板取代）要做的事 */
+  let onRemoved = null;
+
+  /** 目前的面板離開了：叫它的 onRemoved（只叫一次）。 */
+  function removed() {
+    const fn = onRemoved;
+    onRemoved = null;
+    fn?.();
+  }
 
   closeBtn.addEventListener('click', () => api.dismiss());
   root.addEventListener('pointerdown', (event) => {
@@ -77,6 +86,7 @@ export function createSheet(i18n, content) {
     foot.hidden = true;
     root.hidden = false;
     body.scrollTop = 0;
+    removed(); // 上一個面板被這個取代了
   }
 
   /**
@@ -159,6 +169,7 @@ export function createSheet(i18n, content) {
     returnFocus = null;
     if (back?.isConnected) back.focus?.();
     else if (root.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
+    removed();
   }
 
   /** 第一顆底下的按鈕：記下來當預設動作，並給它焦點。 @param {HTMLButtonElement} btn */
@@ -212,11 +223,14 @@ export function createSheet(i18n, content) {
      * Esc、點外面＝「最安全的那個出口」：只有一顆按鈕時就是它；有好幾顆時是標了 `escape` 的那顆
      * （沒標而給了 onClose 就是 onClose）。所以一定要完成的動作（收進背包、繼續）不會被 Esc 跳過。
      * 按鈕被按下或面板被關掉時先關面板，再執行該做的事；第一個按鈕拿到焦點。
+     * onRemoved：面板不管怎麼離開（Esc、按鈕、close() 直接收掉、被別的面板取代）都會叫一次。
      * @param {{ kind: string, title: string, nodes: Node[], className?: string,
-     *   buttons?: { label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[], onClose?: () => void }} opts
+     *   buttons?: { label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[], onClose?: () => void,
+     *   onRemoved?: () => void }} opts
      */
-    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], onClose }) {
+    showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], onClose, onRemoved: leave }) {
       open(name, heading);
+      onRemoved = leave ?? null;
       const wrap = el('div', `sheet-panel-body ${className}`.trim());
       wrap.append(...nodes);
       body.append(wrap);

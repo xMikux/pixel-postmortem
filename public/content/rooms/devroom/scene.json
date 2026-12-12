@@ -46,6 +46,8 @@
     {"id": "drone-base", "sprite": "dr-hit-16", "x": 260, "y": 332, "solid": true, "foot": [26, 8]},
     {"id": "jukebox", "sprite": "dr-hit-32", "x": 152, "y": 212, "solid": false, "label": "devroom.obj.jukebox", "labelOffset": [0, -64], "prop": {"sprite": "dr-jukebox", "at": [152, 214]}, "jukebox": true, "lines": ["devroom.jukebox.intro"]},
     {"id": "jukebox-base", "sprite": "dr-hit-16", "x": 152, "y": 214, "solid": true, "foot": [30, 10]},
+    {"id": "stats", "sprite": "dr-hit-32", "x": 418, "y": 154, "solid": false, "label": "devroom.obj.stats", "labelOffset": [-30, -32], "prop": {"sprite": "dr-stats-screen", "at": [418, 154]}, "stats": true, "lines": ["devroom.stats.intro"]},
+    {"id": "stats-base", "sprite": "dr-hit-16", "x": 418, "y": 154, "solid": true, "foot": [26, 8]},
     {"id": "door-plaza", "sprite": "none", "x": 320, "y": 345, "label": "devroom.door.exit", "labelOffset": [0, -51], "verb": "enter", "door": {"to": "plaza", "at": [420, 198], "requires": "defend"}, "mark": "exit", "dir": "down"}
   ]
 }

@@ -56,7 +56,7 @@ describe('告示板：公開版那一面', () => {
     const faces = R.timelineFaces(groups, making.phases);
     expect(faces.map((f) => f.id)).toEqual(['staged', 'public']);
     const count = (f) => f.groups.reduce((sum, i) => sum + groups[i].nodes.length, 0);
-    expect(faces.map(count)).toEqual([25, 54]);
+    expect(faces.map(count)).toEqual([25, 55]);
     const displayed = faces.flatMap((face) => face.groups.flatMap((i) => groups[i].nodes));
     expect(displayed.map((n) => n.id)).toEqual(room.timeline.map((n) => n.id));
     expect(faces[1].groups.map((i) => groups[i].id).slice(-4)).toEqual(['playtest', 'prelaunch', 'launch', 'wrapup']);

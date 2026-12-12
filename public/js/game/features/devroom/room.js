@@ -14,6 +14,8 @@ import { drawFaded, drawNap, drawPre } from './draw.js';
 import { openCorner, openExhibit, openExtra } from './exhibits.js';
 import { openJukebox, stopJukebox } from './jukebox.js';
 import { drawHighlights, propSprite } from './highlights.js';
+import { openStats, statsTick, stopStats } from './stats.js';
+import { prepareStatsArt } from './stats-art.js';
 import {
   ABOUT_BTN, ACH, boardMs, doorFound, doorState, ENTER_MURMUR_MS, finale, ID, isDragon, now, room, S, stored, WANDER,
 } from './state.js';
@@ -33,6 +35,7 @@ export function catchUpUnlocks(ctx, inspected) {
 
 function resetRoom() {
   stopJukebox(); // 離開房間、從頭開始：點唱機停
+  stopStats(); // 統計看板也停止讀取
   S.guideAt = null;
   S.lies = null;
   S.eating = [];
@@ -158,14 +161,16 @@ export default defineFeature({
     resetRoom();
   },
 
-  /** 回標題：點唱機停。 */
+  /** 回標題：點唱機停、統計看板停止讀取。 */
   onStop() {
     stopJukebox();
+    stopStats();
   },
 
   /** 小房間多四隻謊言和走來走去的小龍。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
     if (!room(ctx)) return list;
+    prepareStatsArt(ctx); // 統計螢幕的圖是程式畫的，第一次進房間時讓圖庫認得它
     if (!S.lies) S.lies = spawnLies(ctx);
     if (S.efina === null) S.efina = spawnEfina(ctx) ?? false;
     return [...list, ...S.lies, ...(S.efina ? [S.efina] : [])];
@@ -201,6 +206,10 @@ export default defineFeature({
       openJukebox(ctx, obj);
       return true;
     }
+    if (obj.stats) {
+      openStats(ctx, obj);
+      return true;
+    }
     if (obj.extra) {
       const extra = room(ctx).extras?.find((/** @type {any} */ x) => x.id === obj.extra);
       if (!extra) return false;
@@ -224,6 +233,7 @@ export default defineFeature({
   /** @param {Ctx} ctx @param {{ now: number, dt: number, frozen: boolean }} info */
   tick(ctx, { now: at, dt, frozen }) {
     if (!room(ctx)) return;
+    statsTick(); // 統計看板的面板被取代或直接收掉時，停止讀取
 
     finishRoomAnimations(ctx, at);
 

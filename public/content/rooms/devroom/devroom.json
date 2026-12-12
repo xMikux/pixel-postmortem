@@ -4046,6 +4046,17 @@
         "quote": "letterHard",
         "source": "devroom.src.devlog",
         "exhibit": null
+      },
+      {
+        "id": "stats-board",
+        "at": "2026-12-12 10:30",
+        "showTime": false,
+        "milestone": "wrapup",
+        "title": "devroom.tl.stats-board.title",
+        "body": "devroom.tl.stats-board.body",
+        "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
       }
     ],
     "boardSegments": [

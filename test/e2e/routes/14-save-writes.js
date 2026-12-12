@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
  * @param {import('playwright-core').Browser} browser @param {string} url @param {object} save
  */
 async function openCounting(browser, url, save) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'zh-TW', reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'zh-TW', reducedMotion: 'reduce' });
   await blockAnalytics(context);
   const page = await context.newPage();
   /** @type {string[]} */

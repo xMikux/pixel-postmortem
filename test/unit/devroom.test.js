@@ -9,6 +9,7 @@ import devroomFeature, { door as devroomDoor } from '../../public/js/game/featur
 import { allFlags } from '../../public/js/game/features/devroom/ui.js';
 import { createRegistry } from '../../public/js/game/registry.js';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
+import { STATS_ART_SIZE, STATS_SPRITE } from '../../public/js/game/features/devroom/stats-art.js';
 
 const room = content.devroom;
 const scene = content.scenes.devroom;
@@ -17,6 +18,8 @@ const zh = createI18n(dicts, 'zh-TW');
 const en = createI18n(dicts, 'en');
 /** @param {string} key */
 const pngHeight = (key) => spriteSize(key)?.height ?? 0;
+/** 實體物件的圖：合圖裡的，或程式畫的統計螢幕（不在 manifest）。 @param {string} key */
+const propSize = (key) => (key === STATS_SPRITE ? { width: STATS_ART_SIZE.w, height: STATS_ART_SIZE.h } : spriteSize(key));
 
 describe('場景：每個能調查的東西都是看得到的物件', () => {
   const interactables = scene.objects.filter(isInteractable);
@@ -44,7 +47,7 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
       expect(o.sprite, o.id).toMatch(/^dr-hit-\d+$/);
       expect(manifest[o.sprite], o.sprite).toBeTruthy();
       expect(Boolean(o.hl) !== Boolean(o.prop), `${o.id} 只能有 hl 或 prop 其中一個`).toBe(true);
-      if (o.prop) expect(manifest[o.prop.sprite], o.prop.sprite).toBeTruthy();
+      if (o.prop) expect(manifest[o.prop.sprite] ?? (o.prop.sprite === STATS_SPRITE || undefined), o.prop.sprite).toBeTruthy();
       if (o.prop?.open) expect(manifest[o.prop.open], o.prop.open).toBeTruthy();
       if (o.hl) {
         expect(['edge', 'glow']).toContain(o.hl.mode);
@@ -67,7 +70,7 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
     }
     const props = scene.objects.filter((o) => o.prop).map((o) => {
       const key = o.prop.sprite;
-      const { width: w, height: h } = spriteSize(key);
+      const { width: w, height: h } = propSize(key);
       return { id: o.id, box: [o.prop.at[0] - w / 2, o.prop.at[1] - h, w, h] };
     });
     for (let i = 0; i < props.length; i++) {
@@ -146,7 +149,7 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
     }
     // 實體物件：點選中心在那張圖裡
     for (const o of scene.objects.filter((it) => it.prop && isInteractable(it))) {
-      const { width: w, height: h } = spriteSize(o.prop.sprite);
+      const { width: w, height: h } = propSize(o.prop.sprite);
       const [cx, cy] = center(o);
       const [ax, ay] = o.prop.at;
       expect(cx >= ax - w / 2 - 4 && cx <= ax + w / 2 + 4 && cy >= ay - h - 4 && cy <= ay + 4, `${o.id} (${cx}, ${cy})`).toBe(true);

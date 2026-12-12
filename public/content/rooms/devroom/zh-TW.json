@@ -1234,6 +1234,10 @@
       "letter": {
         "title": "一封信，放在山頂",
         "body": "製作者想寫一封信，講這個遊戲怎麼從一場報告變成現在這樣。本來要放在這間房間，後來改放山頂神域，因為那裡每個走完主線的人都會到。信是製作者自己寫的；AI 第一次幫忙修，改得太工整，被退回去重改。信封一次畫了 64 張，選了琥珀色的那一張。上線後又加了一條：看完結論，要先讀過信才能離開神域。"
+      },
+      "stats-board": {
+        "title": "即時統計看板",
+        "body": "製作者 12/12 提議：把 Simple Analytics 的事件統計做成遊戲裡的看板，要即時更新，又不能洩漏任何金鑰。網站的統計本來就設成公開，所以看板直接讀公開的統計，程式裡沒有金鑰。放在這間房間，是因為後牆的「匿名統計」記的是做了哪些事件，看板把結果攤開給大家看；祭典廣場是謝幕後的慶典，東西也已經擺滿。看板只讀公開的總數、不會送出遊玩事件，所以設定裡關掉匿名統計也照樣能看。"
       }
     },
     "obj": {
@@ -1256,7 +1260,8 @@
       "blueprint": "施工藍圖",
       "datacart": "資料推車",
       "drone": "無人機",
-      "jukebox": "點唱機"
+      "jukebox": "點唱機",
+      "stats": "統計螢幕"
     },
     "corner": {
       "nest": {
@@ -1495,6 +1500,57 @@
           "name": "C・石燈與鐘",
           "note": "石燈四聲，最後一聲像鐘的長音。"
         }
+      }
+    },
+    "stats": {
+      "title": "即時統計看板（近 30 天）",
+      "intro": "近 30 天（含今天）玩家的瀏覽器送出的匿名統計，只有總數。",
+      "retry": "重試",
+      "loading": "讀取中……",
+      "readAt": "最後讀取 {time}。",
+      "auto": "開著時每分鐘重新讀取，統計以來源更新為準。",
+      "error": "暫時讀不到統計。",
+      "stale": "下面是 {time} 讀到的數字，可能已經過期。",
+      "retrySoon": "稍後會自動再試。",
+      "halted": "先不自動重試了，想再讀請按「重試」。",
+      "wait": "統計服務要求稍等，請 {time} 之後再試。",
+      "sample": "開發版：這是示範資料，沒有連到 Simple Analytics。",
+      "pageviews": "頁面瀏覽",
+      "visitors": "訪客",
+      "views": "{n} 次",
+      "times": "{n} 次",
+      "events": "遊戲事件",
+      "autoGroup": "每次載入自動送的量測",
+      "none": "這段期間沒有紀錄。",
+      "source": "資料來源：Simple Analytics 的公開統計。",
+      "connect": "打開看板時，瀏覽器會連到 Simple Analytics 讀取。",
+      "caveat": "任何人都能對統計服務送資料，機器人也可能被算進去，數字只能當參考。",
+      "event": {
+        "play_language_detected": "載入時的語言",
+        "game_started": "開始遊戲（新遊戲或繼續）",
+        "room_solved": "解開房間",
+        "replay_failed": "重播失敗（時間到或被抓到）",
+        "replay_won": "重播過關",
+        "achievement_unlocked": "解開成就",
+        "egg_found": "找到新的彩蛋",
+        "finale_reached": "走到謝幕",
+        "play_summarized": "一段遊玩的摘要（謝幕或切走分頁時）",
+        "devroom_entered": "第一次走進開發者的小房間",
+        "lie_eaten": "小龍第一次吃掉某個謊言",
+        "jukebox_played": "點唱機播了一首",
+        "settings_changed": "改了設定",
+        "load_perf_measured": "載入時間與畫面順不順",
+        "viewport_measured": "畫面方向、像素對齊與觸控",
+        "defense_built": "換你防守：三道防線都蓋好",
+        "source_opened": "打開證據卡的來源（原文或備份）",
+        "intro_skipped": "跳過開場",
+        "travel_skipped": "跳過走地圖的過場",
+        "gacha_resolved": "扭蛋轉到新的一種，或卡住",
+        "omikuji_drawn": "抽到沒抽過的籤",
+        "outfit_changed": "小龍換衣服",
+        "hat_raised": "把道具舉在頭上",
+        "game_reset": "從頭開始（清掉舊進度）",
+        "language_switched": "遊戲中換語言"
       }
     }
   },
