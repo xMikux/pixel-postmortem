@@ -6,7 +6,7 @@ import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
 import { contentFetcher } from './game/content-bundle.js';
 import { loadSprites } from './engine/sprites.js';
-import { browserStorage, createSaveStore, emptySave, readSave } from './game/save.js';
+import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
 import { ensurePixelFont } from './engine/render.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
@@ -61,11 +61,12 @@ async function boot() {
   const wanted = saved?.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
   const i18n = createI18n(dicts, dicts[wanted] ? wanted : Object.keys(dicts)[0]);
   // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示。
-  // 提示由 title.js 看 store.readOnly 畫（每次 render 都看），轉成唯讀的當下再叫它畫一次。
+  // 標題、遊戲與選單共用主存檔狀態，只有狀態改變時才刷新提示。
   /** @type {ReturnType<typeof createTitle> | undefined} */
   let titleView;
+  const refreshNotice = () => titleView?.renderNotice();
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, {
-    readOnly: newer, onReadOnly: () => titleView?.renderNotice(),
+    readOnly: newer, onReadOnly: refreshNotice, onWriteChange: refreshNotice,
   });
 
   $('loading').textContent = i18n.t('ui.loading');
@@ -86,6 +87,7 @@ async function boot() {
       if (save.scene) game.ctx.track?.('game_reset');
       store.set({
         ...emptySave(i18n.lang, { kind: save.kind, name: save.name }),
+        ext: devicePreferences(save),
         scene: content.start.scene,
         pos: /** @type {[number, number]} */ ([...content.start.at]),
       });
@@ -95,8 +97,14 @@ async function boot() {
     const sprites = await spritesPromise;
     $('loading').textContent = '';
     $('title').hidden = true;
-    $('app').hidden = false;
-    await game.intro({ fresh, sprites }); // 開場動畫掛鉤：沒有模組接手就直接進遊戲
+    const app = $('app');
+    app.inert = true;
+    app.hidden = false;
+    try {
+      await game.intro({ fresh, sprites }); // 開場交還控制權時解除背景鎖
+    } finally {
+      app.inert = false;
+    }
     game.start(sprites, store.get());
   }
 

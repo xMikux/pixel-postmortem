@@ -124,7 +124,7 @@ export function createFxFeature() {
       apply(ctx);
     },
 
-    /** 「從頭開始」會清掉 ext；特效是這台裝置的偏好，不是進度，所以補寫回去。 @param {Ctx} ctx */
+    /** 進場時若存檔與裝置偏好不同，補寫回去。 @param {Ctx} ctx */
     onStart(ctx) {
       const saved = parseFxSetting(ctx.featureData(ID));
       if (saved.choice !== S.choice) saveSetting(ctx);

@@ -31,6 +31,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   const world = content.world;
   const t = i18n.t;
   const features = createRegistry(featureList);
+  /** @type {number | null} */
+  let frameId = null;
   let lastFrame = 0;
   let lastSavedAt = 0;
   let positionDirty = false;
@@ -100,7 +102,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       next?.();
     },
   });
-  Object.assign(ctx, createHud(ctx), createActions(ctx), createPanels(ctx), createTravel(ctx));
+  const panels = createPanels(ctx);
+  Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
   features.setContext(ctx);
 
   /** 把玩家放到某一點，停下走路。 @param {[number, number]} pos */
@@ -154,7 +157,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       cards: [...game.cards],
     }));
     lastSavedAt = performance.now();
-    positionDirty = false;
+    positionDirty = !saved; // 寫入失敗仍要重試，沿用位置存檔間隔。
     return saved;
   }
 
@@ -204,27 +207,35 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     if (!ctx.running) {
       ctx.running = true;
       lastFrame = performance.now();
-      requestAnimationFrame(frame);
+      scheduleFrame();
     }
-    canvas.focus?.();
+    if (!sheet.isOpen) canvas.focus({ preventScroll: true });
     // 功能模組有東西要先給玩家看（例如小龍的專屬卡），就不播場景的進場對話
     if (!features.emit('onReady')) ctx.maybeEnterLines();
   }
 
-  /** 回標題：先讓功能模組收尾（例如結束重播），存檔，再停下遊戲迴圈。 */
+  /** 回標題是取消對話。先丟掉看完才該做的動作，再收尾與存檔。 */
   function quitToMenu() {
+    ctx.afterDialog = null;
+    ctx.dialog.close();
     features.emit('onStop');
     persist();
     ctx.running = false;
-    ctx.dialog.close();
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
     sheet.close();
     ctx.held.clear();
     api.onMenu();
   }
 
   // ── 每一幀 ──
+  function scheduleFrame() {
+    if (ctx.running && frameId === null) frameId = requestAnimationFrame(frame);
+  }
+
   /** @param {number} now */
   function frame(now) {
+    frameId = null;
     if (!ctx.running) return;
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
@@ -245,7 +256,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     ctx.dialog.render(now);
     ctx.updateDock();
     features.emit('drawOverlay', g2d, view);
-    requestAnimationFrame(frame);
+    scheduleFrame();
   }
 
   const sampleJoystick = bindInput(ctx);
@@ -286,6 +297,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     start,
     intro,
     renderText: () => ctx.renderText(),
+    renderSaveNotice: panels.renderSaveNotice,
     snapshot,
     /** 回標題時呼叫（main.js 設定）。 */
     onMenu: () => {},

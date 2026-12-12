@@ -180,14 +180,24 @@ describe('比這個程式新的版本：不讀、不覆蓋、提示', () => {
     for (const storage of [blocked, null]) {
       const store = createSaveStore(/** @type {any} */ (storage), emptySave('en'));
       expect(store.set({ ...emptySave('en'), scene: 'lobby' })).toBe(false);
+      expect(store.writeFailed).toBe(true);
       expect(store.readOnly).toBe(false);
       expect(store.get().scene).toBe('lobby');
     }
     // 讀得到、寫不進去
-    const readable = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
-    const store = createSaveStore(/** @type {any} */ (readable), emptySave('en'));
+    let full = true;
+    const readable = { getItem: () => null, setItem: () => { if (full) throw new Error('QuotaExceededError'); } };
+    let changes = 0;
+    const store = createSaveStore(/** @type {any} */ (readable), emptySave('en'), { onWriteChange: () => { changes++; } });
     expect(store.set(emptySave('zh-TW'))).toBe(false);
     expect(store.get().lang).toBe('zh-TW');
+    expect(store.writeFailed).toBe(true);
+    expect(store.set(store.get())).toBe(false);
+    expect(changes).toBe(1);
+    full = false;
+    expect(store.set(store.get())).toBe(true);
+    expect(store.writeFailed).toBe(false);
+    expect(changes).toBe(2);
   });
 
   it('版本號壞掉的（不是正整數）：當作沒有存檔', () => {

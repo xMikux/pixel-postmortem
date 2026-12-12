@@ -94,6 +94,23 @@ button:disabled { cursor: default; }
   flex-direction: column;
   align-items: center;
 }
+#save-warning {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 14px;
+  background: var(--ink);
+  color: var(--gold);
+  pointer-events: none;
+}
+/* 上方列預留一行，避免警告蓋住按鈕。手機橫放時工具列在下方。 */
+#app:not(.is-compact) #save-warning:not([hidden]) + #tipbar { padding-top: 14px; }
 #tipbar, #dock {
   flex: none;
   width: var(--bar-w, 100%);

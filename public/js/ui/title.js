@@ -98,8 +98,8 @@ function renderVersion(t) {
 
 /**
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
- *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean },
- *   game: { renderText: () => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
+ *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean, writeFailed?: boolean },
+ *   game: { renderText: () => void, renderSaveNotice: (key: string) => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
  *   onEnter: (fresh: boolean) => void, notice?: string }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
  * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer，
@@ -210,10 +210,11 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     game.renderText();
   }
 
-  /** 標題畫面下方的提示：存檔唯讀（比較新的版本）優先，否則 notice。 */
+  /** 存檔唯讀（比較新的版本）優先；寫入恢復時連同選單一起還原。 */
   function renderNotice() {
-    const key = store.readOnly ? 'save.newer' : notice;
-    if (key) $('loading').textContent = i18n.t(key);
+    const key = store.readOnly ? 'save.newer' : store.writeFailed ? 'save.tabOnly' : '';
+    game.renderSaveNotice(key);
+    $('loading').textContent = key || notice ? i18n.t(key || notice) : '';
   }
 
   for (const btn of document.querySelectorAll('.lang-btn')) {
@@ -242,9 +243,17 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     sheet.dismiss();
   });
   const entryButtons = /** @type {HTMLButtonElement[]} */ ([$('btn-start'), $('btn-continue')]);
+  // #loading 留在可讀區；設定、成就、角色、連結等都跟著進場鎖一起停用。
+  const controls = document.querySelectorAll('#title :is(.title-lang, .title-who, .title-actions, #about, .title-credit)');
   /** @param {boolean} busy */
-  const setBusy = (busy) => { for (const btn of entryButtons) btn.disabled = busy; };
-  const enter = entryGuard(onEnter, setBusy);
+  function setBusy(busy) {
+    for (const group of controls) group.toggleAttribute('inert', busy);
+    for (const btn of entryButtons) btn.disabled = busy;
+  }
+  const enter = entryGuard(onEnter, (busy) => {
+    if (busy) setBusy(true);
+    else show(); // 進場出錯，即使已藏起標題也要恢復。
+  });
   $('btn-start').addEventListener('click', () => void enter(true));
   $('btn-continue').addEventListener('click', () => void enter(false));
 

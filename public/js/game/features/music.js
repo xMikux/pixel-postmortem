@@ -227,7 +227,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
       return panel;
     },
 
-    /** 「從頭開始」會清掉存檔的 ext：把音量設定寫回去。 @param {Ctx} ctx */
+    /** 進場時寫回正規化的音量設定。 @param {Ctx} ctx */
     onStart(ctx) {
       if (audio) saveSettings(ctx);
     },
