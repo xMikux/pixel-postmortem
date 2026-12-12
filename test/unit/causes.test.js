@@ -124,6 +124,16 @@ describe('配對', () => {
     expect(cleanPlaced(data, ['ev-adminkey'])).toEqual({});
   });
 
+  it('存檔整理逐欄略過壞值，卡表只認自有的陣列值', () => {
+    const mixed = { 1: 'constructor', 2: 'ev-rootkey', 3: '__proto__', 4: 42, 5: 'toString' };
+    expect(cleanPlaced(data, mixed, CHAPTER_CARDS)).toEqual({ 2: 'ev-rootkey' });
+    expect(cleanPlaced(data, Object.create({ 2: 'ev-rootkey' }))).toEqual({});
+    expect(cardFits({ cards: Object.create({ inherited: [1] }) }, 'inherited', 1)).toBe(false);
+    const malformed = { cards: { broken: '1' } };
+    expect(cardFits(malformed, 'broken', 1)).toBe(false);
+    expect(placeCard(malformed, {}, 1, 'broken')).toMatchObject({ result: 'wrong', other: null });
+  });
+
   it('選卡清單照背包的順序、只列手上有的兩章證據卡', () => {
     expect(pickableCards(content, ['ev-shutdown', 'ev-nextchat', 'ev-rootcause'])).toEqual(['ev-nextchat', 'ev-shutdown']);
     expect(pickableCards(content, cardOrder(content))).toEqual(CHAPTER_CARDS);
