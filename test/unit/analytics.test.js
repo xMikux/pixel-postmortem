@@ -402,6 +402,7 @@ describe('遊玩動作與存檔', () => {
 
   it('重播失敗、成功與存檔累計的失敗級距', () => {
     vi.useFakeTimers();
+    setupUi();
     const { ctx, events } = setup();
     ctx.showToast = vi.fn();
     const scene = content.scenes.services;
