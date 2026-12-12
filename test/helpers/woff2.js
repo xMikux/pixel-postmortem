@@ -48,6 +48,7 @@ function cmapTable(buf) {
  */
 export function woff2Chars(woff2) {
   const cmap = cmapTable(woff2);
+  /** @type {Set<number>} */
   const chars = new Set();
   const count = cmap.readUInt16BE(2);
   for (let i = 0; i < count; i++) {
@@ -55,36 +56,49 @@ export function woff2Chars(woff2) {
     const sub = cmap.subarray(cmap.readUInt32BE(8 + i * 8));
     if (platform !== 0 && platform !== 3) continue;
     const format = sub.readUInt16BE(0);
-    if (format === 4) {
-      const segs = sub.readUInt16BE(6) / 2;
-      const ends = 14;
-      const starts = ends + segs * 2 + 2;
-      const deltas = starts + segs * 2;
-      const ranges = deltas + segs * 2;
-      for (let s = 0; s < segs; s++) {
-        const end = sub.readUInt16BE(ends + s * 2);
-        const start = sub.readUInt16BE(starts + s * 2);
-        const delta = sub.readInt16BE(deltas + s * 2);
-        const range = sub.readUInt16BE(ranges + s * 2);
-        for (let c = start; c <= end && c !== 0xffff; c++) {
-          let glyph;
-          if (range === 0) glyph = (c + delta) & 0xffff;
-          else {
-            const raw = sub.readUInt16BE(ranges + s * 2 + range + (c - start) * 2);
-            glyph = raw ? (raw + delta) & 0xffff : 0;
-          }
-          if (glyph) chars.add(c);
-        }
-      }
-    } else if (format === 12) {
-      const groups = sub.readUInt32BE(12);
-      for (let g = 0; g < groups; g++) {
-        const start = sub.readUInt32BE(16 + g * 12);
-        const end = sub.readUInt32BE(20 + g * 12);
-        const glyph = sub.readUInt32BE(24 + g * 12);
-        for (let c = start; c <= end; c++) if (glyph + (c - start)) chars.add(c);
-      }
-    }
+    if (format === 4) addFormat4(sub, chars);
+    else if (format === 12) addFormat12(sub, chars);
   }
   return chars;
+}
+
+/**
+ * cmap 格式 4（分段、16 位元）：有字形的字元碼加進 chars。
+ * @param {Buffer} sub 子表 @param {Set<number>} chars
+ */
+function addFormat4(sub, chars) {
+  const segs = sub.readUInt16BE(6) / 2;
+  const ends = 14;
+  const starts = ends + segs * 2 + 2;
+  const deltas = starts + segs * 2;
+  const ranges = deltas + segs * 2;
+  for (let s = 0; s < segs; s++) {
+    const end = sub.readUInt16BE(ends + s * 2);
+    const start = sub.readUInt16BE(starts + s * 2);
+    const delta = sub.readInt16BE(deltas + s * 2);
+    const range = sub.readUInt16BE(ranges + s * 2);
+    for (let c = start; c <= end && c !== 0xffff; c++) {
+      let glyph;
+      if (range === 0) glyph = (c + delta) & 0xffff;
+      else {
+        const raw = sub.readUInt16BE(ranges + s * 2 + range + (c - start) * 2);
+        glyph = raw ? (raw + delta) & 0xffff : 0;
+      }
+      if (glyph) chars.add(c);
+    }
+  }
+}
+
+/**
+ * cmap 格式 12（分組、32 位元）：有字形的字元碼加進 chars。
+ * @param {Buffer} sub 子表 @param {Set<number>} chars
+ */
+function addFormat12(sub, chars) {
+  const groups = sub.readUInt32BE(12);
+  for (let g = 0; g < groups; g++) {
+    const start = sub.readUInt32BE(16 + g * 12);
+    const end = sub.readUInt32BE(20 + g * 12);
+    const glyph = sub.readUInt32BE(24 + g * 12);
+    for (let c = start; c <= end; c++) if (glyph + (c - start)) chars.add(c);
+  }
 }
