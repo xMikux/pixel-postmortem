@@ -1,0 +1,98 @@
+// @ts-check
+// 畫布上的字牌：像素字型、量字牌大小、畫底色框與字。核心的標籤、名牌、浮字，和功能模組在場景上畫的字牌都用這裡的畫法。
+import { COLORS } from './palette.js';
+import { clampSpan } from './render-layout.js';
+
+/** 畫布上的像素字（俐方體 11 號，載不到用等寬字）。 */
+export const PIXEL_FONT_STACK = '"Cubic 11", ui-monospace, monospace';
+
+/** 物件標籤的上緣在腳底（y）下方幾個世界 px（開發版擺位工具也用同一個錨點）。 */
+export const LABEL_OFFSET_Y = 2;
+
+/** @type {Promise<void> | null} */
+let pixelFontPromise = null;
+
+/**
+ * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。
+ * 只載含空白的那一段（遊戲用得到的字，見 css/tokens.css），其他的字畫面上出現時瀏覽器才下載。
+ */
+export function ensurePixelFont() {
+  if (!pixelFontPromise) {
+    const fonts = globalThis.document?.fonts;
+    pixelFontPromise = fonts && typeof fonts.load === 'function'
+      ? fonts.load('12px "Cubic 11"').then(() => {}, () => {})
+      : Promise.resolve();
+  }
+  return pixelFontPromise;
+}
+
+/**
+ * 字牌的字型與尺寸（畫布像素）：設定 ctx.font（像素字、fontPx 大），回傳框的寬高、左右與上下的留白，以及字本身的寬（沒有取整）。
+ * 核心的標籤、名牌、浮字，和功能模組在場景上畫的字牌都用這一份量法。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} fontPx @param {number} s 每世界像素幾個畫布像素
+ * @returns {{ w: number, h: number, padX: number, padY: number, textW: number }}
+ */
+export function measureTag(ctx, text, fontPx, s) {
+  ctx.font = `${fontPx}px ${PIXEL_FONT_STACK}`;
+  const padX = Math.max(2, Math.round(2 * s));
+  const padY = Math.max(1, Math.round(1.5 * s));
+  const textW = ctx.measureText(text).width;
+  return { w: Math.ceil(textW + padX * 2), h: Math.ceil(fontPx + padY * 2), padX, padY, textW };
+}
+
+/**
+ * 小字牌的框（畫布像素）：以 cx 置中、上緣在 topY。會設定 ctx.font。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} topY @param {number} fontPx @param {number} s
+ * @returns {{ x: number, y: number, w: number, h: number, lifted?: boolean }} lifted 由 floatLift 標
+ */
+export function tagBox(ctx, text, cx, topY, fontPx, s) {
+  const { w, h } = measureTag(ctx, text, fontPx, s);
+  return { x: Math.round(cx - w / 2), y: Math.round(topY), w, h };
+}
+
+/**
+ * 字牌的底色框與置中的字（ctx.font 要先設好）。字的位置由呼叫端給：各種字牌的取整方式不同，畫出來的像素要照舊。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {{ x: number, y: number, w: number, h: number }} box
+ * @param {number} textX @param {number} textY @param {string} bg @param {string} fg
+ */
+function fillTag(ctx, text, box, textX, textY, bg, fg) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = bg;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  ctx.fillStyle = fg;
+  ctx.fillText(text, textX, textY);
+}
+
+/**
+ * 畫 tagBox 量好的字牌（ctx.font 要是同一個）。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {{ x: number, y: number, w: number, h: number }} box
+ * @param {{ bg?: string, fg?: string }} [style]
+ */
+export function paintTag(ctx, text, box, style = {}) {
+  const { bg = 'rgba(26, 28, 44, 0.8)', fg = COLORS.paper } = style;
+  fillTag(ctx, text, box, Math.round(box.x + box.w / 2), Math.round(box.y + box.h / 2), bg, fg);
+}
+
+/**
+ * 以 (cx, cy) 為中心的小字牌（畫布像素），給功能模組在場景上畫編號、狀態章這類字牌。
+ * 要靠邊的先用 measureTag 量寬、自己夾好 cx 再傳進來。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} cy
+ * @param {number} fontPx 字的大小 @param {number} s 每世界像素幾個畫布像素 @param {string} bg @param {string} fg
+ */
+export function drawChip(ctx, text, cx, cy, fontPx, s, bg, fg) {
+  const { w, h } = measureTag(ctx, text, fontPx, s);
+  fillTag(ctx, text, { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }, Math.round(cx), Math.round(cy), bg, fg);
+}
+
+/**
+ * 深色半透明底的小字牌。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} topY @param {number} fontPx @param {number} s
+ * @param {{ bg?: string, fg?: string }} [style]
+ */
+export function drawTag(ctx, text, cx, topY, fontPx, s, style = {}) {
+  const box = tagBox(ctx, text, cx, topY, fontPx, s);
+  const edge = Math.max(1, Math.round(s));
+  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge); // 角色站在畫面邊緣時，頭上的名牌與碎念不被切掉
+  paintTag(ctx, text, box, style);
+}

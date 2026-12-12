@@ -3,7 +3,7 @@
 // 以及重播物件的樣子（lookOf）。由 render.js 的 drawScene 在固定的步驟呼叫（前後順序跟拆之前一樣，畫面逐像素相同）。
 /** @import { SceneObject } from '../../../types/ctx' */
 /** @import { Frame } from './render.js' */
-import { PIXEL_FONT_STACK } from './render.js';
+import { PIXEL_FONT_STACK } from './render-tags.js';
 import { COLORS } from './palette.js';
 
 /** 掃描正在進行嗎（偵測器亮、管理員出現、畫掃描區）。 @param {any} replay */

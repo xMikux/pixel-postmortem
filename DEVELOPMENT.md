@@ -80,7 +80,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 |---|---|
 | `public/index.html`、`public/css/` | 頁面與樣式。配色、字型、外框共用 `css/tokens.css`；各功能模組有自己的樣式表 |
 | `public/js/main.js`、`public/js/game.js` | 開機（讀內容與字典 → 標題 → 遊戲）與遊戲本體（場景、存檔、遊戲迴圈） |
-| `public/js/engine/` | 引擎：畫面與縮放（`render.js`）、場景規則（`world.js`）、尋路、輸入、虛擬搖桿、音訊、字典、共用小工具。不 import 其他層 |
+| `public/js/engine/` | 引擎：畫面（`render.js`；字牌在 `render-tags.js`，縮放與鏡頭在 `render-layout.js`）、場景規則（`world.js`）、尋路、輸入、虛擬搖桿、音訊、字典、共用小工具。不 import 其他層 |
 | `public/js/game/` | 規則與進度：`progress.js`（章節順序、哪扇門開、證據卡）、`replay.js`（重播的狀態機）、`save.js`（存檔與轉換）、`content.js`（內容檔合併）、`registry.js`（功能模組的掛載點） |
 | `public/js/game/features/` | 功能模組，清單在 `index.js`：重播、走地圖、影響與根因、換你防守、祭典廣場、成就、彩蛋、攤位、音樂、特效、匿名統計等 |
 | `public/js/ui/` | 標題畫面、HUD、對話框、面板（證據卡、背包、地圖、設定） |
