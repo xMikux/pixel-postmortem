@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts, readJson } from '../helpers/content.js';
 import { DENY } from '../helpers/privacy.js';
+import { baseCtx } from '../helpers/fake-ctx.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inspectKey } from '../../public/js/game/save.js';
 import { clampToWalk } from '../../public/js/engine/world.js';
@@ -314,31 +315,26 @@ function fakeNode(tag) {
 }
 
 function fakeCtx(save = {}) {
-  let stored = { ext: {}, ...save };
   const panels = [];
   const toasts = [];
   const dialogs = [];
-  const ctx = {
-    content,
-    t: (key, vars) => (vars ? `${key}${JSON.stringify(vars)}` : key),
-    game: { sceneId: 'interlude', scene: content.scenes.interlude, inspected: new Set(), player: { pos: [0, 0] }, visual: { actions: new Map() } },
-    visible: [],
+  const ctx = baseCtx({ save: { ext: {}, ...save }, sceneId: 'interlude' });
+  ctx.game = { sceneId: 'interlude', scene: content.scenes.interlude, inspected: new Set(), player: { pos: [0, 0] }, visual: { actions: new Map() } };
+  Object.assign(ctx, {
     sheet: { isOpen: false, showPanel: (opts) => panels.push(opts) },
     sprites: null,
-    replaying: () => false,
-    getSave: () => stored,
-    setSave: (s) => { stored = s; },
-    featureData: (id) => stored.ext?.[id],
-    setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
     // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次
-    persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
+    persist: vi.fn((ext) => {
+      if (ext) ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext } });
+      return true;
+    }),
     showToast: (text) => toasts.push(text),
     // 自己放的彩蛋改成對話框說一句；假的對話框馬上「看完」，接著做 then（拿到新道具或稱號時開面板）
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
     features: { get: () => null },
     keepStorage: null,
-  };
-  return { ctx, panels, toasts, dialogs, stored: () => stored };
+  });
+  return { ctx, panels, toasts, dialogs, stored: ctx.getSave };
 }
 
 describe('掛鉤（假的 ctx）', () => {

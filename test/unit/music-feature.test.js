@@ -5,15 +5,20 @@ import { createSaveStore, parseSave, serializeSave } from '../../public/js/game/
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
 import { createFakeAudio, flush } from '../helpers/fake-audio.js';
+import { baseCtx } from '../helpers/fake-ctx.js';
+import { FakeElement } from '../helpers/fake-dom.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 /** 假的 ctx：存檔用真的 save store（記憶體版），其他只放模組會讀的東西。 */
 function fakeCtx({ ext, lang = 'zh-TW' } = {}) {
-  const data = new Map();
+  const storage = memoryStorage();
+  const { data } = storage;
   const base = { lang, scene: 'lobby', pos: [100, 250], inspected: [], kind: 'robot', name: '', cards: [] };
-  const store = createSaveStore({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }, ext ? { ...base, ext } : base);
+  const store = createSaveStore(storage, ext ? { ...base, ext } : base);
   const i18n = createI18n(dicts, lang);
-  const ctx = {
-    content, t: i18n.t, i18n,
+  // 存檔改走真的 save store：getSave／setSave／featureData／setFeatureData 都換掉，setFeatureData 給 undefined 時刪掉那一格
+  const ctx = Object.assign(baseCtx(), {
+    t: i18n.t, i18n,
     game: { cards: [], replay: null, inspected: new Set(), sceneId: 'lobby' },
     sheet: { kind: null },
     getSave: store.get,
@@ -24,7 +29,7 @@ function fakeCtx({ ext, lang = 'zh-TW' } = {}) {
       if (value === undefined) delete ext[id]; else ext[id] = value;
       store.set({ ...store.get(), ext });
     },
-  };
+  });
   return { ctx, store, data };
 }
 
@@ -356,20 +361,9 @@ describe('「關於」的音樂來源', () => {
 });
 
 describe('音樂模組：設定面板的音量段落（settings 掛鉤）', () => {
-  /** 很小的假 DOM：只做音量段落用得到的部分。 */
-  class El {
-    constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.listeners = {}; this._t = ''; this.value = ''; this.className = ''; }
-    get textContent() { return this._t + this.children.map((c) => c.textContent).join(''); }
-    set textContent(v) { this._t = String(v); }
-    append(...nodes) { this.children.push(...nodes); }
-    setAttribute(k, v) { this.attrs[k] = String(v); }
-    addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-    fire(type) { for (const fn of this.listeners[type] ?? []) fn({}); }
-    find(pred) { return pred(this) ? this : this.children.map((c) => c.find?.(pred)).find(Boolean) ?? null; }
-  }
   const withDoc = () => {
     const fake = createFakeAudio();
-    const doc = { createElement: (tag) => new El(tag), addEventListener() {}, removeEventListener() {}, getElementById: () => null, querySelector: () => null, visibilityState: 'visible' };
+    const doc = { createElement: (tag) => new FakeElement(tag), addEventListener() {}, removeEventListener() {}, getElementById: () => null, querySelector: () => null, visibilityState: 'visible' };
     const feature = createMusicFeature({ ...fake.env, document: doc });
     const world = fakeCtx();
     feature.init(world.ctx);

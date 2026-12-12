@@ -10,6 +10,8 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { EXT_MAX_CHARS, parseSave, serializeSave } from '../../public/js/game/save.js';
 
 import { content, dicts } from '../helpers/content.js';
+import { fakeCanvas } from '../helpers/fake-canvas.js';
+import { baseCtx, spacedKeyText } from '../helpers/fake-ctx.js';
 
 const data = content.defense;
 const COMBOS = allCombos(data);
@@ -177,26 +179,23 @@ describe('影子重跑的時間軸', () => {
 
 /** 假的 ctx：只放 defense 模組用得到的東西（不碰 DOM 的部分）。 */
 function fakeCtx(contentOverride = content) {
-  let saveData = { v: 1, ext: {} };
   const log = [];
-  const game = { sceneId: 'defend', scene: contentOverride.scenes.defend, cards: [], inspected: new Set(), visual: { particles: [] } };
-  game.doorOpen = (obj) => doorOpen(contentOverride, game.cards, obj.door);
-  const ctx = {
-    content: contentOverride, game, visible: [], keepStorage: null,
-    t: (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key),
+  const ctx = baseCtx({ save: { v: 1, ext: {} }, sceneId: 'defend', content: contentOverride });
+  const { game } = ctx;
+  Object.assign(game, { visual: { particles: [] }, doorOpen: (obj) => doorOpen(contentOverride, game.cards, obj.door) });
+  Object.assign(ctx, {
+    keepStorage: null,
+    t: spacedKeyText,
     reduced: () => true,
-    replaying: () => false,
-    featureData: (id) => saveData.ext?.[id],
-    setFeatureData: (id, value) => { saveData = { ...saveData, ext: { ...saveData.ext, [id]: value } }; },
     refreshObjects: () => { ctx.visible = defenseFeature.objects(ctx, [...game.scene.objects]); },
     addFloat: (x, y, text) => log.push(`float ${text}`),
     showToast: (text) => log.push(`toast ${text}`),
     showBanner: (text) => log.push(`banner ${text}`),
     say: (lines) => log.push(['say', ...lines]),
     markInspected: () => {},
-  };
+  });
   ctx.refreshObjects();
-  return { ctx, log, save: () => saveData };
+  return { ctx, log, save: ctx.getSave };
 }
 
 describe('換你防守（接上遊戲）', () => {
@@ -310,17 +309,9 @@ describe('手機看重跑', () => {
 
   describe('牆牌、「已蓋」字牌：物件整個在畫面外就不畫', () => {
     /** 只記 fillText 的假畫布（字寬 = 字數 × 字級）。 @param {number} width */
-    function fakeG(width) {
-      /** @type {{ text: string, x: number }[]} */
-      const texts = [];
-      const g = {
-        canvas: { width, height: 656 }, font: '8px x', fillStyle: '', strokeStyle: '', lineWidth: 1, textAlign: 'left', textBaseline: 'top', globalAlpha: 1,
-        save() {}, restore() {}, setTransform() {}, fillRect() {}, strokeRect() {},
-        measureText(/** @type {string} */ text) { return { width: text.length * Number(/^(\d+)px/.exec(this.font)?.[1] ?? 8) }; },
-        fillText(/** @type {string} */ text, /** @type {number} */ x) { texts.push({ text, x }); },
-      };
-      return { g: /** @type {any} */ (g), texts };
-    }
+    const fakeG = (width) => fakeCanvas({
+      width, height: 656, font: '8px x', measure: (text, font) => text.length * Number(/^(\d+)px/.exec(font)?.[1] ?? 8),
+    });
     /** @param {number} camX @param {number} viewW @param {number} canvasW */
     function drawAt(camX, viewW, canvasW) {
       const { g, texts } = fakeG(canvasW);

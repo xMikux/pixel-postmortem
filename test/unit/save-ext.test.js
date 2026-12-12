@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanExt, createSaveStore, EXT_MAX_CHARS, loadSave, parseSave, SAVE_KEY, serializeSave } from '../../public/js/game/save.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const content = { scenes: { lobby: { walk: [83, 205, 474, 118] } }, cards: {} };
 const base = { lang: 'zh-TW', scene: 'lobby', pos: [100, 250], inspected: [], kind: 'robot', name: '', cards: [] };
@@ -26,8 +27,8 @@ describe('功能模組的存檔欄位（ext）', () => {
   });
 
   it('createSaveStore：set 同時寫進 storage', () => {
-    const data = new Map();
-    const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+    const storage = memoryStorage();
+    const { data } = storage;
     const store = createSaveStore(storage, base);
     store.set({ ...base, ext: { music: { muted: true } } });
     expect(store.get().ext).toEqual({ music: { muted: true } });

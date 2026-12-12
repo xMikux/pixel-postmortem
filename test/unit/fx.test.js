@@ -6,24 +6,15 @@ import { HOOKS, validateFeatures } from '../../public/js/game/registry.js';
 import features from '../../public/js/game/features/index.js';
 import { seededRng } from '../../public/js/game/replay.js';
 import { content, dicts } from '../helpers/content.js';
+import { fakeCanvas as sharedFakeCanvas } from '../helpers/fake-canvas.js';
 
 const fx = content.fx;
 const WORLD = { w: content.world.w, h: content.world.h };
 const VIEW = { camX: 0, camY: 0, viewW: WORLD.w, viewH: WORLD.h };
 const FAR = { x: -999, y: -999, vx: 0, vy: 0, moving: false, stillMs: 0 };
 
-/** 只數畫了幾次的假畫布。 */
-function fakeCanvas(width = 1280, height = 720) {
-  const g = {
-    canvas: { width, height },
-    calls: 0,
-    fillStyle: '', strokeStyle: '', globalAlpha: 1, globalCompositeOperation: 'source-over', lineWidth: 1,
-    save() {}, restore() {}, setTransform() {}, beginPath() {}, moveTo() {}, lineTo() {}, clearRect() {},
-    fillRect() { g.calls += 1; },
-    stroke() { g.calls += 1; },
-  };
-  return g;
-}
+/** 只數畫了幾次（fillRect、stroke）的假畫布。 */
+const fakeCanvas = (width = 1280, height = 720) => sharedFakeCanvas({ width, height, count: ['fillRect', 'stroke'] }).g;
 
 function engine(level = 'std', type = 'motes', seed = 7) {
   const e = createFxEngine(fx, { rng: seededRng(seed), motion: content.motion });

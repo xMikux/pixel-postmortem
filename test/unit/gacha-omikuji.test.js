@@ -9,6 +9,7 @@ import { savedUnlocks } from '../../public/js/game/features/feats.js';
 import { spriteImage } from '../helpers/spacing.js';
 import { content, dicts, readJson } from '../helpers/content.js';
 import { extFromV1 } from '../helpers/old-save.js';
+import { memoryStorage } from '../helpers/storage.js';
 
 const manifest = readJson('assets/manifest.json');
 const zh = createI18n(dicts, 'zh-TW');
@@ -253,7 +254,7 @@ describe('收集與成就', () => {
       t: zh.t,
       getSave: () => ({ ext, inspected: [], cards: [] }),
       featureData: (/** @type {string} */ id) => /** @type {any} */ (ext)[id],
-      keepStorage: { getItem: () => null, setItem: () => {} },
+      keepStorage: memoryStorage(),
     };
     expect(progressOf(ctx, 'lobby-gacha')).toEqual({ n: 3, total: 8 });
     expect(progressOf(ctx, 'plaza-omikuji')).toEqual({ n: 5, total: 10 });

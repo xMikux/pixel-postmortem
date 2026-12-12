@@ -8,6 +8,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
 
 import { content, dicts } from '../helpers/content.js';
+import { baseCtx, spacedKeyText } from '../helpers/fake-ctx.js';
 import { decodePng } from '../helpers/png.js';
 
 const def = (room) => content.scenes[room].replay;
@@ -203,19 +204,14 @@ describe('影響與根因的編號不跟面對時的箭頭疊在一起', () => {
 
 /** 假的 ctx（defense 模組用得到的部分）。 */
 function fakeDefenseCtx() {
-  let saveData = { v: 1, ext: {} };
-  const game = { sceneId: 'defend', scene: content.scenes.defend, cards: [], inspected: new Set(), visual: { particles: [] } };
-  game.doorOpen = () => false;
-  const ctx = {
-    content, game, visible: [],
-    t: (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key),
+  const ctx = baseCtx({ save: { v: 1, ext: {} }, sceneId: 'defend' });
+  Object.assign(ctx.game, { visual: { particles: [] }, doorOpen: () => false });
+  Object.assign(ctx, {
+    t: spacedKeyText,
     reduced: () => true,
-    replaying: () => false,
-    featureData: (id) => saveData.ext?.[id],
-    setFeatureData: (id, value) => { saveData = { ...saveData, ext: { ...saveData.ext, [id]: value } }; },
-    refreshObjects: () => { ctx.visible = defenseFeature.objects(ctx, [...game.scene.objects]); },
+    refreshObjects: () => { ctx.visible = defenseFeature.objects(ctx, [...ctx.game.scene.objects]); },
     addFloat: () => {}, showToast: () => {}, showBanner: () => {}, say: () => {}, markInspected: () => {},
-  };
+  });
   ctx.refreshObjects();
   return ctx;
 }

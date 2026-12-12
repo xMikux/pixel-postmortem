@@ -4,21 +4,8 @@ import { expect, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { openMakingPanel } from '../../public/js/game/features/devroom-making.js';
 import { dicts } from './content.js';
+import { fakeElementDocument } from './fake-dom.js';
 
-class El {
-  constructor(tag = 'div') {
-    this.tagName = tag.toUpperCase(); this.className = ''; this.children = []; this.dataset = {}; this.style = { setProperty() {} }; this.attrs = {}; this.listeners = {}; this._t = '';
-    this.classList = { add: (c) => { this.className = `${this.className} ${c}`.trim(); }, toggle: () => {} };
-  }
-  get textContent() { return this._t + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join(''); }
-  set textContent(v) { this.children = []; this._t = String(v); }
-  append(...nodes) { this.children.push(...nodes); }
-  replaceChildren(...nodes) { this.children = [...nodes]; }
-  setAttribute(k, v) { this.attrs[k] = String(v); }
-  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-  closest() { return null; }
-  focus() {}
-}
 /**
  * 用真的 i18n 打開面板、翻到第 `start` 屏，回傳那一屏畫出來的字，以及程式要過的字典鍵。
  * @param {object} content 面板讀的內容（making、devroom.making）
@@ -32,7 +19,7 @@ export function renderScreen(content, start, lang = 'zh-TW') {
     sheet: { showPanel: (opts) => { panel = opts; }, dismiss() {}, kind: 'devroom-making' },
   };
   const savedDoc = globalThis.document;
-  globalThis.document = /** @type {any} */ ({ createElement: (tag) => new El(tag) });
+  globalThis.document = /** @type {any} */ (fakeElementDocument());
   vi.stubGlobal('addEventListener', () => {});
   vi.stubGlobal('removeEventListener', () => {});
   try {

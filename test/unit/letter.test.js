@@ -12,6 +12,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
 import { LABEL_OFFSET_Y, tagBox } from '../../public/js/engine/render.js';
 import { content, dicts } from '../helpers/content.js';
+import { baseCtx } from '../helpers/fake-ctx.js';
 import { fixtureText } from '../helpers/save-progress.js';
 
 const scene = content.scenes.sanctum;
@@ -29,11 +30,9 @@ function fakeDocument() {
 }
 
 function fakeCtx({ inspected = [], lang = 'zh-TW', replaying = false, sceneId = 'sanctum' } = {}) {
-  const ctx = {
-    content,
+  const ctx = Object.assign(baseCtx({ save: { inspected }, sceneId }), {
     i18n: { lang },
     t: (key) => lookup(dicts[lang], key) ?? key,
-    game: { sceneId, scene: content.scenes[sceneId], inspected: new Set(inspected), cards: [] },
     replaying: () => replaying,
     markInspected: vi.fn((id, room = ctx.game.sceneId) => ctx.game.inspected.add(`${room}/${id}`)),
     showToast: vi.fn(),
@@ -41,7 +40,7 @@ function fakeCtx({ inspected = [], lang = 'zh-TW', replaying = false, sceneId = 
     panels: /** @type {any[]} */ ([]),
     sheet: { isOpen: false, showPanel(opts) { ctx.panels.push(opts); } },
     dialog: { open: false },
-  };
+  });
   return ctx;
 }
 
