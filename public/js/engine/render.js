@@ -6,7 +6,7 @@
 // drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
 // 字牌的量法與畫法在 render-tags.js，縮放、鏡頭與座標換算在 render-layout.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
-import { actorPose, drawAmbient, drawBurst, emoteFrame } from './motion.js';
+import { actorPose, ambientLayers, drawAmbient, drawBurst, emoteFrame } from './motion.js';
 import { drawBackgroundEffects } from './background-effects.js';
 import { dist } from './geom.js';
 import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
@@ -281,8 +281,8 @@ function drawAmbientPass(f, pass) {
   const { ctx, view, motion, reduced, scene, game, now, world, wx, wy, s, camX, camY, viewW, viewH, ambient } = f;
   if (f.fxLayer) { f.fxLayer(pass, ctx, view); return; }
   if (!motion || reduced || (pass === 'under' && !scene.ambient)) return;
-  ambient.draws += drawAmbient(ctx, scene.ambient, motion, game.sceneId, now, world, wx, wy, s, pass === 'over',
-    ambient.phone, camX, camY, viewW, viewH, ambient.budget - ambient.draws);
+  const cam = { wx, wy, scale: s, phone: ambient.phone, camX, camY, viewW, viewH, world };
+  ambient.draws += drawAmbient(ctx, ambientLayers(motion, scene.ambient), game.sceneId, now, pass === 'over', cam, ambient.budget - ambient.draws);
   if (pass === 'over') drawBurst(ctx, game.visual, motion, now, wx, wy, s);
 }
 

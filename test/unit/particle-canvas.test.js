@@ -4,7 +4,7 @@
 // 固定的輸入（每一種氣氛、幾個固定的時間、桌機與手機、鏡頭移動、預算用完）給記錄呼叫的假畫布畫，
 // 全部呼叫與回傳值的雜湊要跟整理參數之前記下的一模一樣。
 import { describe, expect, it } from 'vitest';
-import { burst, createMotionState, drawAmbient, drawBurst } from '../../public/js/engine/motion.js';
+import { ambientLayers, burst, createMotionState, drawAmbient, drawBurst } from '../../public/js/engine/motion.js';
 import { drawChip } from '../../public/js/engine/render.js';
 import { canvasLog } from '../helpers/canvas-log.js';
 import { content } from '../helpers/content.js';
@@ -37,7 +37,7 @@ function ambient(g, log, type, m, now, cam, over, budget) {
   const { scale, phone, camX, camY, viewW, viewH } = cam;
   const wx = (/** @type {number} */ v) => (v - camX) * scale;
   const wy = (/** @type {number} */ v) => (v - camY) * scale;
-  const draws = drawAmbient(g, type, m, 'scene:' + type, now, WORLD, wx, wy, scale, over, phone, camX, camY, viewW, viewH, budget);
+  const draws = drawAmbient(g, ambientLayers(m, type), 'scene:' + type, now, over, { wx, wy, scale, phone, camX, camY, viewW, viewH, world: WORLD }, budget);
   log.push(['draws', draws]);
 }
 
