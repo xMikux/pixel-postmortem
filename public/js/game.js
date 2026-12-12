@@ -4,15 +4,16 @@
 /** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
-import { blockers, moveToward, nearestInteractable, stepWithCollision, withinReach } from './engine/world.js';
+import { blockers } from './engine/world.js';
 import { cameraFor, drawScene, layoutFor } from './engine/render.js';
 import { doorOpen, playerKind, roomUnlocked } from './game/progress.js';
 import { $, reduced } from './engine/dom.js';
 import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
+import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel } from './game/travel.js';
-import { bindInput, keyDirection } from './engine/input.js';
+import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
 
@@ -247,46 +248,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     requestAnimationFrame(frame);
   }
 
-  /** @param {number} now @param {number} dt 秒 */
-  function update(now, dt) {
-    const player = game.player;
-    const step = world.speed * dt;
-    const beforeMove = player.pos;
-    let distance = 0;
-    player.moving = false;
-    const frozen = ctx.busy || ctx.dialog.open || sheet.isOpen || features.emit('freezes');
-    const stick = sampleJoystick(frozen);
-    if (!frozen) {
-      const [dx, dy] = stick ?? keyDirection(ctx.held);
-      if (dx !== 0 || dy !== 0) {
-        const len = stick ? 1 : Math.hypot(dx, dy);
-        player.target = null;
-        player.targetObj = null;
-        player.marker = null;
-        const next = stepWithCollision(player.pos, dx / len * step, dy / len * step, game.scene, game.blocks);
-        player.moving = next[0] !== player.pos[0] || next[1] !== player.pos[1];
-        player.heading = [player.pos[0] + dx * 10, player.pos[1] + dy * 10];
-        player.pos = next;
-        distance = Math.hypot(next[0] - beforeMove[0], next[1] - beforeMove[1]);
-      } else if (player.target) {
-        const result = moveToward(player.pos, player.target, step, game.scene, game.blocks);
-        player.moving = !result.stuck && (result.pos[0] !== player.pos[0] || result.pos[1] !== player.pos[1]);
-        player.heading = [...player.target];
-        player.pos = result.pos;
-        distance = Math.hypot(result.pos[0] - beforeMove[0], result.pos[1] - beforeMove[1]);
-        if (result.arrived || result.stuck) {
-          const obj = player.targetObj;
-          player.target = null;
-          player.targetObj = null;
-          player.marker = null;
-          if (obj && withinReach(player.pos, obj, world.reach)) ctx.interact(obj);
-        }
-      }
-      if (player.moving && !ctx.replaying()) positionDirty = true;
-    }
-    features.emit('tick', { now, dt, frozen, distance });
-    ctx.focus = nearestInteractable(player.pos, ctx.visible, world.reach);
-  }
+  const sampleJoystick = bindInput(ctx);
+  const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = true; } });
 
   /** 自動化測試與除錯用：唯讀地看目前狀態。 */
   function snapshot() {
@@ -316,7 +279,6 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     }, now);
   }
 
-  const sampleJoystick = bindInput(ctx);
   features.emit('init');
 
   const api = {

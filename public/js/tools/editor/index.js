@@ -30,23 +30,29 @@ function selectLabel(node, text, className) {
 /** @param {string} value @param {string} text */
 const option = (value, text) => new Option(text, value);
 
-/** @param {Translate} t */
-function makeInterface(t) {
-  const root = el('main', 'scene-editor');
-  const wrap = el('div', 'editor-wrap');
+/** 標題列：標題與回到遊戲的連結（網址拿掉 edit）。 @param {Translate} t */
+function makeHeader(t) {
   const header = el('header', 'editor-header');
   const play = el('a', undefined, t('play'));
   const url = new URL(location.href);
   url.searchParams.delete('edit');
   play.href = url.href;
   header.append(el('h1', undefined, t('title')), play);
+  return header;
+}
 
+/** 工具列：選房間與選圖層。 @param {Translate} t */
+function makeToolbar(t) {
   const room = el('select');
   const layer = el('select');
   layer.append(option('objects', t('main')), option('replay', t('replay')));
   const toolbar = el('div', 'editor-toolbar');
   toolbar.append(selectLabel(room, t('room')), selectLabel(layer, t('layer')));
+  return { toolbar, room, layer };
+}
 
+/** 畫布、圖例與操作說明。 @param {Translate} t */
+function makeBoard(t) {
   const canvas = el('canvas');
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', t('canvas'));
@@ -62,7 +68,11 @@ function makeInterface(t) {
   help.id = 'editor-help';
   const board = el('div', 'editor-board');
   board.append(canvas, legend, help);
+  return { board, canvas };
+}
 
+/** 右側面板：選物件、拖曳模式、座標，以及間距檢查。 @param {Translate} t */
+function makePanel(t) {
   const object = el('select');
   const position = button(t('position'));
   const label = button(t('offset'));
@@ -79,9 +89,11 @@ function makeInterface(t) {
   const issues = el('ul', 'editor-issues');
   checks.append(el('h2', undefined, t('spacing')), rules, reach, metrics, issues);
   panel.append(checks);
-  const grid = el('div', 'editor-grid');
-  grid.append(board, panel);
+  return { panel, object, position, label, coordinates, rules, reach, metrics, issues };
+}
 
+/** 改動區：檔案路徑、改動清單、複製與下載、狀態訊息、複製用的文字框。 @param {Translate} t */
+function makeDiff(t) {
   const diff = el('section', 'editor-diff');
   const path = el('p', 'editor-path');
   const changes = el('ul', 'editor-change-list');
@@ -98,8 +110,21 @@ function makeInterface(t) {
   fragment.hidden = true;
   fragment.setAttribute('aria-label', t('copy'));
   diff.append(diffHead, path, changes, status, fragment);
+  return { diff, path, changes, copy, download, status, fragment };
+}
 
-  wrap.append(header, toolbar, grid, diff);
+/** @param {Translate} t */
+function makeInterface(t) {
+  const root = el('main', 'scene-editor');
+  const wrap = el('div', 'editor-wrap');
+  const { toolbar, room, layer } = makeToolbar(t);
+  const { board, canvas } = makeBoard(t);
+  const { panel, object, position, label, coordinates, rules, reach, metrics, issues } = makePanel(t);
+  const grid = el('div', 'editor-grid');
+  grid.append(board, panel);
+  const { diff, path, changes, copy, download, status, fragment } = makeDiff(t);
+
+  wrap.append(makeHeader(t), toolbar, grid, diff);
   root.append(wrap);
   return { root, room, layer, canvas, object, position, label, coordinates, rules, reach, metrics, issues, path, changes, copy, download, status, fragment };
 }

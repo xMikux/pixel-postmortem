@@ -52,7 +52,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 功能模組機制 | `features.test.js`、`hook-order.test.js`、`core-independence.test.js`、`layers.test.js`（engine／game／ui 三層的 import 方向） |
 | 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`save-guard.test.js`（新版存檔唯讀、寫入前看版本）、`save-limits.test.js`（存不下時保留上一次）、`defense-progress.test.js`、`progress.test.js` |
 | 字典 | `i18n.test.js`★、`i18n-zh.test.js`★、`i18n-en.test.js`★、`en-wording.test.js`★（英文用字：單複數、沒有中文、句尾句點）、`version-names.test.js`★（兩個版本叫「多人版／單人版」、金額寫 US$） |
-| 世界與操作 | `world.test.js`、`pathfind.test.js`、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`spacing.test.js`★（可互動物件的間距）、`arrival-guard.test.js`（剛換完場景先不接受調查）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`shared-utils.test.js`、`strict-list.test.js`、`a11y-focus.test.js`（鍵盤：面板裡 Tab 繞圈、角色格用方向鍵） |
+| 世界與操作 | `world.test.js`、`pathfind.test.js`、`movement.test.js`（每一幀的角色移動：鍵盤、搖桿、牆、點擊移動的到達與卡住）、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`spacing.test.js`★（可互動物件的間距）、`arrival-guard.test.js`（剛換完場景先不接受調查）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`shared-utils.test.js`、`strict-list.test.js`、`a11y-focus.test.js`（鍵盤：面板裡 Tab 繞圈、角色格用方向鍵） |
 | 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js`、`motion-pose.test.js`（角色動作逐幀的姿勢）、`tags.test.js`（根因與防守共用的字牌） |
 | 重播與關卡 | `replay.test.js`、`levels.test.js`、`pacing.test.js`、`egg-props.test.js` |
 | 粒子、音樂與畫面 | `fx.test.js`、`fx-level.test.js`、`audio.test.js`、`music-feature.test.js`、`mu1.test.js`（自製音樂與點唱機）、`intro.test.js`、`travelmap.test.js`、`display.test.js`、`background-effects.test.js` |

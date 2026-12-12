@@ -146,6 +146,11 @@ function diagonalIsClear(grid, c, r, dx, dy) {
   return isOpen(grid, c + dx, r) && isOpen(grid, c, r + dy);
 }
 
+/** 能不能從 (c, r) 走到相鄰的 (c + dx, r + dy)：那一格要能走，斜走時兩側也要能走。 @param {Grid} grid @param {number} c @param {number} r @param {number} dx @param {number} dy @param {boolean} diagonal */
+function canStep(grid, c, r, dx, dy, diagonal) {
+  return isOpen(grid, c + dx, r + dy) && (!diagonal || diagonalIsClear(grid, c, r, dx, dy));
+}
+
 /**
  * 在格子上找路（A*，八個方向，斜走時兩邊都要能走才行，不切角）。
  * 起點那一格不能走（例如站在物件邊上）時從最近能走的格子出發。
@@ -158,13 +163,8 @@ function diagonalIsClear(grid, c, r, dx, dy) {
 export function findPath(grid, from, to) {
   const { cols, rows } = grid;
   if (!cols || !rows) return { cells: [], reached: false };
-  const [sc, sr] = cellOf(grid, from);
-  let start = sr * cols + sc;
-  if (!grid.open[start]) {
-    const near = nearestOpen(grid, from);
-    if (near === null) return { cells: [], reached: false };
-    start = near;
-  }
+  const start = startCell(grid, from);
+  if (start === null) return { cells: [], reached: false };
   const [gc, gr] = cellOf(grid, to);
   const goal = gr * cols + gc;
   const goalOpen = grid.open[goal] === 1;
@@ -195,7 +195,7 @@ export function findPath(grid, from, to) {
     const cr = Math.floor(cur / cols);
     const [x, y] = cellCenter(grid, cc, cr);
     const d = (x - to[0]) ** 2 + (y - to[1]) ** 2;
-    if (d < bestD - 1e-9 || (Math.abs(d - bestD) <= 1e-9 && g[cur] < bestG)) {
+    if (closerThanBest(d, g[cur], bestD, bestG)) {
       best = cur;
       bestD = d;
       bestG = g[cur];
@@ -203,8 +203,7 @@ export function findPath(grid, from, to) {
     for (const [dx, dy, cost] of DIRS) {
       const nc = cc + dx;
       const nr = cr + dy;
-      if (!isOpen(grid, nc, nr)) continue;
-      if (cost === SQRT2 && !diagonalIsClear(grid, cc, cr, dx, dy)) continue;
+      if (!canStep(grid, cc, cr, dx, dy, cost === SQRT2)) continue;
       const n = nr * cols + nc;
       if (closed[n]) continue;
       const ng = g[cur] + cost;
@@ -215,11 +214,28 @@ export function findPath(grid, from, to) {
       }
     }
   }
+  return { cells: tracePath(grid, came, best), reached: goalOpen && best === goal };
+}
+
+/** 這一格比目前最好的更接近終點嗎：距離平方 d 比較小，或一樣近（差在 1e-9 內）但走的 cost 比較少。 @param {number} d @param {number} cost @param {number} bestD @param {number} bestCost */
+function closerThanBest(d, cost, bestD, bestCost) {
+  return d < bestD - 1e-9 || (Math.abs(d - bestD) <= 1e-9 && cost < bestCost);
+}
+
+/** 出發的格子：from 那一格能走就用它，不能走（例如站在物件邊上）就用最近能走的格子；都沒有就 null。 @param {Grid} grid @param {Vec} from @returns {number | null} */
+function startCell(grid, from) {
+  const [sc, sr] = cellOf(grid, from);
+  const start = sr * grid.cols + sc;
+  return grid.open[start] ? start : nearestOpen(grid, from);
+}
+
+/** 從 end 沿著 came 往回走到起點，回傳從起點到 end 的格子中心。 @param {Grid} grid @param {Int32Array} came @param {number} end @returns {Vec[]} */
+function tracePath(grid, came, end) {
+  const { cols } = grid;
   /** @type {Vec[]} */
   const cells = [];
-  for (let i = best; i !== -1; i = came[i]) cells.push(cellCenter(grid, i % cols, Math.floor(i / cols)));
-  cells.reverse();
-  return { cells, reached: goalOpen && best === goal };
+  for (let i = end; i !== -1; i = came[i]) cells.push(cellCenter(grid, i % cols, Math.floor(i / cols)));
+  return cells.reverse();
 }
 
 /**
