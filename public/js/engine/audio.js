@@ -190,21 +190,23 @@ function duration(buffer) {
 
 /**
  * 建立並接好四個 bus：音樂與音效直接接到喇叭；背景音樂經過 background（音效壓低）、holdBus（開場、過場壓住）再進音樂 bus。
- * @param {any} ctx AudioContext @param {{ held: boolean, level: AudioSettings }} opts
+ * 每個節點一建好就交給 adopt（引擎閉包立刻可用）；held／level 等接線完才用 read 讀。
+ * @param {any} ctx AudioContext @param {(name: 'musicBus' | 'sfxBus' | 'background' | 'holdBus', node: any) => any} adopt @param {() => { held: boolean, level: AudioSettings }} read
  */
-function createBuses(ctx, { held, level }) {
-  const musicBus = ctx.createGain();
-  const sfxBus = ctx.createGain();
-  const background = ctx.createGain();
-  const holdBus = ctx.createGain();
+function createBuses(ctx, adopt, read) {
+  const musicBus = adopt('musicBus', ctx.createGain());
+  const sfxBus = adopt('sfxBus', ctx.createGain());
+  const background = adopt('background', ctx.createGain());
+  const holdBus = adopt('holdBus', ctx.createGain());
   musicBus.connect(ctx.destination);
   sfxBus.connect(ctx.destination);
   background.connect(holdBus);
   holdBus.connect(musicBus);
+  // 接線完才讀「壓住了沒」與音量（接線期間同步呼叫 hold／設定音量也要算進去）
+  const { held, level } = read();
   holdBus.gain.value = held ? 0 : 1;
   musicBus.gain.value = effectiveGain(level.music, level.musicMuted);
   sfxBus.gain.value = effectiveGain(level.sfx, level.sfxMuted);
-  return { musicBus, sfxBus, background, holdBus };
 }
 
 /**
@@ -481,7 +483,13 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
         }
         try {
           ctx = new Context();
-          ({ musicBus, sfxBus, background, holdBus } = createBuses(ctx, { held: holds.size > 0, level }));
+          createBuses(ctx, (name, node) => {
+            if (name === 'musicBus') musicBus = node;
+            else if (name === 'sfxBus') sfxBus = node;
+            else if (name === 'background') background = node;
+            else holdBus = node;
+            return node;
+          }, () => ({ held: holds.size > 0, level }));
           ctx.addEventListener?.('statechange', contextChanged);
           contextChanged();
         } catch (error) {

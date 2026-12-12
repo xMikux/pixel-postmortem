@@ -546,3 +546,60 @@ describe('設定面板：音量那一段', () => {
     `);
   });
 });
+
+describe('設定面板：音效試聽（已解鎖的假播放器）', () => {
+  it('只有音效滑桿放開（change）送一次選單音；兩個滑桿拉動（input）都即時更新設定', async () => {
+    const doc = fakeDocument();
+    /** @type {Record<string, Function[]>} */
+    const gestures = {};
+    const fetched = /** @type {string[]} */ ([]);
+    const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
+    const node = () => ({ gain: param(), connect() {}, disconnect() {}, start() {}, stop() {} });
+    class FakeContext {
+      constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; }
+      addEventListener() {}
+      resume() { this.state = 'running'; return Promise.resolve(); }
+      createGain() { return node(); }
+      createBufferSource() { return node(); }
+      decodeAudioData() { return Promise.resolve({ length: 100, sampleRate: 100 }); }
+    }
+    const env = /** @type {any} */ ({
+      document: Object.assign(doc, {
+        addEventListener(/** @type {string} */ type, /** @type {Function} */ fn) { (gestures[type] ??= []).push(fn); },
+        removeEventListener() {},
+      }),
+      location: { search: '' },
+      AudioContext: FakeContext,
+      performance: { now: () => 0 },
+      fetch: async (/** @type {string} */ path) => { fetched.push(path); return { ok: true, status: 200, arrayBuffer: async () => path }; },
+    });
+    const feature = createMusicFeature(env);
+    const ctx = musicCtx('zh-TW');
+    feature.init(ctx);
+    for (const fn of gestures.pointerup ?? []) fn({ type: 'pointerup' });
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    const panel = { sections: [], footer: /** @type {any[]} */ ([]), focus: null };
+    feature.settings(ctx, panel);
+    const root = panel.footer[0];
+    const selectFile = content.audio.sfx.select;
+    const plays = () => fetched.filter((f) => f === selectFile).length;
+    const flush = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+    const music = find({ children: [root] }, (n) => n.id === 'music-vol-music');
+    const sfx = find({ children: [root] }, (n) => n.id === 'music-vol-sfx');
+    music.value = '40';
+    music.fire('input');
+    sfx.value = '60';
+    sfx.fire('input');
+    await flush();
+    expect(ctx.store.ext.music).toMatchObject({ music: 0.4, sfx: 0.6 });
+    expect(plays()).toBe(0);
+
+    music.fire('change');
+    await flush();
+    expect(plays()).toBe(0);
+    sfx.fire('change');
+    await flush();
+    expect(plays()).toBe(1);
+  });
+});
