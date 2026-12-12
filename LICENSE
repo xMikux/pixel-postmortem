@@ -22,9 +22,9 @@ SOFTWARE.
 
 ---
 
-This license covers the source code only (the JavaScript, CSS, HTML, scripts
-and tests in this repository). Art, music, sound effects and the font are
-licensed separately; see ASSETS-LICENSE.md.
+This license covers the source code and the text content in public/content/.
+Art, music, sound effects and the font are licensed separately. See
+ASSETS-LICENSE.md.
 
-本授權只涵蓋程式碼（這個 repo 裡的 JavaScript、CSS、HTML、腳本與測試）。
+本授權涵蓋程式碼與 public/content/ 的文字內容。
 美術、音樂、音效與字型另有授權，見 ASSETS-LICENSE.md。

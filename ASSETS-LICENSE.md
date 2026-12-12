@@ -1,8 +1,8 @@
 # 素材授權 Assets license
 
-程式碼的授權在 [`LICENSE`](LICENSE)（MIT）。這份檔案說明「程式碼以外的素材」：文字內容、美術、音樂與音效、字型。
+程式碼的授權在 [`LICENSE`](LICENSE)（MIT）。這份檔案說明「程式碼以外的素材」：文字內容、美術、音樂與音效、字型、書面報告。
 
-The code is under the MIT license in [`LICENSE`](LICENSE). This file covers everything that is not code: text content, art, music and sound effects, and the font.
+The code is under the MIT license in [`LICENSE`](LICENSE). This file covers everything that is not code: text content, art, music and sound effects, the font, and the written report.
 
 ## 文字內容 Text content
 
@@ -16,11 +16,15 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 
 ## 美術 Art
 
-- 範圍：`public/assets/`（遊戲內的圖片，含 `public/assets/devroom/`、`public/assets/ach/`）、`public/favicon-32.png`、`public/apple-touch-icon.png`。
+- 範圍：`public/assets/`（遊戲內的圖片，含 `public/assets/devroom/`、`public/assets/ach/`）、`public/favicon-32.png`、`public/apple-touch-icon.png`、`.github/readme/`（README 截圖）、`public/og-image.png`、`public/og-image-en.png`。
+- 製作方式：用 PixelLab 生成後挑選、修改。
 - 授權：**All rights reserved**，著作權人 xMikux。沒有事先取得書面同意，不可以複製、散布、修改，也不可以用在別的作品或專案裡。
+- `public/hosted-cloudflare-pages.svg`、`public/simple-analytics-badge.svg` 兩張徽章是作者自己畫的，其中的商標分別屬於 Cloudflare 與 Simple Analytics。
 
-- Scope: `public/assets/` (the in-game images, including `public/assets/devroom/` and `public/assets/ach/`), `public/favicon-32.png`, and `public/apple-touch-icon.png`.
+- Scope: `public/assets/` (the in-game images, including `public/assets/devroom/` and `public/assets/ach/`), `public/favicon-32.png`, `public/apple-touch-icon.png`, `.github/readme/` (README screenshots), `public/og-image.png`, and `public/og-image-en.png`.
+- How it was made: generated with PixelLab, then selected and edited.
 - License: **All rights reserved**, copyright xMikux. You may not copy, distribute, modify, or reuse the art in other works or projects without prior written permission.
+- The author drew the badges `public/hosted-cloudflare-pages.svg` and `public/simple-analytics-badge.svg`. The trademarks shown belong to Cloudflare and Simple Analytics, respectively.
 
 ## 音樂與音效 Music and sound effects
 
@@ -49,3 +53,9 @@ The code is under the MIT license in [`LICENSE`](LICENSE). This file covers ever
 - License: Cubic 11, Copyright (c) 2022-2025 ACh and Copyright (c) 2022 Cubic 11 Project Authors (the M+ FONTS PROJECT and COZ notices it includes are in the license file), under the **SIL Open Font License 1.1**. The full text is in [`public/fonts/Cubic_11-LICENSE.txt`](public/fonts/Cubic_11-LICENSE.txt). If you redistribute the font, include the license and the copyright notice.
 - `Cubic_11-title.woff2` is a subset derived from Cubic 11 that keeps only the characters of the title "Pixel Postmortem" (made by `scripts/title-font.sh`). It is under the same SIL OFL 1.1.
 - `Cubic_11-game.woff2`, and `Cubic_11-other.woff2` are derived from Cubic 11 by splitting it in two: the characters the game shows, and all the other characters (made by `scripts/game-font.sh`). Together they hold every character of the full font. They are under the same SIL OFL 1.1.
+
+## 書面報告 Written report
+
+`report/` 收錄期末書面報告的 Typst 原始檔。報告由 xMikux 研究與撰寫，撰寫時使用 AI 協助查資料與起草。封面保留當初繳交時使用的組員代稱。報告為 **All rights reserved**，著作權人為 xMikux。報告引用的報導、公告與文件屬於各自的來源。
+
+`report/` contains the Typst source for the final written report. Researched and written by xMikux with AI assistance for research and drafting; the cover keeps the team aliases used when the report was submitted. **All rights reserved**, copyright xMikux. Cited news reports, announcements, and documents belong to their respective sources.

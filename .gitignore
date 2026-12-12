@@ -14,6 +14,6 @@ public/audio/*
 /audio-source/original/
 test/e2e/out/
 
-# 開發文件與美術原圖只放私有 repo（zeabur-rpg 的 single-player/）
+# 開發文件與美術原圖只放私有 repo
 /art/
 /docs/
