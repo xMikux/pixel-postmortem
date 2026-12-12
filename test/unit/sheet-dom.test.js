@@ -267,7 +267,7 @@ describe('面板的 DOM', () => {
           <p className="sheet-note">
             "reason text"
           <p className="sheet-note">
-            "失敗不會有懲罰，隨時可以重來。"
+            "已拿到的證據卡都會保留，隨時可以重來。"
         <footer hidden=false id="sheet-foot">
           <button className="plain-btn" type="button" onclick×1>
             "先離開"
