@@ -16,7 +16,6 @@
 
 /* HUD：背包鈕。有新卡還沒看的時候（.has-new，actions.js 加的）圖示跳一下。 */
 #bag-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-#bag-btn.has-new::before { animation: ev-hop 640ms steps(2) infinite; }
 @keyframes ev-hop { 50% { transform: translateY(-3px); } }
 
 /* 背包的「證據」分頁 */
@@ -33,7 +32,10 @@
 #sheet-body > .ev-card[data-card]:only-child h3::before {
   width: 36px;
   height: 36px;
-  animation: ev-pop 320ms steps(4) 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bag-btn.has-new::before { animation: ev-hop 640ms steps(2) infinite; }
+  #sheet-body > .ev-card[data-card]:only-child h3::before { animation: ev-pop 320ms steps(4) 1; }
 }
 @keyframes ev-pop {
   0% { transform: scale(.5); }

@@ -21,7 +21,10 @@ export default {
   /** @param {{ browser: import('playwright-core').Browser, url: string, outDir: string }} env */
   async run({ browser, url, outDir }) {
     const cards = allCards().filter((id) => id !== 'ev-rootcause' && id !== 'ev-afterfix');
-    const save = makeSave({ scene: 'platformdb', pos: [507, 263], cards, inspected: ['platformdb/__enter'] });
+    const save = makeSave({
+      scene: 'platformdb', pos: [507, 263], cards, inspected: ['platformdb/__enter'],
+      ext: { causes: { placed: { 1: answers[0], 2: 'constructor', 3: 42 } } },
+    });
     const { page, context, errors } = await openGame(browser, url, { save });
     try {
       await enter(page);
@@ -34,9 +37,12 @@ export default {
         const state = (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state;
         return state.objects.some((obj) => obj.door?.to === 'defend' && obj.door.open);
       });
-      check(!await doorOpen(), '放證據前，鐵門未開');
+      check(!await doorOpen(), '尚未放滿證據，鐵門未開');
+      const restored = await page.evaluate(() => (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state.causes);
+      assert.deepEqual(restored?.placed, { 1: answers[0] }, '混合好壞卡號時只保留合法台座');
+      check(restored?.lit === 1, '合法的台座仍亮著');
       for (const obj of objects) {
-        if (!obj.pedestal) continue;
+        if (!obj.pedestal || obj.pedestal === 1) continue;
         await investigateObject(page, obj.id);
         await page.locator(`#sheet button[data-card="${answers[obj.pedestal - 1]}"]`).click();
         await page.waitForFunction((n) => (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state.causes.lit === n, obj.pedestal);

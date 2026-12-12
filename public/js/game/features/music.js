@@ -11,6 +11,7 @@ import { festivalLit, PLAZA } from '../festival-state.js';
 import { lightupStatus } from './festival.js';
 import { renderCredits } from './music-credits.js';
 import { createVolumeSection } from './music-settings.js';
+import { hasQueryValue } from '../query.js';
 
 export { creditSections, pickText } from './music-credits.js';
 
@@ -24,7 +25,7 @@ export const LANTERN_FADE_MS = 150;
 /** 網址有 ?mute=1：測試時用，音樂與音效完全不播。 @param {any} env */
 export function muteRequested(env) {
   try {
-    return new URLSearchParams(env.location?.search ?? '').get('mute') === '1';
+    return hasQueryValue(new URLSearchParams(env.location?.search ?? ''), 'mute', '1');
   } catch {
     return false;
   }

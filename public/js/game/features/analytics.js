@@ -7,6 +7,7 @@ import { KEY_DIRS } from '../../engine/input.js';
 import { unlockedOf } from './achievements.js';
 import { foundIds, loadState } from '../eggs.js';
 import { FEATS_ID, loadFeats } from './feats.js';
+import { trackingDisabled } from '../query.js';
 
 /** @typedef {NonNullable<Content['analytics']>} Config */
 /** @typedef {Record<string, unknown>} Fields */
@@ -22,8 +23,7 @@ export function trackingAllowed(location, webdriver, enabled = true) {
   if (!enabled || webdriver || (protocol !== 'https:' && protocol !== 'http:')) return false;
   const host = hostname.replace(/\.$/, '');
   if (host === 'localhost' || host.endsWith('.localhost') || /^127(?:\.\d+){3}$/.test(host) || host === '[::1]') return false;
-  const params = new URLSearchParams(search);
-  return params.get('track') !== '0' && !['mute', 'test', 'edit'].some((key) => params.get(key) === '1');
+  return !trackingDisabled(search);
 }
 
 /** @param {Ctx} ctx */

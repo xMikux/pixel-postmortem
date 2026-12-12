@@ -71,12 +71,17 @@ function startReplay(ctx, room, retry = false) {
 function hideHud() {
   $('replay-hud').hidden = true;
   $('hud-time').textContent = '';
+  /** @type {HTMLButtonElement} */ ($('hud-quit')).disabled = false;
 }
 
 /** 結束重播：影子消失，調查員回到紀錄碎片旁邊（換場景時不用放回去）。 @param {Ctx} ctx @param {boolean} [placeBack] */
 function endReplay(ctx, placeBack = true) {
   const rp = ctx.game.replay;
   if (!rp) return;
+  if (rp.winTimer !== undefined) {
+    clearTimeout(rp.winTimer);
+    ctx.busy = false;
+  }
   ctx.game.replay = null;
   clearToastQueue();
   ctx.clearFloats();
@@ -136,9 +141,12 @@ function onWon(ctx) {
   const room = replay.room;
   const def = replay.state.def;
   replay.wonAt = performance.now();
+  // 等結尾對話接手前，暫停離開按鈕和上方的選單、地圖等操作。
+  ctx.busy = true;
+  /** @type {HTMLButtonElement} */ ($('hud-quit')).disabled = true;
   ctx.track?.('replay_won', { room });
-  setTimeout(() => {
-    if (!game.replay || game.replay.room !== room) return;
+  replay.winTimer = setTimeout(() => {
+    if (game.replay !== replay) return;
     endReplay(ctx);
     const ids = flowEntry(content, room)?.cards ?? [];
     ctx.say(def.outro.map((/** @type {string} */ k) => t(k)), t(game.scene.name), () => {
@@ -174,8 +182,8 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onStart(ctx) {
-    ctx.game.replay = null;
-    hideHud();
+    if (ctx.game.replay) endReplay(ctx, false);
+    else hideHud();
   },
 
   /** @param {Ctx} ctx */
@@ -254,11 +262,14 @@ export default defineFeature({
     const rp = ctx.game.replay;
     if (!rp) return;
     const goal = replayGoal(rp.state, now);
-    $('hud-goal').textContent = ctx.t(goal.key, goal.vars);
+    const goalEl = $('hud-goal');
+    const goalText = ctx.t(goal.key, goal.vars);
+    if (goalEl.textContent !== goalText) goalEl.textContent = goalText;
     const left = timeLeft(rp.state, now);
-    const el = $('hud-time');
-    el.textContent = left === null ? '' : ctx.t('ui.timeLeft', { s: left });
-    el.classList.toggle('is-low', left !== null && left <= 10);
+    const timeEl = $('hud-time');
+    const timeText = left === null ? '' : ctx.t('ui.timeLeft', { s: left });
+    if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
+    timeEl.classList.toggle('is-low', left !== null && left <= 10);
   },
 
   /** @param {Ctx} ctx @param {Snapshot} snap @param {number} now */

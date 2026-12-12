@@ -23,7 +23,7 @@ export function keyDirection(held) {
 }
 
 const ACTIVATE_KEYS = new Set(['Space', 'Enter', 'NumpadEnter']);
-const CONTROLS = 'button, a[href], input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="tab"], [role="radio"], [role="button"]';
+const CONTROLS = 'button, a[href], input, textarea, select, summary, [contenteditable=""], [contenteditable="true"], [role="tab"], [role="radio"], [role="button"]';
 const TEXT_FIELDS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
 /** 事件目標是不是（或在）某種元素裡。 @param {EventTarget | null} target @param {string} selector */

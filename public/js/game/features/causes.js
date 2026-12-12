@@ -31,9 +31,15 @@ export function causeOf(data, n) {
   return data.list.find((/** @type {any} */ c) => c.n === n) ?? null;
 }
 
+/** @param {any} data @param {string} cardId @returns {number[]} */
+function cardCauses(data, cardId) {
+  const causes = Object.hasOwn(data.cards, cardId) ? data.cards[cardId] : null;
+  return Array.isArray(causes) ? causes : [];
+}
+
 /** 這張證據卡說的是第 n 個根因嗎。 @param {any} data @param {string} cardId @param {number} n */
 export function cardFits(data, cardId, n) {
-  return (data.cards[cardId] ?? []).includes(n);
+  return cardCauses(data, cardId).includes(n);
 }
 
 /**
@@ -48,10 +54,11 @@ export function cleanPlaced(data, raw, owned) {
   const used = new Set();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const cause of data.list) {
-    const id = raw[String(cause.n)];
-    if (typeof id !== 'string' || used.has(id) || !cardFits(data, id, cause.n)) continue;
-    if (have && !have.has(id)) continue;
-    out[String(cause.n)] = id;
+    const key = String(cause.n);
+    if (!Object.hasOwn(raw, key)) continue;
+    const id = raw[key];
+    if (typeof id !== 'string' || used.has(id) || (have && !have.has(id)) || !cardFits(data, id, cause.n)) continue;
+    out[key] = id;
     used.add(id);
   }
   return out;
@@ -71,9 +78,9 @@ export function placeCard(data, placed, n, cardId) {
   if (placed[String(n)]) return { result: 'lit', placed };
   const on = Object.entries(placed).find(([, id]) => id === cardId);
   if (on) return { result: 'used', placed, on: Number(on[0]) };
-  if (!cardFits(data, cardId, n)) {
-    const causes = data.cards[cardId] ?? [];
-    const other = causes.find((/** @type {number} */ c) => !placed[String(c)]) ?? causes[0] ?? null;
+  const causes = cardCauses(data, cardId);
+  if (!causes.includes(n)) {
+    const other = causes.find((c) => !placed[String(c)]) ?? causes[0] ?? null;
     return { result: 'wrong', placed, other };
   }
   return { result: 'right', placed: { ...placed, [String(n)]: cardId } };
@@ -95,7 +102,8 @@ export function allLit(data, placed) {
  */
 export function pickableCards(content, owned) {
   const have = new Set(owned);
-  return cardOrder(content).filter((id) => have.has(id) && id in /** @type {NonNullable<Content['causes']>} */ (content.causes).cards);
+  const { cards } = /** @type {NonNullable<Content['causes']>} */ (content.causes);
+  return cardOrder(content).filter((id) => have.has(id) && Object.hasOwn(cards, id) && Array.isArray(cards[id]));
 }
 
 // ── 接上遊戲 ──

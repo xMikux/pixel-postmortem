@@ -270,6 +270,10 @@ describe('音樂模組：換曲與事件音效（模擬已互動）', () => {
 });
 
 describe('?mute=1（測試用靜音）', () => {
+  it.each(['?mute=0&mute=1', '?mute=1&mute=0'])('%s 時只要有一個 1 就靜音', (search) => {
+    expect(muteRequested({ location: { search } })).toBe(true);
+  });
+
   it('認得網址參數；沒帶或帶別的值不算', () => {
     expect(muteRequested({ location: { search: '?mute=1' } })).toBe(true);
     expect(muteRequested({ location: { search: '?a=2&mute=1' } })).toBe(true);

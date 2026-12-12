@@ -72,6 +72,8 @@ export interface ReplayRun {
   props: SceneObject[];
   /** 過關的時間（`performance.now()`） */
   wonAt?: number;
+  /** 等待過關對話的計時器 */
+  winTimer?: ReturnType<typeof setTimeout>;
 }
 
 /** 玩家。 */

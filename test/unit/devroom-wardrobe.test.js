@@ -1,10 +1,14 @@
 // 小龍在衣櫃換上衣服後，玩家角色（站立與走路）換成 32 px 的換裝版，任何場景都穿著，只有回衣櫃換回來才恢復。
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as R from '../../public/js/game/devroom.js';
+import { bindInput } from '../../public/js/engine/input.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';
 import devroomFeature from '../../public/js/game/features/devroom.js';
+import { openWardrobe } from '../../public/js/game/features/devroom/wardrobe.js';
+import { createSheet } from '../../public/js/ui/sheet.js';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
+import { $, FakeElement, useFakePage } from '../helpers/ui-page.js';
 
 const zh = createI18n(dicts, 'zh-TW');
 const manifest = readJson('assets/manifest.json');
@@ -106,5 +110,44 @@ describe('換裝後的玩家角色', () => {
 describe('字串', () => {
   it('中文 worn 是新句子', () => {
     expect(zh.t('devroom.wardrobe.worn')).toBe('換上了。之後到哪裡都會是這套衣服的樣子，想換回來再回衣櫃。');
+  });
+});
+
+describe('衣櫃的換圖計時器', () => {
+  useFakePage();
+  afterEach(() => { vi.useRealTimers(); });
+
+  it.each(['關閉鈕', '直接關閉', 'Esc', '替換面板'])('%s 會立即停止換圖', (exit) => {
+    vi.useFakeTimers();
+    const keys = new FakeElement();
+    vi.stubGlobal('addEventListener', keys.addEventListener.bind(keys));
+    const sheet = createSheet(zh, content);
+    const ctx = {
+      ...fakeCtx({ sceneId: 'devroom', name: '' }), sheet, canvas: $('game'),
+      held: new Set(), running: true, world: content.world, reduced: () => false,
+    };
+    bindInput(ctx);
+    const extra = content.devroom.extras.find((item) => item.id === 'wardrobe');
+    openWardrobe(ctx, extra);
+    const [wrap] = $('sheet-body').children;
+    const [wardrobe] = wrap.children;
+    const stage = wardrobe.children.find((node) => node.className === 'dr-ward-stage');
+    const [turn] = stage.children;
+    const [image] = turn.children;
+    expect(image.alt).toBe(zh.t(extra.dirNames[0]));
+    vi.advanceTimersByTime(700);
+    expect(image.alt).toBe(zh.t(extra.dirNames[1]));
+    const before = image.src;
+
+    if (exit === '關閉鈕') $('sheet-close').click();
+    if (exit === '直接關閉') sheet.close();
+    if (exit === 'Esc') keys.emit('keydown', { code: 'Escape' });
+    if (exit === '替換面板') sheet.showPanel({ kind: 'next', title: '', nodes: [] });
+
+    expect(sheet.kind).toBe(exit === '替換面板' ? 'next' : null);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(1400);
+    expect(image.src).toBe(before);
+    expect(image.alt).toBe(zh.t(extra.dirNames[1]));
   });
 });

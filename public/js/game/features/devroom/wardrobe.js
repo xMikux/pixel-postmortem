@@ -14,6 +14,8 @@ export function openWardrobe(ctx, extra) {
   const dragon = isDragon(ctx);
   const turn = el('figure', 'dr-ward-turn');
   const dirs = /** @type {string[]} */ (extra.dirs);
+  /** @type {ReturnType<typeof setInterval> | undefined} */
+  let turnTimer;
   if (reduced) {
     const row = el('div', 'dr-ward-dirs');
     dirs.forEach((key, i) => {
@@ -27,8 +29,7 @@ export function openWardrobe(ctx, extra) {
     const cap = el('figcaption', 'dr-tag', t(extra.turn));
     turn.append(big, cap);
     let i = 0;
-    const timer = setInterval(() => {
-      if (!big.isConnected) return clearInterval(timer);
+    turnTimer = setInterval(() => {
       i = (i + 1) % dirs.length;
       big.src = imageUrl(ctx, dirs[i]);
       big.alt = t(extra.dirNames[i]);
@@ -80,10 +81,13 @@ export function openWardrobe(ctx, extra) {
     shelf,
   );
   /** @type {HTMLElement} */ (nodes[1]).append(turn, run);
-  S.wardrobeOpen = true;
   openPanel(ctx, t(extra.name), nodes, {
     className: 'dr-wardrobe', panel: { kind: 'wardrobe', extra: extra.id, dir: 0, reduced, dressed: stored(ctx).dressed },
-    onClose: () => { S.wardrobeOpen = false; },
+    onRemoved: () => {
+      clearInterval(turnTimer);
+      S.wardrobeOpen = false;
+    },
   });
+  S.wardrobeOpen = true;
   paint();
 }

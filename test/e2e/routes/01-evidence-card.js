@@ -9,6 +9,18 @@ import { content } from '../../helpers/content.js';
 const lobbyDoor = content.scenes.lobby.objects.find((obj) => obj.door?.to === 'services');
 const TARGET = content.scenes.services.replay.objects.find((obj) => obj.target)?.id ?? 'svc-nextchat';
 
+/** @param {import('playwright-core').Page} page */
+async function checkCardMotion(page) {
+  const bag = page.locator('#bag-btn.has-new');
+  const cardTitle = page.locator('#sheet-body > .ev-card[data-card] h3');
+  check(await bag.evaluate((el) => getComputedStyle(el, '::before').animationName) === 'ev-hop', '一般設定仍會跳動背包圖示');
+  check(await cardTitle.evaluate((el) => getComputedStyle(el, '::before').animationName) === 'ev-pop', '一般設定仍會彈出卡片圖示');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  check(await bag.evaluate((el) => getComputedStyle(el, '::before').animationName) === 'none', '減少動態效果時背包圖示停止跳動');
+  check(await cardTitle.evaluate((el) => getComputedStyle(el, '::before').animationName) === 'none', '減少動態效果時卡片圖示停止彈跳');
+  check(await bag.evaluate((el) => getComputedStyle(el).boxShadow) !== 'none', '減少動態效果時仍有靜態的新卡提示');
+}
+
 export default {
   name: 'evidence-card',
   async run({ browser, url, outDir }) {
@@ -50,6 +62,7 @@ export default {
       await waitState(page, (s) => s.sheet);
       await shot(page, outDir, 'evidence-05-card');
       check((await page.locator('#sheet-body').textContent())?.includes('NextChat'), '證據卡面板應該是 NextChat 那張');
+      await checkCardMotion(page);
 
       await closeSheet(page);
       await advanceDialogue(page);
