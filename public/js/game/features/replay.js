@@ -6,7 +6,7 @@ import { defineFeature } from '../registry.js';
 import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from '../replay.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
-import { $, el } from '../../engine/dom.js';
+import { $, coarse, el } from '../../engine/dom.js';
 
 const WIN_PAUSE_MS = 900;
 /** 重播裡兩則 toast 至少隔多久：畫面一次只顯示一則，同時來的兩則（例如共享叢集第 4 則教學和「查得夠多了」）排隊輪流出現。 */
@@ -89,6 +89,9 @@ function startReplay(ctx, room, retry = false) {
   $('replay-hud').hidden = false;
   $('hud-title').textContent = ctx.t(def.title);
   if (!retry) ctx.showBanner(ctx.t('ui.replayStart'), true, 1800);
+  if (def.kind === 'scan' && coarse() && needsScanMap(game.replay.state, ctx.view())) {
+    ctx.showToast(ctx.t('replay.proddb.mapHint'));
+  }
   ctx.notifyScene('replay-start');
 }
 

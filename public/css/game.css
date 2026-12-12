@@ -371,6 +371,7 @@ button:disabled { cursor: default; }
   pointer-events: none;
 }
 #app.is-whole #toast { top: calc(60px + 100px * var(--k, 1)); }
+#replay-hud:has(#hud-scan:not([hidden])) + #toast { width: max-content; text-wrap: balance; }
 /* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」）。
    重播中 HUD 佔著那裡，照舊放在 HUD 下面。 */
 #app.is-whole:not(.has-replay-hud) #toast { top: calc(60px + 8px); }
