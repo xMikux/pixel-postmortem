@@ -178,6 +178,88 @@ export function primePlayback(env) {
   }
 }
 
+/** 從動畫開始（performance.now 的 since）到現在過了幾秒；沒給 since 就是 0。 @param {{ now(): number }} clock @param {number} [since] */
+function elapsed(clock, since) {
+  return since == null ? 0 : Math.max(0, (clock.now() - since) / 1000);
+}
+
+/** 音檔長度（秒）。 @param {{ length: number, sampleRate: number }} buffer */
+function duration(buffer) {
+  return buffer.length / buffer.sampleRate;
+}
+
+/**
+ * 建立並接好四個 bus：音樂與音效直接接到喇叭；背景音樂經過 background（音效壓低）、holdBus（開場、過場壓住）再進音樂 bus。
+ * @param {any} ctx AudioContext @param {{ held: boolean, level: AudioSettings }} opts
+ */
+function createBuses(ctx, { held, level }) {
+  const musicBus = ctx.createGain();
+  const sfxBus = ctx.createGain();
+  const background = ctx.createGain();
+  const holdBus = ctx.createGain();
+  musicBus.connect(ctx.destination);
+  sfxBus.connect(ctx.destination);
+  background.connect(holdBus);
+  holdBus.connect(musicBus);
+  holdBus.gain.value = held ? 0 : 1;
+  musicBus.gain.value = effectiveGain(level.music, level.musicMuted);
+  sfxBus.gain.value = effectiveGain(level.sfx, level.sfxMuted);
+  return { musicBus, sfxBus, background, holdBus };
+}
+
+/**
+ * 一次性的聲音（長音效 voice 與音樂片段 cue 共用）：回傳給呼叫端的把手（可以淡出停掉），加上「接上 buffer 開始播」。
+ * @param {() => any} ctxOf 現在的 AudioContext
+ */
+function oneShot(ctxOf) {
+  /** @type {any} */ let source = null;
+  /** @type {any} */ let gain = null;
+  let stopped = false;
+  /** @type {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }} */
+  const handle = {
+    get playing() { return Boolean(source) && !stopped; },
+    /** 淡出後停掉（ms＝淡出長度）。 */
+    stop(ms = 0) {
+      if (stopped) return;
+      stopped = true;
+      if (!source) return;
+      const now = ctxOf().currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      if (ms > 0) gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
+      else gain.gain.setValueAtTime(0, now);
+      try { source.stop(now + ms / 1000); } catch { /* 已經停了 */ }
+    },
+    ready: Promise.resolve(false),
+  };
+  return {
+    handle,
+    /** 呼叫端已經叫停，或已經播完。 */
+    stopped: () => stopped,
+    /**
+     * 從 offset 秒開始播，經過自己的 gain 接到 bus。loop 有給才設（不給就是聲源的預設：不循環）；onEnd 在播完或被停掉時呼叫一次。
+     * @param {any} buffer @param {any} bus @param {{ offset: number, loop?: boolean, onEnd?: () => void }} opts
+     */
+    start(buffer, bus, { offset, loop, onEnd }) {
+      const ctx = ctxOf();
+      source = ctx.createBufferSource();
+      gain = ctx.createGain();
+      source.buffer = buffer;
+      if (loop !== undefined) source.loop = loop;
+      source.connect(gain);
+      gain.connect(bus);
+      gain.gain.setValueAtTime(1, ctx.currentTime);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        stopped = true;
+        onEnd?.();
+      };
+      source.start(ctx.currentTime, offset);
+    },
+  };
+}
+
 /** 同一個音效最短間隔（秒），免得連點狂響。 */
 const SFX_GAP = { select: 0.06, card: 0.25, clear: 1, fail: 0.5, replay: 0.5 };
 /** 這些音效（過關、失敗）放的時候壓低背景音樂；選單、拿卡這種短音不壓，免得音樂一直抖。 */
@@ -257,6 +339,12 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   /** @param {string} file */
   async function decode(file) {
     return ctx.decodeAudioData(await download(file));
+  }
+
+  /** 解碼好的音效（同一個檔只下載、解碼一次）。 @param {string} file */
+  function sound(file) {
+    if (!sounds.has(file)) sounds.set(file, decode(file));
+    return sounds.get(file);
   }
 
   /** @param {string} name */
@@ -393,17 +481,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
         }
         try {
           ctx = new Context();
-          musicBus = ctx.createGain();
-          sfxBus = ctx.createGain();
-          background = ctx.createGain();
-          holdBus = ctx.createGain();
-          musicBus.connect(ctx.destination);
-          sfxBus.connect(ctx.destination);
-          background.connect(holdBus);
-          holdBus.connect(musicBus);
-          holdBus.gain.value = holds.size ? 0 : 1;
-          musicBus.gain.value = effectiveGain(level.music, level.musicMuted);
-          sfxBus.gain.value = effectiveGain(level.sfx, level.sfxMuted);
+          ({ musicBus, sfxBus, background, holdBus } = createBuses(ctx, { held: holds.size > 0, level }));
           ctx.addEventListener?.('statechange', contextChanged);
           contextChanged();
         } catch (error) {
@@ -456,8 +534,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       if (at - (lastPlayed.get(name) ?? -Infinity) < ((/** @type {Record<string, number>} */ (SFX_GAP))[name] ?? 0.1)) return;
       lastPlayed.set(name, at);
       try {
-        if (!sounds.has(file)) sounds.set(file, decode(file));
-        const buffer = await sounds.get(file);
+        const buffer = await sound(file);
         if (ctx.state !== 'running') return;
         const source = ctx.createBufferSource();
         source.buffer = buffer;
@@ -482,46 +559,16 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
     voice(name, { since } = {}) {
-      /** @type {any} */ let source = null;
-      /** @type {any} */ let gain = null;
-      let stopped = false;
-      const handle = {
-        get playing() { return Boolean(source) && !stopped; },
-        /** 淡出後停掉（ms＝淡出長度）。 */
-        stop(ms = 0) {
-          if (stopped) return;
-          stopped = true;
-          if (!source) return;
-          const now = ctx.currentTime;
-          gain.gain.cancelScheduledValues(now);
-          gain.gain.setValueAtTime(gain.gain.value, now);
-          if (ms > 0) gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
-          else gain.gain.setValueAtTime(0, now);
-          try { source.stop(now + ms / 1000); } catch { /* 已經停了 */ }
-        },
-        ready: Promise.resolve(false),
-      };
+      const shot = oneShot(() => ctx);
       const file = audio.sfx?.[name];
-      if (!file || ctx?.state !== 'running') return handle;
-      handle.ready = (async () => {
+      if (!file || ctx?.state !== 'running') return shot.handle;
+      shot.handle.ready = (async () => {
         try {
-          if (!sounds.has(file)) sounds.set(file, decode(file));
-          const buffer = await sounds.get(file);
-          if (stopped || ctx.state !== 'running') return false;
-          const offset = since == null ? 0 : Math.max(0, (clock.now() - since) / 1000);
-          if (offset >= buffer.length / buffer.sampleRate) return false;
-          source = ctx.createBufferSource();
-          gain = ctx.createGain();
-          source.buffer = buffer;
-          source.connect(gain);
-          gain.connect(sfxBus);
-          gain.gain.setValueAtTime(1, ctx.currentTime);
-          source.onended = () => {
-            source.disconnect();
-            gain.disconnect();
-            stopped = true;
-          };
-          source.start(ctx.currentTime, offset);
+          const buffer = await sound(file);
+          if (shot.stopped() || ctx.state !== 'running') return false;
+          const offset = elapsed(clock, since);
+          if (offset >= duration(buffer)) return false;
+          shot.start(buffer, sfxBus, { offset });
           return true;
         } catch (error) {
           sounds.delete(file);
@@ -529,7 +576,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
           return false;
         }
       })();
-      return handle;
+      return shot.handle;
     },
 
     /** 先下載、解碼一個音效（audio.sfx 裡的名字），之後 play／voice 不用等。 @param {string} name */
@@ -550,28 +597,10 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
     cue(file, { since, loop = false, onEnd } = {}) {
-      /** @type {any} */ let source = null;
-      /** @type {any} */ let gain = null;
-      let stopped = false;
-      const handle = {
-        get playing() { return Boolean(source) && !stopped; },
-        /** 淡出後停掉（ms＝淡出長度）。 */
-        stop(ms = 0) {
-          if (stopped) return;
-          stopped = true;
-          if (!source) return;
-          const now = ctx.currentTime;
-          gain.gain.cancelScheduledValues(now);
-          gain.gain.setValueAtTime(gain.gain.value, now);
-          if (ms > 0) gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
-          else gain.gain.setValueAtTime(0, now);
-          try { source.stop(now + ms / 1000); } catch { /* 已經停了 */ }
-        },
-        ready: Promise.resolve(false),
-      };
+      const shot = oneShot(() => ctx);
       const waiting = ctx?.state === 'running' ? null : resuming;
-      if (!ctx || suspended || (ctx.state !== 'running' && !waiting) || !effectiveGain(level.music, level.musicMuted)) return handle;
-      handle.ready = (async () => {
+      if (!ctx || suspended || (ctx.state !== 'running' && !waiting) || !effectiveGain(level.music, level.musicMuted)) return shot.handle;
+      shot.handle.ready = (async () => {
         try {
           await waiting;
           if (!cueBuffers.has(file)) {
@@ -580,32 +609,19 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
             void loading.catch(() => cueBuffers.delete(file));
           }
           const buffer = await cueBuffers.get(file);
-          if (stopped || ctx.state !== 'running') return false;
-          const duration = buffer.length / buffer.sampleRate;
-          let offset = since == null ? 0 : Math.max(0, (clock.now() - since) / 1000);
-          if (loop) offset %= duration;
-          else if (offset >= duration) return false;
-          source = ctx.createBufferSource();
-          gain = ctx.createGain();
-          source.buffer = buffer;
-          source.loop = loop;
-          source.connect(gain);
-          gain.connect(musicBus);
-          gain.gain.setValueAtTime(1, ctx.currentTime);
-          source.onended = () => {
-            source.disconnect();
-            gain.disconnect();
-            stopped = true;
-            onEnd?.();
-          };
-          source.start(ctx.currentTime, offset);
+          if (shot.stopped() || ctx.state !== 'running') return false;
+          const length = duration(buffer);
+          let offset = elapsed(clock, since);
+          if (loop) offset %= length;
+          else if (offset >= length) return false;
+          shot.start(buffer, musicBus, { offset, loop, onEnd });
           return true;
         } catch (error) {
           warn(file, error);
           return false;
         }
       })();
-      return handle;
+      return shot.handle;
     },
 
     /**
