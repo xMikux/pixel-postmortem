@@ -2237,6 +2237,27 @@
         "by": "devroom.quote.myHours.by",
         "lang": "zh-TW",
         "source": "devroom.src.tasks"
+      },
+      "tapEvidence": {
+        "date": "2026-12-12",
+        "text": "devroom.quote.tapEvidence.text",
+        "by": "devroom.quote.tapEvidence.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.tasks"
+      },
+      "reportResearch": {
+        "date": "2026-12-12",
+        "text": "devroom.quote.reportResearch.text",
+        "by": "devroom.quote.reportResearch.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.tasks"
+      },
+      "shorterScan": {
+        "date": "2026-12-12",
+        "text": "devroom.quote.shorterScan.text",
+        "by": "devroom.quote.shorterScan.by",
+        "lang": "zh-TW",
+        "source": "devroom.src.tasks"
       }
     },
     "spot": {
@@ -4055,6 +4076,61 @@
         "title": "devroom.tl.stats-board.title",
         "body": "devroom.tl.stats-board.body",
         "quote": null,
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "strict-lint",
+        "at": "2026-12-12 13:23",
+        "showTime": false,
+        "milestone": "tidy",
+        "title": "devroom.tl.strict-lint.title",
+        "body": "devroom.tl.strict-lint.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "last-review",
+        "at": "2026-12-12 13:52",
+        "showTime": false,
+        "milestone": "review",
+        "title": "devroom.tl.last-review.title",
+        "body": "devroom.tl.last-review.body",
+        "quote": null,
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "second-tap",
+        "at": "2026-12-12 14:05",
+        "showTime": false,
+        "milestone": "fixes",
+        "title": "devroom.tl.second-tap.title",
+        "body": "devroom.tl.second-tap.body",
+        "quote": "tapEvidence",
+        "source": "devroom.src.reports",
+        "exhibit": null
+      },
+      {
+        "id": "ai-credits",
+        "at": "2026-12-12 15:02",
+        "showTime": false,
+        "milestone": "final",
+        "title": "devroom.tl.ai-credits.title",
+        "body": "devroom.tl.ai-credits.body",
+        "quote": "reportResearch",
+        "source": "devroom.src.tasks",
+        "exhibit": null
+      },
+      {
+        "id": "scan-map",
+        "at": "2026-12-12 15:07",
+        "showTime": false,
+        "milestone": "final",
+        "title": "devroom.tl.scan-map.title",
+        "body": "devroom.tl.scan-map.body",
+        "quote": "shorterScan",
         "source": "devroom.src.tasks",
         "exhibit": null
       }

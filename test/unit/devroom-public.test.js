@@ -55,10 +55,13 @@ describe('告示板：公開版那一面', () => {
     const faces = R.timelineFaces(groups, making.phases);
     expect(faces.map((f) => f.id)).toEqual(['staged', 'public']);
     const count = (f) => f.groups.reduce((sum, i) => sum + groups[i].nodes.length, 0);
-    expect(faces.map(count)).toEqual([25, 55]);
+    expect(faces.map(count)).toEqual([25, 60]);
     const displayed = faces.flatMap((face) => face.groups.flatMap((i) => groups[i].nodes));
     expect(displayed.map((n) => n.id)).toEqual(room.timeline.map((n) => n.id));
     expect(faces[1].groups.map((i) => groups[i].id).slice(-8)).toEqual(['playtest', 'prelaunch', 'launch', 'wrapup', 'tidy', 'review', 'fixes', 'final']);
+    expect(faces[1].groups.slice(-4).map((i) => groups[i].nodes.map((n) => n.id))).toEqual([
+      ['strict-lint'], ['last-review'], ['second-tap'], ['ai-credits', 'scan-map'],
+    ]);
     // 沒有階段資料：一面全部
     expect(R.timelineFaces(groups, [])).toEqual([{ id: null, groups: groups.map((_, i) => i) }]);
   });
