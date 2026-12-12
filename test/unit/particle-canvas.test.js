@@ -31,9 +31,9 @@ const CAMERAS = [
 /**
  * 呼叫 drawAmbient，把畫了幾次也記進同一份記錄。
  * @param {any} g @param {any[]} log @param {string} type @param {any} m @param {number} now
- * @param {typeof CAMERAS[number]} cam @param {boolean} over @param {number} budget
+ * @param {typeof CAMERAS[number]} cam @param {{ over: boolean, budget: number }} pass 上層或下層、還能畫幾次
  */
-function ambient(g, log, type, m, now, cam, over, budget) {
+function ambient(g, log, type, m, now, cam, { over, budget }) {
   const { scale, phone, camX, camY, viewW, viewH } = cam;
   const wx = (/** @type {number} */ v) => (v - camX) * scale;
   const wy = (/** @type {number} */ v) => (v - camY) * scale;
@@ -65,7 +65,7 @@ describe('核心的氣氛粒子', () => {
     const out = {};
     for (const type of Object.keys(raw.ambient.types)) {
       const { g, log } = canvasLog(1920);
-      for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, type, raw, now, cam, over, 1e9);
+      for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, type, raw, now, cam, { over, budget: 1e9 });
       out[type] = log;
     }
     expect(Object.keys(out)).toHaveLength(10);
@@ -76,16 +76,16 @@ describe('核心的氣氛粒子', () => {
 
   it('預算用完就停、沒有氣氛或預算是 0 時不畫', async () => {
     const { g, log } = canvasLog(1920);
-    for (const type of ['motes', 'petalRain', 'sparks']) for (const budget of [1, 5, 13]) ambient(g, log, type, raw, 4321, CAMERAS[1], true, budget);
-    ambient(g, log, 'motes', raw, 4321, CAMERAS[0], true, 0);
-    ambient(g, log, 'nothing', raw, 4321, CAMERAS[0], true, 99);
+    for (const type of ['motes', 'petalRain', 'sparks']) for (const budget of [1, 5, 13]) ambient(g, log, type, raw, 4321, CAMERAS[1], { over: true, budget });
+    ambient(g, log, 'motes', raw, 4321, CAMERAS[0], { over: true, budget: 0 });
+    ambient(g, log, 'nothing', raw, 4321, CAMERAS[0], { over: true, budget: 99 });
     expect(await sha(log)).toBe('a490fa1f4ad711b88a1b2b0302bad264368f172fbc3591aea2225737856f7032');
   });
 
   it('煙火（升空、炸開、預算）與設定檔沒用到的種類：畫布呼叫跟原本一樣', async () => {
     const { g, log } = canvasLog(1920);
-    for (let now = 0; now < 30000; now += 173) for (const cam of CAMERAS) ambient(g, log, 'fireworks', EXTRA, now, cam, true, now % 2 ? 1e9 : 5);
-    for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, 'mixed', EXTRA, now, cam, over, 1e9);
+    for (let now = 0; now < 30000; now += 173) for (const cam of CAMERAS) ambient(g, log, 'fireworks', EXTRA, now, cam, { over: true, budget: now % 2 ? 1e9 : 5 });
+    for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, 'mixed', EXTRA, now, cam, { over, budget: 1e9 });
     expect(log.some((call) => call[0] === 'ellipse')).toBe(true);
     expect(await sha(log)).toBe('a3e4cf425c90c412075e54081a9889731dac8bdf2b0360618fc5e259f8c773c2');
   });
