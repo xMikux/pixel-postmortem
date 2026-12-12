@@ -174,8 +174,8 @@ describe('開發者小房間：結構', () => {
     for (const ref of quoteRefs) expect(room.quotes).toHaveProperty(ref);
   });
 
-  it('時間軸 80 個節點，依時間排序，id 不重複', () => {
-    expect(room.timeline).toHaveLength(80);
+  it('時間軸 85 個節點，依時間排序，id 不重複', () => {
+    expect(room.timeline).toHaveLength(85);
     expect(new Set(room.timeline.map((node) => node.id)).size).toBe(room.timeline.length);
     const times = room.timeline.map((node) => node.at);
     for (const at of times) expect(at).toMatch(/^2026-12-(0\d|1\d) \d\d:\d\d$/);

@@ -266,6 +266,18 @@
       "myHours": {
         "text": "The playtest time needs to be worked out again, because I've put a lot of time into this project.",
         "by": "The maker, Dec 11 (translated)"
+      },
+      "tapEvidence": {
+        "text": "On my phone, if I tap an event directly in Impact & Root Causes, it's way too easy to hand in evidence by mistake. It doesn't happen with Look.",
+        "by": "The maker, Dec 12 (translated)"
+      },
+      "reportResearch": {
+        "text": "The report came out of research I did myself and with AI.",
+        "by": "The maker, Dec 12 (translated)"
+      },
+      "shorterScan": {
+        "text": "Maybe we could shorten it a bit. 30 seconds feels a little long.",
+        "by": "The maker, Dec 12 (translated)"
       }
     },
     "set": {
@@ -1238,6 +1250,26 @@
       "stats-board": {
         "title": "A live stats board",
         "body": "On 12/12 the maker suggested putting the event counts from Simple Analytics on a board in the game: live, and without leaking any key. The site's stats were already public, so the board reads the public stats and the code holds no key. It sits in this room because the \"Anonymous analytics\" note on the back wall records which events were added, and the board lays out what came of them. The Festival Plaza is the celebration after the finale, and it was already full. The board only reads the public totals and sends no play events, so you can still view it with anonymous analytics turned off in Settings."
+      },
+      "strict-lint": {
+        "title": "Even one warning is too many",
+        "body": "A good chunk of the code for turning pages in this room just laid out buttons and pictures. Giving that its own function took the original from 71 statements to 37. Drawing the little dragon went from 52 to 28 once the nap and the arrow overhead got their own functions too. All six lint rules are now set to error, with --max-warnings 0. SonarJS went in and came right back out. That version's license excluded having an outside AI run it or read its findings."
+      },
+      "second-tap": {
+        "title": "Where the second tap landed",
+        "body": "Playing Impact & Root Causes on a phone, the maker kept handing in the wrong card by tapping a pedestal. The Look button worked fine. After the first tap, your character still had to walk over. By the time you tapped the same spot again, there was a card under your finger. Panels opened by tapping the scenery now ignore touches for the first 300 ms. With Look you can still pick a card right away."
+      },
+      "last-review": {
+        "title": "A card from the last game",
+        "body": "For a second code review the maker asked for the other company's strongest AI model. Leave for the title screen halfway through the rooftop conversation and a card could turn up in your next game. Even when a save failed, the menu promised to autosave. Of 15 findings, 13 were fixed. A Content Security Policy (CSP) and a confirmation prompt for New Game had already been ruled out. A separate playthrough earned all 41 achievements. All 24 routes passed the final review on both the development and release builds."
+      },
+      "ai-credits": {
+        "title": "What the AI did",
+        "body": "The README now says how the game was made. PixelLab generated the art, then each piece was picked and touched up by hand. Several AI agents wrote the code and text under the maker's direction. For the story behind it all, the README sends you here, to The Developer's Den. The maker researched and wrote the report, with AI helping find sources and draft it. It has its own notice, \"All rights reserved.\""
+      },
+      "scan-map": {
+        "title": "The whole floor's red. Which way do I run?",
+        "body": "On a phone, the one safe spot in the Production Database could be offscreen. The final review suggested arrows at the edges and keeping the timing as it was. The maker went for a four-square map that only comes up when the camera can't fit it all in. Squares about to be scanned turn red and get diagonal stripes. The maker also cut the scan from 10 waves in about 36 seconds to 7 in about 20. A test script went by the map alone and waited half a second to move. It cleared all four runs."
       }
     },
     "obj": {
