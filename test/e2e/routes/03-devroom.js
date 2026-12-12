@@ -64,8 +64,8 @@ async function checkDragonComplete(browser, url, outDir) {
         if (want.startsWith(await dialogText())) { // 字一個一個出來：是那句的開頭就等它出完
           found = await page.waitForFunction((w) => document.querySelector('#dialogue-text')?.textContent === w, want, { timeout: 5000 })
             .then(() => true, () => false);
-          if (found) break;
         }
+        if (found) break;
         await advanceDialogue(page); // 路上碰到謊言的提示之類，先關掉
         continue;
       }

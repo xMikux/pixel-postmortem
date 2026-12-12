@@ -21,6 +21,17 @@ const pngHeight = (key) => spriteSize(key)?.height ?? 0;
 /** 實體物件的圖：合圖裡的，或程式畫的統計螢幕（不在 manifest）。 @param {string} key */
 const propSize = (key) => (key === STATS_SPRITE ? { width: STATS_ART_SIZE.w, height: STATS_ART_SIZE.h } : spriteSize(key));
 
+/** 從 start 每幀走 step 往 target 走（最多 800 幀），走到或卡住就停；回傳停下來的位置。 */
+function walkToward(start, target, step) {
+  let pos = [...start];
+  for (let i = 0; i < 800; i++) {
+    const r = moveToward(pos, target, step, scene, []);
+    pos = r.pos;
+    if (r.arrived || r.stuck) break;
+  }
+  return pos;
+}
+
 describe('場景：每個能調查的東西都是看得到的物件', () => {
   const interactables = scene.objects.filter(isInteractable);
   const hOf = (o) => (o.sprite === 'none' ? 22 : pngHeight(o.sprite));
@@ -114,13 +125,7 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
       for (const start of starts) {
         for (const obj of interactables) {
           clearPathCache();
-          const target = approachPoint(start, obj, content.world.standOff, scene);
-          let pos = [...start];
-          for (let i = 0; i < 800; i++) {
-            const r = moveToward(pos, target, step, scene, []);
-            pos = r.pos;
-            if (r.arrived || r.stuck) break;
-          }
+          const pos = walkToward(start, approachPoint(start, obj, content.world.standOff, scene), step);
           expect(withinReach(pos, obj, content.world.reach), `${obj.id} from ${start} step ${step}`).toBe(true);
         }
       }
