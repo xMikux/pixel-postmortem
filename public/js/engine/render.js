@@ -4,6 +4,7 @@
 // → 血條 → 標籤 → 掃描倒數 → 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
 // 拿掉了魔法陣、別的玩家、帽子。
 // drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
+// 字牌的量法與畫法在 render-tags.js，縮放、鏡頭與座標換算在 render-layout.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
 import { actorPose, drawAmbient, drawBurst, emoteFrame } from './motion.js';
 import { drawBackgroundEffects } from './background-effects.js';
@@ -11,10 +12,16 @@ import { dist } from './geom.js';
 import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
 import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
+import { clampSpan, overlayInsets, rectsOverlap } from './render-layout.js';
+import { drawTag, LABEL_OFFSET_Y, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 
 // 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
 export { CHEST_LOOK, lookOf, scanning } from './render-replay.js';
-export { LABEL_OFFSET_Y, paintTag, tagBox }; // 開發版擺位工具共用標籤的錨點、量測與畫法
+// 字牌與版面拆到 render-tags.js、render-layout.js；原本從 render.js 匯入的名字照舊可以從這裡匯入
+export { drawChip, ensurePixelFont, LABEL_OFFSET_Y, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
+export {
+  cameraFor, clampSpan, compactBars, fillScale, fitCanvas, LAPTOP_MIN_RAW, layoutFor, overlayInsets, rectsOverlap, toWorldPoint, viewProjector,
+} from './render-layout.js';
 
 const HP_BAR_W = 40;
 const HP_BAR_H = 6;
@@ -22,141 +29,15 @@ export const FLOAT_MS = 1400;
 /** 浮字往上飄的總距離（世界 px）。 */
 export const FLOAT_RISE = 14;
 
-/** 畫布上的像素字（俐方體 11 號，載不到用等寬字）。 */
-export const PIXEL_FONT_STACK = '"Cubic 11", ui-monospace, monospace';
 const NONE_ELLIPSE_OFFSET_Y = 11;
 const NONE_ELLIPSE_W = 22;
 const NONE_ELLIPSE_H = 12;
-const LABEL_OFFSET_Y = 2;
 // 門的標記：`mark: "exit"` 背景本來就畫了門或出口，不畫東西，只在靠近時顯示名牌與小箭頭；
 // `mark: "mat"` 背景沒有門，畫一塊發光的地墊＋箭頭（`dir` 指出口方向，`tint` 換顏色）。沒有 mark 的照舊畫金色圓圈。
 const DOOR_HINT_RADIUS = 80;
 
-/** 上方提示列與下方工具列的高度（CSS px），跟美術規格的手機版一樣。 */
-export const TIP_HEIGHT = 60;
-export const DOCK_HEIGHT = 64;
-/** 矮的橫向畫面（手機橫放 844×390 等，跟 game.css 同一個條件）：提示列併進工具列，只剩一條這麼高的列。 */
-export const SHORT_LANDSCAPE_MAX_H = 500;
-export const COMPACT_BAR_HEIGHT = 44;
 /** 標籤跟角色重疊時的不透明度（標籤調淡，看得到底下的角色）。 */
-export const LABEL_BEHIND_ALPHA = 0.35;
-
-/** 是不是矮的橫向畫面（兩條列併成一條）。 @param {number} width @param {number} height */
-export function compactBars(width, height) {
-  return height <= SHORT_LANDSCAPE_MAX_H && width > height;
-}
-
-/** @type {Promise<void> | null} */
-let pixelFontPromise = null;
-
-/**
- * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。
- * 只載含空白的那一段（遊戲用得到的字，見 css/tokens.css），其他的字畫面上出現時瀏覽器才下載。
- */
-export function ensurePixelFont() {
-  if (!pixelFontPromise) {
-    const fonts = globalThis.document?.fonts;
-    pixelFontPromise = fonts && typeof fonts.load === 'function'
-      ? fonts.load('12px "Cubic 11"').then(() => {}, () => {})
-      : Promise.resolve();
-  }
-  return pixelFontPromise;
-}
-
-/** 填滿模式的倍率捨到「每個場景像素佔幾個實體像素」的 1/4：每 4 個場景像素剛好對齊實體像素，粗細的分布固定不飄。 */
-export const FILL_STEP = 4;
-
-/**
- * 填滿模式的倍率：raw = min(寬 / 640, 高 / 360)，再把 raw × dpr（每個場景像素佔幾個實體像素）往下捨到 1/FILL_STEP。
- * 不小於 2（fit ≥ 2 才會用到這裡）。
- * @param {number} raw @param {number} dpr
- */
-export function fillScale(raw, dpr = 1, min = 2) {
-  const d = dpr > 0 && Number.isFinite(dpr) ? dpr : 1;
-  return Math.max(min, Math.floor(raw * d * FILL_STEP + 1e-9) / (d * FILL_STEP));
-}
-
-/**
- * 筆電：非觸控、橫向、raw ≥ 這個值時，fit < 2 也整個場景（填滿模式的小數倍率）。
- * 1366×768、1280×800 的瀏覽器內容區約 1366×657、1280×650（raw ≈ 1.8 → 1.75 倍）；再小，疊在場景上的兩條列會蓋掉超過 1/4。
- */
-export const LAPTOP_MIN_RAW = 1.5;
-
-/**
- * 縮放與鏡頭：fit = floor(min(寬 / 640, 高 / 360))。
- * fit ≥ 2（筆電、桌機）整個場景置中、不用鏡頭，上下兩條資訊列半透明疊在場景上（原版大螢幕的做法）。
- *   預設「填滿」：用小數倍率 fillScale(min(寬 / 640, 高 / 360), dpr)，保持 16:9 置中，1915×950 是 2.5 倍。
- *   `pixelPerfect: true`（設定面板的「像素完美」）：只用整數倍 fit，1920×1080 是 3 倍、1915×950 退回 2 倍。
- * fit < 2（手機）兩種模式一樣：scale = 2，資訊列各佔一條，鏡頭跟著角色。
- * 手機橫放這種矮的橫向畫面，兩條列併成一條 COMPACT_BAR_HEIGHT 高的列（compactBars）。
- * @param {number} width CSS px
- * @param {number} height CSS px
- * @param {{ w: number, h: number }} world
- * 筆電：`touch: false`（非觸控）、橫向、raw ≥ LAPTOP_MIN_RAW 時，fit < 2 也整個場景，用 fillScale(raw, dpr, 1.5)；
- *   像素完美開著時照舊（scale 2、鏡頭跟著角色）。觸控裝置（預設 `touch: true`）不變。
- * @param {{ pixelPerfect?: boolean, dpr?: number, touch?: boolean }} [opts] dpr 預設 devicePixelRatio
- */
-export function layoutFor(width, height, world, { pixelPerfect = false, dpr = globalThis.devicePixelRatio || 1, touch = true } = {}) {
-  const raw = Math.min(width / world.w, height / world.h);
-  const fit = Math.floor(raw);
-  const laptop = fit < 2 && !touch && !pixelPerfect && width > height && raw >= LAPTOP_MIN_RAW;
-  const whole = fit >= 2 || laptop;
-  const scale = !whole ? 2 : laptop ? fillScale(raw, dpr, LAPTOP_MIN_RAW) : pixelPerfect ? fit : fillScale(raw, dpr);
-  const compact = !whole && compactBars(width, height);
-  const boardHeight = whole ? height : Math.max(0, height - (compact ? COMPACT_BAR_HEIGHT : TIP_HEIGHT + DOCK_HEIGHT));
-  return {
-    scale,
-    whole,
-    compact,
-    width: whole ? world.w * scale : width,
-    height: whole ? world.h * scale : boardHeight,
-    viewW: Math.min(world.w, width / scale),
-    viewH: Math.min(world.h, boardHeight / scale),
-  };
-}
-
-/**
- * 鏡頭左上角：跟著角色，夾在場景範圍內。
- * @param {[number, number] | null} position
- * @param {{ whole: boolean, viewW: number, viewH: number }} layout
- * @param {{ w: number, h: number }} world
- */
-export function cameraFor(position, layout, world) {
-  if (layout.whole) return { camX: 0, camY: 0 };
-  const [x, y] = position ?? [world.w / 2, world.h / 2];
-  return {
-    camX: Math.max(0, Math.min(x - layout.viewW / 2, world.w - layout.viewW)),
-    camY: Math.max(0, Math.min(y - layout.viewH / 2, world.h - layout.viewH)),
-  };
-}
-
-/**
- * 螢幕座標換成世界座標。
- * @param {number} clientX @param {number} clientY @param {{ left: number, top: number, width: number, height: number }} rect 畫布的 getBoundingClientRect
- * @param {{ camX: number, camY: number, viewW: number, viewH: number }} view
- * @returns {[number, number]}
- */
-export function toWorldPoint(clientX, clientY, rect, view) {
-  return [
-    view.camX + (clientX - rect.left) / rect.width * view.viewW,
-    view.camY + (clientY - rect.top) / rect.height * view.viewH,
-  ];
-}
-
-/**
- * 依 (scale, dpr) 調整 canvas 的大小，scale 可以不是整數。
- * @param {HTMLCanvasElement} canvas @param {number} viewW @param {number} viewH @param {number} scale @param {number} [dpr]
- */
-export function fitCanvas(canvas, viewW, viewH, scale, dpr = globalThis.devicePixelRatio || 1) {
-  const cssW = Math.round(viewW * scale);
-  const cssH = Math.round(viewH * scale);
-  canvas.style.width = `${cssW}px`;
-  canvas.style.height = `${cssH}px`;
-  const physW = Math.round(cssW * dpr);
-  const physH = Math.round(cssH * dpr);
-  if (canvas.width !== physW) canvas.width = physW;
-  if (canvas.height !== physH) canvas.height = physH;
-}
+const LABEL_BEHIND_ALPHA = 0.35;
 
 /**
  * 物件的圖高（世界像素），點選用。`sprite: "none"` 的視覺中心在 (x, y − 11)。
@@ -175,86 +56,6 @@ export function objectHeight(obj, sprites, spriteScale = 1) {
 function matSize(obj, sprites, spriteScale = 1) {
   const fr = obj.markSprite ? sprites?.frame?.(obj.markSprite, 0) : null;
   return fr ? [fr.sw * spriteScale, fr.sh * spriteScale] : [DOOR_MAT_W, DOOR_MAT_H];
-}
-
-/**
- * 字牌的字型與尺寸（畫布像素）：設定 ctx.font（像素字、fontPx 大），回傳框的寬高、左右與上下的留白，以及字本身的寬（沒有取整）。
- * 核心的標籤、名牌、浮字，和功能模組在場景上畫的字牌都用這一份量法。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} fontPx @param {number} s 每世界像素幾個畫布像素
- * @returns {{ w: number, h: number, padX: number, padY: number, textW: number }}
- */
-export function measureTag(ctx, text, fontPx, s) {
-  ctx.font = `${fontPx}px ${PIXEL_FONT_STACK}`;
-  const padX = Math.max(2, Math.round(2 * s));
-  const padY = Math.max(1, Math.round(1.5 * s));
-  const textW = ctx.measureText(text).width;
-  return { w: Math.ceil(textW + padX * 2), h: Math.ceil(fontPx + padY * 2), padX, padY, textW };
-}
-
-/**
- * 小字牌的框（畫布像素）：以 cx 置中、上緣在 topY。會設定 ctx.font。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} topY @param {number} fontPx @param {number} s
- * @returns {{ x: number, y: number, w: number, h: number, lifted?: boolean }} lifted 由 floatLift 標
- */
-function tagBox(ctx, text, cx, topY, fontPx, s) {
-  const { w, h } = measureTag(ctx, text, fontPx, s);
-  return { x: Math.round(cx - w / 2), y: Math.round(topY), w, h };
-}
-
-/**
- * 字牌的底色框與置中的字（ctx.font 要先設好）。字的位置由呼叫端給：各種字牌的取整方式不同，畫出來的像素要照舊。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {{ x: number, y: number, w: number, h: number }} box
- * @param {number} textX @param {number} textY @param {string} bg @param {string} fg
- */
-function fillTag(ctx, text, box, textX, textY, bg, fg) {
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = bg;
-  ctx.fillRect(box.x, box.y, box.w, box.h);
-  ctx.fillStyle = fg;
-  ctx.fillText(text, textX, textY);
-}
-
-/**
- * 畫 tagBox 量好的字牌（ctx.font 要是同一個）。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {{ x: number, y: number, w: number, h: number }} box
- * @param {{ bg?: string, fg?: string }} [style]
- */
-function paintTag(ctx, text, box, style = {}) {
-  const { bg = 'rgba(26, 28, 44, 0.8)', fg = COLORS.paper } = style;
-  fillTag(ctx, text, box, Math.round(box.x + box.w / 2), Math.round(box.y + box.h / 2), bg, fg);
-}
-
-/**
- * 以 (cx, cy) 為中心的小字牌（畫布像素），給功能模組在場景上畫編號、狀態章這類字牌。
- * 要靠邊的先用 measureTag 量寬、自己夾好 cx 再傳進來。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} cy
- * @param {number} fontPx 字的大小 @param {number} s 每世界像素幾個畫布像素 @param {string} bg @param {string} fg
- */
-export function drawChip(ctx, text, cx, cy, fontPx, s, bg, fg) {
-  const { w, h } = measureTag(ctx, text, fontPx, s);
-  fillTag(ctx, text, { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }, Math.round(cx), Math.round(cy), bg, fg);
-}
-
-/**
- * 功能模組的 draw 掛鉤用：世界座標換到這張畫布（s 是每世界像素幾個畫布像素）。
- * @param {CanvasRenderingContext2D} g @param {{ viewW: number, camX: number, camY: number }} view
- */
-export function viewProjector(g, view) {
-  const s = g.canvas.width / view.viewW;
-  return { s, x: (/** @type {number} */ x) => (x - view.camX) * s, y: (/** @type {number} */ y) => (y - view.camY) * s };
-}
-
-/**
- * 深色半透明底的小字牌。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} topY @param {number} fontPx @param {number} s
- * @param {{ bg?: string, fg?: string }} [style]
- */
-function drawTag(ctx, text, cx, topY, fontPx, s, style = {}) {
-  const box = tagBox(ctx, text, cx, topY, fontPx, s);
-  const edge = Math.max(1, Math.round(s));
-  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge); // 角色站在畫面邊緣時，頭上的名牌與碎念不被切掉
-  paintTag(ctx, text, box, style);
 }
 
 /** 浮字要在角色頭上那一疊（名牌、碎念、表情泡泡）上方多少（世界 px；2 倍時 12 px）。 */
@@ -297,19 +98,6 @@ export function floatLift(boxes, avoid, gap) {
 }
 
 /**
- * 寬螢幕時上下兩條列半透明疊在場景上，蓋住多少世界像素（標籤要躲開）；手機的兩條列不疊在場景上，是 0。
- * @param {{ whole: boolean, scale: number }} view
- */
-export function overlayInsets(view) {
-  return view.whole ? { top: TIP_HEIGHT / view.scale, bottom: DOCK_HEIGHT / view.scale } : { top: 0, bottom: 0 };
-}
-
-/** 把一段 [start, start + size) 夾進 [lo, hi]；放不下時靠 lo。 @param {number} start @param {number} size @param {number} lo @param {number} hi */
-export function clampSpan(start, size, lo, hi) {
-  return Math.max(lo, Math.min(start, hi - size));
-}
-
-/**
  * 這一幀要畫哪些標籤。寬螢幕全部畫；跟鏡頭時只畫離玩家 radius 以內的。
  * 場景設了 `labels: { radius, max }` 時，不管寬窄都只畫 radius 以內、最近的 max 個（面對的那個一定畫）。
  * `labelAlways` 不受距離和名額限制。
@@ -325,11 +113,6 @@ export function labelsToDraw(labels, pos, { whole, focusId, radius, near }) {
   close.sort((a, b) => Number(b.l.obj.id === focusId) - Number(a.l.obj.id === focusId) || a.d - b.d);
   const keep = new Set(close.slice(0, near.max).map(({ l }) => l));
   return labels.filter((l) => l.obj.labelAlways || keep.has(l));
-}
-
-/** 兩個矩形（x、y、w、h）有沒有重疊。 @param {{ x: number, y: number, w: number, h: number }} a @param {{ x: number, y: number, w: number, h: number }} b */
-export function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
 function prefersReducedMotion() {

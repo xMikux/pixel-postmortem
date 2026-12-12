@@ -641,7 +641,7 @@ export default defineFeature({
     return false;
   },
 
-  /** 升起期間用原圖的頂端逐步露出地面，暫時只參與繪製與前後排序。 @param {Ctx} ctx @param {DrawView} view */
+  /** 結論碑升起期間（集合之後到升完）用原圖的頂端逐步露出地面；這段時間碑只在繪製清單裡參與前後排序，objects() 把它濾掉，不能調查也不擋路，升完由 tick 的 revealStone 換回場景裡的碑。 @param {Ctx} ctx @param {DrawView} view */
   drawOptions(ctx, view) {
     if (revealAt === null || view.reduced || view.now - revealAt < GATHER_MS) return;
     const stone = conclusionStone(ctx);

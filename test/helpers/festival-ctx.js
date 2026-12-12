@@ -4,6 +4,8 @@ import { drawScene } from '../../public/js/engine/render.js';
 import festival from '../../public/js/game/features/festival.js';
 import plaza from '../../public/js/game/features/plaza.js';
 import { content } from './content.js';
+import { baseCtx } from './fake-ctx.js';
+import { fakeCanvas } from './fake-canvas.js';
 import { memoryStorage } from './storage.js';
 
 export const scene = content.scenes.plaza;
@@ -27,20 +29,11 @@ function fakeDocument() {
 /** plaza、festival、event1208 用得到的假 ctx。 */
 export function fakeCtx({ inspected = [], ext = {}, reduced = false, sceneId = 'plaza' } = {}) {
   const cards = sceneId === 'sanctum' ? Object.keys(content.cards) : [];
-  let save = { lang: 'zh-TW', scene: sceneId, inspected, cards, ext };
-  const ctx = {
-    content,
+  const ctx = Object.assign(baseCtx({ save: { lang: 'zh-TW', scene: sceneId, inspected, cards, ext }, sceneId }), {
     keepStorage: memoryStorage(),
-    t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
-    game: { sceneId, scene: content.scenes[sceneId], inspected: new Set(inspected), cards },
-    visible: [],
     canvas: new EventTarget(),
     held: new Set(),
-    getSave: () => save,
-    featureData: (id) => save.ext?.[id],
-    setFeatureData: (id, value) => { save = { ...save, ext: { ...save.ext, [id]: value } }; },
     markInspected: (id, room = ctx.game.sceneId) => ctx.game.inspected.add(`${room}/${id}`),
-    replaying: () => false,
     reduced: () => reduced,
     said: /** @type {any[]} */ ([]),
     say(lines, speaker, then) { ctx.said.push({ lines, speaker }); then?.(); },
@@ -62,7 +55,7 @@ export function fakeCtx({ inspected = [], ext = {}, reduced = false, sceneId = '
       showPanel(opts) { ctx.panels.push(opts); },
     },
     dialog: { open: false },
-  };
+  });
   return ctx;
 }
 
@@ -90,37 +83,8 @@ export function arriveFromShrine(ctx, { door = true } = {}) {
   festival.onEnterScene(ctx, { from: 'sanctum', reason: 'travel' });
 }
 
-/** 記下 fillText 的假 2D context（drawScene 用得到的都給 no-op）。 */
-function recordingCanvas() {
-  const texts = /** @type {{ text: string, x: number, y: number, alpha: number, order: number }[]} */ ([]);
-  const state = { globalAlpha: 1 };
-  const stack = [];
-  const gradient = { addColorStop() {} };
-  const g = new Proxy(/** @type {any} */ ({
-    canvas: { width: 1280, height: 720 },
-    save() { stack.push(state.globalAlpha); },
-    restore() { state.globalAlpha = stack.pop() ?? 1; },
-    measureText: (text) => ({ width: String(text).length * 10 }),
-    fillText(text, x, y) { texts.push({ text, x, y, alpha: state.globalAlpha, order: texts.length }); },
-    createRadialGradient: () => gradient,
-    createLinearGradient: () => gradient,
-  }), {
-    get(target, key) {
-      if (key === 'globalAlpha') return state.globalAlpha;
-      if (key in target) return target[key];
-      return () => {};
-    },
-    set(target, key, value) {
-      if (key === 'globalAlpha') state.globalAlpha = value;
-      else target[key] = value;
-      return true;
-    },
-  });
-  return { g, texts };
-}
-
 export function draw(objects, { pos = [320, 318], name = '', room = scene, camera = {} } = {}) {
-  const { g, texts } = recordingCanvas();
+  const { g, texts } = fakeCanvas();
   const game = {
     content: { ...content, motion: undefined },
     scene: room, player: { pos, moving: false }, visual: { particles: [], actions: new Map() }, sceneId: 'plaza',

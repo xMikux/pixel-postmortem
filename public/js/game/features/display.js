@@ -62,7 +62,7 @@ export function fillWholeNow(ctx) {
  * 設定面板裡的一段：一顆開關（role="switch"）＋一行說明。沿用特效按鈕的樣式（.fx-btn[aria-checked]）。
  * @param {Ctx} ctx
  */
-export function displaySection(ctx) {
+function displaySection(ctx) {
   const t = ctx.t;
   const box = document.createElement('section');
   box.className = 'menu-section menu-display';

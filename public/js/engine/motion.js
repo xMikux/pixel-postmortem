@@ -2,6 +2,7 @@
 // 角色動作與粒子：單人角色的朝向、走路、落地、待機與表情泡泡，互動動作（調查、開門、說話、玩玩具、撿彩蛋），
 // 走路揚起的小粒子，以及場景的氣氛粒子（沒有特效模組時由核心畫）。
 /** @import { Content, Scene, SceneObject, Sprites, Vec } from '../../../types/ctx' */
+import { clamp } from './util.js';
 
 /** `motion.json` 的 `motion`（`content.motion`）。 @typedef {NonNullable<Content['motion']>} MotionConfig */
 /** 畫面用的動作設定：`render.js` 的 `frameFor` 在 `content.motion` 加上表情顯示時間。 @typedef {MotionConfig & { emoteDuration: number }} MotionView */
@@ -24,13 +25,11 @@
 /** `actorPose` 算出來的姿勢。 @typedef {{ moving: boolean, face: string, offsetX: number, offsetY: number, lift: number, sx: number, sy: number, alpha: number, bubble: string, bubbleAge: number }} ActorPose */
 
 const TAU = Math.PI * 2;
-/** @param {number} x */
-const clamp = (x) => Math.min(1, Math.max(0, x));
 /** @type {Map<string, { durations: number[], cycle: number }>} */
 const fireworksSchedules = new Map();
 
 /** @param {string} key */
-export function hashMotion(key) {
+function hashMotion(key) {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   return h >>> 0;
@@ -40,7 +39,7 @@ export function hashMotion(key) {
 function unit(key) { return hashMotion(key) / 2 ** 32; }
 
 /** @param {string | undefined} previous @param {number} dx @param {string} [nativeFacing] */
-export function facingFor(previous, dx, nativeFacing = 'left') {
+function facingFor(previous, dx, nativeFacing = 'left') {
   return dx > 0 ? 'right' : dx < 0 ? 'left' : previous ?? nativeFacing;
 }
 
@@ -516,7 +515,7 @@ function drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX,
  * How many particles layer L keeps alive: all of n on the big screen, about `phone` per phone viewport.
  * @param {AmbientLayer} L @param {boolean} phone @param {WorldSize} world @param {number} viewW @param {number} viewH
  */
-export function ambientCount(L, phone, world, viewW, viewH) {
+function ambientCount(L, phone, world, viewW, viewH) {
   if (!phone) return L.n;
   return Math.min(L.n, Math.ceil(L.phone * world.w * world.h / Math.max(1, viewW * viewH)));
 }

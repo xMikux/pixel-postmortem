@@ -8,7 +8,7 @@
 // 「手機直式」＝觸控裝置（pointer: coarse）、縮放是鏡頭跟著角色（layout.whole 是 false）、不是橫放的併列（compact）。
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { $, coarse } from '../../engine/dom.js';
+import { $, coarse, ensureStylesheet } from '../../engine/dom.js';
 
 const ID = 'mobilehints';
 const CSS_HREF = '/css/mobilehints.css';
@@ -52,12 +52,7 @@ export default defineFeature({
   init() {
     const doc = globalThis.document;
     if (!doc) return;
-    if (!doc.querySelector(`link[href="${CSS_HREF}"]`)) {
-      const link = doc.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = CSS_HREF;
-      doc.head.append(link);
-    }
+    ensureStylesheet(CSS_HREF, doc);
     const focus = doc.getElementById('dock-focus');
     if (focus && !doc.getElementById('dock-goal')) {
       const goal = doc.createElement('span');

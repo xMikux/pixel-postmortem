@@ -11,7 +11,7 @@ export const DEFAULT_KIND = 'robot';
 /** 暱稱觸發的特別角色，不在 KINDS 裡。 */
 export const DRAGON_KIND = 'dragon';
 const DRAGON_NAME = 'efina';
-export const NAME_MAX = 12;
+const NAME_MAX = 12;
 
 /** @param {unknown} kind */
 export function isKind(kind) {
@@ -45,7 +45,7 @@ export function flowEntry(content, room) {
 }
 
 /** @param {Content} content @param {string} room */
-export function flowIndex(content, room) {
+function flowIndex(content, room) {
   return (content.flow ?? []).findIndex((/** @type {any} */ entry) => entry.room === room);
 }
 

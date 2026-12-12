@@ -13,7 +13,7 @@
 // 測試在 test/unit/eggs.test.js、test/unit/eggs-book.test.js。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { el } from '../../engine/dom.js';
+import { el, ensureStylesheet } from '../../engine/dom.js';
 import { drawEggHints, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
 import { toWorldPoint } from '../../engine/render.js';
 import { unlock } from './achievements.js';
@@ -265,12 +265,7 @@ export default defineFeature({
 
   /** 樣式、上方列的「圖鑑」按鈕、點小蟲。 @param {Ctx} ctx */
   init(ctx) {
-    if (!document.querySelector(`link[href="${CSS_HREF}"]`)) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = CSS_HREF;
-      document.head.append(link);
-    }
+    ensureStylesheet(CSS_HREF, document);
     const menu = document.getElementById('menu-btn');
     if (menu && !document.getElementById('eggs-btn')) {
       const btn = document.createElement('button');
@@ -344,7 +339,7 @@ export default defineFeature({
     moveRunner(ctx, now, frozen);
   },
 
-  /** 頭上的道具：販賣機的罐子（暫時）優先，否則是選好的道具。 @param {Ctx} ctx @param {DrawView} opts */
+  /** 頭上的道具：有效的玩具（opts.now < toyUntil）畫在頭頂、held 設為 false，優先；否則走已選且可用的道具。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
     const eggs = ctx.content.eggs;
     if (!eggs) return opts;

@@ -15,7 +15,7 @@ export const ACHIEVEMENT = 'record-1208';
 /** 面板的分頁，照順序。 */
 export const PAGES = /** @type {const} */ (['photo', 'numbers', 'players', 'eggs', 'scenes', 'crowd']);
 /** 排行各列幾個。 */
-export const RANK_ROWS = 10;
+const RANK_ROWS = 10;
 /** 紀念碑（含計數石）：第一次說完話之後提示「紀錄在繪馬架上」。 */
 /** @type {Set<string | undefined>} */
 const HINT_FROM = new Set(['monument']); // 計數石併進紀念碑
@@ -456,7 +456,7 @@ const seenOf = (ctx) => cleanSeen(ctx.featureData?.(EVENT_ID));
 const viewed = (ctx) => allSeen(seenOf(ctx));
 
 /** 打開展示面板。 @param {Ctx} ctx @param {number} [startAt] 從第幾頁開始 */
-export function openRecord(ctx, startAt = 0) {
+function openRecord(ctx, startAt = 0) {
   const t = ctx.t;
   if (!eventOf(ctx)) return false;
   let index = flip(startAt, 0);

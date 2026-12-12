@@ -13,7 +13,7 @@
 /** @import { Ctx } from '../../../../types/ctx' */
 import { el, stopKeys } from '../../engine/dom.js';
 
-export const PANEL_ID = 'devroom-making';
+const PANEL_ID = 'devroom-making';
 /** 三屏，照順序。 */
 export const SCREENS = /** @type {const} */ (['numbers', 'versions', 'models']);
 const SWIPE_PX = 56;

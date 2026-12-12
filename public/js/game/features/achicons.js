@@ -7,8 +7,9 @@
 
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { assetUrl } from '../../engine/assets.js';
+import { ensureStylesheet } from '../../engine/dom.js';
 /** 圖檔的資料夾（網址）。 */
-export const ICON_DIR = '/assets/ach';
+const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
 export const LOCKED_ICON = 'locked';
 const CSS_HREF = '/css/achicons.css';
@@ -84,11 +85,9 @@ export function iconNode(ctx, a, opts) {
 
 /** 樣式表載入一次。 */
 export function ensureIconStyles() {
-  if (typeof globalThis.document?.querySelector !== 'function' || document.querySelector(`link[href="${CSS_HREF}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = CSS_HREF;
-  document.head?.append(link);
+  const doc = globalThis.document;
+  if (typeof doc?.querySelector !== 'function' || !doc.head) return;
+  ensureStylesheet(CSS_HREF, doc);
 }
 
 // ── 白金：解開其他全部的成就（含小龍專屬）。條件從清單算，之後新增的成就自動算進去 ──
@@ -116,7 +115,7 @@ export function platinumProgress(list, unlocked) {
 export const TOAST_ID = 'ach-toast';
 const TOAST_MS = 3400;
 /** 白金的慶祝（彩紙）只放這麼久。 */
-export const CELEBRATE_MS = 1800;
+const CELEBRATE_MS = 1800;
 const CONFETTI = 18;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let hideTimer;

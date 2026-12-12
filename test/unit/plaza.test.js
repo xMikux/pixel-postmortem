@@ -9,32 +9,24 @@ import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
 import { content, dicts } from '../helpers/content.js';
 import { DENY, DENY_CREDITS } from '../helpers/privacy.js';
 import { memoryStorage } from '../helpers/storage.js';
+import { baseCtx } from '../helpers/fake-ctx.js';
 
 const MIN = 60_000;
 
 /** 假的遊戲 ctx（只有 plaza 模組會用到的部分）。 */
 function fakeCtx({ save = {}, storage = memoryStorage(), scene = 'plaza' } = {}) {
-  let current = { lang: 'zh-TW', scene, pos: null, inspected: [], kind: 'robot', name: '', cards: [], ...save };
   const toasts = [];
   const said = [];
-  const ctx = {
-    content,
+  const ctx = baseCtx({ save: { lang: 'zh-TW', scene, pos: null, inspected: [], kind: 'robot', name: '', cards: [], ...save }, sceneId: scene });
+  Object.assign(ctx, {
     keepStorage: storage,
-    t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
-    visible: [],
-    game: { sceneId: scene, inspected: new Set(current.inspected), cards: [...current.cards] },
-    getSave: () => current,
-    setSave: (next) => { current = next; },
-    featureData: (id) => current.ext?.[id],
-    setFeatureData: (id, value) => { current = { ...current, ext: { ...current.ext, [id]: value } }; },
     markInspected: (id, sceneId = scene) => ctx.game.inspected.add(`${sceneId}/${id}`),
-    replaying: () => false,
     say: (lines, speaker) => said.push({ lines, speaker }),
     showToast: (text) => toasts.push(text),
     addFloat: () => {},
     toasts,
     said,
-  };
+  });
   return ctx;
 }
 

@@ -15,13 +15,13 @@ export const LENS = { x: 10, y: 16, w: 2, h: 2, iris: [8, 16, 5, 5], irisColor: 
 /** 鏡頭亮點最多往左右、上下挪幾格（不超出鏡頭）。 */
 export const GLANCE_RANGE = { left: 2, right: 1, up: 0, down: 2 };
 /** 鏡頭轉過來要多久（毫秒）。 */
-export const GLANCE_MS = 260;
+const GLANCE_MS = 260;
 /** 那一行字淡入要多久（毫秒）。 */
 export const EDGE_FADE_MS = 500;
 /** 下載停下來之後，那一行字還留多久（毫秒；數字一頓一頓跳，不要每一頓都閃）。 */
 export const EDGE_HOLD_MS = 700;
 /** 字牌底邊在物件圖上緣之上幾個世界像素（讓開 render.js 的進度條：條高 4、離圖 2；和選到時的金色箭頭：到圖上緣之上約 12）。 */
-export const CHIP_GAP = 12;
+const CHIP_GAP = 12;
 
 const PIXEL_FONT = '"Cubic 11", ui-monospace, monospace';
 /** 提示條的半透明底（ink 加透明度）。 */

@@ -7,6 +7,7 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { parseSave, serializeSave } from '../../public/js/game/save.js';
 
 import { content, dicts } from '../helpers/content.js';
+import { baseCtx, spacedKeyText } from '../helpers/fake-ctx.js';
 
 const data = content.causes;
 /** 兩章收得到的 16 張證據卡 */
@@ -131,20 +132,13 @@ describe('配對', () => {
 
 /** 假的 ctx：有存檔（ext）、對話直接看完、收卡直接收。 */
 function fakeCtx(cards = [...CHAPTER_CARDS]) {
-  let saveData = { v: 1, lang: 'zh-TW', scene: 'causes', pos: [320, 300], inspected: [], kind: 'robot', name: '', cards };
   const log = [];
-  const game = {
-    sceneId: 'causes', scene: content.scenes.causes, cards, inspected: new Set(), visual: { particles: [] },
-    doorOpen: (obj) => doorOpen(content, game.cards, obj.door),
-  };
-  const ctx = {
-    content, game, visible: [],
-    t: (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key),
+  const ctx = baseCtx({ save: { v: 1, lang: 'zh-TW', scene: 'causes', pos: [320, 300], inspected: [], kind: 'robot', name: '', cards }, sceneId: 'causes' });
+  const { game } = ctx;
+  Object.assign(game, { cards, visual: { particles: [] }, doorOpen: (obj) => doorOpen(content, game.cards, obj.door) });
+  Object.assign(ctx, {
+    t: spacedKeyText,
     reduced: () => true,
-    replaying: () => false,
-    featureData: (id) => saveData.ext?.[id],
-    setFeatureData: (id, value) => { saveData = { ...saveData, ext: { ...saveData.ext, [id]: value } }; },
-    getSave: () => saveData,
     persist: () => log.push('persist'),
     refreshObjects: () => { ctx.visible = causesFeature.objects(ctx, [...game.scene.objects]); },
     addFloat: () => {},
@@ -159,9 +153,9 @@ function fakeCtx(cards = [...CHAPTER_CARDS]) {
     markInspected: () => {},
     dialog: { open: false },
     sheet: { isOpen: false },
-  };
+  });
   ctx.refreshObjects();
-  return { ctx, log, save: () => saveData };
+  return { ctx, log, save: ctx.getSave };
 }
 
 describe('影響與根因（接上遊戲）', () => {

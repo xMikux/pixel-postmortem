@@ -18,7 +18,7 @@ function spriteKey(obj) {
 }
 
 /** @param {Sprites} sprites @param {number} scale */
-export function spriteMasks(sprites, scale) {
+function spriteMasks(sprites, scale) {
   const canvas = document.createElement('canvas');
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { willReadFrequently: true }));
   /** @type {Map<string, SpriteMask | null>} */

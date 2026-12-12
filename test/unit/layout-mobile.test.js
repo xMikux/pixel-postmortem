@@ -9,6 +9,7 @@ import mobilehints, { HINT_KEY, HINT_SCENE, REPLAY_CLASS, isPhonePortrait, shoul
 import features from '../../public/js/game/features/index.js';
 import { validateFeatures, sortFeatures } from '../../public/js/game/registry.js';
 import { content, dicts, readJson } from '../helpers/content.js';
+import { fakeCanvas as sharedFakeCanvas } from '../helpers/fake-canvas.js';
 
 // 手機與桌機的判斷（dom.js 的 coarse）在 node 裡換成可以切的旗標
 const touch = vi.hoisted(() => ({ coarse: false }));
@@ -129,7 +130,7 @@ describe('後巷底邊兩扇門的名牌', () => {
 });
 
 describe('浮字躲開角色頭上的名牌與表情泡泡', () => {
-  const fakeCanvas = { font: '', measureText: (t) => ({ width: [...t].length * 14 }) };
+  const { g: fakeCanvas } = sharedFakeCanvas({ font: '', measure: (t) => [...t].length * 14 });
 
   it('headStackBox：上緣＝名牌、碎念、泡泡最上面，下緣＝腳底，寬取最寬的', () => {
     const s = 2;

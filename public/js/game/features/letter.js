@@ -19,7 +19,7 @@ const HINT_FLAG = inspectKey(SANCTUM, HINT);
 const TOP_NODES = ['toast', 'egg-toast', 'banner', 'ach-toast'];
 
 /** @param {ReadonlySet<string>} inspected */
-export const letterShown = (inspected) => inspected.has(FINALE_FLAG);
+const letterShown = (inspected) => inspected.has(FINALE_FLAG);
 
 /** 謝幕後、還沒讀過信：不能離開神域。 @param {ReadonlySet<string>} inspected */
 export const mustReadLetter = (inspected) => letterShown(inspected) && !inspected.has(READ_FLAG);

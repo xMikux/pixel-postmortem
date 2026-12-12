@@ -33,7 +33,7 @@ export function textWidth(text) {
  * @param {string} text
  * @param {boolean} [box] true＝高度固定用整個字框（多行小字每行一樣高）；false＝只取有筆畫的那幾列（大字用）
  */
-export function textMask(text, box = false) {
+function textMask(text, box = false) {
   const canvas = document.createElement('canvas');
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { willReadFrequently: true }));
   ctx.font = FONT;
@@ -67,7 +67,7 @@ export function textMask(text, box = false) {
  * @param {ReturnType<typeof textMask>} source @param {number} from @param {number} to 遮罩上的 x 範圍
  * @param {{ zoom: number, outline: number, depth: number, bands: [string, string], palette: ReturnType<typeof logoPalette> }} style
  */
-export function styledPiece(source, from, to, { zoom, outline, depth, bands, palette }) {
+function styledPiece(source, from, to, { zoom, outline, depth, bands, palette }) {
   const w = (to - from) * zoom;
   const h = source.height * zoom;
   const pad = outline;

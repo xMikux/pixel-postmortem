@@ -1,6 +1,7 @@
 // 收集整合（背包＝證據卡、圖鑑＝所有收集、成就面板的收集縮成一行）＋彩蛋回饋改輕。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
+import { baseCtx } from '../helpers/fake-ctx.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inspectKey } from '../../public/js/game/save.js';
 import eggs, { rewardNodes } from '../../public/js/game/features/eggs.js';
@@ -39,34 +40,30 @@ function walk(node, out = []) {
 }
 
 function fakeCtx(save = {}) {
-  let stored = { inspected: [], cards: [], ext: {}, ...save };
+  const stored = { inspected: [], cards: [], ext: {}, ...save };
   const panels = [];
   const toasts = [];
   const dialogs = [];
-  const ctx = {
-    content,
+  const ctx = baseCtx({ save: stored, sceneId: 'interlude' });
+  Object.assign(ctx.game, { cards: [], player: { pos: [0, 0] }, visual: { actions: new Map() } });
+  Object.assign(ctx, {
     running: true,
-    t: (key, vars) => (vars ? `${key}${JSON.stringify(vars)}` : key),
-    game: { sceneId: 'interlude', scene: content.scenes.interlude, inspected: new Set(stored.inspected), cards: [], player: { pos: [0, 0] }, visual: { actions: new Map() } },
-    visible: [],
     busy: false,
     held: new Set(),
     dialog: { open: false },
     sheet: { isOpen: false, showPanel: (opts) => panels.push(opts), close: vi.fn() },
     sprites: null,
-    replaying: () => false,
-    getSave: () => stored,
-    setSave: (s) => { stored = s; },
-    featureData: (id) => stored.ext?.[id],
-    setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
     // 跟 game.js 一樣：persist(ext) 把功能模組的資料跟進度一起寫一次
-    persist: vi.fn((ext) => { if (ext) stored = { ...stored, ext: { ...stored.ext, ...ext } }; return true; }),
+    persist: vi.fn((ext) => {
+      if (ext) ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext } });
+      return true;
+    }),
     showToast: (text) => toasts.push(text),
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
     features: { get: () => null },
     keepStorage: null,
-  };
-  return { ctx, panels, toasts, dialogs, stored: () => stored };
+  });
+  return { ctx, panels, toasts, dialogs, stored: ctx.getSave };
 }
 
 /** 一般的每一類都收齊的存檔（從資料算）。 */

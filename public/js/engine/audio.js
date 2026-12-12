@@ -69,7 +69,7 @@ export function selectTrack(audio, sceneId, replaying = false) {
  * 回傳半開區間的取樣索引；整段都是靜音就是空區間。
  * @param {ArrayLike<number>} samples @param {number} threshold
  */
-export function trimSilence(samples, threshold) {
+function trimSilence(samples, threshold) {
   let start = 0;
   let end = samples.length;
   while (start < end && Math.abs(samples[start]) <= threshold) start++;

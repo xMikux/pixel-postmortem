@@ -5,7 +5,7 @@
 
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-export const VISITED_PREFIX = 'visited/';
+const VISITED_PREFIX = 'visited/';
 
 /** @param {string} room */
 export const visitedKey = (room) => `${VISITED_PREFIX}${room}`;

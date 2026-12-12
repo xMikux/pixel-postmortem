@@ -7,7 +7,7 @@ import { inRectInclusive } from './geom.js';
 /** @typedef {import('./geom.js').Rect} Rect */
 
 /** 格子邊長（世界像素）。4px：兩個物件中間留 8px 以上的縫就一定找得到路。 */
-export const CELL = 4;
+const CELL = 4;
 
 /**
  * @typedef {object} Grid
@@ -74,7 +74,7 @@ export function isOpen(grid, c, r) {
 }
 
 /** 離某一點最近的能走的格子（沒有就 null）。 @param {Grid} grid @param {Vec} pt @returns {number | null} 格子索引 */
-export function nearestOpen(grid, pt) {
+function nearestOpen(grid, pt) {
   let best = null;
   let bestD = Infinity;
   for (let i = 0; i < grid.open.length; i++) {

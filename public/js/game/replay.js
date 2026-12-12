@@ -98,7 +98,7 @@ export function createReplay(def, { now, rng = Math.random }) {
 }
 
 /** @param {ReplayState} state @param {string} id */
-export function replayObject(state, id) {
+function replayObject(state, id) {
   return state.objects.find((/** @type {SceneObject} */ obj) => obj.id === id) ?? null;
 }
 

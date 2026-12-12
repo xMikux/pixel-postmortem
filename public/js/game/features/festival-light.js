@@ -1,6 +1,7 @@
 // @ts-check
 /** @import { Rect } from '../../engine/geom.js' */
 /** @import { Sprites } from '../../../../types/ui' */
+import { clamp } from '../../engine/util.js';
 /** @typedef {NonNullable<ReturnType<Sprites['frame']>>} Background */
 
 export const LIGHTUP_MS = 3600;
@@ -21,13 +22,11 @@ const PULSE = { from: 3200, to: LIGHTUP_MS, alpha: 0.6 };
 const STONE_COUNT = 4;
 
 /** @param {number} p */
-const clamp = (p) => Math.max(0, Math.min(1, p));
+const easeOutCubic = (p) => 1 - (1 - p) ** 3;
 /** @param {number} p */
-export const easeOutCubic = (p) => 1 - (1 - p) ** 3;
+const easeOutSine = (p) => Math.sin((Math.PI * p) / 2);
 /** @param {number} p */
-export const easeOutSine = (p) => Math.sin((Math.PI * p) / 2);
-/** @param {number} p */
-export const smoothstep = (p) => p * p * (3 - 2 * p);
+const smoothstep = (p) => p * p * (3 - 2 * p);
 /** @param {number} a @param {number} b @param {number} p */
 const lerp = (a, b, p) => a + (b - a) * p;
 
@@ -42,7 +41,7 @@ const LANTERNS = [
 ];
 
 /** 第 i 盞燈開始亮的時間與淡入長度：石燈由內往外一盞一盞，紙燈籠兩盞一對。 @param {number} i */
-export function lampTiming(i) {
+function lampTiming(i) {
   if (i < STONE_COUNT) return { at: STONE.from + i * STONE.gap, fade: STONE.fade };
   return { at: PAPER.from + Math.floor((i - STONE_COUNT) / 2) * PAPER.gap, fade: PAPER.fade };
 }

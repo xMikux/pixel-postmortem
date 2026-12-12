@@ -8,7 +8,7 @@ import { buildGrid, findPath, smoothPath } from './pathfind.js';
 /** @typedef {import('./geom.js').Rect} Rect */
 
 /** 物件腳下預設擋住的範圍（世界像素）：寬 20、高 8，貼在物件的底部中心。 */
-export const DEFAULT_FOOT = /** @type {const} */ ([20, 8]);
+const DEFAULT_FOOT = /** @type {const} */ ([20, 8]);
 
 /**
  * 場景的可走範圍。`walk` 可以是一個長方形，也可以是好幾個長方形（合起來算）。

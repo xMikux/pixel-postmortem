@@ -1,6 +1,8 @@
 // 測試用的假 Web Audio：記下建立了幾個 context、哪些聲源開始播、各個 gain 被設成多少。
 // hangFirstResumes：前 N 次 resume() 一直不回應（模擬手機上「還沒使用者啟用」時呼叫的 resume()）；
 // 之後有一次成功的 resume()，那些卡住的也一起解開（Chrome 的實際行為）。log.resumeCalls 記 resume() 被呼叫幾次。
+import { vi } from 'vitest';
+
 export function createFakeAudio({ startRunning = false, hangFirstResumes = 0 } = {}) {
   const log = { contexts: [], fetched: [], started: [], stopped: [], resumeCalls: 0 };
 
@@ -54,3 +56,27 @@ export function createFakeAudio({ startRunning = false, hangFirstResumes = 0 } =
 
 /** 等所有排隊中的 Promise 跑完。 */
 export const flush = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+/** 假的 cues（給 createTravelMusic、startMusic、createJukebox）：記下每一次呼叫。 */
+export function fakeCues() {
+  const calls = [];
+  const handles = [];
+  const make = (kind, name, opts) => {
+    const handle = {
+      kind, name, opts, stops: [],
+      stop: vi.fn((ms) => { handle.stops.push(ms); }),
+      playing: true,
+      ready: Promise.resolve(true),
+    };
+    handles.push(handle);
+    calls.push(['play', name, opts]);
+    return handle;
+  };
+  return {
+    calls, handles,
+    play: (name, opts) => make('cue', name, opts),
+    playFile: (file, opts) => make('file', file, opts),
+    hold: (key, ms) => { calls.push(['hold', key, ms]); },
+    release: (key) => { calls.push(['release', key]); },
+  };
+}

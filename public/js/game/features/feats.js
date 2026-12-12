@@ -16,6 +16,7 @@
 import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { dist, inRectInclusive } from '../../engine/geom.js';
+import { isObject } from '../../engine/util.js';
 import { unlock } from './achievements.js';
 import { foundIds, loadState as loadEggs } from '../eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
@@ -27,8 +28,6 @@ const CHECK_MS = 1000;
 
 // ── 純函式 ──
 
-/** @param {any} v */
-const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 /** @param {any} v @returns {string[]} */
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
 /** @param {any} v @param {(n: number) => boolean} ok @returns {Record<string, number>} */

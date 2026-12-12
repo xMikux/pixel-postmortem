@@ -55,7 +55,7 @@ export function parseManifestEntry(entry) {
  * @param {number} now Server timestamp in ms.
  * @returns {FrameRect}
  */
-export function frameRect(width, height, meta, now) {
+function frameRect(width, height, meta, now) {
   const frames = meta && meta.frames > 1 ? meta.frames : 1;
   const sw = Math.floor(width / frames);
   const sh = height;
@@ -76,7 +76,7 @@ export function frameRect(width, height, meta, now) {
  * @param {number} now Current server timestamp in ms.
  * @returns {OneShotRect}
  */
-export function oneShotFrameRect(width, height, meta, startMs, now) {
+function oneShotFrameRect(width, height, meta, startMs, now) {
   const frames = meta && meta.frames > 1 ? meta.frames : 1;
   const sw = Math.floor(width / frames);
   const sh = height;
@@ -155,7 +155,7 @@ export function hslToRgb(h, s, l) {
  * @param {Uint8ClampedArray} data RGBA pixel buffer
  * @param {number} hueDeg Hue shift in degrees
  */
-export function shiftPixelsHue(data, hueDeg) {
+function shiftPixelsHue(data, hueDeg) {
   const shift = ((hueDeg % 360) + 360) % 360;
   if (shift === 0) return;
 

@@ -8,22 +8,21 @@
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { $, el } from '../../engine/dom.js';
+import { isObject } from '../../engine/util.js';
 import { browserStorage, probeSave } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
 import { defenseUnlocks, EXT_ID as DEFENSE_EXT } from '../defense-progress.js';
 
-export const ACH_ID = 'achievements';
+const ACH_ID = 'achievements';
 export const KEEP_KEY = 'pixel-postmortem-keep';
 /** 六選三的組合數（content.plaza.combos 沒寫時）。 */
-export const COMBO_COUNT = 20;
+const COMBO_COUNT = 20;
 const AUTO_CHECK_MS = 1000;
 const TOAST_GAP_MS = 2200;
 
 // ── 本機的「留著」資料（不跟著從頭開始清掉） ──
 
-/** @param {any} value */
-const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** @param {Storage | null | undefined} storage @returns {Record<string, any>} */
 export function readKeep(storage) {
@@ -133,7 +132,7 @@ let toastRetry;
 /** 被擋住時每隔多久回頭看一次（毫秒）。 */
 export const TOAST_RETRY_MS = 250;
 /** 真的有畫面時，解開後先等一下再看有沒有擋著：同一個動作裡後面才跳的別的提示（找到彩蛋）要來得及先出現。 */
-export const TOAST_SETTLE_MS = 60;
+const TOAST_SETTLE_MS = 60;
 /** @type {((ctx: Ctx) => boolean)[]} */
 const blockers = [];
 
@@ -247,7 +246,7 @@ export function checkPlatinum(ctx) {
  * @param {Ctx} ctx @param {(string | null | undefined)[]} ids @param {number} [at]
  * @returns {StagedUnlocks}
  */
-export function stageUnlocks(ctx, ids, at = Date.now()) {
+function stageUnlocks(ctx, ids, at = Date.now()) {
   const known = knownIds(ctx);
   let unlocked = unlockedOf(ctx);
   /** @type {string[]} */
@@ -266,7 +265,7 @@ export function stageUnlocks(ctx, ids, at = Date.now()) {
  * 解開的已經寫進主存檔之後：抄到本機那份、記事件、跳提示，再看白金。
  * @param {Ctx} ctx @param {StagedUnlocks} staged
  */
-export function commitUnlocks(ctx, staged) {
+function commitUnlocks(ctx, staged) {
   if (!staged.added.length) return;
   const unlocked = mergeUnlocked(unlockedOf(ctx), staged.unlocked);
   keepWrite(ctx, { achievements: unlocked });
