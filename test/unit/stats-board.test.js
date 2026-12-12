@@ -1,17 +1,14 @@
-// 開發者房間的即時統計看板：回應驗證、排序、自動量測那一組、定時讀取（60 秒、關閉、隱藏、舊回應、逾時、重試、限流）、
-// 關掉匿名統計時只讀一次、字典裡每個事件都有中英名稱（跟 analytics.json 的事件清單一致）。只用假的讀取函式，不連線。
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// 開發者房間的即時統計看板：回應驗證、排序、自動量測那一組、錯誤回應的本體取消、定時讀取（60 秒、關閉、隱藏、舊回應、逾時、重試、
+// 限流與共用冷卻、面板離開）、什麼時候連真的統計服務。只用假的讀取函式，不連線。
+// 事件的顯示名稱與統計螢幕這件物件在 stats-board-names.test.js。
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  AUTO_EVENTS, createStatsFeed, FETCH_INIT, isCount, LIMITS, liveAllowed, loadStats, parseStats, readLimited, retryAfterMs,
+  AUTO_EVENTS, createCooldown, createStatsFeed, FETCH_INIT, isCount, LIMITS, liveAllowed, loadStats, parseStats, readLimited, retryAfterMs,
   sampleStats, SITE_ORIGIN, STATS_URL, TIMING,
 } from '../../public/js/game/stats-board.js';
-import { analyticsOptedOut } from '../../public/js/game/features/analytics.js';
 import { STATS_FETCH_HOOK, statsLoader } from '../../public/js/game/features/devroom/stats.js';
-import { paintStatsArt, STATS_ART, STATS_ART_SIZE } from '../../public/js/game/features/devroom/stats-art.js';
-import { createI18n } from '../../public/js/engine/i18n.js';
-import { content, dicts, readJson } from '../helpers/content.js';
+import { readJson } from '../helpers/content.js';
 
 const known = Object.keys(readJson('content/shared/data/analytics.json').analytics.events);
 const ok = (events, extra = {}) => ({ ok: true, pageviews: 68, visitors: 42, events, ...extra });
@@ -174,6 +171,37 @@ describe('讀取一次（loadStats）', () => {
     expect(await pending).toEqual({ ok: false, reason: 'timeout' });
   });
 
+  /** 標頭到了、本體一直不結束的串流；記下被取消幾次。 */
+  const stalled = () => {
+    const box = { cancel: 0 };
+    const body = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"ok":')); }, cancel() { box.cancel += 1; } });
+    return { box, body };
+  };
+
+  it('錯誤狀態（429、423、500）：本體不讀，馬上取消；不等本體下載完', async () => {
+    for (const [status, reason] of [[429, 'rate'], [423, 'locked'], [500, 'http']]) {
+      const { box, body } = stalled();
+      const result = await loadStats(async () => new Response(body, { status, headers: { 'Retry-After': '60' } }), known, signal());
+      expect(result, String(status)).toMatchObject({ ok: false, reason });
+      expect(box.cancel, String(status)).toBe(1);
+    }
+  });
+
+  it('2xx、本體卡住：signal 中止時取消本體，回傳 timeout', async () => {
+    const { box, body } = stalled();
+    const ctl = new AbortController();
+    const pending = loadStats(async () => new Response(body, { status: 200 }), known, ctl.signal);
+    await flush();
+    ctl.abort();
+    expect(await pending).toEqual({ ok: false, reason: 'timeout' });
+    expect(box.cancel).toBe(1);
+    // 沒有串流的回應（text() 一直不回來）也一樣不會卡住
+    const ctl2 = new AbortController();
+    const pending2 = readLimited(/** @type {any} */ ({ text: () => new Promise(() => {}) }), 10, ctl2.signal);
+    ctl2.abort();
+    await expect(pending2).rejects.toThrow();
+  });
+
   it('JSON 本體超過 512 KiB：照實際讀到的位元組中止，當讀取失敗', async () => {
     const big = JSON.stringify(ok([{ name: 'game_started', total: 1 }], { pad: 'x'.repeat(LIMITS.bytes) }));
     expect(await loadStats(async () => response(big), known, signal())).toEqual({ ok: false, reason: 'shape' });
@@ -228,7 +256,7 @@ describe('定時讀取（createStatsFeed）', () => {
     const clock = fakeClock();
     const load = vi.fn(async () => good());
     const states = [];
-    const feed = createStatsFeed({ load, auto: true, onChange: (s) => states.push(s), ...clock });
+    const feed = createStatsFeed({ load, onChange: (s) => states.push(s), ...clock });
     feed.start();
     await flush();
     expect(load).toHaveBeenCalledTimes(1);
@@ -246,7 +274,7 @@ describe('定時讀取（createStatsFeed）', () => {
   it('同一時間只有一個請求：還在讀的時候再按讀取不會多送', async () => {
     const clock = fakeClock();
     const { load, calls } = deferredLoader();
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await feed.read();
     await feed.read();
@@ -262,7 +290,7 @@ describe('定時讀取（createStatsFeed）', () => {
     const clock = fakeClock();
     const { load, calls } = deferredLoader();
     const onChange = vi.fn();
-    const feed = createStatsFeed({ load, auto: true, onChange, ...clock });
+    const feed = createStatsFeed({ load, onChange, ...clock });
     feed.start();
     feed.stop();
     expect(calls[0].signal.aborted).toBe(true);
@@ -279,7 +307,7 @@ describe('定時讀取（createStatsFeed）', () => {
   it('分頁隱藏（pause）：停計時、中止在途請求；回來（resume）照原本排定的時間繼續，不會每次切回來都讀', async () => {
     const clock = fakeClock();
     const load = vi.fn(async () => good());
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await flush();
     await clock.tick(20_000);
@@ -304,7 +332,7 @@ describe('定時讀取（createStatsFeed）', () => {
   it('隱藏時中止的請求，回應晚到也丟掉；回來後重讀，用新的回應', async () => {
     const clock = fakeClock();
     const { load, calls } = deferredLoader();
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     feed.pause();
     expect(calls[0].signal.aborted).toBe(true);
@@ -320,18 +348,21 @@ describe('定時讀取（createStatsFeed）', () => {
     feed.stop();
   });
 
-  it('逾時 8 秒（含讀完 body）：中止、顯示讀不到；舊回應晚到被丟掉；按重試再讀', async () => {
+  it('逾時 8 秒（含讀完 body）：中止、顯示讀不到；讀取函式不理 signal、之後才成功也不用；按重試再讀', async () => {
     const clock = fakeClock();
     const { load, calls } = deferredLoader();
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await clock.tick(TIMING.timeoutMs - 1);
     expect(calls[0].signal.aborted).toBe(false);
+    expect(feed.state.busy).toBe(true);
     await clock.tick(1);
     expect(calls[0].signal.aborted).toBe(true);
-    calls[0].resolve({ ok: false, reason: 'timeout' });
-    await flush();
+    // 讀取函式還沒回來：已經當成逾時，不再是讀取中
     expect(feed.state).toMatchObject({ status: 'error', reason: 'timeout', stale: false, busy: false });
+    calls[0].resolve(good(1)); // 晚到的成功：不採用
+    await flush();
+    expect(feed.state).toMatchObject({ status: 'error', reason: 'timeout', data: null });
     // 重試：成功
     void feed.read();
     calls[1].resolve(good(9));
@@ -342,7 +373,7 @@ describe('定時讀取（createStatsFeed）', () => {
 
   it('讀取函式自己丟錯也不會變成未處理的錯誤，當成讀不到', async () => {
     const clock = fakeClock();
-    const feed = createStatsFeed({ load: async () => { throw new Error('boom'); }, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load: async () => { throw new Error('boom'); }, onChange: () => {}, ...clock });
     feed.start();
     await flush();
     expect(feed.state).toMatchObject({ status: 'error', reason: 'network' });
@@ -353,7 +384,7 @@ describe('定時讀取（createStatsFeed）', () => {
     const clock = fakeClock();
     const results = [good(5), { ok: false, reason: 'network' }, { ok: false, reason: 'shape' }, { ok: false, reason: 'http' }, good(6)];
     const load = vi.fn(async () => results.shift());
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await flush();
     const readAt = feed.state.readAt;
@@ -373,7 +404,7 @@ describe('定時讀取（createStatsFeed）', () => {
   it('423：停自動重試', async () => {
     const clock = fakeClock();
     const load = vi.fn(async () => ({ ok: false, reason: 'locked' }));
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await flush();
     expect(feed.state).toMatchObject({ status: 'error', halted: true });
@@ -386,7 +417,7 @@ describe('定時讀取（createStatsFeed）', () => {
     const clock = fakeClock();
     const results = [{ ok: false, reason: 'rate', retryAfterMs: 300_000 }, { ok: false, reason: 'rate', retryAfterMs: null }, good()];
     const load = vi.fn(async () => results.shift());
-    const feed = createStatsFeed({ load, auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
     feed.start();
     await flush();
     expect(feed.state.waitUntil - clock.now()).toBe(300_000);
@@ -404,9 +435,70 @@ describe('定時讀取（createStatsFeed）', () => {
     feed.stop();
   });
 
+  it('逾時：真的 loadStats，標頭到了、本體卡住的 2xx；8 秒後本體被取消，當成讀不到', async () => {
+    const clock = fakeClock();
+    const box = { cancel: 0 };
+    const body = () => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{')); }, cancel() { box.cancel += 1; } });
+    const feed = createStatsFeed({ load: (sig) => loadStats(async () => new Response(body()), known, sig), onChange: () => {}, ...clock });
+    feed.start();
+    await flush();
+    expect(feed.state.busy).toBe(true);
+    await clock.tick(TIMING.timeoutMs);
+    expect(feed.state).toMatchObject({ status: 'error', reason: 'timeout', busy: false });
+    expect(box.cancel).toBe(1);
+    feed.stop();
+  });
+
+  it('Retry-After 很長（1 小時）：照原值等，不截短成 30 分鐘；沒有 Retry-After 的退避最多 30 分鐘', async () => {
+    const clock = fakeClock();
+    const load = vi.fn(async () => ({ ok: false, reason: 'rate', retryAfterMs: 3_600_000 }));
+    const feed = createStatsFeed({ load, onChange: () => {}, ...clock });
+    feed.start();
+    await flush();
+    expect(feed.state.waitUntil - clock.now()).toBe(3_600_000);
+    expect(clock.pending).toEqual([3_600_000]);
+    feed.stop();
+    const cooldown = createCooldown();
+    cooldown.strikes = 10;
+    const feed2 = createStatsFeed({ load: async () => ({ ok: false, reason: 'rate', retryAfterMs: null }), cooldown, onChange: () => {}, ...clock });
+    feed2.start();
+    await flush();
+    expect(feed2.state.waitUntil - clock.now()).toBe(TIMING.rateMaxMs);
+    feed2.stop();
+  });
+
+  it('冷卻是共用的：關掉再打開、按重試都要等到冷卻結束；之後才再讀', async () => {
+    const clock = fakeClock();
+    const cooldown = createCooldown();
+    const results = [{ ok: false, reason: 'rate', retryAfterMs: 600_000 }, good(7)];
+    const load = vi.fn(async () => results.shift());
+    const first = createStatsFeed({ load, cooldown, onChange: () => {}, ...clock });
+    first.start();
+    await flush();
+    expect(load).toHaveBeenCalledTimes(1);
+    first.stop();
+    await clock.tick(60_000);
+    // 重新打開：不送，寫明要等到什麼時候
+    const second = createStatsFeed({ load, cooldown, onChange: () => {}, ...clock });
+    second.start();
+    await flush();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(second.state).toMatchObject({ status: 'error', reason: 'wait', busy: false });
+    expect(second.state.waitUntil).toBe(cooldown.until);
+    await second.read();
+    expect(load).toHaveBeenCalledTimes(1);
+    // 冷卻結束：自動讀
+    await clock.tick(600_000 - 60_000 - 1);
+    expect(load).toHaveBeenCalledTimes(1);
+    await clock.tick(1);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(second.state).toMatchObject({ status: 'ready', reason: null, data: { pageviews: 7 } });
+    second.stop();
+  });
+
   it('第一次限流、沒有 Retry-After：等 2 分鐘', async () => {
     const clock = fakeClock();
-    const feed = createStatsFeed({ load: async () => ({ ok: false, reason: 'rate', retryAfterMs: null }), auto: true, onChange: () => {}, ...clock });
+    const feed = createStatsFeed({ load: async () => ({ ok: false, reason: 'rate', retryAfterMs: null }), onChange: () => {}, ...clock });
     feed.start();
     await flush();
     expect(feed.state.waitUntil - clock.now()).toBe(TIMING.rateMinMs);
@@ -415,60 +507,67 @@ describe('定時讀取（createStatsFeed）', () => {
   });
 });
 
-describe('關掉匿名統計時：按了才讀一次', () => {
-  it('打開時不讀；按「讀取一次」恰好讀一次，不排下一次；隱藏再回來也不讀', async () => {
+describe('面板離開、分頁在背景（isActive／isHidden）', () => {
+  it('送出前面板已經不在：不送，整個停掉並通知', async () => {
     const clock = fakeClock();
     const load = vi.fn(async () => good());
-    const states = [];
-    const feed = createStatsFeed({ load, auto: false, onChange: (s) => states.push(s), ...clock });
+    const onInactive = vi.fn();
+    const feed = createStatsFeed({ load, onChange: () => {}, isActive: () => false, onInactive, ...clock });
     feed.start();
-    await clock.tick(TIMING.intervalMs * 5);
+    await clock.tick(TIMING.intervalMs * 3);
     expect(load).not.toHaveBeenCalled();
-    expect(states.at(-1)).toMatchObject({ status: 'consent', auto: false });
-    await feed.read();
-    expect(load).toHaveBeenCalledTimes(1);
-    expect(feed.state).toMatchObject({ status: 'ready', auto: false });
+    expect(onInactive).toHaveBeenCalledTimes(1);
     expect(clock.pending).toEqual([]);
-    feed.pause();
+  });
+
+  it('回應回來時面板已經不在：結果不用、不排下一次', async () => {
+    const clock = fakeClock();
+    const { load, calls } = deferredLoader();
+    let active = true;
+    const onChange = vi.fn();
+    const feed = createStatsFeed({ load, onChange, isActive: () => active, ...clock });
+    feed.start();
+    const before = onChange.mock.calls.length;
+    active = false;
+    calls[0].resolve(good(3));
+    await flush();
+    expect(calls[0].signal.aborted).toBe(true);
+    expect(feed.state.data).toBeNull();
+    expect(onChange.mock.calls.length).toBe(before);
+    await clock.tick(TIMING.intervalMs * 3);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('打開時分頁在背景：先不讀；回來（resume）才讀', async () => {
+    const clock = fakeClock();
+    const load = vi.fn(async () => good());
+    let hidden = true;
+    const feed = createStatsFeed({ load, onChange: () => {}, isHidden: () => hidden, ...clock });
+    feed.start();
+    await clock.tick(TIMING.intervalMs * 2);
+    expect(load).not.toHaveBeenCalled();
+    hidden = false;
     feed.resume();
-    await clock.tick(TIMING.intervalMs * 5);
+    await clock.tick(0);
     expect(load).toHaveBeenCalledTimes(1);
     feed.stop();
   });
 
-  it('讀取中按鈕停用（busy）；失敗也不自動重試，要再按一次', async () => {
+  it('到了下一次的時間但分頁在背景：不送，暫停到回來', async () => {
     const clock = fakeClock();
-    const { load, calls } = deferredLoader();
-    const feed = createStatsFeed({ load, auto: false, onChange: () => {}, ...clock });
+    const load = vi.fn(async () => good());
+    let hidden = false;
+    const feed = createStatsFeed({ load, onChange: () => {}, isHidden: () => hidden, ...clock });
     feed.start();
-    void feed.read();
-    expect(feed.state.busy).toBe(true);
-    calls[0].resolve({ ok: false, reason: 'network' });
     await flush();
-    expect(feed.state).toMatchObject({ status: 'error', busy: false });
-    await clock.tick(TIMING.intervalMs * 5);
+    hidden = true;
+    await clock.tick(TIMING.intervalMs * 3);
     expect(load).toHaveBeenCalledTimes(1);
-    void feed.read();
+    hidden = false;
+    feed.resume();
+    await clock.tick(0);
     expect(load).toHaveBeenCalledTimes(2);
     feed.stop();
-  });
-
-  it('讀取中切走分頁：中止，回到「還沒讀取」', async () => {
-    const clock = fakeClock();
-    const { load, calls } = deferredLoader();
-    const feed = createStatsFeed({ load, auto: false, onChange: () => {}, ...clock });
-    feed.start();
-    void feed.read();
-    feed.pause();
-    expect(calls[0].signal.aborted).toBe(true);
-    expect(feed.state).toMatchObject({ status: 'consent', busy: false });
-    feed.stop();
-  });
-
-  it('設定的開關：存檔裡 analytics.enabled 是 false 就算關掉', () => {
-    const ctx = (data) => /** @type {any} */ ({ featureData: (id) => (id === 'analytics' ? data : undefined) });
-    expect(analyticsOptedOut(ctx({ enabled: false }))).toBe(true);
-    expect(analyticsOptedOut(ctx(undefined))).toBe(false);
   });
 });
 
@@ -485,6 +584,15 @@ describe('什麼時候連真的統計服務', () => {
       'http://localhost:8787/', 'http://127.0.0.1:8787/', 'https://pixel-postmortem.pages.dev.evil.example/',
     ]) expect(liveAllowed(at(href), false), href).toBe(false);
     expect(liveAllowed(at('https://pixel-postmortem.pages.dev/'), true)).toBe(false);
+  });
+
+  it('同一個參數出現好幾次：只要有一個是停用的值就不連（兩種順序都一樣）', () => {
+    for (const [key, off, on] of [['track', '0', '1'], ['mute', '1', '0'], ['test', '1', '0'], ['edit', '1', '0']]) {
+      for (const search of [`?${key}=${on}&${key}=${off}`, `?${key}=${off}&${key}=${on}`]) {
+        expect(liveAllowed(at(`https://pixel-postmortem.pages.dev/${search}`), false), search).toBe(false);
+      }
+      expect(liveAllowed(at(`https://pixel-postmortem.pages.dev/?${key}=${on}&${key}=${on}`), false), key).toBe(true);
+    }
   });
 
   describe('statsLoader', () => {
@@ -507,73 +615,5 @@ describe('什麼時候連真的統計服務', () => {
       expect(await load(new AbortController().signal)).toMatchObject({ ok: true, data: { events: [{ name: 'egg_found', total: 2 }] } });
       expect(hook.mock.calls[0][0]).toBe(STATS_URL);
     });
-  });
-});
-
-describe('事件的顯示名稱', () => {
-  const zh = createI18n(dicts, 'zh-TW');
-  const en = createI18n(dicts, 'en');
-  const names = (lang) => dicts[lang].devroom.stats.event;
-
-  it('開發者房間字典的事件名稱，跟 analytics.json 的事件清單完全一樣（新增事件沒補名稱會失敗）', () => {
-    expect(known).toHaveLength(25);
-    expect(Object.keys(names('zh-TW')).sort()).toEqual([...known].sort());
-    expect(Object.keys(names('en')).sort()).toEqual([...known].sort());
-    for (const name of known) {
-      expect(zh.t(`devroom.stats.event.${name}`), name).not.toBe(`devroom.stats.event.${name}`);
-      expect(en.t(`devroom.stats.event.${name}`), name).not.toMatch(/[一-鿿]/);
-    }
-  });
-
-  it('清單裡每個事件都真的有程式送出（analytics.js 或 ctx.track 的呼叫）', () => {
-    /** @param {string} dir @returns {string[]} */
-    const files = (dir) => readdirSync(dir).flatMap((f) => {
-      const p = join(dir, f);
-      return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : [];
-    });
-    // 看板自己的檔不算（裡面有自動量測的名字），只看真的送事件的呼叫
-    const code = files('public/js').filter((f) => !/stats-board\.js$|devroom[\\/]stats/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
-    for (const name of known) {
-      expect(code, name).toMatch(new RegExp(`(\\btrack\\??\\.?\\(|\\bemit\\(|event === )'${name}'`));
-    }
-  });
-
-  it('次數寫成「N 次」（不是「N 人」）；英文單複數', () => {
-    expect(zh.t('devroom.stats.times', { n: 3 })).toBe('3 次');
-    expect(zh.t('devroom.stats.times', { n: 3 })).not.toMatch(/人/);
-    expect(en.t('devroom.stats.times', { n: 1 })).toBe('1 time');
-    expect(en.t('devroom.stats.times', { n: 2 })).toBe('2 times');
-  });
-
-  it('標題寫「近 30 天」，不寫累計；說明不寫延遲幾分鐘、不暗示數字一定準', () => {
-    expect(zh.t('devroom.stats.title')).toContain('近 30 天');
-    expect(en.t('devroom.stats.title')).toContain('last 30 days');
-    const all = JSON.stringify(dicts['zh-TW'].devroom.stats);
-    expect(all).not.toMatch(/累計|延遲|分鐘延遲/);
-    expect(zh.t('devroom.stats.auto')).toBe('開著時每分鐘重新讀取，統計以來源更新為準。');
-    expect(zh.t('devroom.stats.consent')).toBe('匿名統計已關閉，這個面板不會自動讀取。按『讀取一次』會連到 Simple Analytics 讀公開統計。');
-    expect(zh.t('devroom.stats.readAt', { time: '14:05' })).toBe('最後讀取 14:05。');
-    expect(zh.t('devroom.stats.caveat')).toMatch(/參考/);
-    expect(zh.t('devroom.stats.autoGroup')).toBe('每次載入自動送的量測');
-  });
-});
-
-describe('統計螢幕這件物件', () => {
-  const scene = content.scenes.devroom;
-  const obj = scene.objects.find((o) => o.id === 'stats');
-
-  it('在開發者房間，打開看板；不是展示物件、不算幕後花絮', () => {
-    expect(obj).toMatchObject({ stats: true, prop: { sprite: 'dr-stats-screen' }, solid: false });
-    expect(obj.exhibit ?? obj.extra ?? obj.corner ?? obj.cut).toBeUndefined();
-    expect(content.devroom.achievements[0].rule.flags).not.toContain('devroom/stats');
-  });
-
-  it('圖是程式畫的：28×42，每一列一樣寬，每個字元都有顏色（或透明）', () => {
-    expect(STATS_ART_SIZE).toEqual({ w: 28, h: 42 });
-    expect(new Set(STATS_ART.map((row) => row.length))).toEqual(new Set([28]));
-    const cells = [];
-    paintStatsArt({ fillStyle: '', fillRect: (x, y) => cells.push([x, y]) });
-    const solid = STATS_ART.join('').replace(/\./g, '').length;
-    expect(cells).toHaveLength(solid);
   });
 });

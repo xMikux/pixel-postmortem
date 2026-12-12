@@ -9,7 +9,7 @@ import { blockAnalytics, check, shot } from '../harness.js';
  * @param {string} outDir @param {string} name 截圖檔名
  */
 async function open(browser, url, langs, outDir, name) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'zh-TW' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'zh-TW' });
   try {
     await blockAnalytics(context);
     const broken = new RegExp(`/shared/i18n/(${langs.join('|')})/core\\.json(\\?|$)`);

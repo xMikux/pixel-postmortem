@@ -59,7 +59,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-book.test.js` |
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-light.test.js`（點燈的時間軸）、`festival-sfx.test.js`（點燈音效）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
-| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、關掉匿名統計時只讀一次、事件的顯示名稱） |
+| 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、限流冷卻、面板離開就停）、`stats-board-names.test.js`（看板事件的顯示名稱與文案） |
 | 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔）、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查

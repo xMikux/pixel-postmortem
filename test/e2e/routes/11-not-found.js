@@ -28,7 +28,7 @@ export default {
     assert.match(html, /This room doesn't exist/);
     assert.match(html, /<meta name="robots" content="noindex">/);
 
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
     await blockAnalytics(context);
     const page = await context.newPage();
     /** @type {string[]} */

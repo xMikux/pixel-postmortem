@@ -15,7 +15,7 @@ const save = () => makeSave({ scene: 'services', pos: [416, 224], cards: ['ev-ne
  * @param {{ again?: boolean }} [o] again：進場後從選單回標題，按鈕要能再按，再按一次繼續要進得去
  */
 async function run(browser, url, clicks, { again = false } = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'zh-TW', reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'zh-TW', reducedMotion: 'reduce' });
   try {
     await blockAnalytics(context);
     await context.route(/\/assets\/manifest\.json(\?|$)/, async (route) => {

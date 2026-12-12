@@ -256,3 +256,28 @@ describe('真的功能模組開的面板', () => {
     expect(ctx.featureData('defend')?.built ?? []).toEqual([]);
   });
 });
+
+describe('面板離開時的 onRemoved', () => {
+  it('Esc、底下按鈕、close() 直接收掉、被下一個面板取代：都叫一次，而且面板已經不在', () => {
+    const sheet = createSheet(zh, content);
+    /** @type {string[]} */
+    const calls = [];
+    const show = (name, buttons = []) => sheet.showPanel({
+      kind: name, title: name, nodes: [], buttons, onRemoved: () => calls.push(`${name}:${sheet.kind === name ? 'still' : 'gone'}`),
+    });
+    show('esc');
+    sheet.dismiss();
+    show('button', [{ label: 'ok' }]);
+    $('sheet-foot').children[0].click();
+    show('close');
+    sheet.close();
+    show('replaced');
+    sheet.showMap({ groups: [], onPick: () => {} });
+    sheet.close();
+    show('replaced-by-panel');
+    show('last');
+    sheet.close();
+    sheet.close();
+    expect(calls).toEqual(['esc:gone', 'button:gone', 'close:gone', 'replaced:gone', 'replaced-by-panel:gone', 'last:gone']);
+  });
+});

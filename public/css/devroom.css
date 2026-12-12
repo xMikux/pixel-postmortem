@@ -198,7 +198,6 @@
 .dr .dr-jukebox-verdict { margin: 0; color: var(--cyan); font-size: 14px; line-height: 1.6; }
 /* 即時統計看板（Simple Analytics 的公開統計） */
 .dr-stats { display: grid; gap: 10px; }
-.dr .dr-stats-consent { margin: 0; padding: 6px 10px; color: var(--gold); font-size: 14px; line-height: 1.6; background: var(--slate); box-shadow: inset 4px 0 0 var(--gold); }
 .dr .dr-stats-status { margin: 0; padding: 6px 10px; color: var(--paper); font-size: 14px; line-height: 1.6; background: var(--slate); box-shadow: inset 4px 0 0 var(--cyan); }
 .dr .dr-stats-status.is-error { color: var(--gold); box-shadow: inset 4px 0 0 var(--gold); }
 .dr-stats-actions:has(> [hidden]) { display: none; }

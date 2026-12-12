@@ -98,7 +98,7 @@ export default {
   name: 'scene-editor',
   /** @param {{ browser: Browser, url: string, outDir: string }} env */
   async run({ browser, url, outDir }) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 920 }, locale: 'zh-TW' });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 920 }, serviceWorkers: 'block', locale: 'zh-TW' });
     await blockAnalytics(context);
     const page = await context.newPage();
     /** @type {string[]} */

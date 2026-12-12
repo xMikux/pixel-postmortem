@@ -1237,7 +1237,7 @@
       },
       "stats-board": {
         "title": "A live stats board",
-        "body": "On 12/12 the maker suggested putting the event counts from Simple Analytics on a board in the game: live, and without leaking any key. The site's stats were already public, so the board reads the public stats and the code holds no key. It sits in this room because the \"Anonymous analytics\" note on the back wall records which events were added, and the board lays out what came of them. The Festival Plaza is the celebration after the finale, and it was already full. With anonymous analytics turned off in Settings, the board doesn't connect on its own; it reads only when you press \"Load once\"."
+        "body": "On 12/12 the maker suggested putting the event counts from Simple Analytics on a board in the game: live, and without leaking any key. The site's stats were already public, so the board reads the public stats and the code holds no key. It sits in this room because the \"Anonymous analytics\" note on the back wall records which events were added, and the board lays out what came of them. The Festival Plaza is the celebration after the finale, and it was already full. The board only reads the public totals and sends no play events, so you can still view it with anonymous analytics turned off in Settings."
       }
     },
     "obj": {
@@ -1505,14 +1505,10 @@
     "stats": {
       "title": "Live stats (last 30 days)",
       "intro": "Anonymous stats sent by players' browsers over the last 30 days, today included. Totals only.",
-      "consent": "Anonymous analytics is off, so this board won't load anything on its own. Press \"Load once\" to fetch the public stats from Simple Analytics.",
-      "readOnce": "Load once",
       "retry": "Retry",
       "loading": "Loading…",
-      "notYet": "Not loaded yet.",
       "readAt": "Last read {time}.",
       "auto": "While open, it reloads every minute. The stats update whenever the source updates them.",
-      "once": "Loaded just this once. It won't reload on its own.",
       "error": "Can't load the stats right now.",
       "stale": "The numbers below are from {time} and may be out of date.",
       "retrySoon": "It will try again shortly.",
@@ -1526,7 +1522,7 @@
       "events": "Game events",
       "autoGroup": "Measured automatically on every load",
       "none": "Nothing recorded in this period.",
-      "source": "Source: public stats from Simple Analytics.",
+      "source": "Source: public stats from Simple Analytics. Opening the board makes your browser connect to Simple Analytics to read them.",
       "caveat": "Anyone can send data to the stats service, and bots may be counted too, so treat these numbers as rough.",
       "event": {
         "play_language_detected": "Language on load",

@@ -1,14 +1,15 @@
 // @ts-check
 // 開發者小房間：即時統計看板（後牆下面那台舊螢幕）。打開面板才讀 Simple Analytics 的公開統計，開著時每分鐘重新讀取。
 // 讀取、驗證與排程在 js/game/stats-board.js；這裡只管面板的畫面與什麼時候停。
-// - 設定裡關掉匿名統計：不自動連線，面板內容裡有「讀取一次」，按了才讀，也不排下一次。
-// - 面板關掉、被別的面板取代、sheet.close() 直接收掉、離開房間、回標題、pagehide、分頁隱藏：停計時與在途請求。
+// - 只讀公開的總數、不送遊玩事件，所以設定裡關掉匿名統計也照樣讀。
+// - 面板關掉、被別的面板取代、sheet.close() 直接收掉（sheet 的 onRemoved）、離開房間、回標題：停計時與在途請求。
+// - pagehide、分頁隱藏：暫停，回來照原本排定的時間繼續。
+// - 被限流的冷卻時間記在模組裡，同一頁關掉再打開、按重試都要等冷卻結束。
 // - 正式網站以外不連真的統計服務：有注入的讀取函式（e2e）就用它，沒有就用示範資料。
 // 不算展示物件、不算收集，也不送 analytics 事件。回應的原始資料不寫進存檔或 snapshot。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
-import { analyticsOptedOut } from '../analytics.js';
-import { createStatsFeed, liveAllowed, loadStats, sampleStats } from '../../stats-board.js';
+import { createCooldown, createStatsFeed, liveAllowed, loadStats, sampleStats } from '../../stats-board.js';
 import { ID, S } from './state.js';
 import { button, openPanel } from './ui.js';
 
@@ -20,6 +21,8 @@ export const STATS_FETCH_HOOK = '__pixelPostmortemStatsFetch';
 
 /** 這次打開的看板（同一時間只有一個）。 @type {{ stop: () => void, alive: () => boolean } | null} */
 let current = null;
+/** 被限流後的冷卻（同一頁的看板共用）。 */
+const cooldown = createCooldown();
 
 /** 停掉看板的讀取（關面板、離開房間、回標題時呼叫）。 */
 export function stopStats() {
@@ -28,7 +31,7 @@ export function stopStats() {
   open?.stop();
 }
 
-/** 每一幀檢查：面板已經不在了（被取代、被直接收掉）就停。 */
+/** 每一幀再檢查一次：面板已經不在了就停（平常 sheet 的 onRemoved 已經停了）。 */
 export function statsTick() {
   if (current && !current.alive()) stopStats();
 }
@@ -86,14 +89,13 @@ function eventGroup(ctx, heading, rows) {
 function statusText(ctx, state) {
   const t = ctx.t;
   const parts = [];
-  if (state.status === 'consent') parts.push(t('devroom.stats.notYet'));
-  else if (state.status === 'loading') parts.push(t('devroom.stats.loading'));
+  if (state.status === 'loading') parts.push(t('devroom.stats.loading'));
   else if (state.status === 'ready' && state.readAt !== null) {
-    parts.push(t('devroom.stats.readAt', { time: clock(state.readAt) }), t(state.auto ? 'devroom.stats.auto' : 'devroom.stats.once'));
+    parts.push(t('devroom.stats.readAt', { time: clock(state.readAt) }), t('devroom.stats.auto'));
   } else if (state.status === 'error') {
     parts.push(t('devroom.stats.error'));
     if (state.stale && state.readAt !== null) parts.push(t('devroom.stats.stale', { time: clock(state.readAt) }));
-    if (state.auto) parts.push(t(state.halted ? 'devroom.stats.halted' : 'devroom.stats.retrySoon'));
+    parts.push(t(state.halted ? 'devroom.stats.halted' : 'devroom.stats.retrySoon'));
   }
   if (state.reason === 'wait') parts.push(t('devroom.stats.wait', { time: clock(state.waitUntil) }));
   return parts.join(ctx.i18n.lang === 'en' ? ' ' : '');
@@ -105,7 +107,6 @@ export function openStats(ctx, obj) {
   ctx.markInspected(obj.id);
   const t = ctx.t;
   const known = Object.keys(ctx.content.analytics?.events ?? {});
-  const auto = !analyticsOptedOut(ctx);
   const { source, load } = statsLoader(known);
 
   const status = el('p', 'dr-stats-status', '');
@@ -117,14 +118,13 @@ export function openStats(ctx, obj) {
   const data = el('div', 'dr-stats-data');
   const nodes = [
     el('p', 'dr-intro', t('devroom.stats.intro')),
-    ...(auto ? [] : [el('p', 'dr-stats-consent', t('devroom.stats.consent'))]),
     ...(source === 'sample' ? [el('p', 'dr-tag', t('devroom.stats.sample'))] : []),
     status, actions, data,
     el('p', 'dr-source', t('devroom.stats.source')),
     el('p', 'dr-source', t('devroom.stats.caveat')),
   ];
 
-  const panel = { kind: 'stats', exhibit: 'stats', source, auto, status: auto ? 'loading' : 'consent', busy: false, stale: false, halted: false, shown: false };
+  const panel = { kind: 'stats', exhibit: 'stats', source, status: 'loading', busy: false, stale: false, halted: false, shown: false };
   /** @type {HTMLElement | null} */
   let wrap = null;
   const alive = () => Boolean(wrap?.isConnected) && S.panel === panel && ctx.sheet.isOpen && ctx.sheet.kind === ID;
@@ -138,9 +138,8 @@ export function openStats(ctx, obj) {
     }
     status.textContent = statusText(ctx, state);
     status.classList.toggle('is-error', state.status === 'error');
-    const label = state.auto ? (state.status === 'error' ? t('devroom.stats.retry') : '') : t('devroom.stats.readOnce');
-    action.textContent = label;
-    action.hidden = !label;
+    action.textContent = t('devroom.stats.retry');
+    action.hidden = state.status !== 'error';
     action.disabled = state.busy;
     data.classList.toggle('is-stale', state.stale);
     if (state.data) {
@@ -157,13 +156,14 @@ export function openStats(ctx, obj) {
     Object.assign(panel, { status: state.status, busy: state.busy, stale: state.stale, halted: state.halted, shown: Boolean(state.data) });
   }
 
-  const feed = createStatsFeed({ load, auto, onChange: render });
+  const hidden = () => document.visibilityState === 'hidden';
+  const feed = createStatsFeed({ load, onChange: render, cooldown, isActive: alive, isHidden: hidden, onInactive: () => halt() });
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden') feed.pause();
+    if (hidden()) feed.pause();
     else feed.resume();
   };
   const onPageHide = () => feed.pause();
-  const onPageShow = () => { if (document.visibilityState !== 'hidden') feed.resume(); };
+  const onPageShow = () => { if (!hidden()) feed.resume(); };
   const mine = {
     alive,
     stop() {
@@ -183,12 +183,12 @@ export function openStats(ctx, obj) {
     className: 'dr-stats',
     panel,
     onClose: halt,
+    onRemoved: halt,
   });
   current = mine;
   document.addEventListener('visibilitychange', onVisibility);
   addEventListener('pagehide', onPageHide);
   addEventListener('pageshow', onPageShow);
   render(feed.state);
-  if (document.visibilityState === 'hidden') feed.pause(); // 分頁在背景：先不讀，回來才讀
-  feed.start();
+  feed.start(); // 分頁在背景時 feed 會先暫停，回來才讀
 }
