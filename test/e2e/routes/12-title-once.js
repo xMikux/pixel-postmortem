@@ -77,6 +77,24 @@ async function run(browser, url, clicks, { again = false } = {}) {
         return s.running && !s.intro;
       }, null, { timeout: 20_000 });
       back = { enabled, scene: await page.evaluate(() => (/** @type {DebugWindow} */ (/** @type {unknown} */ (globalThis))).pixelRpg.state.scene) };
+      await page.click('#menu-btn');
+      // 同一幀內退出再繼續。依函式本身計數，避免發行版壓縮改名或其他動畫影響。
+      const counts = await page.evaluate(async () => {
+        const request = window.requestAnimationFrame;
+        const calls = new Map();
+        window.requestAnimationFrame = (callback) => request((now) => {
+          if (!calls.has(now)) calls.set(now, new Map());
+          const frame = calls.get(now);
+          frame.set(callback, (frame.get(callback) ?? 0) + 1);
+          callback(now);
+        });
+        (/** @type {HTMLElement} */ (document.querySelector('.menu-item[data-item="toTitle"]'))).click();
+        document.getElementById('btn-continue')?.click();
+        for (let i = 0; i < 10; i++) await new Promise((resolve) => request(resolve));
+        window.requestAnimationFrame = request;
+        return [...calls.values()].map((frame) => Math.max(...frame.values()));
+      });
+      check(counts.length >= 8 && counts.every((n) => n === 1), `同一幀回標題再繼續，每幀同一回呼最多一次：${counts}`);
     }
     noErrors(errors);
     return { ...result, disabled, back };

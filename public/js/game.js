@@ -31,6 +31,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   const world = content.world;
   const t = i18n.t;
   const features = createRegistry(featureList);
+  /** @type {number | null} */
+  let frameId = null;
   let lastFrame = 0;
   let lastSavedAt = 0;
   let positionDirty = false;
@@ -205,7 +207,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     if (!ctx.running) {
       ctx.running = true;
       lastFrame = performance.now();
-      requestAnimationFrame(frame);
+      scheduleFrame();
     }
     canvas.focus?.();
     // 功能模組有東西要先給玩家看（例如小龍的專屬卡），就不播場景的進場對話
@@ -219,14 +221,21 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     features.emit('onStop');
     persist();
     ctx.running = false;
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
     sheet.close();
     ctx.held.clear();
     api.onMenu();
   }
 
   // ── 每一幀 ──
+  function scheduleFrame() {
+    if (ctx.running && frameId === null) frameId = requestAnimationFrame(frame);
+  }
+
   /** @param {number} now */
   function frame(now) {
+    frameId = null;
     if (!ctx.running) return;
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
@@ -247,7 +256,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     ctx.dialog.render(now);
     ctx.updateDock();
     features.emit('drawOverlay', g2d, view);
-    requestAnimationFrame(frame);
+    scheduleFrame();
   }
 
   const sampleJoystick = bindInput(ctx);
