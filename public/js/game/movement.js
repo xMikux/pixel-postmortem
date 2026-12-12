@@ -12,19 +12,20 @@ const HEADING_REACH = 10;
 /**
  * 走一步：有方向輸入就照方向走（並取消點選的目的地），否則往目的地走。會改 player 的 pos、heading、moving，
  * 以及走到（或卡住）時清掉 target、targetObj、marker。
+ * step 與 from（幀初的位置，預設是現在的位置）由呼叫端在 freezes 掛鉤之前取好：掛鉤可能改速度或搬動玩家，回傳的距離從 from 算起，碰撞、面向、moving 仍以走之前的位置為準。
  * 鍵盤的斜走會正規化成長度 1；搖桿（analog）已經帶著推多遠，照原樣乘上步長。
  * @param {Player} player
- * @param {{ dir: Vec, analog: boolean, step: number, scene: Scene, blocks: Rect[] }} opts
+ * @param {{ dir: Vec, analog: boolean, step: number, from?: Vec, scene: Scene, blocks: Rect[] }} opts
  * @returns {{ distance: number, reached: SceneObject | null }} reached：這一步到了（或卡住了）而且原本要調查的物件
  */
-export function advancePlayer(player, { dir, analog, step, scene, blocks }) {
+export function advancePlayer(player, { dir, analog, step, from = player.pos, scene, blocks }) {
   const [dx, dy] = dir;
   if (dx !== 0 || dy !== 0) {
     clearTarget(player);
     const len = analog ? 1 : Math.hypot(dx, dy);
     const next = stepWithCollision(player.pos, dx / len * step, dy / len * step, scene, blocks);
     player.heading = [player.pos[0] + dx * HEADING_REACH, player.pos[1] + dy * HEADING_REACH];
-    return { distance: moveTo(player, next, true), reached: null };
+    return { distance: moveTo(player, next, true, from), reached: null };
   }
   if (!player.target) {
     player.moving = false;
@@ -32,19 +33,19 @@ export function advancePlayer(player, { dir, analog, step, scene, blocks }) {
   }
   const result = moveToward(player.pos, player.target, step, scene, blocks);
   player.heading = [...player.target];
-  const distance = moveTo(player, result.pos, !result.stuck);
+  const distance = moveTo(player, result.pos, !result.stuck, from);
   if (!result.arrived && !result.stuck) return { distance, reached: null };
   const reached = player.targetObj;
   clearTarget(player);
   return { distance, reached };
 }
 
-/** 把角色放到 next，設好 moving（位置有變而且 canMove），回傳走了多遠。 @param {Player} player @param {Vec} next @param {boolean} canMove */
-function moveTo(player, next, canMove) {
+/** 把角色放到 next，設好 moving（位置有變而且 canMove，以放之前的位置比），回傳從 from（幀初位置）走了多遠。 @param {Player} player @param {Vec} next @param {boolean} canMove @param {Vec} from */
+function moveTo(player, next, canMove, from) {
   const [x, y] = player.pos;
   player.moving = canMove && (next[0] !== x || next[1] !== y);
   player.pos = next;
-  return Math.hypot(next[0] - x, next[1] - y);
+  return Math.hypot(next[0] - from[0], next[1] - from[1]);
 }
 
 /** 取消點選的目的地、要調查的物件與地板記號。 @param {Player} player */

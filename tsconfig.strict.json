@@ -101,6 +101,7 @@
     "public/js/game/intro-logo.js",
     "public/js/game/intro.js",
     "public/js/game/lies.js",
+    "public/js/game/frame.js",
     "public/js/game/movement.js",
     "public/js/game/prizes.js",
     "public/js/game/progress.js",
@@ -123,6 +124,7 @@
     "public/js/ui/sheet.js",
     "public/js/ui/title.js",
     "public/js/game/content-bundle.js",
+    "test/unit/frame.test.js",
     "test/unit/movement.test.js"
   ]
 }

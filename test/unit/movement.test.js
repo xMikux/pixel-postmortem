@@ -35,9 +35,10 @@ function opts(scene, { dir = [0, 0], analog = false, step = 2 } = {}) {
  */
 function walkToTarget(p, scene) {
   const blocks = blockers(scene);
+  const stepOpts = opts(scene); // 移動選項建在迴圈外，像正式主迴圈一樣跨幀共用同一份 blocks
   for (let i = 0; i < 2000; i++) {
     const before = p.pos;
-    const { reached } = advancePlayer(p, opts(scene));
+    const { reached } = advancePlayer(p, stepOpts);
     if (p.pos !== before) expect(canStand(p.pos, scene, blocks.filter((r) => !inRect(before, r)))).toBe(true);
     if (reached || !p.target) return { reached, steps: i + 1 };
   }
@@ -136,8 +137,9 @@ describe('點擊移動', () => {
 
   it('到了：回傳要調查的物件，目的地、物件、記號都清掉', () => {
     const p = player([50, 50], { target: [53, 50], targetObj: door, marker: [53, 50] });
-    expect(advancePlayer(p, opts(open, { step: 2 })).reached).toBeNull();
-    const { reached, distance } = advancePlayer(p, opts(open, { step: 2 }));
+    const stepOpts = opts(open, { step: 2 });
+    expect(advancePlayer(p, stepOpts).reached).toBeNull();
+    const { reached, distance } = advancePlayer(p, stepOpts);
     expect(reached).toBe(door);
     expect(distance).toBeCloseTo(1);
     expect(p.pos).toEqual([53, 50]);

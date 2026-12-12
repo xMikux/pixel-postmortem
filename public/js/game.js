@@ -4,16 +4,16 @@
 /** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
-import { blockers, nearestInteractable, withinReach } from './engine/world.js';
+import { blockers } from './engine/world.js';
 import { cameraFor, drawScene, layoutFor } from './engine/render.js';
 import { doorOpen, playerKind, roomUnlocked } from './game/progress.js';
 import { $, reduced } from './engine/dom.js';
 import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
-import { advancePlayer } from './game/movement.js';
+import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel } from './game/travel.js';
-import { bindInput, keyDirection } from './engine/input.js';
+import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
 
@@ -248,23 +248,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     requestAnimationFrame(frame);
   }
 
-  /** @param {number} now @param {number} dt 秒 */
-  function update(now, dt) {
-    const player = game.player;
-    let distance = 0;
-    player.moving = false;
-    const frozen = ctx.busy || ctx.dialog.open || sheet.isOpen || features.emit('freezes');
-    const stick = sampleJoystick(frozen);
-    if (!frozen) {
-      const dir = stick ?? keyDirection(ctx.held);
-      const moved = advancePlayer(player, { dir, analog: Boolean(stick), step: world.speed * dt, scene: game.scene, blocks: game.blocks });
-      distance = moved.distance;
-      if (moved.reached && withinReach(player.pos, moved.reached, world.reach)) ctx.interact(moved.reached);
-      if (player.moving && !ctx.replaying()) positionDirty = true;
-    }
-    features.emit('tick', { now, dt, frozen, distance });
-    ctx.focus = nearestInteractable(player.pos, ctx.visible, world.reach);
-  }
+  const sampleJoystick = bindInput(ctx);
+  const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = true; } });
 
   /** 自動化測試與除錯用：唯讀地看目前狀態。 */
   function snapshot() {
@@ -294,7 +279,6 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     }, now);
   }
 
-  const sampleJoystick = bindInput(ctx);
   features.emit('init');
 
   const api = {
