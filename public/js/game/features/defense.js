@@ -648,7 +648,7 @@ export default defineFeature({
         g.restore();
         const tag = ctx.t('defense.builtTag');
         const cx = chipX(g, tag, p.x(obj.x), px, p.s, [p.x(obj.x - BUILT_BOX / 2), p.x(obj.x + BUILT_BOX / 2)]);
-        if (cx !== null) drawChip(g, tag, cx, p.y(obj.y - 48), px, p.s, '#a7f070', '#1a1c2c');
+        if (cx !== null) drawChip(g, tag, cx, p.y(obj.y - 48), px, p.s, { bg: '#a7f070', fg: '#1a1c2c' });
       }
       if (obj.unfinished) drawWallPlate(ctx, g, p, obj, px);
     }
@@ -661,7 +661,7 @@ export default defineFeature({
       const [bg, fg] = STAMP_COLORS[stamp.effect] ?? STAMP_COLORS.none;
       g.save();
       g.globalAlpha = stamp.lane === f.lane ? 1 : 0.45;
-      drawChip(g, tag, cx, p.y(stamp.y - 34), px, p.s, bg, fg);
+      drawChip(g, tag, cx, p.y(stamp.y - 34), px, p.s, { bg, fg });
       g.restore();
     }
     const fr = shadowFrame(ctx.sprites, Boolean(view.reduced), view.now);

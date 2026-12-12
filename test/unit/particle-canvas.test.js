@@ -159,7 +159,7 @@ describe('小字牌', () => {
   it('drawChip：各種倍率與小數中心，畫布呼叫跟原本一樣', async () => {
     const { g, log } = canvasLog(800);
     for (const s of [0.5, 1, 1.5, 2.37, 3]) for (const text of ['1', '可以避免', 'Built']) for (const [cx, cy] of [[10.3, 20.5], [400, 300.75], [799.5, 0]]) {
-      drawChip(g, text, cx, cy, Math.max(8, Math.round(7 * s)), s, '#ffcd75', '#1a1c2c');
+      drawChip(g, text, cx, cy, Math.max(8, Math.round(7 * s)), s, { bg: '#ffcd75', fg: '#1a1c2c' });
     }
     expect(await sha(log)).toBe('638ea131b2e83a8686891060a48fc00ecb51b89bec694b90439899a301f77feb');
   });

@@ -318,9 +318,10 @@ export default defineFeature({
       }
       const px = Math.max(8, Math.round(7 * p.s));
       // 編號貼在台座正面（不放台子上方），面對台子時頭上的金色箭頭就不會跟編號疊在一起
-      drawChip(g, String(obj.pedestal), cx, p.y(obj.y + NUMBER_DY), px, p.s, obj.lit ? '#ffcd75' : 'rgba(26, 28, 44, 0.8)', obj.lit ? '#1a1c2c' : '#94b0c2');
+      drawChip(g, String(obj.pedestal), cx, p.y(obj.y + NUMBER_DY), px, p.s,
+        obj.lit ? { bg: '#ffcd75', fg: '#1a1c2c' } : { bg: 'rgba(26, 28, 44, 0.8)', fg: '#94b0c2' });
       if (revealed && causeOf(data, obj.pedestal)?.avoidable) {
-        drawChip(g, ctx.t('causes.avoidTag'), cx, p.y(obj.y + AVOID_DY), px, p.s, '#b13e53', '#f4f4f4');
+        drawChip(g, ctx.t('causes.avoidTag'), cx, p.y(obj.y + AVOID_DY), px, p.s, { bg: '#b13e53', fg: '#f4f4f4' });
       }
     }
   },
