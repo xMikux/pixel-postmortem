@@ -155,6 +155,41 @@ function dodge(state, pos, now, t0, stepMs = 100, speed = 112) {
 }
 
 describe('躲掃描（正式環境資料庫）', () => {
+  it('預告不重疊，間隔逐波縮短，第 20 秒全區掃描結束', () => {
+    const { waves } = def('proddb');
+    expect(waves.map((wave) => wave.zones)).toEqual([1, 1, 2, 2, 3, 3, 'all']);
+    let previous = Infinity;
+    for (const [i, wave] of waves.slice(0, -1).entries()) {
+      const gap = (waves[i + 1].at - wave.at) * 1000;
+      expect(gap).toBeGreaterThan(wave.delay);
+      expect(gap).toBeLessThan(previous);
+      previous = gap;
+    }
+    const last = waves.at(-1);
+    expect(last.at * 1000 + last.delay).toBe(20_000);
+  });
+
+  it('每一波從任一整數 x 出發，反應半秒後都還走得到安全區內 8 px', () => {
+    const d = def('proddb');
+    const { speed } = content.world;
+    const [left, , width] = content.scenes.proddb.walk;
+    for (const [i, wave] of d.waves.slice(0, -1).entries()) {
+      let farthest = 0;
+      for (let x = left; x <= left + width; x++) {
+        // 第一個亂數選保留格，涵蓋候選格數為 1～4 時的每個索引。
+        for (const roll of [0, 0.35, 0.68, 0.99]) {
+          const state = createReplay(d, { now: 0, rng: () => roll });
+          state.waveIndex = i - 1;
+          replayTick(state, wave.at * 1000, [x, 230], { speed });
+          const safe = d.zones.filter(({ id }) => !state.scans.some((scan) => scan.zone === id));
+          const distance = Math.min(...safe.map(({ rect: [a, , w] }) => Math.max(0, a + 8 - x, x - (a + w - 8))));
+          farthest = Math.max(farthest, distance);
+        }
+      }
+      expect(farthest, `第 ${i + 1} 波`).toBeLessThan(speed * (wave.delay - 500) / 1000);
+    }
+  });
+
   it('每一波都躲開，最後的全區掃描躲不掉：算過關', () => {
     const state = createReplay(def('proddb'), { now: 0, rng: seededRng(11) });
     const { events } = dodge(state, [320, 230], 0, 0);
