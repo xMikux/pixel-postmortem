@@ -303,6 +303,69 @@ describe('掛鉤（假的 ctx）', () => {
   });
 });
 
+describe('謊言美食家：已吃清單完整就補發（最後一段對話沒關掉也算）', () => {
+  const ach = data.achievement;
+  const allIds = data.items.map((/** @type {any} */ i) => i.id);
+  /** 跟遊戲一樣解開時記一筆 achievement_unlocked：用它數發了幾次。 */
+  const unlocks = (/** @type {any} */ ctx) => ctx.track.mock.calls.filter(([name, info]) => name === 'achievement_unlocked' && info.id === ach).length;
+  const withTrack = (/** @type {any} */ opts) => Object.assign(fakeCtx(opts), { track: vi.fn() });
+
+  it('成就 id 是 dragon-snacks', () => {
+    expect(ach).toBe('dragon-snacks');
+  });
+
+  it('吃完最後一個、對話還開著就重新整理：讀檔（onStart）補發一次，之後進場景不再發', () => {
+    const last = data.items[data.items.length - 1];
+    const ctx = withTrack({ sceneId: last.scene, ext: { dragon: { eaten: allIds.slice(0, -1) } } });
+    ctx.say = vi.fn(); // 對話沒關：不跑收尾
+    const [obj] = lies.objects(ctx, []);
+    lies.onInteract(ctx, obj, { now: 0 });
+    expect(ctx.getSave().ext.dragon.eaten).toEqual(allIds);
+    expect(ctx.getSave().ext.achievements?.[ach]).toBeUndefined();
+    // 重新整理：同一份存檔、新的執行狀態
+    const reloaded = withTrack({ sceneId: last.scene, ext: ctx.getSave().ext });
+    reloaded.game.inspected = new Set();
+    lies.onStart(reloaded);
+    expect(reloaded.getSave().ext.achievements?.[ach]).toBeGreaterThan(0);
+    expect(unlocks(reloaded)).toBe(1);
+    lies.onEnterScene(reloaded, { sceneId: last.scene });
+    lies.onStart(reloaded);
+    expect(unlocks(reloaded)).toBe(1);
+  });
+
+  it('進場景（onEnterScene）也會補發一次', () => {
+    const ctx = withTrack({ sceneId: 'lobby', ext: { dragon: { eaten: [...allIds] } } });
+    ctx.game.inspected = new Set();
+    lies.onEnterScene(ctx, { sceneId: 'lobby' });
+    expect(unlocks(ctx)).toBe(1);
+    lies.onEnterScene(ctx, { sceneId: 'cache' });
+    expect(unlocks(ctx)).toBe(1);
+  });
+
+  it('正常看完最後一段對話：只發一次；之後讀檔、進場景不再發', () => {
+    const last = data.items[data.items.length - 1];
+    const ctx = withTrack({ sceneId: last.scene, ext: { dragon: { eaten: allIds.slice(0, -1) } } });
+    ctx.game.inspected = new Set();
+    const [obj] = lies.objects(ctx, []);
+    lies.onInteract(ctx, obj, { now: 0 });
+    expect(unlocks(ctx)).toBe(1);
+    lies.onStart(ctx);
+    lies.onEnterScene(ctx, { sceneId: last.scene });
+    expect(unlocks(ctx)).toBe(1);
+  });
+
+  it('還沒吃完不發；已經解開的舊存檔保留原本的時間、不再跳提示', () => {
+    const partial = withTrack({ ext: { dragon: { eaten: allIds.slice(1) } } });
+    lies.onStart(partial);
+    expect(partial.getSave().ext.achievements?.[ach]).toBeUndefined();
+    expect(unlocks(partial)).toBe(0);
+    const old = withTrack({ ext: { dragon: { eaten: [...allIds] }, achievements: { [ach]: 1700000000000 } } });
+    lies.onStart(old);
+    expect(old.getSave().ext.achievements[ach]).toBe(1700000000000);
+    expect(unlocks(old)).toBe(0);
+  });
+});
+
 describe('紀錄頁沒去過的場景寫「？？？」', () => {
   const list = [
     { id: 'a', kind: 'lie', scene: 'cache' },

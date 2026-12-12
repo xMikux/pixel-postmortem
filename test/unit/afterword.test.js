@@ -122,8 +122,8 @@ describe('總數不變', () => {
     expect(content.feats.plazaStalls).toHaveLength(10);
     expect(content.feats.plazaStalls).not.toContain('festival-wrench');
     const flags = allFlags(/** @type {any} */ ({ content }));
-    expect(flags).toHaveLength(14);
     const rule = content.devroom.achievements.find((/** @type {any} */ a) => a.id === 'devroom-all').rule;
     expect(rule.flags).toHaveLength(16);
+    expect(flags).toEqual(rule.flags); // 判定跟進度同一份清單
   });
 });

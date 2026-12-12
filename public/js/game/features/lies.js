@@ -58,6 +58,16 @@ function eatSnack(ctx, obj, at) {
   });
 }
 
+/**
+ * 補發「謊言美食家」：存檔裡已經全部吃完，但最後那段對話沒有正常關掉（例如對話還開著就重新整理）。
+ * 已經解開的 unlock 會略過，不會重複跳提示。
+ * @param {Ctx} ctx
+ */
+function catchUpUnlock(ctx) {
+  const data = ctx.content.lies;
+  if (data?.achievement && L.allEaten(items(ctx), stored(ctx).eaten)) unlock(ctx, data.achievement);
+}
+
 // ── 畫圖 ──
 
 /** @param {DrawView} view @param {CanvasRenderingContext2D} g */
@@ -331,9 +341,11 @@ function renderRecord(ctx, body) {
 export default defineFeature({
   id: 'lies',
 
-  onStart() {
+  /** @param {Ctx} ctx */
+  onStart(ctx) {
     S.focus = null;
     S.eating = [];
+    catchUpUnlock(ctx);
   },
 
   onLeaveScene() {
@@ -343,6 +355,7 @@ export default defineFeature({
 
   /** 小龍到過有謊言的場景：記一個旗標，紀錄頁才寫得出場景名。 @param {Ctx} ctx @param {{ sceneId: string }} info */
   onEnterScene(ctx, { sceneId }) {
+    catchUpUnlock(ctx);
     if (!ctx.content.lies || !isDragon(ctx) || !items(ctx).some((/** @type {any} */ it) => it.scene === sceneId)) return;
     const flag = L.seenFlag(sceneId);
     if (ctx.game.inspected.has(flag)) return;
