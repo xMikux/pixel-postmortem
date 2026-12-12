@@ -120,7 +120,7 @@ button:disabled { cursor: default; }
     font-size: 14px;
     line-height: 1.12;
   }
-  #menu-btn, #map-btn, #bag-btn { padding: 0 8px; font-size: 14px; }
+  #menu-btn, #map-btn, #bag-btn, #eggs-btn { padding: 0 8px; font-size: 14px; }
 }
 /* 360 寬：四顆按鈕再收一點，場景名稱（例：「使用者的服務」）一行放得下 */
 @media (max-width: 379px) {
@@ -151,7 +151,7 @@ button:disabled { cursor: default; }
   z-index: 5;
   width: var(--stage-w);
   transform: translateX(-50%);
-  background: rgba(26, 28, 44, .72);
+  background: rgba(26, 28, 44, .85);
 }
 #app.is-whole #tipbar { top: calc(50% - var(--stage-h) / 2); }
 #app.is-whole #dock { bottom: calc(50% - var(--stage-h) / 2); height: 64px; padding-bottom: 0; }
@@ -262,6 +262,7 @@ button:disabled { cursor: default; }
 #who-preview { flex: none; width: 64px; height: 64px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); object-fit: contain; }
 .who-name { flex: 1; min-width: 0; display: grid; gap: 4px; }
 #nickname-label, #kind-label { margin: 0; color: var(--mist); font-size: 12px; }
+#nickname::placeholder { color: var(--mist); opacity: 1; }
 #nickname {
   width: 100%;
   min-width: 0;
@@ -308,12 +309,12 @@ button:disabled { cursor: default; }
 }
 #app.is-whole #replay-hud { top: calc(60px + 8px); left: 12px; right: 12px; }
 .hud-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-#hud-tag { flex: none; background: var(--red); color: var(--paper); font-size: calc(12px * var(--k, 1)); }
+#hud-tag { flex: none; background: var(--red); color: var(--paper); font-size: max(12px, calc(12px * var(--k, 1))); }
 #hud-title { flex: 1; min-width: 0; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hud-time { flex: none; color: var(--paper); }
 #hud-time.is-low { color: var(--orange); }
 #hud-goal { flex: 1; min-width: 0; color: var(--paper); }
-#hud-quit { flex: none; min-height: 36px; font-size: calc(12px * var(--k, 1)); }
+#hud-quit { flex: none; min-height: 36px; font-size: max(12px, calc(12px * var(--k, 1))); }
 #toast {
   position: absolute;
   left: 50%;

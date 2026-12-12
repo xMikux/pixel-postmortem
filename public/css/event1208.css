@@ -137,7 +137,7 @@
   min-height: 3px;
   background: repeating-linear-gradient(0deg, var(--cyan) 0 5px, transparent 5px 7px);
 }
-.ev1208-hist-x { color: var(--mist); font-size: 11px; white-space: nowrap; }
+.ev1208-hist-x { color: var(--mist); font-size: 12px; white-space: nowrap; }
 
 /* ── 角色 ── */
 .ev1208-kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
@@ -152,7 +152,7 @@
   .ev1208-stat strong { font-size: 26px; }
   .ev1208-row { font-size: 13px; }
   .ev1208-hist-col { grid-template-rows: auto 96px auto; }
-  .ev1208-hist-n { font-size: 11px; }
+  .ev1208-hist-n { font-size: 12px; }
   .ev1208-walls .ev1208-row { grid-template-columns: minmax(0, 1fr) auto auto; }
   .ev1208-walls .ev1208-row .ev1208-bar { grid-column: 1 / -1; grid-row: 2; }
   .ev1208-scenes .ev1208-row { grid-template-columns: minmax(0, 1fr) 3.4em 5em; }

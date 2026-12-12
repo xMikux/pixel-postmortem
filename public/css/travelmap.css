@@ -22,7 +22,7 @@
   position: absolute;
   display: grid;
   gap: var(--u);
-  color: var(--steel);
+  color: var(--mist);
   font-size: calc(8 * var(--u));
   line-height: 1.2;
   text-shadow: var(--u) var(--u) 0 var(--ink);
