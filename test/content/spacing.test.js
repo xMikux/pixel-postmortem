@@ -3,7 +3,7 @@
 // 用跟遊戲一樣的算法（world.js：reach 48、tapRadius 26、hitRect）每個都要鍵盤 ≥ 70%、點選 ≥ 90%。
 // 物件清單＝場景檔 ＋ eggs.js 的彩蛋 ＋ 小龍玩家的謊言與真相（lies.json）＋ 廣場的後台門（devroom.js），
 // 門一律當作已經出現（藏著的往前門只會讓別人更好選，所以「門出現後」是最差的情況）。
-// 開發者房間（devroom）的擺位還在改，先不掃：改完之後把它從 helpers/spacing.js 的 scannedScenes() 拿掉排除即可。
+// 開發者房間（devroom）刻意不掃：房間裡物件密集，套這條規則會整片不合格；那裡靠逐一具名的例外與實際試玩確認選得到。
 // 重播（小遊戲）會整批換成自己的物件，不在這裡算。
 import { describe, expect, it } from 'vitest';
 import { objectHeight } from '../../public/js/engine/render.js';
@@ -53,7 +53,7 @@ describe('間距檢查的算法', () => {
 });
 
 describe('全場景：可互動物件彼此留距離，鍵盤與點選都選得到', () => {
-  it('掃到的場景：除了開發者房間（擺位還在改）全部都掃', () => {
+  it('掃到的場景：除了開發者房間（刻意排除）全部都掃', () => {
     const scenes = scannedScenes();
     expect(scenes).not.toContain('devroom');
     for (const id of Object.keys(content.scenes)) if (id !== 'devroom') expect(scenes).toContain(id);

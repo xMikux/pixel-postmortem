@@ -344,7 +344,7 @@ export default defineFeature({
     moveRunner(ctx, now, frozen);
   },
 
-  /** 頭上的道具：販賣機的罐子（暫時）優先，否則是選好的道具。 @param {Ctx} ctx @param {DrawView} opts */
+  /** 頭上的道具：販賣機的罐子在手上的那段時間（toyUntil 之前）優先，時間到了換回選好的道具。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
     const eggs = ctx.content.eggs;
     if (!eggs) return opts;

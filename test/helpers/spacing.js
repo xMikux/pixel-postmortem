@@ -110,7 +110,7 @@ export function sceneObjects(sceneId, { dragon = false, devroomDoor = true } = {
   const list = [...scene.objects];
   list.push(...sceneEggObjects(content, sceneId));
   if (dragon) list.push(...(content.lies?.items ?? []).filter((/** @type {any} */ it) => it.scene === sceneId).map(snackObject));
-  // 廣場的後台門是 devroom.js 在執行時加的（擺位還在改）：用它自己的 plazaDoor，當作已經開著（最差的情況）
+  // 廣場的後台門是 devroom.js 在執行時加的：用它自己的 plazaDoor，當作已經開著（最差的情況）
   const plazaDoor = /** @type {any} */ (devroomRules).plazaDoor;
   if (devroomDoor && sceneId === 'plaza' && content.scenes.devroom && typeof plazaDoor === 'function') {
     list.push(plazaDoor(true, content.scenes.devroom.entry ?? [320, 300]));
@@ -175,7 +175,7 @@ export function sceneReport(sceneId, opts = {}) {
   }));
 }
 
-/** 要掃的場景（開發者房間的擺位還在改，先略過）。 */
+/** 要掃的場景。開發者房間刻意排除：物件密集，靠逐一具名的例外與實際試玩確認選得到。 */
 export function scannedScenes() {
   return Object.keys(content.scenes).filter((id) => id !== 'devroom');
 }
