@@ -6,12 +6,12 @@
 import { flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from './progress.js';
 
 /** 「去過這一站」的旗標，放在 game.inspected（存檔的 inspected）。 */
-export const SEEN_PREFIX = 'travelmap/';
+const SEEN_PREFIX = 'travelmap/';
 /** @param {string} room */
 export const seenKey = (room) => `${SEEN_PREFIX}${room}`;
 
 /** 不在 flow 裡的起點（大廳）算哪一章。 */
-export const PROLOGUE = 'prologue';
+const PROLOGUE = 'prologue';
 
 /**
  * 預設的時間（毫秒），content.travelmap 可以蓋掉。
@@ -242,7 +242,7 @@ export function createRun(timeline, swap) {
 /** 寬度不到這麼多地圖像素（直式手機）就把路線排成直的。 */
 export const COLUMN_BELOW = 300;
 /** 每段路線取幾個點。 */
-export const LINK_SAMPLES = 24;
+const LINK_SAMPLES = 24;
 
 const ROWS = { marginX: 64, minStep: 96, maxStep: 120, maxCols: 6, top: 60, rowStep: 84, bottom: 52, sway: 6, bulge: 56, turnShift: 14 };
 const COLUMN = { x: 30, sway: 12, top: 56, step: 72, bottom: 48, labelDx: 36, right: 6 };

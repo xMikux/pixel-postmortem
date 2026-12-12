@@ -26,9 +26,9 @@ import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../dev
 import { featProgress, PROGRESS_IDS } from './feats.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
 
-export const COLLECTION_ID = 'collection';
+const COLLECTION_ID = 'collection';
 export const COLLECT_ALL = 'collect-all';
-export const DEVOTEE = 'dragon-devotee';
+const DEVOTEE = 'dragon-devotee';
 const CSS_HREF = '/css/collection.css';
 const CHECK_MS = 1000;
 /** 不是房間的「在哪裡」（面板顯示 collection.where.*）。 */
@@ -263,7 +263,7 @@ export function collectionUnlocks(content, save, unlocked) {
 // ── 接線 ──
 
 /** 面板與檢查用的存檔：遊戲在跑時用當下的調查旗標與卡（還沒存檔的也算）。 @param {Ctx} ctx @returns {Partial<SaveData>} */
-export function liveSave(ctx) {
+function liveSave(ctx) {
   /** @type {Partial<SaveData>} */
   const save = ctx.getSave?.() ?? {};
   if (!ctx.running || !ctx.game) return save;

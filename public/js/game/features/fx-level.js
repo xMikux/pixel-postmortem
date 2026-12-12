@@ -97,7 +97,7 @@ export function median(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export const DEFAULT_AUTO = {
+const DEFAULT_AUTO = {
   warmupMs: 800, // 剛進遊戲在載圖、排版，不算
   windowMs: 2500, // 每 2.5 秒看一次
   minSamples: 30,

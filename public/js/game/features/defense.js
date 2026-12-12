@@ -492,7 +492,7 @@ export function buildWall(ctx, obj) {
 /** 牆的磚數牌的底邊（相對牆腳 y，世界像素）。牆的圖 64×48，面對時的金色箭頭在 y−59..y−53，所以牌子放在箭頭上面。 */
 export const WALL_PLATE_BOTTOM_DY = -63;
 /** 牌子裡進度條的寬（世界像素）：接在字的右邊，同一列。 */
-export const WALL_BAR_W = 24;
+const WALL_BAR_W = 24;
 
 /**
  * 牆的磚數牌：字和進度條放在同一塊牌子裡，一起量寬、一起夾在畫布內，所以手機鏡頭靠邊時也不會錯開；牆整個在畫面外時不畫。

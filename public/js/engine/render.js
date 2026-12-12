@@ -33,13 +33,13 @@ const LABEL_OFFSET_Y = 2;
 const DOOR_HINT_RADIUS = 80;
 
 /** 上方提示列與下方工具列的高度（CSS px），跟美術規格的手機版一樣。 */
-export const TIP_HEIGHT = 60;
-export const DOCK_HEIGHT = 64;
+const TIP_HEIGHT = 60;
+const DOCK_HEIGHT = 64;
 /** 矮的橫向畫面（手機橫放 844×390 等，跟 game.css 同一個條件）：提示列併進工具列，只剩一條這麼高的列。 */
-export const SHORT_LANDSCAPE_MAX_H = 500;
-export const COMPACT_BAR_HEIGHT = 44;
+const SHORT_LANDSCAPE_MAX_H = 500;
+const COMPACT_BAR_HEIGHT = 44;
 /** 標籤跟角色重疊時的不透明度（標籤調淡，看得到底下的角色）。 */
-export const LABEL_BEHIND_ALPHA = 0.35;
+const LABEL_BEHIND_ALPHA = 0.35;
 
 /** 是不是矮的橫向畫面（兩條列併成一條）。 @param {number} width @param {number} height */
 export function compactBars(width, height) {
@@ -64,7 +64,7 @@ export function ensurePixelFont() {
 }
 
 /** 填滿模式的倍率捨到「每個場景像素佔幾個實體像素」的 1/4：每 4 個場景像素剛好對齊實體像素，粗細的分布固定不飄。 */
-export const FILL_STEP = 4;
+const FILL_STEP = 4;
 
 /**
  * 填滿模式的倍率：raw = min(寬 / 640, 高 / 360)，再把 raw × dpr（每個場景像素佔幾個實體像素）往下捨到 1/FILL_STEP。

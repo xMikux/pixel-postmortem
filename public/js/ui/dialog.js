@@ -2,7 +2,7 @@
 // 對話框：用原版的圖畫外框（.px-art），左上金色名牌、左邊頭像（有的話）、文字逐字打出（每秒 30 字）。
 // 點一下、空白鍵或 Enter：還在打字就直接顯示整句，打完了就換下一句，最後一句之後關掉。
 
-export const CHARS_PER_SECOND = 30;
+const CHARS_PER_SECOND = 30;
 
 /**
  * 經過 elapsedMs 之後應該顯示到第幾個字（用 Array.from 算，中英文與表情符號都當一個字）。

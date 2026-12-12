@@ -8,7 +8,7 @@
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { assetUrl } from '../../engine/assets.js';
 /** 圖檔的資料夾（網址）。 */
-export const ICON_DIR = '/assets/ach';
+const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
 export const LOCKED_ICON = 'locked';
 const CSS_HREF = '/css/achicons.css';
@@ -116,7 +116,7 @@ export function platinumProgress(list, unlocked) {
 export const TOAST_ID = 'ach-toast';
 const TOAST_MS = 3400;
 /** 白金的慶祝（彩紙）只放這麼久。 */
-export const CELEBRATE_MS = 1800;
+const CELEBRATE_MS = 1800;
 const CONFETTI = 18;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let hideTimer;

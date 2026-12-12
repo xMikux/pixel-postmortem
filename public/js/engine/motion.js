@@ -30,7 +30,7 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 const fireworksSchedules = new Map();
 
 /** @param {string} key */
-export function hashMotion(key) {
+function hashMotion(key) {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   return h >>> 0;
@@ -40,7 +40,7 @@ export function hashMotion(key) {
 function unit(key) { return hashMotion(key) / 2 ** 32; }
 
 /** @param {string | undefined} previous @param {number} dx @param {string} [nativeFacing] */
-export function facingFor(previous, dx, nativeFacing = 'left') {
+function facingFor(previous, dx, nativeFacing = 'left') {
   return dx > 0 ? 'right' : dx < 0 ? 'left' : previous ?? nativeFacing;
 }
 
@@ -516,7 +516,7 @@ function drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX,
  * How many particles layer L keeps alive: all of n on the big screen, about `phone` per phone viewport.
  * @param {AmbientLayer} L @param {boolean} phone @param {WorldSize} world @param {number} viewW @param {number} viewH
  */
-export function ambientCount(L, phone, world, viewW, viewH) {
+function ambientCount(L, phone, world, viewW, viewH) {
   if (!phone) return L.n;
   return Math.min(L.n, Math.ceil(L.phone * world.w * world.h / Math.max(1, viewW * viewH)));
 }
