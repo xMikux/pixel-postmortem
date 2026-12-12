@@ -60,27 +60,27 @@ describe('音樂模組：接上遊戲', () => {
   });
 });
 
-describe('音樂模組：事件音效與換曲（模擬已互動）', () => {
-  /** 建一個有 document 的假環境，才能模擬「第一次點擊」。 */
-  function withGesture() {
-    const fake = createFakeAudio();
-    const listeners = {};
-    const doc = {
-      addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
-      removeEventListener: (type, fn) => { listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn); },
-      querySelector: () => null,
-      getElementById: () => null,
-      visibilityState: 'visible',
-    };
-    const env = { ...fake.env, document: doc };
-    const feature = createMusicFeature(env);
-    const world = fakeCtx();
-    feature.init(world.ctx);
-    const fire = (type, target = {}) => { for (const fn of [...(listeners[type] ?? [])]) fn({ type, target }); };
-    return { ...fake, ...world, feature, fire, listeners };
-  }
-  const info = (sceneId, replaying = false, reason = 'travel') => ({ sceneId, from: sceneId, replaying, reason });
+/** 建一個有 document 的假環境，才能模擬「第一次點擊」。 */
+function withGesture() {
+  const fake = createFakeAudio();
+  const listeners = {};
+  const doc = {
+    addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+    removeEventListener: (type, fn) => { listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn); },
+    querySelector: () => null,
+    getElementById: () => null,
+    visibilityState: 'visible',
+  };
+  const env = { ...fake.env, document: doc };
+  const feature = createMusicFeature(env);
+  const world = fakeCtx();
+  feature.init(world.ctx);
+  const fire = (type, target = {}) => { for (const fn of [...(listeners[type] ?? [])]) fn({ type, target }); };
+  return { ...fake, ...world, feature, fire, listeners };
+}
+const info = (sceneId, replaying = false, reason = 'travel') => ({ sceneId, from: sceneId, replaying, reason });
 
+describe('音樂模組：第一次互動才解鎖', () => {
   it('第一次點擊才解鎖；解鎖後放標題曲，再換場景', async () => {
     const { feature, ctx, fire, log } = withGesture();
     expect(log.contexts).toHaveLength(0);
@@ -102,7 +102,9 @@ describe('音樂模組：事件音效與換曲（模擬已互動）', () => {
     expect(listeners.keydown ?? []).toHaveLength(0);
     expect(listeners.pointerdown ?? []).toHaveLength(0);
   });
+});
 
+describe('音樂模組：手機、桌機、iPhone 與系統暫停後的解鎖', () => {
   it('手機：pointerdown（觸控）還不建 AudioContext；第一次 resume() 卡住，之後 pointerup／touchend／click 再 resume 才解鎖，解鎖後才拿掉監聽', async () => {
     const fake = createFakeAudio({ hangFirstResumes: 1 });
     const listeners = {};
@@ -204,7 +206,9 @@ describe('音樂模組：事件音效與換曲（模擬已互動）', () => {
     for (const fn of [...listeners.touchend]) fn({ type: 'touchend', target: {} });
     expect(audioSession.type).toBe('playback');
   });
+});
 
+describe('音樂模組：換曲與事件音效（模擬已互動）', () => {
   it('場景＋重播：services 探索與重播放不同的曲子，離開重播換回來；回標題放標題曲', async () => {
     const { feature, ctx, fire } = withGesture();
     fire('keydown');

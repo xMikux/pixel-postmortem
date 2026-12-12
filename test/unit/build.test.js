@@ -36,18 +36,19 @@ describe('文字編碼', () => {
   });
 });
 
-describe('發行版建置', () => {
-  let temporary = '';
-  let dist = '';
-  beforeAll(async () => {
-    temporary = mkdtempSync(join(tmpdir(), 'pixel-postmortem-build-test-'));
-    dist = join(temporary, 'dist');
-    await buildSite(dist);
-  });
-  afterAll(() => {
-    if (temporary) rmSync(temporary, { recursive: true, force: true });
-  });
+// 發行版只建置一次，下面幾個 describe 共用 dist。
+let temporary = '';
+let dist = '';
+beforeAll(async () => {
+  temporary = mkdtempSync(join(tmpdir(), 'pixel-postmortem-build-test-'));
+  dist = join(temporary, 'dist');
+  await buildSite(dist);
+});
+afterAll(() => {
+  if (temporary) rmSync(temporary, { recursive: true, force: true });
+});
 
+describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
   it('版本資料（commit、短雜湊）放進 JS bundle，不再產生 version.json', () => {
     const { commit, short } = buildVersion(fileURLToPath(new URL('../../', import.meta.url)));
     const [js] = readdirSync(join(dist, 'js'));
@@ -170,7 +171,9 @@ describe('發行版建置', () => {
       expect(await samePixels(original, bytes), name).toBe(true);
     }
   });
+});
 
+describe('發行版建置：字型、快取規則與內容合成檔', () => {
   it('CSS 與 HTML 的字型改成雜湊檔名；原檔仍在 fonts/', () => {
     const css = readdirSync(join(dist, 'css')).map((file) => read(dist, `css/${file}`)).join('\n');
     const pages = ['index.html', 'en/index.html', '404.html'].map((page) => read(dist, page));
@@ -230,7 +233,9 @@ describe('發行版建置', () => {
     // 成就的字一樣編碼過，合成檔裡也看不到明文。
     expect(text).not.toContain('謝幕');
   });
+});
 
+describe('發行版建置：入口頁面、統計與徽章', () => {
   it('原始版與發行版都保留 Simple Analytics 腳本及免費方案徽章', () => {
     const badgeUrl = 'https://www.simpleanalytics.com?utm_source=pixel-postmortem.pages.dev&amp;utm_content=badge';
     for (const dir of [source, dist]) {
@@ -339,7 +344,9 @@ describe('發行版建置', () => {
       expect(read(dir, badgeFile)).toBe(read(source, badgeFile));
     }
   });
+});
 
+describe('發行版建置：字典編碼與省略的開發資料', () => {
   it('明文字典與發行版字典的載入結果一致，成就標題與條件的明文搜尋不到', async () => {
     const index = /** @type {import('../../types/content').ContentIndex} */ (JSON.parse(read(source, 'content/index.json')));
     const [plain, encoded] = await Promise.all([source, dist].map((dir) =>
