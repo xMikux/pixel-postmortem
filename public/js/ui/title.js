@@ -243,9 +243,17 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     sheet.dismiss();
   });
   const entryButtons = /** @type {HTMLButtonElement[]} */ ([$('btn-start'), $('btn-continue')]);
+  // #loading 留在可讀區；設定、成就、角色、連結等都跟著進場鎖一起停用。
+  const controls = document.querySelectorAll('#title :is(.title-lang, .title-who, .title-actions, #about, .title-credit)');
   /** @param {boolean} busy */
-  const setBusy = (busy) => { for (const btn of entryButtons) btn.disabled = busy; };
-  const enter = entryGuard(onEnter, setBusy);
+  function setBusy(busy) {
+    for (const group of controls) group.toggleAttribute('inert', busy);
+    for (const btn of entryButtons) btn.disabled = busy;
+  }
+  const enter = entryGuard(onEnter, (busy) => {
+    if (busy) setBusy(true);
+    else show(); // 進場出錯，即使已藏起標題也要恢復。
+  });
   $('btn-start').addEventListener('click', () => void enter(true));
   $('btn-continue').addEventListener('click', () => void enter(false));
 

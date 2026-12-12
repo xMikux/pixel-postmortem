@@ -209,7 +209,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       lastFrame = performance.now();
       scheduleFrame();
     }
-    canvas.focus?.();
+    if (!sheet.isOpen) canvas.focus({ preventScroll: true });
     // 功能模組有東西要先給玩家看（例如小龍的專屬卡），就不播場景的進場對話
     if (!features.emit('onReady')) ctx.maybeEnterLines();
   }

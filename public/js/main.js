@@ -97,8 +97,14 @@ async function boot() {
     const sprites = await spritesPromise;
     $('loading').textContent = '';
     $('title').hidden = true;
-    $('app').hidden = false;
-    await game.intro({ fresh, sprites }); // 開場動畫掛鉤：沒有模組接手就直接進遊戲
+    const app = $('app');
+    app.inert = true;
+    app.hidden = false;
+    try {
+      await game.intro({ fresh, sprites }); // 開場交還控制權時解除背景鎖
+    } finally {
+      app.inert = false;
+    }
     game.start(sprites, store.get());
   }
 
