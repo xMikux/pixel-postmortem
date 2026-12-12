@@ -477,7 +477,8 @@ export function achBody(ctx, a) {
  * 一個成就的格子。左邊是方形成就圖（achicons.js）：解開的彩色，沒解開的灰階＋變暗，標題是 ？？？ 的用問號圖。
  * 沒解開的：標題 ？？？；有登記進度就顯示進度條，有 room 就顯示房間當線索（不說在哪個位置）。
  * hide：一般玩家看小龍區塊，沒解開的只給 ？？？。group：面板的分組 id（框的底色）。
- * @param {Ctx} ctx @param {any} a @param {boolean} got @param {boolean} [hide] @param {string} [group]
+ * @param {Ctx} ctx @param {import('../../../../types/content').AchievementsData['achievements'][number]} a
+ * @param {boolean} got @param {boolean} [hide] @param {string} [group]
  */
 function achItem(ctx, a, got, hide = false, group = undefined) {
   const t = ctx.t;
@@ -506,11 +507,12 @@ function achItem(ctx, a, got, hide = false, group = undefined) {
   if (clue) {
     text.append(el('p', 'ach-clue', clue));
     box.dataset.room = '*';
-    return box;
+  } else {
+    const scene = typeof a.room === 'string' ? ctx.content?.scenes?.[a.room] : null;
+    text.append(el('p', 'ach-clue', t('collection.clue', { room: scene ? t(scene.name) : t('collection.anyRoom') })));
+    box.dataset.room = scene ? a.room ?? '*' : '*';
   }
-  const scene = typeof a.room === 'string' ? ctx.content?.scenes?.[a.room] : null;
-  text.append(el('p', 'ach-clue', t('collection.clue', { room: scene ? t(scene.name) : t('collection.anyRoom') })));
-  box.dataset.room = scene ? a.room : '*';
+  if (a.once) text.append(el('p', 'ach-once', t('ach.once')));
   return box;
 }
 

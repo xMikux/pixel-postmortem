@@ -61,7 +61,7 @@
     "wrong": "\"{card}\" doesn't match \"{title}.\"",
     "wrongNone": "NextChat was the entry point. The report doesn't count it as a root cause: the platform exists to run users' code, so when a workload is compromised, it's the platform's job to limit what the attacker can reach.",
     "otherHint": "This card sounds more like: {title}.",
-    "noPenalty": "No penalty for a wrong card. Try another one.",
+    "noPenalty": "A wrong card costs no points. You can try again, but you can't earn \"Right the first time\" on this run.",
     "litLine": "Root cause {n}: {title}. On it: \"{card}.\"",
     "progress": "Pedestals lit: {n} / 5",
     "lockedDoor": "Still locked. It opens once all five pedestals are lit ({n} / 5 so far).",
