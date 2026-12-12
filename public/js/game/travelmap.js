@@ -264,45 +264,69 @@ export function mapScale(cssW, cssH, world) {
  */
 export function routeLayout(count, viewW) {
   const n = Math.max(1, Math.floor(count));
+  return viewW < COLUMN_BELOW ? columnLayout(n, viewW) : rowsLayout(n, viewW);
+}
+
+/** 窄螢幕：路線排成直的。 @param {number} n 幾站（至少 1） @param {number} viewW */
+function columnLayout(n, viewW) {
+  const c = COLUMN;
   /** @type {[number, number][]} */
   const points = [];
   /** @type {[[number, number], [number, number]][]} */
   const links = [];
-  if (viewW < COLUMN_BELOW) {
-    const c = COLUMN;
-    for (let i = 0; i < n; i++) points.push([c.x + (i % 2 ? c.sway : 0), c.top + i * c.step]);
-    for (let i = 0; i + 1 < n; i++) {
-      const [a, b] = [points[i], points[i + 1]];
-      const dy = (b[1] - a[1]) / 2;
-      links.push([[a[0], a[1] + dy], [b[0], b[1] - dy]]);
-    }
-    return {
-      mode: /** @type {'column' | 'rows'} */ ('column'), points, links, cols: 1, rows: n,
-      w: viewW, h: c.top + (n - 1) * c.step + c.bottom,
-      label: { dx: c.labelDx, dy: 0, w: Math.max(60, Math.floor(viewW - c.x - c.labelDx - c.right)) },
-      // 站左右錯開，站名還是對齊同一條線
-      shifts: points.map((_, i) => (i % 2 ? -c.sway : 0)),
-    };
+  for (let i = 0; i < n; i++) points.push([c.x + (i % 2 ? c.sway : 0), c.top + i * c.step]);
+  for (let i = 0; i + 1 < n; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    const dy = (b[1] - a[1]) / 2;
+    links.push([[a[0], a[1] + dy], [b[0], b[1] - dy]]);
   }
+  return {
+    mode: /** @type {'column' | 'rows'} */ ('column'), points, links, cols: 1, rows: n,
+    w: viewW, h: c.top + (n - 1) * c.step + c.bottom,
+    label: { dx: c.labelDx, dy: 0, w: Math.max(60, Math.floor(viewW - c.x - c.labelDx - c.right)) },
+    // 站左右錯開，站名還是對齊同一條線
+    shifts: points.map((_, i) => (i % 2 ? -c.sway : 0)),
+  };
+}
+
+/**
+ * 寬螢幕的第 i 站：位置與站名往旁邊挪多少。
+ * 折返處的兩站：路線從外側繞過去，站名往內側挪一點才不會被線壓到。
+ * @param {number} i @param {number} n @param {number} cols @param {number} x0 @param {number} stepX
+ * @returns {{ point: [number, number], shift: number }}
+ */
+function rowStation(i, n, cols, x0, stepX) {
+  const r = ROWS;
+  const row = Math.floor(i / cols);
+  const j = i % cols;
+  const col = row % 2 ? cols - 1 - j : j;
+  const point = /** @type {[number, number]} */ ([Math.round(x0 + col * stepX), r.top + row * r.rowStep + (j % 2 ? r.sway : -r.sway)]);
+  const turnBelow = j === cols - 1 && i + 1 < n;
+  const turnAbove = j === 0 && row > 0;
+  if (cols <= 1 || !(turnBelow || turnAbove)) return { point, shift: 0 };
+  const rightSide = turnBelow ? row % 2 === 0 : row % 2 === 1;
+  return { point, shift: rightSide ? -r.turnShift : r.turnShift };
+}
+
+/** 寬螢幕：橫的一排一排走，到底就折回來。 @param {number} n 幾站（至少 1） @param {number} viewW */
+function rowsLayout(n, viewW) {
   const r = ROWS;
   const fit = Math.floor((viewW - 2 * r.marginX) / r.minStep) + 1;
   const cols = Math.max(1, Math.min(n, r.maxCols, Math.max(2, fit)));
   const stepX = cols > 1 ? Math.min(r.maxStep, (viewW - 2 * r.marginX) / (cols - 1)) : 0;
   const x0 = (viewW - stepX * (cols - 1)) / 2;
   const rowCount = Math.ceil(n / cols);
+  /** @type {[number, number][]} */
+  const points = [];
   /** @type {number[]} */
   const shifts = [];
   for (let i = 0; i < n; i++) {
-    const row = Math.floor(i / cols);
-    const j = i % cols;
-    const col = row % 2 ? cols - 1 - j : j;
-    points.push([Math.round(x0 + col * stepX), r.top + row * r.rowStep + (j % 2 ? r.sway : -r.sway)]);
-    // 折返處的兩站：路線從外側繞過去，站名往內側挪一點才不會被線壓到
-    const turnBelow = j === cols - 1 && i + 1 < n;
-    const turnAbove = j === 0 && row > 0;
-    const rightSide = turnBelow ? row % 2 === 0 : row % 2 === 1;
-    shifts.push(cols > 1 && (turnBelow || turnAbove) ? (rightSide ? -r.turnShift : r.turnShift) : 0);
+    const { point, shift } = rowStation(i, n, cols, x0, stepX);
+    points.push(point);
+    shifts.push(shift);
   }
+  /** @type {[[number, number], [number, number]][]} */
+  const links = [];
   for (let i = 0; i + 1 < n; i++) {
     const [a, b] = [points[i], points[i + 1]];
     if ((i + 1) % cols === 0) {

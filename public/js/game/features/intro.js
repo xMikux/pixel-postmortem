@@ -223,6 +223,54 @@ function drawFrame(g, facesG, scene, f, { ctx, mode, elapsed, kind, reduced }) {
 }
 
 /**
+ * 建開場這一層（背景、暗幕、畫布、閃光、給螢幕閱讀器的字、跳過的提示），加到 body 上。
+ * @param {Ctx} ctx @param {'full' | 'short'} mode @param {string} sceneId 背景用哪個場景
+ * @param {{ title: string, subtitle: string, start: string }} text
+ */
+function buildLayer(ctx, mode, sceneId, text) {
+  const t = ctx.t;
+  const layer = document.createElement('div');
+  layer.id = 'intro';
+  layer.dataset.mode = mode;
+  const bg = document.createElement('img');
+  bg.className = 'intro-bg';
+  bg.alt = '';
+  bg.src = introBackground(ctx.content, sceneId); // 「繼續」時是存檔所在場景的背景，不是固定的大廳
+  const shade = document.createElement('div');
+  shade.className = 'intro-shade';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'intro-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const flash = document.createElement('div');
+  flash.className = 'intro-flash';
+  const spoken = document.createElement('p');
+  spoken.className = 'sr-only';
+  spoken.textContent = t('intro.spoken', { title: text.title.replace('\n', ' '), subtitle: text.subtitle, start: text.start });
+  const skipBtn = document.createElement('button');
+  skipBtn.type = 'button';
+  skipBtn.className = 'intro-skip';
+  skipBtn.textContent = t(coarse() ? 'intro.skipTouch' : 'intro.skipKeys');
+  layer.append(bg, shade, canvas, flash, spoken, skipBtn);
+  document.body.append(layer);
+  return { layer, shade, canvas, flash, skipBtn };
+}
+
+/**
+ * 這一層上的點擊不往外傳：遊戲在按下跳過的同一刻就開始了，別的功能掛在 document 上的監聽不該收到這一下。
+ * 點一下就是跳過。
+ * @param {HTMLElement} layer @param {() => void} skip
+ */
+function guardPointer(layer, skip) {
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) {
+    layer.addEventListener(type, (event) => event.stopPropagation());
+  }
+  layer.addEventListener('click', (event) => {
+    event.stopPropagation();
+    skip();
+  });
+}
+
+/**
  * 播一場開場。回傳的 Promise 在「開始淡出」的那一刻結束（遊戲在淡出的畫面底下開始），不是等畫面完全消失。
  * @param {Ctx} ctx @param {'full' | 'short'} mode @param {SaveData} save
  */
@@ -239,30 +287,7 @@ function play(ctx, mode, save) {
       start: mode === 'short' ? t('intro.resume', { room: t(`scene.${sceneId}.name`) }) : t('intro.start'),
     };
 
-    const layer = document.createElement('div');
-    layer.id = 'intro';
-    layer.dataset.mode = mode;
-    const bg = document.createElement('img');
-    bg.className = 'intro-bg';
-    bg.alt = '';
-    bg.src = introBackground(ctx.content, sceneId); // 「繼續」時是存檔所在場景的背景，不是固定的大廳
-    const shade = document.createElement('div');
-    shade.className = 'intro-shade';
-    const canvas = document.createElement('canvas');
-    canvas.className = 'intro-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    const flash = document.createElement('div');
-    flash.className = 'intro-flash';
-    const spoken = document.createElement('p');
-    spoken.className = 'sr-only';
-    spoken.textContent = t('intro.spoken', { title: text.title.replace('\n', ' '), subtitle: text.subtitle, start: text.start });
-    const skipBtn = document.createElement('button');
-    skipBtn.type = 'button';
-    skipBtn.className = 'intro-skip';
-    skipBtn.textContent = t(coarse() ? 'intro.skipTouch' : 'intro.skipKeys');
-    layer.append(bg, shade, canvas, flash, spoken, skipBtn);
-    document.body.append(layer);
-
+    const { layer, shade, canvas, flash, skipBtn } = buildLayer(ctx, mode, sceneId, text);
     const g = /** @type {CanvasRenderingContext2D | null} */ (canvas.getContext('2d'));
     const faces = document.createElement('canvas');
     const facesG = /** @type {CanvasRenderingContext2D | null} */ (faces.getContext('2d'));
@@ -378,14 +403,7 @@ function play(ctx, mode, save) {
     music = startMusic(mode, startAt, mode === 'short' ? SHORT.end : (/** @type {ReturnType<typeof buildScene> | null} */ (scene)?.timeline.end ?? 0));
     addEventListener('resize', rebuild);
     addEventListener('keydown', onKey, true);
-    // 這一層上的點擊不往外傳：遊戲在按下跳過的同一刻就開始了，別的功能掛在 document 上的監聽不該收到這一下
-    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) {
-      layer.addEventListener(type, (event) => event.stopPropagation());
-    }
-    layer.addEventListener('click', (event) => {
-      event.stopPropagation();
-      skip();
-    });
+    guardPointer(layer, skip);
     skipBtn.focus({ preventScroll: true });
     tick();
   });

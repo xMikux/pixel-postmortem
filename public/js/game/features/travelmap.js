@@ -252,6 +252,204 @@ export function createTravelMusic(timeline, started, cues = musicCues) {
 }
 
 /**
+ * 一場過場不會變的東西：畫在哪、這次的路線與時間表。
+ * @typedef {{
+ *   ctx: Ctx, view: ReturnType<typeof build>, g: CanvasRenderingContext2D, plan: ReturnType<typeof travelPlan>,
+ *   states: ReturnType<typeof stationStates>, still: boolean, config: ReturnType<typeof travelConfig>, route: string[],
+ *   timeline: ReturnType<typeof travelTimeline> | ReturnType<typeof stillTimeline>,
+ * }} MapScene
+ */
+/**
+ * 一場過場播的時候會變的東西。geo：跟視窗大小有關的東西，視窗變了就重算。
+ * @typedef {{ geo: any, labelNodes: HTMLElement[], facingRight: boolean, arrivedShown: boolean }} MapStage
+ */
+
+/**
+ * 名牌與標題的字。
+ * @param {MapScene} scene @param {{ from: string, to: string }} info
+ */
+function fillView({ ctx, view, plan, states, still, config }, info) {
+  const { content, t } = ctx;
+  const target = content.scenes[info.to];
+  const chapterKey = `ui.chapter.${states[plan.toIndex].chapter}`;
+  view.chapter.textContent = ctx.i18n.has(chapterKey) ? t(chapterKey) : '';
+  view.chapter.hidden = !view.chapter.textContent;
+  const skipHint = still ? t(coarse() ? 'travelmap.continueHintTouch' : 'travelmap.continueHint') : t('travelmap.skipHint');
+  view.skip.textContent = `${t(still ? 'travelmap.continue' : 'travelmap.skip')} ▸`;
+  view.skip.title = skipHint;
+  view.skip.setAttribute('aria-label', skipHint);
+  view.station.textContent = plan.toIndex === 0 ? t('travelmap.start') : t('travelmap.station', { n: plan.toIndex });
+  view.go.textContent = t('travelmap.go');
+  view.title.textContent = t(target.name);
+  const lineKey = config.lines?.[info.to];
+  view.line.textContent = lineKey ? t(lineKey) : '';
+  view.line.hidden = !lineKey;
+  view.plate.classList.remove('is-found', 'is-arrived');
+  view.root.classList.toggle('is-still', still);
+  // 靜止的地圖卡：名牌多寫「從哪裡出發」與「怎麼繼續」，進度條（會動）收起來
+  view.from.textContent = still ? t('travelmap.from', { room: t(content.scenes[info.from].name) }) : '';
+  view.from.hidden = !still;
+  view.hint.textContent = still ? skipHint : '';
+  view.hint.hidden = !still;
+  view.bar.hidden = still;
+  paintThumb(view.thumb, ctx.sprites, target.bg, info.to === PLAZA && !festivalLit(ctx.game.inspected));
+}
+
+/**
+ * 照視窗大小排版：畫布大小、每一站的站名，以及鏡頭要用的東西（寫進 stage.geo）。
+ * @param {MapScene} scene @param {MapStage} stage
+ */
+function mountMap({ ctx, view, plan, states, still, config, route }, stage) {
+  const t = ctx.t;
+  const cssW = innerWidth;
+  const cssH = innerHeight;
+  const scale = mapScale(cssW, cssH, ctx.world);
+  const dpr = globalThis.devicePixelRatio || 1;
+  const layout = routeLayout(route.length, cssW / scale);
+  view.root.style.setProperty('--u', `${scale}px`);
+  view.root.style.setProperty('--n', String(scale));
+  view.root.classList.toggle('is-column', layout.mode === 'column');
+  view.root.classList.toggle('is-rows', layout.mode === 'rows');
+  view.canvas.style.width = `${cssW}px`;
+  view.canvas.style.height = `${cssH}px`;
+  view.canvas.width = Math.round(cssW * dpr);
+  view.canvas.height = Math.round(cssH * dpr);
+
+  view.labels.replaceChildren();
+  stage.labelNodes = states.map((state, i) => {
+    const [x, y] = layout.points[i];
+    const label = el('div', `tm-label${state.open ? ' is-open' : ''}${state.visited ? ' is-lit' : ''}${state.target ? ' is-target' : ''}`);
+    label.style.left = `${(x + layout.label.dx + layout.shifts[i]) * scale}px`;
+    label.style.top = `${(y + layout.label.dy) * scale}px`;
+    label.style.width = `${layout.label.w * scale}px`;
+    const tags = el('span', 'tm-tags');
+    const chapKey = `ui.chapter.${state.chapter}`;
+    if (state.chapterStart && ctx.i18n.has(chapKey)) tags.append(el('span', 'tm-chap', t(chapKey)));
+    // 靜止的地圖卡：起點與終點各掛一個小牌子
+    if (still && i === plan.fromIndex) tags.append(el('span', 'tm-mark is-from', t('travelmap.markFrom')));
+    if (still && i === plan.toIndex) tags.append(el('span', 'tm-mark is-to', t('travelmap.markTo')));
+    if (tags.childElementCount) label.append(tags);
+    label.append(el('span', 'tm-name', t(ctx.content.scenes[state.room].name)));
+    const noteKey = stationNote(config, state.room, ctx.game.cards);
+    if (noteKey && state.open) label.append(el('small', 'tm-note', t(noteKey)));
+    view.labels.append(label);
+    return label;
+  });
+  if (stage.arrivedShown) stage.labelNodes[plan.toIndex]?.classList.add('is-arrived');
+
+  // 上面的標題列與下面的名牌蓋住多少，鏡頭要避開
+  const top = view.head.getBoundingClientRect().bottom / scale;
+  const bottom = (cssH - view.plate.getBoundingClientRect().top) / scale;
+  const mapView = { w: cssW / scale, h: cssH / scale, top, bottom };
+  stage.geo = {
+    scale, dpr, cssW, cssH, layout, track: routeTrack(layout), view: mapView,
+    // 靜止的地圖卡：鏡頭看的點只在這裡算一次，之後不動
+    stillFocus: still ? stillFocus(layout.points[plan.fromIndex], layout.points[plan.toIndex], mapView) : null,
+  };
+}
+
+/**
+ * 路線：去過的兩站之間與這次走過的那一段是金色。
+ * @param {MapScene} scene @param {any} geo @param {(i: number) => boolean} lit @param {ReturnType<typeof walkerAt>} walker @param {number} dir
+ */
+function drawRoute({ g, states, still }, geo, lit, walker, dir) {
+  const { track } = geo;
+  const walkedLo = Math.min(walker.from, walker.s);
+  const walkedHi = Math.max(walker.from, walker.s);
+  for (let i = 0; i + 1 < states.length; i++) {
+    const base = lit(i) && lit(i + 1) ? COLORS.gold : states[i + 1].open ? COLORS.steel : COLORS.slate;
+    // 靜止的地圖卡：這次走的那一段點得比較密（實線），跟以前走過的金色虛線分得出來
+    const trip = still && track.nodeAt[i] >= walkedLo && track.nodeAt[i + 1] <= walkedHi;
+    const gap = trip ? STILL_DOT_GAP : DOT_GAP;
+    for (let s = Math.ceil(track.nodeAt[i] / gap) * gap; s <= track.nodeAt[i + 1]; s += gap) {
+      const [x, y] = track.at(s);
+      g.fillStyle = s >= walkedLo && s <= walkedHi ? COLORS.gold : base;
+      g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+    }
+    if (trip) {
+      // 每一段一個箭頭，指出往哪邊走；放在靠出發那一側，才不會被站在終點的角色擋到
+      const [near, far] = dir > 0 ? [track.nodeAt[i], track.nodeAt[i + 1]] : [track.nodeAt[i + 1], track.nodeAt[i]];
+      const mid = near + (far - near) * CHEVRON_AT;
+      const [ax, ay] = track.at(mid - dir * 2);
+      const [bx, by] = track.at(mid + dir * 2);
+      drawChevron(g, track.at(mid), bx - ax, by - ay);
+    }
+  }
+}
+
+/**
+ * 畫一幀：底、路線、各站、角色，並把站名、透明度、進度條跟著這一幀更新。
+ * @param {MapScene} scene @param {MapStage} stage
+ * @param {ReturnType<ReturnType<typeof createRun>['frame']>} frame @param {number} now
+ */
+function drawMap(scene, stage, frame, now) {
+  const { ctx, view, g, plan, states, still, timeline } = scene;
+  const { geo } = stage;
+  const { scale, dpr, layout, track } = geo;
+  const unit = scale * dpr;
+  const walker = walkerAt(track, plan.fromIndex, plan.toIndex, frame.p);
+  const goal = layout.points[plan.toIndex];
+  /** @type {[number, number]} */
+  const focus = geo.stillFocus ?? [
+    walker.point[0] + (goal[0] - walker.point[0]) * LOOK_AHEAD,
+    walker.point[1] + (goal[1] - walker.point[1]) * LOOK_AHEAD,
+  ];
+  const cam = mapCamera(focus, layout, geo.view);
+  const offX = -Math.round(cam.camX * unit);
+  const offY = -Math.round(cam.camY * unit);
+
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.globalAlpha = 1;
+  g.fillStyle = COLORS.ink;
+  g.fillRect(0, 0, view.canvas.width, view.canvas.height);
+  g.setTransform(unit, 0, 0, unit, offX, offY);
+
+  // 底：一格一格的小點，鏡頭移動時看得出在動
+  g.fillStyle = COLORS.slate;
+  g.globalAlpha = 0.55;
+  const x0 = Math.floor(cam.camX / GRID) * GRID;
+  const y0 = Math.floor(cam.camY / GRID) * GRID;
+  for (let gy = y0; gy < cam.camY + geo.view.h + GRID; gy += GRID) {
+    for (let gx = x0 + (Math.round(gy / GRID) % 2 ? GRID / 2 : 0); gx < cam.camX + geo.view.w + GRID; gx += GRID) g.fillRect(gx, gy, 1, 1);
+  }
+  g.globalAlpha = 1;
+
+  const lit = (/** @type {number} */ i) => states[i].visited || (i === plan.toIndex && frame.arrived);
+  const dir = Math.sign(walker.to - walker.from);
+  drawRoute(scene, geo, lit, walker, dir);
+  if (still) {
+    drawRing(g, layout.points[plan.fromIndex], 10, COLORS.paper);
+    drawRing(g, goal, 11, COLORS.gold);
+  }
+  states.forEach((state, i) => drawNode(g, layout.points[i], lit(i), state.open));
+  if (still) {
+    // 角色站在目的地，不跳、不換格；面向走過來的方向
+    const before = track.at(walker.to - dir * 6);
+    if (Math.abs(goal[0] - before[0]) > 0.3) stage.facingRight = goal[0] > before[0];
+    drawWalker(g, ctx, goal, { moving: false, right: stage.facingRight, now: 0, unit });
+  } else {
+    drawPulse(g, goal, frame.since, timeline.pulseMs);
+    if (!frame.arrived && Math.hypot(goal[0] - walker.point[0], goal[1] - walker.point[1]) > ARROW_HIDE) drawArrow(g, goal, now);
+
+    const ahead = track.at(walker.s + dir * 3);
+    if (Math.abs(ahead[0] - walker.point[0]) > 0.3) stage.facingRight = ahead[0] > walker.point[0];
+    drawWalker(g, ctx, walker.point, { moving: frame.p > 0 && frame.p < 1, right: stage.facingRight, now, unit });
+  }
+
+  view.labels.style.transform = `translate(${offX / dpr}px, ${offY / dpr}px)`;
+  view.root.style.opacity = String(frame.alpha);
+  if (!still) view.fill.style.transform = `scaleX(${frame.progress})`;
+  // 靜止的地圖卡一出現就是「抵達」的樣子（小圖彩色、站名金色），中途不換樣子
+  if ((frame.arrived || still) && !stage.arrivedShown) {
+    stage.arrivedShown = true;
+    stage.labelNodes[plan.toIndex]?.classList.add('is-arrived');
+    view.plate.classList.add('is-found', 'is-arrived');
+    view.go.textContent = ctx.t('travelmap.arrived');
+  }
+}
+
+/**
  * 播一次走地圖過場；播完（或被跳過）才 resolve。出錯時馬上結束，核心會補做換場景。
  * @param {Ctx} ctx @param {{ from: string, to: string }} info @param {ReturnType<typeof travelPlan>} plan
  * @param {Set<string>} visited @param {() => void} swap
@@ -260,7 +458,6 @@ export function createTravelMusic(timeline, started, cues = musicCues) {
 function play(ctx, info, plan, visited, swap) {
   return new Promise((resolve) => {
     const { content } = ctx;
-    const t = ctx.t;
     const config = travelConfig(content);
     const still = plan.still;
     const playMode = /** @type {'quick' | 'full'} */ (plan.mode);
@@ -270,182 +467,15 @@ function play(ctx, info, plan, visited, swap) {
     const states = stationStates(content, { visited, cards: ctx.game.cards, to: info.to });
     const view = (ui ??= build());
     const g = /** @type {CanvasRenderingContext2D} */ (view.canvas.getContext('2d'));
-    const target = content.scenes[info.to];
+    /** @type {MapScene} */
+    const scene = { ctx, view, g, plan, states, still, config, route, timeline };
+    /** @type {MapStage} */
+    const stage = { geo: null, labelNodes: [], facingRight: plan.toIndex > plan.fromIndex, arrivedShown: false };
     let raf = 0;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let watchdog;
     let finished = false;
-    let facingRight = plan.toIndex > plan.fromIndex;
-    let arrivedShown = false;
-    /** @type {any} 跟視窗大小有關的東西，視窗變了就重算 */
-    let geo = null;
-    /** @type {HTMLElement[]} */
-    let labelNodes = [];
-
-    // 名牌與標題的字
-    const chapterKey = `ui.chapter.${states[plan.toIndex].chapter}`;
-    view.chapter.textContent = ctx.i18n.has(chapterKey) ? t(chapterKey) : '';
-    view.chapter.hidden = !view.chapter.textContent;
-    const skipHint = still ? t(coarse() ? 'travelmap.continueHintTouch' : 'travelmap.continueHint') : t('travelmap.skipHint');
-    view.skip.textContent = `${t(still ? 'travelmap.continue' : 'travelmap.skip')} ▸`;
-    view.skip.title = skipHint;
-    view.skip.setAttribute('aria-label', skipHint);
-    view.station.textContent = plan.toIndex === 0 ? t('travelmap.start') : t('travelmap.station', { n: plan.toIndex });
-    view.go.textContent = t('travelmap.go');
-    view.title.textContent = t(target.name);
-    const lineKey = config.lines?.[info.to];
-    view.line.textContent = lineKey ? t(lineKey) : '';
-    view.line.hidden = !lineKey;
-    view.plate.classList.remove('is-found', 'is-arrived');
-    view.root.classList.toggle('is-still', still);
-    // 靜止的地圖卡：名牌多寫「從哪裡出發」與「怎麼繼續」，進度條（會動）收起來
-    view.from.textContent = still ? t('travelmap.from', { room: t(content.scenes[info.from].name) }) : '';
-    view.from.hidden = !still;
-    view.hint.textContent = still ? skipHint : '';
-    view.hint.hidden = !still;
-    view.bar.hidden = still;
-    paintThumb(view.thumb, ctx.sprites, target.bg, info.to === PLAZA && !festivalLit(ctx.game.inspected));
-
-    function mount() {
-      const cssW = innerWidth;
-      const cssH = innerHeight;
-      const scale = mapScale(cssW, cssH, ctx.world);
-      const dpr = globalThis.devicePixelRatio || 1;
-      const layout = routeLayout(route.length, cssW / scale);
-      view.root.style.setProperty('--u', `${scale}px`);
-      view.root.style.setProperty('--n', String(scale));
-      view.root.classList.toggle('is-column', layout.mode === 'column');
-      view.root.classList.toggle('is-rows', layout.mode === 'rows');
-      view.canvas.style.width = `${cssW}px`;
-      view.canvas.style.height = `${cssH}px`;
-      view.canvas.width = Math.round(cssW * dpr);
-      view.canvas.height = Math.round(cssH * dpr);
-
-      view.labels.replaceChildren();
-      labelNodes = states.map((state, i) => {
-        const [x, y] = layout.points[i];
-        const label = el('div', `tm-label${state.open ? ' is-open' : ''}${state.visited ? ' is-lit' : ''}${state.target ? ' is-target' : ''}`);
-        label.style.left = `${(x + layout.label.dx + layout.shifts[i]) * scale}px`;
-        label.style.top = `${(y + layout.label.dy) * scale}px`;
-        label.style.width = `${layout.label.w * scale}px`;
-        const tags = el('span', 'tm-tags');
-        const chapKey = `ui.chapter.${state.chapter}`;
-        if (state.chapterStart && ctx.i18n.has(chapKey)) tags.append(el('span', 'tm-chap', t(chapKey)));
-        // 靜止的地圖卡：起點與終點各掛一個小牌子
-        if (still && i === plan.fromIndex) tags.append(el('span', 'tm-mark is-from', t('travelmap.markFrom')));
-        if (still && i === plan.toIndex) tags.append(el('span', 'tm-mark is-to', t('travelmap.markTo')));
-        if (tags.childElementCount) label.append(tags);
-        label.append(el('span', 'tm-name', t(content.scenes[state.room].name)));
-        const noteKey = stationNote(config, state.room, ctx.game.cards);
-        if (noteKey && state.open) label.append(el('small', 'tm-note', t(noteKey)));
-        view.labels.append(label);
-        return label;
-      });
-      if (arrivedShown) labelNodes[plan.toIndex]?.classList.add('is-arrived');
-
-      // 上面的標題列與下面的名牌蓋住多少，鏡頭要避開
-      const top = view.head.getBoundingClientRect().bottom / scale;
-      const bottom = (cssH - view.plate.getBoundingClientRect().top) / scale;
-      const mapView = { w: cssW / scale, h: cssH / scale, top, bottom };
-      geo = {
-        scale, dpr, cssW, cssH, layout, track: routeTrack(layout), view: mapView,
-        // 靜止的地圖卡：鏡頭看的點只在這裡算一次，之後不動
-        stillFocus: still ? stillFocus(layout.points[plan.fromIndex], layout.points[plan.toIndex], mapView) : null,
-      };
-    }
-
-    /** @param {(i: number) => boolean} lit @param {ReturnType<typeof walkerAt>} walker @param {number} dir */
-    function drawRoute(lit, walker, dir) {
-      // 路線：去過的兩站之間與這次走過的那一段是金色
-      const { track } = geo;
-      const walkedLo = Math.min(walker.from, walker.s);
-      const walkedHi = Math.max(walker.from, walker.s);
-      for (let i = 0; i + 1 < states.length; i++) {
-        const base = lit(i) && lit(i + 1) ? COLORS.gold : states[i + 1].open ? COLORS.steel : COLORS.slate;
-        // 靜止的地圖卡：這次走的那一段點得比較密（實線），跟以前走過的金色虛線分得出來
-        const trip = still && track.nodeAt[i] >= walkedLo && track.nodeAt[i + 1] <= walkedHi;
-        const gap = trip ? STILL_DOT_GAP : DOT_GAP;
-        for (let s = Math.ceil(track.nodeAt[i] / gap) * gap; s <= track.nodeAt[i + 1]; s += gap) {
-          const [x, y] = track.at(s);
-          g.fillStyle = s >= walkedLo && s <= walkedHi ? COLORS.gold : base;
-          g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-        }
-        if (trip) {
-          // 每一段一個箭頭，指出往哪邊走；放在靠出發那一側，才不會被站在終點的角色擋到
-          const [near, far] = dir > 0 ? [track.nodeAt[i], track.nodeAt[i + 1]] : [track.nodeAt[i + 1], track.nodeAt[i]];
-          const mid = near + (far - near) * CHEVRON_AT;
-          const [ax, ay] = track.at(mid - dir * 2);
-          const [bx, by] = track.at(mid + dir * 2);
-          drawChevron(g, track.at(mid), bx - ax, by - ay);
-        }
-      }
-    }
-
-    /** @param {ReturnType<typeof run.frame>} frame @param {number} now */
-    function draw(frame, now) {
-      const { scale, dpr, layout, track } = geo;
-      const unit = scale * dpr;
-      const walker = walkerAt(track, plan.fromIndex, plan.toIndex, frame.p);
-      const goal = layout.points[plan.toIndex];
-      /** @type {[number, number]} */
-      const focus = geo.stillFocus ?? [
-        walker.point[0] + (goal[0] - walker.point[0]) * LOOK_AHEAD,
-        walker.point[1] + (goal[1] - walker.point[1]) * LOOK_AHEAD,
-      ];
-      const cam = mapCamera(focus, layout, geo.view);
-      const offX = -Math.round(cam.camX * unit);
-      const offY = -Math.round(cam.camY * unit);
-
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.imageSmoothingEnabled = false;
-      g.globalAlpha = 1;
-      g.fillStyle = COLORS.ink;
-      g.fillRect(0, 0, view.canvas.width, view.canvas.height);
-      g.setTransform(unit, 0, 0, unit, offX, offY);
-
-      // 底：一格一格的小點，鏡頭移動時看得出在動
-      g.fillStyle = COLORS.slate;
-      g.globalAlpha = 0.55;
-      const x0 = Math.floor(cam.camX / GRID) * GRID;
-      const y0 = Math.floor(cam.camY / GRID) * GRID;
-      for (let gy = y0; gy < cam.camY + geo.view.h + GRID; gy += GRID) {
-        for (let gx = x0 + (Math.round(gy / GRID) % 2 ? GRID / 2 : 0); gx < cam.camX + geo.view.w + GRID; gx += GRID) g.fillRect(gx, gy, 1, 1);
-      }
-      g.globalAlpha = 1;
-
-      const lit = (/** @type {number} */ i) => states[i].visited || (i === plan.toIndex && frame.arrived);
-      const dir = Math.sign(walker.to - walker.from);
-      drawRoute(lit, walker, dir);
-      if (still) {
-        drawRing(g, layout.points[plan.fromIndex], 10, COLORS.paper);
-        drawRing(g, goal, 11, COLORS.gold);
-      }
-      states.forEach((state, i) => drawNode(g, layout.points[i], lit(i), state.open));
-      if (still) {
-        // 角色站在目的地，不跳、不換格；面向走過來的方向
-        const before = track.at(walker.to - dir * 6);
-        if (Math.abs(goal[0] - before[0]) > 0.3) facingRight = goal[0] > before[0];
-        drawWalker(g, ctx, goal, { moving: false, right: facingRight, now: 0, unit });
-      } else {
-        drawPulse(g, goal, frame.since, timeline.pulseMs);
-        if (!frame.arrived && Math.hypot(goal[0] - walker.point[0], goal[1] - walker.point[1]) > ARROW_HIDE) drawArrow(g, goal, now);
-
-        const ahead = track.at(walker.s + dir * 3);
-        if (Math.abs(ahead[0] - walker.point[0]) > 0.3) facingRight = ahead[0] > walker.point[0];
-        drawWalker(g, ctx, walker.point, { moving: frame.p > 0 && frame.p < 1, right: facingRight, now, unit });
-      }
-
-      view.labels.style.transform = `translate(${offX / dpr}px, ${offY / dpr}px)`;
-      view.root.style.opacity = String(frame.alpha);
-      if (!still) view.fill.style.transform = `scaleX(${frame.progress})`;
-      // 靜止的地圖卡一出現就是「抵達」的樣子（小圖彩色、站名金色），中途不換樣子
-      if ((frame.arrived || still) && !arrivedShown) {
-        arrivedShown = true;
-        labelNodes[plan.toIndex]?.classList.add('is-arrived');
-        view.plate.classList.add('is-found', 'is-arrived');
-        view.go.textContent = t('travelmap.arrived');
-      }
-    }
+    fillView(scene, info);
 
     function finish() {
       if (finished) return;
@@ -490,7 +520,7 @@ function play(ctx, info, plan, visited, swap) {
     }
     function onSkipClick() { skip(); }
     function onResize() {
-      try { mount(); } catch (error) { console.error('travelmap', error); finish(); }
+      try { mountMap(scene, stage); } catch (error) { console.error('travelmap', error); finish(); }
     }
 
     /** @param {number} now */
@@ -499,7 +529,7 @@ function play(ctx, info, plan, visited, swap) {
       try {
         const frame = run.frame(now - started);
         music?.update(now - started);
-        draw(frame, now);
+        drawMap(scene, stage, frame, now);
         if (frame.done) {
           finish();
           return;
@@ -515,7 +545,7 @@ function play(ctx, info, plan, visited, swap) {
     try {
       view.root.style.opacity = '0';
       view.root.hidden = false;
-      mount();
+      mountMap(scene, stage);
       music = createTravelMusic(timeline, started);
       active = { mode: plan.mode, still, from: info.from, to: info.to, skip, skipped: () => run.skipped };
       addEventListener('keydown', onKey, true);
