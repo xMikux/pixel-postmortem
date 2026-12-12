@@ -12,7 +12,7 @@
       "l1": "The key's still in the ignition. Anyone could drive off with it."
     },
     "doorLobby": {
-      "label": "Back to Public Lobby"
+      "label": "Back to the Public Lobby"
     },
     "barrel": {
       "label": "Water Barrel",
@@ -26,13 +26,13 @@
       "l1": "It's empty."
     },
     "doorCache": {
-      "label": "To Routing Cache"
+      "label": "To the Routing Cache"
     }
   },
   "replay": {
     "services": {
       "title": "Replay: Find the way in",
-      "intro1": "This is a log fragment. Inspect it to replay what the attacker did here. You'll control their see-through shadow.",
+      "intro1": "This is a log fragment. Look at it to replay what the attacker did here. You'll control their see-through shadow.",
       "intro2": "First stop: services that users deployed themselves. The way in is an old NextChat with a known vulnerability.",
       "intro3": "Find the service you can break into, then keep hitting it until its health bar hits zero.",
       "goal": "Find the service you can break into and hit it until it's down",

@@ -85,7 +85,7 @@ describe('第四間：東京共享叢集改成兩個條件', () => {
     expect([obj.searched, obj.done, obj.cleared]).toEqual([1, undefined, undefined]);
   });
 
-  it('沒有門檻：第一個就點到目標，三下過關；名字換成「清理服務的定時任務」、不掛字牌', () => {
+  it('沒有門檻：第一個就點到目標，三下過關；名字換成「清理服務的排程工作」、不掛字牌', () => {
     const state = createReplay(d, { now: 0, rng: seededRng(3) });
     const target = state.objects.find((o) => o.target);
     const { events } = tap(state, target.id, 0, 3);

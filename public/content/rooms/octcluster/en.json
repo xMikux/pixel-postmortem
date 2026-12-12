@@ -37,7 +37,7 @@
       "caught": "Caught by the scan. Back to the entrance.",
       "outro1": "The node has joined Zeabur's internal network, and the network rules let nodes like it reach the platform database.",
       "float": {
-        "needs": "Needs the network admin credential",
+        "needs": "Needs the internal network admin credential",
         "busy": "Still reading. Try another region.",
         "done": "Done. Head for the internal node.",
         "read1": "Reading n8n",

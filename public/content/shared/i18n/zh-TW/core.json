@@ -19,7 +19,7 @@
     "source": "原始碼（GitHub）",
     "aboutTitle": "關於這個遊戲",
     "aboutBody": "非官方作品，內容依公開資料整理。",
-    "aboutAnalytics": "本網站使用 Simple Analytics 統計流量、裝置與載入速度概況，以及匿名遊玩事件，例如解開哪間房、找到哪些彩蛋。統計不使用 Cookie、不記錄 IP，也不包含暱稱或個人資料；瀏覽器開啟『不要追蹤』時仍會計入匿名統計。不想送出遊玩事件，可在設定關閉「匿名統計」。",
+    "aboutAnalytics": "本網站使用 Simple Analytics 統計流量、裝置與載入速度概況，以及匿名遊玩事件，例如解開哪間房、找到哪些彩蛋。統計不使用 Cookie、不記錄 IP，也不包含暱稱或個人資料；瀏覽器開啟「不要追蹤」時仍會計入匿名統計。不想送出遊玩事件，可在設定關閉「匿名統計」。",
     "aboutVersion": "版本 {short}",
     "aboutVersionDated": "版本 {short} · {date}",
     "character": "選角色",

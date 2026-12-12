@@ -15,8 +15,8 @@ A single-player pixel RPG based on real security incidents that Zeabur disclosed
 - **Replays**: every room has a log fragment. Examine it and the replay starts: you control the attacker's translucent shadow and play through that part of the incident, such as taking down a service, trying keys, digging through settings, dodging scans, sending commands to regions, or downloading data. If you fail, you can retry right away with no penalty.
 - **Evidence cards**: clearing a replay earns an evidence card with two or three sentences of fact, a link to the original source, and a Wayback Machine copy. There are 18 cards, kept in your bag. Where public sources leave a gap, the card says so plainly ("not confirmed in public sources").
 - **Travel map**: moving between rooms plays a short walk across a map, so you can see where you are on the attack route.
-- **Impact and root causes**: once both intrusions are replayed, you go up to the rooftop and place evidence cards on five pedestals, one for each root cause.
-- **Your turn to defend**: now you are the head of security. Pick three of six defenses to build, then let the attacker's shadow run the same route again and see what holds.
+- **Impact & Root Causes**: once both intrusions are replayed, you go up to the rooftop and place evidence cards on five pedestals, one for each root cause.
+- **Your Turn to Defend**: now you are the security lead. Pick three of six defenses to build, then let the attacker's shadow run the same route again and see what holds.
 - **And then**: after the investigation there is an ending, plus a few corners to wander at your own pace. We'll leave those for you to find.
 
 The main story takes about 12 to 14 minutes. Exploring the other corners takes longer.
@@ -33,7 +33,7 @@ The main story takes about 12 to 14 minutes. Exploring the other corners takes l
     <td width="50%"><img src=".github/readme/replay-en.png" alt="Replay: dodging the scans (text hidden)"><br>A replay: steer the shadow out of the flashing red scan zones</td>
   </tr>
   <tr>
-    <td><img src=".github/readme/room-en.png" alt="Replay: searching internal settings (text hidden)"><br>Another room’s replay: dig through filing cabinets and terminals for clues</td>
+    <td><img src=".github/readme/room-en.png" alt="Replay: searching internal settings (text hidden)"><br>Another room's replay: dig through filing cabinets and terminals for clues</td>
     <td><img src=".github/readme/evidence-en.png" alt="Evidence cards in the bag (contents kept secret)"><br>Evidence cards: each has the facts, the original source, and a Wayback copy</td>
   </tr>
   <tr>
@@ -44,9 +44,9 @@ The main story takes about 12 to 14 minutes. Exploring the other corners takes l
 
 ## Controls
 
-- **Keyboard**: arrow keys or WASD to walk; Space or Enter to examine, talk, or go through a door. M opens the map, B opens the bag, Esc closes a panel.
-- **Mouse**: click the floor to walk there; click something to walk over and examine it.
-- **Touch**: tap the floor to walk and tap things to examine them. Dragging on the left half of the screen brings up a virtual joystick (you can turn it off in Settings). During dialogue, the button in the bottom right becomes "Next".
+- **Keyboard**: arrow keys or WASD to walk; Space or Enter to look, talk, or go through a door. M opens the map, B opens the bag, Esc closes a panel.
+- **Mouse**: click the floor to walk there; click something to walk over and look at it.
+- **Touch**: tap the floor to walk and tap things to look at them. Dragging on the left half of the screen brings up a virtual joystick (you can turn it off in Settings). During dialogue, the button in the bottom right becomes "Next."
 
 ## Background
 

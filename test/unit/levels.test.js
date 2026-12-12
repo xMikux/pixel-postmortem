@@ -110,7 +110,7 @@ describe('共享叢集查完的服務換成隨機的常見服務名', () => {
     }
   });
 
-  it('全部查完：每個沒用的服務換上不重複的名字、跳一句教學；有用的那個照舊是「清理服務的定時任務」', () => {
+  it('全部查完：每個沒用的服務換上不重複的名字、跳一句教學；有用的那個照舊是「清理服務的排程工作」', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const state = createReplay(def('cluster'), { now: 0, rng: seededRng(seed) });
       const decoys = state.objects.filter((o) => !o.target);

@@ -371,7 +371,7 @@ describe('製作者投入：兩個階段都算，兩個版本各自的時間＝A
       expect(note).toMatch(lang === 'en' ? /estimate/i : /推算/);
       expect(note).toMatch(lang === 'en' ? /two hours/ : /兩小時/);
       expect(note).toMatch(lang === 'en' ? /15 minutes/ : /15 分鐘/);
-      expect(note).toMatch(lang === 'en' ? /offline/ : /線下/);
+      expect(note).toMatch(lang === 'en' ? /offline/ : /離線/);
       expect(note).not.toMatch(/\/Users|\.jsonl|~\//);
     }
     // 畫面上第二屏：兩個標題、各行的字與時數、多人版註明線下時數；單人版沒有線下就不註明

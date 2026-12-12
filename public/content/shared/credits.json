@@ -289,8 +289,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "已換成自製的過關、失敗音效，現在只在開發者小房間播放。",
-        "en": "Replaced by the original clear and fail jingles; now played only in the developer room."
+        "zh-TW": "已換成自製的過關、失敗音效，現在只在開發者的小房間播放。",
+        "en": "Replaced by the original clear and fail jingles; now played only in the Developer's Den."
       }
     },
     {
@@ -329,8 +329,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "已換成自製的過關、失敗音效，現在只在開發者小房間播放。",
-        "en": "Replaced by the original clear and fail jingles; now played only in the developer room."
+        "zh-TW": "已換成自製的過關、失敗音效，現在只在開發者的小房間播放。",
+        "en": "Replaced by the original clear and fail jingles; now played only in the Developer's Den."
       }
     },
     {
@@ -339,7 +339,7 @@
       "file": "/audio/original/intro-noir.flac",
       "title": {
         "zh-TW": "開場「偵探感」",
-        "en": "Intro “Noir”"
+        "en": "Intro \"Noir\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -377,7 +377,7 @@
       "file": "/audio/original/travel-loop.wav",
       "title": {
         "zh-TW": "過場「偵探步伐」循環段",
-        "en": "Travel “Detective Steps” (loop)"
+        "en": "Travel \"Detective Steps\" (loop)"
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -396,7 +396,7 @@
       "file": "/audio/original/travel-arrive.flac",
       "title": {
         "zh-TW": "過場「偵探步伐」抵達",
-        "en": "Travel “Detective Steps” (arrival)"
+        "en": "Travel \"Detective Steps\" (arrival)"
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -415,7 +415,7 @@
       "file": "/audio/original/jingle-clear.flac",
       "title": {
         "zh-TW": "過關「破案」",
-        "en": "Level clear “Solved”"
+        "en": "Stage clear \"Case Solved\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -434,7 +434,7 @@
       "file": "/audio/original/jingle-fail.flac",
       "title": {
         "zh-TW": "失敗（跟「破案」成對）",
-        "en": "Fail (pairs with “Solved”)"
+        "en": "Fail (pairs with \"Case Solved\")"
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -456,7 +456,7 @@
       ],
       "title": {
         "zh-TW": "祭典點燈 A「一對一聲鈴」",
-        "en": "Festival lighting A “A Bell per Pair”"
+        "en": "Festival lighting A \"A Bell per Pair\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -475,7 +475,7 @@
       "file": "/audio/original/reject-lantern-b.flac",
       "title": {
         "zh-TW": "祭典點燈落選 B「漫開的琶音」",
-        "en": "Festival lighting rejected candidate B “Spreading Arpeggio”"
+        "en": "Festival lighting rejected candidate B \"Spreading Arpeggio\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -484,8 +484,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者小房間的點唱機。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer’s Den jukebox."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者的小房間的點唱機。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer's Den jukebox."
       }
     },
     {
@@ -494,7 +494,7 @@
       "file": "/audio/original/reject-lantern-c.flac",
       "title": {
         "zh-TW": "祭典點燈落選 C「石燈與鐘」",
-        "en": "Festival lighting rejected candidate C “Stone Lamps and a Bell”"
+        "en": "Festival lighting rejected candidate C \"Stone Lamps and a Bell\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -503,8 +503,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者小房間的點唱機。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer’s Den jukebox."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。祭典點燈音效的落選候選，只放在開發者的小房間的點唱機。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate for the lantern lighting, only in the Developer's Den jukebox."
       }
     },
     {
@@ -512,8 +512,8 @@
       "kind": "music",
       "file": "/audio/original/devroom-candle.flac",
       "title": {
-        "zh-TW": "開發者小房間主題曲「燭光與草稿」",
-        "en": "The Developer’s Den theme “Candlelight and Drafts”"
+        "zh-TW": "開發者的小房間主題曲「燭光與草稿」",
+        "en": "The Developer's Den theme \"Candlelight and Drafts\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -532,7 +532,7 @@
       "file": "/audio/original/reject-devroom-workshop.flac",
       "title": {
         "zh-TW": "落選房間主題曲 A「深夜工作室」",
-        "en": "Rejected room theme A “Late-Night Workshop”"
+        "en": "Rejected room theme A \"Late-Night Workshop\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -541,8 +541,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -551,7 +551,7 @@
       "file": "/audio/original/reject-devroom-musicbox.flac",
       "title": {
         "zh-TW": "落選房間主題曲 B「小龍的音樂盒」",
-        "en": "Rejected room theme B “The Little Dragon’s Music Box”"
+        "en": "Rejected room theme B \"The Little Dragon's Music Box\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -560,8 +560,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -570,7 +570,7 @@
       "file": "/audio/original/reject-intro-a-investigation.flac",
       "title": {
         "zh-TW": "落選開場 A「調查開始」",
-        "en": "Rejected intro A “Investigation”"
+        "en": "Rejected intro A \"Case Opened\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -579,8 +579,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -589,7 +589,7 @@
       "file": "/audio/original/reject-intro-b-minimal.flac",
       "title": {
         "zh-TW": "落選開場 B「極簡」",
-        "en": "Rejected intro B “Minimal”"
+        "en": "Rejected intro B \"Minimal\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -598,8 +598,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -608,7 +608,7 @@
       "file": "/audio/original/reject-travel-tick.flac",
       "title": {
         "zh-TW": "落選過場「地圖滴答」",
-        "en": "Rejected travel “Map Tick”"
+        "en": "Rejected travel \"Map Ticks\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -617,8 +617,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -627,7 +627,7 @@
       "file": "/audio/original/reject-travel-hop.flac",
       "title": {
         "zh-TW": "落選過場「輕快小跑」",
-        "en": "Rejected travel “Hop”"
+        "en": "Rejected travel \"Light Trot\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -636,8 +636,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -646,7 +646,7 @@
       "file": "/audio/original/reject-clear-fanfare.flac",
       "title": {
         "zh-TW": "落選過關「號角」",
-        "en": "Rejected clear “Fanfare”"
+        "en": "Rejected clear \"Fanfare\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -655,8 +655,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
@@ -665,7 +665,7 @@
       "file": "/audio/original/reject-clear-chime.flac",
       "title": {
         "zh-TW": "落選過關「亮晶晶」",
-        "en": "Rejected clear “Chime”"
+        "en": "Rejected clear \"Sparkle\""
       },
       "author": "xMikux",
       "copyright": "xMikux",
@@ -674,8 +674,8 @@
       "modified": false,
       "changes": null,
       "note": {
-        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者小房間播放。",
-        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the developer room."
+        "zh-TW": "用 scripts/chiptune.mjs 程式合成（方波、三角波、NES 式雜訊），沒有取樣任何現成音源。落選的候選，只在開發者的小房間播放。",
+        "en": "Synthesized in code with scripts/chiptune.mjs (pulse, triangle and NES-style noise); no samples from existing recordings. A rejected candidate, played only in the Developer's Den."
       }
     },
     {
