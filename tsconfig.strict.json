@@ -136,6 +136,7 @@
     "public/js/ui/title.js",
     "public/js/game/content-bundle.js",
     "test/unit/frame.test.js",
-    "test/unit/movement.test.js"
+    "test/unit/movement.test.js",
+    "test/unit/particle-canvas.test.js"
   ]
 }

@@ -17,6 +17,11 @@ import { clamp } from './util.js';
  */
 /** 畫世界的座標轉換（世界座標 → 畫布像素）。 @typedef {(v: number) => number} Project */
 /** `ctx.world` 之中這裡用到的兩個欄位。 @typedef {{ w: number, h: number }} WorldSize */
+/**
+ * 畫氣氛粒子用的鏡頭與投影：世界座標轉畫布像素（wx、wy）、每世界像素幾個畫布像素（scale）、是不是手機那一級（phone）、
+ * 看得到的世界範圍（camX、camY、viewW、viewH），以及世界大小（world）。呼叫端每次呼叫 drawAmbient 建一個，所有粒子共用。
+ * @typedef {{ wx: Project, wy: Project, scale: number, phone: boolean, camX: number, camY: number, viewW: number, viewH: number, world: WorldSize }} AmbientView
+ */
 /** 角色的動畫記憶（`actorPose` 每幀更新）。 @typedef {{
  *   arrived: number, face: string, moving: boolean, landing: number | null,
  *   travel: number, position: Vec, positionAt: number, idleIntervals: number[], idlePeriod: number,
@@ -156,10 +161,14 @@ function updateWalk(visual, m, memory, actor, now, reduced, speed) {
 /** 互動動作會轉身面向物件、往物件撲一下的那幾種。 */
 const REACH_ACTIONS = ['open', 'toy', 'look', 'talk'];
 
+/** 動作開始到現在幾毫秒（沒有動作時是無限大）。 @param {MotionAction | undefined} act @param {number} now */
+const actionAge = (act, now) => now - (act?.at ?? -Infinity);
+
 /** @param {{ particles: MotionParticle[] }} visual @param {MotionView} m @param {ActorMemory} memory @param {MotionAction} act
- * @param {SceneObject | null | undefined} object @param {number} effectAge @param {number} now @param {boolean} reduced */
-function markActorAction(visual, m, memory, act, object, effectAge, now, reduced) {
+ * @param {SceneObject | null | undefined} object @param {number} now @param {boolean} reduced */
+function markActorAction(visual, m, memory, act, object, now, reduced) {
   if (memory.effectAt === act) return;
+  const effectAge = actionAge(act, now);
   const [x, y] = memory.position;
   memory.effectAt = act;
   if (object && REACH_ACTIONS.includes(act.action)) {
@@ -212,10 +221,14 @@ function animateAction(m, position, pose, act, effectAge, object) {
   }
 }
 
-/** @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose
- * @param {number} arrival @param {number} now @param {MotionAction | undefined} act @param {number} effectAge
- * @param {SceneObject | null | undefined} object */
-function animatePose(m, memory, pose, arrival, now, act, effectAge, object) {
+/** 剛出現時從上面落下的進度（0..1）。 @param {MotionView} m @param {ActorMemory} memory @param {number} now */
+const arrivalAt = (m, memory, now) => clamp((now - memory.arrived) / m.dropMs);
+
+/** @param {MotionView} m @param {ActorMemory} memory @param {ActorPose} pose @param {number} now
+ * @param {MotionAction | undefined} act @param {SceneObject | null | undefined} object */
+function animatePose(m, memory, pose, now, act, object) {
+  const arrival = arrivalAt(m, memory, now);
+  const effectAge = actionAge(act, now);
   const phase = memory.travel / m.stepPx % 1;
   if (pose.moving) {
     pose.lift = Math.sin(Math.PI * phase) * m.hopPx;
@@ -256,17 +269,16 @@ export function actorPose(visual, m, actor, object, now, reduced, speed) {
   const [x, y] = position;
   const moving = updateWalk(visual, m, memory, actor, now, reduced, speed);
 
-  const arrival = clamp((now - memory.arrived) / m.dropMs);
-  if (arrival === 1 && !memory.dust) {
+  if (arrivalAt(m, memory, now) === 1 && !memory.dust) {
     burst(visual, m, reduced, 'dust', x, y, now);
     memory.dust = true;
     if (!moving) memory.landing = now;
   }
 
   const act = visual.actions.get(actor.id);
-  const effectAge = now - (act?.at ?? -Infinity);
+  const effectAge = actionAge(act, now);
   const faceEffect = act && effectAge >= 0 && effectAge < m.emoteDuration;
-  if (act) markActorAction(visual, m, memory, act, object, effectAge, now, reduced);
+  if (act) markActorAction(visual, m, memory, act, object, now, reduced);
 
   const pose = restingPose(m, memory, moving, now, reduced);
   if (faceEffect) {
@@ -275,7 +287,7 @@ export function actorPose(visual, m, actor, object, now, reduced, speed) {
     const shown = faces[act.action];
     if (shown) { pose.bubble = shown; pose.bubbleAge = effectAge; }
   }
-  if (!reduced) animatePose(m, memory, pose, arrival, now, act, effectAge, object);
+  if (!reduced) animatePose(m, memory, pose, now, act, object);
   return pose;
 }
 
@@ -291,27 +303,44 @@ function rand(seed, i, salt) {
   return (h >>> 0) / 4294967296;
 }
 
-/** @param {number} x @param {number} y @param {number} reach @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH */
-const inside = (x, y, reach, camX, camY, viewW, viewH) =>
+/** @param {number} x @param {number} y @param {number} reach @param {AmbientView} view */
+const inside = (x, y, reach, { camX, camY, viewW, viewH }) =>
   x + reach >= camX && x - reach <= camX + viewW && y + reach >= camY && y - reach <= camY + viewH;
 /** @param {number} t */
 const fade = (t) => Math.min(1, Math.sin(Math.PI * t) * 3);
 const RECT = 0, CIRCLE = 1, ELLIPSE = 2, LINE = 3, ZIGZAG = 4;
 
+/** 一顆粒子畫出來的樣子：中心的世界座標 x、寬高（世界 px）、旋轉、形狀、透明度、顏色、大小、拖尾每一節往下幾 px。
+ * @typedef {{ x: number, y: number, w: number, h: number, rot: number, shape: number, alpha: number, color: string, size: number, trailDy: number }} AmbientParticle */
+
 /**
- * Paint one shape at world point (x, y); w/h are world pixels. Always exactly one paint call.
- * @param {CanvasRenderingContext2D} ctx @param {number} shape @param {number} x @param {number} y @param {number} w @param {number} h
- * @param {number} rot @param {Project} wx @param {Project} wy @param {number} scale
+ * Fill one ellipse centred on world point (x, y); w/h are world pixels.
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientView} view
+ * @param {number} x @param {number} y @param {number} w @param {number} h @param {number} rot
  */
-function paint(ctx, shape, x, y, w, h, rot, wx, wy, scale) {
+function paintEllipse(ctx, { wx, wy, scale }, x, y, w, h, rot) {
+  const px = Math.round(wx(x)), py = Math.round(wy(y));
+  ctx.beginPath();
+  ctx.ellipse(px, py, Math.max(0.5, w * scale / 2), Math.max(0.5, h * scale / 2), rot, 0, TAU);
+  ctx.fill();
+}
+
+/**
+ * Paint particle p's shape with its centre at world point (p.x, y); y differs from p.y for trail segments.
+ * Always exactly one paint call.
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientView} view @param {AmbientParticle} p @param {number} y
+ */
+function paint(ctx, view, p, y) {
+  const { x, w, h, shape } = p;
+  if (shape === CIRCLE || shape === ELLIPSE) {
+    paintEllipse(ctx, view, x, y, w, h, p.rot);
+    return;
+  }
+  const { wx, wy, scale } = view;
   const px = Math.round(wx(x)), py = Math.round(wy(y));
   if (shape === RECT) {
     const pw = Math.max(1, Math.round(w * scale)), ph = Math.max(1, Math.round(h * scale));
     ctx.fillRect(px - (pw >> 1), py - (ph >> 1), pw, ph);
-  } else if (shape === CIRCLE || shape === ELLIPSE) {
-    ctx.beginPath();
-    ctx.ellipse(px, py, Math.max(0.5, w * scale / 2), Math.max(0.5, h * scale / 2), rot, 0, TAU);
-    ctx.fill();
   } else {
     ctx.lineWidth = Math.max(1, Math.round(scale / 2));
     ctx.beginPath();
@@ -347,26 +376,26 @@ function fallingShape(kind, size, t, r4, drift, H) {
   return { w, h, shape, rot };
 }
 
-/** @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {boolean} phone @param {Project} wx @param {Project} wy @param {number} scale
- * @param {{ x: number, y: number, w: number, h: number, rot: number, shape: number, alpha: number, color: string, size: number, trailDy: number }} particle */
-function paintParticle(ctx, L, phone, wx, wy, scale, { x, y, w, h, rot, shape, alpha, color, size, trailDy }) {
+/** @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {AmbientView} view @param {AmbientParticle} p */
+function paintParticle(ctx, L, view, p) {
+  const { x, y, alpha, color, size, trailDy } = p;
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
   let draws = 0;
-  if (!phone && L.glow) {
+  if (!view.phone && L.glow) {
     ctx.globalAlpha = alpha * 0.2;
-    paint(ctx, CIRCLE, x, y, size * L.glow, size * L.glow, 0, wx, wy, scale);
+    paintEllipse(ctx, view, x, y, size * L.glow, size * L.glow, 0);
     draws++;
   }
-  if (!phone && L.trail) {
+  if (!view.phone && L.trail) {
     for (let k = L.trail; k >= 1; k--) {
       ctx.globalAlpha = alpha * 0.4 / (k + 1);
-      paint(ctx, shape, x, y + trailDy * k, w, h, rot, wx, wy, scale);
+      paint(ctx, view, p, y + trailDy * k);
       draws++;
     }
   }
   ctx.globalAlpha = alpha;
-  paint(ctx, shape, x, y, w, h, rot, wx, wy, scale);
+  paint(ctx, view, p, y);
   return draws + 1;
 }
 
@@ -433,10 +462,11 @@ function atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r
 /**
  * Draw particle i of layer L. Position is a pure function of (seed, i, now), so every device shows the
  * same field. Returns how many paint calls it made (0 when it is invisible or outside the camera).
- * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {number} seed @param {number} i @param {number} now @param {WorldSize} world
- * @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} phone @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {number} seed @param {number} i @param {number} now
+ * @param {AmbientView} view
  */
-function drawParticle(ctx, L, seed, i, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH) {
+function drawParticle(ctx, L, seed, i, now, view) {
+  const world = view.world;
   const W = world.w, H = world.h, kind = L.kind;
   const r0 = rand(seed, i, 0), r2 = rand(seed, i, 2), r3 = rand(seed, i, 3), r4 = rand(seed, i, 4);
   const period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]);
@@ -466,16 +496,16 @@ function drawParticle(ctx, L, seed, i, now, world, wx, wy, scale, phone, camX, c
     ({ x, y, w, h, shape, alpha } = effect);
   }
   if (alpha < 0.03) return 0;
-  if (!inside(x, y, Math.abs(w) + h, camX, camY, viewW, viewH)) return 0;
-  return paintParticle(ctx, L, phone, wx, wy, scale, { x, y, w, h, rot, shape, alpha, color, size, trailDy });
+  if (!inside(x, y, Math.abs(w) + h, view)) return 0;
+  return paintParticle(ctx, L, view, { x, y, w, h, rot, shape, alpha, color, size, trailDy });
 }
 
 /**
- * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {string} sceneKey @param {number} now @param {WorldSize} world
- * @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} phone @param {number} camX @param {number} camY
- * @param {number} viewW @param {number} viewH @param {number} budget
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {string} sceneKey @param {number} now
+ * @param {AmbientView} view @param {number} budget
  */
-function drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH, budget) {
+function drawFireworks(ctx, L, sceneKey, now, view, budget) {
+  const { world, wx, wy, scale } = view;
   if (!fireworksSchedules.has(sceneKey)) {
     const durations = Array.from({ length: 16 }, (_, i) => 1500 + unit(`${sceneKey}:fireworks:${i}`) * 1500);
     fireworksSchedules.set(sceneKey, { durations, cycle: durations.reduce((sum, ms) => sum + ms, 0) });
@@ -492,19 +522,19 @@ function drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX,
   ctx.globalAlpha = 1;
   if (age < 460) {
     const ry = y + world.h * 0.26 * (1 - age / 460);
-    if (!inside(x, ry, 2, camX, camY, viewW, viewH)) return 0;
+    if (!inside(x, ry, 2, view)) return 0;
     ctx.fillRect(wx(x), wy(ry), 2 * scale, 3 * scale);
     return 1;
   }
   const t = (age - 460) / 940;
   ctx.globalAlpha = 1 - t;
-  const n = (phone ? L.phoneRays : L.rays) ?? 0;
+  const n = (view.phone ? L.phoneRays : L.rays) ?? 0;
   const radius = 40 * Math.sqrt(t);
   let draws = 0;
   for (let i = 0; i < n && draws < budget; i++) {
     const angle = TAU * i / n;
     const px = x + radius * Math.cos(angle), py = y + radius * Math.sin(angle) + 22 * t * t;
-    if (!inside(px, py, 2, camX, camY, viewW, viewH)) continue;
+    if (!inside(px, py, 2, view)) continue;
     ctx.fillRect(wx(px), wy(py), 2 * scale, 2 * scale);
     draws++;
   }
@@ -513,24 +543,30 @@ function drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX,
 
 /**
  * How many particles layer L keeps alive: all of n on the big screen, about `phone` per phone viewport.
- * @param {AmbientLayer} L @param {boolean} phone @param {WorldSize} world @param {number} viewW @param {number} viewH
+ * @param {AmbientLayer} L @param {AmbientView} view
  */
-function ambientCount(L, phone, world, viewW, viewH) {
+function ambientCount(L, { phone, world, viewW, viewH }) {
   if (!phone) return L.n;
   return Math.min(L.n, Math.ceil(L.phone * world.w * world.h / Math.max(1, viewW * viewH)));
 }
 
 /**
- * Draw the scene's ambient layers whose `over` flag matches (false: under objects and players, true: above them,
+ * The ambient layers of a scene's ambient type (null when the scene has none or the type is unknown).
+ * @param {MotionConfig} m @param {string | null | undefined} type @returns {AmbientLayer[] | null | undefined}
+ */
+export function ambientLayers(m, type) {
+  return type ? m.ambient?.types?.[type] : null;
+}
+
+/**
+ * Draw the ambient layers whose `over` flag matches (false: under objects and players, true: above them,
  * still under names and labels). Stateless: positions come from hashes and `now`. On the phone tier glows and
  * trails are skipped, particles outside the camera are not drawn, and drawing stops after `budget` paint calls.
  * Returns the paint calls made (fillRect, fill or stroke).
- * @param {CanvasRenderingContext2D} ctx @param {string | null | undefined} type @param {MotionConfig} m @param {string} sceneKey @param {number} now
- * @param {WorldSize} world @param {Project} wx @param {Project} wy @param {number} scale @param {boolean} over @param {boolean} phone
- * @param {number} camX @param {number} camY @param {number} viewW @param {number} viewH @param {number} budget
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer[] | null | undefined} layers from ambientLayers
+ * @param {string} sceneKey @param {number} now @param {boolean} over @param {AmbientView} view @param {number} budget
  */
-export function drawAmbient(ctx, type, m, sceneKey, now, world, wx, wy, scale, over, phone, camX, camY, viewW, viewH, budget) {
-  const layers = type ? m.ambient?.types?.[type] : null;
+export function drawAmbient(ctx, layers, sceneKey, now, over, view, budget) {
   if (!layers || !(budget > 0)) return 0;
   const seed = hashMotion(sceneKey);
   let draws = 0;
@@ -539,13 +575,13 @@ export function drawAmbient(ctx, type, m, sceneKey, now, world, wx, wy, scale, o
     const L = layers[l];
     if (Boolean(L.over) !== over) continue;
     if (L.kind === 'fireworks') {
-      draws += drawFireworks(ctx, L, sceneKey, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH, budget - draws);
+      draws += drawFireworks(ctx, L, sceneKey, now, view, budget - draws);
       continue;
     }
-    const count = ambientCount(L, phone, world, viewW, viewH);
+    const count = ambientCount(L, view);
     const layerSeed = seed ^ Math.imul(l + 1, 0x27d4eb2f);
     for (let i = 0; i < count && draws < budget; i++) {
-      draws += drawParticle(ctx, L, layerSeed, i, now, world, wx, wy, scale, phone, camX, camY, viewW, viewH);
+      draws += drawParticle(ctx, L, layerSeed, i, now, view);
     }
   }
   ctx.restore();

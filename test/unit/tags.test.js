@@ -24,7 +24,7 @@ describe('字牌', () => {
 
   it('drawChip 以中心定位：框與字各自取整', () => {
     const { g, log } = canvasLog(800);
-    drawChip(g, 'ab', 10.3, 20.5, 10, 1, '#000', '#fff');
+    drawChip(g, 'ab', 10.3, 20.5, 10, 1, { bg: '#000', fg: '#fff' });
     expect(log.filter((call) => call[0] === 'fillRect' || call[0] === 'fillText')).toEqual([
       ['fillRect', 2, 14, 17, 14], // 字寬 12.3＋左右各 2 → 17；字 10＋上下各 2 → 14
       ['fillText', 'ab', 10, 21],

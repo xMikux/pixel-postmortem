@@ -247,7 +247,7 @@ export function draw(fx, g, pass, view) {
     draws += drawLayer(fx, g, L, viewPx);
   }
 
-  draws += drawBursts(fx, g, st.bursts, over, s, u, camX, camY);
+  draws += drawBursts(fx, g, st.bursts, over, viewPx);
   g.restore();
   return draws;
 }

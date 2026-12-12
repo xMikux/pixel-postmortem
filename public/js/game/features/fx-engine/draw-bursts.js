@@ -6,6 +6,12 @@
 import { TAU, lerp } from './pool.js';
 
 /**
+ * 畫特效粒子用的鏡頭與倍率：鏡頭左上角（世界座標）、大小的倍率 s、一個像素格幾個畫布像素 u、位置的倍率 ps（省略＝跟 s 一樣）。
+ * 呼叫端每次呼叫 drawBursts 建一個（draw.js 直接傳它的 ParticleView）。
+ * @typedef {{ camX: number, camY: number, s: number, u: number, ps?: number }} BurstView
+ */
+
+/**
  * 畫一個形狀，中心在畫布像素 (X, Y)，w、h 是畫布像素。回傳畫了幾次。
  * @param {CanvasRenderingContext2D} g @param {string} shape
  * @param {number} X @param {number} Y @param {number} w @param {number} h @param {number} u 一個像素格幾個畫布像素
@@ -44,11 +50,12 @@ export function paint(g, shape, X, Y, w, h, u) {
 /**
  * @param {Fx} fx
  * @param {CanvasRenderingContext2D} g @param {any[]} list @param {boolean | null} over null＝全部
- * @param {number} s 大小的倍率 @param {number} u 一個像素格幾個畫布像素
- * @param {number} camX @param {number} camY 鏡頭（世界座標） @param {number} [ps] 位置的倍率（預設跟 s 一樣）
+ * @param {BurstView} view
  */
-export function drawBursts(fx, g, list, over, s, u, camX, camY, ps = s) {
+export function drawBursts(fx, g, list, over, view) {
   const { st } = fx;
+  const { camX, camY, u } = view;
+  const ps = view.ps ?? view.s;
   let draws = 0;
   let additive = false;
   g.globalCompositeOperation = 'source-over';
@@ -68,26 +75,27 @@ export function drawBursts(fx, g, list, over, s, u, camX, camY, ps = s) {
     g.fillStyle = b.color;
     const X = Math.round((b.x - camX) * ps);
     const Y = Math.round((b.y - camY) * ps);
-    const size = lerp(b.size, b.size1, t);
     if (shadow && b.shape !== 'beam' && b.shape !== 'blob') {
       // 亮的地板上（九區域叢集、平台資料庫、正式資料庫）金色與白色看不清楚：右下一格先畫深色的影子
       g.fillStyle = shadow;
       g.globalAlpha = alpha * 0.55;
-      draws += burstShape(g, b, X + u, Y + u, size, t, s, u);
+      draws += burstShape(g, b, X + u, Y + u, view);
       g.fillStyle = b.color;
       g.globalAlpha = alpha;
     }
-    draws += burstShape(g, b, X, Y, size, t, s, u, alpha);
+    draws += burstShape(g, b, X, Y, view, alpha);
   }
   return draws;
 }
 
 /**
- * 畫一顆特效粒子的形狀。
- * @param {CanvasRenderingContext2D} g @param {Burst} b @param {number} X @param {number} Y @param {number} size
- * @param {number} t 0..1 這顆粒子的生命進度 @param {number} s @param {number} u @param {number} [alpha]
+ * 畫一顆特效粒子的形狀，中心在畫布像素 (X, Y)；大小照這顆粒子的生命進度從 size 變到 size1。
+ * @param {CanvasRenderingContext2D} g @param {Burst} b @param {number} X @param {number} Y
+ * @param {BurstView} view @param {number} [alpha]
  */
-function burstShape(g, b, X, Y, size, t, s, u, alpha = 1) {
+function burstShape(g, b, X, Y, { s, u }, alpha = 1) {
+  const t = b.age / b.life;
+  const size = lerp(b.size, /** @type {number} */ (b.size1), t); // 發出時 size1 已補成 size（pool.js）
   let draws = 0;
   {
     switch (b.shape) {
@@ -174,7 +182,7 @@ export function drawTop(fx, g, dpr, unit) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   // 這一層的位置是 CSS px（乘 dpr），大小是像素格（乘 unit × dpr）
   const s = unit * dpr;
-  const draws = drawBursts(fx, g, st.tops, null, s, Math.max(1, Math.round(s)), 0, 0, dpr);
+  const draws = drawBursts(fx, g, st.tops, null, { camX: 0, camY: 0, s, u: Math.max(1, Math.round(s)), ps: dpr });
   g.restore();
   return draws;
 }

@@ -78,9 +78,9 @@ export function paintTag(ctx, text, box, style = {}) {
  * 以 (cx, cy) 為中心的小字牌（畫布像素），給功能模組在場景上畫編號、狀態章這類字牌。
  * 要靠邊的先用 measureTag 量寬、自己夾好 cx 再傳進來。
  * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} cy
- * @param {number} fontPx 字的大小 @param {number} s 每世界像素幾個畫布像素 @param {string} bg @param {string} fg
+ * @param {number} fontPx 字的大小 @param {number} s 每世界像素幾個畫布像素 @param {{ bg: string, fg: string }} colors 底色與字色
  */
-export function drawChip(ctx, text, cx, cy, fontPx, s, bg, fg) {
+export function drawChip(ctx, text, cx, cy, fontPx, s, { bg, fg }) {
   const { w, h } = measureTag(ctx, text, fontPx, s);
   fillTag(ctx, text, { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }, Math.round(cx), Math.round(cy), bg, fg);
 }
