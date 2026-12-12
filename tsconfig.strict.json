@@ -124,6 +124,7 @@
     "public/js/ui/panels.js",
     "public/js/ui/sheet.js",
     "public/js/ui/title.js",
-    "public/js/game/content-bundle.js"
+    "public/js/game/content-bundle.js",
+    "test/unit/particle-canvas.test.js"
   ]
 }
