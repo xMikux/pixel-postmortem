@@ -12,17 +12,14 @@ const DIM_MS = 200;
 const LOAD_LIMIT_MS = 8000;
 
 /**
- * 可以左右翻的圖頁（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌、相框正面）。
- * @param {Ctx} ctx @param {any} exhibit
- * @param {{ sets: any[], set?: number, page?: number, dots?: boolean, hold?: boolean, extra?: (page: any) => Node[], onSpot?: (setIndex: number) => void }} opts
+ * 翻頁器的畫面（只建 DOM、不管狀態）：組名與圓點、圖、翻頁列、載入失敗的提示、說明、操作提示與「按住看前一版」。
+ * 按上一頁／下一頁呼叫 step(delta)，點圓點呼叫 pick(組的索引)。
+ * @param {Ctx} ctx @param {{ sets: any[], dots?: boolean, hold?: boolean }} opts
+ * @param {{ step: (delta: number) => void, pick: (setIndex: number) => void }} actions
  */
-export function pager(ctx, exhibit, opts) {
+function buildPagerView(ctx, opts, { step, pick }) {
   const t = ctx.t;
   const { sets } = opts;
-  let setIndex = R.clampIndex(opts.set ?? 0, sets.length);
-  let pageIndex = opts.page ?? 0;
-  let holding = false;
-
   const root = el('div', 'dr-pager');
   const dots = el('div', 'dr-dots');
   dots.setAttribute('role', 'tablist');
@@ -33,8 +30,8 @@ export function pager(ctx, exhibit, opts) {
   const textPage = el('div', 'dr-textpage');
   figure.append(picture, textPage);
   const nav = el('div', 'dr-nav');
-  const prev = button(`◀ ${t('devroom.ui.prev')}`, () => go(-1), 'plain-btn dr-prev');
-  const next = button(`${t('devroom.ui.next')} ▶`, () => go(1), 'plain-btn dr-next');
+  const prev = button(`◀ ${t('devroom.ui.prev')}`, () => step(-1), 'plain-btn dr-prev');
+  const next = button(`${t('devroom.ui.next')} ▶`, () => step(1), 'plain-btn dr-next');
   const count = el('span', 'dr-count');
   count.setAttribute('aria-live', 'polite');
   nav.append(prev, count, next);
@@ -45,7 +42,7 @@ export function pager(ctx, exhibit, opts) {
 
   if (opts.dots && sets.length > 1) {
     sets.forEach((set, i) => {
-      const dot = button('', () => { setIndex = i; pageIndex = 0; render(); }, 'dr-dot');
+      const dot = button('', () => pick(i), 'dr-dot');
       dot.setAttribute('role', 'tab');
       dot.setAttribute('aria-label', set.label ? t(set.label) : String(i + 1));
       dot.title = set.label ? t(set.label) : '';
@@ -65,6 +62,32 @@ export function pager(ctx, exhibit, opts) {
     hint.textContent = t('devroom.ui.swipe');
     root.append(hint);
   }
+  const note = el('p', 'dr-loadfail');
+  note.setAttribute('role', 'status');
+  note.hidden = true;
+  nav.after(note);
+  return { root, dots, setName, figure, picture, textPage, nav, prev, next, count, meta, holdBtn, note };
+}
+
+/**
+ * 可以左右翻的圖頁（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌、相框正面）。
+ * @param {Ctx} ctx @param {any} exhibit
+ * @param {{ sets: any[], set?: number, page?: number, dots?: boolean, hold?: boolean, extra?: (page: any) => Node[], onSpot?: (setIndex: number) => void }} opts
+ */
+export function pager(ctx, exhibit, opts) {
+  const t = ctx.t;
+  const { sets } = opts;
+  let setIndex = R.clampIndex(opts.set ?? 0, sets.length);
+  let pageIndex = opts.page ?? 0;
+  let holding = false;
+  const { root, dots, setName, figure, picture, textPage, nav, prev, next, count, meta, holdBtn, note } = buildPagerView(ctx, opts, {
+    step: (delta) => go(delta),
+    pick: (i) => {
+      setIndex = i;
+      pageIndex = 0;
+      render();
+    },
+  });
 
   const pages = () => sets[setIndex].pages;
   // setIndex／pageIndex 是「想看的頁」；shownSet／shownPage 是畫面上實際顯示的頁。新圖解碼完才讓兩者對上。
@@ -77,10 +100,6 @@ export function pager(ctx, exhibit, opts) {
   let disposed = false;
   /** 這個翻頁器所屬的面板（開好面板後由 bind() 綁定，之後不會換）。沒綁定前只寫自己的畫面。 */
   let owner = /** @type {any} */ (null);
-  const note = el('p', 'dr-loadfail');
-  note.setAttribute('role', 'status');
-  note.hidden = true;
-  nav.after(note);
 
   /** 面板還開著，而且沒被別的面板取代。 */
   function alive() {
