@@ -5,7 +5,11 @@ import { el } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { ACH, isDragon, room, S, store, stored } from './state.js';
-import { button, decodedImage, fmtDate, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
+import { button, decodedImage, fmtDate, forgetImage, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
+
+/** 等新圖超過這麼久才把舊圖調暗、超過這麼久就放棄（毫秒）。 */
+const DIM_MS = 200;
+const LOAD_LIMIT_MS = 8000;
 
 /**
  * 可以左右翻的圖頁（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌、相框正面）。
@@ -63,9 +67,32 @@ export function pager(ctx, exhibit, opts) {
   }
 
   const pages = () => sets[setIndex].pages;
-  /** 最後一次要顯示的頁：圖還在解碼時又翻頁，舊的那張解完就不換上去。 */
-  let wanted = /** @type {any} */ (null);
+  // setIndex／pageIndex 是「想看的頁」；shownSet／shownPage 是畫面上實際顯示的頁。新圖解碼完才讓兩者對上。
+  let shownSet = setIndex;
+  let shownPage = R.clampIndex(pageIndex, sets[setIndex].pages.length);
+  /** 每次換頁請求遞增，晚到的舊請求靠它丟掉。 */
+  let seq = 0;
+  let disposed = false;
+  let owner = /** @type {any} */ (null);
   let dim = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
+  let limit = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
+  const note = el('p', 'dr-loadfail');
+  note.setAttribute('role', 'status');
+  note.hidden = true;
+  nav.after(note);
+
+  /** 面板還開著，而且沒被別的面板取代。 */
+  function alive() {
+    if (disposed) return false;
+    if (S.panel && !owner) owner = S.panel;
+    return !owner || S.panel === owner;
+  }
+
+  function settle() {
+    clearTimeout(dim);
+    clearTimeout(limit);
+    figure.classList.remove('is-loading');
+  }
 
   /** 目前這組的前後各一頁先下載、解碼好。 @param {number} index */
   function warm(index) {
@@ -75,8 +102,8 @@ export function pager(ctx, exhibit, opts) {
     }
   }
 
-  /** @param {any} page */
-  function paint(page) {
+  /** 只換圖（或文字頁）。 @param {any} page */
+  function paintImage(page) {
     if (page?.img) {
       picture.hidden = false;
       textPage.hidden = true;
@@ -89,52 +116,91 @@ export function pager(ctx, exhibit, opts) {
       textPage.hidden = false;
       textPage.textContent = page ? t(page.caption) : '';
     }
-    clearTimeout(dim);
-    figure.classList.remove('is-loading');
   }
 
-  /** 換頁：新圖解碼完才換上去（舊圖留到那時候，不會閃一下空白）；第一張或文字頁直接換。 @param {number} index */
-  function show(index) {
-    const page = pages()[index];
-    wanted = page;
-    warm(index);
+  /** 等不到新圖：留在原本顯示的頁，想看的頁退回去，玩家可以再按一次。 */
+  function fail() {
+    seq += 1;
+    settle();
+    setIndex = shownSet;
+    pageIndex = shownPage;
+    syncNav();
+    note.textContent = t('devroom.ui.loadFail');
+    note.hidden = false;
+  }
+
+  /**
+   * 把圖換成這一頁的：新圖解碼完才換（等的時候舊圖留著，超過 0.2 秒變暗）；第一張、文字頁、同一張圖直接換。
+   * 只有最後一次請求會執行 apply；解碼失敗或等太久就 fail()。
+   * @param {any} page @param {() => void} apply
+   */
+  function show(page, apply) {
+    const mine = ++seq;
+    settle();
     const src = page?.img ? imageUrl(ctx, page.img) : '';
     if (!src || !picture.getAttribute('src') || picture.hidden || picture.getAttribute('src') === src) {
-      paint(page);
+      apply();
       return;
     }
-    clearTimeout(dim);
-    dim = setTimeout(() => figure.classList.add('is-loading'), 200);
-    void decodedImage(src).then(() => {
-      if (wanted === page) paint(page);
+    dim = setTimeout(() => figure.classList.add('is-loading'), DIM_MS);
+    limit = setTimeout(() => {
+      if (mine !== seq || !alive()) return;
+      forgetImage(src);
+      fail();
+    }, LOAD_LIMIT_MS);
+    void decodedImage(src).then((ok) => {
+      if (mine !== seq || !alive()) return;
+      if (ok) {
+        settle();
+        apply();
+      } else fail();
     });
   }
 
-  function render() {
-    const set = sets[setIndex];
-    pageIndex = R.clampIndex(pageIndex, set.pages.length);
-    const page = set.pages[pageIndex];
-    for (const dot of dots.children) dot.setAttribute('aria-selected', String(/** @type {HTMLElement} */ (dot).dataset.set === set.id));
-    setName.replaceChildren(...kids(set.book ? img(imageUrl(ctx, set.book), '', 'dr-book') : null, document.createTextNode(set.label ? t(set.label) : '')));
-    show(pageIndex);
-    figure.classList.remove('is-holding');
-    count.textContent = t('devroom.ui.page', { n: pageIndex + 1, total: set.pages.length });
+  /** 上一頁／下一頁以「想看的頁」為準，等圖的時候也能繼續按。 */
+  function syncNav() {
     prev.disabled = pageIndex === 0;
-    next.disabled = pageIndex === set.pages.length - 1;
-    nav.hidden = set.pages.length <= 1;
-    holdBtn.disabled = R.holdTarget(pageIndex) === null;
+    next.disabled = pageIndex === sets[setIndex].pages.length - 1;
+  }
+
+  /** 把這個「想看的頁」整個換上畫面：圖與所有說明同一幀。 @param {number} set @param {number} index */
+  function commit(set, index) {
+    const data = sets[set];
+    const page = data.pages[index];
+    shownSet = set;
+    shownPage = index;
+    note.hidden = true;
+    for (const dot of dots.children) dot.setAttribute('aria-selected', String(/** @type {HTMLElement} */ (dot).dataset.set === data.id));
+    setName.replaceChildren(...kids(data.book ? img(imageUrl(ctx, data.book), '', 'dr-book') : null, document.createTextNode(data.label ? t(data.label) : '')));
+    paintImage(page);
+    figure.classList.remove('is-holding');
+    count.textContent = t('devroom.ui.page', { n: index + 1, total: data.pages.length });
+    prev.disabled = index === 0;
+    next.disabled = index === data.pages.length - 1;
+    nav.hidden = data.pages.length <= 1;
+    holdBtn.disabled = R.holdTarget(index) === null;
     const tag = el('p', 'dr-tag', [fmtDate(ctx, page.date, page.time), page.tag ? t(page.tag) : ''].filter(Boolean).join(t('devroom.ui.sep')));
     const caption = page.img ? el('p', 'dr-caption', t(page.caption)) : null;
     const spotBtn = page.spot && exhibit.spot && opts.onSpot
-      ? button(t('devroom.room.spotStart'), () => opts.onSpot?.(setIndex), 'px-btn dr-spot-btn') : null;
+      ? button(t('devroom.room.spotStart'), () => opts.onSpot?.(set), 'px-btn dr-spot-btn') : null;
     meta.replaceChildren(...kids(tag, caption, quoteBlock(ctx, page.quote), ...(opts.extra?.(page) ?? []), sourceLine(ctx, page.source), spotBtn));
-    if (S.panel) Object.assign(S.panel, { set: set.id, page: page.id, index: pageIndex });
+    if (S.panel) Object.assign(S.panel, { set: data.id, page: page.id, index });
+  }
+
+  /** 想看的頁變了（或第一次畫）：安排預載，圖到了再整頁換上。 */
+  function render() {
+    const set = sets[setIndex];
+    pageIndex = R.clampIndex(pageIndex, set.pages.length);
+    const [target, index] = [setIndex, pageIndex];
+    warm(index);
+    syncNav();
+    note.hidden = true;
+    show(set.pages[index], () => commit(target, index));
   }
 
   /** @param {number} delta */
   function go(delta) {
-    const n = pages().length;
-    const target = R.stepIndex(pageIndex, delta, n);
+    const target = R.stepIndex(pageIndex, delta, pages().length);
     if (target === pageIndex) return;
     pageIndex = target;
     render();
@@ -142,11 +208,13 @@ export function pager(ctx, exhibit, opts) {
 
   /** @param {boolean} on */
   function hold(on) {
-    const back = R.holdTarget(pageIndex);
+    const back = R.holdTarget(shownPage);
     if (on === holding || back === null) return;
     holding = on;
-    show(on ? back : pageIndex);
-    figure.classList.toggle('is-holding', on);
+    if (on) {
+      figure.classList.add('is-holding');
+      show(sets[shownSet].pages[back], () => paintImage(sets[shownSet].pages[back]));
+    } else render();
     if (S.panel) S.panel.holding = on;
   }
 
@@ -169,6 +237,12 @@ export function pager(ctx, exhibit, opts) {
     root,
     go,
     hold,
+    /** 面板關掉：清掉計時器，還在等的請求作廢。 */
+    dispose() {
+      disposed = true;
+      seq += 1;
+      settle();
+    },
     /** @param {KeyboardEvent} event */
     key(event) {
       if (event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
@@ -208,7 +282,7 @@ export function openPages(ctx, exhibit, at = {}) {
     p.root,
     exhibit.footer ? el('p', 'dr-footer', t(exhibit.footer)) : null,
   );
-  openPanel(ctx, t(exhibit.name), nodes, { className: `dr-${exhibit.panel}`, panel: { kind: exhibit.panel, exhibit: exhibit.id } });
+  openPanel(ctx, t(exhibit.name), nodes, { className: `dr-${exhibit.panel}`, panel: { kind: exhibit.panel, exhibit: exhibit.id }, onClose: p.dispose });
   p.root.closest('.dr')?.setAttribute('data-exhibit', exhibit.id);
   listenKeys(ctx, (e) => p.key(e));
 }
@@ -317,7 +391,7 @@ export function openFlip(ctx, exhibit) {
   };
   backFace.inert = true;
   openPanel(ctx, t(exhibit.name), [el('p', 'dr-intro', t(exhibit.intro)), card, toggle], {
-    className: 'dr-flip-panel', panel: { kind: 'flip', exhibit: exhibit.id, flipped: false },
+    className: 'dr-flip-panel', panel: { kind: 'flip', exhibit: exhibit.id, flipped: false }, onClose: p.dispose,
   });
   listenKeys(ctx, (e) => p.key(e));
 }

@@ -33,6 +33,7 @@
       "source": "Source: {text}",
       "quote": "\"{text}\"",
       "hold": "Hold Space to see the previous version",
+      "loadFail": "That picture didn't load. Press again to retry.",
       "swipe": "Swipe left or right to switch",
       "flip": "Tap to flip it over",
       "date": "{mon} {d}",
