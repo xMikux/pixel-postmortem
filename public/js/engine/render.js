@@ -519,13 +519,16 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
     const box = tagBox(ctx, text, x, y, labelFontPx, s);
     box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge);
     box.y = clampSpan(box.y, box.h, labelMinY, labelMaxY);
-    ctx.save();
     // labelOnTop 疊到角色身上時挪到腳下（不蓋住角色、也不調淡）；其他標籤照舊調淡
     if (onTop && rectsOverlap(box, playerBox)) box.y = clampSpan(Math.round(playerBox.y + playerBox.h) + edge, box.h, labelMinY, labelMaxY);
     // 選中（金色）的標籤是玩家最需要讀的，重疊時也不調淡
-    if (!onTop && !focused && rectsOverlap(box, playerBox)) ctx.globalAlpha = LABEL_BEHIND_ALPHA;
+    const faded = !onTop && !focused && rectsOverlap(box, playerBox);
+    if (faded) {
+      ctx.save();
+      ctx.globalAlpha = LABEL_BEHIND_ALPHA;
+    }
     paintTag(ctx, text, box, focused ? { bg: COLORS.gold, fg: COLORS.ink } : style ?? undefined);
-    ctx.restore();
+    if (faded) ctx.restore();
   };
   return { shown: styles ? labels.filter(({ obj }) => styles.get(obj)) : shown, paint };
 }

@@ -4,7 +4,7 @@
 // （防守的字牌在物件整個出了畫面時不畫，手機那兩組因此少了幾塊）。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import causes from '../../public/js/game/features/causes.js';
 import defense from '../../public/js/game/features/defense.js';
 import { drawChip, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from '../../public/js/engine/render.js';
@@ -15,6 +15,49 @@ import { canvasLog } from '../helpers/canvas-log.js';
 const sha = (/** @type {unknown} */ value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 describe('字牌', () => {
+  it('載入遊戲字型、補載其他字和切換語言後，重查字典並重新量同一段字', async () => {
+    const fonts = new EventTarget();
+    const loading = Promise.withResolvers();
+    vi.stubGlobal('document', { fonts: Object.assign(fonts, { load: () => loading.promise }) });
+    vi.resetModules();
+    try {
+      const tags = await import('../../public/js/engine/render-tags.js');
+      const { createI18n } = await import('../../public/js/engine/i18n.js');
+      const read = vi.fn(() => 'A');
+      const i18n = createI18n({ 'zh-TW': { get a() { return read(); } }, en: { a: 'A' } }, 'zh-TW');
+      let width = 10;
+      const ctx = { measureText: vi.fn(() => ({ width })) };
+      const measure = () => tags.measureTag(ctx, i18n.t('a'), 14, 2).textW;
+      const ready = tags.ensurePixelFont();
+      expect(measure()).toBe(10);
+      width = 18;
+      expect(measure()).toBe(10);
+      expect(read).toHaveBeenCalledTimes(1);
+      loading.resolve([]);
+      await ready;
+      expect(measure()).toBe(18);
+      expect(read).toHaveBeenCalledTimes(2);
+      width = 22;
+      fonts.dispatchEvent(new Event('loadingdone'));
+      expect(measure()).toBe(22);
+      expect(read).toHaveBeenCalledTimes(3);
+      width = 24;
+      i18n.setLang('en');
+      expect(measure()).toBe(24);
+      expect(ctx.measureText).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
+  it('字級相同時仍按縮放倍率計算留白，各畫布獨立量字', () => {
+    const { g } = canvasLog(800);
+    expect(measureTag(g, 'a', 12, 1).padX).toBe(2);
+    expect(measureTag(g, 'a', 12, 2).padX).toBe(4);
+    expect(measureTag({ measureText: () => ({ width: 40 }) }, 'a', 12, 2).w).toBe(48);
+  });
+
   it('量法：像素字型、左右至少 2、上下至少 1 的留白', () => {
     const { g } = canvasLog(800);
     expect(measureTag(g, 'ab', 14, 2)).toEqual({ w: 26, h: 20, padX: 4, padY: 3, textW: 2 * 14 * 0.6 + 0.3 });

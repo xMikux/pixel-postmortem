@@ -2,6 +2,7 @@
 // 畫布上的字牌：像素字型、量字牌大小、畫底色框與字。核心的標籤、名牌、浮字，和功能模組在場景上畫的字牌都用這裡的畫法。
 import { COLORS } from './palette.js';
 import { clampSpan } from './render-layout.js';
+import { invalidateTextCaches, textRevision } from './i18n.js';
 
 /** 畫布上的像素字（俐方體 11 號，載不到用等寬字）。 */
 export const PIXEL_FONT_STACK = '"Cubic 11", ui-monospace, monospace';
@@ -12,6 +13,9 @@ export const LABEL_OFFSET_Y = 2;
 /** @type {Promise<void> | null} */
 let pixelFontPromise = null;
 
+// 暱稱可能再載入第二段字型，不能只等第一次 fonts.load。
+globalThis.document?.fonts?.addEventListener?.('loadingdone', invalidateTextCaches);
+
 /**
  * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。
  * 只載含空白的那一段（遊戲用得到的字，見 css/tokens.css），其他的字畫面上出現時瀏覽器才下載。
@@ -20,24 +24,44 @@ export function ensurePixelFont() {
   if (!pixelFontPromise) {
     const fonts = globalThis.document?.fonts;
     pixelFontPromise = fonts && typeof fonts.load === 'function'
-      ? fonts.load('12px "Cubic 11"').then(() => {}, () => {})
+      ? fonts.load('12px "Cubic 11"').then(invalidateTextCaches, invalidateTextCaches)
       : Promise.resolve();
   }
   return pixelFontPromise;
 }
 
+/** @typedef {{ w: number, h: number, padX: number, padY: number, textW: number }} TagSize */
+/** 同字級不同倍率仍可能有不同留白。換倍率就丟掉舊尺寸，暱稱與浮字也不無限累積。
+ * @type {WeakMap<CanvasRenderingContext2D, { revision: number, scale: number, sizes: Map<number, Map<string, TagSize>> }>} */
+const tagSizes = new WeakMap();
+
 /**
  * 字牌的字型與尺寸（畫布像素）：設定 ctx.font（像素字、fontPx 大），回傳框的寬高、左右與上下的留白，以及字本身的寬（沒有取整）。
  * 核心的標籤、名牌、浮字，和功能模組在場景上畫的字牌都用這一份量法。
  * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} fontPx @param {number} s 每世界像素幾個畫布像素
- * @returns {{ w: number, h: number, padX: number, padY: number, textW: number }}
+ * @returns {Readonly<TagSize>}
  */
 export function measureTag(ctx, text, fontPx, s) {
   ctx.font = `${fontPx}px ${PIXEL_FONT_STACK}`;
+  let cache = tagSizes.get(ctx);
+  if (!cache || cache.revision !== textRevision || cache.scale !== s) {
+    cache = { revision: textRevision, scale: s, sizes: new Map() };
+    tagSizes.set(ctx, cache);
+  }
+  let byText = cache.sizes.get(fontPx);
+  if (!byText) {
+    byText = new Map();
+    cache.sizes.set(fontPx, byText);
+  }
+  const hit = byText.get(text);
+  if (hit) return hit;
   const padX = Math.max(2, Math.round(2 * s));
   const padY = Math.max(1, Math.round(1.5 * s));
   const textW = ctx.measureText(text).width;
-  return { w: Math.ceil(textW + padX * 2), h: Math.ceil(fontPx + padY * 2), padX, padY, textW };
+  const size = { w: Math.ceil(textW + padX * 2), h: Math.ceil(fontPx + padY * 2), padX, padY, textW };
+  if (byText.size >= 256) byText.clear();
+  byText.set(text, size);
+  return size;
 }
 
 /**
