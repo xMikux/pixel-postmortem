@@ -22,10 +22,15 @@ const SLICE_MS = 4;
 const masks = new WeakMap();
 /** 同一張背景畫格只讀回一次像素，所有遮罩共用；該畫格要的遮罩都做好就放掉。 @type {WeakMap<object, Pixels>} */
 const shared = new WeakMap();
+/** 遮罩以單一效果為鍵，換背景可能覆寫舊遮罩，所以只記最後完成的那一組。
+ * @type {{ effects: BackgroundEffect[], count: number, bg: BackgroundFrame, mode: PrepareMode } | null} */
+let prepared = null;
 /** 最近一次有背景效果的場景是不是「不畫背景效果」（特效關閉、減少動態），過場時就不預先準備。 */
 let lastSkipped = false;
 /** @type {HTMLCanvasElement | undefined} */
 let overlay;
+// 原圖座標，包含這次真的畫到的光帶或遮罩。下一幀也只清這一塊。
+let left = Infinity, top = Infinity, right = 0, bottom = 0;
 
 /** @param {BackgroundFrame} a @param {BackgroundFrame} b */
 function sameFrame(a, b) {
@@ -160,6 +165,16 @@ function pixelsFor(pending, bg) {
  */
 export function prepareBackgroundEffects(effects, bg, mode, budgetMs = Infinity) {
   if (!effects?.length || !bg || disabled) return true;
+  if (prepared?.effects === effects && prepared.count === effects.length && sameFrame(prepared.bg, bg)
+    && (prepared.mode === 'whole' || mode === 'pulse')) return true;
+  prepared = null;
+  if (!prepareMasks(effects, bg, mode, budgetMs)) return false;
+  prepared = { effects, count: effects.length, bg, mode };
+  return true;
+}
+
+/** @param {BackgroundEffect[]} effects @param {BackgroundFrame} bg @param {PrepareMode} mode @param {number} budgetMs */
+function prepareMasks(effects, bg, mode, budgetMs) {
   const deadline = performance.now() + budgetMs;
   const pending = effects.filter((effect) => (mode === 'whole' || effect.kind === 'pulse') && readyMask(effect, bg) === undefined);
   const key = /** @type {object} */ (bg.img);
@@ -204,6 +219,12 @@ export function prepareBackgroundEffectsSoon(effects, bg, mode) {
 /** @param {CanvasRenderingContext2D} ctx @param {Projection} p @param {Rect} part @param {number} alpha */
 function drawMask(ctx, { mask, x, y, scaleX, scaleY }, [sx, sy, sw, sh], alpha) {
   ctx.globalAlpha = alpha;
+  if (ctx.canvas === overlay) {
+    left = Math.min(left, x + sx);
+    top = Math.min(top, y + sy);
+    right = Math.max(right, x + sx + sw);
+    bottom = Math.max(bottom, y + sy + sh);
+  }
   ctx.drawImage(mask.canvas, sx, sy, sw, sh, x + sx * scaleX, y + sy * scaleY, sw * scaleX, sh * scaleY);
 }
 
@@ -259,6 +280,21 @@ function drawLayers(ctx, effects, bg, [bx, by, bw, bh], now, pulseOnly, brightne
   ctx.restore();
 }
 
+/** @param {CanvasRenderingContext2D} ctx @param {HTMLCanvasElement} layer @param {Rect} destination */
+function clipOverlay(ctx, layer, [bx, by, bw, bh]) {
+  // 直接裁 drawImage 或只用一個矩形 clip，Chrome 在 1.75 倍的像素交界會取到隔壁一格。
+  // 把兩個對角的 1 px 一起納入，讓取樣範圍與背景對齊；效果範圍外的像素透明。
+  const x = Math.floor(left * bw / layer.width);
+  const y = Math.floor(top * bh / layer.height);
+  const w = Math.ceil(right * bw / layer.width) - x;
+  const h = Math.ceil(bottom * bh / layer.height) - y;
+  ctx.beginPath();
+  ctx.rect(bx + x, by + y, w, h);
+  ctx.rect(bx, by, 1, 1);
+  ctx.rect(bx + bw - 1, by + bh - 1, 1, 1);
+  ctx.clip();
+}
+
 /**
  * 畫在原圖上、氣氛粒子和角色下面。手機鏡頭與重播只畫呼吸光。
  * @param {CanvasRenderingContext2D} ctx @param {BackgroundEffect[] | undefined} effects
@@ -273,22 +309,32 @@ export function drawBackgroundEffects(ctx, effects, bg, destination, { now, redu
   // 遮罩還沒做好的效果這一幀先不加亮（只有原圖），下一幀再補。
   prepareBackgroundEffects(effects, bg, pulseOnly ? 'pulse' : 'whole', FRAME_BUDGET_MS);
   const brightness = replay ? REPLAY_ALPHA : 1;
-  const [bx, by, bw, bh] = destination;
+  const [, , bw, bh] = destination;
   if (bw % bg.sw === 0 && bh % bg.sh === 0) {
     drawLayers(ctx, effects, bg, destination, now, pulseOnly, brightness);
     return;
   }
   if (typeof document === 'undefined') return;
-  // 小數倍率時先在原圖尺寸合成，再用與背景相同的原點和尺寸縮放，避免裁切邊界取整造成錯位。
+  // 小數倍率先在原圖尺寸合成，貼回時對齊背景的縮放格線。
   overlay ??= document.createElement('canvas');
   if (overlay.width !== bg.sw) overlay.width = bg.sw;
   if (overlay.height !== bg.sh) overlay.height = bg.sh;
   const g = overlay.getContext('2d');
   if (!g) return;
-  g.clearRect(0, 0, bg.sw, bg.sh);
+  if (right > left && bottom > top) g.clearRect(left, top, right - left, bottom - top);
+  left = top = Infinity;
+  right = bottom = 0;
   drawLayers(g, effects, bg, [0, 0, bg.sw, bg.sh], now, pulseOnly, brightness);
+  compositeOverlay(ctx, overlay, destination, Boolean(replay));
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {HTMLCanvasElement} layer @param {Rect} destination @param {boolean} replay */
+function compositeOverlay(ctx, layer, destination, replay) {
+  if (right <= left || bottom <= top) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ctx.drawImage(overlay, 0, 0, bg.sw, bg.sh, bx, by, bw, bh);
+  // 重播加裁切會改變後續粒子的反鋸齒像素，保留原合成方式。
+  if (!replay) clipOverlay(ctx, layer, destination);
+  ctx.drawImage(layer, 0, 0, layer.width, layer.height, ...destination);
   ctx.restore();
 }

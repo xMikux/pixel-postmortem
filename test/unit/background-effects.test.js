@@ -49,6 +49,9 @@ function fakeCanvases(pixels = [91, 225, 251, 255, 10, 0, 22, 255]) {
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
     setTransform: vi.fn(),
+    beginPath: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
     fillRect: vi.fn(),
     save: vi.fn(),
     restore() { this.globalAlpha = 1; this.globalCompositeOperation = 'source-over'; },
@@ -129,20 +132,42 @@ describe('背景動畫', () => {
 
   it('小數倍率先在原圖尺寸合成，使用與背景相同的整數座標縮放', () => {
     const { output, draws, createElement, source } = fakeCanvases();
-    const overlayContext = { ...output, canvas: { width: 16, height: 1 }, drawImage: vi.fn(), clearRect: vi.fn() };
     const overlay = { width: 16, height: 1, getContext: () => overlayContext };
+    const overlayContext = { ...output, canvas: overlay, drawImage: vi.fn(), clearRect: vi.fn() };
     const effect = { ...pulse };
     prepareBackgroundEffects([effect], bg, 'whole');
     createElement.mockReturnValueOnce(overlay);
     const box = /** @type {Rect} */ ([4, 8, 28, 2]);
     drawBackgroundEffects(output, [effect], bg, box, desktop);
     drawBackgroundEffects(output, [effect], bg, box, desktop);
+    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 }); // 呼吸光全暗，只清上一幀
+    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 });
     expect(draws).toEqual(Array.from({ length: 2 }, () => ({
       img: overlay, rect: [0, 0, 16, 1, ...box], alpha: 1, blend: 'lighter',
     })));
-    expect(overlayContext.clearRect).toHaveBeenCalledTimes(2);
+    expect(output.rect).toHaveBeenCalledWith(5, 8, 5, 2);
+    expect(output.clip).toHaveBeenCalledTimes(2);
+    expect(overlayContext.clearRect.mock.calls).toEqual([[1, 0, 2, 1], [1, 0, 2, 1]]);
     expect(overlayContext.drawImage.mock.calls[0].slice(1)).toEqual([0, 0, 2, 1, 1, 0, 2, 1]);
+    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, replay: {} });
+    expect(output.clip).toHaveBeenCalledTimes(2); // 重播保留整張合成，避免影響粒子反鋸齒
+    expect(draws).toHaveLength(3);
     expect(source.getImageData).toHaveBeenCalledTimes(1);
+  });
+
+  it('遮罩完成後不再過濾，從呼吸光切換到全部或更換背景畫格才重查', () => {
+    fakeCanvases();
+    const effects = [{ ...pulse }, { ...blink }];
+    const filter = vi.spyOn(effects, 'filter');
+    expect(prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
+    expect(prepareBackgroundEffects(effects, { ...bg }, 'pulse')).toBe(true);
+    expect(filter).toHaveBeenCalledTimes(1);
+    expect(prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
+    expect(prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
+    expect(prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
+    expect(filter).toHaveBeenCalledTimes(2);
+    expect(prepareBackgroundEffects(effects, { ...bg, sx: 20 }, 'whole')).toBe(true);
+    expect(filter).toHaveBeenCalledTimes(3);
   });
 
   it('減少動態、特效關閉、分頁隱藏或無配置時不讀像素也不加亮', () => {
