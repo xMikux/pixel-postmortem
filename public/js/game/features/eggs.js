@@ -20,9 +20,9 @@ import { unlock } from './achievements.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
 import {
   bareTitle, DATA_ID, eggCounts, eggList, eggsOf, eggText, earnsTitle, foundAll, newlyUnlocked, OBJ_PREFIX, pickNewHat,
-  sceneEggObjects, wornItem,
+  sceneEggObjects,
 } from '../eggs.js';
-import { countOf, found, resetEggState, saveState, st } from './egg-state.js';
+import { countOf, counts, found, resetEggState, saveState, st, worn } from './egg-state.js';
 import { openBook, spriteUrl } from './egg-book.js';
 
 export { hintFrame, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
@@ -55,7 +55,7 @@ function settle(ctx, before) {
   const { content } = ctx;
   const now = found(ctx);
   const countsBefore = eggCounts(content, before);
-  const countsAfter = eggCounts(content, now);
+  const countsAfter = counts(ctx);
   const fresh = newlyUnlocked(content, countsBefore, countsAfter);
   const hat = pickNewHat(fresh);
   if (hat) st.state.hat = hat.id;
@@ -74,7 +74,7 @@ function settle(ctx, before) {
     for (const id of now) if (!before.has(id)) ctx.track('egg_found', { id });
     if (hat) ctx.track('hat_raised', { id: hat.id });
   }
-  return { counts: countsAfter, fresh, title };
+  return { fresh, title };
 }
 
 /** 卡片標題（去掉「彩蛋｜」）。 @param {Ctx} ctx @param {any} egg */
@@ -184,7 +184,7 @@ function discover(ctx, id) {
   if (!egg) return;
   const before = found(ctx);
   const isNew = !before.has(id);
-  if (isNew) st.state.found.push(id);
+  if (isNew) st.state.found = [...st.state.found, id];
   if (egg.toy) {
     const toy = eggsOf(ctx.content).toys?.[egg.toy];
     if (toy) {
@@ -192,7 +192,7 @@ function discover(ctx, id) {
       st.toyUntil = performance.now() + toy.ms;
     }
   }
-  const info = isNew ? settle(ctx, before) : { counts: eggCounts(ctx.content, before), fresh: [], title: false };
+  const info = isNew ? settle(ctx, before) : { fresh: [], title: false };
   const now = performance.now();
   ctx.game.visual.actions.set('player', { id: 'player', action: isNew ? 'egg' : 'look', at: now, object: `${OBJ_PREFIX}${id}` });
   const lines = [t(eggText(egg).body)];
@@ -252,7 +252,7 @@ function checkRefs(ctx) {
   }
   const info = settle(ctx, new Set([...now].filter((id) => !fresh.includes(id))));
   const list = fresh.map((id) => eggList(ctx.content).find((e) => e.id === id)).filter(Boolean);
-  const count = countOf(ctx, now);
+  const count = countOf(ctx);
   eggToast(ctx, foundText(ctx, list, count));
   if (info.fresh.length || info.title) {
     st.pending.push(() => showReward(ctx, rewardNodes(ctx, list, { count, fresh: info.fresh, title: info.title })));
@@ -347,7 +347,7 @@ export default defineFeature({
       const toy = eggs.toys?.[st.toy];
       if (toy) return { ...opts, hat: { sprite: toy.sprite, sink: toy.sink ?? 0, held: false } };
     }
-    const item = wornItem(ctx.content, st.state.hat, eggCounts(ctx.content, found(ctx)));
+    const item = worn(ctx);
     return item ? { ...opts, hat: { sprite: item.sprite, sink: item.sink ?? -1, held: true } } : opts;
   },
 
@@ -367,8 +367,8 @@ export default defineFeature({
         found: [...have],
         n: have.size,
         total: ctx.content.eggs.total,
-        book: countOf(ctx, have), // 圖鑑上顯示的 n / total（一般玩家不算小龍那一格）
-        hat: wornItem(ctx.content, st.state.hat, eggCounts(ctx.content, have))?.id ?? null,
+        book: countOf(ctx), // 圖鑑上顯示的 n / total（一般玩家不算小龍那一格）
+        hat: worn(ctx)?.id ?? null,
         toy: st.toy && st.toyUntil > performance.now() ? st.toy : null,
         title: st.state.title,
         runner: st.runner ? { x: st.runner.x, y: st.runner.y } : null,

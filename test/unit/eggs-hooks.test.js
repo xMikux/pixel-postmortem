@@ -8,6 +8,7 @@ import { dist } from '../../public/js/engine/geom.js';
 import { labelOf } from '../../public/js/ui/hud.js';
 import { sceneEggObjects, HIDDEN_LABEL } from '../../public/js/game/eggs.js';
 import eggs, { hintFrame, runnerArmed, runnerFor, runnerPaused } from '../../public/js/game/features/eggs.js';
+import { found, counts, st, worn } from '../../public/js/game/features/egg-state.js';
 import { eggPulse, runnerAt } from '../../public/js/engine/motion.js';
 import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import achievements, { deferredUnlocks, KEEP_KEY, resetToasts } from '../../public/js/game/features/achievements.js';
@@ -62,6 +63,56 @@ describe('掛鉤（假的 ctx）', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const objOf = (id) => sceneEggObjects(content, content.eggs.list.find((e) => e.id === id).scene).find((o) => o.eggId === id);
+
+  it('重用找到的彩蛋與數量，調查物件及找到自有彩蛋後各更新一次', () => {
+    const { ctx } = fakeCtx();
+    eggs.onStart(ctx);
+    const empty = found(ctx);
+    const emptyCounts = counts(ctx);
+    expect(found(ctx)).toBe(empty);
+    expect(counts(ctx)).toBe(emptyCounts);
+    const ref = data.list.find((entry) => entry.ref);
+    ctx.game.inspected.add(inspectKey(ref.scene, ref.ref));
+    expect(found(ctx)).toEqual(new Set([ref.id]));
+    expect(counts(ctx).n).toBe(1);
+    eggs.onInteract(ctx, objOf('cat'));
+    expect(found(ctx)).toEqual(new Set([ref.id, 'cat']));
+    expect(counts(ctx).n).toBe(2);
+    expect(empty.size).toBe(0);
+  });
+
+  it('開始新遊戲與繼續存檔清空上一局快取，即使調查數量相同', () => {
+    const { ctx, stored } = fakeCtx({ ext: { eggs: { found: ['cat', 'bin'], hat: 'straw' } } });
+    const start = (save, inspected) => {
+      ctx.setSave(save);
+      eggs.onStart(ctx);
+      ctx.game.inspected = new Set(inspected); // game.js 在 onStart 後才換這個 Set
+      eggs.tick(ctx, { now: 1000, frozen: true });
+    };
+    const saved = stored();
+    start(saved, ['dragon/arrived']);
+    expect(found(ctx).has('cat')).toBe(true);
+    expect(worn(ctx)?.id).toBe('straw');
+    start({ ext: {} }, ['test/other']);
+    expect(counts(ctx).n).toBe(0);
+    expect(worn(ctx)).toBeNull();
+    start(saved, ['dragon/arrived']);
+    expect(found(ctx).has('cat')).toBe(true);
+    expect(worn(ctx)?.id).toBe('straw');
+  });
+
+  it('換掉或收起頭上的道具時，沿用數量並更新戴著的道具', () => {
+    const { ctx } = fakeCtx({ ext: { eggs: { found: ['cat', 'bin'], hat: 'straw' } } });
+    eggs.onStart(ctx);
+    const currentCounts = counts(ctx);
+    expect(worn(ctx)?.id).toBe('straw');
+    st.state.hat = 'unknown';
+    expect(worn(ctx)).toBeNull();
+    st.state.hat = null;
+    const opts = { now: 1000 };
+    expect(eggs.drawOptions(ctx, opts)).toBe(opts);
+    expect(counts(ctx)).toBe(currentCounts);
+  });
 
   it('調查看不見的彩蛋：接手、存進 ext.eggs、說一句＋提示（沒有新道具就不開面板）', () => {
     const { ctx, panels, toasts, dialogs, stored } = fakeCtx();

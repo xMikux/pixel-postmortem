@@ -4,7 +4,7 @@
 /** @import { Ctx } from '../../../../types/ctx' */
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { persistWithUnlocks } from './achievements.js';
-import { bookCount, DATA_ID, foundIds, loadState } from '../eggs.js';
+import { bookCount, DATA_ID, eggCounts, foundIds, loadState, wornItem } from '../eggs.js';
 
 /** 模組的執行狀態（每次進遊戲重設）。 */
 export const st = {
@@ -26,9 +26,24 @@ export const st = {
   spawn: null,
 };
 
+/** @param {Ctx} ctx */
+function collect(ctx) {
+  const { content, game: { inspected } } = ctx;
+  const have = foundIds(content, st.state, inspected);
+  return { content, inspected, size: inspected.size, own: st.state.found, have, counts: eggCounts(content, have) };
+}
+
+/** @type {ReturnType<typeof collect> | undefined} */
+let collected;
+/** @type {{ from: ReturnType<typeof collect>, id: string, item: ReturnType<typeof wornItem> } | undefined} */
+let hatCache;
+/** @type {{ from: ReturnType<typeof collect>, dragon: boolean, count: ReturnType<typeof bookCount> } | undefined} */
+let bookCache;
+
 /** 進遊戲：讀存檔的 ext.eggs，其他暫存清空。 @param {unknown} raw */
 export function resetEggState(raw) {
   st.state = loadState(raw);
+  collected = hatCache = bookCache = undefined;
   st.known = new Set();
   st.inspectedSize = -1;
   st.toy = null;
@@ -39,9 +54,31 @@ export function resetEggState(raw) {
   st.spawn = null;
 }
 
+/** @param {Ctx} ctx */
+function collection(ctx) {
+  const { inspected } = ctx.game;
+  if (!collected || collected.content !== ctx.content || collected.inspected !== inspected
+    || collected.size !== inspected.size || collected.own !== st.state.found) collected = collect(ctx);
+  return collected;
+}
+
 /** 現在找到的彩蛋 id。 @param {Ctx} ctx */
 export function found(ctx) {
-  return foundIds(ctx.content, st.state, ctx.game.inspected);
+  return collection(ctx).have;
+}
+
+/** @param {Ctx} ctx */
+export function counts(ctx) {
+  return collection(ctx).counts;
+}
+
+/** @param {Ctx} ctx */
+export function worn(ctx) {
+  const id = st.state.hat;
+  if (!id) return null;
+  const from = collection(ctx);
+  if (hatCache?.from !== from || hatCache.id !== id) hatCache = { from, id, item: wornItem(ctx.content, id, from.counts) };
+  return hatCache.item;
 }
 
 /** 要寫進 ext.eggs 的資料。 */
@@ -61,7 +98,10 @@ export function dragonNow(ctx) {
   return playerKind(ctx.getSave?.() ?? {}) === DRAGON_KIND;
 }
 
-/** 圖鑑上的 n / total（一般玩家 58、小龍 59）。 @param {Ctx} ctx @param {Set<string>} [have] */
-export function countOf(ctx, have = found(ctx)) {
-  return bookCount(ctx.content, have, dragonNow(ctx));
+/** 圖鑑上的 n / total（一般玩家 58、小龍 59）。 @param {Ctx} ctx */
+export function countOf(ctx) {
+  const from = collection(ctx);
+  const dragon = dragonNow(ctx);
+  if (bookCache?.from !== from || bookCache.dragon !== dragon) bookCache = { from, dragon, count: bookCount(ctx.content, from.have, dragon) };
+  return bookCache.count;
 }
