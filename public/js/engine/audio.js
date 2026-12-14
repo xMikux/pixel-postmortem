@@ -609,22 +609,28 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * 整段照原樣播（不剪頭尾靜音，循環段才不會有接縫）。沒解鎖、音樂靜音、分頁藏著就安靜地不播，也不下載。
      * `since` 是動畫開始的時間（performance.now）：音檔載入花的時間會跳過，聲音跟畫面同一個起點。
      * `onEnd`：真的播出來的片段停下時（播完或被 stop）呼叫一次（開發者小房間的點唱機用來換下一段、恢復按鈕）。
-     * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void }} [opts]
+     * `cache`：解碼好的音檔要不要留著給下次用（預設留：開場、過場的片段每次都會再播）。
+     * 點唱機傳 false：一首完整的曲子解碼後有好幾 MB，播完就放掉，再點一次重新下載（走瀏覽器的 HTTP 快取）與解碼；
+     * 快取裡已經有的照樣拿來用。
+     * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
-    cue(file, { since, loop = false, onEnd } = {}) {
+    cue(file, { since, loop = false, onEnd, cache = true } = {}) {
       const shot = oneShot(() => ctx);
       const waiting = ctx?.state === 'running' ? null : resuming;
       if (!ctx || suspended || (ctx.state !== 'running' && !waiting) || !effectiveGain(level.music, level.musicMuted)) return shot.handle;
       shot.handle.ready = (async () => {
         try {
           await waiting;
-          if (!cueBuffers.has(file)) {
-            const loading = decode(file);
-            cueBuffers.set(file, loading);
-            void loading.catch(() => cueBuffers.delete(file));
+          let loading = cueBuffers.get(file);
+          if (!loading) {
+            loading = decode(file);
+            if (cache) {
+              cueBuffers.set(file, loading);
+              void loading.catch(() => cueBuffers.delete(file));
+            }
           }
-          const buffer = await cueBuffers.get(file);
+          const buffer = await loading;
           if (shot.stopped() || ctx.state !== 'running') return false;
           const length = duration(buffer);
           let offset = elapsed(clock, since);

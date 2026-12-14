@@ -48,7 +48,8 @@ export const musicCues = {
   },
   /**
    * 直接播一個音檔（/audio/ 底下；開發者小房間的點唱機用：落選的音樂、換掉的舊音效）。規則跟 play 一樣。
-   * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void }} [opts]
+   * `cache: false`：解碼好的音檔播完就放掉（見 audio.js 的 cue）。
+   * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
    */
   playFile(file, opts) {
     if (!shared || !file) return { stop() {}, playing: false, ready: Promise.resolve(false) };

@@ -128,6 +128,7 @@ describe('開發者小房間：點唱機', () => {
       const player = createJukebox(cues);
       player.toggle(byId('travel-steps'));
       expect(cues.handles[0].opts.loop).toBe(true);
+      expect(cues.handles[0].opts.cache).toBe(false); // 整首曲子解碼後很大：播完就放掉
       await vi.advanceTimersByTimeAsync(3311);
       expect(cues.handles).toHaveLength(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -135,6 +136,7 @@ describe('開發者小房間：點唱機', () => {
       expect(cues.handles[1].name).toBe(audio.cues.travelArrive);
       cues.handles[0].opts.onEnd(); // 循環段被我們停掉的 onended：不算播完
       expect(player.playing).toBe('travel-steps');
+      expect(cues.handles[1].opts.cache).toBe(false);
       cues.handles[1].opts.onEnd();
       expect(player.playing).toBeNull();
     });

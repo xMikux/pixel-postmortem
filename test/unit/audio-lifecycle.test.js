@@ -118,6 +118,57 @@ describe('一次性聲音的停止', () => {
   });
 });
 
+describe('一次性片段的解碼快取（cue 的 cache）', () => {
+  /** 數 decodeAudioData 被叫了幾次；missing 裡的檔下載時回 404。 @param {Set<string>} [missing] */
+  async function counting(missing = new Set()) {
+    const rec = fakeAudio();
+    /** @type {string[]} */
+    const decoded = [];
+    rec.env.AudioContext.prototype.decodeAudioData = async function decodeAudioData(/** @type {string} */ bytes) {
+      decoded.push(bytes);
+      return { length: 100, sampleRate: 100 };
+    };
+    const fetchOk = rec.env.fetch;
+    rec.env.fetch = async (/** @type {string} */ p) => (missing.has(p) ? { ok: false, status: 404, arrayBuffer: async () => p } : fetchOk(p));
+    const engine = createAudioEngine(AUDIO, { settings: SETTINGS, env: /** @type {any} */ (rec.env) });
+    engine.unlock();
+    await flush();
+    return { engine, decoded };
+  }
+
+  it('預設（開場、過場）：同一個檔只解碼一次，之後一直沿用', async () => {
+    const { engine, decoded } = await counting();
+    for (let i = 0; i < 3; i += 1) expect(await engine.cue('/audio/intro.wav').ready).toBe(true);
+    expect(decoded).toEqual(['/audio/intro.wav']);
+  });
+
+  it('cache: false（點唱機）：解碼完不留，每次都重新解碼；之後預設的照樣解碼一次並留著', async () => {
+    const { engine, decoded } = await counting();
+    expect(await engine.cue('/audio/song.mp3', { cache: false }).ready).toBe(true);
+    expect(await engine.cue('/audio/song.mp3', { cache: false, loop: true }).ready).toBe(true);
+    expect(decoded).toEqual(['/audio/song.mp3', '/audio/song.mp3']);
+    await engine.cue('/audio/song.mp3').ready;
+    await engine.cue('/audio/song.mp3').ready;
+    expect(decoded).toHaveLength(3);
+  });
+
+  it('cache: false 但快取裡已經有（過場用過的片段）：直接拿來用，不再解碼', async () => {
+    const { engine, decoded } = await counting();
+    await engine.cue('/audio/arrive.wav').ready;
+    expect(await engine.cue('/audio/arrive.wav', { cache: false }).ready).toBe(true);
+    expect(decoded).toEqual(['/audio/arrive.wav']);
+  });
+
+  it('cache: false 載不到：ready 是 false、印一次警告，不會丟出沒接住的錯誤', async () => {
+    const { engine, decoded } = await counting(new Set(['/audio/missing.mp3']));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await engine.cue('/audio/missing.mp3', { cache: false }).ready).toBe(false);
+    expect(await engine.cue('/audio/missing.mp3', { cache: false }).ready).toBe(false);
+    expect(decoded).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('停止音源的防護（safeStop）', () => {
   it('已經停過的音源再 stop 丟 InvalidStateError（舊版 WebKit）：吞掉，時間照原樣傳下去', async () => {
     const { safeStop } = await import('../../public/js/engine/audio.js');

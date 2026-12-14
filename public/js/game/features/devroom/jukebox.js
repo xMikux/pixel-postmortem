@@ -22,7 +22,7 @@ export const JUKEBOX_FADE = { hold: 300, stop: 120, part: 60 };
 
 /**
  * 播放器（沒有畫面，測試直接用）：一次只播一首；一首可以是幾段接著播（過場的循環段循環 loopMs 再接抵達的收尾）。
- * @param {{ playFile: (file: string, opts?: { loop?: boolean, onEnd?: () => void }) => CueHandle,
+ * @param {{ playFile: (file: string, opts?: { loop?: boolean, onEnd?: () => void, cache?: boolean }) => CueHandle,
  *   hold: (key: string, ms?: number) => void, release: (key: string) => void }} [cues] 測試時換成假的
  * @param {{ onChange?: (state: { playing: string | null, silent: boolean }) => void, onPlay?: (id: string) => void,
  *   setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [opts]
@@ -57,6 +57,7 @@ export function createJukebox(cues = musicCues, { onChange, onPlay, setTimer = s
     const loop = Boolean(part.loopMs);
     const handle = cues.playFile(part.file, {
       loop,
+      cache: false, // 整首曲子解碼後很大：播完就放掉，不一直留在記憶體
       // 自然播完（不是我們停的）：接下一段，最後一段播完就整首結束
       onEnd: () => {
         if (!loop && now?.token === mine && now.handle === handle) playPart(mine, index + 1);
