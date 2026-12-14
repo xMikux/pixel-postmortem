@@ -8,6 +8,8 @@ import features from '../../public/js/game/features/index.js';
 import { createRegistry, HOOKS, SCENE_HOOKS, sortFeatures, validateFeatures } from '../../public/js/game/registry.js';
 import plaza from '../../public/js/game/features/plaza.js';
 import causes from '../../public/js/game/features/causes.js';
+import lobbyScan from '../../public/js/game/features/lobbyscan.js';
+import mobilehints from '../../public/js/game/features/mobilehints.js';
 import defense from '../../public/js/game/features/defense.js';
 import festival from '../../public/js/game/features/festival.js';
 import devroom, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
@@ -258,6 +260,9 @@ describe('拿掉的 sceneId 判斷改成 scenes 宣告：別的場景不呼叫�
     [plaza, 'onEnterScene', 'plaza'], [plaza, 'onEnterScene', 'sanctum'], [plaza, 'onInteract', 'plaza'],
     [plaza, 'draw', 'plaza'], [plaza, 'drawOptions', 'sanctum'], [plaza, 'objects', 'sanctum'],
     [causes, 'onEnterScene', 'causes'], [causes, 'onInteract', 'causes'], [causes, 'draw', 'causes'],
+    [causes, 'objects', 'causes'], [causes, 'tick', 'causes'],
+    [lobbyScan, 'onEnterScene', 'lobby'], [lobbyScan, 'onLeaveScene', 'lobby'], [lobbyScan, 'tick', 'lobby'],
+    [lobbyScan, 'drawOptions', 'lobby'], [lobbyScan, 'draw', 'lobby'], [mobilehints, 'tick', 'lobby'],
     [defense, 'objects', 'defend'], [defense, 'onInteract', 'defend'], [defense, 'draw', 'defend'],
     [festival, 'objects', 'plaza'],
     // devroom 拆成小房間（devroom）與祭典廣場的後台門（devroom-door）兩個模組，各自只在自己的場景

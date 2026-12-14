@@ -386,6 +386,10 @@ export default defineFeature({
 
   /** 謊言與真相自己畫（核心不畫它們、也不畫它們腳邊的箭頭）。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
+    if (!isDragon(ctx)) {
+      S.focus = null;
+      return opts;
+    }
     const objects = opts.objects ?? [];
     if (!objects.some((/** @type {SceneObject} */ o) => o.snack) && !opts.focus?.snack) {
       S.focus = null;
@@ -425,7 +429,8 @@ export default defineFeature({
       lies: {
         eaten: stored(ctx).eaten,
         total: items(ctx).length,
-        here: (ctx.visible ?? []).filter((/** @type {SceneObject} */ o) => o.snack).map((/** @type {SceneObject} */ o) => ({ id: o.snack, kind: o.snackKind, x: o.x, y: o.y })),
+        here: isDragon(ctx) ? (ctx.visible ?? []).filter((o) => o.snack)
+          .map((o) => ({ id: o.snack, kind: o.snackKind, x: o.x, y: o.y })) : [],
       },
     };
   },

@@ -3,7 +3,6 @@
 // 兩塊告示寫著兩次事件的代價；五座展示台各代表一個根因，玩家從收集的證據卡裡挑一張放上去，放對的台才亮。
 // 五座都亮 → 揭曉「兩個可以避免的錯誤」→ 拿到根因卡（flow 的卡），往「換你防守」的門就開了。
 // 對應關係在 content/rooms/causes/causes.json（causes.cards：證據卡 → 它說的是第幾個根因）。
-// 另外：物件有 openSprite 的門（例如平台資料庫往這裡的門），開著時換成打開的圖。
 /** @import { Content, Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
@@ -246,12 +245,12 @@ function finish(ctx) {
 
 export default defineFeature({
   id: 'causes',
-  scenes: { onEnterScene: [SCENE], onInteract: [SCENE], draw: [SCENE] },
+  scenes: [SCENE],
 
   /** 展示台亮不亮（act/done 讓沒亮的變暗）；有 openSprite 的門依開關換圖。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
     const { game } = ctx;
-    const placed = game.sceneId === SCENE ? state(ctx) : {};
+    const placed = state(ctx);
     return list.map((obj) => {
       if (obj.openSprite) return { ...obj, sprite: game.doorOpen(obj) ? obj.openSprite : obj.sprite, lockedSprite: obj.sprite };
       if (obj.pedestal) return { ...obj, act: true, done: !placed[String(obj.pedestal)], lit: Boolean(placed[String(obj.pedestal)]) };

@@ -53,6 +53,7 @@ const st = {
   /** 上次算物件時在哪個場景、藏了哪些門 */
   sceneId: /** @type {string | null} */ (null),
   hidden: /** @type {Set<string>} */ (new Set()),
+  cardCount: 0,
   /** 剛出現的門：at 是閃光開始的時間（對話、面板關掉之後才開始） */
   reveal: /** @type {{ id: string, x: number, y: number, mark: string, tint?: string, at: number | null, dy?: number } | null} */ (null),
 };
@@ -66,6 +67,7 @@ export default defineFeature({
   onStart() {
     st.sceneId = null;
     st.hidden = new Set();
+    st.cardCount = 0;
     st.reveal = null;
   },
 
@@ -83,14 +85,18 @@ export default defineFeature({
       st.reveal = null;
     }
     st.sceneId = game.sceneId;
+    st.cardCount = game.cards.length;
     st.hidden = new Set(hidden);
     return shown;
   },
 
   /** 藏著的門一開就重算物件（門出現）；對話、面板都關了才開始閃。 @param {Ctx} ctx @param {{ now: number, frozen: boolean }} info */
   tick(ctx, { now, frozen }) {
-    if (st.hidden.size && !ctx.replaying() && st.sceneId === ctx.game.sceneId) {
-      const opened = ctx.game.scene.objects.some((/** @type {SceneObject} */ obj) => st.hidden.has(obj.id) && ctx.game.doorOpen(obj));
+    const { game } = ctx;
+    // 遊戲只在拿卡時增加卡片；讀檔時會重算物件。重播中的門等結束後再重算。
+    if (st.hidden.size && st.cardCount !== game.cards.length && st.sceneId === game.sceneId && !ctx.replaying()) {
+      st.cardCount = game.cards.length;
+      const opened = game.scene.objects.some((/** @type {SceneObject} */ obj) => st.hidden.has(obj.id) && game.doorOpen(obj));
       if (opened) ctx.refreshObjects();
     }
     if (st.reveal && st.reveal.at === null && !frozen) {

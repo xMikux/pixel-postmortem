@@ -42,7 +42,8 @@ export default defineFeature({
     const { game } = ctx;
     const key = dragonMurmur(ctx.content.dragon, ctx.visible, game.player.pos, opts.now,
       (/** @type {string} */ id) => game.inspected.has(inspectKey(game.sceneId, id)));
-    return { ...opts, murmur: ctx.t(key) || '' };
+    const murmur = ctx.t(key) || '';
+    return murmur === opts.murmur ? opts : { ...opts, murmur };
   },
 
   /** 背包多一個龍的分頁：專屬卡與三個線索找到了沒。 @param {Ctx} ctx @param {BagData} bag */

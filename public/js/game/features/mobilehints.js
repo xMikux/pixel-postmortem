@@ -34,6 +34,16 @@ export function shouldShowHint({ pending, shown, portrait, sceneId, blocked }) {
 
 let pending = false;
 let lastGoal = '';
+let replayHudOn = false;
+
+function clearReplayHud() {
+  if (!replayHudOn) return;
+  $('app')?.classList.remove(REPLAY_CLASS);
+  const goal = $('dock-goal');
+  if (goal) goal.textContent = '';
+  lastGoal = '';
+  replayHudOn = false;
+}
 
 /** @param {Ctx} ctx */
 function portrait(ctx) {
@@ -47,6 +57,7 @@ function hintShown(ctx) {
 
 export default defineFeature({
   id: ID,
+  scenes: { tick: [HINT_SCENE] },
   order: { after: ['replay'] }, // drawOverlay 抄 replay 剛寫好的目標
 
   init() {
@@ -64,11 +75,19 @@ export default defineFeature({
 
   onStart() {
     pending = false;
-    lastGoal = '';
+    clearReplayHud();
+  },
+
+  onStop: clearReplayHud,
+
+  onLeaveScene() {
+    pending = false;
+    clearReplayHud();
   },
 
   /** @param {Ctx} ctx @param {{ sceneId: string, reason: string }} info */
   onEnterScene(ctx, { sceneId, reason }) {
+    if (reason === 'replay-end') clearReplayHud();
     if (sceneId === HINT_SCENE && (reason === 'start' || reason === 'travel') && !hintShown(ctx)) pending = true;
   },
 
@@ -76,10 +95,7 @@ export default defineFeature({
   tick(ctx) {
     if (!pending) return;
     const blocked = Boolean(ctx.busy || ctx.dialog?.open || ctx.sheet?.isOpen || ctx.game?.replay);
-    if (!shouldShowHint({ pending, shown: hintShown(ctx), portrait: portrait(ctx), sceneId: ctx.game?.sceneId ?? '', blocked })) {
-      if (ctx.game?.sceneId !== HINT_SCENE) pending = false; // 離開大廳就等下次進來
-      return;
-    }
+    if (!shouldShowHint({ pending, shown: hintShown(ctx), portrait: portrait(ctx), sceneId: ctx.game?.sceneId ?? '', blocked })) return;
     pending = false;
     ctx.showToast?.(ctx.t(HINT_KEY));
     ctx.setFeatureData?.(ID, { ...(ctx.featureData?.(ID) ?? {}), touchHint: true });
@@ -87,12 +103,15 @@ export default defineFeature({
 
   /** 每一幀：重播 HUD 開著時，#app 加 has-replay-hud，目標抄到 #dock-goal（有變才改 DOM）。 @param {Ctx} ctx */
   drawOverlay(ctx) {
+    if (!ctx.game?.replay) return;
     const hud = $('replay-hud');
-    const app = $('app');
-    if (!hud || !app) return;
-    const on = Boolean(ctx.game?.replay) && !hud.hidden;
-    app.classList.toggle(REPLAY_CLASS, on);
-    const text = on ? ($('hud-goal')?.textContent ?? '') : '';
+    if (!hud) return;
+    if (hud.hidden) return clearReplayHud();
+    if (!replayHudOn) {
+      $('app')?.classList.add(REPLAY_CLASS);
+      replayHudOn = true;
+    }
+    const text = $('hud-goal')?.textContent ?? '';
     if (text !== lastGoal) {
       lastGoal = text;
       const goal = $('dock-goal');

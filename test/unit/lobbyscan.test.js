@@ -174,6 +174,19 @@ describe('掛鉤：整個流程', () => {
     expect(ctx.log.banners.length).toBe(1);
   });
 
+  it('完成後保留閃光，閃光結束或讀到完成旗標後不再包 fxLayer', () => {
+    const ctx = fakeCtx();
+    ctx.game.player.pos = [...INSIDE];
+    feature.tick(ctx, { now: 0, dt: 0, frozen: false });
+    feature.tick(ctx, { now: CFG.countMs, dt: CFG.countMs / 1000, frozen: false });
+    const fxLayer = () => {};
+    expect(feature.drawOptions(ctx, { now: CFG.countMs, fxLayer })?.fxLayer).not.toBe(fxLayer);
+    expect(feature.drawOptions(ctx, { now: CFG.countMs + CFG.flashMs, fxLayer })).toBeUndefined();
+    feature.onLeaveScene(ctx);
+    feature.onEnterScene(ctx);
+    expect(feature.drawOptions(ctx, { now: 0, fxLayer })).toBeUndefined();
+  });
+
   it('drawOptions：有 fxLayer 時包一層、under 先畫地板；沒有就不動', () => {
     const ctx = fakeCtx();
     expect(feature.drawOptions(ctx, {})).toBeUndefined();

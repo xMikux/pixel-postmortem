@@ -10,6 +10,7 @@ import features from '../../public/js/game/features/index.js';
 import { validateFeatures, sortFeatures } from '../../public/js/game/registry.js';
 import { content, dicts, readJson } from '../helpers/content.js';
 import { fakeCanvas as sharedFakeCanvas } from '../helpers/fake-canvas.js';
+import { FakeElement } from '../helpers/ui-page.js';
 
 // 手機與桌機的判斷（dom.js 的 coarse）在 node 裡換成可以切的旗標
 const touch = vi.hoisted(() => ({ coarse: false }));
@@ -293,6 +294,33 @@ describe('手機直式重播 HUD 縮成一行', () => {
     expect(css).not.toMatch(/#hud-quit \{[^}]*display: none/); // 離開重播的按鈕一定要留著
   });
 
+  it('重播中同步目標，結束時清掉 HUD，閒置幀不查 DOM', () => {
+    const ctx = fakeCtx({ sceneId: 'cluster' });
+    const nodes = Object.fromEntries(['app', 'replay-hud', 'hud-goal', 'dock-goal'].map((id) => [id, new FakeElement()]));
+    const getElementById = vi.fn((id) => nodes[id]);
+    vi.stubGlobal('document', { getElementById });
+    try {
+      mobilehints.onStart(ctx);
+      mobilehints.drawOverlay(ctx);
+      expect(getElementById).not.toHaveBeenCalled();
+      ctx.game.replay = {};
+      nodes['hud-goal'].textContent = '搜尋節點';
+      mobilehints.drawOverlay(ctx);
+      expect(nodes.app.classList.contains(REPLAY_CLASS)).toBe(true);
+      expect(nodes['dock-goal'].textContent).toBe('搜尋節點');
+      ctx.game.replay = null;
+      mobilehints.onEnterScene(ctx, { sceneId: 'cluster', reason: 'replay-end' });
+      expect(nodes.app.classList.contains(REPLAY_CLASS)).toBe(false);
+      expect(nodes['dock-goal'].textContent).toBe('');
+      getElementById.mockClear();
+      mobilehints.drawOverlay(ctx);
+      expect(getElementById).not.toHaveBeenCalled();
+    } finally {
+      mobilehints.onStop(ctx);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('模組排在 replay 後面（drawOverlay 抄 replay 剛寫好的目標）、doors 仍是最後一個', () => {
     const ids = sortFeatures(features).map((f) => f.id); // 實際的呼叫順序（模組宣告的 order）
     expect(ids.indexOf('mobilehints')).toBeGreaterThan(ids.indexOf('replay'));
@@ -302,7 +330,7 @@ describe('手機直式重播 HUD 縮成一行', () => {
   it('掛鉤名字都對（validateFeatures 用的那套）', () => {
     expect(validateFeatures([mobilehints])).toEqual([]); // 原本寫死允許的欄位清單；模組多了 order 宣告
     expect(Object.keys(mobilehints).filter((k) => typeof mobilehints[k] === 'function').sort())
-      .toEqual(['drawOverlay', 'init', 'onEnterScene', 'onStart', 'tick']);
+      .toEqual(['drawOverlay', 'init', 'onEnterScene', 'onLeaveScene', 'onStart', 'onStop', 'tick']);
     expect(content.scenes[HINT_SCENE]).toBeTruthy();
   });
 });

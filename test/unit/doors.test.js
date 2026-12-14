@@ -1,5 +1,5 @@
 // 往下一間的門流程完成前藏起來、出現時閃一下；門的標記照場景（背景出口／地墊）；門不擋彩蛋。
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { content } from '../helpers/content.js';
 import doorsFeature, { concealed, hideLockedDoors, revealFrame, REVEAL_MS } from '../../public/js/game/features/doors.js';
 import { arrowPixels, doorLabelShown, objectHeight } from '../../public/js/engine/render.js';
@@ -62,11 +62,14 @@ describe('往下一間的門：流程完成前不出現', () => {
   it('拿到卡：下一幀門出現（重算物件），對話、面板關掉後閃一下，閃完就結束', () => {
     const ctx = fakeCtx('services');
     expect(doorsFeature.snapshot(ctx, {}).doors.hidden).toEqual(['door-cache']);
+    const doorOpen = vi.spyOn(ctx.game, 'doorOpen');
     doorsFeature.tick(ctx, { now: 0, frozen: false });
     expect(ctx.refreshes).toBe(1);
+    expect(doorOpen).not.toHaveBeenCalled();
     ctx.game.cards = cardsThrough(1);
     doorsFeature.tick(ctx, { now: 10, frozen: true });
     expect(ctx.refreshes).toBe(2);
+    expect(doorOpen).toHaveBeenCalled();
     expect(ctx.visible.some((/** @type {any} */ o) => o.id === 'door-cache')).toBe(true);
     expect(doorsFeature.snapshot(ctx, {}).doors.reveal).toEqual({ id: 'door-cache', playing: false });
     doorsFeature.tick(ctx, { now: 500, frozen: false });

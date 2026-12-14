@@ -87,6 +87,16 @@ function isDone(ctx) {
   return ctx.game.inspected.has(FLAG);
 }
 
+/** @param {Ctx} ctx @param {number} now */
+function shouldDraw(ctx, now) {
+  if (!active(ctx)) return false;
+  if (st.scan.phase === 'counting') return true;
+  if (st.scan.phase === 'idle') return !isDone(ctx);
+  if (st.firedAt === null || ctx.reduced()) return false;
+  const age = now - st.firedAt;
+  return age >= 0 && age < (cfg(ctx)?.flashMs ?? 0);
+}
+
 /** 畫地板的區域：世界座標換成畫布像素。 @param {CanvasRenderingContext2D} g @param {DrawView} view @param {number[]} rect */
 function pxRect(g, view, rect) {
   const s = g.canvas.width / view.viewW;
@@ -164,6 +174,7 @@ function drawFloor(ctx, g, view) {
 
 export default defineFeature({
   id: 'lobbyscan',
+  scenes: ['lobby'],
   order: { after: ['fx'] }, // drawOptions 要在 fx 之後
 
   onStart() {
@@ -186,11 +197,10 @@ export default defineFeature({
 
   /** @param {Ctx} ctx @param {{ now: number, dt: number, frozen: boolean }} info */
   tick(ctx, { now, dt, frozen }) {
-    if (!active(ctx)) return;
+    if (st.scan.phase === 'fired' || isDone(ctx) || !active(ctx)) return;
     const c = /** @type {NonNullable<ReturnType<typeof cfg>>} */ (cfg(ctx)); // active() 確認過有設定
-    const done = isDone(ctx);
     const { state, event } = stepScan(st.scan, {
-      inside: inRect(ctx.game.player.pos, c.rect), dt, frozen, done, countMs: c.countMs,
+      inside: inRect(ctx.game.player.pos, c.rect), dt, frozen, done: false, countMs: c.countMs,
     });
     st.scan = state;
     if (event === 'start') {
@@ -200,8 +210,6 @@ export default defineFeature({
       ctx.game.inspected.add(FLAG);
       const entry = ctx.game.scene.entry ?? ctx.content.start?.at;
       if (event === 'caught' && entry) ctx.placePlayer(entry);
-      // 送回入口之後人就在區域外；再記一次，免得下一幀被當成「走進來」
-      st.scan = { ...st.scan, wasInside: inRect(ctx.game.player.pos, c.rect) };
       ctx.showBanner(ctx.t(event === 'caught' ? 'lobbyscan.caughtTitle' : 'lobbyscan.dodgedTitle'), event === 'caught', 1800);
       ctx.showToast(ctx.t(event === 'caught' ? 'lobbyscan.caughtBody' : 'lobbyscan.dodgedBody'));
       ctx.persist();
@@ -211,7 +219,7 @@ export default defineFeature({
   /** 地板畫在物件與角色下面：接在 fx 給的 fxLayer 上；沒有 fx 時改在 draw 畫。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
     st.floorDrawn = false;
-    if (!active(ctx) || typeof opts?.fxLayer !== 'function') return undefined;
+    if (typeof opts?.fxLayer !== 'function' || !shouldDraw(ctx, opts.now)) return undefined;
     const prev = opts.fxLayer;
     return {
       ...opts,
@@ -227,7 +235,7 @@ export default defineFeature({
 
   /** 沒走 fxLayer 時的地板，加上倒數的字（壓在物件上面才看得清楚）。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
-    if (!active(ctx)) return;
+    if (!shouldDraw(ctx, view.now)) return;
     if (!st.floorDrawn) drawFloor(ctx, g, view);
     if (st.scan.phase !== 'counting') return;
     const c = /** @type {NonNullable<ReturnType<typeof cfg>>} */ (cfg(ctx)); // active() 確認過有設定
