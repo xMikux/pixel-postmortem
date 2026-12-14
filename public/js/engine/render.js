@@ -182,6 +182,22 @@ const drawLists = new WeakMap();
  * @typedef {{ px: number, py: number, pose: any, cw: number, ch: number, charTop: number, headY: number, hatHeight: number }} Hero
  */
 
+/** @typedef {NonNullable<Game['content']['motion']>} Motion */
+/** @type {WeakMap<Motion, Motion & { emoteDuration: number }>} */
+const motionCache = new WeakMap();
+
+/** @param {Game['content']} content */
+function motionFor({ motion, emotes }) {
+  if (!motion) return null;
+  const emoteDuration = emotes?.showMs ?? motion.breatheMs;
+  let cached = motionCache.get(motion);
+  if (!cached || cached.emoteDuration !== emoteDuration) {
+    cached = { ...motion, emoteDuration };
+    motionCache.set(motion, cached);
+  }
+  return cached;
+}
+
 /**
  * 算出這一幀的 Frame。
  * @param {CanvasRenderingContext2D} ctx @param {Game} game @param {Sprites | null} sprites @param {DrawView} view
@@ -194,9 +210,7 @@ function frameFor(ctx, game, sprites, view) {
   const dpr = ctx.canvas.width / (viewW * scale) || 1;
   const s = scale * dpr;
   const replay = view.replay ?? null;
-  const motion = content.motion
-    ? { ...content.motion, emoteDuration: content.emotes?.showMs ?? content.motion.breatheMs }
-    : null;
+  const motion = motionFor(content);
   // 氣氛粒子：寬螢幕畫整個場景的顆數，手機只畫鏡頭裡的幾顆
   const phone = !view.whole;
   return {

@@ -14,7 +14,9 @@ function filename(value) {
  * @typedef {{ frame: AtlasRect, spriteSourceSize?: AtlasRect, sourceSize: { w: number, h: number } }} AtlasCell
  * @typedef {{ frames?: Record<string, AtlasCell>, meta?: { image?: string } }} AtlasData
  * @typedef {{ sx: number, sy: number, sw: number, sh: number, frame: number }} FrameRect
- * @typedef {{ sx: number, sy: number, sw: number, sh: number, frame: number, done: boolean }} OneShotRect
+ * @typedef {FrameRect & { img: any, frames: number }} SpriteFrame
+ * @typedef {FrameRect & { img: any, isWalk: boolean, headTop: number }} CharFrame
+ * @typedef {{ key: string, isWalk: boolean, hues: Map<number, CharFrame[] | null> }} CharStrip
  */
 
 /**
@@ -47,49 +49,15 @@ export function parseManifestEntry(entry) {
   return null;
 }
 
-/**
- * Compute the source slice for a single image or horizontal animation strip.
- * @param {number} width
- * @param {number} height
- * @param {SpriteMeta | null | undefined} meta
- * @param {number} now Server timestamp in ms.
- * @returns {FrameRect}
- */
-function frameRect(width, height, meta, now) {
-  const frames = meta && meta.frames > 1 ? meta.frames : 1;
-  const sw = Math.floor(width / frames);
-  const sh = height;
-  if (frames <= 1 || !meta?.fps) {
-    return { sx: 0, sy: 0, sw, sh, frame: 0 };
-  }
-  const frame = Math.floor((Math.max(0, now) * meta.fps) / 1000) % frames;
-  return { sx: frame * sw, sy: 0, sw, sh, frame };
+/** @param {SpriteMeta | undefined} meta @param {number} now */
+function loopIndex(meta, now) {
+  return meta && meta.frames > 1 && meta.fps ? Math.floor(Math.max(0, now) * meta.fps / 1000) % meta.frames : 0;
 }
 
-/**
- * Compute the source slice for a non-looping one-shot animation strip (e.g. hitAnim).
- * Returns `done: true` once all frames have elapsed (or before `startMs`).
- * @param {number} width
- * @param {number} height
- * @param {SpriteMeta | null | undefined} meta
- * @param {number} startMs Server timestamp when the one-shot started.
- * @param {number} now Current server timestamp in ms.
- * @returns {OneShotRect}
- */
-function oneShotFrameRect(width, height, meta, startMs, now) {
-  const frames = meta && meta.frames > 1 ? meta.frames : 1;
+/** @param {number} width @param {number} height @param {number} frames @param {number} frame */
+function frameRect(width, height, frames, frame) {
   const sw = Math.floor(width / frames);
-  const sh = height;
-  const fps = meta && meta.fps > 0 ? meta.fps : 8;
-  const elapsed = now - startMs;
-  if (elapsed < 0) {
-    return { sx: 0, sy: 0, sw, sh, frame: 0, done: true };
-  }
-  const idx = Math.floor((elapsed * fps) / 1000);
-  if (idx >= frames) {
-    return { sx: (frames - 1) * sw, sy: 0, sw, sh, frame: frames - 1, done: true };
-  }
-  return { sx: idx * sw, sy: 0, sw, sh, frame: idx, done: false };
+  return { sx: frame * sw, sy: 0, sw, sh: height, frame };
 }
 
 /**
@@ -225,34 +193,67 @@ function buildFallbackCharCanvas(hueDeg) {
  * @param {(img: any, hue: number) => any} [makeHueCanvas]
  */
 export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueCanvas) {
+  /** @type {Map<string, { base: CharStrip, walk: CharStrip | null }>} */
+  const characters = new Map();
   /** @type {Map<string, any>} */
   const charCache = new Map();
   /** @type {Map<string, string>} */
   const imageUrls = new Map();
+  /** @type {Map<string, SpriteFrame[]>} */
+  const strips = new Map();
+  /** @type {WeakMap<SpriteFrame, SpriteFrame & { done: boolean }>} */
+  const shots = new WeakMap();
+
+  /** 每張圖第一次取用才切格子。回傳的畫格是共用的，勿改動。
+   * @param {string} name @param {number} index */
+  function spriteFrame(name, index) {
+    let strip = strips.get(name);
+    if (!strip) {
+      const img = images.get(name);
+      if (!img) return null;
+      const frames = metas[name]?.frames ?? 1;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      strip = Array.from({ length: frames }, (_, i) => ({ img, ...frameRect(w, h, frames, i), frames }));
+      strips.set(name, strip);
+    }
+    return strip[index] ?? null;
+  }
 
   /** @param {string} kind */
-  function resolveBaseKey(kind) {
-    const prefixed = `char-${kind}`;
-    if (images.has(prefixed)) return prefixed;
-    if (images.has(kind)) return kind;
-    return prefixed;
+  function character(kind) {
+    let entry = characters.get(kind);
+    if (!entry) {
+      const prefixed = `char-${kind}`;
+      const key = images.has(prefixed) || !images.has(kind) ? prefixed : kind;
+      const walk = `${key}-walk`;
+      entry = {
+        base: { key, isWalk: false, hues: new Map() },
+        walk: images.has(walk) ? { key: walk, isWalk: true, hues: new Map() } : null,
+      };
+      characters.set(kind, entry);
+    }
+    return entry;
   }
 
-  /** @param {string} baseKey */
-  function resolveWalkKey(baseKey) {
-    const walkKey = `${baseKey}-walk`;
-    return images.has(walkKey) ? walkKey : null;
-  }
-
-  /** @param {string} key @param {number} hue */
-  function tintedCanvas(key, hue) {
+  /** @param {CharStrip} strip @param {number} hue */
+  function tintedFrames({ key, isWalk, hues }, hue) {
     const normHue = ((Math.round(hue) % 360) + 360) % 360;
+    if (hues.has(normHue)) return hues.get(normHue);
+    // 同一張圖可能有不同角色別名，保留共用的調色畫布。
     const cacheKey = `${key}:${normHue}`;
-    if (charCache.has(cacheKey)) return charCache.get(cacheKey);
-    const img = images.get(key);
-    const canvas = img ? makeHueCanvas(img, normHue) : buildFallbackCharCanvas(normHue);
-    charCache.set(cacheKey, canvas);
-    return canvas;
+    if (!charCache.has(cacheKey)) {
+      const source = images.get(key);
+      charCache.set(cacheKey, source ? makeHueCanvas(source, normHue) : buildFallbackCharCanvas(normHue));
+    }
+    const img = charCache.get(cacheKey);
+    const meta = metas[key];
+    const frames = meta?.frames ?? 1;
+    const strip = img ? Array.from({ length: frames }, (_, i) => ({
+      img, ...frameRect(img.width || img.naturalWidth, img.height || img.naturalHeight, frames, i), isWalk, headTop: meta?.headTop?.[i] ?? 0,
+    })) : null;
+    hues.set(normHue, strip);
+    return strip;
   }
 
   return {
@@ -286,13 +287,7 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
      * @param {number} [now]
      */
     frame(name, now = 0) {
-      const img = images.get(name);
-      if (!img) return null;
-      const meta = metas[name];
-      const w = img.naturalWidth || img.width;
-      const h = img.naturalHeight || img.height;
-      const rect = frameRect(w, h, meta, now);
-      return { img, ...rect, frames: meta?.frames ?? 1 };
+      return spriteFrame(name, loopIndex(metas[name], now));
     },
 
     /**
@@ -302,14 +297,18 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
      * @param {number} now
      */
     oneShot(name, startMs, now) {
-      const img = images.get(name);
-      if (!img) return null;
       const meta = metas[name];
-      const w = img.naturalWidth || img.width;
-      const h = img.naturalHeight || img.height;
-      const rect = oneShotFrameRect(w, h, meta, startMs, now);
-      if (rect.done) return null;
-      return { img, ...rect, frames: meta?.frames ?? 1 };
+      const fps = meta?.fps > 0 ? meta.fps : 8;
+      const index = Math.floor((now - startMs) * fps / 1000);
+      if (index < 0 || index >= (meta?.frames ?? 1)) return null;
+      const frame = spriteFrame(name, index);
+      if (!frame) return null;
+      let shot = shots.get(frame);
+      if (!shot) {
+        shot = { ...frame, done: false };
+        shots.set(frame, shot);
+      }
+      return shot;
     },
 
     /**
@@ -318,14 +317,12 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
      * @param {number} [hue]
      */
     char(kind, hue = 0) {
-      const baseKey = resolveBaseKey(kind);
-      return tintedCanvas(baseKey, hue);
+      return tintedFrames(character(kind).base, hue)?.[0].img ?? null;
     },
 
     /** @param {string} kind */
     hasWalk(kind) {
-      const baseKey = resolveBaseKey(kind);
-      return resolveWalkKey(baseKey) !== null;
+      return character(kind).walk !== null;
     },
 
     /**
@@ -336,16 +333,9 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
      */
     charFrame(kind, hue, opts = {}) {
       const { moving = false, now = 0 } = opts;
-      const baseKey = resolveBaseKey(kind);
-      const walkKey = moving ? resolveWalkKey(baseKey) : null;
-      const activeKey = walkKey ?? baseKey;
-      const canvas = tintedCanvas(activeKey, hue);
-      if (!canvas) return null;
-      const meta = metas[activeKey];
-      const w = canvas.width || canvas.naturalWidth;
-      const h = canvas.height || canvas.naturalHeight;
-      const rect = frameRect(w, h, meta, now);
-      return { img: canvas, ...rect, isWalk: walkKey !== null, headTop: meta?.headTop?.[rect.frame] ?? 0 };
+      const { base, walk } = character(kind);
+      const strip = moving && walk ? walk : base;
+      return tintedFrames(strip, hue)?.[loopIndex(metas[strip.key], now)] ?? null;
     },
   };
 }
