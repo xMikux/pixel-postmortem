@@ -333,6 +333,17 @@ describe('發行版建置：入口頁面、統計與徽章', () => {
       expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
       expect(png.toString('ascii', 12, 16)).toBe('IHDR');
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+
+      const noscript = read(dir, path).match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
+      expect(noscript, `${dir}/${path}`).toContain('這個遊戲需要啟用 JavaScript 才能遊玩。');
+      expect(noscript, `${dir}/${path}`).toContain('This game requires JavaScript to play.');
+      if (english) {
+        expect(noscript.indexOf('This game requires JavaScript')).toBeLessThan(noscript.indexOf('這個遊戲需要啟用 JavaScript'));
+        expect(noscript).toContain('lang="zh-Hant-TW"');
+      } else {
+        expect(noscript.indexOf('這個遊戲需要啟用 JavaScript')).toBeLessThan(noscript.indexOf('This game requires JavaScript'));
+        expect(noscript).toContain('lang="en"');
+      }
     }
     for (const file of ['og-image.png', 'og-image-en.png']) {
       expect(readFileSync(join(dist, file)).equals(readFileSync(join(source, file)))).toBe(true);

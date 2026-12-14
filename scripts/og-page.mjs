@@ -16,13 +16,27 @@ const metadata = new Map([
   ['twitter:image', englishImage],
 ]);
 
+const englishNoscript = '<p>This game requires JavaScript to play.</p><p lang="zh-Hant-TW">這個遊戲需要啟用 JavaScript 才能遊玩。</p>';
+
+/** @param {import('parse5').DefaultTreeAdapterTypes.ParentNode} parent @param {string} tag @returns {import('parse5').DefaultTreeAdapterTypes.Element | undefined} */
+function findElement(parent, tag) {
+  for (const child of parent.childNodes) {
+    if (!defaultTreeAdapter.isElementNode(child)) continue;
+    if (child.tagName === tag) return child;
+    const nested = findElement(child, tag);
+    if (nested) return nested;
+  }
+  return undefined;
+}
+
 /** 共用遊戲 HTML，產生爬蟲可直接讀取的英文頁。 @param {string} html */
 export function englishPage(html) {
   const document = parse(html);
   const root = document.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'html');
   const head = root?.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'head');
+  const body = root?.childNodes.filter(defaultTreeAdapter.isElementNode).find((node) => node.tagName === 'body');
   const lang = root?.attrs.find((attr) => attr.name === 'lang');
-  if (!head || !lang) throw new Error('遊戲 HTML 缺少 head 或 html[lang]');
+  if (!head || !body || !lang) throw new Error('遊戲 HTML 缺少 head、body 或 html[lang]');
   lang.value = 'en';
 
   for (const node of head.childNodes.filter(defaultTreeAdapter.isElementNode)) {
@@ -39,5 +53,9 @@ export function englishPage(html) {
       defaultTreeAdapter.insertText(node, 'Pixel Postmortem — A Cloud Breach Investigation');
     }
   }
+  const noscript = findElement(body, 'noscript');
+  if (!noscript) throw new Error('遊戲 HTML 缺少 noscript');
+  for (const child of [...noscript.childNodes]) defaultTreeAdapter.detachNode(child);
+  defaultTreeAdapter.insertText(noscript, englishNoscript);
   return serialize(document);
 }
