@@ -3,6 +3,12 @@
   "title": "AudioData",
   "description": "`shared/data/audio.json`：背景音樂與音效（`features/music.js`、`audio.js`）。`tracks`、`sfx` 是名稱 → 檔案網址，`scenes`、`replay` 是場景 id → 曲名。",
   "type": "object",
+  "definitions": {
+    "sources": {
+      "description": "單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。",
+      "anyOf": [{"type": "string"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]
+    }
+  },
   "additionalProperties": false,
   "required": ["audio"],
   "properties": {
@@ -16,15 +22,12 @@
         "sfxVolume": {"type": "number"},
         "fadeMs": {"type": "number"},
         "title": {"type": "string"},
-        "tracks": {"type": "object", "additionalProperties": {
-          "description": "單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。",
-          "anyOf": [{"type": "string"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]
-        }},
+        "tracks": {"type": "object", "additionalProperties": {"$ref": "#/definitions/sources"}},
         "fullLoopTracks": {"description": "已製作好無縫循環的曲名（tracks 的鍵）。保留完整取樣，不剪靜音也不平滑接點。", "type": "array", "uniqueItems": true, "items": {"type": "string"}},
         "scenes": {"type": "object", "additionalProperties": {"type": "string"}},
         "replay": {"type": "object", "additionalProperties": {"type": "string"}},
-        "sfx": {"type": "object", "additionalProperties": {"type": "string"}},
-        "cues": {"description": "開場、過場用的一次性音樂片段（`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。", "type": "object", "additionalProperties": {"type": "string"}}
+        "sfx": {"type": "object", "additionalProperties": {"$ref": "#/definitions/sources"}},
+        "cues": {"description": "開場、過場用的一次性音樂片段（`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。", "type": "object", "additionalProperties": {"$ref": "#/definitions/sources"}}
       }
     }
   }

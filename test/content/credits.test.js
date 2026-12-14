@@ -113,13 +113,13 @@ describe('credits.json 與 public/audio、public/fonts 的檔案一一對應', (
   it('遊戲用到的曲子與音效（audio.json）都有出處，種類也對：曲子是 music、音效是 sfx', () => {
     const byFile = new Map(credits.items.flatMap((i) => [i.file, ...(i.alternateFiles ?? [])].map((file) => [file, i])));
     for (const file of Object.values(content.audio.tracks).flat()) expect(byFile.get(file)?.kind, file).toBe('music');
-    for (const file of Object.values(content.audio.sfx)) expect(byFile.get(file)?.kind, file).toBe('sfx');
-    for (const file of Object.values(content.audio.cues)) expect(byFile.get(file)?.kind, file).toBe('music');
+    for (const file of Object.values(content.audio.sfx).flat()) expect(byFile.get(file)?.kind, file).toBe('sfx');
+    for (const file of Object.values(content.audio.cues).flat()) expect(byFile.get(file)?.kind, file).toBe('music');
   });
 
   it('過關、失敗換成自製的；換掉的舊音效檔還在、條目保留，註明只在開發者的小房間播', () => {
-    expect(content.audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
-    expect(content.audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
+    expect(content.audio.sfx.clear).toEqual(['/audio/original/jingle-clear.ogg', '/audio/original/jingle-clear.mp3']);
+    expect(content.audio.sfx.fail).toEqual(['/audio/original/jingle-fail.ogg', '/audio/original/jingle-fail.mp3']);
     for (const file of ['/audio/cc0/kenney-jingle-nes00.mp3', '/audio/cc0/sfx-negative1.wav']) {
       expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
       const item = credits.items.find((i) => i.file === file);

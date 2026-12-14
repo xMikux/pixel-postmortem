@@ -276,6 +276,8 @@ const SFX_GAP = { select: 0.06, card: 0.25, clear: 1, fail: 0.5, replay: 0.5 };
 const DUCKED = new Set(['clear', 'fail']);
 const DUCK_LEVEL = 0.3;
 
+/** @typedef {string | string[]} AudioFiles */
+
 /**
  * 播放器。`env` 可以換成假的（測試）：{ AudioContext, fetch }。
  * - `select(track)` 只記下想放哪首；沒解鎖之前什麼都不做（也不下載）。
@@ -283,7 +285,7 @@ const DUCK_LEVEL = 0.3;
  *   （手機的 pointerdown 不算「使用者啟用」，那次 resume() 會一直不回應，要等 touchend／click 再呼叫一次才會成功）。
  *   `unlock({ create: false })`：還沒有 AudioContext 時不建立（手機的 pointerdown 用；有了就照常 resume）。
  * - `play(name)` 放音效；沒解鎖或 context 沒在跑就略過。
- * @param {{ tracks: Record<string, string | string[]>, sfx?: Record<string, string>, fadeMs?: number, fullLoopTracks?: string[] }} audio
+ * @param {{ tracks: Record<string, AudioFiles>, sfx?: Record<string, AudioFiles>, fadeMs?: number, fullLoopTracks?: string[] }} audio
  * @param {{ settings: AudioSettings, onStatus?: (status: any) => void,
  *   env?: { AudioContext?: any, fetch?: typeof fetch, document?: Document } }} opts
  */
@@ -351,43 +353,54 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     return ctx.decodeAudioData(await download(file));
   }
 
-  /** 解碼好的音效（同一個檔只下載、解碼一次）。 @param {string} file */
-  function sound(file) {
-    if (!sounds.has(file)) sounds.set(file, decode(file));
-    return sounds.get(file);
+  /** @param {AudioFiles | undefined} files */
+  function sourcesFor(files) {
+    return typeof files === 'string' ? [files] : (files ?? []).filter((file) => supportsOpus || !file.endsWith('.ogg'));
   }
 
-  /** @param {string} name */
-  function sourcesFor(name) {
-    const files = audio.tracks[name];
-    return typeof files === 'string' ? [files] : (files ?? []).filter((file) => supportsOpus || !file.endsWith('.ogg'));
+  /** @template T @param {AudioFiles | undefined} files @param {(file: string) => Promise<T>} loadFile */
+  async function loadFirst(files, loadFile) {
+    let failure;
+    for (const file of sourcesFor(files)) {
+      try {
+        return await loadFile(file);
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure ?? new Error('no supported audio source');
+  }
+
+  /** @param {Map<string, Promise<any>>} buffers @param {AudioFiles} files @param {boolean} [cache] */
+  function decodeCached(buffers, files, cache = true) {
+    const key = typeof files === 'string' ? files : JSON.stringify(files);
+    const existing = buffers.get(key);
+    if (existing) return existing;
+    const loading = loadFirst(files, decode);
+    if (cache) {
+      buffers.set(key, loading);
+      void loading.catch(() => buffers.delete(key));
+    }
+    return loading;
   }
 
   /** @param {string} name */
   function load(name) {
     if (clips.has(name)) return clips.get(name);
     const fullLoop = audio.fullLoopTracks?.includes(name);
-    const clip = (async () => {
-      let failure;
-      for (const file of sourcesFor(name)) {
-        try {
-          const preload = prefetched?.file === file ? prefetched : undefined;
-          if (preload) prefetched = undefined;
-          const bytes = await (preload?.bytes ?? download(file)).catch((error) => {
-            if (preload) return download(file);
-            throw error;
-          });
-          const buffer = await ctx.decodeAudioData(bytes);
-          const bounds = fullLoop ? { start: 0, end: buffer.length / buffer.sampleRate } : loopBounds(buffer);
-          if (!bounds) throw new Error('no audible samples');
-          if (!fullLoop) smoothLoopSeam(buffer, bounds);
-          return { buffer, bounds };
-        } catch (error) {
-          failure = error;
-        }
-      }
-      throw failure ?? new Error('no supported audio source');
-    })();
+    const clip = loadFirst(audio.tracks[name], async (file) => {
+      const preload = prefetched?.file === file ? prefetched : undefined;
+      if (preload) prefetched = undefined;
+      const bytes = await (preload?.bytes ?? download(file)).catch((error) => {
+        if (preload) return download(file);
+        throw error;
+      });
+      const buffer = await ctx.decodeAudioData(bytes);
+      const bounds = fullLoop ? { start: 0, end: buffer.length / buffer.sampleRate } : loopBounds(buffer);
+      if (!bounds) throw new Error('no audible samples');
+      if (!fullLoop) smoothLoopSeam(buffer, bounds);
+      return { buffer, bounds };
+    });
     clips.set(name, clip);
     void clip.catch(() => {
       if (clips.get(name) === clip) clips.delete(name);
@@ -534,7 +547,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       prefetched?.controller.abort();
       prefetched = undefined;
       if (!name || ctx?.state !== 'running' || suspended || clips.has(name)) return;
-      const file = sourcesFor(name)[0];
+      const file = sourcesFor(audio.tracks[name])[0];
       if (!file) return;
       const controller = new AbortController();
       const entry = { name, file, controller, bytes: download(file, { signal: controller.signal, priority: 'low' }) };
@@ -550,7 +563,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       if (at - (lastPlayed.get(name) ?? -Infinity) < ((/** @type {Record<string, number>} */ (SFX_GAP))[name] ?? 0.1)) return;
       lastPlayed.set(name, at);
       try {
-        const buffer = await sound(file);
+        const buffer = await decodeCached(sounds, file);
         if (ctx.state !== 'running') return;
         const source = ctx.createBufferSource();
         source.buffer = buffer;
@@ -563,7 +576,6 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
         source.start();
         if (duck && ++activeDucks === 1) background.gain.setTargetAtTime(DUCK_LEVEL, ctx.currentTime, 0.015);
       } catch (error) {
-        sounds.delete(file);
         warn(name, error);
       }
     },
@@ -580,14 +592,13 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       if (!file || ctx?.state !== 'running') return shot.handle;
       shot.handle.ready = (async () => {
         try {
-          const buffer = await sound(file);
+          const buffer = await decodeCached(sounds, file);
           if (shot.stopped() || ctx.state !== 'running') return false;
           const offset = elapsed(clock, since);
           if (offset >= duration(buffer)) return false;
           shot.start(buffer, sfxBus, { offset });
           return true;
         } catch (error) {
-          sounds.delete(file);
           warn(name, error);
           return false;
         }
@@ -598,10 +609,8 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     /** 先下載、解碼一個音效（audio.sfx 裡的名字），之後 play／voice 不用等。 @param {string} name */
     warm(name) {
       const file = audio.sfx?.[name];
-      if (!file || ctx?.state !== 'running' || sounds.has(file)) return;
-      const loading = decode(file);
-      sounds.set(file, loading);
-      void loading.catch((error) => { sounds.delete(file); warn(name, error); });
+      if (!file || ctx?.state !== 'running') return;
+      void decodeCached(sounds, file).catch((error) => warn(name, error));
     },
 
     /**
@@ -612,7 +621,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * `cache`：解碼好的音檔要不要留著給下次用（預設留：開場、過場的片段每次都會再播）。
      * 點唱機傳 false：一首完整的曲子解碼後有好幾 MB，播完就放掉，再點一次重新下載（走瀏覽器的 HTTP 快取）與解碼；
      * 快取裡已經有的照樣拿來用。
-     * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
+     * @param {AudioFiles} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
     cue(file, { since, loop = false, onEnd, cache = true } = {}) {
@@ -622,15 +631,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       shot.handle.ready = (async () => {
         try {
           await waiting;
-          let loading = cueBuffers.get(file);
-          if (!loading) {
-            loading = decode(file);
-            if (cache) {
-              cueBuffers.set(file, loading);
-              void loading.catch(() => cueBuffers.delete(file));
-            }
-          }
-          const buffer = await loading;
+          const buffer = await decodeCached(cueBuffers, file, cache);
           if (shot.stopped() || ctx.state !== 'running') return false;
           const length = duration(buffer);
           let offset = elapsed(clock, since);
@@ -639,7 +640,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
           shot.start(buffer, musicBus, { offset, loop, onEnd });
           return true;
         } catch (error) {
-          warn(file, error);
+          warn(String(file), error);
           return false;
         }
       })();

@@ -58,7 +58,10 @@
         "/audio/ccby/peritune-ohayashi2a-loop.ogg",
         "/audio/ccby/peritune-ohayashi2a-loop.mp3"
       ],
-      "devroomCandle": "/audio/original/devroom-candle.flac"
+      "devroomCandle": [
+        "/audio/original/devroom-candle.ogg",
+        "/audio/original/devroom-candle.mp3"
+      ]
     },
     "fullLoopTracks": ["devroomCandle"],
     "scenes": {
@@ -85,17 +88,41 @@
     "sfx": {
       "select": "/audio/cc0/sfx-select1.wav",
       "card": "/audio/cc0/sfx-coin1.wav",
-      "clear": "/audio/original/jingle-clear.flac",
-      "fail": "/audio/original/jingle-fail.flac",
+      "clear": [
+        "/audio/original/jingle-clear.ogg",
+        "/audio/original/jingle-clear.mp3"
+      ],
+      "fail": [
+        "/audio/original/jingle-fail.ogg",
+        "/audio/original/jingle-fail.mp3"
+      ],
       "replay": "/audio/cc0/sfx-powerup1.wav",
-      "lantern": "/audio/original/lantern-a.flac",
-      "lantern-end": "/audio/original/lantern-a-end.flac"
+      "lantern": [
+        "/audio/original/lantern-a.ogg",
+        "/audio/original/lantern-a.mp3"
+      ],
+      "lantern-end": [
+        "/audio/original/lantern-a-end.ogg",
+        "/audio/original/lantern-a-end.mp3"
+      ]
     },
     "cues": {
-      "intro": "/audio/original/intro-noir.flac",
-      "introResume": "/audio/original/intro-resume.flac",
-      "travelLoop": "/audio/original/travel-loop.wav",
-      "travelArrive": "/audio/original/travel-arrive.flac"
+      "intro": [
+        "/audio/original/intro-noir.ogg",
+        "/audio/original/intro-noir.mp3"
+      ],
+      "introResume": [
+        "/audio/original/intro-resume.ogg",
+        "/audio/original/intro-resume.mp3"
+      ],
+      "travelLoop": [
+        "/audio/original/travel-loop.ogg",
+        "/audio/original/travel-loop.mp3"
+      ],
+      "travelArrive": [
+        "/audio/original/travel-arrive.ogg",
+        "/audio/original/travel-arrive.mp3"
+      ]
     }
   }
 }

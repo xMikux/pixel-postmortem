@@ -145,6 +145,32 @@ const ended = (source) => source.onended();
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('播放器的呼叫記錄（假 Web Audio）', () => {
+  it.each([
+    { canOpus: true, failOpus: false, expected: ['ogg'] },
+    { canOpus: true, failOpus: true, expected: ['ogg', 'mp3'] },
+    { canOpus: false, failOpus: false, expected: ['mp3'] },
+  ])('音效與片段沿用背景曲的格式備援：%j', async ({ canOpus, failOpus, expected }) => {
+    const files = (/** @type {string} */ name) => ['ogg', 'mp3'].map((ext) => `/audio/original/${name}.${ext}`);
+    const rec = recorder({ canOpus, failDecode: failOpus ? [files('voice')[0], files('cue')[0]] : [] });
+    const engine = createAudioEngine({ tracks: {}, sfx: { voice: files('voice'), legacy: '/audio/cc0/legacy.wav' } }, {
+      settings: SETTINGS, env: /** @type {any} */ (rec.env),
+    });
+    engine.unlock();
+    await flush();
+    engine.warm('voice');
+    expect(await engine.voice('voice').ready).toBe(true);
+    await engine.play('voice'); // 共用 warm 解碼好的備援格式
+    expect(await engine.cue(files('cue')).ready).toBe(true);
+    await engine.play('legacy');
+    expect(await engine.cue('/audio/cc0/legacy.wav').ready).toBe(true);
+    const downloads = rec.log.filter((entry) => entry.startsWith('net fetch'));
+    expect(downloads).toEqual([
+      ...['voice', 'cue'].flatMap((name) => expected.map((ext) => `net fetch /audio/original/${name}.${ext} -`)),
+      'net fetch /audio/cc0/legacy.wav -',
+      'net fetch /audio/cc0/legacy.wav -',
+    ]);
+  });
+
   it('解鎖 → 壓住 → 開場片段循環與收尾 → 放開換曲 → 預抓 → 音效與壓低 → 長音效淡出 → 過場 → 音量 → 切到背景再回來', async () => {
     const rec = recorder({ failDecode: ['/audio/cc0/broken.mp3', '/audio/original/missing.wav'] });
     const { log, say } = rec;

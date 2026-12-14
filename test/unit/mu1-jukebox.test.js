@@ -3,11 +3,13 @@
 import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createJukebox, JUKEBOX_FADE, JUKEBOX_HOLD } from '../../public/js/game/features/devroom/jukebox.js';
+import { createMusicFeature } from '../../public/js/game/features/music.js';
 import { content, dicts } from '../helpers/content.js';
-import { fakeCues } from '../helpers/fake-audio.js';
+import { createFakeAudio, fakeCues, flush } from '../helpers/fake-audio.js';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
 const audio = content.audio;
+const originals = (name) => [`/audio/original/${name}.ogg`, `/audio/original/${name}.mp3`];
 
 describe('開發者小房間：點唱機', () => {
   const room = content.devroom;
@@ -15,9 +17,9 @@ describe('開發者小房間：點唱機', () => {
   const tracks = box.groups.flatMap((g) => g.tracks);
 
   it('落選的候選曲、換掉的舊音效和採用的版本，檔案都在', () => {
-    const files = tracks.flatMap((t) => t.parts.map((p) => p.file));
+    const files = tracks.flatMap((t) => t.parts.flatMap((p) => p.file));
     for (const name of ['reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime', 'reject-lantern-b', 'reject-lantern-c']) {
-      expect(files).toContain(`/audio/original/${name}.flac`);
+      for (const file of originals(name)) expect(files).toContain(file);
     }
     expect(files).toContain('/audio/cc0/kenney-jingle-nes00.mp3');
     expect(files).toContain('/audio/cc0/sfx-negative1.wav');
@@ -35,8 +37,8 @@ describe('開發者小房間：點唱機', () => {
     const group = box.groups.find((g) => g.id === 'devroom');
     expect(group.tracks.map(({ status, parts }) => [status, parts])).toEqual([
       ['chosen', [{ file: audio.tracks[audio.scenes.devroom] }]],
-      ['reject', [{ file: '/audio/original/reject-devroom-workshop.flac' }]],
-      ['reject', [{ file: '/audio/original/reject-devroom-musicbox.flac' }]],
+      ['reject', [{ file: originals('reject-devroom-workshop') }]],
+      ['reject', [{ file: originals('reject-devroom-musicbox') }]],
     ]);
   });
 
@@ -44,10 +46,12 @@ describe('開發者小房間：點唱機', () => {
     const group = box.groups.find((g) => g.id === 'lantern');
     expect(group.tracks.map(({ status, parts }) => [status, parts])).toEqual([
       ['chosen', [{ file: audio.sfx.lantern }]],
-      ['reject', [{ file: '/audio/original/reject-lantern-b.flac' }]],
-      ['reject', [{ file: '/audio/original/reject-lantern-c.flac' }]],
+      ['reject', [{ file: originals('reject-lantern-b') }]],
+      ['reject', [{ file: originals('reject-lantern-c') }]],
     ]);
-    for (const name of ['lantern-b', 'lantern-c', 'lantern-b-end', 'lantern-c-end']) expect(existsSync(new URL(`audio/original/${name}.flac`, PUBLIC)), name).toBe(false);
+    for (const name of ['lantern-b', 'lantern-c', 'lantern-b-end', 'lantern-c-end']) {
+      for (const file of originals(name)) expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(false);
+    }
   });
 
   it('說明文字繁中、英文都有：每首一句特色、每組一句最後選了哪版', () => {
@@ -78,6 +82,26 @@ describe('開發者小房間：點唱機', () => {
     expect(room.crate.notes).toContain('jukebox-drafts');
   });
 
+  it('不支援 Opus 時，點唱機用音樂引擎播 MP3，播完清掉播放狀態', async () => {
+    const fake = createFakeAudio();
+    const document = Object.assign(new EventTarget(), { createElement: () => ({ canPlayType: () => '' }) });
+    const feature = createMusicFeature({ ...fake.env, document });
+    feature.init({ content, featureData: () => undefined });
+    document.dispatchEvent(new Event('keydown'));
+    await flush();
+    const player = createJukebox();
+    const chosen = tracks.find((track) => track.id === 'intro-a');
+    player.toggle(chosen);
+    await flush();
+    const file = originals('reject-intro-a-investigation')[1];
+    expect(fake.log.fetched.filter((path) => path.startsWith('/audio/original/'))).toEqual([file]);
+    expect(player.playing).toBe(chosen.id);
+    const played = fake.log.started.at(-1);
+    expect(played.buffer.bytes).toBe(file);
+    played.source.onended();
+    expect(player.playing).toBeNull();
+  });
+
   describe('播放器（createJukebox）', () => {
     beforeEach(() => { vi.useFakeTimers(); });
     afterEach(() => { vi.useRealTimers(); });
@@ -89,7 +113,7 @@ describe('開發者小房間：點唱機', () => {
       const player = createJukebox(cues, { onChange: (s) => changes.push(s.playing) });
       player.toggle(byId('intro-a'));
       expect(cues.calls[0]).toEqual(['hold', JUKEBOX_HOLD, JUKEBOX_FADE.hold]);
-      expect(cues.handles[0].name).toBe('/audio/original/reject-intro-a-investigation.flac');
+      expect(cues.handles[0].name).toEqual(originals('reject-intro-a-investigation'));
       expect(player.playing).toBe('intro-a');
       player.toggle(byId('intro-a'));
       expect(cues.handles[0].stops).toEqual([JUKEBOX_FADE.stop]);
@@ -133,7 +157,7 @@ describe('開發者小房間：點唱機', () => {
       expect(cues.handles).toHaveLength(1);
       await vi.advanceTimersByTimeAsync(1);
       expect(cues.handles[0].stops).toEqual([JUKEBOX_FADE.part]);
-      expect(cues.handles[1].name).toBe(audio.cues.travelArrive);
+      expect(cues.handles[1].name).toEqual(audio.cues.travelArrive);
       cues.handles[0].opts.onEnd(); // 循環段被我們停掉的 onended：不算播完
       expect(player.playing).toBe('travel-steps');
       expect(cues.handles[1].opts.cache).toBe(false);

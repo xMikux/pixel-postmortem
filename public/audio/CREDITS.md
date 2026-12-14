@@ -3,7 +3,7 @@
 | 檔案 | 來源 | 授權 | 進 git |
 |---|---|---|---|
 | `cc0/junkala-*.mp3`、`cc0/junkala-*.ogg`、`cc0/sfx-*.wav` | Juhani Junkala（SubspaceAudio），OpenGameArt：5 Chiptunes (Action)、4 Chiptunes (Adventure)、512 Sound Effects (8-bit style) | CC0 1.0 | 進 |
-| `cc0/kenney-jingle-nes00.mp3` | Kenney, Music Jingles https://kenney.nl/assets/music-jingles | CC0 1.0 |進（12/10 起過關改用自製的 `original/jingle-clear.flac`，這個只在開發者小房間播放「換掉的舊音效」） |
+| `cc0/kenney-jingle-nes00.mp3` | Kenney, Music Jingles https://kenney.nl/assets/music-jingles | CC0 1.0 |進（12/10 起過關改用自製的 `original/jingle-clear.ogg`，這個只在開發者小房間播放「換掉的舊音效」） |
 | `ccby/peritune-ohayashi2a-loop.mp3` | [「Ohayashi2」A 版（循環版），PeriTune](https://peritune.com/blog/2020/09/13/ohayashi2/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 進（祭典廣場 `plaza` 的背景音樂） |
 
 `cc0/` 的音樂是從原檔轉成 MP3（libmp3lame -q:a 4），音效是原檔。原有的 MP3 檔保存在專案根目錄的 `audio-source/cc0/` 與 `audio-source/ccby/`。網站發布 Ogg Opus 48 kbps 與 MP3 64 kbps 備援。Avgvsta 的 Opus 恢復單聲道，MP3 備援保留立體聲。可用 `python3 scripts/audio-optimize.py` 重產。
@@ -51,27 +51,27 @@ License: https://creativecommons.org/licenses/by/4.0/
 `original/` 底下是 xMikux 用 [`scripts/chiptune.mjs`](../../scripts/chiptune.mjs) 程式合成的 8-bit 音樂與音效（方波、三角波、NES 式 LFSR 雜訊）。**沒有取樣任何現成音源**，內容固定沒有亂數。`python3 scripts/audio-optimize.py` 會呼叫產生器重建自製音檔。開場、過場與過關音樂從幾個候選裡選定，開發者小房間的主題曲從三首裡選了「燭光與草稿」。落選曲目留在開發者小房間的點唱機。
 
 - 授權：**All rights reserved**，著作權人 xMikux（跟自製美術一樣，見 [`ASSETS-LICENSE.md`](../../ASSETS-LICENSE.md)）。產生器 `scripts/chiptune.mjs` 本身是程式碼（MIT）。
-- 處理：產生器先寫成 WAV（44.1 kHz、16-bit、單聲道），網站使用保留相同取樣的無失真 FLAC。`travel-loop.wav` 保留原本 WAV 的 73,028 個取樣（1656 ms），整段循環。循環段與抵達段共用同一個合成增益。
+- 處理：產生器先寫成 WAV（44.1 kHz、16-bit、單聲道）。網站使用 Ogg Opus（80 kbps，「燭光與草稿」和落選開場「調查開始」96 kbps）與立體聲 MP3 備援（112 kbps，整段循環的兩首 128 kbps）。MP3 保存編碼延遲與補齊資訊。`travel-loop` 的原始 WAV 為 73,029 個取樣（約 1656 ms），循環段與抵達段共用同一個合成增益。試聽比對可用 `python3 scripts/audio-optimize.py --compare` 產生。
 
 | 檔案 | 用在哪裡 | 說明 |
 |---|---|---|
-| `original/intro-noir.flac` | 開場（從頭開始） | C「偵探感」：約 5.3 秒，時間點照 `introTimeline([5,10])` 寫死 |
-| `original/intro-resume.flac` | 開場短版（繼續） | 約 1.7 秒 |
-| `original/travel-loop.wav` | 過場（走地圖）的循環段 | steps「偵探步伐」：145 BPM，跟開場同一套低音行走 |
-| `original/travel-arrive.flac` | 過場抵達時播一次 | 1.4 秒 |
-| `original/jingle-clear.flac` | 過關（`sfx.clear`） | solved「破案」：開場的小調往上爬，最後翻成大調 |
-| `original/jingle-fail.flac` | 失敗（`sfx.fail`） | 跟「破案」成對：同一串琶音往下走，收在低音小調往下滑 |
-| `original/lantern-a.flac`、`original/lantern-a-end.flac` | 祭典廣場點燈（`sfx.lantern`、`sfx.lantern-end`） | A「一對一聲鈴」：每盞石燈、每對燈籠一聲小鈴沿五聲音階往上，最後一亮一個和弦；`-end` 只有最後一亮（快轉、減少動態時播） |
-| `original/reject-lantern-b.flac` | 開發者小房間的點唱機 | 落選點燈 B「漫開的琶音」：光圈漫開時一條往上滾的琶音，最後一個長音 |
-| `original/reject-lantern-c.flac` | 開發者小房間的點唱機 | 落選點燈 C「石燈與鐘」：石燈四聲，最後一聲像鐘的長音 |
-| `original/devroom-candle.flac` | 開發者小房間的背景音樂 | C「燭光與草稿」，40 秒無縫循環，雙聲道播放響度約 −13 LUFS |
-| `original/reject-devroom-workshop.flac` | 開發者小房間的點唱機 | 落選房間主題曲 A「深夜工作室」 |
-| `original/reject-devroom-musicbox.flac` | 開發者小房間的點唱機 | 落選房間主題曲 B「小龍的音樂盒」 |
-| `original/reject-intro-a-investigation.flac` | 開發者小房間 | 落選開場 A「調查開始」 |
-| `original/reject-intro-b-minimal.flac` | 開發者小房間 | 落選開場 B「極簡」 |
-| `original/reject-travel-tick.flac` | 開發者小房間 | 落選過場 tick「地圖滴答」（整段過場的示範） |
-| `original/reject-travel-hop.flac` | 開發者小房間 | 落選過場 hop「輕快小跑」（整段過場的示範） |
-| `original/reject-clear-fanfare.flac` | 開發者小房間 | 落選過關 fanfare「號角」 |
-| `original/reject-clear-chime.flac` | 開發者小房間 | 落選過關 chime「亮晶晶」 |
+| `original/intro-noir.ogg` | 開場（從頭開始） | C「偵探感」：約 5.3 秒，時間點照 `introTimeline([5,10])` 寫死 |
+| `original/intro-resume.ogg` | 開場短版（繼續） | 約 1.7 秒 |
+| `original/travel-loop.ogg` | 過場（走地圖）的循環段 | steps「偵探步伐」：145 BPM，跟開場同一套低音行走 |
+| `original/travel-arrive.ogg` | 過場抵達時播一次 | 1.4 秒 |
+| `original/jingle-clear.ogg` | 過關（`sfx.clear`） | solved「破案」：開場的小調往上爬，最後翻成大調 |
+| `original/jingle-fail.ogg` | 失敗（`sfx.fail`） | 跟「破案」成對：同一串琶音往下走，收在低音小調往下滑 |
+| `original/lantern-a.ogg`、`original/lantern-a-end.ogg` | 祭典廣場點燈（`sfx.lantern`、`sfx.lantern-end`） | A「一對一聲鈴」：每盞石燈、每對燈籠一聲小鈴沿五聲音階往上，最後一亮一個和弦；`-end` 只有最後一亮（快轉、減少動態時播） |
+| `original/reject-lantern-b.ogg` | 開發者小房間的點唱機 | 落選點燈 B「漫開的琶音」：光圈漫開時一條往上滾的琶音，最後一個長音 |
+| `original/reject-lantern-c.ogg` | 開發者小房間的點唱機 | 落選點燈 C「石燈與鐘」：石燈四聲，最後一聲像鐘的長音 |
+| `original/devroom-candle.ogg` | 開發者小房間的背景音樂 | C「燭光與草稿」，40 秒無縫循環，雙聲道播放響度約 −13 LUFS |
+| `original/reject-devroom-workshop.ogg` | 開發者小房間的點唱機 | 落選房間主題曲 A「深夜工作室」 |
+| `original/reject-devroom-musicbox.ogg` | 開發者小房間的點唱機 | 落選房間主題曲 B「小龍的音樂盒」 |
+| `original/reject-intro-a-investigation.ogg` | 開發者小房間 | 落選開場 A「調查開始」 |
+| `original/reject-intro-b-minimal.ogg` | 開發者小房間 | 落選開場 B「極簡」 |
+| `original/reject-travel-tick.ogg` | 開發者小房間 | 落選過場 tick「地圖滴答」（整段過場的示範） |
+| `original/reject-travel-hop.ogg` | 開發者小房間 | 落選過場 hop「輕快小跑」（整段過場的示範） |
+| `original/reject-clear-fanfare.ogg` | 開發者小房間 | 落選過關 fanfare「號角」 |
+| `original/reject-clear-chime.ogg` | 開發者小房間 | 落選過關 chime「亮晶晶」 |
 
 換掉的舊音效 `cc0/kenney-jingle-nes00.mp3`（過關）、`cc0/sfx-negative1.wav`（失敗）留著，只在開發者小房間播放。

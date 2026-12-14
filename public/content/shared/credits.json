@@ -340,7 +340,10 @@
     {
       "id": "original-intro-noir",
       "kind": "music",
-      "file": "/audio/original/intro-noir.flac",
+      "file": "/audio/original/intro-noir.mp3",
+      "alternateFiles": [
+        "/audio/original/intro-noir.ogg"
+      ],
       "title": {
         "zh-TW": "開場「偵探感」",
         "en": "Intro \"Noir\""
@@ -359,7 +362,10 @@
     {
       "id": "original-intro-resume",
       "kind": "music",
-      "file": "/audio/original/intro-resume.flac",
+      "file": "/audio/original/intro-resume.mp3",
+      "alternateFiles": [
+        "/audio/original/intro-resume.ogg"
+      ],
       "title": {
         "zh-TW": "開場短版（繼續）",
         "en": "Intro, short (Continue)"
@@ -378,7 +384,10 @@
     {
       "id": "original-travel-loop",
       "kind": "music",
-      "file": "/audio/original/travel-loop.wav",
+      "file": "/audio/original/travel-loop.mp3",
+      "alternateFiles": [
+        "/audio/original/travel-loop.ogg"
+      ],
       "title": {
         "zh-TW": "過場「偵探步伐」循環段",
         "en": "Travel \"Detective Steps\" (loop)"
@@ -397,7 +406,10 @@
     {
       "id": "original-travel-arrive",
       "kind": "music",
-      "file": "/audio/original/travel-arrive.flac",
+      "file": "/audio/original/travel-arrive.mp3",
+      "alternateFiles": [
+        "/audio/original/travel-arrive.ogg"
+      ],
       "title": {
         "zh-TW": "過場「偵探步伐」抵達",
         "en": "Travel \"Detective Steps\" (arrival)"
@@ -416,7 +428,10 @@
     {
       "id": "original-jingle-clear",
       "kind": "sfx",
-      "file": "/audio/original/jingle-clear.flac",
+      "file": "/audio/original/jingle-clear.mp3",
+      "alternateFiles": [
+        "/audio/original/jingle-clear.ogg"
+      ],
       "title": {
         "zh-TW": "過關「破案」",
         "en": "Stage clear \"Case Solved\""
@@ -435,7 +450,10 @@
     {
       "id": "original-jingle-fail",
       "kind": "sfx",
-      "file": "/audio/original/jingle-fail.flac",
+      "file": "/audio/original/jingle-fail.mp3",
+      "alternateFiles": [
+        "/audio/original/jingle-fail.ogg"
+      ],
       "title": {
         "zh-TW": "失敗（跟「破案」成對）",
         "en": "Fail (pairs with \"Case Solved\")"
@@ -454,9 +472,11 @@
     {
       "id": "original-lantern-a",
       "kind": "sfx",
-      "file": "/audio/original/lantern-a.flac",
+      "file": "/audio/original/lantern-a.mp3",
       "alternateFiles": [
-        "/audio/original/lantern-a-end.flac"
+        "/audio/original/lantern-a.ogg",
+        "/audio/original/lantern-a-end.mp3",
+        "/audio/original/lantern-a-end.ogg"
       ],
       "title": {
         "zh-TW": "祭典點燈 A「一對一聲鈴」",
@@ -476,7 +496,10 @@
     {
       "id": "original-reject-lantern-b",
       "kind": "sfx",
-      "file": "/audio/original/reject-lantern-b.flac",
+      "file": "/audio/original/reject-lantern-b.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-lantern-b.ogg"
+      ],
       "title": {
         "zh-TW": "祭典點燈落選 B「漫開的琶音」",
         "en": "Festival lighting rejected candidate B \"Spreading Arpeggio\""
@@ -495,7 +518,10 @@
     {
       "id": "original-reject-lantern-c",
       "kind": "sfx",
-      "file": "/audio/original/reject-lantern-c.flac",
+      "file": "/audio/original/reject-lantern-c.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-lantern-c.ogg"
+      ],
       "title": {
         "zh-TW": "祭典點燈落選 C「石燈與鐘」",
         "en": "Festival lighting rejected candidate C \"Stone Lamps and a Bell\""
@@ -514,7 +540,10 @@
     {
       "id": "original-devroom-candle",
       "kind": "music",
-      "file": "/audio/original/devroom-candle.flac",
+      "file": "/audio/original/devroom-candle.mp3",
+      "alternateFiles": [
+        "/audio/original/devroom-candle.ogg"
+      ],
       "title": {
         "zh-TW": "開發者的小房間主題曲「燭光與草稿」",
         "en": "The Developer's Den theme \"Candlelight and Drafts\""
@@ -533,7 +562,10 @@
     {
       "id": "original-reject-devroom-workshop",
       "kind": "music",
-      "file": "/audio/original/reject-devroom-workshop.flac",
+      "file": "/audio/original/reject-devroom-workshop.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-devroom-workshop.ogg"
+      ],
       "title": {
         "zh-TW": "落選房間主題曲 A「深夜工作室」",
         "en": "Rejected room theme A \"Late-Night Workshop\""
@@ -552,7 +584,10 @@
     {
       "id": "original-reject-devroom-musicbox",
       "kind": "music",
-      "file": "/audio/original/reject-devroom-musicbox.flac",
+      "file": "/audio/original/reject-devroom-musicbox.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-devroom-musicbox.ogg"
+      ],
       "title": {
         "zh-TW": "落選房間主題曲 B「小龍的音樂盒」",
         "en": "Rejected room theme B \"The Little Dragon's Music Box\""
@@ -571,7 +606,10 @@
     {
       "id": "original-reject-intro-a",
       "kind": "music",
-      "file": "/audio/original/reject-intro-a-investigation.flac",
+      "file": "/audio/original/reject-intro-a-investigation.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-intro-a-investigation.ogg"
+      ],
       "title": {
         "zh-TW": "落選開場 A「調查開始」",
         "en": "Rejected intro A \"Case Opened\""
@@ -590,7 +628,10 @@
     {
       "id": "original-reject-intro-b",
       "kind": "music",
-      "file": "/audio/original/reject-intro-b-minimal.flac",
+      "file": "/audio/original/reject-intro-b-minimal.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-intro-b-minimal.ogg"
+      ],
       "title": {
         "zh-TW": "落選開場 B「極簡」",
         "en": "Rejected intro B \"Minimal\""
@@ -609,7 +650,10 @@
     {
       "id": "original-reject-travel-tick",
       "kind": "music",
-      "file": "/audio/original/reject-travel-tick.flac",
+      "file": "/audio/original/reject-travel-tick.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-travel-tick.ogg"
+      ],
       "title": {
         "zh-TW": "落選過場「地圖滴答」",
         "en": "Rejected travel \"Map Ticks\""
@@ -628,7 +672,10 @@
     {
       "id": "original-reject-travel-hop",
       "kind": "music",
-      "file": "/audio/original/reject-travel-hop.flac",
+      "file": "/audio/original/reject-travel-hop.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-travel-hop.ogg"
+      ],
       "title": {
         "zh-TW": "落選過場「輕快小跑」",
         "en": "Rejected travel \"Light Trot\""
@@ -647,7 +694,10 @@
     {
       "id": "original-reject-clear-fanfare",
       "kind": "sfx",
-      "file": "/audio/original/reject-clear-fanfare.flac",
+      "file": "/audio/original/reject-clear-fanfare.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-clear-fanfare.ogg"
+      ],
       "title": {
         "zh-TW": "落選過關「號角」",
         "en": "Rejected clear \"Fanfare\""
@@ -666,7 +716,10 @@
     {
       "id": "original-reject-clear-chime",
       "kind": "sfx",
-      "file": "/audio/original/reject-clear-chime.flac",
+      "file": "/audio/original/reject-clear-chime.mp3",
+      "alternateFiles": [
+        "/audio/original/reject-clear-chime.ogg"
+      ],
       "title": {
         "zh-TW": "落選過關「亮晶晶」",
         "en": "Rejected clear \"Sparkle\""

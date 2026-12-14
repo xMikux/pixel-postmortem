@@ -5,6 +5,7 @@
 // 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗、祭典點燈）。
 // 瀏覽器要使用者互動過才能出聲：第一次點擊或按鍵之後才建立 AudioContext 開始播。
 /** @import { Ctx, Snapshot } from '../../../../types/ctx' */
+/** @import { AudioFiles } from '../../engine/audio.js' */
 import { defineFeature } from '../registry.js';
 import { createAudioEngine, defaultSettings, normalizeSettings, selectTrack } from '../../engine/audio.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
@@ -49,7 +50,7 @@ export const musicCues = {
   /**
    * 直接播一個音檔（/audio/ 底下；開發者小房間的點唱機用：落選的音樂、換掉的舊音效）。規則跟 play 一樣。
    * `cache: false`：解碼好的音檔播完就放掉（見 audio.js 的 cue）。
-   * @param {string} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
+   * @param {AudioFiles} file @param {{ since?: number, loop?: boolean, onEnd?: () => void, cache?: boolean }} [opts]
    */
   playFile(file, opts) {
     if (!shared || !file) return { stop() {}, playing: false, ready: Promise.resolve(false) };

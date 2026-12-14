@@ -139,7 +139,7 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 
 ## 重產音檔
 
-`audio-source/cc0/`、`audio-source/ccby/` 保留場景音樂的來源 MP3。執行 `python3 scripts/audio-optimize.py` 重產網站的 Ogg Opus、備援 MP3 與自製的 FLAC。用環境變數 `FFMPEG` 指定 FFmpeg 執行檔。
+`audio-source/cc0/`、`audio-source/ccby/` 保留場景音樂的來源 MP3。執行 `python3 scripts/audio-optimize.py` 重產網站的 Ogg Opus 與備援 MP3（含自製音樂與音效）。加上 `--compare` 可在 `docs/audio-compare/original/` 產生自製曲目轉檔前後的無損試聽檔。用環境變數 `FFMPEG` 指定 FFmpeg 執行檔。
 
 ## 載入的順序
 

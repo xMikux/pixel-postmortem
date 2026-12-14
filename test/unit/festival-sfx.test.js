@@ -8,8 +8,8 @@ import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/festival-st
 import { content } from '../helpers/content.js';
 import { createFakeAudio, flush } from '../helpers/fake-audio.js';
 
-const LANTERN = content.audio.sfx.lantern;
-const LANTERN_END = content.audio.sfx['lantern-end'];
+const LANTERN = content.audio.sfx.lantern[1];
+const LANTERN_END = content.audio.sfx['lantern-end'][1];
 const ARRIVAL = 'plaza/festival-arrival';
 
 afterEach(() => {
@@ -76,8 +76,8 @@ async function setup({ inspected = [FINALE_FLAG, ARRIVAL], reduced = false } = {
 
 describe('點燈音效', () => {
   it('audio.json：lantern 是候選 A 的整段，lantern-end 是 A 的最後一亮', () => {
-    expect(LANTERN).toBe('/audio/original/lantern-a.flac');
-    expect(LANTERN_END).toBe('/audio/original/lantern-a-end.flac');
+    expect(LANTERN).toBe('/audio/original/lantern-a.mp3');
+    expect(LANTERN_END).toBe('/audio/original/lantern-a-end.mp3');
   });
 
   it('正常播完：開始時放一次整段，從頭播；結束時不另外放、也不切掉整段的尾音', async () => {

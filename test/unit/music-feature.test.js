@@ -247,13 +247,13 @@ describe('音樂模組：換曲與事件音效（模擬已互動）', () => {
     ctx.game.replay = { wonAt: 1 };
     await tick();
     await tick();
-    expect(sfxFetched()).toContain(content.audio.sfx.clear);
+    expect(sfxFetched()).toContain(content.audio.sfx.clear[1]);
 
     ctx.game.replay = null;
     ctx.sheet.kind = 'lost';
     await tick();
     await tick();
-    expect(sfxFetched()).toContain(content.audio.sfx.fail);
+    expect(sfxFetched()).toContain(content.audio.sfx.fail[1]);
     expect(sfxFetched()).toHaveLength(3);
   });
 

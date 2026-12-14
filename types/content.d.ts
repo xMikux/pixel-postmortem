@@ -853,13 +853,19 @@ export interface AudioData {
       [k: string]: string;
     };
     sfx: {
-      [k: string]: string;
+      /**
+       * 單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。
+       */
+      [k: string]: string | [string, ...string[]];
     };
     /**
      * 開場、過場用的一次性音樂片段（`features/intro.js`、`features/travelmap.js`）：名稱 → 檔案網址。整段照原樣播、不剪靜音（循環段要無縫）。走音樂的音量。
      */
     cues?: {
-      [k: string]: string;
+      /**
+       * 單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。
+       */
+      [k: string]: string | [string, ...string[]];
     };
   };
 }
@@ -1285,16 +1291,16 @@ export interface DevroomJukebox {
       parts: [
         {
           /**
-           * `/audio/` 底下的音檔
+           * 單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。
            */
-          file: string;
+          file: string | [string, ...string[]];
           loopMs?: number;
         },
         ...{
           /**
-           * `/audio/` 底下的音檔
+           * 單一網址或依優先順序列出的格式網址。Ogg Opus 放在 MP3 備援之前。
            */
-          file: string;
+          file: string | [string, ...string[]];
           loopMs?: number;
         }[]
       ];

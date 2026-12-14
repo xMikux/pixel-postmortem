@@ -4,6 +4,7 @@
 // 播放時把房間的背景音樂壓住（musicCues.hold），停下或播完就放開。走「音樂」的音量與靜音；?mute=1、音樂靜音時不下載也不出聲。
 // 不算進「幕後花絮」（展示物件＋其他東西）與木箱的落選名冊：那兩個都是看圖的收集，點唱機是另外一件。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
+/** @import { AudioFiles } from '../../../engine/audio.js' */
 import { el } from '../../../engine/dom.js';
 import { musicCues } from '../music.js';
 import { room, S } from './state.js';
@@ -15,14 +16,14 @@ export const JUKEBOX_HOLD = 'devroom-jukebox';
 export const JUKEBOX_FADE = { hold: 300, stop: 120, part: 60 };
 
 /**
- * @typedef {{ file: string, loopMs?: number }} JukeboxPart
+ * @typedef {{ file: AudioFiles, loopMs?: number }} JukeboxPart
  * @typedef {{ id: string, parts: JukeboxPart[] }} JukeboxTrack
  * @typedef {{ stop: (ms?: number) => void, ready: Promise<boolean> }} CueHandle
  */
 
 /**
  * 播放器（沒有畫面，測試直接用）：一次只播一首；一首可以是幾段接著播（過場的循環段循環 loopMs 再接抵達的收尾）。
- * @param {{ playFile: (file: string, opts?: { loop?: boolean, onEnd?: () => void, cache?: boolean }) => CueHandle,
+ * @param {{ playFile: (file: AudioFiles, opts?: { loop?: boolean, onEnd?: () => void, cache?: boolean }) => CueHandle,
  *   hold: (key: string, ms?: number) => void, release: (key: string) => void }} [cues] 測試時換成假的
  * @param {{ onChange?: (state: { playing: string | null, silent: boolean }) => void, onPlay?: (id: string) => void,
  *   setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [opts]

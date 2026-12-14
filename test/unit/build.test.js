@@ -70,10 +70,10 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     const credits = JSON.parse(read(dist, 'content/shared/credits.json'));
     const devroom = JSON.parse(read(dist, 'content/rooms/devroom/devroom.json'));
     const files = [
-      ...Object.values(audio.tracks).flat(), ...Object.values(audio.sfx), ...Object.values(audio.cues),
+      ...Object.values(audio.tracks).flat(), ...Object.values(audio.sfx).flat(), ...Object.values(audio.cues).flat(),
       ...credits.items.flatMap((/** @type {any} */ item) => [item.file, ...(item.alternateFiles ?? [])]).filter((/** @type {string} */ file) => file.startsWith('/audio')),
       ...devroom.devroom.jukebox.groups.flatMap((/** @type {any} */ group) =>
-        group.tracks.flatMap((/** @type {any} */ track) => track.parts.map((/** @type {any} */ part) => part.file))),
+        group.tracks.flatMap((/** @type {any} */ track) => track.parts.flatMap((/** @type {any} */ part) => part.file))),
     ];
     for (const file of new Set(files)) {
       expect(file).toMatch(/^\/audio\/hashed\//);

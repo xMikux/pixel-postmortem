@@ -420,7 +420,7 @@
                             "additionalProperties": false,
                             "required": ["file"],
                             "properties": {
-                              "file": {"description": "`/audio/` 底下的音檔", "type": "string"},
+                              "file": {"$ref": "audio.schema.json#/definitions/sources"},
                               "loopMs": {"type": "number", "exclusiveMinimum": 0}
                             }
                           }

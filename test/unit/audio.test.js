@@ -66,10 +66,10 @@ describe('場景對曲子', () => {
 });
 
 describe('曲子與授權', () => {
-  const files = [...Object.values(audio.tracks).flat(), ...Object.values(audio.sfx)];
+  const files = [...Object.values(audio.tracks).flat(), ...Object.values(audio.sfx).flat()];
 
   it('只用 public/audio/cc0、public/audio/ccby 與自製的 public/audio/original 的檔案，而且檔案真的存在', () => {
-    for (const file of [...files, ...Object.values(audio.cues)]) {
+    for (const file of [...files, ...Object.values(audio.cues).flat()]) {
       expect(file, file).toMatch(/^\/audio\/(cc0|ccby|original)\/[\w.-]+\.(mp3|wav|ogg|flac)$/);
       expect(existsSync(new URL(`.${file}`, PUBLIC)), `${file} 不存在`).toBe(true);
       expect(audioPath(file)).toBe(file);

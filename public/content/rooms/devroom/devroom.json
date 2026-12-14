@@ -4821,7 +4821,10 @@
               "note": "devroom.jukebox.track.devroom-c.note",
               "parts": [
                 {
-                  "file": "/audio/original/devroom-candle.flac"
+                  "file": [
+                    "/audio/original/devroom-candle.ogg",
+                    "/audio/original/devroom-candle.mp3"
+                  ]
                 }
               ]
             },
@@ -4832,7 +4835,10 @@
               "note": "devroom.jukebox.track.devroom-a.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-devroom-workshop.flac"
+                  "file": [
+                    "/audio/original/reject-devroom-workshop.ogg",
+                    "/audio/original/reject-devroom-workshop.mp3"
+                  ]
                 }
               ]
             },
@@ -4843,7 +4849,10 @@
               "note": "devroom.jukebox.track.devroom-b.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-devroom-musicbox.flac"
+                  "file": [
+                    "/audio/original/reject-devroom-musicbox.ogg",
+                    "/audio/original/reject-devroom-musicbox.mp3"
+                  ]
                 }
               ]
             }
@@ -4861,7 +4870,10 @@
               "note": "devroom.jukebox.track.intro-c.note",
               "parts": [
                 {
-                  "file": "/audio/original/intro-noir.flac"
+                  "file": [
+                    "/audio/original/intro-noir.ogg",
+                    "/audio/original/intro-noir.mp3"
+                  ]
                 }
               ]
             },
@@ -4872,7 +4884,10 @@
               "note": "devroom.jukebox.track.intro-a.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-intro-a-investigation.flac"
+                  "file": [
+                    "/audio/original/reject-intro-a-investigation.ogg",
+                    "/audio/original/reject-intro-a-investigation.mp3"
+                  ]
                 }
               ]
             },
@@ -4883,7 +4898,10 @@
               "note": "devroom.jukebox.track.intro-b.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-intro-b-minimal.flac"
+                  "file": [
+                    "/audio/original/reject-intro-b-minimal.ogg",
+                    "/audio/original/reject-intro-b-minimal.mp3"
+                  ]
                 }
               ]
             }
@@ -4901,11 +4919,17 @@
               "note": "devroom.jukebox.track.travel-steps.note",
               "parts": [
                 {
-                  "file": "/audio/original/travel-loop.wav",
+                  "file": [
+                    "/audio/original/travel-loop.ogg",
+                    "/audio/original/travel-loop.mp3"
+                  ],
                   "loopMs": 3312
                 },
                 {
-                  "file": "/audio/original/travel-arrive.flac"
+                  "file": [
+                    "/audio/original/travel-arrive.ogg",
+                    "/audio/original/travel-arrive.mp3"
+                  ]
                 }
               ]
             },
@@ -4916,7 +4940,10 @@
               "note": "devroom.jukebox.track.travel-tick.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-travel-tick.flac"
+                  "file": [
+                    "/audio/original/reject-travel-tick.ogg",
+                    "/audio/original/reject-travel-tick.mp3"
+                  ]
                 }
               ]
             },
@@ -4927,7 +4954,10 @@
               "note": "devroom.jukebox.track.travel-hop.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-travel-hop.flac"
+                  "file": [
+                    "/audio/original/reject-travel-hop.ogg",
+                    "/audio/original/reject-travel-hop.mp3"
+                  ]
                 }
               ]
             }
@@ -4945,7 +4975,10 @@
               "note": "devroom.jukebox.track.clear-solved.note",
               "parts": [
                 {
-                  "file": "/audio/original/jingle-clear.flac"
+                  "file": [
+                    "/audio/original/jingle-clear.ogg",
+                    "/audio/original/jingle-clear.mp3"
+                  ]
                 }
               ]
             },
@@ -4956,7 +4989,10 @@
               "note": "devroom.jukebox.track.clear-fanfare.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-clear-fanfare.flac"
+                  "file": [
+                    "/audio/original/reject-clear-fanfare.ogg",
+                    "/audio/original/reject-clear-fanfare.mp3"
+                  ]
                 }
               ]
             },
@@ -4967,7 +5003,10 @@
               "note": "devroom.jukebox.track.clear-chime.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-clear-chime.flac"
+                  "file": [
+                    "/audio/original/reject-clear-chime.ogg",
+                    "/audio/original/reject-clear-chime.mp3"
+                  ]
                 }
               ]
             },
@@ -4996,7 +5035,10 @@
               "note": "devroom.jukebox.track.fail-new.note",
               "parts": [
                 {
-                  "file": "/audio/original/jingle-fail.flac"
+                  "file": [
+                    "/audio/original/jingle-fail.ogg",
+                    "/audio/original/jingle-fail.mp3"
+                  ]
                 }
               ]
             },
@@ -5025,7 +5067,10 @@
               "note": "devroom.jukebox.track.lantern-a.note",
               "parts": [
                 {
-                  "file": "/audio/original/lantern-a.flac"
+                  "file": [
+                    "/audio/original/lantern-a.ogg",
+                    "/audio/original/lantern-a.mp3"
+                  ]
                 }
               ]
             },
@@ -5036,7 +5081,10 @@
               "note": "devroom.jukebox.track.lantern-b.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-lantern-b.flac"
+                  "file": [
+                    "/audio/original/reject-lantern-b.ogg",
+                    "/audio/original/reject-lantern-b.mp3"
+                  ]
                 }
               ]
             },
@@ -5047,7 +5095,10 @@
               "note": "devroom.jukebox.track.lantern-c.note",
               "parts": [
                 {
-                  "file": "/audio/original/reject-lantern-c.flac"
+                  "file": [
+                    "/audio/original/reject-lantern-c.ogg",
+                    "/audio/original/reject-lantern-c.mp3"
+                  ]
                 }
               ]
             }

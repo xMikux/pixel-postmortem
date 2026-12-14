@@ -15,32 +15,23 @@ const PUBLIC = new URL('../../public/', import.meta.url);
 const audio = content.audio;
 const settings = { music: 0.25, sfx: 0.25, musicMuted: false, sfxMuted: false };
 
-/** 讀 FLAC STREAMINFO 或 WAV 的 fmt 與 data：取樣數、取樣率。 @param {string} file /audio/... */
+const originals = (name) => [`/audio/original/${name}.ogg`, `/audio/original/${name}.mp3`];
+
+/** 讀 Ogg Opus 的 pre-skip 與最後一頁的 granule position，算出實際播放長度。 */
 function audioInfo(file) {
   const buf = readFileSync(new URL(`.${file}`, PUBLIC));
-  if (buf.toString('ascii', 0, 4) === 'fLaC') {
-    const info = buf.readBigUInt64BE(18);
-    const rate = Number(info >> 44n);
-    const frames = Number(info & ((1n << 36n) - 1n));
-    return { frames, rate, ms: (frames / rate) * 1000 };
+  const head = 27 + buf[26];
+  expect(buf.toString('ascii', head, head + 8)).toBe('OpusHead');
+  const preskip = buf.readUInt16LE(head + 10);
+  let granule = 0;
+  for (let pos = 0; pos < buf.length;) {
+    expect(buf.toString('ascii', pos, pos + 4)).toBe('OggS');
+    granule = Number(buf.readBigUInt64LE(pos + 6));
+    const table = buf.subarray(pos + 27, pos + 27 + buf[pos + 26]);
+    pos += 27 + table.length + table.reduce((sum, size) => sum + size, 0);
   }
-  let pos = 12;
-  let channels = 1;
-  let rate = 0;
-  let bits = 16;
-  let frames = 0;
-  while (pos + 8 <= buf.length) {
-    const id = buf.toString('ascii', pos, pos + 4);
-    const size = buf.readUInt32LE(pos + 4);
-    if (id === 'fmt ') {
-      channels = buf.readUInt16LE(pos + 10);
-      rate = buf.readUInt32LE(pos + 12);
-      bits = buf.readUInt16LE(pos + 22);
-    } else if (id === 'data') {
-      frames = size / (channels * (bits / 8));
-    }
-    pos += 8 + size + (size % 2);
-  }
+  const rate = 48000;
+  const frames = granule - preskip;
   return { frames, rate, ms: (frames / rate) * 1000 };
 }
 
@@ -54,46 +45,48 @@ function realLengthAudio() {
       return { length: frames, sampleRate: rate, numberOfChannels: 1, getChannelData: () => new Float32Array(frames) };
     }
   }
-  return { ...fake, env: { ...fake.env, AudioContext: Ctx } };
+  return { ...fake, env: { ...fake.env, AudioContext: Ctx, document: { createElement: () => ({ canPlayType: () => 'probably' }) } } };
 }
 
 describe('自製音檔與設定', () => {
   it('audio.json：開場、繼續、過場循環、抵達登記在 cues；過關、失敗指到自製的新檔', () => {
     expect(audio.cues).toEqual({
-      intro: '/audio/original/intro-noir.flac',
-      introResume: '/audio/original/intro-resume.flac',
-      travelLoop: '/audio/original/travel-loop.wav',
-      travelArrive: '/audio/original/travel-arrive.flac',
+      intro: originals('intro-noir'),
+      introResume: originals('intro-resume'),
+      travelLoop: originals('travel-loop'),
+      travelArrive: originals('travel-arrive'),
     });
-    expect(audio.sfx.clear).toBe('/audio/original/jingle-clear.flac');
-    expect(audio.sfx.fail).toBe('/audio/original/jingle-fail.flac');
+    expect(audio.sfx.clear).toEqual(originals('jingle-clear'));
+    expect(audio.sfx.fail).toEqual(originals('jingle-fail'));
   });
 
-  it('換掉的舊音效檔還在（開發者小房間播）；十六個自製檔都在', () => {
+  it('換掉的舊音效檔還在（開發者小房間播）；自製的 Ogg Opus 和 MP3 都在', () => {
     for (const file of ['cc0/kenney-jingle-nes00.mp3', 'cc0/sfx-negative1.wav']) expect(existsSync(new URL(`audio/${file}`, PUBLIC)), file).toBe(true);
-    const originals = ['intro-noir', 'intro-resume', 'travel-loop', 'travel-arrive', 'jingle-clear', 'jingle-fail',
+    const names = ['intro-noir', 'intro-resume', 'travel-loop', 'travel-arrive', 'jingle-clear', 'jingle-fail',
       'reject-intro-a-investigation', 'reject-intro-b-minimal', 'reject-travel-tick', 'reject-travel-hop', 'reject-clear-fanfare', 'reject-clear-chime', 'lantern-a', 'lantern-a-end', 'reject-lantern-b', 'reject-lantern-c'];
-    for (const name of originals) expect(existsSync(new URL(`audio/original/${name}.${name === 'travel-loop' ? 'wav' : 'flac'}`, PUBLIC)), name).toBe(true);
+    for (const name of names) {
+      for (const file of originals(name)) expect(existsSync(new URL(`.${file}`, PUBLIC)), file).toBe(true);
+    }
   });
 
-  it('長度對得上：開場約 5.3 秒（含淡出 5041ms）、繼續約 1.7 秒（> SHORT.total）、循環段一小節 1656ms（約 73,029 取樣）', () => {
-    const intro = audioInfo(audio.cues.intro);
+  it('長度對得上：開場約 5.3 秒（含淡出 5041ms）、繼續約 1.7 秒（> SHORT.total）、循環段一小節 1656ms（Opus 為 79,488 個取樣）', () => {
+    const intro = audioInfo(audio.cues.intro[0]);
     expect(intro.ms).toBeGreaterThan(5041);
     expect(intro.ms).toBeLessThan(5600);
-    const resume = audioInfo(audio.cues.introResume);
+    const resume = audioInfo(audio.cues.introResume[0]);
     expect(resume.ms).toBeGreaterThanOrEqual(SHORT.total);
     expect(resume.ms).toBeLessThan(2000);
-    const loop = audioInfo(audio.cues.travelLoop);
-    expect(Math.abs(loop.frames - 1.656 * 44100)).toBeLessThan(2);
+    const loop = audioInfo(audio.cues.travelLoop[0]);
+    expect(loop.frames).toBe(79488);
     expect(Math.round(loop.ms)).toBe(1656);
-    expect(audioInfo(audio.cues.travelArrive).ms).toBeCloseTo(1400, -2);
+    expect(audioInfo(audio.cues.travelArrive[0]).ms).toBeCloseTo(1400, -2);
   });
 
   it('過關約 2 秒、失敗約 1.5 秒：壓低背景音樂跟著音檔播完（onended）才恢復，不寫死長度；連按間隔比音檔短也不會壓兩次', async () => {
-    expect(audioInfo(audio.sfx.clear).ms).toBeGreaterThan(1500);
-    expect(audioInfo(audio.sfx.clear).ms).toBeLessThan(2600);
-    expect(audioInfo(audio.sfx.fail).ms).toBeGreaterThan(1000);
-    expect(audioInfo(audio.sfx.fail).ms).toBeLessThan(2000);
+    expect(audioInfo(audio.sfx.clear[0]).ms).toBeGreaterThan(1500);
+    expect(audioInfo(audio.sfx.clear[0]).ms).toBeLessThan(2600);
+    expect(audioInfo(audio.sfx.fail[0]).ms).toBeGreaterThan(1000);
+    expect(audioInfo(audio.sfx.fail[0]).ms).toBeLessThan(2000);
     const fake = createFakeAudio({ startRunning: true });
     const engine = createAudioEngine(audio, { settings, env: fake.env });
     engine.unlock();
@@ -101,7 +94,7 @@ describe('自製音檔與設定', () => {
     const ctx = fake.log.contexts[0];
     await engine.play('clear');
     await flush();
-    expect(fake.log.fetched).toContain('/audio/original/jingle-clear.flac');
+    expect(fake.log.fetched).toContain(originals('jingle-clear')[1]);
     // 背景（第 3 個 gain：music、sfx、background、hold）被壓低
     const background = ctx.gains[2];
     expect(background.gain.value).toBe(0.3);
@@ -162,7 +155,7 @@ describe('播放器的片段（engine.cue／hold／release）', () => {
     expect(await engine.cue(audio.cues.travelLoop, { loop: true }).ready).toBe(true);
     const { source, loop } = fake.log.started.at(-1);
     expect(loop).toBe(true);
-    expect(source.buffer.length).toBe(audioInfo(audio.cues.travelLoop).frames);
+    expect(source.buffer.length).toBe(audioInfo(audio.cues.travelLoop[0]).frames);
     expect(source.buffer.length / source.buffer.sampleRate).toBeCloseTo(1.656, 3);
     expect(source.loopStart).toBeUndefined();
     expect(source.loopEnd).toBeUndefined();
@@ -210,7 +203,7 @@ describe('musicCues：?mute=1 與沒有音樂模組', () => {
     const fake = createFakeAudio({ startRunning: true });
     const feature = createMusicFeature({ ...fake.env, location: { search: '?mute=1' } });
     feature.init({ content, featureData: () => undefined, setFeatureData() {} });
-    const handles = [musicCues.play('intro'), musicCues.play('travelLoop', { loop: true }), musicCues.playFile('/audio/original/reject-clear-chime.flac')];
+    const handles = [musicCues.play('intro'), musicCues.play('travelLoop', { loop: true }), musicCues.playFile(originals('reject-clear-chime'))];
     musicCues.hold('intro', 300);
     musicCues.release('intro');
     for (const handle of handles) expect(await handle.ready).toBe(false);
@@ -223,9 +216,9 @@ describe('開場音樂（features/intro.js 的 startMusic）', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('完整版播 intro（intro-noir.flac）、繼續播 introResume（intro-resume.flac），起點是動畫的 startAt', () => {
-    expect(audio.cues[INTRO_CUES.full]).toBe('/audio/original/intro-noir.flac');
-    expect(audio.cues[INTRO_CUES.short]).toBe('/audio/original/intro-resume.flac');
+  it('完整版播 intro、繼續播 introResume，起點是動畫的 startAt', () => {
+    expect(audio.cues[INTRO_CUES.full]).toEqual(originals('intro-noir'));
+    expect(audio.cues[INTRO_CUES.short]).toEqual(originals('intro-resume'));
     for (const mode of /** @type {const} */ (['full', 'short'])) {
       const cues = fakeCues();
       startMusic(mode, 1234, 4641, cues);
