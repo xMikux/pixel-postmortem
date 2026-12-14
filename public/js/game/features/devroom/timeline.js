@@ -5,8 +5,21 @@ import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
 import * as R from '../../devroom.js';
 import { bubble, viewport } from './draw.js';
-import { boardMs, room, S } from './state.js';
+import { boardMs as makeBoardMs, room, S } from './state.js';
 import { button, fmtDate, kids, openPanel, quoteBlock, sourceLine } from './ui.js';
+
+/** @type {{ content: Ctx['content'], values: ReturnType<typeof makeBoardMs> } | undefined} */
+let boardCache;
+
+export function resetBoardMs() {
+  boardCache = undefined;
+}
+
+/** @param {Ctx} ctx */
+export function boardMs(ctx) {
+  if (boardCache?.content !== ctx.content) boardCache = { content: ctx.content, values: makeBoardMs(ctx) };
+  return boardCache.values;
+}
 
 /**
  * 告示板：時間軸面板，依里程碑分組，開在玩家站的那一段。分兩面（上台版、公開版），用上面的分頁切換，
@@ -77,11 +90,11 @@ export function openTimeline(ctx, exhibit, segment) {
   list.querySelector('.is-here')?.scrollIntoView?.({ block: 'start' });
 }
 
-/** 告示板上的圖釘（每一段一根）；站在前面那一段亮起來，下面浮出那一段的名稱與日期。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-export function drawBoard(ctx, g, view) {
-  const board = ctx.visible.find((/** @type {SceneObject} */ o) => o.exhibit === 'board');
+/** 告示板上的圖釘（每一段一根）；站在前面那一段亮起來，下面浮出那一段的名稱與日期。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {SceneObject | undefined} board */
+export function drawBoard(ctx, g, view, board) {
+  if (!board?.pins) return;
   const milestones = boardMs(ctx);
-  if (!board?.pins || !milestones.length) return;
+  if (!milestones.length) return;
   const { s, wx, wy } = viewport(view, g);
   const n = milestones.length;
   const u = Math.max(1, Math.round(s));

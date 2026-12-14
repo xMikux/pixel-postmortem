@@ -3,12 +3,20 @@
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
 import * as R from '../../devroom.js';
-import { FONT, room, S } from './state.js';
+import { FONT, S } from './state.js';
 
-/** @param {DrawView} view @param {CanvasRenderingContext2D} g */
+/** @typedef {{ s: number, wx: (x: number) => number, wy: (y: number) => number }} Projection */
+/** @type {(Projection & { camX: number, camY: number }) | undefined} */
+let projection;
+
+/** @param {DrawView} view @param {CanvasRenderingContext2D} g @returns {Projection} */
 export function viewport(view, g) {
   const s = g.canvas.width / view.viewW;
-  return { s, wx: (/** @type {number} */ x) => (x - view.camX) * s, wy: (/** @type {number} */ y) => (y - view.camY) * s };
+  const { camX, camY } = view;
+  if (!projection || projection.s !== s || projection.camX !== camX || projection.camY !== camY) {
+    projection = { s, camX, camY, wx: (x) => (x - camX) * s, wy: (y) => (y - camY) * s };
+  }
+  return projection;
 }
 
 /** @param {CanvasRenderingContext2D} g @param {Parameters<typeof bubble>[1]} lines
@@ -100,8 +108,8 @@ export function drawPre(ctx, g, view) {
   }
 }
 
-/** 小龍在窩裡打盹：身體扁扁地捲起來、頭上冒 zZ（減少動態時只有 zZ 字）。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-export function drawNap(ctx, g, view) {
+/** 小龍在窩裡打盹：身體扁扁地捲起來、頭上冒 zZ（減少動態時只有 zZ 字）。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {string | undefined} zzKey */
+export function drawNap(ctx, g, view, zzKey) {
   if (!S.nap.napping) return;
   const { s, wx, wy } = viewport(view, g);
   const [x, y] = ctx.game.player.pos;
@@ -113,7 +121,7 @@ export function drawNap(ctx, g, view) {
     const h = frame.sh * (0.62 + breathe) * s;
     g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(x) - w / 2), Math.round(wy(y) - h), Math.round(w), Math.round(h));
   }
-  const zz = ctx.t(room(ctx).corner?.find((/** @type {any} */ c) => c.nap)?.nap?.zz ?? 'devroom.corner.nest.zz');
+  const zz = ctx.t(zzKey ?? 'devroom.corner.nest.zz');
   g.save();
   g.textAlign = 'left';
   g.textBaseline = 'bottom';

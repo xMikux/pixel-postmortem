@@ -17,10 +17,38 @@ import { drawHighlights, propSprite } from './highlights.js';
 import { openStats, statsTick, stopStats } from './stats.js';
 import { prepareStatsArt } from './stats-art.js';
 import {
-  ABOUT_BTN, ACH, boardMs, doorFound, doorState, ENTER_MURMUR_MS, finale, ID, isDragon, now, room, S, stored, WANDER,
+  ABOUT_BTN, ACH, doorFound, doorState, ENTER_MURMUR_MS, finale, ID, isDragon, now, room, S, stored, WANDER,
 } from './state.js';
-import { drawBoard } from './timeline.js';
+import { boardMs, drawBoard, resetBoardMs } from './timeline.js';
 import { allFlags, button, checkAll } from './ui.js';
+
+/** @type {ReturnType<typeof collectRoomObjects> | undefined} */
+let roomObjects;
+/** @type {{ lies: NonNullable<typeof S.lies>, neighbors: NonNullable<typeof S.lies>[] } | undefined} */
+let lieNeighbors;
+
+/** @param {Ctx} ctx */
+function collectRoomObjects(ctx) {
+  const { content, visible } = ctx;
+  return {
+    content, visible,
+    board: visible?.find((o) => o.exhibit === 'board'),
+    nest: visible?.find((o) => o.corner === 'nest'),
+    nap: room(ctx).corner?.find((c) => c.nap)?.nap,
+    props: /** @type {Map<SceneObject, SceneObject>} */ (new Map()),
+  };
+}
+
+/** @param {Ctx} ctx */
+function cachedRoomObjects(ctx) {
+  if (roomObjects?.content !== ctx.content || roomObjects.visible !== ctx.visible) roomObjects = collectRoomObjects(ctx);
+  return roomObjects;
+}
+
+function clearRoomCaches() {
+  roomObjects = lieNeighbors = undefined;
+  resetBoardMs();
+}
 
 /**
  * 補發小房間的成就：四隻謊言已經吃完（吃飽了）、規則裡的東西都看過（幕後花絮），但當時的對話或面板沒有正常關掉
@@ -34,6 +62,7 @@ export function catchUpUnlocks(ctx, inspected) {
 }
 
 function resetRoom() {
+  clearRoomCaches();
   stopJukebox(); // 離開房間、從頭開始：點唱機停
   stopStats(); // 統計看板也停止讀取
   S.guideAt = null;
@@ -70,18 +99,24 @@ function finishRoomAnimations(ctx, at) {
   }
 }
 
-/** @param {Ctx} ctx @param {number} at @param {number} dt @param {boolean} frozen */
-function moveCritters(ctx, at, dt, frozen) {
-  // 謊言：飄來飄去；被點到的先抖一下再飄開
-  for (const obj of S.lies ?? []) {
+/** @param {NonNullable<typeof S.lies>} lies @param {number} at @param {number} dt @param {boolean} frozen @param {boolean} reduced */
+function moveLies(lies, at, dt, frozen, reduced) {
+  if (lieNeighbors?.lies !== lies) lieNeighbors = { lies, neighbors: lies.map((obj) => lies.filter((other) => other !== obj)) };
+  for (let i = 0; i < lies.length; i++) {
+    const obj = lies[i];
     if (obj.fleeAt && at >= obj.fleeAt) {
       obj.fleeAt = 0;
       obj.fleeing = true;
       obj.wait = 0;
     }
-    const others = (S.lies ?? []).filter((l) => l !== obj);
-    if (!frozen || obj.fleeing) R.wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced: ctx.reduced(), others });
+    if (!frozen || obj.fleeing) R.wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced, others: lieNeighbors.neighbors[i] });
   }
+}
+
+/** @param {Ctx} ctx @param {number} at @param {number} dt @param {boolean} frozen */
+function moveCritters(ctx, at, dt, frozen) {
+  // 謊言：飄來飄去；被點到的先抖一下再飄開
+  if (S.lies?.length) moveLies(S.lies, at, dt, frozen, ctx.reduced());
 
   // 小龍：走來走去、偶爾回窩睡覺（睡著時不能調查）
   if (S.efina) {
@@ -93,17 +128,23 @@ function moveCritters(ctx, at, dt, frozen) {
 
 /** @param {Ctx} ctx @param {DrawView} opts */
 function placeProps(ctx, opts) {
-  /** @type {any[]} */
+  /** @type {SceneObject[]} */
   const objects = [];
-  S.faded = [];
+  S.faded.length = 0;
   const [px, py] = ctx.game.player.pos;
+  const { props } = cachedRoomObjects(ctx);
   for (const o of opts.objects ?? []) {
     if (o.lie || o.efina) continue;
     objects.push(o);
     if (!o.prop || (o.exhibit === 'crate' && S.crate)) continue;
-    const clone = { id: `${o.id}~prop`, sprite: propSprite(o), x: o.prop.at[0], y: o.prop.at[1], solid: false };
+    const sprite = propSprite(o);
+    let clone = props.get(o);
+    if (!clone || clone.sprite !== sprite) {
+      clone = { id: `${o.id}~prop`, sprite, x: o.prop.at[0], y: o.prop.at[1], solid: false };
+      props.set(o, clone);
+    }
     // 前排的物件（腳底比玩家低）擋到玩家時，改成自己畫半透明的（核心照 y 排序本來就會把它畫在玩家前面）
-    const frame = ctx.sprites?.frame?.(clone.sprite, 0);
+    const frame = ctx.sprites?.frame?.(sprite, 0);
     if (frame && clone.y > py && Math.abs(px - clone.x) < frame.sw / 2 + 10 && py > clone.y - frame.sh) S.faded.push(clone);
     else objects.push(clone);
   }
@@ -131,6 +172,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onRenderText(ctx) {
+    clearRoomCaches();
     renderAbout(ctx);
   },
 
@@ -148,6 +190,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onEnterScene(ctx) {
+    clearRoomCaches();
     catchUpUnlocks(ctx, ctx.game.inspected);
     // 進過小房間：之後成就面板才提小房間
     if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
@@ -166,6 +209,7 @@ export default defineFeature({
 
   /** 回標題：點唱機停、統計看板停止讀取。 */
   onStop() {
+    clearRoomCaches();
     stopJukebox();
     stopStats();
   },
@@ -243,20 +287,18 @@ export default defineFeature({
     const player = ctx.game.player;
     guideTick(ctx, at, player.pos);
     // 告示板：標籤跟著玩家沿著牆走（follow 的範圍內，免得點選中心靠到旁邊的捲軸）；站在前面那一段的圖釘亮起
-    const board = ctx.visible.find((/** @type {SceneObject} */ o) => o.exhibit === 'board');
-    const n = boardMs(ctx).length;
+    const { board, nest, nap: napDef } = cachedRoomObjects(ctx);
     if (board?.pins) {
       board.homeX ??= board.x;
-      const [lo, hi] = board.pins.follow ?? [board.pins.x[0] + 6, board.pins.x[1] - 6];
-      S.segment = R.boardSegment(player.pos, board.pins, n);
+      const lo = board.pins.follow?.[0] ?? board.pins.x[0] + 6;
+      const hi = board.pins.follow?.[1] ?? board.pins.x[1] - 6;
+      S.segment = R.boardSegment(player.pos, board.pins, boardMs(ctx).length);
       board.x = S.segment >= 0 ? Math.max(lo, Math.min(hi, player.pos[0])) : board.homeX;
     }
 
     moveCritters(ctx, at, dt, frozen);
 
     // 小龍的窩：停 3 秒睡著，一動就醒
-    const nest = ctx.visible.find((/** @type {SceneObject} */ o) => o.corner === 'nest');
-    const napDef = room(ctx).corner?.find((/** @type {any} */ c) => c.nap)?.nap;
     if (nest?.zone && napDef) {
       const moving = player.moving || Boolean(player.target) || ctx.held.size > 0;
       const result = R.napStep(S.nap, {
@@ -299,15 +341,16 @@ export default defineFeature({
   /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
     if (!room(ctx)) return;
+    const { board, nap } = cachedRoomObjects(ctx);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     try {
       drawFaded(ctx, g, view);
       drawHighlights(ctx, g, view);
-      drawBoard(ctx, g, view);
+      drawBoard(ctx, g, view, board);
       drawPre(ctx, g, view);
       drawCrate(ctx, g, view);
-      drawNap(ctx, g, view);
+      drawNap(ctx, g, view, nap?.zz);
       drawEfina(ctx, g, view);
       drawLies(ctx, g, view);
     } finally {
