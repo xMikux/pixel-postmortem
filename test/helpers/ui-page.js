@@ -29,7 +29,9 @@ export class FakeElement {
     return node === fakeDoc.body;
   }
   append(...nodes) {
-    for (const n of nodes) {
+    for (const item of nodes) {
+      // 字串是文字節點（append('字') 這種寫法）
+      const n = typeof item === 'string' ? { textContent: item, children: [], parentNode: null } : item;
       if (n.parentNode) n.parentNode.children = n.parentNode.children.filter((c) => c !== n);
       n.parentNode = this;
       this.children.push(n);

@@ -161,7 +161,8 @@ export function checkEvent(event, content) {
 /** 像素小圖。 @param {Ctx} ctx @param {string} name @param {string} [className] */
 function icon(ctx, name, className = 'ev1208-icon') {
   const img = el('img', className);
-  img.src = ctx.sprites?.imageUrl?.(name) ?? '';
+  const url = ctx.sprites?.imageUrl?.(name);
+  if (url) img.src = url; // 沒有網址就不設：空字串會讓瀏覽器再抓一次目前的頁面
   img.alt = '';
   img.loading = 'lazy';
   return img;
@@ -536,13 +537,15 @@ function openRecord(ctx, startAt = 0) {
     if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  const closed = () => {
+  // 面板不管怎麼離開（Esc、✕、最後一頁的「完成」、sheet.close() 直接收掉、被別的面板取代）都只叫一次：
+  // 看過的分頁存檔、每頁都看過就解開成就。寫在 onClose 的話，sheet.close() 與被取代時會跳過。
+  const removed = () => {
     stopKeys(keyboard);
     panel = null;
     ctx.persist?.();
     if (viewed(ctx)) unlock(ctx, ACHIEVEMENT);
   };
-  ctx.sheet.showPanel({ kind: EVENT_ID, title: t('event1208.title'), nodes: [wrap], className: 'ev1208-body', onClose: closed });
+  ctx.sheet.showPanel({ kind: EVENT_ID, title: t('event1208.title'), nodes: [wrap], className: 'ev1208-body', onRemoved: removed });
   panel = { index, go };
   render();
   next.focus();
