@@ -7,7 +7,7 @@
 // - 假時鐘（截圖用）：Playwright 的 clock 換掉 Date、performance.now、setTimeout、setInterval、requestAnimationFrame；
 //   開機完成後暫停，之後所有時間都由 runFor 一段一段推進，所以同樣的步驟每次都停在同一幀。
 /** @import { Browser, BrowserContext, Page } from 'playwright-core' */
-import { openGame, worldPointOnCanvas } from '../../test/e2e/harness.js';
+import { openGame } from '../../test/e2e/harness.js';
 
 /** 固定的環境：桌機 1280×800、像素比 1、台北時區、沒有減少動態。 */
 export const CONTEXT = /** @type {const} */ ({
@@ -42,7 +42,11 @@ export function seededRandomScript() {
  */
 
 /** @param {Page} page @returns {Promise<any>} */
-const readState = (page) => page.evaluate(() => /** @type {any} */ (globalThis).pixelRpg?.state ?? null);
+const readState = (page) => page.evaluate(() => {
+  const p = /** @type {any} */ (globalThis).__perf;
+  const get = () => /** @type {any} */ (globalThis).pixelRpg?.state ?? null;
+  return p?.uncounted ? p.uncounted(get) : get();
+});
 
 /**
  * @param {Page} page @param {(state: any, arg: any) => unknown} predicate @param {any} arg
@@ -75,8 +79,20 @@ export function createDriver(page, context, fake) {
     press: (key) => page.keyboard.press(key),
     click: (selector) => page.click(selector),
     async clickWorld(x, y) {
-      const at = await worldPointOnCanvas(page, x, y);
-      await page.mouse.click(at.x, at.y);
+      const [box, view] = await Promise.all([
+        page.locator('#game').boundingBox(),
+        page.evaluate(() => {
+          const p = /** @type {any} */ (globalThis).__perf;
+          const get = () => {
+            const s = /** @type {any} */ (globalThis).pixelRpg?.state;
+            return s?.camera && s?.layout ? { camX: s.camera.camX, camY: s.camera.camY, viewW: s.layout.viewW, viewH: s.layout.viewH } : null;
+          };
+          return p?.uncounted ? p.uncounted(get) : get();
+        }),
+      ]);
+      if (!box) throw new Error('找不到 #game');
+      if (!view) throw new Error('pixelRpg.state 沒有 camera／layout（遊戲還沒開始？）');
+      await page.mouse.click(box.x + (x - view.camX) / view.viewW * box.width, box.y + (y - view.camY) / view.viewH * box.height);
     },
     state: () => readState(page),
   };

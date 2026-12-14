@@ -55,7 +55,7 @@ Apple M5（10 核）、macOS（Darwin 27.2）、Chrome 159.0.8154.59 headless，
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | title | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | lobby-idle | 0.829 | 0.8 | 1.0 | 1.9 | 60.0 | 56.4 | 72 | 108 | 131.9 | 12.0 |
-| lobby-walk | 1.123 | 1.0 | 1.9 | 12.2 | 60.0 | 377.9 | 402 | 219 | 1137.6 | 59.2 |
+| lobby-walk | 0.819 | 0.8 | 1.4 | 4.0 | 60.0 | 51.5 | 60 | 58 | 47.9 | 47.9 |
 | lobby-hidden | 0.822 | 0.8 | 1.0 | 1.9 | 60.0 | 55.5 | 66 | 107 | 137.9 | 18.0 |
 | lobby-map | 0.858 | 0.8 | 1.1 | 1.8 | 60.0 | 55.7 | 78 | 117 | 131.9 | 12.0 |
 | plaza-lantern | 0.958 | 0.9 | 1.2 | 2.3 | 60.1 | 57.0 | 78 | 130 | 299.8 | 6.0 |
@@ -68,7 +68,7 @@ Apple M5（10 核）、macOS（Darwin 27.2）、Chrome 159.0.8154.59 headless，
 | 場景 | `pixel-postmortem-keep` get | `pixel-postmortem-save` get | `pixel-postmortem-save` set |
 |---|---:|---:|---:|
 | lobby-idle、lobby-map | 120 | 12 | 12 |
-| lobby-walk | 1078 | 59 | 59 |
+| lobby-walk | 0 | 48 | 48 |
 | lobby-hidden | 120 | 18 | 18 |
 | plaza-lantern | 294 | 6 | 6 |
 | devroom | 120 | 6 | 6 |
@@ -107,6 +107,7 @@ Apple M5（10 核）、macOS（Darwin 27.2）、Chrome 159.0.8154.59 headless，
 - 原生函式（`next`、`Set`、`(V8 API)`）配置的量算在原生函式自己身上，看不出是誰呼叫的。
 - `plaza-late-60s` 的存檔只有 2 個特技（`pdb-fork`、`plaza-stalls`）算達成。每秒檢查時，每個「已達成」的成就／特技都會再呼叫一次 `unlock()`，各讀一次 `pixel-postmortem-keep`，所以真的玩到全部達成的存檔，每秒的 `getItem` 會比這裡多（每多一個達成的，每秒多一次）。
 - `replay` 原本用 proddb 的掃描重播，站著不動約 7 秒就被抓到（量到的大半是結果面板），所以改用 cluster 的搜尋重播，這一列是之後單獨重量的（`baseline.json` 的 `note`）。每一輪都記下量完時的場景、重播狀態、面板與對話框（`runs[].end`），確認場景沒有中途結束。
+- `lobby-walk` 原本在走路期間每 200 ms 讀一次 `pixelRpg.state`（以及 `clickWorld` 算座標時也會讀），每次都會觸發所有功能的 `snapshot` 掛鉤；舊基準（`5a4e2e9`）裡開發者房間的 `snapshot` 會讀 3 次 `pixel-postmortem-keep`，造成 `get/分` 被灌水成 1,138 次（其中 1,078 次是 `keep`），同時跨 CDP 序列化整個 `state` 物件也會多出約 8 KB/幀的 `innerSerialize`。現在 `probe.mjs` 提供 `__perf.uncounted(fn)`，`walkBackAndForth`、`clickWorld` 與 `readState` 讀 `pixelRpg.state` 時會暫停計算 `localStorage`，且走路迴圈與點擊座標只回傳需要的最小欄位。`baseline.json` 的 `lobby-walk` 一列已重測更新（3 輪，也包含第 1～2 波的存檔與走路最佳化，詳見該列的 `note`）。
 - 幀時間受機器負載影響：這台是一般使用中的桌機（量的時候負載約 3～4.5）。配置量、GC 次數與讀寫次數幾乎不受影響。
 
 ## 截圖比對：`npm run shots`

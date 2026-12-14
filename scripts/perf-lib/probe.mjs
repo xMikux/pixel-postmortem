@@ -10,12 +10,13 @@
 /** 在頁面裡跑（addInitScript 會把整個函式送進去，不能用外面的變數）。 */
 export function probeScript() {
   const P = {
-    on: false, t0: 0, cbs: 0, cur: -1,
+    on: false, t0: 0, cbs: 0, cur: -1, muted: 0,
     /** @type {number[]} 每幀 [時間戳, 毫秒] 攤平 */ frames: [],
     /** @type {Record<string, { get: number, set: number, remove: number }>} */ keys: {},
     reset() {
       P.cbs = 0;
       P.cur = -1;
+      P.muted = 0;
       P.frames = [];
       P.keys = {};
     },
@@ -27,6 +28,15 @@ export function probeScript() {
     stop() {
       P.on = false;
       return { wallMs: performance.now() - P.t0, cbs: P.cbs, frames: P.frames, keys: P.keys };
+    },
+    /** 量測腳本自己讀狀態（pixelRpg.state 會呼叫各功能的 snapshot）時暫停計數，避免把工具造成的 localStorage 讀取算進遊戲。 @template T @param {() => T} fn */
+    uncounted(fn) {
+      P.muted++;
+      try {
+        return fn();
+      } finally {
+        P.muted--;
+      }
     },
   };
   /** @type {any} */ (globalThis).__perf = P;
@@ -55,7 +65,7 @@ export function probeScript() {
   /** @param {'get' | 'set' | 'remove'} kind @param {(this: Storage, ...args: any[]) => any} fn */
   const wrap = (kind, fn) => function counted(/** @type {any[]} */ ...args) {
     // @ts-expect-error this 是 Storage
-    if (P.on && this === globalThis.localStorage) {
+    if (P.on && !P.muted && this === globalThis.localStorage) {
       const key = String(args[0]);
       const row = (P.keys[key] ??= { get: 0, set: 0, remove: 0 });
       row[kind]++;

@@ -45,6 +45,16 @@ const SCENARIOS = [
   { id: 'plaza-late-60s', scene: 'plaza-late', seconds: 60, allocSeconds: 15 },
 ];
 
+/** 只回傳走路迴圈需要的座標與對話／面板狀態，並用 __perf.uncounted 排除 snapshot 引起的 localStorage 讀取。 @param {Page} page */
+const readWalkStatus = (page) => page.evaluate(() => {
+  const p = /** @type {any} */ (globalThis).__perf;
+  const get = () => {
+    const s = /** @type {any} */ (globalThis).pixelRpg?.state;
+    return s ? { x: s.pos[0], y: s.pos[1], dialog: Boolean(s.dialog), sheet: Boolean(s.sheet) } : null;
+  };
+  return p?.uncounted ? p.uncounted(get) : get();
+});
+
 /** 在 LOBBY_WALK 兩點之間來回點，直到時間到。 @param {Page} page @param {Driver} d @param {number} ms */
 async function walkBackAndForth(page, d, ms) {
   const end = Date.now() + ms;
@@ -53,12 +63,15 @@ async function walkBackAndForth(page, d, ms) {
     const [x, y] = LOBBY_WALK[i++ % 2];
     await d.clickWorld(x, y);
     const stop = Math.min(end, Date.now() + 6000);
+    let openedDialog = false;
     while (Date.now() < stop) {
       await page.waitForTimeout(200);
-      const s = await d.state();
-      if (Math.hypot(s.pos[0] - x, s.pos[1] - y) < 3 || s.dialog || s.sheet) break;
+      const s = await readWalkStatus(page);
+      if (!s) break;
+      if (s.dialog) { openedDialog = true; break; }
+      if (Math.hypot(s.x - x, s.y - y) < 3 || s.sheet) break;
     }
-    if ((await d.state())?.dialog) throw new Error('來回走時點到物件，打開了對話框：換 LOBBY_WALK 的點');
+    if (openedDialog) throw new Error('來回走時點到物件，打開了對話框：換 LOBBY_WALK 的點');
   }
 }
 
