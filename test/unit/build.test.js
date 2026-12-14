@@ -98,6 +98,10 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     for (const path of ['/index.html', '/content/*', '/assets/manifest.json']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=0, must-revalidate`);
     }
+    for (const path of ['/hosted-cloudflare-pages.svg', '/simple-analytics-badge.svg', '/favicon-32.png', '/apple-touch-icon.png']) {
+      expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400`);
+    }
+    expect(headers).not.toContain('Content-Security-Policy');
     expect(existsSync(join(dist, 'audio/ccby/peritune-oboro2-loop.mp3'))).toBe(false);
     expect(existsSync(join(dist, 'assets/atlas/props.png'))).toBe(false);
   });
