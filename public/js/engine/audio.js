@@ -210,6 +210,14 @@ function createBuses(ctx, adopt, read) {
 }
 
 /**
+ * 停掉音源（when＝AudioContext 的時間）。已經停過的音源再 stop，舊版 WebKit 會丟 InvalidStateError：當作已經停了。
+ * @param {{ stop: (when?: number) => void }} source @param {number} when
+ */
+export function safeStop(source, when) {
+  try { source.stop(when); } catch { /* 已經停了 */ }
+}
+
+/**
  * 一次性的聲音（長音效 voice 與音樂片段 cue 共用）：回傳給呼叫端的把手（可以淡出停掉），加上「接上 buffer 開始播」。
  * @param {() => any} ctxOf 現在的 AudioContext
  */
@@ -230,7 +238,7 @@ function oneShot(ctxOf) {
       gain.gain.setValueAtTime(gain.gain.value, now);
       if (ms > 0) gain.gain.linearRampToValueAtTime(0, now + ms / 1000);
       else gain.gain.setValueAtTime(0, now);
-      try { source.stop(now + ms / 1000); } catch { /* 已經停了 */ }
+      safeStop(source, now + ms / 1000);
     },
     ready: Promise.resolve(false),
   };
@@ -396,7 +404,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   /** @param {string | null} name @param {{ buffer: any, bounds: { start: number, end: number } } | null} clip */
   function transition(name, clip) {
     const now = ctx.currentTime;
-    if (outgoing) outgoing.source.stop(now);
+    if (outgoing) safeStop(outgoing.source, now);
     if (current) {
       outgoing = current;
       const { gain, source, startedAt } = current;
@@ -404,7 +412,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(at, now);
       if (fade) gain.gain.linearRampToValueAtTime(0, now + fade);
-      source.stop(now + fade);
+      safeStop(source, now + fade);
     }
     current = null;
     if (clip && name) {
@@ -660,7 +668,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
         else holdBus.gain.setValueAtTime(1, now);
         return;
       }
-      for (const old of [outgoing, current]) if (old) old.source.stop(now);
+      for (const old of [outgoing, current]) if (old) safeStop(old.source, now);
       outgoing = null;
       current = null;
       holdBus.gain.setValueAtTime(1, now);

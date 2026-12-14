@@ -117,3 +117,43 @@ describe('一次性聲音的停止', () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('停止音源的防護（safeStop）', () => {
+  it('已經停過的音源再 stop 丟 InvalidStateError（舊版 WebKit）：吞掉，時間照原樣傳下去', async () => {
+    const { safeStop } = await import('../../public/js/engine/audio.js');
+    const stop = vi.fn(() => { throw new DOMException('cannot call stop more than once', 'InvalidStateError'); });
+    expect(() => safeStop({ stop }, 1.25)).not.toThrow();
+    expect(stop).toHaveBeenCalledWith(1.25);
+  });
+
+  it('換曲、回到別的曲子時舊的音源 stop 丟錯：照樣換過去，不中斷', async () => {
+    const tracks = { title: '/audio/title.mp3', lobby: '/audio/lobby.mp3', plaza: '/audio/plaza.mp3' };
+    const rec = fakeAudio();
+    // 曲子要算循環範圍，解碼結果要有取樣
+    rec.env.AudioContext.prototype.decode = async () => ({
+      length: 100, sampleRate: 100, numberOfChannels: 1, getChannelData: () => new Float32Array(100).fill(0.5),
+    });
+    const engine = createAudioEngine({ ...AUDIO, tracks }, { settings: SETTINGS, env: /** @type {any} */ (rec.env) });
+    engine.unlock();
+    await flush();
+    engine.select('title');
+    await flush();
+    engine.select('lobby');
+    await flush();
+    // 現在 title 在淡出（outgoing）、lobby 在播；兩個都已經被 stop 過或即將被 stop，模擬 WebKit 第二次 stop 丟錯
+    for (const source of rec.sources) {
+      source.stop.mockImplementation(() => { throw new DOMException('already stopped', 'InvalidStateError'); });
+    }
+    engine.select('plaza');
+    await flush();
+    expect(rec.sources).toHaveLength(3);
+    expect(rec.sources[2].start).toHaveBeenCalledTimes(1);
+    // hold 之後放開、曲子已經換了：直接停掉舊的（丟錯也照樣往下）
+    engine.hold('panel');
+    engine.select('title');
+    for (const source of rec.sources) source.stop.mockImplementation(() => { throw new DOMException('already stopped', 'InvalidStateError'); });
+    expect(() => engine.release('panel')).not.toThrow();
+    await flush();
+    expect(rec.sources.at(-1).start).toHaveBeenCalled();
+  });
+});
