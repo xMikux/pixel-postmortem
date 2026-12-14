@@ -8,6 +8,24 @@ const L = (id, x, y) => ({ obj: { id, x, y }, label: 'obj.' + id });
 const labels = [L('a', 100, 100), L('b', 130, 100), L('c', 160, 100), L('d', 400, 100)];
 const ids = (list) => list.map((l) => l.obj.id);
 
+it('浮字、名牌和碎念共用頭頂位置，浮字畫完恢復名牌字級', () => {
+  const { g, log } = canvasLog(1280);
+  const game = { content: { world: { ...content.world, spriteScale: 1 }, player: content.player }, scene: {}, player: { pos: [1, 180] } };
+  const view = {
+    objects: [], now: 0, scale: 2, camX: 0, camY: 0, viewW: 640, viewH: 360, whole: true,
+    name: 'Ada', murmur: 'Hi', floats: [{ x: 1, y: 180, text: 'Loot', at: 0 }],
+  };
+  drawScene(g, game, null, view);
+  const labels = [];
+  let font;
+  for (const [op, text, x, y] of log) {
+    if (op === '=' && text === 'font') font = Number.parseFloat(x);
+    if (op === 'fillText') labels.push([text, x, y, font]);
+  }
+  // 頭頂從 290 開始，名牌高 20、間距 4、碎念高 20，浮字底邊要再往上 12。
+  expect(labels).toEqual([['Loot', 26, 223, 16], ['Ada', 19, 280, 14], ['Hi', 15, 256, 14]]);
+});
+
 it('依深度畫圖，同高依序畫重播角色、原順序物件及玩家，標籤維持場景順序', () => {
   const { g, log } = canvasLog(640);
   const frame = (img) => ({ img, sx: 0, sy: 0, sw: 8, sh: 8 });

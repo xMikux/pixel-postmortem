@@ -110,13 +110,33 @@ export function drawChip(ctx, text, cx, cy, fontPx, s, { bg, fg }) {
 }
 
 /**
- * 深色半透明底的小字牌。
- * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} cx @param {number} topY @param {number} fontPx @param {number} s
- * @param {{ bg?: string, fg?: string }} [style]
+ * 名牌和碎念由下往上疊。保留未取整的上緣給泡泡與浮字避讓，字牌本身才取整並夾進畫面。
+ * @param {CanvasRenderingContext2D} ctx @param {{ name?: string, murmur?: string }} view
+ * @param {{ cx: number, top: number, feet: number, cw: number, s: number, bubble?: { sw: number, sh: number } | null }} o
  */
-export function drawTag(ctx, text, cx, topY, fontPx, s, style = {}) {
-  const box = tagBox(ctx, text, cx, topY, fontPx, s);
+export function layoutHeadTags(ctx, view, { cx, top, feet, cw, s, bubble }) {
+  const tagPx = Math.max(8, Math.round(7 * s));
+  const name = view.name ? tagBox(ctx, view.name, cx, 0, tagPx, s) : null;
+  const murmur = view.murmur ? tagBox(ctx, view.murmur, cx, 0, tagPx, s) : null;
+  let tagTop = top;
+  if (name) {
+    tagTop -= name.h;
+    name.y = Math.round(tagTop);
+  }
+  if (murmur) {
+    tagTop -= murmur.h + Math.round(2 * s);
+    murmur.y = Math.round(tagTop);
+  }
+  const w = Math.max(cw * s, name?.w ?? 0, murmur?.w ?? 0, bubble ? Math.round(bubble.sw * s) : 0);
+  const y = tagTop - (bubble ? Math.round(bubble.sh * s) : 0);
+  const bounds = { x: Math.round(cx - w / 2), y, w: Math.ceil(w), h: Math.max(0, feet - y) };
+  return { name, murmur, tagTop, tagPx, bounds };
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {string} text @param {ReturnType<typeof tagBox>} box
+ * @param {number} s @param {{ bg?: string, fg?: string }} style */
+export function paintHeadTag(ctx, text, box, s, style) {
   const edge = Math.max(1, Math.round(s));
-  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge); // 角色站在畫面邊緣時，頭上的名牌與碎念不被切掉
+  box.x = clampSpan(box.x, box.w, edge, ctx.canvas.width - edge);
   paintTag(ctx, text, box, style);
 }

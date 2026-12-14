@@ -13,7 +13,7 @@ import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
 import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
 import { clampSpan, overlayInsets, rectsOverlap } from './render-layout.js';
-import { drawTag, LABEL_OFFSET_Y, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
+import { layoutHeadTags, LABEL_OFFSET_Y, paintHeadTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 
 // 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
 export { CHEST_LOOK, lookOf, scanning } from './render-replay.js';
@@ -72,15 +72,8 @@ export const floatGap = (s) => Math.max(12, Math.round(FLOAT_HEAD_GAP * s));
  * @param {{ name?: string, murmur?: string }} view
  * @param {{ cx: number, top: number, feet: number, cw: number, s: number, bubble?: { sw: number, sh: number } | null }} o
  */
-export function headStackBox(ctx, view, { cx, top, feet, cw, s, bubble }) {
-  const tagPx = Math.max(8, Math.round(7 * s));
-  const tagH = tagPx + Math.max(1, Math.round(1.5 * s)) * 2;
-  let y = top;
-  let w = cw * s;
-  if (view.name) { y -= tagH; w = Math.max(w, tagBox(ctx, view.name, cx, y, tagPx, s).w); }
-  if (view.murmur) { y -= tagH + Math.round(2 * s); w = Math.max(w, tagBox(ctx, view.murmur, cx, y, tagPx, s).w); }
-  if (bubble) { y -= Math.round(bubble.sh * s); w = Math.max(w, Math.round(bubble.sw * s)); }
-  return { x: Math.round(cx - w / 2), y, w: Math.ceil(w), h: Math.max(0, feet - y) };
+export function headStackBox(ctx, view, o) {
+  return layoutHeadTags(ctx, view, o).bounds;
 }
 
 /**
@@ -246,9 +239,10 @@ export function drawScene(ctx, game, sprites, view, styleLabel) {
   drawScanNumbers(f, scanNumbers); //                 4c. 掃描倒數（重播）
   drawHintTwinkle(f, tops); //                        5. 重播的提示目標閃星星
   drawFocusArrow(f, tops); //                            走得到的那個東西頭上的箭頭
-  drawFloats(f, hero); //                             6. 浮字
-  const tagTop = drawHeadTags(f, hero); //            7. 暱稱與龍的碎念
-  drawBubble(f, hero, tagTop); //                     8. 表情泡泡
+  const stack = headStack(f, hero);
+  drawFloats(f, stack.tags.bounds); //                     6. 浮字
+  drawHeadTags(f, stack); //                          7. 暱稱與龍的碎念
+  drawBubble(f, hero, stack); //                      8. 表情泡泡
   // 9. labelOnTop 的標籤（例如神域的三根柱子）：畫在角色、名牌、舉著的道具之上，不調淡
   for (const { obj, label } of painter.shown) if (obj.labelOnTop) painter.paint(obj, label, true);
 }
@@ -597,9 +591,12 @@ function drawFocusArrow(f, tops) {
   for (let row = 0; row < 4; row++) ctx.fillRect(ax - (4 - row) * u, y0 + row * u, (4 - row) * 2 * u, u);
 }
 
-/** 角色頭上的表情泡泡圖（沒有就是 null）。 @param {Frame} f @param {Hero} hero */
-function bubbleFrame(f, hero) {
-  return hero.pose.bubble && f.motion ? emoteFrame(f.sprites, f.content, hero.pose.bubble) : null;
+/** 只量一次，浮字、名牌和泡泡共用。 @param {Frame} f @param {Hero} hero */
+function headStack(f, { pose, px, py, headY, hatHeight, cw }) {
+  const { ctx, view, s, wx, wy } = f;
+  const bubble = pose.bubble && f.motion ? emoteFrame(f.sprites, f.content, pose.bubble) : null;
+  const tags = layoutHeadTags(ctx, view, { cx: wx(px), top: wy(headY - 3 - hatHeight), feet: wy(py), cw, s, bubble });
+  return { tags, bubble };
 }
 
 /**
@@ -619,18 +616,16 @@ export function floatBox(f, fl, floatPx) {
 /**
  * 6. 浮字：從物件上方往上飄，慢慢淡出。
  * 跟角色（含頭上的名牌、碎念、表情泡泡）左右重疊的浮字，整組推到最上面那一個的上方 FLOAT_HEAD_GAP。
- * @param {Frame} f @param {Hero} hero
+ * @param {Frame} f @param {ReturnType<typeof headStackBox>} bounds
  */
-function drawFloats(f, hero) {
-  const { ctx, view, now, reduced, s, wx, wy } = f;
+function drawFloats(f, bounds) {
+  const { ctx, view, now, reduced, s } = f;
   if (!view.floats?.length) return;
-  const { px, py, cw, headY, hatHeight } = hero;
   const floatPx = Math.max(8, Math.round(8 * s));
   const floatBoxes = view.floats.filter((fl) => now - fl.at >= 0 && now - fl.at <= FLOAT_MS)
     .map((fl) => ({ fl, box: floatBox(f, fl, floatPx) }));
   const floatDy = floatBoxes.length
-    ? floatLift(floatBoxes.map((b) => b.box), headStackBox(ctx, view, { cx: wx(px), top: wy(headY - 3 - hatHeight), feet: wy(py), cw, s,
-      bubble: bubbleFrame(f, hero) }), floatGap(s))
+    ? floatLift(floatBoxes.map((b) => b.box), bounds, floatGap(s))
     : 0;
   for (const { fl, box } of floatBoxes) {
     const age = now - fl.at;
@@ -647,29 +642,18 @@ function drawFloats(f, hero) {
   }
 }
 
-/** 7. 暱稱（淺綠名牌）與龍的碎念（金色字），由下往上疊。回傳最上面的上緣（畫布 y，表情泡泡疊在它上面）。 @param {Frame} f @param {Hero} hero */
-function drawHeadTags(f, { px, headY, hatHeight }) {
-  const { ctx, view, s, wx, wy } = f;
-  const tagPx = Math.max(8, Math.round(7 * s));
-  let tagTop = wy(headY - 3 - hatHeight);
-  if (view.name) {
-    const tagH = tagPx + Math.max(1, Math.round(1.5 * s)) * 2;
-    tagTop -= tagH;
-    drawTag(ctx, view.name, wx(px), tagTop, tagPx, s, { bg: COLORS.lime, fg: COLORS.ink });
-  }
-  if (view.murmur) {
-    const tagH = tagPx + Math.max(1, Math.round(1.5 * s)) * 2;
-    tagTop -= tagH + Math.round(2 * s);
-    drawTag(ctx, view.murmur, wx(px), tagTop, tagPx, s, { fg: COLORS.gold });
-  }
-  return tagTop;
+/** 7. 浮字可能改了字級，畫名牌前要設回來。 @param {Frame} f @param {ReturnType<typeof headStack>} stack */
+function drawHeadTags({ ctx, view, s }, { tags }) {
+  if (!tags.name && !tags.murmur) return;
+  if (view.floats?.length) ctx.font = `${tags.tagPx}px ${PIXEL_FONT_STACK}`;
+  if (tags.name && view.name) paintHeadTag(ctx, view.name, tags.name, s, { bg: COLORS.lime, fg: COLORS.ink });
+  if (tags.murmur && view.murmur) paintHeadTag(ctx, view.murmur, tags.murmur, s, { fg: COLORS.gold });
 }
 
-/** 8. 表情泡泡（從小長大、快結束時淡出；zz 一直在）。 @param {Frame} f @param {Hero} hero @param {number} tagTop */
-function drawBubble(f, hero, tagTop) {
+/** 8. 表情泡泡（從小長大、快結束時淡出；zz 一直在）。 @param {Frame} f @param {Hero} hero @param {ReturnType<typeof headStack>} stack */
+function drawBubble(f, hero, { bubble, tags }) {
   const { ctx, motion, reduced, s, wx } = f;
   const { px, pose } = hero;
-  const bubble = bubbleFrame(f, hero);
   if (!bubble) return;
   const persistent = pose.bubble === 'zz';
   const fraction = persistent || reduced ? 1 : Math.min(1, 0.4 + pose.bubbleAge / motion.lungeMs);
@@ -681,7 +665,7 @@ function drawBubble(f, hero, tagTop) {
     ctx.globalAlpha = alpha;
   }
   ctx.drawImage(bubble.img, bubble.sx, bubble.sy, bubble.sw, bubble.sh,
-    Math.round(wx(px) - w / 2), Math.round(tagTop - h), w, h);
+    Math.round(wx(px) - w / 2), Math.round(tags.tagTop - h), w, h);
   if (alpha !== 1) ctx.restore();
 }
 
