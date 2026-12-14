@@ -129,6 +129,9 @@ describe('門的標記照場景', () => {
 
   it('箭頭四個方向都是同一個形狀轉過去', () => {
     const up = arrowPixels('up');
+    expect(arrowPixels()).toBe(up);
+    expect(arrowPixels('unknown')).toBe(up);
+    for (const dir of ['up', 'down', 'left', 'right']) expect(arrowPixels(dir)).toBe(arrowPixels(dir));
     expect(up).toHaveLength(12);
     for (const dir of ['down', 'left', 'right']) expect(arrowPixels(dir)).toHaveLength(12);
     expect(arrowPixels('up')).toContainEqual([3, 0]); // 尖端在上

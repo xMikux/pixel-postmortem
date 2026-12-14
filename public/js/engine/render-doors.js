@@ -13,7 +13,7 @@ const ARROW_UP = ['...#...', '..###..', '.##.##.', '##...##'];
  * 箭頭的像素（世界像素，相對於箭頭左上角）：dir 是 up／down／left／right。
  * @param {string} [dir] @returns {[number, number][]}
  */
-export function arrowPixels(dir = 'up') {
+function buildArrow(dir = 'up') {
   /** @type {[number, number][]} */
   const out = [];
   ARROW_UP.forEach((row, y) => [...row].forEach((ch, x) => {
@@ -24,6 +24,12 @@ export function arrowPixels(dir = 'up') {
     else out.push([x, y]);
   }));
   return out;
+}
+
+const arrows = { up: buildArrow('up'), down: buildArrow('down'), left: buildArrow('left'), right: buildArrow('right') };
+/** @param {string} [dir] @returns {ReadonlyArray<readonly [number, number]>} */
+export function arrowPixels(dir = 'up') {
+  return dir === 'down' || dir === 'left' || dir === 'right' ? arrows[dir] : arrows.up;
 }
 
 /** @param {CanvasRenderingContext2D} ctx @param {SceneObject} obj
