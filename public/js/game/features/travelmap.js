@@ -85,10 +85,10 @@ const pickKey = (event) => ({ key: event.key, ctrlKey: event.ctrlKey, metaKey: e
 /** 把房間背景縮成名牌上的小圖。 @param {HTMLCanvasElement} thumb @param {Sprites | null} sprites @param {string | undefined} bg @param {boolean} night */
 function paintThumb(thumb, sprites, bg, night) {
   const frame = bg && night ? sprites?.frame(bg) : null;
-  const img = frame ? festivalNight(frame).night : bg ? sprites?.image?.(bg) : null;
-  thumb.hidden = !img;
-  if (!img) return;
-  const g = /** @type {CanvasRenderingContext2D} */ (thumb.getContext('2d'));
+  const img = frame ? festivalNight(frame)?.night : bg ? sprites?.image?.(bg) : null;
+  const g = img ? thumb.getContext('2d') : null;
+  thumb.hidden = !g;
+  if (!img || !g) return;
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
   g.clearRect(0, 0, thumb.width, thumb.height);
@@ -466,7 +466,12 @@ function play(ctx, info, plan, visited, swap) {
     const route = routeOf(content);
     const states = stationStates(content, { visited, cards: ctx.game.cards, to: info.to });
     const view = (ui ??= build());
-    const g = /** @type {CanvasRenderingContext2D} */ (view.canvas.getContext('2d'));
+    const g = view.canvas.getContext('2d');
+    // 拿不到畫布：不播地圖，馬上結束（核心會補做換場景）
+    if (!g) {
+      resolve();
+      return;
+    }
     /** @type {MapScene} */
     const scene = { ctx, view, g, plan, states, still, config, route, timeline };
     /** @type {MapStage} */

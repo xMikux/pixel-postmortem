@@ -29,6 +29,9 @@ let prepared = null;
 let lastSkipped = false;
 /** @type {HTMLCanvasElement | undefined} */
 let overlay;
+/** overlay 的 2D context：第一次用到時拿一次，不在每一幀問（拿不到是 null，之後每幀直接跳過）。
+ * @type {CanvasRenderingContext2D | null | undefined} */
+let overlayG;
 // 原圖座標，包含這次真的畫到的光帶或遮罩。下一幀也只清這一塊。
 let left = Infinity, top = Infinity, right = 0, bottom = 0;
 
@@ -314,18 +317,24 @@ export function drawBackgroundEffects(ctx, effects, bg, destination, { now, redu
     drawLayers(ctx, effects, bg, destination, now, pulseOnly, brightness);
     return;
   }
-  if (typeof document === 'undefined') return;
   // 小數倍率先在原圖尺寸合成，貼回時對齊背景的縮放格線。
-  overlay ??= document.createElement('canvas');
-  if (overlay.width !== bg.sw) overlay.width = bg.sw;
-  if (overlay.height !== bg.sh) overlay.height = bg.sh;
-  const g = overlay.getContext('2d');
-  if (!g) return;
+  const g = overlayFor(bg);
+  if (!g || !overlay) return;
   if (right > left && bottom > top) g.clearRect(left, top, right - left, bottom - top);
   left = top = Infinity;
   right = bottom = 0;
   drawLayers(g, effects, bg, [0, 0, bg.sw, bg.sh], now, pulseOnly, brightness);
   compositeOverlay(ctx, overlay, destination, Boolean(replay));
+}
+
+/** 合成用的離屏畫布，調成這張背景畫格的大小；沒有 document 或拿不到 context 時是 null。 @param {BackgroundFrame} bg */
+function overlayFor(bg) {
+  if (typeof document === 'undefined') return null;
+  overlay ??= document.createElement('canvas');
+  if (overlay.width !== bg.sw) overlay.width = bg.sw;
+  if (overlay.height !== bg.sh) overlay.height = bg.sh;
+  if (overlayG === undefined) overlayG = overlay.getContext('2d');
+  return overlayG;
 }
 
 /** @param {CanvasRenderingContext2D} ctx @param {HTMLCanvasElement} layer @param {Rect} destination @param {boolean} replay */

@@ -35,9 +35,11 @@ export function textWidth(text) {
  */
 function textMask(text, box = false) {
   const canvas = document.createElement('canvas');
-  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { willReadFrequently: true }));
-  ctx.font = FONT;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const chars = Array.from(text);
+  // 拿不到畫布：空的遮罩（字塊是空白，不會丟錯）
+  if (!ctx) return { mask: new Uint8Array(1), width: 1, top: 0, height: 1, chars, edges: chars.map(() => 2).concat(2) };
+  ctx.font = FONT;
   const edges = [0];
   for (let i = 1; i <= chars.length; i++) edges.push(Math.round(ctx.measureText(chars.slice(0, i).join('')).width));
   canvas.width = Math.max(1, edges.at(-1) ?? 0) + 4;
@@ -87,7 +89,8 @@ function styledPiece(source, from, to, { zoom, outline, depth, bands, palette })
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
-    const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
     for (const [test, color] of layers) {
       ctx.fillStyle = color;
       for (let y = 0; y < H; y++) {

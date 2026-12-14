@@ -105,22 +105,26 @@ export const stallAlpha = (waveR, obj) => (waveR === null ? 0
  * @typedef {{ bg: Background, night: HTMLCanvasElement, scratch: { canvas: HTMLCanvasElement, g: CanvasRenderingContext2D },
  *   halo: HTMLCanvasElement, lamps: { canvas: HTMLCanvasElement, x: number, y: number, cx: number, cy: number, radius: number, dist: number }[] }} NightCache
  */
-/** @type {NightCache | null} */
+/** @type {NightCache | null} 最後一次做好的夜色（做不出來時是 null） */
 let cached = null;
+/** @type {Background | null} cached 是用哪一張背景做的（做不出來也記下，不在每一幀重試） */
+let cachedFor = null;
 
-/** @param {number} w @param {number} h */
+/** 一張離屏畫布與它的 2D context；拿不到 context（例如記憶體不夠）回傳 null。 @param {number} w @param {number} h */
 function layer(w, h) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
-  return { canvas, g };
+  const g = canvas.getContext('2d');
+  return g ? { canvas, g } : null;
 }
 
 /** @param {Background} bg @param {number} x @param {number} y @param {number} radius */
 function lampLayer(bg, x, y, radius) {
   const size = radius * 2;
-  const { canvas, g } = layer(size, size);
+  const made = layer(size, size);
+  if (!made) return null;
+  const { canvas, g } = made;
   const left = x - radius;
   const top = y - radius;
   g.drawImage(bg.img, bg.sx + left, bg.sy + top, size, size, 0, 0, size, size);
@@ -133,10 +137,12 @@ function lampLayer(bg, x, y, radius) {
   return { canvas, x: left, y: top, cx: x, cy: y, radius, dist: Math.hypot(x - WAVE.center[0], y - WAVE.center[1]) };
 }
 
-/** @param {Background} bg */
+/** @param {Background} bg @returns {NightCache | null} 畫布拿不到 context 時是 null（不畫夜色） */
 function makeNight(bg) {
   const { img, sx, sy, sw, sh } = bg;
-  const { canvas, g } = layer(sw, sh);
+  const base = layer(sw, sh);
+  if (!base) return null;
+  const { canvas, g } = base;
   g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
   // 壓掉原圖的暖色溢光，保留神社、階梯至前景通道的一帶冷色月光。
   g.globalCompositeOperation = 'multiply';
@@ -160,16 +166,23 @@ function makeNight(bg) {
     g.fillStyle = shade;
     g.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
   }
-  return {
-    bg, night: canvas, scratch: layer(sw, sh), halo: haloLayer(),
-    lamps: LANTERNS.map(([x, y, radius]) => lampLayer(bg, x, y, radius)),
-  };
+  const scratch = layer(sw, sh);
+  const halo = haloLayer();
+  const lamps = [];
+  for (const [x, y, radius] of LANTERNS) {
+    const lamp = lampLayer(bg, x, y, radius);
+    if (!lamp) return null;
+    lamps.push(lamp);
+  }
+  return scratch && halo ? { bg, night: canvas, scratch, halo, lamps } : null;
 }
 
 /** 燈亮起時的暖色光暈（以 lighter 疊上去）。 */
 function haloLayer() {
   const size = 64;
-  const { canvas, g } = layer(size, size);
+  const made = layer(size, size);
+  if (!made) return null;
+  const { canvas, g } = made;
   const glow = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   glow.addColorStop(0, '#ffbe5a99');
   glow.addColorStop(1, '#ffbe5a00');
@@ -178,9 +191,12 @@ function haloLayer() {
   return canvas;
 }
 
-/** @param {Background} bg */
+/** 這張背景的夜色圖層（同一張背景只做一次）；畫布拿不到 context 時是 null。 @param {Background} bg */
 export function festivalNight(bg) {
-  if (!cached || cached.bg.img !== bg.img || cached.bg.sx !== bg.sx || cached.bg.sy !== bg.sy) cached = makeNight(bg);
+  if (!cachedFor || cachedFor.img !== bg.img || cachedFor.sx !== bg.sx || cachedFor.sy !== bg.sy) {
+    cached = makeNight(bg);
+    cachedFor = bg;
+  }
   return cached;
 }
 
@@ -189,7 +205,9 @@ export function festivalNight(bg) {
  * @param {CanvasRenderingContext2D} g @param {Background} bg @param {Rect} area @param {LightupFrame} frame
  */
 export function drawFestivalNight(g, bg, [x, y, w, h], frame) {
-  const { night, scratch, halo, lamps } = festivalNight(bg);
+  const layers = festivalNight(bg);
+  if (!layers) return;
+  const { night, scratch, halo, lamps } = layers;
   const { waveR } = frame;
   const scaleX = w / bg.sw;
   const scaleY = h / bg.sh;
