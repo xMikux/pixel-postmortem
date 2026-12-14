@@ -176,19 +176,19 @@ export function drawHighlights(ctx, g, view) {
     const near = obj.id === focusId || dist([px, py], [obj.x, obj.y]) <= HL_RADIUS;
     const unseen = !ctx.game.inspected.has(`${R.SCENE}/${obj.id}`);
     if (!near && (!unseen || reduced)) continue;
-    g.save();
-    // 角色身上不描
-    const behind = obj.prop ? py > obj.prop.at[1] : true;
-    if (behind) {
-      g.beginPath();
-      g.rect(0, 0, g.canvas.width, g.canvas.height);
-      g.rect(wx(px - 11), wy(py - 31), 22 * s, 32 * s);
-      g.clip('evenodd');
-    }
     if (near) {
+      g.save();
+      // 角色身上不描
+      const behind = obj.prop ? py > obj.prop.at[1] : true;
+      if (behind) {
+        g.beginPath();
+        g.rect(0, 0, g.canvas.width, g.canvas.height);
+        g.rect(wx(px - 11), wy(py - 31), 22 * s, 32 * s);
+        g.clip('evenodd');
+      }
       drawNearHighlight(ctx, g, obj, { s, wx, wy }, pulse);
+      g.restore();
     }
-    g.restore();
     if (unseen && !reduced) drawUnseenSpark(ctx, g, obj, { s, wx, wy }, view.now);
   }
 }
