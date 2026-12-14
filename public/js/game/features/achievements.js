@@ -9,7 +9,7 @@
 import { defineFeature } from '../registry.js';
 import { $, el } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
-import { browserStorage, probeSave } from '../save.js';
+import { browserStorage, probeSave, warnSaveOnce } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
 import { defenseUnlocks, EXT_ID as DEFENSE_EXT } from '../defense-progress.js';
@@ -116,7 +116,8 @@ export function writeKeep(storage, patch) {
     storage.setItem(KEEP_KEY, text);
     cacheKeep(storage, decodeKeep(text));
     return true;
-  } catch {
+  } catch (error) {
+    warnSaveOnce('keep', error);
     return false;
   }
 }

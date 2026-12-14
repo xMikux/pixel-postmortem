@@ -167,6 +167,27 @@ export function migrateSave(data, content) {
   return { data: out };
 }
 
+/** 存檔讀寫出錯時的主控台訊息（每種一則）。 */
+const SAVE_WARNINGS = {
+  write: '存檔寫不進去（儲存空間可能滿了），進度只留在這個分頁',
+  parse: '存檔讀不懂，從頭開始（storage 裡的資料先不動，下一次存檔才蓋掉）',
+  keep: '本機備份（成就、計數石）寫不進去',
+};
+/** @type {Set<string>} 已經警告過的種類 */
+const warned = new Set();
+
+/**
+ * 存檔讀寫出錯時在主控台警告，附上原本的錯誤；同一種整場只印一次（存不下時每 1.5 秒重試一次，不洗版）。
+ * 回傳值照舊由呼叫端決定（寫入失敗回傳 false、讀不懂當作沒有存檔），這裡只負責記錄。
+ * 種類：'write' 主存檔寫不進去（多半是容量滿）、'parse' 主存檔讀不懂或轉換失敗、'keep' 本機備份寫不進去。
+ * @param {keyof typeof SAVE_WARNINGS} kind @param {unknown} error
+ */
+export function warnSaveOnce(kind, error) {
+  if (warned.has(kind)) return;
+  warned.add(kind);
+  console.warn(`[save] ${SAVE_WARNINGS[kind]}`, error);
+}
+
 /**
  * 把存檔字串解析成 SaveData，並說明讀到的是不是比這個程式新的版本。
  * 新版本的存檔：save 是 null、newer 是 true（呼叫的一方不能拿空的存檔蓋掉它，見 createSaveStore 的 readOnly）。
@@ -180,13 +201,15 @@ export function decodeSave(raw, content, fallbackLang = DEFAULT_LANG) {
   let parsed;
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    warnSaveOnce('parse', error);
     return { save: null, newer: false };
   }
   let result;
   try {
     result = migrateSave(parsed, content);
-  } catch {
+  } catch (error) {
+    warnSaveOnce('parse', error);
     result = null;
   }
   if (!result) return { save: null, newer: false };
@@ -299,7 +322,8 @@ export function writeSave(storage, save) {
     if (!storage) return false;
     storage.setItem(SAVE_KEY, serializeSave(save));
     return true;
-  } catch {
+  } catch (error) {
+    warnSaveOnce('write', error);
     return false;
   }
 }
@@ -495,7 +519,8 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
       stored = fit.ext;
       if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
       return fit.over.length === 0;
-    } catch {
+    } catch (error) {
+      warnSaveOnce('write', error);
       return false;
     }
   }
