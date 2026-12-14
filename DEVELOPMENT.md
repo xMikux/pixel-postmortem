@@ -91,6 +91,7 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 - `perf` 量每個場景的每幀 JS 時間（平均、p50、p95、最大）、每秒 rAF 次數、每幀配置量、GC 次數與時間、`localStorage` 的 `getItem`／`setItem` 次數（也分鍵）。場景、量法、雜訊大小與目前的數字在 [`test/perf/README.md`](test/perf/README.md)，基準是 `test/perf/baseline.json`。
 - `shots` 用假時鐘（Playwright 的 `clock`）與固定種子的 `Math.random`，同一份程式每次截出來逐像素相同。每個場景存每一張看得到的畫布的原始像素（`<場景>.<畫布>.png`）與整頁（`<場景>.page.png`）。比對不同時寫差異圖到 `<資料夾B>-diff/`；`--tolerance N` 容許每個通道差 N（預設 0）。
 - 畫布呼叫記錄的雜湊變了，就在改動前後各 `capture` 一次再 `compare`，附上「全部相同」的結果。
+- 幀時間會隨機器負載整體漂移（同一份程式隔一小時差到 18%），要比幀時間就在改動前後連著各跑一次；配置量、GC、rAF 與讀寫次數可以直接跟 `baseline.json` 比。
 - 兩個指令都只讀 `public/`，不改遊戲；特效等級寫死在存檔裡（不用自動），燈籠時間用網址的 `?now=` 或假時鐘。
 
 ## 檔案在哪裡

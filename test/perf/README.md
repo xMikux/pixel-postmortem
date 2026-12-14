@@ -91,7 +91,12 @@ Apple M5（10 核）、macOS（Darwin 27.2）、Chrome 159.0.8154.59 headless，
 | GC ms/分 | 8～29% | 只當參考 |
 | rAF/s、get/分、set/分 | 0%（每輪都一樣） | 任何變化都是真的 |
 
-不同機器、不同 Chrome 版本的數字不能直接比：前後兩次要在同一台機器上跑（`--against` 會標出在雜訊之內的差，記 `~`）。跑的時候不要同時跑別的重工作（e2e、建置、另一個量測）。
+上表是同一次連續跑的變動。**隔一段時間再跑，幀時間會整體漂移**：同一份程式一小時後重跑 `lobby-idle`，幀平均高了 18%（p95 高 45%），配置量、GC 次數、rAF、讀寫次數都在雜訊之內（+0～4%）。所以：
+
+- 配置量、GC 次數、rAF/s、`get`／`set` 次數可以直接跟提交的 `baseline.json` 比。
+- 幀時間要前後連著量：先切到改動前的 commit 跑一次（`--out /tmp/before.json`），馬上切回來再跑一次（`--against /tmp/before.json`），不要拿提交的基準比幀時間。
+
+不同機器、不同 Chrome 版本的數字不能直接比（`--against` 會標出在雜訊之內的差，記 `~`）。跑的時候不要同時跑別的重工作（e2e、建置、另一個量測）。
 
 ### 限制
 
@@ -127,7 +132,7 @@ npm run shots -- compare <資料夾A> <資料夾B> [--tolerance N] [--diff <資�
 
 ### 給之後的工作包
 
-1. 改之前：`npm run shots -- capture /tmp/before`，`npm run perf -- <相關場景> --runs 5 --out /tmp/before.json`。
+1. 改之前（或切回改動前的 commit）：`npm run shots -- capture /tmp/before`，`npm run perf -- <相關場景> --runs 5 --out /tmp/before.json`。
 2. 改完：`npm run shots -- capture /tmp/after`、`npm run shots -- compare /tmp/before /tmp/after`，要「全部相同」。畫布呼叫記錄的雜湊變了時附上這段輸出。
 3. `npm run perf -- <相關場景> --runs 5 --against /tmp/before.json`，把對照表貼進回報；在雜訊之內（標 `~`）的不算改善。
 4. 截圖只在同一台機器、同一個 Chrome 上比；換機器先各截一次當新的基準。
