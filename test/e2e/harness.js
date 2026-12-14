@@ -357,7 +357,23 @@ export async function objectPoint(page, target) {
  */
 export async function clickObject(page, target, { touch = false } = {}) {
   const [x, y] = await objectPoint(page, target);
+  await waitRunnerClear(page, x, y);
   await pointAtWorld(page, x, y, { touch });
+}
+
+/**
+ * 亂跑的小蟲（彩蛋）每 50 秒在場景裡跑過一次，剛開頁面的頭幾秒就在跑。點到牠或走路碰到牠會抓到、跳出對話框，
+ * 把要點的東西蓋掉。所以點之前先等牠離開點的位置與角色附近（最多等 8 秒，牠跑完一趟不會更久）。
+ * @param {import('playwright-core').Page} page @param {number} x @param {number} y
+ */
+export async function waitRunnerClear(page, x, y, { margin = 120 } = {}) {
+  await page.waitForFunction(([px, py, far]) => {
+    const s = /** @type {any} */ (globalThis).pixelRpg?.state;
+    const runner = s?.eggs?.runner;
+    if (!runner) return true;
+    const away = (/** @type {number} */ ax, /** @type {number} */ ay) => Math.hypot(runner.x - ax, runner.y - ay) > far;
+    return away(px, py) && (!s.pos || away(s.pos[0], s.pos[1]));
+  }, [x, y, margin], { timeout: 8_000, polling: 'raf' }).catch(() => {});
 }
 
 /**
