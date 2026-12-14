@@ -3,6 +3,8 @@
   "compilerOptions": { "types": ["node"] },
   "include": [
     "scripts/build.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/font-chars.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
+    "scripts/perf.mjs", "scripts/shots.mjs", "scripts/perf-lib/page.mjs", "scripts/perf-lib/scenes.mjs", "scripts/perf-lib/probe.mjs",
+    "scripts/perf-lib/stats.mjs", "scripts/perf-lib/heap.mjs", "scripts/perf-lib/image-diff.mjs",
     "test/unit/background-effects.test.js",
     "test/unit/feedback.test.js",
     "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",

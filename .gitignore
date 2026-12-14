@@ -13,6 +13,7 @@ public/audio/*
 !public/audio/CREDITS.md
 /audio-source/original/
 test/e2e/out/
+test/perf/out/
 
 # 開發文件與美術原圖只放私有 repo
 /art/

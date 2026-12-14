@@ -76,6 +76,23 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 - Simple Analytics 的網域一律攔下，不連到外面；開發者房間的統計看板在正式網站以外不會自己連線（用示範資料），`stats-board` 路線注入讀取函式，再對看板的網址回 `test/fixtures/simple-analytics.json` 或失敗。
 - 比較慢，所以不併進 `npm test`。
 
+### 效能量測與截圖比對
+
+改效能（存檔、遊戲迴圈、畫面、粒子）時用這兩個指令證明「變快了」與「畫面沒變」。跟 e2e 一樣自己開伺服器與 headless Chrome、攔統計、靜音，也比較慢，不併進 `npm test`。
+
+```sh
+npm run perf                                   # 全部場景各跑 3 輪，寫 test/perf/out/latest.json
+npm run perf -- lobby plaza --runs 5           # 只跑名字含 lobby、plaza 的場景，各 5 輪
+npm run perf -- --against test/perf/baseline.json   # 再印一張跟基準的對照表
+npm run shots -- capture /tmp/shots-before     # 截一組固定的畫面
+npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對；有不同就結束碼 1
+```
+
+- `perf` 量每個場景的每幀 JS 時間（平均、p50、p95、最大）、每秒 rAF 次數、每幀配置量、GC 次數與時間、`localStorage` 的 `getItem`／`setItem` 次數（也分鍵）。場景、量法、雜訊大小與目前的數字在 [`test/perf/README.md`](test/perf/README.md)，基準是 `test/perf/baseline.json`。
+- `shots` 用假時鐘（Playwright 的 `clock`）與固定種子的 `Math.random`，同一份程式每次截出來逐像素相同。每個場景存每一張看得到的畫布的原始像素（`<場景>.<畫布>.png`）與整頁（`<場景>.page.png`）。比對不同時寫差異圖到 `<資料夾B>-diff/`；`--tolerance N` 容許每個通道差 N（預設 0）。
+- 畫布呼叫記錄的雜湊變了，就在改動前後各 `capture` 一次再 `compare`，附上「全部相同」的結果。
+- 兩個指令都只讀 `public/`，不改遊戲；特效等級寫死在存檔裡（不用自動），燈籠時間用網址的 `?now=` 或假時鐘。
+
 ## 檔案在哪裡
 
 | 路徑 | 內容 |
@@ -94,8 +111,8 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 | `public/assets/`、`public/fonts/` | 美術成品（合圖在 `assets/atlas/`，鍵登記在 `assets/manifest.json`）與字型 |
 | `public/audio/cc0/`、`public/audio/ccby/`、`public/audio/original/` | 可以散布的音樂與音效。`original/` 是用 `scripts/chiptune.mjs` 自己合成的；來源與授權在 `public/content/shared/credits.json`，`public/audio/CREDITS.md` 記轉檔做法 |
 | `types/` | 型別定義（不部署） |
-| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`） |
-| `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/` |
+| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`）、效能量測與截圖比對（`perf.mjs`、`shots.mjs`，共用的在 `perf-lib/`） |
+| `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/`；`perf/` 放效能基準（`baseline.json`）與說明 |
 | `report/` | 書面報告的 Typst 原始檔。跟遊戲無關，遊戲與建置都不讀它。用 `typst compile report/pixel-postmortem-report.typ` 編譯，首次編譯需要連網下載套件，使用的是 macOS 內建字型 |
 
 ## 改內容

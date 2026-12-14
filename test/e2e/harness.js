@@ -146,14 +146,18 @@ export function blockAnalytics(context) {
  * @param {import('playwright-core').Browser} browser
  * @param {string} baseUrl
  * @param {{ mobile?: boolean, width?: number, save?: object | null, keep?: object | null, lang?: string, path?: string, query?: string,
- *   setup?: (context: import('playwright-core').BrowserContext) => Promise<void> }} [opts]
+ *   setup?: (context: import('playwright-core').BrowserContext) => Promise<void>, context?: import('playwright-core').BrowserContextOptions }} [opts]
  *   mobile：390×844 觸控（width 可以改寬度）；save：先寫進 localStorage 的存檔（null／省略＝新存檔）；
- *   keep：一起寫進 pixel-postmortem-keep（成就備份、紀念碑點的次數）；setup：開頁面之前再加路由或初始腳本。
+ *   keep：一起寫進 pixel-postmortem-keep（成就備份、紀念碑點的次數）；setup：開頁面之前再加路由、初始腳本或假時鐘；
+ *   context：額外的 context 設定（量測與截圖用來固定時區、像素比），蓋過上面的預設。
  */
 export async function openGame(browser, baseUrl, opts = {}) {
-  const context = await browser.newContext(opts.mobile
-    ? { viewport: { width: opts.width ?? 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' }
-    : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' });
+  const context = await browser.newContext({
+    ...(opts.mobile
+      ? { viewport: { width: opts.width ?? 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' }
+      : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' }),
+    ...opts.context,
+  });
   await blockAnalytics(context);
   await opts.setup?.(context);
   const page = await context.newPage();

@@ -1,0 +1,2371 @@
+{
+ "date": "2026-12-14T04:38:15.965Z",
+ "chrome": "159.0.8154.59",
+ "runsPerScenario": 5,
+ "target": "public",
+ "commit": "5a4e2e9",
+ "dirty": false,
+ "os": "Darwin 27.2.0 arm64",
+ "cpu": "Apple M5",
+ "cores": 10,
+ "node": "v26.13.1",
+ "scenarios": {
+  "title": {
+   "id": "title",
+   "what": "標題畫面（遊戲迴圈還沒開始）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "frameP50": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "frameP95": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "frameMax": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "rafPerSec": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "allocKBPerFrame": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "gcPerMin": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "gcMsPerMin": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "getPerMin": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    },
+    "setPerMin": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    }
+   },
+   "storageKeys": {},
+   "topAlloc": [
+    {
+     "site": "isTypedArray (native):65",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "entries (native):0",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "(V8 API) (native):0",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "evaluate (native):364",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "values (native):0",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "jsonValue (native):387",
+     "bytesPerFrame": 0
+    },
+    {
+     "site": "innerSerialize (native):214",
+     "bytesPerFrame": 0
+    }
+   ],
+   "runs": [
+    {
+     "frames": 0,
+     "frameMean": 0,
+     "frameP50": 0,
+     "frameP95": 0,
+     "frameMax": 0,
+     "rafPerSec": 0,
+     "allocKBPerFrame": 0,
+     "gcPerMin": 0,
+     "gcMsPerMin": 0,
+     "getPerMin": 0,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 0,
+      "minor": 0,
+      "major": 0,
+      "ms": 0,
+      "freedBytes": 0,
+      "seconds": 10.004700000047684,
+      "allocBytes": 12300,
+      "allocFrames": 0
+     },
+     "errors": 0
+    },
+    {
+     "frames": 0,
+     "frameMean": 0,
+     "frameP50": 0,
+     "frameP95": 0,
+     "frameMax": 0,
+     "rafPerSec": 0,
+     "allocKBPerFrame": 0,
+     "gcPerMin": 0,
+     "gcMsPerMin": 0,
+     "getPerMin": 0,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 0,
+      "minor": 0,
+      "major": 0,
+      "ms": 0,
+      "freedBytes": 0,
+      "seconds": 10.004600000023842,
+      "allocBytes": 4112,
+      "allocFrames": 0
+     },
+     "errors": 0
+    },
+    {
+     "frames": 0,
+     "frameMean": 0,
+     "frameP50": 0,
+     "frameP95": 0,
+     "frameMax": 0,
+     "rafPerSec": 0,
+     "allocKBPerFrame": 0,
+     "gcPerMin": 0,
+     "gcMsPerMin": 0,
+     "getPerMin": 0,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 0,
+      "minor": 0,
+      "major": 0,
+      "ms": 0,
+      "freedBytes": 0,
+      "seconds": 10.0045,
+      "allocBytes": 12328,
+      "allocFrames": 0
+     },
+     "errors": 0
+    },
+    {
+     "frames": 0,
+     "frameMean": 0,
+     "frameP50": 0,
+     "frameP95": 0,
+     "frameMax": 0,
+     "rafPerSec": 0,
+     "allocKBPerFrame": 0,
+     "gcPerMin": 0,
+     "gcMsPerMin": 0,
+     "getPerMin": 0,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 0,
+      "minor": 0,
+      "major": 0,
+      "ms": 0,
+      "freedBytes": 0,
+      "seconds": 10.004399999976158,
+      "allocBytes": 16660,
+      "allocFrames": 0
+     },
+     "errors": 0
+    },
+    {
+     "frames": 0,
+     "frameMean": 0,
+     "frameP50": 0,
+     "frameP95": 0,
+     "frameMax": 0,
+     "rafPerSec": 0,
+     "allocKBPerFrame": 0,
+     "gcPerMin": 0,
+     "gcMsPerMin": 0,
+     "getPerMin": 0,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 0,
+      "minor": 0,
+      "major": 0,
+      "ms": 0,
+      "freedBytes": 0,
+      "seconds": 10.004399999976158,
+      "allocBytes": 12332,
+      "allocFrames": 0
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "lobby-idle": {
+   "id": "lobby-idle",
+   "what": "大廳，站著不動（字牌、門墊、氣氛粒子 std）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0.8291666650772095,
+     "min": 0.8214999985694885,
+     "max": 0.8462562360700078,
+     "spread": 0.029856768902080773
+    },
+    "frameP50": {
+     "median": 0.8000000715255737,
+     "min": 0.8000000715255737,
+     "max": 0.8000000715255737,
+     "spread": 0
+    },
+    "frameP95": {
+     "median": 1,
+     "min": 1,
+     "max": 1.100000023841858,
+     "spread": 0.10000002384185791
+    },
+    "frameMax": {
+     "median": 1.9000000953674316,
+     "min": 1.7999999523162842,
+     "max": 2,
+     "spread": 0.10526317770791417
+    },
+    "rafPerSec": {
+     "median": 59.98380437324826,
+     "min": 59.969415598616614,
+     "max": 60.0705654230859,
+     "spread": 0.0016862855820195333
+    },
+    "allocKBPerFrame": {
+     "median": 56.3957421875,
+     "min": 55.65197327371048,
+     "max": 57.06396484375,
+     "spread": 0.025037201662229093
+    },
+    "gcPerMin": {
+     "median": 71.97193094710222,
+     "min": 71.96617589698525,
+     "max": 71.98128486662114,
+     "spread": 0.00020992864075015908
+    },
+    "gcMsPerMin": {
+     "median": 107.97792574033727,
+     "min": 86.2763522228388,
+     "max": 109.33898423729934,
+     "spread": 0.2135865442527671
+    },
+    "getPerMin": {
+     "median": 131.93535167799234,
+     "min": 131.9327143153846,
+     "max": 131.96436962114618,
+     "spread": 0.00023993043076759574
+    },
+    "setPerMin": {
+     "median": 11.994122879817487,
+     "min": 11.993883119580419,
+     "max": 11.996760874649652,
+     "spread": 0.0002399304307675553
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 119.94122879817486,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 11.994122879817487,
+     "setPerMin": 11.994122879817487,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 9198
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 7634
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 5363
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 2979
+    },
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 2559
+    },
+    {
+     "site": "objectDisplay js/engine/render.js:334",
+     "bytesPerFrame": 2255
+    },
+    {
+     "site": "update js/game/features/fx-engine/schedule.js:70",
+     "bytesPerFrame": 2111
+    },
+    {
+     "site": "paint js/engine/render.js:509",
+     "bytesPerFrame": 1484
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 1379
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 1193
+    },
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 1160
+    },
+    {
+     "site": "nearestInteractable js/engine/world.js:271",
+     "bytesPerFrame": 1124
+    }
+   ],
+   "runs": [
+    {
+     "frames": 600,
+     "frameMean": 0.8236666661500931,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.100000023841858,
+     "frameMax": 1.9000000953674316,
+     "rafPerSec": 59.969415598616614,
+     "allocKBPerFrame": 57.03991536458334,
+     "gcPerMin": 71.97193094710222,
+     "gcMsPerMin": 86.2763522228388,
+     "getPerMin": 131.93271431695655,
+     "setPerMin": 11.993883119723323,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 14.385,
+      "freedBytes": 38336000,
+      "seconds": 10.003899999976158,
+      "allocBytes": 35045324,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8214999985694885,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1,
+     "frameMax": 2,
+     "rafPerSec": 59.97181324748771,
+     "allocKBPerFrame": 56.168820195507486,
+     "gcPerMin": 71.98128486662114,
+     "gcMsPerMin": 107.97792574033727,
+     "getPerMin": 131.93798914447297,
+     "setPerMin": 11.994362649497543,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 18.001,
+      "freedBytes": 38033444,
+      "seconds": 10.002599999904632,
+      "allocBytes": 34567640,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.8462562360700078,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.100000023841858,
+     "frameMax": 1.8000000715255737,
+     "rafPerSec": 60.0705654230859,
+     "allocKBPerFrame": 57.06396484375,
+     "gcPerMin": 71.97193094710222,
+     "gcMsPerMin": 108.66562040829984,
+     "getPerMin": 131.93535167799234,
+     "setPerMin": 11.994122879817487,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 18.118,
+      "freedBytes": 38328720,
+      "seconds": 10.003899999976158,
+      "allocBytes": 35060100,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.830116473299493,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1,
+     "frameMax": 2,
+     "rafPerSec": 60.0693646238986,
+     "allocKBPerFrame": 55.65197327371048,
+     "gcPerMin": 71.96905330742099,
+     "gcMsPerMin": 109.33898423729934,
+     "getPerMin": 131.9327143153846,
+     "setPerMin": 11.993883119580419,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 18.231,
+      "freedBytes": 38253692,
+      "seconds": 10.004299999952316,
+      "allocBytes": 34249560,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8291666650772095,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1,
+     "frameMax": 1.7999999523162842,
+     "rafPerSec": 59.98380437324826,
+     "allocKBPerFrame": 56.3957421875,
+     "gcPerMin": 71.96617589698525,
+     "gcMsPerMin": 102.95361180196217,
+     "getPerMin": 131.96436962114618,
+     "setPerMin": 11.996760874649652,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 17.167,
+      "freedBytes": 38081944,
+      "seconds": 10.004700000047684,
+      "allocBytes": 34649544,
+      "allocFrames": 600
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "lobby-walk": {
+   "id": "lobby-walk",
+   "what": "大廳，點地面在兩點之間來回走（world.js 的直線檢查與尋路）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 1.122899504823386,
+     "min": 1.1100328923448135,
+     "max": 1.148355263040254,
+     "spread": 0.0341280502225068
+    },
+    "frameP50": {
+     "median": 1,
+     "min": 1,
+     "max": 1.0999999046325684,
+     "spread": 0.09999990463256836
+    },
+    "frameP95": {
+     "median": 1.899999976158142,
+     "min": 1.899999976158142,
+     "max": 1.899999976158142,
+     "spread": 0
+    },
+    "frameMax": {
+     "median": 12.199999928474426,
+     "min": 10.800000071525574,
+     "max": 12.900000095367432,
+     "spread": 0.17213115050439648
+    },
+    "rafPerSec": {
+     "median": 60.03811630353556,
+     "min": 59.97608861018903,
+     "max": 60.048474056487116,
+     "spread": 0.0012056581844128015
+    },
+    "allocKBPerFrame": {
+     "median": 377.9043578099343,
+     "min": 375.56972142269734,
+     "max": 381.8756049217463,
+     "spread": 0.016686453513247042
+    },
+    "gcPerMin": {
+     "median": 402.17648450626695,
+     "min": 396.67268583117874,
+     "max": 403.1660391910604,
+     "spread": 0.016145532148288705
+    },
+    "gcMsPerMin": {
+     "median": 219.29486989831136,
+     "min": 215.19890152175412,
+     "max": 233.40430565522527,
+     "spread": 0.08301792076537462
+    },
+    "getPerMin": {
+     "median": 1137.5980092008056,
+     "min": 1137.3396913808128,
+     "max": 1139.6349606766582,
+     "spread": 0.002017645316958573
+    },
+    "setPerMin": {
+     "median": 59.249896312541956,
+     "min": 59.23644225941734,
+     "max": 59.35598753524261,
+     "spread": 0.0020176453169584527
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 1078.3481128882636,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 59.249896312541956,
+     "setPerMin": 59.249896312541956,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 175219
+    },
+    {
+     "site": "segmentClear js/engine/world.js:137",
+     "bytesPerFrame": 106277
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 11185
+    },
+    {
+     "site": "(V8 API) (native):0",
+     "bytesPerFrame": 10276
+    },
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 9326
+    },
+    {
+     "site": "innerSerialize (native):214",
+     "bytesPerFrame": 8032
+    },
+    {
+     "site": "inRectInclusive js/engine/geom.js:12",
+     "bytesPerFrame": 6038
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 5238
+    },
+    {
+     "site": "drawLayer js/game/features/fx-engine/draw.js:173",
+     "bytesPerFrame": 5006
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 3218
+    },
+    {
+     "site": "entries (native):0",
+     "bytesPerFrame": 2949
+    },
+    {
+     "site": "hypot (native):0",
+     "bytesPerFrame": 2695
+    }
+   ],
+   "runs": [
+    {
+     "frames": 608,
+     "frameMean": 1.1100328923448135,
+     "frameP50": 1,
+     "frameP95": 1.899999976158142,
+     "frameMax": 10.800000071525574,
+     "rafPerSec": 60.039894930042514,
+     "allocKBPerFrame": 375.56972142269734,
+     "gcPerMin": 403.1660391910604,
+     "gcMsPerMin": 223.25912311439075,
+     "getPerMin": 1137.5980092008056,
+     "setPerMin": 59.249896312541956,
+     "removePerMin": 0,
+     "gc": {
+      "count": 68,
+      "minor": 65,
+      "major": 3,
+      "ms": 37.656,
+      "freedBytes": 240371080,
+      "seconds": 10.119899999976159,
+      "allocBytes": 233826704,
+      "allocFrames": 608
+     },
+     "errors": 0
+    },
+    {
+     "frames": 608,
+     "frameMean": 1.148355263040254,
+     "frameP50": 1.0999999046325684,
+     "frameP95": 1.899999976158142,
+     "frameMax": 12.199999928474426,
+     "rafPerSec": 60.02626148954291,
+     "allocKBPerFrame": 381.8756049217463,
+     "gcPerMin": 397.11155673563746,
+     "gcMsPerMin": 215.19890152175412,
+     "getPerMin": 1137.3396913808128,
+     "setPerMin": 59.23644225941734,
+     "removePerMin": 0,
+     "gc": {
+      "count": 67,
+      "minor": 65,
+      "major": 2,
+      "ms": 36.308,
+      "freedBytes": 239975976,
+      "seconds": 10.123100000023841,
+      "allocBytes": 237361656,
+      "allocFrames": 607
+     },
+     "errors": 0
+    },
+    {
+     "frames": 608,
+     "frameMean": 1.1241776288339966,
+     "frameP50": 1,
+     "frameP95": 1.899999976158142,
+     "frameMax": 12.900000095367432,
+     "rafPerSec": 60.03811630353556,
+     "allocKBPerFrame": 380.4795885587993,
+     "gcPerMin": 402.8873594053045,
+     "gcMsPerMin": 217.59472296351782,
+     "getPerMin": 1137.564308909095,
+     "setPerMin": 59.24814108901536,
+     "removePerMin": 0,
+     "gc": {
+      "count": 68,
+      "minor": 66,
+      "major": 2,
+      "ms": 36.726,
+      "freedBytes": 240280580,
+      "seconds": 10.126900000095368,
+      "allocBytes": 236883548,
+      "allocFrames": 608
+     },
+     "errors": 0
+    },
+    {
+     "frames": 607,
+     "frameMean": 1.122899504823386,
+     "frameP50": 1,
+     "frameP95": 1.899999976158142,
+     "frameMax": 12.299999952316284,
+     "rafPerSec": 60.048474056487116,
+     "allocKBPerFrame": 376.8311703330592,
+     "gcPerMin": 396.67268583117874,
+     "gcMsPerMin": 219.29486989831136,
+     "getPerMin": 1139.6349606766582,
+     "setPerMin": 59.35598753524261,
+     "removePerMin": 0,
+     "gc": {
+      "count": 67,
+      "minor": 64,
+      "major": 3,
+      "ms": 37.04,
+      "freedBytes": 240662056,
+      "seconds": 10.134299999952317,
+      "allocBytes": 234612072,
+      "allocFrames": 608
+     },
+     "errors": 0
+    },
+    {
+     "frames": 607,
+     "frameMean": 1.110873145365833,
+     "frameP50": 1,
+     "frameP95": 1.899999976158142,
+     "frameMax": 11.699999928474426,
+     "rafPerSec": 59.97608861018903,
+     "allocKBPerFrame": 377.9043578099343,
+     "gcPerMin": 402.17648450626695,
+     "gcMsPerMin": 233.40430565522527,
+     "getPerMin": 1138.261187461907,
+     "setPerMin": 59.28443684697432,
+     "removePerMin": 0,
+     "gc": {
+      "count": 68,
+      "minor": 65,
+      "major": 3,
+      "ms": 39.464,
+      "freedBytes": 240406688,
+      "seconds": 10.144799999952316,
+      "allocBytes": 235667204,
+      "allocFrames": 609
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "lobby-hidden": {
+   "id": "lobby-hidden",
+   "what": "大廳，分頁在背景（模擬：visibilityState 換成 hidden，瀏覽器照樣給 rAF）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0.8224625599364472,
+     "min": 0.811647252909554,
+     "max": 0.8294509157364857,
+     "spread": 0.021646776028695337
+    },
+    "frameP50": {
+     "median": 0.7999999523162842,
+     "min": 0.7999999523162842,
+     "max": 0.8000000715255737,
+     "spread": 1.490116208202613e-7
+    },
+    "frameP95": {
+     "median": 1,
+     "min": 1,
+     "max": 1.0999999046325684,
+     "spread": 0.09999990463256836
+    },
+    "frameMax": {
+     "median": 1.899999976158142,
+     "min": 1.7999999523162842,
+     "max": 1.899999976158142,
+     "spread": 0.05263159215615413
+    },
+    "rafPerSec": {
+     "median": 60.048358411622836,
+     "min": 59.95263741658383,
+     "max": 60.054358687254506,
+     "spread": 0.0016939892007269924
+    },
+    "allocKBPerFrame": {
+     "median": 55.47821339434276,
+     "min": 55.09064453125,
+     "max": 55.86841592138103,
+     "spread": 0.014019402258010356
+    },
+    "gcPerMin": {
+     "median": 65.95383231737783,
+     "min": 65.94592434172533,
+     "max": 65.96437923458424,
+     "spread": 0.00027981532248353894
+    },
+    "gcMsPerMin": {
+     "median": 107.34052228115257,
+     "min": 101.27331241033262,
+     "max": 117.32978957199151,
+     "spread": 0.14958448888112194
+    },
+    "getPerMin": {
+     "median": 137.888310468192,
+     "min": 137.88142197677124,
+     "max": 137.8951996479388,
+     "spread": 0.00009991906580607591
+    },
+    "setPerMin": {
+     "median": 17.98543180019896,
+     "min": 17.984533301317988,
+     "max": 17.98633038886158,
+     "spread": 0.00009991906580600719
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 119.90287866799305,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 17.98543180019896,
+     "setPerMin": 17.98543180019896,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 9254
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 7712
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 5264
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 3078
+    },
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 2554
+    },
+    {
+     "site": "objectDisplay js/engine/render.js:334",
+     "bytesPerFrame": 2433
+    },
+    {
+     "site": "update js/game/features/fx-engine/schedule.js:70",
+     "bytesPerFrame": 2190
+    },
+    {
+     "site": "paint js/engine/render.js:509",
+     "bytesPerFrame": 1487
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 1357
+    },
+    {
+     "site": "nearestInteractable js/engine/world.js:271",
+     "bytesPerFrame": 1170
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 1166
+    },
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 1110
+    }
+   ],
+   "runs": [
+    {
+     "frames": 601,
+     "frameMean": 0.8224625599364472,
+     "frameP50": 0.7999999523162842,
+     "frameP95": 1,
+     "frameMax": 1.7999999523162842,
+     "rafPerSec": 60.048358411622836,
+     "allocKBPerFrame": 55.09064453125,
+     "gcPerMin": 65.95976454347122,
+     "gcMsPerMin": 107.34052228115257,
+     "getPerMin": 137.88142197677124,
+     "setPerMin": 17.984533301317988,
+     "removePerMin": 0,
+     "hidden": true,
+     "gc": {
+      "count": 11,
+      "minor": 9,
+      "major": 2,
+      "ms": 17.901,
+      "freedBytes": 37011452,
+      "seconds": 10.006100000023842,
+      "allocBytes": 33847692,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.8294509157364857,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.0999999046325684,
+     "frameMax": 1.899999976158142,
+     "rafPerSec": 60.051358399553195,
+     "allocKBPerFrame": 55.86841592138103,
+     "gcPerMin": 65.94592434172533,
+     "gcMsPerMin": 117.32978957199151,
+     "getPerMin": 137.888310468192,
+     "setPerMin": 17.98543180019896,
+     "removePerMin": 0,
+     "hidden": true,
+     "gc": {
+      "count": 11,
+      "minor": 9,
+      "major": 2,
+      "ms": 19.571,
+      "freedBytes": 37143636,
+      "seconds": 10.008200000047683,
+      "allocBytes": 34382764,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8221666644016902,
+     "frameP50": 0.7999999523162842,
+     "frameP95": 1,
+     "frameMax": 1.8000000715255737,
+     "rafPerSec": 59.95263741658383,
+     "allocKBPerFrame": 55.47821339434276,
+     "gcPerMin": 65.9531732468375,
+     "gcMsPerMin": 109.03258686306727,
+     "getPerMin": 137.89106605814283,
+     "setPerMin": 17.98579122497515,
+     "removePerMin": 0,
+     "hidden": true,
+     "gc": {
+      "count": 11,
+      "minor": 9,
+      "major": 2,
+      "ms": 18.185,
+      "freedBytes": 37108452,
+      "seconds": 10.007100000023842,
+      "allocBytes": 34142624,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.8274542450309792,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.0999999046325684,
+     "frameMax": 1.899999976158142,
+     "rafPerSec": 60.048358411622836,
+     "allocKBPerFrame": 55.396510416666665,
+     "gcPerMin": 65.96437923458424,
+     "gcMsPerMin": 101.27331241033262,
+     "getPerMin": 137.88142197677124,
+     "setPerMin": 17.984533301317988,
+     "removePerMin": 0,
+     "hidden": true,
+     "gc": {
+      "count": 11,
+      "minor": 9,
+      "major": 2,
+      "ms": 16.888,
+      "freedBytes": 37021052,
+      "seconds": 10.005400000095367,
+      "allocBytes": 34035616,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.811647252909554,
+     "frameP50": 0.7999999523162842,
+     "frameP95": 1,
+     "frameMax": 1.899999976158142,
+     "rafPerSec": 60.054358687254506,
+     "allocKBPerFrame": 55.60442881655574,
+     "gcPerMin": 65.95383231737783,
+     "gcMsPerMin": 102.00659538323174,
+     "getPerMin": 137.8951996479388,
+     "setPerMin": 17.98633038886158,
+     "removePerMin": 0,
+     "hidden": true,
+     "gc": {
+      "count": 11,
+      "minor": 9,
+      "major": 2,
+      "ms": 17.013,
+      "freedBytes": 36976308,
+      "seconds": 10.007,
+      "allocBytes": 34220300,
+      "allocFrames": 601
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "lobby-map": {
+   "id": "lobby-map",
+   "what": "大廳，地圖面板打開",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0.8584999998410543,
+     "min": 0.8233333323399226,
+     "max": 0.8693843574174827,
+     "spread": 0.05364126393254064
+    },
+    "frameP50": {
+     "median": 0.8000000715255737,
+     "min": 0.7999999523162842,
+     "max": 0.8000000715255737,
+     "spread": 1.4901159861580146e-7
+    },
+    "frameP95": {
+     "median": 1.100000023841858,
+     "min": 1,
+     "max": 1.1999999284744263,
+     "spread": 0.18181811285413152
+    },
+    "frameMax": {
+     "median": 1.8000000715255737,
+     "min": 1.6999999284744263,
+     "max": 1.899999976158142,
+     "spread": 0.11111113318690459
+    },
+    "rafPerSec": {
+     "median": 59.973012144534955,
+     "min": 59.96641880532605,
+     "max": 60.06696317025636,
+     "spread": 0.0016764934982421023
+    },
+    "allocKBPerFrame": {
+     "median": 55.74710118552412,
+     "min": 55.08345703125,
+     "max": 56.68434120216306,
+     "spread": 0.028716904320914977
+    },
+    "gcPerMin": {
+     "median": 77.96335722266299,
+     "min": 71.9654565803267,
+     "max": 77.98596252711698,
+     "spread": 0.07722225108387447
+    },
+    "gcMsPerMin": {
+     "median": 117.2428962792288,
+     "min": 106.10107148492834,
+     "max": 125.94080782122482,
+     "spread": 0.1692190910146542
+    },
+    "getPerMin": {
+     "median": 131.92743990805056,
+     "min": 131.92216592242028,
+     "max": 131.9406267179769,
+     "spread": 0.00013993143177406717
+    },
+    "setPerMin": {
+     "median": 11.993403628004597,
+     "min": 11.99292417476548,
+     "max": 11.99460242890699,
+     "spread": 0.00013993143177395945
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 119.93403628004597,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 11.993403628004597,
+     "setPerMin": 11.993403628004597,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 9226
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 7660
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 5339
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 2950
+    },
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 2506
+    },
+    {
+     "site": "objectDisplay js/engine/render.js:334",
+     "bytesPerFrame": 2390
+    },
+    {
+     "site": "update js/game/features/fx-engine/schedule.js:70",
+     "bytesPerFrame": 2285
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 1371
+    },
+    {
+     "site": "paint js/engine/render.js:509",
+     "bytesPerFrame": 1345
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 1167
+    },
+    {
+     "site": "nearestInteractable js/engine/world.js:271",
+     "bytesPerFrame": 1144
+    },
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 1137
+    }
+   ],
+   "runs": [
+    {
+     "frames": 600,
+     "frameMean": 0.8233333323399226,
+     "frameP50": 0.7999999523162842,
+     "frameP95": 1,
+     "frameMax": 1.8000000715255737,
+     "rafPerSec": 59.96641880532605,
+     "allocKBPerFrame": 55.59907552083333,
+     "gcPerMin": 71.9654565803267,
+     "gcMsPerMin": 106.10107148492834,
+     "getPerMin": 131.9261213717173,
+     "setPerMin": 11.993283761065209,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 17.692,
+      "freedBytes": 38467820,
+      "seconds": 10.004800000071526,
+      "allocBytes": 34160072,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.8693843574174827,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.100000023841858,
+     "frameMax": 1.8000000715255737,
+     "rafPerSec": 60.06456190861712,
+     "allocKBPerFrame": 55.74710118552412,
+     "gcPerMin": 77.96413649702548,
+     "gcMsPerMin": 119.63896607532011,
+     "getPerMin": 131.92216592242028,
+     "setPerMin": 11.99292417476548,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 19.949,
+      "freedBytes": 38701604,
+      "seconds": 10.004600000023842,
+      "allocBytes": 34308104,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.8599001659133073,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.1999999284744263,
+     "frameMax": 1.899999976158142,
+     "rafPerSec": 60.06696317025636,
+     "allocKBPerFrame": 56.68434120216306,
+     "gcPerMin": 77.98596252711698,
+     "gcMsPerMin": 117.2428962792288,
+     "getPerMin": 131.92743990805056,
+     "setPerMin": 11.993403628004597,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 19.544,
+      "freedBytes": 39107120,
+      "seconds": 10.001799999952317,
+      "allocBytes": 34884904,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8378333365917205,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.0999999046325684,
+     "frameMax": 1.7999999523162842,
+     "rafPerSec": 59.97181324748771,
+     "allocKBPerFrame": 55.80215494791667,
+     "gcPerMin": 77.96335722266299,
+     "gcMsPerMin": 125.94080782122482,
+     "getPerMin": 131.93798914447297,
+     "setPerMin": 11.994362649497543,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 21,
+      "freedBytes": 38674480,
+      "seconds": 10.004699999928475,
+      "allocBytes": 34284844,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8584999998410543,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.1999999284744263,
+     "frameMax": 1.6999999284744263,
+     "rafPerSec": 59.973012144534955,
+     "allocKBPerFrame": 55.08345703125,
+     "gcPerMin": 71.96689522802352,
+     "gcMsPerMin": 110.19930831791102,
+     "getPerMin": 131.9406267179769,
+     "setPerMin": 11.99460242890699,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 10,
+      "major": 2,
+      "ms": 18.375,
+      "freedBytes": 38368172,
+      "seconds": 10.004600000023842,
+      "allocBytes": 33843276,
+      "allocFrames": 600
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "plaza-lantern": {
+   "id": "plaza-lantern",
+   "what": "祭典廣場，點過燈＋燈籠時間（12/8 16:01）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0.9584026636180782,
+     "min": 0.9420965053079132,
+     "max": 0.9973333346843719,
+     "spread": 0.05763426112353801
+    },
+    "frameP50": {
+     "median": 0.9000000953674316,
+     "min": 0.8999999761581421,
+     "max": 1,
+     "spread": 0.11111112582830579
+    },
+    "frameP95": {
+     "median": 1.2000000476837158,
+     "min": 1.2000000476837158,
+     "max": 1.2999999523162842,
+     "spread": 0.08333325054910777
+    },
+    "frameMax": {
+     "median": 2.3000000715255737,
+     "min": 2.100000023841858,
+     "max": 2.600000023841858,
+     "spread": 0.2173912975873751
+    },
+    "rafPerSec": {
+     "median": 60.06396162302618,
+     "min": 59.967617486700156,
+     "max": 60.07116584068291,
+     "spread": 0.0017239681030805669
+    },
+    "allocKBPerFrame": {
+     "median": 57.033125,
+     "min": 56.2365978577371,
+     "max": 58.151927083333334,
+     "spread": 0.033582750824126005
+    },
+    "gcPerMin": {
+     "median": 77.96179871881367,
+     "min": 71.96977269598246,
+     "max": 77.9883017547368,
+     "spread": 0.0771984376663946
+    },
+    "gcMsPerMin": {
+     "median": 129.74950520874037,
+     "min": 125.46518022296657,
+     "max": 137.51249550129168,
+     "spread": 0.09285056816936182
+    },
+    "getPerMin": {
+     "median": 299.83808743350073,
+     "min": 299.82010793523887,
+     "max": 299.8560690882675,
+     "spread": 0.00011993524017052841
+    },
+    "setPerMin": {
+     "median": 5.996761748670015,
+     "min": 5.996402158704777,
+     "max": 5.997121381765349,
+     "spread": 0.00011993524017048693
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 293.84132568483074,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 5.996761748670015,
+     "setPerMin": 5.996761748670015,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 6261
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 4898
+    },
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 4121
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 3718
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 3496
+    },
+    {
+     "site": "objectDisplay js/engine/render.js:334",
+     "bytesPerFrame": 3087
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 1804
+    },
+    {
+     "site": "lantern js/game/features/plaza.js:498",
+     "bytesPerFrame": 1676
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 1604
+    },
+    {
+     "site": "paint js/engine/render.js:509",
+     "bytesPerFrame": 1549
+    },
+    {
+     "site": "drawLanterns js/game/features/plaza.js:477",
+     "bytesPerFrame": 1526
+    },
+    {
+     "site": "nearestInteractable js/engine/world.js:271",
+     "bytesPerFrame": 1271
+    }
+   ],
+   "runs": [
+    {
+     "frames": 601,
+     "frameMean": 0.9420965053079132,
+     "frameP50": 0.8999999761581421,
+     "frameP95": 1.2000000476837158,
+     "frameMax": 2.3000000715255737,
+     "rafPerSec": 60.06396162302618,
+     "allocKBPerFrame": 56.2365978577371,
+     "gcPerMin": 71.97408932767044,
+     "gcMsPerMin": 137.51249550129168,
+     "getPerMin": 299.82010793523887,
+     "setPerMin": 5.996402158704777,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 9,
+      "major": 3,
+      "ms": 22.927,
+      "freedBytes": 39161116,
+      "seconds": 10.003600000023841,
+      "allocBytes": 34609352,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.9973333346843719,
+     "frameP50": 1,
+     "frameP95": 1.2999999523162842,
+     "frameMax": 2.600000023841858,
+     "rafPerSec": 59.967617486700156,
+     "allocKBPerFrame": 57.43524088541667,
+     "gcPerMin": 77.96179871881367,
+     "gcMsPerMin": 127.14969664894518,
+     "getPerMin": 299.83808743350073,
+     "setPerMin": 5.996761748670015,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 21.202,
+      "freedBytes": 39370780,
+      "seconds": 10.004899999976159,
+      "allocBytes": 35288212,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.9584026636180782,
+     "frameP50": 0.9000000953674316,
+     "frameP95": 1.2000000476837158,
+     "frameMax": 2.299999952316284,
+     "rafPerSec": 60.065162206206814,
+     "allocKBPerFrame": 56.38608723958333,
+     "gcPerMin": 77.9883017547368,
+     "gcMsPerMin": 125.46518022296657,
+     "getPerMin": 299.8261008629292,
+     "setPerMin": 5.9965220172585845,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 20.914,
+      "freedBytes": 39094072,
+      "seconds": 10.0015,
+      "allocBytes": 34643612,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.9658333357175192,
+     "frameP50": 0.9000000953674316,
+     "frameP95": 1.2000000476837158,
+     "frameMax": 2.399999976158142,
+     "rafPerSec": 59.97001499250374,
+     "allocKBPerFrame": 58.151927083333334,
+     "gcPerMin": 77.97504798427322,
+     "gcMsPerMin": 134.90283109340683,
+     "getPerMin": 299.8500749625187,
+     "setPerMin": 5.997001499250374,
+     "removePerMin": 0,
+     "gc": {
+      "count": 13,
+      "minor": 10,
+      "major": 3,
+      "ms": 22.491,
+      "freedBytes": 39170052,
+      "seconds": 10.003200000047684,
+      "allocBytes": 35728544,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 0.9554076603367404,
+     "frameP50": 0.9000000953674316,
+     "frameP95": 1.2000000476837158,
+     "frameMax": 2.100000023841858,
+     "rafPerSec": 60.07116584068291,
+     "allocKBPerFrame": 57.033125,
+     "gcPerMin": 71.96977269598246,
+     "gcMsPerMin": 129.74950520874037,
+     "getPerMin": 299.8560690882675,
+     "setPerMin": 5.997121381765349,
+     "removePerMin": 0,
+     "gc": {
+      "count": 12,
+      "minor": 9,
+      "major": 3,
+      "ms": 21.634,
+      "freedBytes": 40006588,
+      "seconds": 10.004199999928474,
+      "allocBytes": 35041152,
+      "allocFrames": 600
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "devroom": {
+   "id": "devroom",
+   "what": "開發者的小房間，站在展品前（?seed=7）",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 1.0564999985694885,
+     "min": 1.0324459238576016,
+     "max": 1.0770000022649766,
+     "spread": 0.04217139466890836
+    },
+    "frameP50": {
+     "median": 1,
+     "min": 1,
+     "max": 1.0999999046325684,
+     "spread": 0.09999990463256836
+    },
+    "frameP95": {
+     "median": 1.399999976158142,
+     "min": 1.3000000715255737,
+     "max": 1.4000000953674316,
+     "spread": 0.07142858967489157
+    },
+    "frameMax": {
+     "median": 2.600000023841858,
+     "min": 2.200000047683716,
+     "max": 2.8000000715255737,
+     "spread": 0.23076923782303482
+    },
+    "rafPerSec": {
+     "median": 60.066362836668254,
+     "min": 59.970614399087424,
+     "max": 60.07296716477585,
+     "spread": 0.0017039947294085226
+    },
+    "allocKBPerFrame": {
+     "median": 82.27876302083334,
+     "min": 81.17059458194676,
+     "max": 83.29227213541667,
+     "spread": 0.025786454190283466
+    },
+    "gcPerMin": {
+     "median": 101.96737044097267,
+     "min": 101.95208252194391,
+     "max": 107.95250089986145,
+     "spread": 0.05884645599830477
+    },
+    "gcMsPerMin": {
+     "median": 116.11684260981119,
+     "min": 109.77021259608964,
+     "max": 121.79093735405013,
+     "spread": 0.1035226629297343
+    },
+    "getPerMin": {
+     "median": 125.93829023808361,
+     "min": 125.9294794911847,
+     "max": 125.94584328648598,
+     "spread": 0.00012993502826148158
+    },
+    "setPerMin": {
+     "median": 5.997061439908744,
+     "min": 5.9966418805326045,
+     "max": 5.9974211088802845,
+     "spread": 0.00012993502826141106
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 119.94122879817486,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 5.997061439908744,
+     "setPerMin": 5.997061439908744,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 9468
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 9265
+    },
+    {
+     "site": "objectDisplay js/engine/render.js:334",
+     "bytesPerFrame": 5900
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 5272
+    },
+    {
+     "site": "next (native):0",
+     "bytesPerFrame": 5050
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 4842
+    },
+    {
+     "site": "drawHighlights js/game/features/devroom/highlights.js:167",
+     "bytesPerFrame": 3640
+    },
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 2552
+    },
+    {
+     "site": "nearestInteractable js/engine/world.js:271",
+     "bytesPerFrame": 2401
+    },
+    {
+     "site": "set (native):0",
+     "bytesPerFrame": 1821
+    },
+    {
+     "site": "add (native):0",
+     "bytesPerFrame": 1631
+    },
+    {
+     "site": "placeProps js/game/features/devroom/room.js:95",
+     "bytesPerFrame": 1603
+    }
+   ],
+   "runs": [
+    {
+     "frames": 601,
+     "frameMean": 1.0324459238576016,
+     "frameP50": 1,
+     "frameP95": 1.3000000715255737,
+     "frameMax": 2.5,
+     "rafPerSec": 60.07296716477585,
+     "allocKBPerFrame": 81.6204372920133,
+     "gcPerMin": 101.96737044097267,
+     "gcMsPerMin": 116.11684260981119,
+     "getPerMin": 125.94332550352341,
+     "setPerMin": 5.997301214453495,
+     "removePerMin": 0,
+     "gc": {
+      "count": 17,
+      "minor": 14,
+      "major": 3,
+      "ms": 19.359,
+      "freedBytes": 51816272,
+      "seconds": 10.003200000047684,
+      "allocBytes": 50231176,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 1.0770000022649766,
+     "frameP50": 1.0999999046325684,
+     "frameP95": 1.399999976158142,
+     "frameMax": 2.600000023841858,
+     "rafPerSec": 59.974211088802846,
+     "allocKBPerFrame": 83.29227213541667,
+     "gcPerMin": 101.96227395936432,
+     "gcMsPerMin": 121.79093735405013,
+     "getPerMin": 125.94584328648598,
+     "setPerMin": 5.9974211088802845,
+     "removePerMin": 0,
+     "gc": {
+      "count": 17,
+      "minor": 14,
+      "major": 3,
+      "ms": 20.306,
+      "freedBytes": 51811156,
+      "seconds": 10.003699999928475,
+      "allocBytes": 51174772,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 1.0632279526175754,
+     "frameP50": 1,
+     "frameP95": 1.4000000953674316,
+     "frameMax": 2.700000047683716,
+     "rafPerSec": 60.066362836668254,
+     "allocKBPerFrame": 82.27876302083334,
+     "gcPerMin": 107.94710591835738,
+     "gcMsPerMin": 109.77021259608964,
+     "getPerMin": 125.9294794911847,
+     "setPerMin": 5.9966418805326045,
+     "removePerMin": 0,
+     "gc": {
+      "count": 18,
+      "minor": 15,
+      "major": 3,
+      "ms": 18.304,
+      "freedBytes": 54127996,
+      "seconds": 10.004899999976159,
+      "allocBytes": 50552072,
+      "allocFrames": 600
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 1.0400998330552644,
+     "frameP50": 1,
+     "frameP95": 1.3000000715255737,
+     "frameMax": 2.200000047683716,
+     "rafPerSec": 60.06756351584466,
+     "allocKBPerFrame": 81.17059458194676,
+     "gcPerMin": 101.95208252194391,
+     "gcMsPerMin": 119.61378152353949,
+     "getPerMin": 125.93199672207032,
+     "setPerMin": 5.996761748670015,
+     "removePerMin": 0,
+     "gc": {
+      "count": 17,
+      "minor": 14,
+      "major": 3,
+      "ms": 19.945,
+      "freedBytes": 52030860,
+      "seconds": 10.004699999928475,
+      "allocBytes": 49954332,
+      "allocFrames": 601
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 1.0564999985694885,
+     "frameP50": 1,
+     "frameP95": 1.399999976158142,
+     "frameMax": 2.8000000715255737,
+     "rafPerSec": 59.970614399087424,
+     "allocKBPerFrame": 82.79742838541667,
+     "gcPerMin": 107.95250089986145,
+     "gcMsPerMin": 111.76082523716212,
+     "getPerMin": 125.93829023808361,
+     "setPerMin": 5.997061439908744,
+     "removePerMin": 0,
+     "gc": {
+      "count": 18,
+      "minor": 15,
+      "major": 3,
+      "ms": 18.635,
+      "freedBytes": 54101528,
+      "seconds": 10.004399999976158,
+      "allocBytes": 50870740,
+      "allocFrames": 600
+     },
+     "errors": 0
+    }
+   ]
+  },
+  "replay": {
+   "id": "replay",
+   "what": "cluster 的搜尋重播進行中",
+   "seconds": 10,
+   "allocSeconds": 10,
+   "summary": {
+    "frameMean": {
+     "median": 0.8876666692892711,
+     "min": 0.7238333348433177,
+     "max": 1.046755412454018,
+     "spread": 0.3637875441118619
+    },
+    "frameP50": {
+     "median": 0.8999999761581421,
+     "min": 0.7999999523162842,
+     "max": 1.0999999046325684,
+     "spread": 0.33333328918174343
+    },
+    "frameP95": {
+     "median": 1.3000000715255737,
+     "min": 1.1050000190734819,
+     "max": 1.5,
+     "spread": 0.30384612245673065
+    },
+    "frameMax": {
+     "median": 2.200000047683716,
+     "min": 2.1999999284744263,
+     "max": 2.600000023841858,
+     "spread": 0.18181822122621058
+    },
+    "rafPerSec": {
+     "median": 59.978407773058706,
+     "min": 59.970614399087424,
+     "max": 60.07296716477585,
+     "spread": 0.0017064935447385753
+    },
+    "allocKBPerFrame": {
+     "median": 42.78870442708333,
+     "min": 42.369026882279535,
+     "max": 43.0229296875,
+     "spread": 0.015282136114562453
+    },
+    "gcPerMin": {
+     "median": 53.985423935923436,
+     "min": 53.978948209683445,
+     "max": 53.988662380771316,
+     "spread": 0.00017994062803696097
+    },
+    "gcMsPerMin": {
+     "median": 81.49288649364205,
+     "min": 70.65527065527064,
+     "max": 94.36652103999415,
+     "spread": 0.29096098328255227
+    },
+    "getPerMin": {
+     "median": 119.95082016344699,
+     "min": 119.94122879817486,
+     "max": 119.97960346826855,
+     "spread": 0.00031992003090431775
+    },
+    "setPerMin": {
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "spread": 0
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 119.95082016344699,
+     "setPerMin": 0,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "drawLayer js/game/features/fx-engine/draw.js:173",
+     "bytesPerFrame": 7014
+    },
+    {
+     "site": "actorReaction js/game/features/fx-engine/ambient.js:270",
+     "bytesPerFrame": 4474
+    },
+    {
+     "site": "react js/game/features/fx-engine/ambient.js:324",
+     "bytesPerFrame": 3472
+    },
+    {
+     "site": "particleShape js/game/features/fx-engine/draw.js:56",
+     "bytesPerFrame": 2549
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 2368
+    },
+    {
+     "site": "dist js/engine/geom.js:25",
+     "bytesPerFrame": 1285
+    },
+    {
+     "site": "paint js/engine/render.js:509",
+     "bytesPerFrame": 1274
+    },
+    {
+     "site": "update js/game/features/fx-engine/schedule.js:70",
+     "bytesPerFrame": 1240
+    },
+    {
+     "site": "frame js/engine/sprites.js:288",
+     "bytesPerFrame": 1152
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 1127
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 1103
+    },
+    {
+     "site": "watchReplay js/game/features/fx-watch.js:57",
+     "bytesPerFrame": 998
+    }
+   ],
+   "runs": [
+    {
+     "frames": 600,
+     "frameMean": 0.8901666659116745,
+     "frameP50": 0.8999999761581421,
+     "frameP95": 1.3000000715255737,
+     "frameMax": 2.1999999284744263,
+     "rafPerSec": 59.9754100817235,
+     "allocKBPerFrame": 43.0229296875,
+     "gcPerMin": 53.98704310978237,
+     "gcMsPerMin": 72.11469247397818,
+     "getPerMin": 119.95082016344699,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 9,
+      "minor": 7,
+      "major": 2,
+      "ms": 12.022,
+      "freedBytes": 30215832,
+      "seconds": 10.002399999976157,
+      "allocBytes": 26433288,
+      "allocFrames": 600
+     },
+     "end": {
+      "timing": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      },
+      "alloc": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      }
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8876666692892711,
+     "frameP50": 0.8999999761581421,
+     "frameP95": 1.2000000476837158,
+     "frameMax": 2.600000023841858,
+     "rafPerSec": 59.989801734134275,
+     "allocKBPerFrame": 42.45927734375,
+     "gcPerMin": 53.988662380771316,
+     "gcMsPerMin": 81.49288649364205,
+     "getPerMin": 119.97960346826855,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 9,
+      "minor": 7,
+      "major": 2,
+      "ms": 13.585,
+      "freedBytes": 29171640,
+      "seconds": 10.002100000023843,
+      "allocBytes": 26086980,
+      "allocFrames": 600
+     },
+     "end": {
+      "timing": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      },
+      "alloc": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      }
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.8511666661500931,
+     "frameP50": 0.8000000715255737,
+     "frameP95": 1.5,
+     "frameMax": 2.5,
+     "rafPerSec": 59.978407773058706,
+     "allocKBPerFrame": 42.867701822916665,
+     "gcPerMin": 53.98110661268556,
+     "gcMsPerMin": 70.65527065527064,
+     "getPerMin": 119.9568155461174,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 9,
+      "minor": 7,
+      "major": 2,
+      "ms": 11.78,
+      "freedBytes": 30070728,
+      "seconds": 10.0035,
+      "allocBytes": 26337916,
+      "allocFrames": 600
+     },
+     "end": {
+      "timing": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      },
+      "alloc": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      }
+     },
+     "errors": 0
+    },
+    {
+     "frames": 600,
+     "frameMean": 0.7238333348433177,
+     "frameP50": 0.7999999523162842,
+     "frameP95": 1.1050000190734819,
+     "frameMax": 2.200000047683716,
+     "rafPerSec": 59.970614399087424,
+     "allocKBPerFrame": 42.369026882279535,
+     "gcPerMin": 53.978948209683445,
+     "gcMsPerMin": 92.54390787504617,
+     "getPerMin": 119.94122879817486,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 9,
+      "minor": 7,
+      "major": 2,
+      "ms": 15.43,
+      "freedBytes": 29048340,
+      "seconds": 10.003900000095367,
+      "allocBytes": 26074916,
+      "allocFrames": 601
+     },
+     "end": {
+      "timing": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      },
+      "alloc": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      }
+     },
+     "errors": 0
+    },
+    {
+     "frames": 601,
+     "frameMean": 1.046755412454018,
+     "frameP50": 1.0999999046325684,
+     "frameP95": 1.399999976158142,
+     "frameMax": 2.200000047683716,
+     "rafPerSec": 60.07296716477585,
+     "allocKBPerFrame": 42.78870442708333,
+     "gcPerMin": 53.985423935923436,
+     "gcMsPerMin": 94.36652103999415,
+     "getPerMin": 119.94602428906991,
+     "setPerMin": 0,
+     "removePerMin": 0,
+     "gc": {
+      "count": 9,
+      "minor": 7,
+      "major": 2,
+      "ms": 15.732,
+      "freedBytes": 29323864,
+      "seconds": 10.002699999928474,
+      "allocBytes": 26289380,
+      "allocFrames": 600
+     },
+     "end": {
+      "timing": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      },
+      "alloc": {
+       "scene": "cluster",
+       "replay": "playing",
+       "sheet": null,
+       "dialog": false
+      }
+     },
+     "errors": 0
+    }
+   ],
+   "note": "remeasured 2026-12-14T04:47:09.935Z (proddb scan replay was lost ~7 s in when standing still; now cluster search replay)"
+  },
+  "plaza-late-60s": {
+   "id": "plaza-late-60s",
+   "what": "後期存檔站在廣場（謝幕前、計時在跑、成就全解開）",
+   "seconds": 60,
+   "allocSeconds": 15,
+   "summary": {
+    "frameMean": {
+     "median": 0.3539016936362303,
+     "min": 0.34659816754655487,
+     "max": 0.3671480145132631,
+     "spread": 0.05806654033091771
+    },
+    "frameP50": {
+     "median": 0.30000007152557373,
+     "min": 0.30000007152557373,
+     "max": 0.30000007152557373,
+     "spread": 0
+    },
+    "frameP95": {
+     "median": 0.5,
+     "min": 0.5,
+     "max": 0.6000000238418579,
+     "spread": 0.20000004768371582
+    },
+    "frameMax": {
+     "median": 2,
+     "min": 1.7999999523162842,
+     "max": 2.600000023841858,
+     "spread": 0.40000003576278687
+    },
+    "rafPerSec": {
+     "median": 60.01096562500383,
+     "min": 59.99600026664889,
+     "max": 60.01356596573459,
+     "spread": 0.0002927081559637809
+    },
+    "allocKBPerFrame": {
+     "median": 17.79389653856826,
+     "min": 17.411966145833333,
+     "max": 18.140382214206436,
+     "spread": 0.040936287720582304
+    },
+    "gcPerMin": {
+     "median": 27.99197563351825,
+     "min": 27.99048323565539,
+     "max": 27.993095036468684,
+     "spread": 0.00009330534034072518
+    },
+    "gcMsPerMin": {
+     "median": 47.40114764025537,
+     "min": 46.076634430027454,
+     "max": 52.80204730383277,
+     "spread": 0.1418829123051394
+    },
+    "getPerMin": {
+     "median": 251.97858182044513,
+     "min": 251.97606227438433,
+     "max": 251.98698067256512,
+     "spread": 0.00004333065970095778
+    },
+    "setPerMin": {
+     "median": 11.998980086687864,
+     "min": 11.998860108304017,
+     "max": 11.999380032026911,
+     "spread": 0.000043330659700915484
+    }
+   },
+   "storageKeys": {
+    "pixel-postmortem-keep": {
+     "getPerMin": 239.97960173375728,
+     "setPerMin": 0,
+     "removePerMin": 0
+    },
+    "pixel-postmortem-save": {
+     "getPerMin": 11.998980086687864,
+     "setPerMin": 11.998980086687864,
+     "removePerMin": 0
+    }
+   },
+   "topAlloc": [
+    {
+     "site": "paintArrow js/engine/render-doors.js:73",
+     "bytesPerFrame": 1906
+    },
+    {
+     "site": "collectObjects js/engine/render.js:307",
+     "bytesPerFrame": 799
+    },
+    {
+     "site": "add (native):0",
+     "bytesPerFrame": 724
+    },
+    {
+     "site": "cleanUnlocked js/game/features/achievements.js:76",
+     "bytesPerFrame": 690
+    },
+    {
+     "site": "lampTiming js/game/features/festival-light.js:44",
+     "bytesPerFrame": 672
+    },
+    {
+     "site": "Set (native):0",
+     "bytesPerFrame": 672
+    },
+    {
+     "site": "foundIds js/game/eggs.js:78",
+     "bytesPerFrame": 656
+    },
+    {
+     "site": "drawGlowingMat js/engine/render-doors.js:32",
+     "bytesPerFrame": 648
+    },
+    {
+     "site": "measureTag js/engine/render-tags.js:35",
+     "bytesPerFrame": 467
+    },
+    {
+     "site": "has (native):0",
+     "bytesPerFrame": 451
+    },
+    {
+     "site": "drawScene js/engine/render.js:225",
+     "bytesPerFrame": 444
+    },
+    {
+     "site": "split (native):0",
+     "bytesPerFrame": 432
+    }
+   ],
+   "runs": [
+    {
+     "frames": 3601,
+     "frameMean": 0.3545959463916663,
+     "frameP50": 0.30000007152557373,
+     "frameP95": 0.5,
+     "frameMax": 1.8000000715255737,
+     "rafPerSec": 60.011565683559716,
+     "allocKBPerFrame": 17.411966145833333,
+     "gcPerMin": 27.99197563351825,
+     "gcMsPerMin": 49.957678798506215,
+     "getPerMin": 251.97858182044513,
+     "setPerMin": 11.998980086687864,
+     "removePerMin": 0,
+     "gc": {
+      "count": 7,
+      "minor": 4,
+      "major": 3,
+      "ms": 12.493,
+      "freedBytes": 18751552,
+      "seconds": 15.004300000071526,
+      "allocBytes": 16046868,
+      "allocFrames": 900
+     },
+     "errors": 0
+    },
+    {
+     "frames": 3600,
+     "frameMean": 0.35127777811553745,
+     "frameP50": 0.30000007152557373,
+     "frameP95": 0.5,
+     "frameMax": 1.7999999523162842,
+     "rafPerSec": 59.99600026664889,
+     "allocKBPerFrame": 18.140382214206436,
+     "gcPerMin": 27.99290846327829,
+     "gcMsPerMin": 46.452232101348656,
+     "getPerMin": 251.98320111992535,
+     "setPerMin": 11.999200053329778,
+     "removePerMin": 0,
+     "gc": {
+      "count": 7,
+      "minor": 4,
+      "major": 3,
+      "ms": 11.616,
+      "freedBytes": 19361296,
+      "seconds": 15.003799999952316,
+      "allocBytes": 16736752,
+      "allocFrames": 901
+     },
+     "errors": 0
+    },
+    {
+     "frames": 3601,
+     "frameMean": 0.3671480145132631,
+     "frameP50": 0.30000007152557373,
+     "frameP95": 0.5,
+     "frameMax": 2.600000023841858,
+     "rafPerSec": 60.01096562500383,
+     "allocKBPerFrame": 17.739616571864595,
+     "gcPerMin": 27.993095036468684,
+     "gcMsPerMin": 46.076634430027454,
+     "getPerMin": 251.97606227438433,
+     "setPerMin": 11.998860108304017,
+     "removePerMin": 0,
+     "gc": {
+      "count": 7,
+      "minor": 4,
+      "major": 3,
+      "ms": 11.522,
+      "freedBytes": 19446220,
+      "seconds": 15.003700000047683,
+      "allocBytes": 16366996,
+      "allocFrames": 901
+     },
+     "errors": 0
+    },
+    {
+     "frames": 3601,
+     "frameMean": 0.34659816754655487,
+     "frameP50": 0.30000007152557373,
+     "frameP95": 0.5,
+     "frameMax": 2,
+     "rafPerSec": 60.01356596573459,
+     "allocKBPerFrame": 17.79389653856826,
+     "gcPerMin": 27.991229414694416,
+     "gcMsPerMin": 47.40114764025537,
+     "getPerMin": 251.98698067256512,
+     "setPerMin": 11.999380032026911,
+     "removePerMin": 0,
+     "gc": {
+      "count": 7,
+      "minor": 4,
+      "major": 3,
+      "ms": 11.854,
+      "freedBytes": 18852636,
+      "seconds": 15.004700000047684,
+      "allocBytes": 16417076,
+      "allocFrames": 901
+     },
+     "errors": 0
+    },
+    {
+     "frames": 3601,
+     "frameMean": 0.3539016936362303,
+     "frameP50": 0.30000007152557373,
+     "frameP95": 0.6000000238418579,
+     "frameMax": 2,
+     "rafPerSec": 60.01096562500383,
+     "allocKBPerFrame": 17.872942708333333,
+     "gcPerMin": 27.99048323565539,
+     "gcMsPerMin": 52.80204730383277,
+     "getPerMin": 251.97606227438433,
+     "setPerMin": 11.998860108304017,
+     "removePerMin": 0,
+     "gc": {
+      "count": 7,
+      "minor": 4,
+      "major": 3,
+      "ms": 13.205,
+      "freedBytes": 19048932,
+      "seconds": 15.005100000023841,
+      "allocBytes": 16471704,
+      "allocFrames": 900
+     },
+     "errors": 0
+    }
+   ]
+  }
+ }
+}
