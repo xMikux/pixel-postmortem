@@ -19,6 +19,25 @@ import { centerOf, drainCore, watchDoors, watchReplay } from './fx-watch.js';
 const ID = 'fx';
 const STATS = 240;
 
+/** 只留最近 STATS 筆的環狀緩衝（除錯量測用，每幀記一筆，不配新陣列）。 */
+function createStats() {
+  return { buf: new Float64Array(STATS), next: 0, size: 0 };
+}
+
+/** @typedef {ReturnType<typeof createStats>} Stats */
+
+/** @param {Stats} list @param {number} value */
+function record(list, value) {
+  list.buf[list.next] = value;
+  list.next = (list.next + 1) % STATS;
+  if (list.size < STATS) list.size += 1;
+}
+
+/** 由小到大排好的一份（snapshot 用；順序跟記錄的先後無關）。 @param {Stats} list */
+function sortedStats(list) {
+  return Array.from(list.buf.subarray(0, list.size)).sort((a, b) => a - b);
+}
+
 /** 特效模組的全部狀態（一個遊戲一份）；fx-card.js、fx-watch.js 的函式也讀寫這一份。 @typedef {ReturnType<typeof createFxState>} FxState */
 function createFxState() {
   return {
@@ -28,7 +47,10 @@ function createFxState() {
     level: /** @type {import('./fx-level.js').FxLevel} */ ('std'),
     governor: /** @type {ReturnType<typeof createGovernor> | null} */ (null),
     measured: false,
-    last: /** @type {[number, number] | null} */ (null),
+    /** 上一幀玩家的位置（算速度用）；hasLast 為 false 時是剛換場景或重播，不算速度 */
+    hasLast: false,
+    lastX: 0,
+    lastY: 0,
     actor: { x: 0, y: 0, vx: 0, vy: 0, moving: false, stillMs: 0 },
     sceneAt: 0,
     ambient: /** @type {string | undefined} */ (undefined),
@@ -43,8 +65,8 @@ function createFxState() {
     shaking: false,
     lastFrame: 0,
     cost: 0,
-    costs: /** @type {number[]} */ ([]),
-    frames: /** @type {number[]} */ ([]),
+    costs: createStats(),
+    frames: createStats(),
     draws: 0,
     lastDraws: 0,
     ctx: /** @type {any} */ (null),
@@ -100,12 +122,6 @@ export function createFxFeature() {
     S.cost += performance.now() - t0;
   }
 
-  /** @param {number[]} list @param {number} value */
-  function record(list, value) {
-    list.push(value);
-    if (list.length > STATS) list.shift();
-  }
-
   const hooks = defineFeature({
     id: ID,
     first: true, // 只看不接手，要排在會接手調查的模組之前
@@ -129,7 +145,7 @@ export function createFxFeature() {
       const saved = parseFxSetting(ctx.featureData(ID));
       if (saved.choice !== S.choice) saveSetting(ctx);
       S.governor?.reset();
-      S.last = null;
+      S.hasLast = false;
       S.replayStatus = null;
       S.replayObjects.clear();
       S.doors.clear();
@@ -153,20 +169,20 @@ export function createFxFeature() {
       if (reason === 'replay-start') {
         S.replayObjects.clear();
         S.replayStatus = 'playing';
-        S.last = null;
+        S.hasLast = false;
         engine.replayStart(x, y);
         return;
       }
       if (reason === 'replay-end') {
         const [gx, gy] = S.ghost ?? [x, y];
-        S.last = null;
+        S.hasLast = false;
         engine.replayEnd(gx, gy, x, y);
         return;
       }
       S.ambient = ambientFor(ctx);
       engine.setScene(S.ambient, ctx.world);
       S.sceneAt = performance.now();
-      S.last = null;
+      S.hasLast = false;
       S.doorAt = 0;
       S.doors.clear();
       for (const obj of ctx.visible) {
@@ -220,14 +236,16 @@ export function createFxFeature() {
 
       const [x, y] = ctx.game.player.pos;
       const a = S.actor;
-      const jumped = !S.last || Math.hypot(x - S.last[0], y - S.last[1]) > 40;
-      a.vx = jumped || dt <= 0 ? 0 : (x - /** @type {[number, number]} */ (S.last)[0]) / dt;
-      a.vy = jumped || dt <= 0 ? 0 : (y - /** @type {[number, number]} */ (S.last)[1]) / dt;
+      const jumped = !S.hasLast || Math.hypot(x - S.lastX, y - S.lastY) > 40;
+      a.vx = jumped || dt <= 0 ? 0 : (x - S.lastX) / dt;
+      a.vy = jumped || dt <= 0 ? 0 : (y - S.lastY) / dt;
       a.x = x;
       a.y = y;
       a.moving = Boolean(ctx.game.player.moving);
       a.stillMs = a.moving ? 0 : a.stillMs + dt * 1000;
-      S.last = [x, y];
+      S.hasLast = true;
+      S.lastX = x;
+      S.lastY = y;
 
       watchReplay(S, ctx);
       watchDoors(S, ctx, now);
@@ -282,8 +300,8 @@ export function createFxFeature() {
 
     /** 自動化測試與量效能用。 @param {Ctx} _ctx @param {Snapshot} snap */
     snapshot(_ctx, snap) {
-      const sorted = [...S.costs].sort((a, b) => a - b);
-      const frames = [...S.frames].sort((a, b) => a - b);
+      const sorted = sortedStats(S.costs);
+      const frames = sortedStats(S.frames);
       const at = (/** @type {number[]} */ list, /** @type {number} */ q) => (list.length ? list[Math.min(list.length - 1, Math.floor(list.length * q))] : null);
       return {
         ...snap,

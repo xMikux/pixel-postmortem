@@ -1,6 +1,6 @@
 // 特效模組（features/fx.js）接上遊戲：設定與存檔、減少動態、自動降級、各種時機放的特效。
 import { describe, expect, it } from 'vitest';
-import { FX_CHOICES, FX_LEVELS, screenEffects } from '../../public/js/game/features/fx-level.js';
+import { FX_CHOICES, FX_LEVELS, median, screenEffects } from '../../public/js/game/features/fx-level.js';
 import { createFxFeature, fxChoice, fxLevel, setFxChoice } from '../../public/js/game/features/fx.js';
 import { HOOKS, validateFeatures } from '../../public/js/game/registry.js';
 import features from '../../public/js/game/features/index.js';
@@ -284,5 +284,33 @@ describe('特效模組：各種時機放的特效與 snapshot', () => {
     expect(snap.scene).toBe('lobby');
     expect(snap.fx).toMatchObject({ level: 'std', choice: 'auto', auto: 'std' });
     expect(snap.fx.ambient).toBeGreaterThan(100);
+  });
+
+  it('snapshot 的影格時間只算最近 240 幀（中位數與 p95），花的時間也有', () => {
+    const f = createFxFeature();
+    const ctx = fakeCtx({ save: { fx: { level: 'std' } } });
+    f.hooks.init(ctx);
+    f.hooks.onEnterScene(ctx, { reason: 'start' });
+    const empty = f.hooks.snapshot(ctx, {}).fx;
+    expect(empty.frameMs).toBeNull();
+    expect(empty.costMs).toBeNull();
+    let now = 1000;
+    /** 模組記下的每一筆：這一幀的 now 減上一幀的 now */
+    const gaps = [];
+    for (let i = 0; i < 300; i++) {
+      // 不整齊、有重複、超過 240 筆會繞回去
+      const next = now + 10 + ((i * 37) % 23) * 0.5 + (i % 5 ? 0 : i * 0.001);
+      if (i) gaps.push(next - now);
+      now = next;
+      f.hooks.tick(ctx, { now, dt: 1 / 60, frozen: false });
+      f.hooks.drawOverlay(ctx, fakeCanvas(), { now });
+    }
+    // 跟改用環狀緩衝之前一樣：最近 240 筆排序後取中位數與第 floor(n × 0.95) 筆
+    const recent = gaps.slice(-240).sort((x, y) => x - y);
+    const snap = f.hooks.snapshot(ctx, {}).fx;
+    expect(snap.frameMs).toBe(median(recent));
+    expect(snap.frameP95).toBe(recent[Math.floor(240 * 0.95)]);
+    expect(snap.costMs).toBeGreaterThanOrEqual(0);
+    expect(snap.costP95).toBeGreaterThanOrEqual(snap.costMs);
   });
 });
