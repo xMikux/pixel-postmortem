@@ -1,10 +1,11 @@
 // @ts-check
 // 換場景（門、地圖）。過場動畫是掛鉤：有功能模組實作 transition 就交給它，沒有就用原本的淡出淡入。
 // 圖是分批載的（engine/sprites.js）：哪個場景要哪些圖在這裡算，進場景前等它們到齊，閒置時先載主線的下一間。
+// 只有某些場景用的樣式表也是進場景前才載（engine/dom.js 的 ensureStylesheets，時機寫在 index.html 的標記上）。
 /** @import { Content, Ctx, Sprites } from '../../../types/ctx' */
 /** @import { TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
-import { $ } from '../engine/dom.js';
+import { $, ensureStylesheets } from '../engine/dom.js';
 import { prepareBackgroundEffectsSoon } from '../engine/background-effects.js';
 import { inspectKey } from './save.js';
 
@@ -101,16 +102,22 @@ export function sceneSprites(content, sprites, sceneId) {
 }
 
 /**
- * 等某個場景要用的圖載完。已經都載好（或沒有分批載的圖庫）就回傳 null，呼叫端不用等，時序跟圖一次載完時一樣。
- * 回傳的 Promise 不會 reject：載不到的由 sprites 合成一則警告，那些圖先不畫，
- * 之後每次被用到（每一幀）隔一段時間會再試，下次進這個場景也會再試。最多等 limit 毫秒。
+ * 這個場景還沒載好的圖。都載好了（或沒有分批載的圖庫）回傳 null。
  * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
- * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow：等超過 LOADING_NOTE_MS 時呼叫，回傳的函式在等完時呼叫
- * @returns {Promise<void> | null}
+ * @returns {Promise<unknown> | null}
  */
-export function loadSceneSprites(content, sprites, sceneId, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
+function pendingSprites(content, sprites, sceneId) {
   const names = sceneSprites(content, sprites, sceneId);
-  if (!names.length || !sprites?.load || sprites.ready?.(names)) return null;
+  return !names.length || !sprites?.load || sprites.ready?.(names) ? null : sprites.load(names);
+}
+
+/**
+ * 等東西載完，最多等 limit 毫秒；等超過 LOADING_NOTE_MS 時呼叫 onSlow。回傳的 Promise 不會 reject。
+ * @param {Promise<unknown>} loading
+ * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow 回傳的函式在等完時呼叫
+ * @returns {Promise<void>}
+ */
+function waitLoading(loading, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
   let done = false;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let limitTimer;
@@ -124,12 +131,50 @@ export function loadSceneSprites(content, sprites, sceneId, { limit = SPRITE_WAI
     hideNote?.();
   };
   return Promise.race([
-    sprites.load(names),
+    loading,
     new Promise((resolve) => { limitTimer = setTimeout(resolve, limit); }),
   ]).then(finish, (error) => {
     console.error(error);
     finish();
   });
+}
+
+/**
+ * 等某個場景要用的圖載完。已經都載好（或沒有分批載的圖庫）就回傳 null，呼叫端不用等，時序跟圖一次載完時一樣。
+ * 回傳的 Promise 不會 reject：載不到的由 sprites 合成一則警告，那些圖先不畫，
+ * 之後每次被用到（每一幀）隔一段時間會再試，下次進這個場景也會再試。最多等 limit 毫秒。
+ * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
+ * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow：等超過 LOADING_NOTE_MS 時呼叫，回傳的函式在等完時呼叫
+ * @returns {Promise<void> | null}
+ */
+export function loadSceneSprites(content, sprites, sceneId, o) {
+  const loading = pendingSprites(content, sprites, sceneId);
+  return loading ? waitLoading(loading, o) : null;
+}
+
+/**
+ * 這個場景的面板要用的樣式表：入口頁的標記（index.html 的 <meta name="stylesheet">）在 data-when 寫了 scene:<場景 id>，
+ * 或寫了 extra 裡的時機（game：進遊戲前；travel：換場景前）。都載好了回傳 null；沒有 document（測試）也是 null。
+ * 載不到的那張在主控台說一次，下次進場景再試（engine/dom.js 的 ensureStylesheet）。
+ * @param {string} sceneId @param {readonly string[]} [extra]
+ * @returns {Promise<void> | null}
+ */
+export function loadSceneStyles(sceneId, extra = []) {
+  const doc = globalThis.document;
+  if (typeof doc?.querySelectorAll !== 'function') return null;
+  return ensureStylesheets([`scene:${sceneId}`, ...extra], doc);
+}
+
+/**
+ * 進場景前要等的都在這裡：場景的圖（loadSceneSprites）與面板的樣式表（loadSceneStyles）。
+ * 都已經載好就回傳 null，呼叫端不用等。回傳的 Promise 不會 reject，最多等 limit 毫秒。
+ * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
+ * @param {{ styles?: readonly string[], limit?: number, onSlow?: () => (() => void) }} [o] styles：場景以外還要等的樣式時機
+ * @returns {Promise<void> | null}
+ */
+export function loadSceneAssets(content, sprites, sceneId, { styles = [], ...o } = {}) {
+  const loading = [pendingSprites(content, sprites, sceneId), loadSceneStyles(sceneId, styles)].filter(Boolean);
+  return loading.length ? waitLoading(Promise.all(loading), o) : null;
 }
 
 /**
@@ -177,7 +222,7 @@ export function prepareArrival(ctx, sceneId) {
 const preloadFor = new WeakMap();
 
 /**
- * 瀏覽器閒下來時先載主線下一間的圖，走過去就不用等。到了新場景（開始遊戲、換完場景）呼叫一次。
+ * 瀏覽器閒下來時先載主線下一間的圖與樣式表，走過去就不用等。到了新場景（開始遊戲、換完場景）呼叫一次。
  * @param {Ctx} ctx
  */
 export function preloadNextRoom(ctx) {
@@ -191,6 +236,7 @@ export function preloadNextRoom(ctx) {
     preloadFor.delete(ctx);
     if (ctx.game.sceneId !== from || ctx.sprites !== sprites || !ctx.running) return;
     void sprites.load(sceneSprites(ctx.content, sprites, next));
+    void loadSceneStyles(next, ['travel']);
   };
   if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(run);
   else setTimeout(run, 750);
@@ -239,9 +285,9 @@ export function createTravel(ctx) {
       }
     };
     try {
-      // 目的地的圖還沒到齊就先等（閒置時通常已經載好）：角色留在原地，等到了才開始過場，不會走進半空的房間
-      const sprites = loadSceneSprites(ctx.content, ctx.sprites, sceneId, { onSlow: showLoading });
-      if (sprites) await sprites;
+      // 目的地的圖與樣式表還沒到齊就先等（閒置時通常已經載好）：角色留在原地，等到了才開始過場，不會走進半空的房間
+      const assets = loadSceneAssets(ctx.content, ctx.sprites, sceneId, { styles: ['travel'], onSlow: showLoading });
+      if (assets) await assets;
       prepareArrival(ctx, sceneId);
       /** @type {TransitionInfo} */
       const info = { from, to: sceneId, pos: [...pos], swap };

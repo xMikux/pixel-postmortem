@@ -73,6 +73,6 @@ describe('證據卡圖示', () => {
     for (const selector of ['#bag-btn::before', '.tab-btn[data-page="evidence"]::before', '.ev-card[data-card] h3::before']) {
       expect(css, selector).toContain(selector);
     }
-    expect(readFileSync(new URL('index.html', PUBLIC), 'utf8')).toContain('href="/css/art.css"');
+    expect(readFileSync(new URL('index.html', PUBLIC), 'utf8')).toContain('content="/css/art.css"');
   });
 });

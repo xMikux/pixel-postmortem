@@ -102,6 +102,10 @@ function minifyHtml(html) {
 
 /** 程式直接讀的單張圖：public/assets/ 底下除了合圖以外的 PNG。 */
 const IMAGE = /^assets\/(?!atlas\/).+\.png$/;
+/** 入口頁裡直接用 <link> 載的樣式表（連同前面的換行與縮排）；第 1 組是 public/ 底下的路徑。 */
+const CORE_STYLESHEET = /\n[ \t]*<link rel="stylesheet" href="\/(css\/[^"]+\.css)">/g;
+/** 合起來的那一張（寫出來時檔名帶內容雜湊）。 */
+const CORE_CSS = 'css/core.css';
 
 /**
  * 單張圖轉無損 WebP（較小時）、改名成內容雜湊，放到 assets/hashed/ 底下。
@@ -229,6 +233,36 @@ function titleAtlases(manifest, stage) {
   });
 }
 
+/**
+ * 樣式表：入口頁直接用 <link> 載的（一開始就要的）照順序合成一張，首次繪製只等一個請求；
+ * 其他的（入口頁用 <meta name="stylesheet"> 標出來、執行中才載的）各自一張。都壓過、檔名帶內容雜湊。
+ * @param {string[]} sourceFiles public/ 底下所有的檔
+ * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
+ * @param {(text: string) => string} updatePaths 把樣式表裡的圖與字型換成發行版的網址
+ * @returns {Promise<{ cssPaths: Map<string, string>, html: string }>} 各自一張的網址對照，與 <link> 換成合成檔的入口頁
+ */
+async function hashStyles(sourceFiles, writeHashed, updatePaths) {
+  const sourceHtml = readFileSync(join(source, 'index.html'), 'utf8');
+  /** @param {string} file */
+  const cssSource = (file) => updatePaths(readFileSync(join(source, file), 'utf8'));
+  const coreCss = [...sourceHtml.matchAll(CORE_STYLESHEET)].map((match) => match[1]);
+  if (!coreCss.length) throw new Error('index.html 找不到一開始就要載的樣式表');
+  const core = await transform(coreCss.map((file) => cssSource(file)).join('\n'), { loader: 'css', sourcefile: CORE_CSS, minify: true });
+  const corePath = writeHashed(CORE_CSS, core.code);
+  const lazy = sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css') && !coreCss.includes(file));
+  const cssPaths = new Map(await Promise.all(lazy.map(async (file) => {
+    const { code } = await transform(cssSource(file), { loader: 'css', sourcefile: file, minify: true });
+    return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
+  })));
+  let linked = false;
+  const html = sourceHtml.replace(CORE_STYLESHEET, () => {
+    if (linked) return '';
+    linked = true;
+    return `\n  <link rel="stylesheet" href="${corePath}">`;
+  });
+  return { cssPaths, html };
+}
+
 /** @param {string} out */
 export async function buildSite(out = join(root, 'dist')) {
   const sourceFiles = filesIn(source);
@@ -255,13 +289,9 @@ export async function buildSite(out = join(root, 'dist')) {
     const images = await hashImages(sourceFiles, writeHashed);
     const { audioPaths, manifestPath, manifest } = await hashMedia(sourceFiles, writeHashed, write, images);
     const { paths: fontPaths, replace: updateFontPaths } = fontHasher(writeHashed);
-    const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
-      const text = updateFontPaths(updateImagePaths(readFileSync(join(source, file), 'utf8'), images));
-      const { code } = await transform(text, { loader: 'css', sourcefile: file, minify: true });
-      return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
-    })));
     const notFoundHtml = updateFontPaths(readFileSync(join(source, '404.html'), 'utf8'));
-    const htmlWithFonts = updateFontPaths(readFileSync(join(source, 'index.html'), 'utf8'));
+    const { cssPaths, html: sourceHtml } = await hashStyles(sourceFiles, writeHashed, (text) => updateFontPaths(updateImagePaths(text, images)));
+    const htmlWithFonts = updateFontPaths(sourceHtml);
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {

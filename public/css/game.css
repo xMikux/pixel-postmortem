@@ -509,7 +509,7 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
 .menu-section { display: grid; gap: 6px; text-align: start; }
 #sheet .menu-heading { margin: 0; color: var(--mist); font-size: 14px; line-height: 1.3; }
 #sheet .menu-note { margin: 0; min-height: 2.6em; color: var(--mist); font-size: 12px; line-height: 1.3; }
-/* 設定面板裡的音量段落（features/music.js 的 settings 掛鉤；music.css）：plaza.css 的 .sheet-panel-body p 會把字放大，這裡改回原本的大小；「第一次點擊才出聲」在遊戲中用不到 */
+/* 設定面板裡的音量段落（features/music.js 的 settings 掛鉤；music.css）：檔尾的 .sheet-panel-body p 會把字放大，這裡改回原本的大小；「第一次點擊才出聲」在遊戲中用不到 */
 #sheet .music-heading { font-size: 14px; line-height: 1.3; }
 #sheet .music-hint { display: none; }
 
@@ -559,3 +559,13 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
   #sheet-foot a.plain-btn + .px-btn { padding: 0 12px; font-size: 16px; }
   .title-actions .px-btn { min-height: 52px; font-size: 22px; }
 }
+
+/* ── showPanel（ui/sheet.js）開的面板內容：每個面板都用。要排在這個檔其他規則的後面 ── */
+.sheet-panel-body { display: grid; gap: 10px; }
+.sheet-panel-body p { margin: 0; font-size: 15px; line-height: 1.6; }
+
+/* ── 標題「關於」裡通往開發者小房間的捷徑（features/devroom/room.js 加的按鈕）。在標題畫面就看得到，所以不放在進小房間才載的 devroom.css ── */
+.dr-about-btn { display: block; margin: 10px 0; }
+.dr-about-btn[hidden] { display: none; }
+/* 謝幕前的「???」看得出按不了 */
+.dr-about-btn:disabled { color: var(--steel); background: var(--ink); cursor: default; letter-spacing: 4px; }

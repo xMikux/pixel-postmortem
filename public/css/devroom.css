@@ -153,10 +153,6 @@
 .dr-drawn { display: grid; gap: 8px; }
 .dr-drawn[open] > .dr-paper { margin-top: 8px; }
 
-/* ── 標題「關於」裡的捷徑 ── */
-.dr-about-btn { display: block; margin: 10px 0; }
-.dr-about-btn[hidden] { display: none; }
-
 /* ── 手機：面板全螢幕、圖寬填滿 ── */
 @media (max-width: 600px) {
   .sheet:has(.dr) { padding: 0; }
@@ -178,8 +174,6 @@
 .dr-tl-faces { display: flex; flex-wrap: wrap; gap: 6px; }
 .dr-tl-face { min-height: 36px; padding: 0 12px; font-size: 14px; box-shadow: inset 0 0 0 2px var(--steel); }
 .dr-tl-face.is-on { box-shadow: inset 0 0 0 2px var(--gold); color: var(--paper); }
-/* 謝幕前的「???」看得出按不了 */
-.dr-about-btn:disabled { color: var(--steel); background: var(--ink); cursor: default; letter-spacing: 4px; }
 /* 街機點唱機（落選的自製音樂、換掉的舊音效） */
 .dr-jukebox { display: grid; gap: 12px; }
 .dr .dr-jukebox-status { margin: 0; padding: 6px 10px; color: var(--paper); font-size: 14px; background: var(--slate); box-shadow: inset 4px 0 0 var(--cyan); }

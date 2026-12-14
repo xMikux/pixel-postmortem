@@ -1,7 +1,5 @@
-/* 祭典廣場（features/plaza.js）與成就面板（features/achievements.js）用的樣式。面板本身是 sheet.js 的 showPanel。 */
-.sheet-panel-body { display: grid; gap: 10px; }
-.sheet-panel-body p { margin: 0; font-size: 15px; line-height: 1.6; }
-
+/* 祭典廣場（features/plaza.js）、成就面板（features/achievements.js）與神域那封信（features/letter.js）用的樣式。
+   面板本身是 sheet.js 的 showPanel，面板內容共用的排版（.sheet-panel-body）在 game.css。進遊戲前載好（index.html 的 data-when="game"）。 */
 .plaza-en { color: var(--mist); font-size: 13px !important; }
 .plaza-h { margin: 6px 0 0; color: var(--gold); font-size: 15px; font-weight: normal; }
 .plaza-list { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 6px; font-size: 15px; line-height: 1.6; }

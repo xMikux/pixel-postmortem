@@ -147,6 +147,61 @@ export function blockAnalytics(context) {
     : route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })));
 }
 
+let styleWatch = false;
+/**
+ * 打開「樣式表有沒有趕上畫面」的檢查（`npm run e2e` 一開始就打開；量測與截圖的工具不開，頁面裡才不會多一個計時器）。
+ * 入口頁用 <meta name="stylesheet"> 標出來、要用時才載的樣式表（engine/dom.js 的 ensureStylesheet）：
+ * 畫面上看得到的元素符合其中一條規則、那張樣式表卻還沒載好，就是先露出了沒有樣式的畫面。
+ * 頁面裡每 100 毫秒看一次，發現了用 console.error 說（每張、每條規則只說一次），所以每條路線的 noErrors 都會抓到。
+ * @param {boolean} [on]
+ */
+export function watchStyles(on = true) {
+  styleWatch = on;
+}
+
+/** 在頁面裡跑的檢查（見 watchStyles）。自己另外抓一份樣式表的文字來讀規則，網址多一個 ?style-watch，路線攔樣式表時可以放它過。 */
+function styleWatchScript() {
+  /** @type {Map<string, string[] | null>} 樣式表網址 → 規則的選擇器（還在抓的是 null） */
+  const rules = new Map();
+  const told = new Set();
+  /** @param {CSSRuleList} list @param {string[]} out */
+  const collect = (list, out) => {
+    for (const rule of list) {
+      if (rule instanceof CSSStyleRule) out.push(rule.selectorText.replace(/::[\w-]+/g, ''));
+      else if ('cssRules' in rule) collect(/** @type {CSSGroupingRule} */ (rule).cssRules, out);
+    }
+    return out;
+  };
+  /** @param {string} href */
+  const read = (href) => {
+    rules.set(href, null);
+    fetch(`${href}?style-watch`).then((res) => (res.ok ? res.text() : '')).then((text) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(text);
+      rules.set(href, collect(sheet.cssRules, []));
+    }).catch(() => {});
+  };
+  const check = () => {
+    for (const mark of document.querySelectorAll('meta[name="stylesheet"]')) {
+      const href = mark.getAttribute('content') ?? '';
+      const link = /** @type {HTMLLinkElement | null} */ (document.querySelector(`link[rel="stylesheet"][href="${href}"]`));
+      if (link?.sheet) continue;
+      if (!rules.has(href)) read(href);
+      for (const selector of rules.get(href) ?? []) {
+        if (told.has(`${href} ${selector}`)) continue;
+        try {
+          if (![...document.querySelectorAll(selector)].some((node) => node.checkVisibility())) continue;
+        } catch {
+          continue; // 這個瀏覽器不認得的選擇器
+        }
+        told.add(`${href} ${selector}`);
+        console.error(`[style-watch] 樣式表 ${href} 還沒載好，畫面上已經有它要管的元素：${selector}`);
+      }
+    }
+  };
+  setInterval(check, 100);
+}
+
 /**
  * 一頁遊戲。`errors` 收：未捕捉的例外、console.error、同源請求失敗（>= 400）。
  * @param {import('playwright-core').Browser} browser
@@ -165,6 +220,7 @@ export async function openGame(browser, baseUrl, opts = {}) {
     ...opts.context,
   });
   await blockAnalytics(context);
+  if (styleWatch) await context.addInitScript(styleWatchScript);
   await opts.setup?.(context);
   const page = await context.newPage();
   /** @type {string[]} */

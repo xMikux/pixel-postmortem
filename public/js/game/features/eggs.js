@@ -13,7 +13,7 @@
 // 測試在 test/unit/eggs.test.js、test/unit/eggs-book.test.js。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { el, ensureStylesheet } from '../../engine/dom.js';
+import { el } from '../../engine/dom.js';
 import { drawEggHints, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
 import { toWorldPoint } from '../../engine/render.js';
 import { unlock } from './achievements.js';
@@ -26,8 +26,6 @@ import { countOf, counts, found, resetEggState, saveState, st, worn } from './eg
 import { openBook, spriteUrl } from './egg-book.js';
 
 export { hintFrame, runnerArmed, runnerFor, runnerHit } from './egg-hints.js';
-
-const CSS_HREF = '/css/eggs.css';
 
 /** 準備中的廣場（還沒點燈）沒有開放，小蟲不出來。 @param {string} sceneId @param {Set<string>} inspected */
 export function runnerPaused(sceneId, inspected) {
@@ -263,9 +261,8 @@ export default defineFeature({
   id: DATA_ID,
   order: { after: ['achievements'] }, // 成就模組先初始化，才拿得到 unlock
 
-  /** 樣式、上方列的「圖鑑」按鈕、點小蟲。 @param {Ctx} ctx */
+  /** 上方列的「圖鑑」按鈕、點小蟲。樣式（css/eggs.css）進遊戲前載好：index.html 的標記 data-when="game"。 @param {Ctx} ctx */
   init(ctx) {
-    ensureStylesheet(CSS_HREF, document);
     const menu = document.getElementById('menu-btn');
     if (menu && !document.getElementById('eggs-btn')) {
       const btn = document.createElement('button');

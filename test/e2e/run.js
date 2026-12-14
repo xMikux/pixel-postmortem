@@ -7,7 +7,7 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ROOT, startBrowser, startServer } from './harness.js';
+import { ROOT, startBrowser, startServer, watchStyles } from './harness.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(ROOT, process.env.E2E_OUT ?? 'test/e2e/out');
@@ -27,6 +27,8 @@ if (!selected.length) {
   process.exit(1);
 }
 
+// 每條路線都順便看：要用時才載的樣式表有沒有趕在畫面出現之前載好（harness.js 的 watchStyles）
+watchStyles();
 let failed = 0;
 const server = await startServer(args.includes('--dist') ? 'preview' : 'dev');
 let chrome;

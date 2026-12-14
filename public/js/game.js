@@ -7,12 +7,12 @@ import { createDialogBox } from './ui/dialog.js';
 import { blockers } from './engine/world.js';
 import { cameraFor, drawScene, layoutFor } from './engine/render.js';
 import { doorOpen, playerKind, roomUnlocked } from './game/progress.js';
-import { $, reduced } from './engine/dom.js';
+import { $, reduced, stylesheetsPending } from './engine/dom.js';
 import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
 import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
-import { createTravel, loadSceneSprites, preloadNextRoom } from './game/travel.js';
+import { createTravel, loadSceneAssets, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
@@ -302,12 +302,12 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   }
 
   /**
-   * 進遊戲前等開場與第一個場景要用的圖（其他房間的圖進場景時才載）。不會 reject，載不到的圖先不畫。
+   * 進遊戲前等開場與第一個場景要用的圖、遊戲畫面的樣式表（其他房間的進場景時才載）。不會 reject，載不到的圖先不畫。
    * @param {Sprites | null} loadedSprites @param {import('./game/save.js').SaveData} save
    */
   async function ready(loadedSprites, save) {
     ctx.sprites = loadedSprites;
-    await loadSceneSprites(content, loadedSprites, entryScene(save));
+    await loadSceneAssets(content, loadedSprites, entryScene(save), { styles: ['game'] });
   }
 
   /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */
@@ -446,7 +446,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       dialog: ctx.dialog.open,
       sheet: sheet.kind,
       busy: ctx.busy,
-      loading: Boolean(ctx.sprites?.pending?.()), // 有圖正在載（截圖與量測等它變 false 才繼續）
+      // 有圖或樣式表正在載（截圖與量測等它變 false 才繼續）
+      loading: Boolean(ctx.sprites?.pending?.()) || (typeof document !== 'undefined' && stylesheetsPending(document)),
       floats: ctx.floats.map((f) => f.text),
       inspected: [...game.inspected],
       cards: [...game.cards],

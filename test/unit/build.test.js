@@ -139,6 +139,38 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     }
   });
 
+  it('一開始就要的五張樣式表合成一張（只有它擋第一次繪製）；其他的留標記、各自一張，兩個入口頁一樣', async () => {
+    const sourceHtml = read(source, 'index.html');
+    const core = [...sourceHtml.matchAll(/<link rel="stylesheet" href="\/(css\/[^"]+)">/g)].map((m) => m[1]);
+    const lazy = [...sourceHtml.matchAll(/<meta name="stylesheet" content="\/css\/([^"]+)\.css" data-when="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+    expect(core).toEqual(['css/tokens.css', 'css/game.css', 'css/version.css', 'css/fx.css', 'css/music.css']);
+    expect(lazy).toHaveLength(12);
+    const cssFiles = readdirSync(join(dist, 'css'));
+    const [coreFile, ...others] = cssFiles.filter((file) => /^core-[a-f0-9]{12}\.css$/.test(file));
+    expect(others).toEqual([]);
+    // 合成檔裡五張的規則都在、照原本的順序（壓過之後的字一樣：分別壓再接起來就是它）
+    const merged = read(dist, `css/${coreFile}`);
+    const { transform } = await import('esbuild');
+    let at = 0;
+    for (const file of core) {
+      const { code } = await transform(read(source, file).replace(/\/(?:assets|fonts)\/[\w./-]+\.(?:png|woff2)\b/g, 'x'), { loader: 'css', minify: true });
+      const first = code.slice(0, code.indexOf('{')).trim();
+      const found = merged.indexOf(first, at);
+      expect(found, `${file} ${first}`).toBeGreaterThanOrEqual(at);
+      at = found;
+    }
+    // 合成之後原本那五張不再單獨輸出；晚載的各自一張
+    expect(cssFiles.filter((file) => /^(?:tokens|game|version|fx|music)-/.test(file))).toEqual([]);
+    expect(cssFiles).toHaveLength(1 + lazy.length);
+    for (const page of ['index.html', 'en/index.html']) {
+      const html = read(dist, page);
+      expect([...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]), page).toEqual([`/css/${coreFile}`]);
+      const marks = [...html.matchAll(/<meta name="stylesheet" content="\/css\/([\w-]+)-[a-f0-9]{12}\.css" data-when="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+      expect(marks, page).toEqual(lazy);
+      for (const [, file] of html.matchAll(/<meta name="stylesheet" content="\/css\/([^"]+)"/g)) expect(cssFiles, page).toContain(file);
+    }
+  });
+
   it('單張圖改名成內容雜湊、轉成無損 WebP，逐像素跟原圖相同；所有引用都指到新網址', async () => {
     const images = readdirSync(join(source, 'assets'), { recursive: true }).map(String)
       .filter((file) => file.endsWith('.png') && !file.startsWith('atlas/')).sort();

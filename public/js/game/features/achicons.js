@@ -1,18 +1,16 @@
 // @ts-check
 // 成就圖示：每個成就一張 32×32 的方形圖，像 Steam 那樣。建議者：Luz。
 // 圖在 public/assets/ach/<icon>.png（製作者用 PixelLab 畫的，原圖在 art/raw3/ach-icons/）；傳說級另有 <icon>-64.png。
-// 方形框由 CSS 畫（css/achicons.css，init 時自己載入）：深色底＋細金邊，底色照章節／分組；困難級多一道偶爾掃過的光澤，
+// 方形框由 CSS 畫（css/achicons.css，進遊戲前載好：index.html 的標記 data-when="game"）：深色底＋細金邊，底色照章節／分組；困難級多一道偶爾掃過的光澤，
 // 傳說級是彩虹流動的框。減少動態效果時光澤與彩虹都不動（tokens.css 全域關動畫，彩虹留著靜態漸層）。
 // 這個檔只放規則與 DOM 小工具，不是功能模組（不在 features/index.js）；achievements.js 用它。
 
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { assetUrl } from '../../engine/assets.js';
-import { ensureStylesheet } from '../../engine/dom.js';
 /** 圖檔的資料夾（網址）。 */
 const ICON_DIR = '/assets/ach';
 /** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
 export const LOCKED_ICON = 'locked';
-const CSS_HREF = '/css/achicons.css';
 
 /** 等級；不認得的當一般。 @param {any} a */
 export function tierOf(a) {
@@ -81,13 +79,6 @@ export function iconNode(ctx, a, opts) {
   img.src = tries[0];
   box.append(img);
   return box;
-}
-
-/** 樣式表載入一次。 */
-export function ensureIconStyles() {
-  const doc = globalThis.document;
-  if (typeof doc?.querySelector !== 'function' || !doc.head) return;
-  ensureStylesheet(CSS_HREF, doc);
 }
 
 // ── 白金：解開其他全部的成就（含小龍專屬）。條件從清單算，之後新增的成就自動算進去 ──

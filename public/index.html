@@ -33,14 +33,20 @@
   <link rel="stylesheet" href="/css/version.css">
   <link rel="stylesheet" href="/css/fx.css">
   <link rel="stylesheet" href="/css/music.css">
-  <link rel="stylesheet" href="/css/art.css">
-  <link rel="stylesheet" href="/css/intro.css">
-  <link rel="stylesheet" href="/css/travelmap.css">
-  <link rel="stylesheet" href="/css/plaza.css">
-  <link rel="stylesheet" href="/css/review.css">
-  <link rel="stylesheet" href="/css/event1208.css">
-  <link rel="stylesheet" href="/css/devroom-making.css">
-  <link rel="stylesheet" href="/css/devroom.css">
+  <!-- 上面五張是一開始就要的（發行版合成一張）。下面的晚一點才載（js/engine/dom.js 的 ensureStylesheets）：
+       標記留住每張在層疊裡的位置，data-when 是什麼時候要等它載好：game 進遊戲前、travel 換場景前、scene:<場景 id> 進那個場景前。 -->
+  <meta name="stylesheet" content="/css/art.css" data-when="game">
+  <meta name="stylesheet" content="/css/intro.css" data-when="game">
+  <meta name="stylesheet" content="/css/travelmap.css" data-when="travel">
+  <meta name="stylesheet" content="/css/plaza.css" data-when="game">
+  <meta name="stylesheet" content="/css/review.css" data-when="scene:causes scene:defend">
+  <meta name="stylesheet" content="/css/event1208.css" data-when="scene:plaza">
+  <meta name="stylesheet" content="/css/devroom-making.css" data-when="scene:devroom">
+  <meta name="stylesheet" content="/css/devroom.css" data-when="scene:devroom">
+  <meta name="stylesheet" content="/css/achicons.css" data-when="game">
+  <meta name="stylesheet" content="/css/eggs.css" data-when="game">
+  <meta name="stylesheet" content="/css/collection.css" data-when="game">
+  <meta name="stylesheet" content="/css/mobilehints.css" data-when="game">
   <script>window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);window.sa_event.q?window.sa_event.q.push(a):window.sa_event.q=[a]};</script>
   <!-- 100% privacy-first analytics -->
   <script data-collect-dnt="true" data-detect-404="true" async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>

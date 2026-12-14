@@ -7,10 +7,10 @@
 // - 給成就面板登記進度（achievements.js 的 registerProgress）：自己的兩個、既有的幾個，以及 feats.js 的 featProgress。
 // - 成就面板只放一行「收集 n / N」＋「打開圖鑑」；每一類的進度放在圖鑑最上面（祭典獎品四類合成一行），
 //   圖鑑多一頁「祭典獎品」（扭蛋、撈金魚、射擊攤、抽籤四段）。收藏家的算法不變（collectedAll 照樣看每一類）。
-// 字在 i18n 的 collection.*，樣式在 css/collection.css（init 時自己載入）。
+// 字在 i18n 的 collection.*，樣式在 css/collection.css（進遊戲前載好：index.html 的標記 data-when="game"）。
 /** @import { Content, Ctx, SaveData, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { el, ensureStylesheet } from '../../engine/dom.js';
+import { el } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import {
@@ -30,7 +30,6 @@ import { festivalLit, PLAZA } from '../festival-state.js';
 const COLLECTION_ID = 'collection';
 export const COLLECT_ALL = 'collect-all';
 const DEVOTEE = 'dragon-devotee';
-const CSS_HREF = '/css/collection.css';
 const CHECK_MS = 1000;
 /** 不是房間的「在哪裡」（面板顯示 collection.where.*）。 */
 export const WHERE = /** @type {const} */ ({ roaming: '*roaming', anywhere: '*anywhere' });
@@ -503,7 +502,6 @@ export default defineFeature({
   id: COLLECTION_ID,
 
   init() {
-    if (typeof document !== 'undefined') ensureStylesheet(CSS_HREF, document);
     registerAll();
   },
 

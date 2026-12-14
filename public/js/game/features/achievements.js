@@ -7,11 +7,11 @@
 // 沒解開的顯示 room 當線索、有登記進度（registerProgress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { $, el } from '../../engine/dom.js';
+import { $, el, whenStyled } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
 import { browserStorage, probeSave, warnSaveOnce } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
-import { ensureIconStyles, ensureToast, hideAchToast, iconNode, platinumDue, showAchToast } from './achicons.js';
+import { ensureToast, hideAchToast, iconNode, platinumDue, showAchToast } from './achicons.js';
 import { defenseUnlocks, EXT_ID as DEFENSE_EXT } from '../defense-progress.js';
 
 const ACH_ID = 'achievements';
@@ -649,6 +649,12 @@ function achItem(ctx, a, got, hide = false, group = undefined) {
  * @param {Ctx} ctx
  */
 export function openAchievements(ctx) {
+  // 標題畫面也開得了這個面板，那時遊戲畫面的樣式表可能還沒載：到了才顯示（已經到了就馬上顯示）
+  whenStyled(['game'], () => showAchievements(ctx));
+}
+
+/** @param {Ctx} ctx */
+function showAchievements(ctx) {
   const t = ctx.t;
   const all = ctx.content?.achievements ?? [];
   const list = visibleAchievements(ctx, all);
@@ -701,7 +707,6 @@ export default defineFeature({
 
   /** 標題畫面（選單）多一個「成就」按鈕。 @param {Ctx} ctx */
   init(ctx) {
-    ensureIconStyles(); // 方形成就圖的框
     ensureToast();
     registerClue('platinum', (c) => c.t('ach.platinum.clue'));
     const about = $('btn-about');

@@ -1,7 +1,7 @@
-// 共用小工具：dom.js 的 el／stopKeys／ensureStylesheet、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／clamp、palette.js 跟 tokens.css 是同一套色。
+// 共用小工具：dom.js 的 el／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／clamp、palette.js 跟 tokens.css 是同一套色。
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { el, ensureStylesheet, stopKeys } from '../../public/js/engine/dom.js';
+import { el, stopKeys } from '../../public/js/engine/dom.js';
 import { inRect, inRectInclusive, seededRng } from '../../public/js/engine/geom.js';
 import { COLORS } from '../../public/js/engine/palette.js';
 import { clamp, isObject } from '../../public/js/engine/util.js';
@@ -113,27 +113,5 @@ describe('util.js', () => {
   it('isObject：Date、類別實例也算', () => {
     expect(isObject(new Date())).toBe(true);
     expect(isObject(new (class A {})())).toBe(true);
-  });
-});
-
-describe('dom.js：ensureStylesheet', () => {
-  it('同一個網址只加一次 <link>；沒有 document 時不做事', () => {
-    /** @type {any[]} */
-    const head = [];
-    const doc = /** @type {any} */ ({
-      querySelector: (/** @type {string} */ sel) => head.find((l) => sel === `link[href="${l.href}"]`) ?? null,
-      createElement: () => ({}),
-      head: { append: (/** @type {any} */ l) => head.push(l) },
-    });
-    ensureStylesheet('/css/x.css', doc);
-    ensureStylesheet('/css/x.css', doc);
-    ensureStylesheet('/css/y.css', doc);
-    expect(head).toEqual([{ rel: 'stylesheet', href: '/css/x.css' }, { rel: 'stylesheet', href: '/css/y.css' }]);
-  });
-
-  it('不容錯：缺 querySelector、缺 head 都照樣拋錯', () => {
-    expect(() => ensureStylesheet('/css/x.css', /** @type {any} */ ({}))).toThrow(TypeError);
-    const noHead = /** @type {any} */ ({ querySelector: () => null, createElement: () => ({}) });
-    expect(() => ensureStylesheet('/css/x.css', noHead)).toThrow(TypeError);
   });
 });

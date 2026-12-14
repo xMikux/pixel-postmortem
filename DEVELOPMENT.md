@@ -54,9 +54,9 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 存檔與進度 | `save.test.js`、`save-ext.test.js`、`save-migrate.test.js`、`save-guard.test.js`（新版存檔唯讀、寫入前看版本）、`save-limits.test.js`（存不下時保留上一次）、`defense-progress.test.js`、`progress.test.js` |
 | 字典 | `i18n.test.js`★、`i18n-zh.test.js`★、`i18n-en.test.js`★、`en-wording.test.js`★（英文用字：單複數、沒有中文、句尾句點）、`version-names.test.js`★（兩個版本叫「多人版／單人版」、金額寫 US$） |
 | 世界與操作 | `world.test.js`、`pathfind.test.js`、`movement.test.js`（每一幀的角色移動：鍵盤、搖桿、牆、點擊移動的到達與卡住）、`frame.test.js`（每幀更新的掛鉤時序、到達與調查）、`labels.test.js`、`runner.test.js`、`dialog.test.js`、`ui-input.test.js`、`ui-panels.test.js`（對話框打字、面板的關閉鈕與焦點）、`spacing.test.js`★（可互動物件的間距）、`arrival-guard.test.js`（剛換完場景先不接受調查）、`layout.test.js`、`layout-mobile.test.js`、`panels.test.js`、`sheet-exit.test.js`（面板只留一個關閉出口）、`sheet-dom.test.js`（拿卡、地圖、背包等面板畫出來的 DOM）、`shared-utils.test.js`、`strict-list.test.js`、`a11y-focus.test.js`（鍵盤：面板裡 Tab 繞圈、角色格用方向鍵） |
-| 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js`、`motion-pose.test.js`（角色動作逐幀的姿勢）、`tags.test.js`（根因與防守共用的字牌） |
+| 美術 | `art.test.js`★、`art-wiring.test.js`★、`atlas.test.js`★、`sprites-atlas.test.js`、`sprites-staged.test.js`（圖分批載：格子用到才切、載不到會再試）、`scene-sprites.test.js`★（每個場景要哪些圖、進場景前等圖）、`motion-pose.test.js`（角色動作逐幀的姿勢）、`tags.test.js`（根因與防守共用的字牌） |
 | 重播與關卡 | `replay.test.js`、`replay-feature.test.js`（重播結算與 HUD）、`levels.test.js`、`pacing.test.js`、`egg-props.test.js` |
-| 粒子、音樂與畫面 | `fx.test.js`、`fx-burst.test.js`（互動特效）、`fx-feature.test.js`（特效模組接上遊戲）、`fx-level.test.js`、`fx-dom.test.js`（特效設定與拿卡星星的 DOM）、`particle-canvas.test.js`（氣氛粒子、特效粒子與小字牌的畫布呼叫）、`audio.test.js`、`audio-calls.test.js`（播放器對 Web Audio 的呼叫記錄）、`audio-lifecycle.test.js`（播放器建立、停止與結束的時機）、`music-feature.test.js`、`music-dom.test.js`（素材來源與音量設定的 DOM）、`mu1.test.js`（自製音樂）、`mu1-jukebox.test.js`（點唱機）、`intro.test.js`、`travelmap.test.js`、`travelmap-stations.test.js`（地圖版面與每一站）、`travelmap-draw.test.js`（過場地圖逐幀的畫面記錄）、`display.test.js`、`background-effects.test.js`、`stylesheet-init.test.js`（DOM 不完整時的樣式表載入） |
+| 粒子、音樂與畫面 | `fx.test.js`、`fx-burst.test.js`（互動特效）、`fx-feature.test.js`（特效模組接上遊戲）、`fx-level.test.js`、`fx-dom.test.js`（特效設定與拿卡星星的 DOM）、`particle-canvas.test.js`（氣氛粒子、特效粒子與小字牌的畫布呼叫）、`audio.test.js`、`audio-calls.test.js`（播放器對 Web Audio 的呼叫記錄）、`audio-lifecycle.test.js`（播放器建立、停止與結束的時機）、`music-feature.test.js`、`music-dom.test.js`（素材來源與音量設定的 DOM）、`mu1.test.js`（自製音樂）、`mu1-jukebox.test.js`（點唱機）、`intro.test.js`、`travelmap.test.js`、`travelmap-stations.test.js`（地圖版面與每一站）、`travelmap-draw.test.js`（過場地圖逐幀的畫面記錄）、`display.test.js`、`background-effects.test.js`、`stylesheets.test.js`★（樣式表分段載：載好才算、順序、載不到會再試、入口頁的標記）、`stylesheet-init.test.js`（功能模組的 init 不接樣式表） |
 | 成就與收集 | `achievements.test.js`、`achicons.test.js`、`ach-toast-queue.test.js`、`feats.test.js`、`collection.test.js`、`eggs.test.js`、`eggs-hooks.test.js`（彩蛋的掛鉤）、`eggs-book.test.js`、`egg-book-dom.test.js`（圖鑑道具頁的 DOM）、`collection-prizes-dom.test.js`（祭典獎品頁的 DOM） |
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-plaza.test.js`（紀念碑與第一次謝幕）、`festival-light.test.js`（點燈的時間軸）、`festival-render.test.js`（名牌的顯示與繪製順序）、`festival-sfx.test.js`（點燈音效）、`festival-skip.test.js`（略過點燈動畫）、`festival-welcome.test.js`（點燈後的歡迎詞）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`letter.test.js`（神域的信、謝幕與離場條件）、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
@@ -74,6 +74,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 - 用本機的 Chrome（headless，`--mute-audio`，網址帶 `?mute=1`）；路徑可以用環境變數 `E2E_CHROME` 指定。伺服器與 Chrome 都由 `test/e2e/harness.js` 自己開、只用記下的 PID 關。
 - 路線放 `test/e2e/routes/NN-名稱.js`，用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
 - Simple Analytics 的網域一律攔下，不連到外面；開發者房間的統計看板在正式網站以外不會自己連線（用示範資料），`stats-board` 路線注入讀取函式，再對看板的網址回 `test/fixtures/simple-analytics.json` 或失敗。
+- 每條路線都順便看「要用時才載的樣式表有沒有趕在畫面出現之前載好」（`harness.js` 的 `watchStyles`）：畫面上看得到的元素符合某張還沒載好的樣式表的規則，就當成頁面錯誤。新的面板用到晚載的樣式表卻沒有先等，路線會失敗。
 - 比較慢，所以不併進 `npm test`。
 
 ### 效能量測與截圖比對
@@ -92,13 +93,14 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 - `shots` 用假時鐘（Playwright 的 `clock`）與固定種子的 `Math.random`，同一份程式每次截出來逐像素相同。每個場景存每一張看得到的畫布的原始像素（`<場景>.<畫布>.png`）與整頁（`<場景>.page.png`）。比對不同時寫差異圖到 `<資料夾B>-diff/`；`--tolerance N` 容許每個通道差 N（預設 0）。
 - 畫布呼叫記錄的雜湊變了，就在改動前後各 `capture` 一次再 `compare`，附上「全部相同」的結果。
 - 幀時間會隨機器負載整體漂移（同一份程式隔一小時差到 18%），要比幀時間就在改動前後連著各跑一次；配置量、GC、rAF 與讀寫次數可以直接跟 `baseline.json` 比。
+- `node scripts/first-load.mjs` 量第一次開（沒有快取）到「開始」可以按之前下載了幾個請求、多少位元組，再量標題靜下來、按下去進到遊戲時的累計；預設先建置再量 `dist/`，`--dev` 量 `public/`，`--json <檔>` 存數字。改了開機要載的東西就前後各跑一次。
 - 兩個指令都只讀 `public/`，不改遊戲；特效等級寫死在存檔裡（不用自動），燈籠時間用網址的 `?now=` 或假時鐘。
 
 ## 檔案在哪裡
 
 | 路徑 | 內容 |
 |---|---|
-| `public/index.html`、`public/css/` | 頁面與樣式。配色、字型、外框共用 `css/tokens.css`；各功能模組有自己的樣式表 |
+| `public/index.html`、`public/css/` | 頁面與樣式。配色、字型、外框共用 `css/tokens.css`；各功能模組有自己的樣式表。哪幾張一開始就載、哪幾張要用時才載，寫在 `index.html`（見「載入的順序」） |
 | `public/js/main.js`、`public/js/game.js` | 開機（讀內容與字典 → 標題 → 遊戲）與遊戲本體（場景、存檔、遊戲迴圈） |
 | `public/js/engine/` | 引擎：畫面（`render.js`；字牌在 `render-tags.js`，縮放與鏡頭在 `render-layout.js`）、場景規則（`world.js`）、尋路、輸入、虛擬搖桿、音訊、字典、共用小工具。不 import 其他層 |
 | `public/js/game/` | 規則與進度：`progress.js`（章節順序、哪扇門開、證據卡）、`replay.js`（重播的狀態機）、`save.js`（存檔與轉換）、`content.js`（內容檔合併）、`registry.js`（功能模組的掛載點） |
@@ -112,7 +114,7 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 | `public/assets/`、`public/fonts/` | 美術成品（合圖在 `assets/atlas/`，鍵登記在 `assets/manifest.json`）與字型 |
 | `public/audio/cc0/`、`public/audio/ccby/`、`public/audio/original/` | 可以散布的音樂與音效。`original/` 是用 `scripts/chiptune.mjs` 自己合成的；來源與授權在 `public/content/shared/credits.json`，`public/audio/CREDITS.md` 記轉檔做法 |
 | `types/` | 型別定義（不部署） |
-| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`）、效能量測與截圖比對（`perf.mjs`、`shots.mjs`，共用的在 `perf-lib/`） |
+| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`）、效能量測與截圖比對（`perf.mjs`、`shots.mjs`，共用的在 `perf-lib/`）、第一次開要下載多少（`first-load.mjs`） |
 | `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/`；`perf/` 放效能基準（`baseline.json`）與說明 |
 | `report/` | 書面報告的 Typst 原始檔。跟遊戲無關，遊戲與建置都不讀它。用 `typst compile report/pixel-postmortem-report.typ` 編譯，首次編譯需要連網下載套件，使用的是 macOS 內建字型 |
 
@@ -139,6 +141,24 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 
 `audio-source/cc0/`、`audio-source/ccby/` 保留場景音樂的來源 MP3。執行 `python3 scripts/audio-optimize.py` 重產網站的 Ogg Opus、備援 MP3 與自製的 FLAC。用環境變數 `FFMPEG` 指定 FFmpeg 執行檔。
 
+## 載入的順序
+
+第一次開的人要先看到標題、按得到「開始」，所以開機只載標題要的東西，其他的分段載。每一段都是「先載好才顯示」，畫面不會先露出空的房間或沒有樣式的面板。
+
+| 什麼時候 | 載什麼 |
+|---|---|
+| 開機 | 內容與字典、標題字型、一開始就要的五張樣式表（`tokens`、`game`、`version`、`fx`、`music`）、標題用的兩張合圖（角色、介面）。三樣同時下載，互不等待 |
+| 標題出來、瀏覽器閒下來 | 存檔所在的場景的圖、遊戲畫面的樣式表（按「開始」就不用再等） |
+| 按「開始」／「繼續」 | 等上面那些到齊（`game.ready`）與完整字型，才換到遊戲畫面 |
+| 到了一個場景、閒下來 | 主線下一間的圖與樣式表 |
+| 換場景（`game/travel.js` 的 `travel`） | 等目的地的圖與樣式表到齊才開始過場；等超過 0.4 秒顯示「載入中」，最多等 12 秒 |
+
+- **圖**（`engine/sprites.js`）：`openSprites` 只讀圖檔清單，`sprites.load(鍵)` 才下載那些鍵所在的合圖或單張圖；合圖的格子第一次用到才切。同步的讀法（`frame`、`imageUrl`…）都照舊，圖還沒到就當作沒有圖、順便在背景開始載。哪個場景要哪些圖由 `game/travel.js` 的 `spritePlan` 從內容檔算（只有一個場景提到的合圖、單張圖算那個場景的，其他的進遊戲就載），內容檔加了新圖不用另外登記。
+- **樣式表**（`engine/dom.js`）：`index.html` 裡寫成 `<link>` 的是一開始就要的；其他的寫成 `<meta name="stylesheet" content="/css/….css" data-when="…">`，標出它在層疊裡的位置與什麼時候要載好：`game`（進遊戲前）、`travel`（換場景前）、`scene:<場景 id>`（進那個場景前，可以寫好幾個）。`ensureStylesheet` 把 `<link>` 接在自己的標記後面，回傳的 Promise 載好才完成；`ensureStylesheets(時機)` 載標了那些時機的，都載好了回傳 `null`。
+- 新增一張樣式表：在 `index.html` 加一個標記（位置就是層疊順序）、寫上時機，不用改程式。面板跟著某個場景走，就標 `scene:<場景>`，換場景時會先等；在別的畫面也開得了的面板（例如標題上的「成就」）用 `whenStyled(時機, 顯示)`，樣式表到了才顯示。標題畫面就看得到的東西要放在一開始就載的那五張裡。
+- **載不到**：圖由 `sprites` 合成一則警告，那張先不畫，之後每 5 秒被用到時再試一次，下次進場景也會再試；樣式表在主控台說一次、拿掉壞掉的 `<link>`，下次要用時重新載。兩種都不擋遊戲，也不用重新整理。
+- 自動化要等東西載完：`pixelRpg.state.loading` 是 `true` 表示還有圖或樣式表在載（`shots`、`perf` 等它變 `false` 才讓假時鐘往前走）。
+
 ## 建置與部署
 
 ```sh
@@ -147,6 +167,7 @@ npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
 
 - 程式、樣式、音檔、合圖、單張圖、字型與內容合成檔在 `dist/` 都改成帶內容雜湊的檔名；`_headers` 裡列的目錄（音檔、合圖、單張圖、字型、內容合成檔）是一年 `immutable`，這些目錄裡只放帶雜湊的檔；建置時再替 `dist/_headers` 加上 `js/`、`css/` 同樣的規則（開發時 `public/js`、`public/css` 是固定檔名，不加）。`build.test.js` 會重算雜湊比對；`index.html`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 開機少幾個請求：圖檔清單在建置時直接放進程式（`__MANIFEST__`，開發版照樣讀 `assets/manifest.json`；`dist/` 裡那個檔留給測試與工具查，遊戲不讀）；標題用的兩張合圖（資料檔與圖）在兩個入口 HTML 用 `<link rel="preload">` 跟內容合成檔一起提早下載；一開始就要的五張樣式表合成一張 `css/core-<雜湊>.css`，其他的各自一張、要用時才載（見「載入的順序」）。
 - 單張圖（`public/assets/` 底下合圖以外的 PNG）與合圖（`assets/atlas/`）在建置時用 sharp 轉成無損 WebP，單張圖放到 `assets/hashed/`、合圖放到 `assets/atlas/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。轉好的檔完全相同的單張圖只輸出一份（照路徑排序的第一張），其他路徑都指到它。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
 - 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
 - `content/` 底下的 JSON 在建置時另外合成一個檔 `bundle/content-<雜湊>.json`，開機只下載這一個（`js/game/content-bundle.js`），兩個入口 HTML 也用 `<link rel="preload" as="fetch" crossorigin>` 提早下載它；個別的檔照樣放在 `content/`，合成檔載不到時退回去讀。開發版沒有合成檔，一個一個讀。
