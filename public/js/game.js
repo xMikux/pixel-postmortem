@@ -12,7 +12,7 @@ import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
 import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
-import { createTravel } from './game/travel.js';
+import { createTravel, loadSceneSprites, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
@@ -295,6 +295,21 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     return ctx.setSave(next);
   }
 
+  /** 這份存檔會從哪個場景開始：存檔的場景還在、也解開了就用它，不然從頭。 @param {import('./game/save.js').SaveData} save */
+  function entryScene(save) {
+    const sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
+    return roomUnlocked(content, save.cards ?? [], sceneId) ? sceneId : content.start.scene;
+  }
+
+  /**
+   * 進遊戲前等開場與第一個場景要用的圖（其他房間的圖進場景時才載）。不會 reject，載不到的圖先不畫。
+   * @param {Sprites | null} loadedSprites @param {import('./game/save.js').SaveData} save
+   */
+  async function ready(loadedSprites, save) {
+    ctx.sprites = loadedSprites;
+    await loadSceneSprites(content, loadedSprites, entryScene(save));
+  }
+
   /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */
   async function intro(info) {
     ctx.sprites = info.sprites;
@@ -309,8 +324,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       features.emit('onStart');
       game.inspected = new Set(save.inspected);
       game.cards = [...save.cards];
-      let sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
-      if (!roomUnlocked(content, game.cards, sceneId)) sceneId = content.start.scene;
+      const sceneId = entryScene(save);
       const pos = save.scene === sceneId && save.pos ? save.pos : content.start.at;
       setScene(sceneId, pos, 'start');
       ctx.held.clear();
@@ -325,6 +339,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     if (!sheet.isOpen) canvas.focus({ preventScroll: true });
     // 功能模組有東西要先給玩家看（例如小龍的專屬卡），就不播場景的進場對話
     if (!features.emit('onReady')) ctx.maybeEnterLines();
+    preloadNextRoom(ctx);
   }
 
   /** 回標題是取消對話。先丟掉看完才該做的動作，再收尾與存檔。 */
@@ -431,6 +446,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       dialog: ctx.dialog.open,
       sheet: sheet.kind,
       busy: ctx.busy,
+      loading: Boolean(ctx.sprites?.pending?.()), // 有圖正在載（截圖與量測等它變 false 才繼續）
       floats: ctx.floats.map((f) => f.text),
       inspected: [...game.inspected],
       cards: [...game.cards],
@@ -453,6 +469,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   const api = {
     ctx,
     start,
+    ready,
     intro,
     renderText: () => ctx.renderText(),
     renderSaveNotice: panels.renderSaveNotice,

@@ -57,6 +57,22 @@ function check(page, predicate, arg) {
   return page.evaluate(expression);
 }
 
+/**
+ * 圖是分批載的（進遊戲、換場景、閒置時才下載），下載花的是真的時間。等到沒有圖在載才回來（用真的時間等，不推假時鐘）；
+ * 回傳剛才是不是真的等過。假時鐘只在這之後才往前推，所以遊戲裡每件事發生在哪個假時間，跟圖下載得快慢無關。
+ * @param {Page} page @param {number} [timeout]
+ */
+export async function assetsIdle(page, timeout = 30_000) {
+  const deadline = Date.now() + timeout;
+  let waited = false;
+  while ((await readState(page))?.loading) {
+    waited = true;
+    if (Date.now() > deadline) throw new Error(`${timeout} ms 過了圖還沒載完（pixelRpg.state.loading）`);
+    await new Promise((resolve) => { setTimeout(resolve, 10); });
+  }
+  return waited;
+}
+
 /** @param {Page} page @param {BrowserContext} context @param {boolean} fake @returns {Driver} */
 export function createDriver(page, context, fake) {
   const STEP = 50;
@@ -71,11 +87,21 @@ export function createDriver(page, context, fake) {
       }
       for (let t = 0; t <= timeout; t += STEP) {
         if (await check(page, predicate, arg)) return;
+        // 在等圖：圖到了先再看一次條件，不推時鐘（換場景的過場是圖到齊才開始的）
+        if (await assetsIdle(page)) continue;
         await context.clock.runFor(STEP);
       }
       throw new Error(`假時鐘推了 ${timeout} ms 條件還不成立：${predicate}`);
     },
-    wait: (ms) => (fake ? context.clock.runFor(ms) : page.waitForTimeout(ms)),
+    async wait(ms) {
+      if (!fake) {
+        await page.waitForTimeout(ms);
+        return;
+      }
+      await assetsIdle(page);
+      await context.clock.runFor(ms);
+      await assetsIdle(page);
+    },
     press: (key) => page.keyboard.press(key),
     click: (selector) => page.click(selector),
     async clickWorld(x, y) {
@@ -126,6 +152,8 @@ export async function enterGame(d) {
   await d.page.evaluate(() => /** @type {any} */ (globalThis).__perfSeed?.(12345));
   const useContinue = await d.page.locator('#btn-continue').isVisible();
   await d.click(useContinue ? '#btn-continue' : '#btn-start');
+  // 開場與第一個場景的圖這時才載：等它們到了再往下（假時鐘不動，遊戲開始的那一刻就跟圖早就載好時一樣）
+  await assetsIdle(d.page);
   for (let i = 0; i < 200; i++) {
     const s = await d.state();
     if (s?.running && !s.intro && !s.busy) return;

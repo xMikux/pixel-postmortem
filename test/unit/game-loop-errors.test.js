@@ -34,6 +34,8 @@ vi.mock('../../public/js/game/actions.js', () => ({ createActions: () => ({}) })
 vi.mock('../../public/js/ui/panels.js', () => ({ createPanels: () => ({ renderSaveNotice: () => {} }) }));
 vi.mock('../../public/js/game/travel.js', () => ({
   createTravel: () => ({ travel: async () => {}, maybeEnterLines: () => {}, arrivalGuarded: () => false }),
+  loadSceneSprites: () => null,
+  preloadNextRoom: () => {},
 }));
 vi.mock('../../public/js/engine/input.js', () => ({ bindInput: () => () => null }));
 vi.mock('../../public/js/game/frame.js', () => ({

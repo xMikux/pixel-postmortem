@@ -33,7 +33,7 @@ vi.mock('../../public/js/engine/i18n.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   loadDicts: async () => fake.dicts,
 }));
-vi.mock('../../public/js/engine/sprites.js', () => ({ loadSprites: async () => null }));
+vi.mock('../../public/js/engine/sprites.js', () => ({ openSprites: async () => ({ load: async () => true, imageUrl: () => '' }) }));
 vi.mock('../../public/js/game/save.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   browserStorage: () => null,
@@ -42,7 +42,7 @@ vi.mock('../../public/js/game/save.js', async (importOriginal) => ({
 }));
 vi.mock('../../public/js/ui/sheet.js', () => ({ createSheet: () => ({}) }));
 vi.mock('../../public/js/game.js', () => ({ createGame: (/** @type {any} */ opts) => fake.createGame(opts) }));
-vi.mock('../../public/js/ui/title.js', () => ({ createTitle: (/** @type {any} */ opts) => fake.createTitle(opts) }));
+vi.mock('../../public/js/ui/title.js', () => ({ TITLE_SPRITES: [], createTitle: (/** @type {any} */ opts) => fake.createTitle(opts) }));
 vi.mock('../../public/js/ui/console-note.js', () => ({ printGreeting: () => {}, createDebugHandle: () => ({}) }));
 vi.mock('../../public/js/game/features/index.js', () => ({ default: [] }));
 
@@ -80,7 +80,7 @@ beforeEach(() => {
   page.loading.textContent = '…';
   fake.font = Promise.resolve();
   fake.fontWait = Promise.resolve();
-  fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}) });
+  fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}), ready: async () => {} });
   fake.createTitle = () => ({ render: () => {}, show: () => {}, renderNotice: () => {} });
   vi.stubGlobal('document', {
     getElementById: (/** @type {string} */ id) => page[id] ?? null,
@@ -157,7 +157,7 @@ describe('boot：遊戲字型', () => {
     };
     const intro = vi.fn(async () => {});
     const start = vi.fn();
-    fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}), intro, start });
+    fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}), ready: async () => {}, intro, start });
     await boot();
     const tags = await import('../../public/js/engine/render-tags.js');
     expect(tags.ensurePixelFont).toHaveBeenCalled();
@@ -181,7 +181,7 @@ describe('遊戲迴圈停下來（game.onFatal）', () => {
     /** @type {any} */
     let game;
     fake.createGame = () => {
-      game = { ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}) };
+      game = { ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}), ready: async () => {} };
       return game;
     };
     await boot();

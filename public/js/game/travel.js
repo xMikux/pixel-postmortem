@@ -1,6 +1,7 @@
 // @ts-check
 // 換場景（門、地圖）。過場動畫是掛鉤：有功能模組實作 transition 就交給它，沒有就用原本的淡出淡入。
-/** @import { Ctx } from '../../../types/ctx' */
+// 圖是分批載的（engine/sprites.js）：哪個場景要哪些圖在這裡算，進場景前等它們到齊，閒置時先載主線的下一間。
+/** @import { Content, Ctx, Sprites } from '../../../types/ctx' */
 /** @import { TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
 import { $ } from '../engine/dom.js';
@@ -21,8 +22,130 @@ export function arrivalGuarded(arrival, now, pos) {
   return pos[0] === arrival.pos[0] && pos[1] === arrival.pos[1];
 }
 
+/** 等目的地的圖最多等多久。超過就先換過去（不能卡在過場），圖到了畫面自己會補上。 */
+export const SPRITE_WAIT_MS = 12_000;
+/** 等圖超過這麼久才顯示「載入中」（通常閒置時已經先載好，一閃而過的不顯示）。 */
+export const LOADING_NOTE_MS = 400;
+
 /** @param {number} ms */
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** 走訪一份內容裡所有的字串。 @param {unknown} node @param {(text: string) => void} visit */
+function eachString(node, visit) {
+  if (typeof node === 'string') visit(node);
+  else if (Array.isArray(node)) for (const item of node) eachString(item, visit);
+  else if (node && typeof node === 'object') for (const value of Object.values(node)) eachString(value, visit);
+}
+
+/**
+ * 每個場景要等哪些圖，從內容檔算出來（每個來源只列一個鍵，sprites.load 會載整個來源）：
+ * - 合圖：只有一個場景的內容提到它，就只有那個場景要（開發者房間的合圖）；其他的每個場景都要
+ *   （道具、帽子、獎品等，程式與跨場景的資料會用到，場景檔看不出來）。
+ * - 單張圖（房間背景）：提到它的場景才要。
+ * 跟場景同名的資料（content.<場景 id>，例如 content.devroom）算那個場景的內容。
+ * 沒有任何場景提到的單張圖不在這裡：被用到時 sprites 會自己補載。
+ * @param {Content} content @param {Sprites} sprites
+ * @returns {{ common: string[], scenes: Map<string, string[]> }}
+ */
+export function spritePlan(content, sprites) {
+  /** @type {Map<string, { atlas: boolean, name: string, users: Set<string> }>} 來源 → 誰提到它（'' 是不屬於任何場景的資料） */
+  const sources = new Map();
+  /** @type {Map<string, string>} 鍵 → 來源 */
+  const sourceOf = new Map();
+  for (const name of sprites.names()) {
+    const meta = sprites.meta(name);
+    const id = meta?.atlas ?? meta?.file;
+    if (!id) continue;
+    sourceOf.set(name, id);
+    if (!sources.has(id)) sources.set(id, { atlas: Boolean(meta?.atlas), name, users: new Set() });
+  }
+  /** @param {unknown} node @param {string} user */
+  const scan = (node, user) => eachString(node, (text) => {
+    const id = sourceOf.get(text);
+    if (id) sources.get(id)?.users.add(user);
+  });
+  const sceneIds = Object.keys(content.scenes ?? {});
+  for (const [key, value] of Object.entries(content)) {
+    if (key !== 'scenes') scan(value, sceneIds.includes(key) ? key : '');
+  }
+  for (const id of sceneIds) scan(content.scenes[id], id);
+
+  /** @type {string[]} */
+  const common = [];
+  /** @type {Map<string, string[]>} */
+  const scenes = new Map(sceneIds.map((id) => [id, []]));
+  for (const { atlas, name, users } of sources.values()) {
+    const rooms = [...users].filter(Boolean);
+    if (atlas && !(users.size === 1 && rooms.length === 1)) common.push(name);
+    else for (const id of rooms) scenes.get(id)?.push(name);
+  }
+  return { common, scenes };
+}
+
+/** @type {WeakMap<object, ReturnType<typeof spritePlan>>} 一份 sprites 只算一次 */
+const plans = new WeakMap();
+
+/**
+ * 某個場景要用的圖（鍵）。沒有圖庫、或圖庫不是分批載的（測試用的假圖庫）就是空的。
+ * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
+ * @returns {string[]}
+ */
+export function sceneSprites(content, sprites, sceneId) {
+  if (!sprites?.names || !sprites.meta) return [];
+  let plan = plans.get(sprites);
+  if (!plan) {
+    plan = spritePlan(content, sprites);
+    plans.set(sprites, plan);
+  }
+  return [...plan.common, ...(plan.scenes.get(sceneId) ?? [])];
+}
+
+/**
+ * 等某個場景要用的圖載完。已經都載好（或沒有分批載的圖庫）就回傳 null，呼叫端不用等，時序跟圖一次載完時一樣。
+ * 回傳的 Promise 不會 reject：載不到的由 sprites 合成一則警告，那些圖先不畫，
+ * 之後每次被用到（每一幀）隔一段時間會再試，下次進這個場景也會再試。最多等 limit 毫秒。
+ * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
+ * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow：等超過 LOADING_NOTE_MS 時呼叫，回傳的函式在等完時呼叫
+ * @returns {Promise<void> | null}
+ */
+export function loadSceneSprites(content, sprites, sceneId, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
+  const names = sceneSprites(content, sprites, sceneId);
+  if (!names.length || !sprites?.load || sprites.ready?.(names)) return null;
+  let done = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let limitTimer;
+  /** @type {(() => void) | undefined} */
+  let hideNote;
+  const noteTimer = onSlow ? setTimeout(() => { if (!done) hideNote = onSlow(); }, LOADING_NOTE_MS) : undefined;
+  const finish = () => {
+    done = true;
+    clearTimeout(noteTimer);
+    clearTimeout(limitTimer);
+    hideNote?.();
+  };
+  return Promise.race([
+    sprites.load(names),
+    new Promise((resolve) => { limitTimer = setTimeout(resolve, limit); }),
+  ]).then(finish, (error) => {
+    console.error(error);
+    finish();
+  });
+}
+
+/**
+ * 主線的下一間（跟音樂預抓下一首同一個猜法）：章節順序的下一站，不在主線上就看這個場景往前走的門、其他的門。
+ * @param {Content} content @param {string} sceneId
+ * @returns {string | null}
+ */
+export function nextRoom(content, sceneId) {
+  const flow = [content.start?.scene, ...(content.flow ?? []).map((step) => step.room)];
+  const index = flow.indexOf(sceneId);
+  const objects = content.scenes?.[sceneId]?.objects ?? [];
+  const exits = objects.flatMap((obj) => (obj.door?.to ? [obj.door.to] : []));
+  const forward = objects.find((obj) => obj.door?.requires === sceneId)?.door?.to;
+  const rooms = [index >= 0 ? flow[index + 1] : undefined, forward, ...exits];
+  return rooms.find((room) => room && room !== sceneId && content.scenes?.[room]) ?? null;
+}
 
 /**
  * 預設的過場：畫面淡出 → 換場景 → 淡入。
@@ -50,11 +173,47 @@ export function prepareArrival(ctx, sceneId) {
   prepareBackgroundEffectsSoon(scene.bgFx, bg, ctx.layout?.whole === false ? 'pulse' : 'whole');
 }
 
+/** @type {WeakMap<object, string>} 每個遊戲（ctx）已經排過閒置預載的場景 */
+const preloadFor = new WeakMap();
+
+/**
+ * 瀏覽器閒下來時先載主線下一間的圖，走過去就不用等。到了新場景（開始遊戲、換完場景）呼叫一次。
+ * @param {Ctx} ctx
+ */
+export function preloadNextRoom(ctx) {
+  const sprites = ctx.sprites;
+  if (!sprites?.load) return;
+  const from = ctx.game.sceneId;
+  const next = nextRoom(ctx.content, from);
+  if (!next || preloadFor.get(ctx) === from) return;
+  preloadFor.set(ctx, from);
+  const run = () => {
+    preloadFor.delete(ctx);
+    if (ctx.game.sceneId !== from || ctx.sprites !== sprites || !ctx.running) return;
+    void sprites.load(sceneSprites(ctx.content, sprites, next));
+  };
+  if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(run);
+  else setTimeout(run, 750);
+}
+
 /** @param {Ctx} ctx createGame 的 ctx @returns {TravelApi} */
 export function createTravel(ctx) {
   const { game } = ctx;
   /** @type {{ at: number, pos: [number, number] } | null} */
   let arrival = null;
+
+  /** 等圖等得久：提示條顯示「載入中」，等完收掉（還是這一則才收）。 */
+  function showLoading() {
+    const text = ctx.t('ui.loading');
+    const toast = globalThis.document?.getElementById('toast');
+    const show = () => ctx.showToast(text);
+    show();
+    const again = setInterval(show, 2500); // 提示條自己會收起來，還在等就再顯示
+    return () => {
+      clearInterval(again);
+      if (toast && toast.textContent === text) toast.hidden = true;
+    };
+  }
 
   /**
    * 走到另一個場景。過場期間 ctx.busy 為 true（不能走、不能調查）。
@@ -80,6 +239,9 @@ export function createTravel(ctx) {
       }
     };
     try {
+      // 目的地的圖還沒到齊就先等（閒置時通常已經載好）：角色留在原地，等到了才開始過場，不會走進半空的房間
+      const sprites = loadSceneSprites(ctx.content, ctx.sprites, sceneId, { onSlow: showLoading });
+      if (sprites) await sprites;
       prepareArrival(ctx, sceneId);
       /** @type {TransitionInfo} */
       const info = { from, to: sceneId, pos: [...pos], swap };
@@ -96,6 +258,7 @@ export function createTravel(ctx) {
       arrival = at ? { at: performance.now(), pos: [at[0], at[1]] } : null;
       then?.();
       maybeEnterLines();
+      preloadNextRoom(ctx);
     } catch (error) {
       console.error(error);
     }

@@ -154,6 +154,8 @@
     "test/unit/game-loop-errors.test.js",
     "test/unit/save-merge.test.js",
     "test/unit/game-loop-hidden.test.js",
-    "test/unit/registry-dispatch.test.js"
+    "test/unit/registry-dispatch.test.js",
+    "test/unit/sprites-staged.test.js",
+    "test/unit/scene-sprites.test.js"
   ]
 }

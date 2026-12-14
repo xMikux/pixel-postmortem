@@ -1,6 +1,8 @@
 // @ts-check
 // 從 zeabur-rpg 的 public/js/sprites.js 原樣複製，之後加上合圖（atlas）：manifest 的條目有 atlas、frame 時，
 // 從 public/assets/atlas/<名字>.json（TexturePacker／Aseprite 的 JSON Hash）找格子，切成跟原本單張圖一樣大小的 canvas。
+// 圖分批載：openSprites 只讀清單，load(鍵…) 才載那幾個鍵所在的合圖或單張圖；合圖的格子第一次用到才切。
+// 還沒載的圖被用到時回 null（畫面上不畫），並在背景補載；載不到的隔 SPRITE_RETRY_MS 再被用到時重試。
 /**
  * @param {unknown} value @returns {string | undefined}
  */
@@ -17,7 +19,13 @@ function filename(value) {
  * @typedef {FrameRect & { img: any, frames: number }} SpriteFrame
  * @typedef {FrameRect & { img: any, isWalk: boolean, headTop: number }} CharFrame
  * @typedef {{ key: string, isWalk: boolean, hues: Map<number, CharFrame[] | null> }} CharStrip
+ * @typedef {{ get: (name: string) => any, has: (name: string) => boolean }} ImageLookup 已經可以用的圖（Map 也符合）
+ * @typedef {{ load: (names: Iterable<string>) => Promise<boolean>, ready: (names: Iterable<string>) => boolean, pending: () => number,
+ *   onReady: (fn: () => void) => void }} SpriteLoader
  */
+
+/** 載不到的圖：隔這麼久之後又被用到才再試一次（畫面每一幀都會問，不能每一幀重抓）。 */
+export const SPRITE_RETRY_MS = 5000;
 
 /**
  * Parse one manifest.json value: a filename string or an object with optional frame and head position metadata.
@@ -189,14 +197,23 @@ function buildFallbackCharCanvas(hueDeg) {
 /**
  * Build a sprites facade from already-parsed metadata and loaded image objects.
  * @param {Record<string, SpriteMeta>} metas
- * @param {Map<string, any>} images
+ * @param {ImageLookup} images
  * @param {(img: any, hue: number) => any} [makeHueCanvas]
+ * @param {SpriteLoader | null} [loader] 分批載圖時給（openSprites）；圖都已經在 images 裡就不用
  */
-export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueCanvas) {
+export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueCanvas, loader = null) {
   /** @type {Map<string, { base: CharStrip, walk: CharStrip | null }>} */
   const characters = new Map();
   /** @type {Map<string, any>} */
   const charCache = new Map();
+  /** @type {Set<string>} charCache 裡因為圖還沒到而先放替代色塊的鍵 */
+  const placeholders = new Set();
+  // 又有圖載到了：角色對到哪張圖、有沒有走路圖要重新看，先前的替代色塊也丟掉（調好色的畫布留著）
+  loader?.onReady(() => {
+    characters.clear();
+    for (const key of placeholders) charCache.delete(key);
+    placeholders.clear();
+  });
   /** @type {Map<string, string>} */
   const imageUrls = new Map();
   /** @type {Map<string, SpriteFrame[]>} */
@@ -245,6 +262,7 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
     if (!charCache.has(cacheKey)) {
       const source = images.get(key);
       charCache.set(cacheKey, source ? makeHueCanvas(source, normHue) : buildFallbackCharCanvas(normHue));
+      if (!source) placeholders.add(cacheKey);
     }
     const img = charCache.get(cacheKey);
     const meta = metas[key];
@@ -257,6 +275,35 @@ export function createSpritesFromLoaded(metas, images, makeHueCanvas = buildHueC
   }
 
   return {
+    /** 清單裡所有的鍵。 */
+    names() {
+      return Object.keys(metas);
+    },
+
+    /**
+     * 載入這些鍵所在的合圖或單張圖，都到了（或確定載不到）才 resolve；已經載好的不會重抓，上次載不到的會再試一次。
+     * 不會 reject：載不到的合成一則警告，那些圖畫面上不畫。回傳是不是全部載到。
+     * @param {Iterable<string>} names
+     */
+    load(names) {
+      return loader ? loader.load(names) : Promise.resolve(true);
+    },
+
+    /** 這些鍵的圖是不是都載好了（不用等）。 @param {Iterable<string>} names */
+    ready(names) {
+      return loader ? loader.ready(names) : true;
+    },
+
+    /** 全部載入（場景編輯器、產生分享圖用）。 */
+    loadAll() {
+      return loader ? loader.load(Object.keys(metas)) : Promise.resolve(true);
+    },
+
+    /** 正在載的合圖與單張圖有幾個（自動化測試用來等圖到齊）。 */
+    pending() {
+      return loader ? loader.pending() : 0;
+    },
+
     /** @param {string} name */
     image(name) {
       return images.get(name) ?? null;
@@ -420,84 +467,225 @@ function baseDirOf(manifestUrl) {
   return slash >= 0 ? manifestUrl.slice(0, slash + 1) : '';
 }
 
+/** 同時最多幾個請求：教室的 Wi-Fi 與本機的開發伺服器才不會被塞爆。 */
+const MAX_REQUESTS = 12;
+
 /**
- * Fetch manifest.json and preload all listed sprite assets.
+ * 一次最多跑 limit 個的排隊。
+ * @param {number} limit
+ * @returns {<T>(job: () => Promise<T>) => Promise<T>}
+ */
+function limiter(limit) {
+  let running = 0;
+  /** @type {(() => void)[]} */
+  const waiting = [];
+  const next = () => {
+    running -= 1;
+    waiting.shift()?.();
+  };
+  return async (job) => {
+    if (running >= limit) await new Promise((resolve) => { waiting.push(() => resolve(undefined)); });
+    running += 1;
+    try {
+      return await job();
+    } finally {
+      next();
+    }
+  };
+}
+
+const clock = () => globalThis.performance?.now?.() ?? Date.now();
+
+/**
+ * @typedef {{ url: string, atlas: boolean, keys: string[], status: 'idle' | 'loading' | 'ready' | 'failed',
+ *   promise: Promise<boolean> | null, failedAt: number }} Source 一張合圖（JSON 加圖）或一張單張圖
+ */
+
+/**
+ * 分批載圖：記住每個鍵在哪個來源（合圖或單張圖），load(鍵…) 載那些來源。
+ * 合圖載到之後先只記格子，第一次有人要那個鍵才切成 canvas（images.get）。
+ * @param {Record<string, SpriteMeta>} metas
+ * @param {(file: string) => string} urlOf
+ * @param {(message: string) => void} warn
+ */
+function createLoader(metas, urlOf, warn) {
+  /** @type {Map<string, Source>} 鍵 → 來源 */
+  const sourceOf = new Map();
+  /** @type {Map<string, Source>} 網址 → 來源 */
+  const sources = new Map();
+  /** @type {Map<string, any>} 可以直接用的圖：單張圖、切好的格子 */
+  const ready = new Map();
+  /** @type {Map<string, { sheet: any, cells: AtlasCell[] }>} 合圖載到了、還沒切的格子 */
+  const uncut = new Map();
+  /** @type {Set<string>} 已經警告過的網址（重試又失敗不再印） */
+  const reported = new Set();
+  /** @type {(() => void)[]} */
+  const listeners = [];
+  const queue = limiter(MAX_REQUESTS);
+  let loading = 0;
+
+  for (const [key, meta] of Object.entries(metas)) {
+    const url = meta.atlas ? urlOf(meta.atlas) : meta.file ? urlOf(meta.file) : null;
+    if (!url) continue;
+    let source = sources.get(url);
+    if (!source) {
+      source = { url, atlas: Boolean(meta.atlas), keys: [], status: 'idle', promise: null, failedAt: 0 };
+      sources.set(url, source);
+    }
+    source.keys.push(key);
+    sourceOf.set(key, source);
+  }
+
+  /** 合圖裡找不到格子的鍵退回單張圖（舊的清單寫法）。 @param {string} key @param {string[]} failed */
+  async function loadSingle(key, failed) {
+    const file = metas[key].file;
+    if (!file) return;
+    const img = await loadImage(urlOf(file));
+    if (img) ready.set(key, img);
+    else failed.push(urlOf(file));
+  }
+
+  /** @param {Source} source @param {string[]} failed 載不到的網址放這裡 @returns {Promise<boolean>} 這個來源能不能用 */
+  async function fetchSource(source, failed) {
+    if (!source.atlas) {
+      const img = await loadImage(source.url);
+      if (!img) {
+        failed.push(source.url);
+        return false;
+      }
+      for (const key of source.keys) ready.set(key, img);
+      return true;
+    }
+    /** @type {AtlasData | null} */
+    const data = await fetch(source.url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!data) failed.push(source.url);
+    const sheetUrl = data?.meta?.image ? `${baseDirOf(source.url)}${data.meta.image}` : null;
+    const sheet = sheetUrl ? await loadImage(sheetUrl) : null;
+    if (sheetUrl && !sheet) failed.push(sheetUrl);
+    for (const key of source.keys) {
+      const meta = metas[key];
+      const cells = sheet ? atlasCells(data, meta.frame ?? key, meta.frames) : null;
+      if (cells) uncut.set(key, { sheet, cells });
+      else if (!ready.has(key)) await loadSingle(key, failed);
+    }
+    return Boolean(sheet);
+  }
+
+  /** @param {Source} source @param {string[]} failed */
+  function start(source, failed) {
+    if (source.status === 'loading' && source.promise) return source.promise;
+    source.status = 'loading';
+    loading += 1;
+    source.promise = queue(() => fetchSource(source, failed)).catch((error) => {
+      failed.push(`${source.url}（${String(error)}）`);
+      return false;
+    }).then((ok) => {
+      loading -= 1;
+      source.status = ok ? 'ready' : 'failed';
+      source.failedAt = clock();
+      source.promise = null;
+      if (ok) for (const fn of listeners) fn();
+      return ok;
+    });
+    return source.promise;
+  }
+
+  /** 載不到的網址合成一則警告；同一個網址只印一次。 @param {string[]} failed */
+  function report(failed) {
+    const fresh = failed.filter((url) => !reported.has(url));
+    for (const url of fresh) reported.add(url);
+    if (fresh.length) warn(`[sprites] 有 ${fresh.length} 個檔載不到（畫面上不畫這些圖）：${fresh.join('、')}`);
+  }
+
+  /** @param {Iterable<string>} names */
+  function load(names) {
+    /** @type {string[]} */
+    const failed = [];
+    /** @type {Set<Promise<boolean>>} */
+    const jobs = new Set();
+    for (const name of names) {
+      const source = sourceOf.get(name);
+      if (source && source.status !== 'ready') jobs.add(start(source, failed));
+    }
+    if (!jobs.size) return Promise.resolve(true);
+    return Promise.all(jobs).then((results) => {
+      report(failed);
+      return results.every(Boolean);
+    });
+  }
+
+  /** @param {Iterable<string>} names */
+  function allReady(names) {
+    for (const name of names) {
+      const source = sourceOf.get(name);
+      if (source && source.status !== 'ready') return false;
+    }
+    return true;
+  }
+
+  /** @type {ImageLookup} */
+  const images = {
+    get(name) {
+      const image = ready.get(name);
+      if (image) return image;
+      const cell = uncut.get(name);
+      if (cell) {
+        const canvas = drawCells(cell.sheet, cell.cells);
+        ready.set(name, canvas);
+        uncut.delete(name);
+        return canvas;
+      }
+      // 還沒載（或載不到、過了重試間隔）就被用到：這一次先沒有圖，背景補載，到了下一次就有
+      const source = sourceOf.get(name);
+      if (source && (source.status === 'idle' || (source.status === 'failed' && clock() - source.failedAt >= SPRITE_RETRY_MS))) void load([name]);
+      return undefined;
+    },
+    has: (name) => ready.has(name) || uncut.has(name),
+  };
+
+  /** @type {SpriteLoader} */
+  const loader = { load, ready: allReady, pending: () => loading, onReady: (fn) => { listeners.push(fn); } };
+  return { images, loader };
+}
+
+/**
+ * 讀圖檔清單，建好 sprites，但圖先不載：之後用 `sprites.load(鍵…)` 分批載，或 `sprites.loadAll()`。
  * Supports both string filenames and `{ file, frames, fps }` animated strip entries.
- * Entries with `atlas` load once per atlas (JSON + one PNG) and are cut back into per-sprite canvases;
+ * Entries with `atlas` load once per atlas (JSON + one PNG) and are cut back into per-sprite canvases on first use;
  * legacy entries can still fall back to a single `file`.
+ * @param {string} [manifestUrl] 清單的網址，圖的相對路徑照它的資料夾算
+ * @param {(message: string) => void} [warn]
+ * @param {unknown} [manifest] 清單內容已經在手上（發行版建置時放進程式）就給，不再下載
+ */
+export async function openSprites(manifestUrl = '/assets/manifest.json', warn = (message) => console.warn(message), manifest = undefined) {
+  let raw = manifest;
+  if (raw === undefined) {
+    const res = await fetch(manifestUrl);
+    if (!res.ok) {
+      throw new Error(`Failed to load manifest: ${manifestUrl} (${res.status})`);
+    }
+    raw = await res.json();
+  }
+  const baseDir = baseDirOf(manifestUrl);
+  /** @type {Record<string, SpriteMeta>} */
+  const metas = {};
+  for (const [key, value] of Object.entries(raw ?? {})) {
+    const meta = parseManifestEntry(value);
+    if (meta) metas[key] = meta;
+  }
+  const { images, loader } = createLoader(metas, (file) => (file.startsWith('/') ? file : `${baseDir}${file}`), warn);
+  return createSpritesFromLoaded(metas, images, buildHueCanvas, loader);
+}
+
+/**
+ * Fetch manifest.json and preload all listed sprite assets (the scene editor and the share-image script want everything).
  * Uses bounded concurrency so classroom Wi-Fi and local dev servers are not flooded.
  * 載不到的圖與合圖資料（重試過還是失敗）全部載完後合成一則訊息交給 warn，不一個檔一則；那些圖畫面上就不畫。
  * @param {string} [manifestUrl]
  * @param {(message: string) => void} [warn]
  */
 export async function loadSprites(manifestUrl = '/assets/manifest.json', warn = (message) => console.warn(message)) {
-  const res = await fetch(manifestUrl);
-  if (!res.ok) {
-    throw new Error(`Failed to load manifest: ${manifestUrl} (${res.status})`);
-  }
-  const raw = await res.json();
-  const baseDir = baseDirOf(manifestUrl);
-  /** @param {string} file */
-  const urlOf = (file) => (file.startsWith('/') ? file : `${baseDir}${file}`);
-
-  /** @type {Record<string, SpriteMeta>} */
-  const metas = {};
-  /** @type {Map<string, any>} */
-  const images = new Map();
-  /** @type {Map<string, string[]>} atlas JSON 網址 → 用到它的鍵 */
-  const atlases = new Map();
-  /** @type {(() => Promise<void>)[]} */
-  const queue = [];
-  /** @type {string[]} 載不到的網址 */
-  const failed = [];
-
-  /** @param {string} key */
-  const loadSingle = async (key) => {
-    const file = metas[key].file;
-    if (!file) return;
-    const img = await loadImage(urlOf(file));
-    if (img) images.set(key, img);
-    else failed.push(urlOf(file));
-  };
-
-  for (const [key, value] of Object.entries(raw ?? {})) {
-    const meta = parseManifestEntry(value);
-    if (!meta) continue;
-    metas[key] = meta;
-    if (meta.atlas) {
-      const url = urlOf(meta.atlas);
-      atlases.set(url, [...(atlases.get(url) ?? []), key]);
-    } else {
-      queue.push(() => loadSingle(key));
-    }
-  }
-  for (const [url, keys] of atlases) {
-    queue.unshift(async () => {
-      /** @type {AtlasData | null} */
-      const data = await fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (!data) failed.push(url);
-      const sheetUrl = data?.meta?.image ? `${baseDirOf(url)}${data.meta.image}` : null;
-      const sheet = sheetUrl ? await loadImage(sheetUrl) : null;
-      if (sheetUrl && !sheet) failed.push(sheetUrl);
-      for (const key of keys) {
-        const meta = metas[key];
-        const cells = sheet ? atlasCells(data, meta.frame ?? key, meta.frames) : null;
-        if (cells) images.set(key, drawCells(sheet, cells));
-        else await loadSingle(key);
-      }
-    });
-  }
-
-  let cursor = 0;
-  const concurrency = Math.min(12, Math.max(1, queue.length));
-  async function worker() {
-    while (cursor < queue.length) {
-      const idx = cursor++;
-      await queue[idx]();
-    }
-  }
-
-  await Promise.all(Array.from({ length: concurrency }, worker));
-  if (failed.length) warn(`[sprites] 有 ${failed.length} 個檔載不到（畫面上不畫這些圖）：${failed.join('、')}`);
-  return createSpritesFromLoaded(metas, images);
+  const sprites = await openSprites(manifestUrl, warn);
+  await sprites.loadAll();
+  return sprites;
 }

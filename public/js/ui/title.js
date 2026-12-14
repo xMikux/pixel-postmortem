@@ -9,6 +9,9 @@ import { renderFeedbackLink } from '../game/feedback-link.js';
 import { clearHudMessages } from './hud.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
+/** 標題畫面要的圖（manifest 的鍵）：每個角色的小圖，加上證據卡圖示（main.js 設成 CSS 變數）。開機只載它們所在的合圖。 */
+export const TITLE_SPRITES = [...KINDS.map((kind) => `char-${kind}`), `char-${DRAGON_KIND}`, 'icon-evidence'];
+
 /**
  * 角色格（radiogroup）的方向鍵：回傳下一個要選的索引；不是方向鍵、Home、End 就回傳 null。
  * 左、上往前，右、下往後，頭尾相接。

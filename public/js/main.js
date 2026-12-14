@@ -5,12 +5,12 @@
 import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js';
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
 import { contentFetcher } from './game/content-bundle.js';
-import { loadSprites } from './engine/sprites.js';
+import { openSprites } from './engine/sprites.js';
 import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
 import { ensurePixelFont, waitPixelFont } from './engine/render-tags.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
-import { createTitle } from './ui/title.js';
+import { createTitle, TITLE_SPRITES } from './ui/title.js';
 import { createDebugHandle, printGreeting } from './ui/console-note.js';
 import { $ } from './engine/dom.js';
 import features from './game/features/index.js';
@@ -32,10 +32,26 @@ function showBootError(message = '遊戲載入失敗，請重新整理。The gam
   $('loading').replaceChildren(`⚠ ${message} `, retry);
 }
 
+/**
+ * 圖檔清單與標題畫面要的圖（選角色的小圖、證據卡圖示所在的兩張合圖）。其他的圖進遊戲、進場景時才載（game/travel.js）。
+ * 清單載不到：沒有圖也照樣能玩（只畫字與色塊），原因印一次；個別圖載不到由 sprites 合成一則警告。
+ */
+function loadTitleSprites() {
+  return openSprites('/assets/manifest.json').then(async (sprites) => {
+    await sprites.load(TITLE_SPRITES);
+    return sprites;
+  }).catch((error) => {
+    console.warn('[sprites] 圖檔清單載不到，沒有圖照樣玩', error);
+    return null;
+  });
+}
+
 async function boot() {
   // 完整字型不在 HTML 預先載入（那裡只預載標題用的小字型），開機一開始就開始下載，跟內容檔同時進行。
   // 標題畫面不等它（標題用 1.4 KB 的標題字型，按鈕的字先用系統字，字型到了自己換上）；進遊戲時才等，最多 2 秒。
   void ensurePixelFont();
+  // 標題要的圖也是一開機就開始下載，不等內容檔。
+  const spritesPromise = loadTitleSprites();
   const storage = browserStorage();
   /** @type {Awaited<ReturnType<typeof assembleContent>>} */
   let content;
@@ -73,11 +89,6 @@ async function boot() {
   });
 
   $('loading').textContent = i18n.t('ui.loading');
-  // 圖檔清單載不到：沒有圖也照樣能玩（只畫字與色塊），原因印一次；個別圖載不到由 loadSprites 合成一則警告
-  const spritesPromise = loadSprites('/assets/manifest.json').catch((error) => {
-    console.warn('[sprites] 圖檔清單載不到，沒有圖照樣玩', error);
-    return null;
-  });
   void spritesPromise.then((sprites) => {
     const icon = sprites?.imageUrl('icon-evidence');
     if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);
@@ -100,8 +111,10 @@ async function boot() {
     }
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
-    // 畫布上的字要用俐方體量：跟 sprite 一起等，字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）
-    const [sprites] = await Promise.all([spritesPromise, waitPixelFont()]);
+    // 開場與第一個場景的圖這時才載（標題畫面只載了選角色用的）。畫布上的字要用俐方體量：跟圖一起等，
+    // 字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）
+    const sprites = await spritesPromise;
+    await Promise.all([game.ready(sprites, store.get()), waitPixelFont()]);
     $('loading').textContent = '';
     $('title').hidden = true;
     const app = $('app');
@@ -129,6 +142,13 @@ async function boot() {
   $('loading').textContent = '';
   title.render();
   game.ctx.markTitleReady?.();
+  // 標題畫面出來、瀏覽器閒下來之後，先載進遊戲要用的圖（存檔所在的場景），按「開始」就不用再等
+  const preload = () => {
+    if ($('title').hidden) return;
+    void spritesPromise.then((sprites) => { if (!$('title').hidden) return game.ready(sprites, store.get()); });
+  };
+  if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(preload);
+  else setTimeout(preload, 750);
   // 自動化測試與除錯用：唯讀地看目前狀態
   /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis)).pixelRpg = createDebugHandle(() => game.snapshot());
 }
