@@ -9,7 +9,7 @@
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
-import { drawChip, measureTag, viewProjector } from '../../engine/render.js';
+import { measureTag, viewProjector } from '../../engine/render.js';
 import { COLORS } from '../../engine/palette.js';
 import { roomSolved } from '../progress.js';
 import { unlock } from './achievements.js';
@@ -250,17 +250,29 @@ export const WALL_W = 64;
 export const BUILT_BOX = 46;
 
 /**
- * 照字牌的量法（measureTag）算寬，回傳夾在畫布裡的中心 x；物件的範圍 [left, right]（畫布像素）整個在畫面外時回傳 null。
+ * 按量好的字牌寬度回傳夾在畫布裡的中心 x；物件的範圍 [left, right]（畫布像素）整個在畫面外時回傳 null。
  * 沒給範圍就用字牌本身沒夾之前的寬度。
- * @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} px @param {number} s
+ * @param {CanvasRenderingContext2D} g @param {number} w @param {number} cx @param {number} s
  * @param {[number, number]} [span]
  * @returns {number | null}
  */
-function chipX(g, text, cx, px, s, span) {
-  const w = measureTag(g, text, px, s).w;
+function chipX(g, w, cx, s, span) {
   const [left, right] = span ?? [cx - w / 2, cx + w / 2];
   if (!onScreen(left, right, g.canvas.width)) return null;
   return clampChipX(cx, w, g.canvas.width, Math.max(1, Math.round(s)));
+}
+
+/** 框與字各自按原中心取整；measureTag 已設好字型。
+ * @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} cy
+ * @param {{ w: number, h: number }} size @param {{ bg: string, fg: string }} colors
+ */
+function drawChip(g, text, cx, cy, { w, h }, { bg, fg }) {
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = bg;
+  g.fillRect(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
+  g.fillStyle = fg;
+  g.fillText(text, Math.round(cx), Math.round(cy));
 }
 
 // ── 接上遊戲 ──
@@ -648,8 +660,9 @@ export default defineFeature({
         g.strokeRect(Math.round(p.x(obj.x - BUILT_BOX / 2)), Math.round(p.y(obj.y + 3 - BUILT_BOX)), Math.round(BUILT_BOX * p.s), Math.round(BUILT_BOX * p.s));
         g.restore();
         const tag = ctx.t('defense.builtTag');
-        const cx = chipX(g, tag, p.x(obj.x), px, p.s, [p.x(obj.x - BUILT_BOX / 2), p.x(obj.x + BUILT_BOX / 2)]);
-        if (cx !== null) drawChip(g, tag, cx, p.y(obj.y - 48), px, p.s, { bg: '#a7f070', fg: '#1a1c2c' });
+        const size = measureTag(g, tag, px, p.s);
+        const cx = chipX(g, size.w, p.x(obj.x), p.s, [p.x(obj.x - BUILT_BOX / 2), p.x(obj.x + BUILT_BOX / 2)]);
+        if (cx !== null) drawChip(g, tag, cx, p.y(obj.y - 48), size, { bg: COLORS.lime, fg: COLORS.ink });
       }
       if (obj.unfinished) drawWallPlate(ctx, g, p, obj, px);
     }
@@ -657,12 +670,13 @@ export default defineFeature({
     const f = runFrame(run.line, view.now - run.t0);
     for (const stamp of f.stamps) {
       const tag = ctx.t(`defense.stamp.${stamp.effect}`);
-      const cx = chipX(g, tag, p.x(stamp.x), px, p.s);
+      const size = measureTag(g, tag, px, p.s);
+      const cx = chipX(g, size.w, p.x(stamp.x), p.s);
       if (cx === null) continue;
       const [bg, fg] = STAMP_COLORS[stamp.effect] ?? STAMP_COLORS.none;
       g.save();
       g.globalAlpha = stamp.lane === f.lane ? 1 : 0.45;
-      drawChip(g, tag, cx, p.y(stamp.y - 34), px, p.s, { bg, fg });
+      drawChip(g, tag, cx, p.y(stamp.y - 34), size, { bg, fg });
       g.restore();
     }
     const fr = shadowFrame(ctx.sprites, Boolean(view.reduced), view.now);

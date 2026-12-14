@@ -1,6 +1,6 @@
 // 字牌（engine/render.js 的 measureTag、tagBox、paintTag、drawChip）：根因的台座編號、「可以避免」，
 // 防守的「已蓋」、牆的磚數牌，以及核心的標籤，共用同一份字型與量法，各自的定位照舊。
-// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，所有呼叫的雜湊要跟共用之前一樣
+// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，以雜湊固定繪製呼叫
 // （防守的字牌在物件整個出了畫面時不畫，手機那兩組因此少了幾塊）。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -106,16 +106,18 @@ describe('字牌', () => {
         out[`${lang} ${w}`] = { causes: a.log, defense: b.log };
       }
     }
-    // 手機的兩組（390 寬、鏡頭在 0 與 445）：物件整個在畫面外時不畫它的字牌，其餘呼叫跟原本一樣；電腦版三組完全一樣
-    expect(sha(out)).toBe('91ce07a818e5fada124c4c2409508d1917f1696fe2b452ef9b46516e2ee0dc71');
+    // 防守只設一次字型。手機的兩組（390 寬、鏡頭在 0 與 445）仍略過整個在畫面外的字牌。
+    expect(sha(out)).toBe('6c3031dde407989f48dfafe1a86d99c02159bfe95d7afb8ed97b498b6cd3a3cb');
   });
 
-  it('防守不再 import 根因模組；兩邊都從引擎拿字牌', () => {
+  it('根因與防守沿用引擎的字牌量法', () => {
     const read = (/** @type {string} */ file) => readFileSync(new URL(`../../public/js/game/features/${file}`, import.meta.url), 'utf8');
-    expect(read('defense.js')).not.toMatch(/from '\.\/causes\.js'/);
-    for (const file of ['defense.js', 'causes.js']) {
-      expect(read(file), file).toMatch(/import \{[^}]*drawChip[^}]*\} from '\.\.\/\.\.\/engine\/render\.js'/);
-      expect(read(file), file).not.toMatch(/Cubic 11/);
-    }
+    const defenseSource = read('defense.js');
+    const causesSource = read('causes.js');
+    expect(defenseSource).not.toMatch(/from '\.\/causes\.js'/);
+    expect(defenseSource).toMatch(/import \{[^}]*measureTag[^}]*\} from '\.\.\/\.\.\/engine\/render\.js'/);
+    expect(causesSource).toMatch(/import \{[^}]*drawChip[^}]*\} from '\.\.\/\.\.\/engine\/render\.js'/);
+    expect(defenseSource).not.toMatch(/Cubic 11/);
+    expect(causesSource).not.toMatch(/Cubic 11/);
   });
 });
