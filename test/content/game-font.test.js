@@ -57,12 +57,25 @@ describe('俐方體分兩段', () => {
     expect([...game].filter((cp) => !wanted.has(cp)).map((cp) => String.fromCodePoint(cp)).join(''), RERUN).toBe('');
   });
 
-  it(`tokens.css 先宣告 Cubic_11-other（U+0-1F,U+7F-10FFFF），再宣告 Cubic_11-game 的精確範圍：不一樣就${RERUN}`, () => {
+  it(`tokens.css 先宣告 Cubic_11-other（U+0-1F,U+7F-10FFFF 扣掉遊戲用到、字型沒有的字），再宣告 Cubic_11-game 的精確範圍：不一樣就${RERUN}`, () => {
     expect(tokens.indexOf('/fonts/Cubic_11-other.woff2')).toBeGreaterThan(-1);
     expect(tokens.indexOf('/fonts/Cubic_11-other.woff2')).toBeLessThan(tokens.indexOf('/fonts/Cubic_11-game.woff2'));
     const gameRange = unicodeRange('game');
     const otherRange = unicodeRange('other');
-    expect(otherRange).toEqual([[0x0, 0x1f], [0x7f, 0x10ffff]]);
+    // 遊戲用到、完整字型也沒有的字（▶、🔒 這類符號）：不能在其他那段的範圍，不然畫面上一出現就白白下載 Cubic_11-other.woff2
+    const absent = [...new Set(used.map(code))].filter((cp) => cp >= 0x7f && !full.has(cp)).sort((a, b) => a - b);
+    expect(absent.length).toBeGreaterThan(0);
+    /** @type {[number, number][]} */
+    const expected = [[0x0, 0x1f]];
+    let start = 0x7f;
+    for (const cp of absent) {
+      if (cp > start) expected.push([start, cp - 1]);
+      start = cp + 1;
+    }
+    expected.push([start, 0x10ffff]);
+    expect(otherRange).toEqual(expected);
+    for (const cp of absent) expect(covers(otherRange, cp), `U+${cp.toString(16)} 不能在其他那段的範圍`).toBe(false);
+    for (const ch of ['▶', '▸', '▾', '◀', '✓', '⚠', '🔒']) expect(absent, ch).toContain(code(ch));
     for (const cp of game) {
       expect(covers(gameRange, cp), `U+${cp.toString(16)} 要在遊戲那段的範圍`).toBe(true);
     }

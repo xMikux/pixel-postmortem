@@ -25,6 +25,8 @@ other = sorted(cmap - used)
 # 依字元碼排列「字型有的字」與「遊戲用到的字」，連續屬於同一段的併成一個範圍（中間沒人用的字元碼一起包進去）。
 # 遊戲用到、字型卻沒有的字（例如 ▶）歸遊戲那段；Cubic_11-other.woff2 宣告在前面，用非可列印 ASCII 的寬範圍，
 # 同字族由後往前比對時會先命中 Cubic_11-game.woff2，不必在 CSS 裡列出十幾 KB 的補集。
+# 但遊戲那段找不到這些字時，瀏覽器會退回前一個宣告、下載 Cubic_11-other.woff2 再找一次（打開地圖看到 🔒 就多抓 324 KB），
+# 所以寬範圍要扣掉這些字元碼（只有十來個），讓它們直接退回系統字。
 def ranges(points, label):
     out = []
     for cp in points:
@@ -37,7 +39,16 @@ def ranges(points, label):
 
 runs = ranges(sorted(cmap | used), lambda cp: cp in used)
 game_range = ','.join(f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}' for m, a, b in runs if m)
-other_range = 'U+0-1F,U+7F-10FFFF'
+absent = sorted(cp for cp in used - cmap if cp >= 0x7F)
+def span(a, b):
+    return f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}'
+other_parts, start = ['U+0-1F'], 0x7F
+for cp in absent:
+    if cp > start:
+        other_parts.append(span(start, cp - 1))
+    start = cp + 1
+other_parts.append(span(start, 0x10FFFF))
+other_range = ','.join(other_parts)
 
 for name, points in (('game', game), ('other', other)):
     subprocess.run([f'{work}/bin/pyftsubset', f'{fonts}/Cubic_11.woff2',
@@ -55,6 +66,6 @@ for name, value in (('other', other_range), ('game', game_range)):
 if text.index('Cubic_11-other.woff2') > text.index('Cubic_11-game.woff2'):
     sys.exit('tokens.css 裡 Cubic_11-other.woff2 要宣告在 Cubic_11-game.woff2 前面')
 open(path, 'w', encoding='utf8').write(text)
-print(f'Cubic_11-game.woff2：{len(game)} 字；Cubic_11-other.woff2：{len(other)} 字')
+print(f'Cubic_11-game.woff2：{len(game)} 字；Cubic_11-other.woff2：{len(other)} 字；遊戲用到、字型沒有的 {len(absent)} 個字退回系統字')
 PY
 ls -l "$ROOT/public/fonts"/Cubic_11-game.woff2 "$ROOT/public/fonts"/Cubic_11-other.woff2

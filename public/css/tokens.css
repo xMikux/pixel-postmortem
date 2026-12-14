@@ -1,12 +1,13 @@
 /* 設計代幣：三個頁面共用。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
 /* 俐方體分兩段（scripts/game-font.sh 產生，unicode-range 也由它寫入）：
    同一個字族的 @font-face 由後往前比對，先宣告 Cubic_11-other.woff2 涵蓋非可列印 ASCII 的範圍，
-   再宣告 Cubic_11-game.woff2 的精確範圍；後宣告者優先，開機只下載遊戲用字，畫面上出現其他字（例如暱稱）才下載 Cubic_11-other.woff2。 */
+   再宣告 Cubic_11-game.woff2 的精確範圍；後宣告者優先，開機只下載遊戲用字，畫面上出現其他字（例如暱稱）才下載 Cubic_11-other.woff2。
+   遊戲用到、兩段字型都沒有的符號（▶、✓、🔒 等）從 Cubic_11-other.woff2 的範圍扣掉，直接用系統字，不為了它們下載那一段。 */
 @font-face {
   font-family: "Cubic 11";
   src: url("/fonts/Cubic_11-other.woff2") format("woff2");
   font-display: swap;
-  unicode-range: U+0-1F,U+7F-10FFFF;
+  unicode-range: U+0-1F,U+7F-2590,U+2594-25B5,U+25B7,U+25B9-25BD,U+25BF,U+25C1-269F,U+26A1-2712,U+2714-9FFE,U+A000-1F511,U+1F513-10FFFF;
 }
 @font-face {
   font-family: "Cubic 11";
