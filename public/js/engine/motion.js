@@ -310,9 +310,6 @@ const inside = (x, y, reach, { camX, camY, viewW, viewH }) =>
 const fade = (t) => Math.min(1, Math.sin(Math.PI * t) * 3);
 const RECT = 0, CIRCLE = 1, ELLIPSE = 2, LINE = 3, ZIGZAG = 4;
 
-/** 一顆粒子畫出來的樣子：中心的世界座標 x、寬高（世界 px）、旋轉、形狀、透明度、顏色、大小、拖尾每一節往下幾 px。
- * @typedef {{ x: number, y: number, w: number, h: number, rot: number, shape: number, alpha: number, color: string, size: number, trailDy: number }} AmbientParticle */
-
 /**
  * Fill one ellipse centred on world point (x, y); w/h are world pixels.
  * @param {CanvasRenderingContext2D} ctx @param {AmbientView} view
@@ -326,137 +323,129 @@ function paintEllipse(ctx, { wx, wy, scale }, x, y, w, h, rot) {
 }
 
 /**
- * Paint particle p's shape with its centre at world point (p.x, y); y differs from p.y for trail segments.
- * Always exactly one paint call.
- * @param {CanvasRenderingContext2D} ctx @param {AmbientView} view @param {AmbientParticle} p @param {number} y
+ * Paint one non-ellipse particle shape (rect, line, or zigzag) at world point (x, y).
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientView} view
+ * @param {number} shape @param {number} x @param {number} y @param {number} w @param {number} h
  */
-function paint(ctx, view, p, y) {
-  const { x, w, h, shape } = p;
-  if (shape === CIRCLE || shape === ELLIPSE) {
-    paintEllipse(ctx, view, x, y, w, h, p.rot);
-    return;
-  }
-  const { wx, wy, scale } = view;
+function paintFlat(ctx, { wx, wy, scale }, shape, x, y, w, h) {
   const px = Math.round(wx(x)), py = Math.round(wy(y));
   if (shape === RECT) {
     const pw = Math.max(1, Math.round(w * scale)), ph = Math.max(1, Math.round(h * scale));
     ctx.fillRect(px - (pw >> 1), py - (ph >> 1), pw, ph);
-  } else {
-    ctx.lineWidth = Math.max(1, Math.round(scale / 2));
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    if (shape === LINE) {
-      ctx.lineTo(Math.round(wx(x + w)), Math.round(wy(y - h)));
-    } else {
-      ctx.lineTo(Math.round(wx(x + w * 0.6)), Math.round(wy(y + h * 0.35)));
-      ctx.lineTo(Math.round(wx(x - w * 0.1)), Math.round(wy(y + h * 0.65)));
-      ctx.lineTo(Math.round(wx(x + w * 0.5)), Math.round(wy(y + h)));
-    }
-    ctx.stroke();
+    return;
   }
+  ctx.lineWidth = Math.max(1, Math.round(scale / 2));
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  if (shape === LINE) {
+    ctx.lineTo(Math.round(wx(x + w)), Math.round(wy(y - h)));
+  } else {
+    ctx.lineTo(Math.round(wx(x + w * 0.6)), Math.round(wy(y + h * 0.35)));
+    ctx.lineTo(Math.round(wx(x - w * 0.1)), Math.round(wy(y + h * 0.65)));
+    ctx.lineTo(Math.round(wx(x + w * 0.5)), Math.round(wy(y + h)));
+  }
+  ctx.stroke();
 }
+
+/** @param {string} kind */
+const isRisingKind = (kind) => kind === 'motes' || kind === 'bits' || kind === 'embers' || kind === 'patch';
+/** @param {string} kind */
+const risingShape = (kind) => (kind === 'motes' || kind === 'patch' ? CIRCLE : RECT);
+/** @param {string} kind */
+const isFallingKind = (kind) =>
+  kind === 'paper' || kind === 'petals' || kind === 'shards' || kind === 'confetti' || kind === 'rain';
+/** @param {string} kind */
+const fallingShape = (kind) => (kind === 'petals' ? ELLIPSE : kind === 'rain' ? LINE : RECT);
+/** @param {string} kind @param {number} t @param {number} r4 */
+const fallingRot = (kind, t, r4) => (kind === 'petals' ? t * TAU * 2 + r4 * TAU : 0);
 
 /** @param {string} kind @param {number} size @param {number} t @param {number} r4 @param {number} drift @param {number} H */
-function fallingShape(kind, size, t, r4, drift, H) {
-  let w = size, h = size, shape = RECT, rot = 0;
-  if (kind === 'paper') {
-    w = size * (0.3 + 0.7 * Math.abs(Math.cos(t * TAU * 3 + r4 * TAU)));
-    h = size * 0.6;
-  } else if (kind === 'petals') {
-    shape = ELLIPSE;
-    h = size / 2;
-    rot = t * TAU * 2 + r4 * TAU;
-  } else if (kind === 'confetti') {
-    h = size * 2;
-  } else if (kind === 'rain') {
-    shape = LINE;
-    w = drift / (H * 1.08) * -size;
-    h = size;
-  }
-  return { w, h, shape, rot };
+function fallingW(kind, size, t, r4, drift, H) {
+  if (kind === 'paper') return size * (0.3 + 0.7 * Math.abs(Math.cos(t * TAU * 3 + r4 * TAU)));
+  if (kind === 'rain') return drift / (H * 1.08) * -size;
+  return size;
 }
 
-/** @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {AmbientView} view @param {AmbientParticle} p */
-function paintParticle(ctx, L, view, p) {
-  const { x, y, alpha, color, size, trailDy } = p;
+/** @param {string} kind @param {number} size */
+function fallingH(kind, size) {
+  if (kind === 'paper') return size * 0.6;
+  if (kind === 'petals') return size / 2;
+  if (kind === 'confetti') return size * 2;
+  return size;
+}
+
+/** @param {AmbientLayer} L */
+const swayOf = (L) => L.sway ?? 0;
+/** @param {AmbientLayer} L */
+const driftOf = (L) => L.drift ?? 0;
+
+/** @param {AmbientLayer} L @param {number} H @param {number} r */
+function bandY(L, H, r) {
+  const band0 = L.band?.[0] ?? 0, band1 = L.band?.[1] ?? 1;
+  return H * (band0 + r * (band1 - band0));
+}
+
+/** @param {AmbientLayer} L @param {number} H @param {number} r4 @param {number} t */
+const steamY = (L, H, r4, t) => bandY(L, H, r4) - t * (L.rise ?? 0);
+/** @param {AmbientLayer} L @param {number} size */
+const fogH = (L, size) => size * (L.flat ?? 0.25);
+
+/** @param {number} W @param {number} size @param {number} r0 @param {number} r3 @param {number} now @param {number} period */
+function fogX(W, size, r0, r3, now, period) {
+  const span = W + size * 2;
+  const dir = r0 < 0.5 ? -1 : 1;
+  return ((r3 * span + dir * now * W / period) % span + span) % span - size;
+}
+
+/** @param {AmbientLayer} L @param {number} cycle */
+const sparkPhase = (L, cycle) => (cycle - Math.floor(cycle)) / (L.on ?? 0.15);
+/** @param {AmbientLayer} L @param {number} at @param {number} i @param {number} size @param {boolean} zig */
+const sparkW = (L, at, i, size, zig) => (zig ? size * (rand(at, i, 9) < 0.5 ? -0.8 : 0.8) : L.dot ?? 2);
+/** @param {AmbientLayer} L @param {number} size @param {boolean} zig */
+const sparkH = (L, size, zig) => (zig ? size : L.dot ?? 2);
+/** @param {string} kind @param {number} alpha @param {number} t */
+const fallingAlpha = (kind, alpha, t) => (kind === 'rain' ? alpha : alpha * fade(t));
+/** @param {AmbientLayer} L @param {AmbientView} view */
+const trailSteps = (L, view) => (view.phone ? 0 : L.trail ?? 0);
+
+/** @param {CanvasRenderingContext2D} ctx @param {string} color @param {number} shape */
+function setParticleColor(ctx, color, shape) {
   ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  let draws = 0;
-  if (!view.phone && L.glow) {
-    ctx.globalAlpha = alpha * 0.2;
-    paintEllipse(ctx, view, x, y, size * L.glow, size * L.glow, 0);
+  if (shape === LINE || shape === ZIGZAG) ctx.strokeStyle = color;
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {AmbientView} view
+ * @param {number} size @param {number} alpha @param {number} x @param {number} y */
+function paintGlow(ctx, L, view, size, alpha, x, y) {
+  if (view.phone || !L.glow) return 0;
+  ctx.globalAlpha = alpha * 0.2;
+  paintEllipse(ctx, view, x, y, size * L.glow, size * L.glow, 0);
+  return 1;
+}
+
+/**
+ * @param {CanvasRenderingContext2D} ctx @param {AmbientLayer} L @param {number} seed
+ * @param {number} i @param {number} now @param {AmbientView} view
+ */
+function drawSpark(ctx, L, seed, i, now, view) {
+  const W = view.world.w, H = view.world.h;
+  const r0 = rand(seed, i, 0), period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]);
+  const cycle = now / period + r0, u = sparkPhase(L, cycle);
+  if (u >= 1) return 0;
+  const size = L.size[0] + rand(seed, i, 2) * (L.size[1] - L.size[0]);
+  const at = seed ^ Math.imul(Math.floor(cycle) | 0, 0x5bd1e995), zig = rand(at, i, 8) < 0.6;
+  const x = rand(at, i, 6) * W, y = bandY(L, H, rand(at, i, 7));
+  const alpha = L.alpha * (1 - u), shape = zig ? ZIGZAG : RECT;
+  const w = sparkW(L, at, i, size, zig), h = sparkH(L, size, zig);
+  if (alpha < 0.03 || !inside(x, y, Math.abs(w) + h, view)) return 0;
+  setParticleColor(ctx, L.colors[Math.floor(rand(seed, i, 5) * L.colors.length)], shape);
+  let draws = paintGlow(ctx, L, view, size, alpha, x, y);
+  for (let k = trailSteps(L, view); k >= 0; k--) {
+    ctx.globalAlpha = k ? alpha * 0.4 / (k + 1) : alpha;
+    paintFlat(ctx, view, shape, x, y, w, h);
     draws++;
   }
-  if (!view.phone && L.trail) {
-    for (let k = L.trail; k >= 1; k--) {
-      ctx.globalAlpha = alpha * 0.4 / (k + 1);
-      paint(ctx, view, p, y + trailDy * k);
-      draws++;
-    }
-  }
-  ctx.globalAlpha = alpha;
-  paint(ctx, view, p, y);
-  return draws + 1;
-}
-
-/** @param {AmbientLayer} L
- * @param {{ seed: number, i: number, now: number, period: number, size: number, W: number, H: number,
- *   r0: number, band0: number, band1: number }} particle */
-function sparkShape(L, { seed, i, now, period, size, W, H, r0, band0, band1 }) {
-  const cycle = now / period + r0;
-  const k = Math.floor(cycle) | 0;
-  const u = (cycle - Math.floor(cycle)) / (L.on ?? 0.15);
-  if (u >= 1) return null;
-  const at = seed ^ Math.imul(k, 0x5bd1e995);
-  const x = rand(at, i, 6) * W;
-  const y = H * (band0 + rand(at, i, 7) * (band1 - band0));
-  const alpha = L.alpha * (1 - u);
-  if (rand(at, i, 8) < 0.6) {
-    const w = size * (rand(at, i, 9) < 0.5 ? -0.8 : 0.8);
-    return { x, y, w, h: size, shape: ZIGZAG, alpha };
-  }
-  const dot = L.dot ?? 2;
-  return { x, y, w: dot, h: dot, shape: RECT, alpha };
-}
-
-/** @param {AmbientLayer} L
- * @param {{ seed: number, i: number, now: number, t: number, period: number, size: number, x: number, world: WorldSize,
- *   r0: number, r2: number, r3: number, r4: number }} particle */
-function atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r3, r4 }) {
-  const { w: W, h: H } = world;
-  const kind = L.kind;
-  const band0 = L.band?.[0] ?? 0, band1 = L.band?.[1] ?? 1;
-  const sway = L.sway ?? 0;
-  let w = size, h = size, alpha = L.alpha;
-  let shape;
-  let y;
-  if (kind === 'steam') {
-    const grow = 0.45 + 0.55 * t;
-    y = H * (band0 + r4 * (band1 - band0)) - t * (L.rise ?? 0);
-    x += Math.sin(t * TAU + r4 * TAU) * sway;
-    shape = ELLIPSE;
-    w = size * grow * 1.3;
-    h = size * grow;
-    alpha *= Math.min(1, t * 5) * (1 - t);
-  } else if (kind === 'fog') {
-    const span = W + size * 2;
-    const dir = r0 < 0.5 ? -1 : 1;
-    x = ((r3 * span + dir * now * W / period) % span + span) % span - size;
-    y = H * (band0 + r4 * (band1 - band0)) + Math.sin(TAU * (r0 + now / period * 4)) * 1.5;
-    shape = ELLIPSE;
-    h = size * (L.flat ?? 0.25);
-    alpha *= 0.65 + 0.35 * Math.sin(TAU * (r2 + now / period * 3));
-  } else if (kind === 'fireflies') {
-    x += Math.sin(TAU * (now / period + r0)) * sway;
-    y = H * (band0 + r4 * (band1 - band0)) + Math.sin(TAU * (now / (period * 1.37) + r2)) * sway * 0.6;
-    shape = CIRCLE;
-    alpha *= Math.max(0, Math.sin(TAU * (r2 + now / (period * 0.45))));
-  } else if (kind === 'sparks') {
-    return sparkShape(L, { seed, i, now, period, size, W, H, r0, band0, band1 });
-  } else {
-    return null;
-  }
-  return { x, y, w, h, shape, alpha };
+  return draws;
 }
 
 /**
@@ -466,38 +455,63 @@ function atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r
  * @param {AmbientView} view
  */
 function drawParticle(ctx, L, seed, i, now, view) {
-  const world = view.world;
-  const W = world.w, H = world.h, kind = L.kind;
+  const kind = L.kind;
+  if (kind === 'sparks') return drawSpark(ctx, L, seed, i, now, view);
+  const W = view.world.w, H = view.world.h;
   const r0 = rand(seed, i, 0), r2 = rand(seed, i, 2), r3 = rand(seed, i, 3), r4 = rand(seed, i, 4);
-  const period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]);
-  const t = (r0 + now / period) % 1;
-  const size = L.size[0] + r2 * (L.size[1] - L.size[0]);
-  const sway = L.sway ?? 0, drift = L.drift ?? 0;
-  let color = L.colors[Math.floor(rand(seed, i, 5) * L.colors.length)];
-  let x = r3 * W, w = size, h = size, rot = 0, shape = RECT, alpha = L.alpha, trailDy = 0;
+  const period = L.ms[0] + rand(seed, i, 1) * (L.ms[1] - L.ms[0]), t = (r0 + now / period) % 1;
+  const size = L.size[0] + r2 * (L.size[1] - L.size[0]), sway = swayOf(L), drift = driftOf(L);
+  let x = r3 * W, w = size, h = size, rot = 0, alpha = L.alpha, trailDy = 0;
   /** @type {number} */
-  let y;
-  if (kind === 'motes' || kind === 'bits' || kind === 'embers' || kind === 'patch') {
+  let y, shape;
+  if (isRisingKind(kind)) {
     y = H * (1.04 - t * 1.08);
     x += Math.sin(t * TAU * 2 + r4 * TAU) * sway;
     alpha *= fade(t);
-    if (kind === 'motes' || kind === 'patch') shape = CIRCLE;
+    shape = risingShape(kind);
     trailDy = size * 1.6;
-  } else if (kind === 'paper' || kind === 'petals' || kind === 'shards' || kind === 'confetti' || kind === 'rain') {
+  } else if (isFallingKind(kind)) {
     y = H * (-0.04 + t * 1.08);
-    x += drift * t + Math.sin(t * TAU * 2 + r4 * TAU) * sway;
-    x = (x % W + W) % W;
-    if (kind !== 'rain') alpha *= fade(t);
-    ({ w, h, shape, rot } = fallingShape(kind, size, t, r4, drift, H));
+    x = ((x + (drift * t + Math.sin(t * TAU * 2 + r4 * TAU) * sway)) % W + W) % W;
+    alpha = fallingAlpha(kind, alpha, t);
+    w = fallingW(kind, size, t, r4, drift, H);
+    h = fallingH(kind, size);
+    shape = fallingShape(kind);
+    rot = fallingRot(kind, t, r4);
     trailDy = -size * 1.6;
+  } else if (kind === 'steam') {
+    const grow = 0.45 + 0.55 * t;
+    y = steamY(L, H, r4, t);
+    x += Math.sin(t * TAU + r4 * TAU) * sway;
+    shape = ELLIPSE;
+    w = size * grow * 1.3;
+    h = size * grow;
+    alpha *= Math.min(1, t * 5) * (1 - t);
+  } else if (kind === 'fog') {
+    x = fogX(W, size, r0, r3, now, period);
+    y = bandY(L, H, r4) + Math.sin(TAU * (r0 + now / period * 4)) * 1.5;
+    shape = ELLIPSE;
+    h = fogH(L, size);
+    alpha *= 0.65 + 0.35 * Math.sin(TAU * (r2 + now / period * 3));
+  } else if (kind === 'fireflies') {
+    x += Math.sin(TAU * (now / period + r0)) * sway;
+    y = bandY(L, H, r4) + Math.sin(TAU * (now / (period * 1.37) + r2)) * sway * 0.6;
+    shape = CIRCLE;
+    alpha *= Math.max(0, Math.sin(TAU * (r2 + now / (period * 0.45))));
   } else {
-    const effect = atmosphereShape(L, { seed, i, now, t, period, size, x, world, r0, r2, r3, r4 });
-    if (!effect) return 0;
-    ({ x, y, w, h, shape, alpha } = effect);
+    return 0;
   }
-  if (alpha < 0.03) return 0;
-  if (!inside(x, y, Math.abs(w) + h, view)) return 0;
-  return paintParticle(ctx, L, view, { x, y, w, h, rot, shape, alpha, color, size, trailDy });
+  if (alpha < 0.03 || !inside(x, y, Math.abs(w) + h, view)) return 0;
+  setParticleColor(ctx, L.colors[Math.floor(rand(seed, i, 5) * L.colors.length)], shape);
+  let draws = paintGlow(ctx, L, view, size, alpha, x, y);
+  const round = shape === CIRCLE || shape === ELLIPSE;
+  for (let k = trailSteps(L, view); k >= 0; k--) {
+    ctx.globalAlpha = k ? alpha * 0.4 / (k + 1) : alpha;
+    const ty = k ? y + trailDy * k : y;
+    round ? paintEllipse(ctx, view, x, ty, w, h, rot) : paintFlat(ctx, view, shape, x, ty, w, h);
+    draws++;
+  }
+  return draws;
 }
 
 /**

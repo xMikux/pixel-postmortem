@@ -71,7 +71,8 @@ describe('核心的氣氛粒子', () => {
     expect(Object.keys(out)).toHaveLength(10);
     const calls = new Set(Object.values(out).flatMap((log) => /** @type {any[]} */ (log).map((call) => call[0])));
     expect([...calls].sort()).toEqual(['=', 'beginPath', 'draws', 'ellipse', 'fill', 'fillRect', 'lineTo', 'moveTo', 'restore', 'save', 'stroke']);
-    expect(await sha(out)).toBe('bb940252331f890e23e25f1e6daf7882e64038223e9b62c6b3d6f89fc1739cfb');
+    // 非線條形狀不再設 strokeStyle 之後更新（舊記錄濾掉 2,489 筆未呼叫 stroke 的 strokeStyle 設定後完全一致；見 motion-ambient.test.js）
+    expect(await sha(out)).toBe('a487932a0bc4ee31577b5249cae487017f32f70ed4ad115f422e93770f4440b9');
   });
 
   it('預算用完就停、沒有氣氛或預算是 0 時不畫', async () => {
@@ -79,7 +80,8 @@ describe('核心的氣氛粒子', () => {
     for (const type of ['motes', 'petalRain', 'sparks']) for (const budget of [1, 5, 13]) ambient(g, log, type, raw, 4321, CAMERAS[1], { over: true, budget });
     ambient(g, log, 'motes', raw, 4321, CAMERAS[0], { over: true, budget: 0 });
     ambient(g, log, 'nothing', raw, 4321, CAMERAS[0], { over: true, budget: 99 });
-    expect(await sha(log)).toBe('a490fa1f4ad711b88a1b2b0302bad264368f172fbc3591aea2225737856f7032');
+    // 舊記錄濾掉 29 筆未呼叫 stroke 的 strokeStyle 設定後完全一致
+    expect(await sha(log)).toBe('891c7b6b8c3a6f8c5062c90725487e2a5f362f8910795416d41da39374de79f7');
   });
 
   it('煙火（升空、炸開、預算）與設定檔沒用到的種類：畫布呼叫跟原本一樣', async () => {
@@ -87,7 +89,8 @@ describe('核心的氣氛粒子', () => {
     for (let now = 0; now < 30000; now += 173) for (const cam of CAMERAS) ambient(g, log, 'fireworks', EXTRA, now, cam, { over: true, budget: now % 2 ? 1e9 : 5 });
     for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, 'mixed', EXTRA, now, cam, { over, budget: 1e9 });
     expect(log.some((call) => call[0] === 'ellipse')).toBe(true);
-    expect(await sha(log)).toBe('a3e4cf425c90c412075e54081a9889731dac8bdf2b0360618fc5e259f8c773c2');
+    // 舊記錄濾掉 370 筆未呼叫 stroke 的 strokeStyle 設定後完全一致
+    expect(await sha(log)).toBe('5b397d0f187d0165908b8039779d3b1cabf0f5e676dd7ef5efff16bf2a9c3bc5');
   });
 
   it('互動的灰塵與星星：畫布呼叫跟原本一樣', async () => {
