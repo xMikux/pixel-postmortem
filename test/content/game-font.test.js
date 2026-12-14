@@ -57,19 +57,21 @@ describe('俐方體分兩段', () => {
     expect([...game].filter((cp) => !wanted.has(cp)).map((cp) => String.fromCodePoint(cp)).join(''), RERUN).toBe('');
   });
 
-  it(`tokens.css 的 unicode-range 跟兩段的字一致、互不重疊：不一樣就${RERUN}`, () => {
+  it(`tokens.css 先宣告 Cubic_11-other（U+0-1F,U+7F-10FFFF），再宣告 Cubic_11-game 的精確範圍：不一樣就${RERUN}`, () => {
+    expect(tokens.indexOf('/fonts/Cubic_11-other.woff2')).toBeGreaterThan(-1);
+    expect(tokens.indexOf('/fonts/Cubic_11-other.woff2')).toBeLessThan(tokens.indexOf('/fonts/Cubic_11-game.woff2'));
     const gameRange = unicodeRange('game');
     const otherRange = unicodeRange('other');
+    expect(otherRange).toEqual([[0x0, 0x1f], [0x7f, 0x10ffff]]);
     for (const cp of game) {
       expect(covers(gameRange, cp), `U+${cp.toString(16)} 要在遊戲那段的範圍`).toBe(true);
-      expect(covers(otherRange, cp), `U+${cp.toString(16)} 不能在其他那段的範圍`).toBe(false);
     }
     for (const cp of other) {
       expect(covers(otherRange, cp), `U+${cp.toString(16)} 要在其他那段的範圍`).toBe(true);
       expect(covers(gameRange, cp), `U+${cp.toString(16)} 不能在遊戲那段的範圍`).toBe(false);
     }
-    // 遊戲用到但字型沒有的字（例如 ▶）不能落在其他那段：不然只為了確認沒有這個字，就會下載整段。
-    for (const ch of used) expect(covers(otherRange, code(ch)), ch).toBe(false);
+    // 遊戲用到但字型沒有的字（例如 ▶）也要留在遊戲那段的範圍。
+    for (const ch of used) expect(covers(gameRange, code(ch)), ch).toBe(true);
   });
 
   it('頁面不再直接載完整字型：tokens.css 與 404.html 只指到分段字型', () => {

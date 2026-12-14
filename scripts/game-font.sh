@@ -23,7 +23,8 @@ game = sorted(cmap & used)
 other = sorted(cmap - used)
 
 # 依字元碼排列「字型有的字」與「遊戲用到的字」，連續屬於同一段的併成一個範圍（中間沒人用的字元碼一起包進去）。
-# 遊戲用到、字型卻沒有的字（例如 ▶）歸遊戲那段：瀏覽器查完遊戲那段找不到，直接換系統字，不會去下載另一段。
+# 遊戲用到、字型卻沒有的字（例如 ▶）歸遊戲那段；Cubic_11-other.woff2 宣告在前面，用非可列印 ASCII 的寬範圍，
+# 同字族由後往前比對時會先命中 Cubic_11-game.woff2，不必在 CSS 裡列出十幾 KB 的補集。
 def ranges(points, label):
     out = []
     for cp in points:
@@ -35,8 +36,8 @@ def ranges(points, label):
     return out
 
 runs = ranges(sorted(cmap | used), lambda cp: cp in used)
-def css(mine):
-    return ','.join(f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}' for m, a, b in runs if m == mine)
+game_range = ','.join(f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}' for m, a, b in runs if m)
+other_range = 'U+0-1F,U+7F-10FFFF'
 
 for name, points in (('game', game), ('other', other)):
     subprocess.run([f'{work}/bin/pyftsubset', f'{fonts}/Cubic_11.woff2',
@@ -46,11 +47,13 @@ for name, points in (('game', game), ('other', other)):
 
 path = f'{root}/public/css/tokens.css'
 text = open(path, encoding='utf8').read()
-for name, mine in (('game', True), ('other', False)):
+for name, value in (('other', other_range), ('game', game_range)):
     pattern = re.compile(r'(src: url\("/fonts/Cubic_11-' + name + r'\.woff2"\) format\("woff2"\);\n  font-display: swap;\n  unicode-range: )[^;]*;')
-    text, count = pattern.subn(lambda m: m.group(1) + css(mine) + ';', text)
+    text, count = pattern.subn(lambda m: m.group(1) + value + ';', text)
     if count != 1:
         sys.exit(f'tokens.css 找不到 Cubic_11-{name}.woff2 的 @font-face')
+if text.index('Cubic_11-other.woff2') > text.index('Cubic_11-game.woff2'):
+    sys.exit('tokens.css 裡 Cubic_11-other.woff2 要宣告在 Cubic_11-game.woff2 前面')
 open(path, 'w', encoding='utf8').write(text)
 print(f'Cubic_11-game.woff2：{len(game)} 字；Cubic_11-other.woff2：{len(other)} 字')
 PY
