@@ -11,6 +11,7 @@ import { buildVersion } from './build-version.mjs';
 import { englishPage } from './og-page.mjs';
 import { canvasImage, smallerImage } from './webp.mjs';
 import { hashedAsset } from '../public/js/engine/assets.js';
+import { TITLE_SPRITES } from '../public/js/ui/title.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'public');
@@ -206,7 +207,26 @@ async function hashMedia(sourceFiles, writeHashed, write, images) {
     }
   }
   write(manifestPath, JSON.stringify(manifest));
-  return { audioPaths, manifestPath };
+  return { audioPaths, manifestPath, manifest };
+}
+
+/**
+ * 標題畫面要的合圖（ui/title.js 的 TITLE_SPRITES 所在的那幾張）：資料檔與圖的網址，給入口頁 preload。
+ * 這樣它們跟程式、內容合成檔同時開始下載，不用等程式跑起來才一段一段抓。
+ * @param {Record<string, any>} manifest 發行版的清單（合圖路徑已經帶雜湊）
+ * @param {string} stage 建置中的輸出資料夾
+ * @returns {{ json: string, image: string }[]}
+ */
+function titleAtlases(manifest, stage) {
+  const atlases = new Set(TITLE_SPRITES.map((key) => {
+    const atlas = manifest[key]?.atlas;
+    if (!atlas) throw new Error(`標題畫面的圖不在合圖裡：${key}`);
+    return /** @type {string} */ (atlas);
+  }));
+  return [...atlases].map((atlas) => {
+    const data = JSON.parse(readFileSync(join(stage, 'assets', atlas), 'utf8'));
+    return { json: `/assets/${atlas}`, image: `/assets/${dirname(atlas)}/${data.meta.image}` };
+  });
 }
 
 /** @param {string} out */
@@ -233,7 +253,7 @@ export async function buildSite(out = join(root, 'dist')) {
   try {
     const version = buildVersion(root);
     const images = await hashImages(sourceFiles, writeHashed);
-    const { audioPaths, manifestPath } = await hashMedia(sourceFiles, writeHashed, write, images);
+    const { audioPaths, manifestPath, manifest } = await hashMedia(sourceFiles, writeHashed, write, images);
     const { paths: fontPaths, replace: updateFontPaths } = fontHasher(writeHashed);
     const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
       const text = updateFontPaths(updateImagePaths(readFileSync(join(source, file), 'utf8'), images));
@@ -278,7 +298,11 @@ export async function buildSite(out = join(root, 'dist')) {
       entryPoints: [entry],
       bundle: true,
       minify: true,
-      define: { __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images), __CONTENT__: JSON.stringify(contentPath) },
+      // 圖檔清單直接放進程式，開機少一個請求；dist/assets/manifest.json 照樣寫出來給測試與工具查，遊戲不讀它。
+      define: {
+        __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images), __CONTENT__: JSON.stringify(contentPath),
+        __MANIFEST__: JSON.stringify(manifest),
+      },
       format: 'esm',
       splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
       sourcemap: false,
@@ -296,7 +320,10 @@ export async function buildSite(out = join(root, 'dist')) {
     // 內容合成檔在 HTML 就開始下載，緊跟在標題字型 preload 之後；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
     const titlePreload = /<link rel="preload" href="\/fonts\/hashed\/Cubic_11-title-[^"]+" as="font" type="font\/woff2" crossorigin>/;
     if (!titlePreload.test(linkedHtml)) throw new Error('index.html 找不到標題字型 preload');
-    const preloadedHtml = linkedHtml.replace(titlePreload, `$&\n  <link rel="preload" href="${contentPath}" as="fetch" crossorigin>`);
+    // 標題要的合圖（資料檔與圖）也一起預載：圖的請求不帶 crossorigin，跟 sprites.js 用 Image 載的方式一致。
+    const atlasPreloads = titleAtlases(manifest, stage).map(({ json, image }) => (
+      `\n  <link rel="preload" href="${json}" as="fetch" crossorigin>\n  <link rel="preload" href="${image}" as="image">`)).join('');
+    const preloadedHtml = linkedHtml.replace(titlePreload, `$&\n  <link rel="preload" href="${contentPath}" as="fetch" crossorigin>${atlasPreloads}`);
     write('index.html', minifyHtml(preloadedHtml));
     write('en/index.html', minifyHtml(englishPage(preloadedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));

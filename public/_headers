@@ -28,6 +28,7 @@
 /content/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# 圖檔清單：開發版的遊戲會讀；發行版的清單已經放進程式，這個檔只剩測試與工具在查
 /assets/manifest.json
   Cache-Control: public, max-age=0, must-revalidate
 

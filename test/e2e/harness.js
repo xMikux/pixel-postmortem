@@ -28,6 +28,12 @@ const CHROME_CANDIDATES = [
   '/usr/bin/chromium-browser',
 ].filter(Boolean);
 
+/**
+ * 進遊戲才載、而且一定要等的那張合圖（道具）的資料檔：開發版 /assets/atlas/props.json，發行版 /assets/atlas/hashed/props-<雜湊>.json。
+ * 要讓「按了開始還在等圖」的路線攔這個請求（圖檔清單在發行版放在程式裡，不會另外下載，攔它沒有用）。
+ */
+export const GAME_ATLAS = /\/assets\/atlas\/(hashed\/)?props[^/]*\.json(\?|$)/;
+
 const ANALYTICS_HOSTS = new Set([
   'scripts.simpleanalyticscdn.com',
   'queue.simpleanalyticscdn.com',

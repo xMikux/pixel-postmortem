@@ -106,6 +106,39 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     expect(existsSync(join(dist, 'assets/atlas/props.png'))).toBe(false);
   });
 
+  it('圖檔清單放進 JS bundle（開機不另外下載）；兩個入口頁預載標題要的兩張合圖', () => {
+    const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
+    const [js] = readdirSync(join(dist, 'js'));
+    const bundle = read(dist, `js/${js}`);
+    const atlases = new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []));
+    for (const atlas of atlases) expect(bundle, atlas).toContain(atlas);
+    for (const entry of Object.values(manifest)) {
+      const file = typeof entry === 'string' ? entry : /** @type {{ file?: string }} */ (entry).file;
+      if (file) expect(bundle, file).toContain(file);
+    }
+    // 標題畫面用角色小圖與證據卡圖示：角色、介面兩張合圖的資料檔與圖都預載，檔案都在
+    const wanted = ['char-robot', 'icon-evidence'].map((key) => /** @type {string} */ (manifest[key].atlas));
+    expect(new Set(wanted).size).toBe(2);
+    for (const page of ['index.html', 'en/index.html']) {
+      const html = read(dist, page);
+      // 英文頁經過 parse5，沒有值的屬性會寫成 crossorigin=""
+      const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="(fetch|image)"( crossorigin(?:="")?)?>/g)];
+      for (const atlas of wanted) {
+        const { meta } = JSON.parse(read(dist, `assets/${atlas}`));
+        const json = preloads.find(([, href]) => href === `/assets/${atlas}`);
+        const image = preloads.find(([, href]) => href === `/assets/atlas/hashed/${meta.image}`);
+        expect(json?.[2], `${page} ${atlas}`).toBe('fetch');
+        expect(json?.[3], `${page} ${atlas}`).toMatch(/^ crossorigin/);
+        // 圖用 Image 載（不帶 crossorigin）：preload 也不能帶，不然瀏覽器不會重用，等於下載兩次
+        expect(image?.slice(2), `${page} ${meta.image}`).toEqual(['image', undefined]);
+        expect(existsSync(join(dist, 'assets/atlas/hashed', meta.image))).toBe(true);
+      }
+      // 只預載標題要的：其他合圖進遊戲才載
+      const atlasPreloads = preloads.filter(([, href]) => href.startsWith('/assets/atlas/'));
+      expect(atlasPreloads).toHaveLength(4);
+    }
+  });
+
   it('單張圖改名成內容雜湊、轉成無損 WebP，逐像素跟原圖相同；所有引用都指到新網址', async () => {
     const images = readdirSync(join(source, 'assets'), { recursive: true }).map(String)
       .filter((file) => file.endsWith('.png') && !file.startsWith('atlas/')).sort();

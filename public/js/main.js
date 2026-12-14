@@ -1,4 +1,5 @@
 // @ts-check
+/* global __MANIFEST__:readonly */
 // 進入點：讀內容與字典 → 標題畫面 → （開場動畫掛鉤）→ 遊戲。
 // 三層：engine/（畫面、輸入、尋路、世界、音訊、幾何；不知道這是什麼遊戲）、game/（規則、進度、存檔、內容載入、功能模組 game/features/）、ui/（面板、對話框、HUD）。
 // 遊戲本體在 game.js（把三層接起來）；目錄、指令與開發流程見 repo 根目錄的 DEVELOPMENT.md。
@@ -37,7 +38,9 @@ function showBootError(message = '遊戲載入失敗，請重新整理。The gam
  * 清單載不到：沒有圖也照樣能玩（只畫字與色塊），原因印一次；個別圖載不到由 sprites 合成一則警告。
  */
 function loadTitleSprites() {
-  return openSprites('/assets/manifest.json').then(async (sprites) => {
+  // 發行版的清單在建置時放進程式（__MANIFEST__），不用另外下載；開發版讀 public/assets/manifest.json
+  const inlined = typeof __MANIFEST__ === 'undefined' ? undefined : __MANIFEST__;
+  return openSprites('/assets/manifest.json', undefined, inlined).then(async (sprites) => {
     await sprites.load(TITLE_SPRITES);
     return sprites;
   }).catch((error) => {

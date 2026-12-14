@@ -1,6 +1,6 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { check, enter, gameState, noErrors, openGame, skipIntro } from '../harness.js';
+import { GAME_ATLAS, check, enter, gameState, noErrors, openGame, skipIntro } from '../harness.js';
 
 export default {
   name: 'entry-focus',
@@ -10,7 +10,7 @@ export default {
     const ready = new Promise((resolve) => { release = () => resolve(undefined); });
     const { page, context, errors } = await openGame(browser, url, {
       async setup(ctx) {
-        await ctx.route(/\/assets\/manifest\.json(\?|$)/, async (route) => {
+        await ctx.route(GAME_ATLAS, async (route) => {
           await ready;
           await route.continue();
         });

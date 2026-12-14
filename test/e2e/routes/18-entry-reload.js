@@ -1,6 +1,6 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { check, makeSave, noErrors, openGame, readSaveData } from '../harness.js';
+import { GAME_ATLAS, check, makeSave, noErrors, openGame, readSaveData } from '../harness.js';
 
 const preferences = {
   music: { music: 0.21, sfx: 0.33, musicMuted: true, sfxMuted: false },
@@ -21,8 +21,8 @@ export default {
       const { page, context, errors } = await openGame(browser, url, {
         save,
         async setup(ctx) {
-          // 第一頁不回 manifest，重載後正常回應。
-          if (loading) await ctx.route(/\/assets\/manifest\.json(\?|$)/, () => {}, { times: 1 });
+          // 第一頁不回進遊戲要等的合圖，重載後正常回應。
+          if (loading) await ctx.route(GAME_ATLAS, () => {}, { times: 1 });
         },
       });
       try {

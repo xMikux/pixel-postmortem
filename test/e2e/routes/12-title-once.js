@@ -1,25 +1,26 @@
 // @ts-check
-// 冒煙路線：圖檔清單（manifest）晚 1.8 秒才回來，這段時間在標題畫面連按，只能進場一次。
+// 冒煙路線：進遊戲要等的道具合圖晚 1.8 秒才回來，這段時間在標題畫面連按，只能進場一次。
+// （以前是讓圖檔清單慢；發行版的清單現在放在程式裡不另外下載，所以改成讓進遊戲才載的合圖慢。）
 // 「繼續」連按兩下、「開始」再按「繼續」；跟只按一下的同一種情況比：開場只出現一次、存檔寫入次數一樣。
-import { SAVE_KEY, blockAnalytics, check, makeSave, noErrors } from '../harness.js';
+import { GAME_ATLAS, SAVE_KEY, blockAnalytics, check, makeSave, noErrors } from '../harness.js';
 
 /** @typedef {{ pixelRpg: { state: any }, __cq: { writes: number, intros: number } }} DebugWindow */
 /** @param {number} ms */
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-const MANIFEST_DELAY_MS = 1800;
+const ATLAS_DELAY_MS = 1800;
 const save = () => makeSave({ scene: 'services', pos: [416, 224], cards: ['ev-nextchat'], inspected: ['lobby/guide', 'visited/services'] });
 
 /**
  * @param {import('playwright-core').Browser} browser @param {string} url
- * @param {('#btn-start' | '#btn-continue')[]} clicks 依序點的按鈕（每下隔 150 ms，都在 manifest 回來之前）
+ * @param {('#btn-start' | '#btn-continue')[]} clicks 依序點的按鈕（每下隔 150 ms，都在合圖回來之前）
  * @param {{ again?: boolean }} [o] again：進場後從選單回標題，按鈕要能再按，再按一次繼續要進得去
  */
 async function run(browser, url, clicks, { again = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'zh-TW', reducedMotion: 'reduce' });
   try {
     await blockAnalytics(context);
-    await context.route(/\/assets\/manifest\.json(\?|$)/, async (route) => {
-      await sleep(MANIFEST_DELAY_MS);
+    await context.route(GAME_ATLAS, async (route) => {
+      await sleep(ATLAS_DELAY_MS);
       await route.continue();
     });
     const page = await context.newPage();
