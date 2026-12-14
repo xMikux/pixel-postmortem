@@ -1,11 +1,43 @@
 // 物件標籤畫哪些（render.js 的 labelsToDraw）：場景可以設「只在靠近時顯示」。
 import { describe, expect, it } from 'vitest';
-import { labelsToDraw } from '../../public/js/engine/render.js';
+import { drawScene, labelsToDraw } from '../../public/js/engine/render.js';
+import { canvasLog } from '../helpers/canvas-log.js';
 import { content } from '../helpers/content.js';
 
 const L = (id, x, y) => ({ obj: { id, x, y }, label: 'obj.' + id });
 const labels = [L('a', 100, 100), L('b', 130, 100), L('c', 160, 100), L('d', 400, 100)];
 const ids = (list) => list.map((l) => l.obj.id);
+
+it('依深度畫圖，同高依序畫重播角色、原順序物件及玩家，標籤維持場景順序', () => {
+  const { g, log } = canvasLog(640);
+  const frame = (img) => ({ img, sx: 0, sy: 0, sw: 8, sh: 8 });
+  const sprites = { frame, charFrame: () => frame('hero') };
+  const game = { content: { world: content.world, player: content.player }, scene: {}, player: { pos: [90, 90] } };
+  const objects = ['a', 'b', 'c'].map((id) => ({ id, sprite: id, label: id, x: 200, y: 90 }));
+  const view = { objects, now: 0, scale: 1, camX: 0, camY: 0, viewW: 640, viewH: 360, whole: true, t: (key) => key };
+  function draw() {
+    log.length = 0;
+    drawScene(g, game, sprites, view);
+    expect(log.filter(([call]) => call === 'fillText').map(([, text]) => text)).toEqual(objects.map(({ label }) => label));
+    return log.filter(([call]) => call === 'drawImage').map(([, img]) => img);
+  }
+  objects[0].y++;
+  expect(draw()).toEqual(['b', 'c', 'hero', 'a']);
+  objects[0].y--;
+  expect(draw()).toEqual(['a', 'b', 'c', 'hero']);
+  objects.reverse();
+  game.player.pos[1]--;
+  expect(draw()).toEqual(['hero', 'c', 'b', 'a']);
+  game.player.pos[1]++;
+  view.replay = { kind: 'scan', status: 'playing', def: { sensors: [[0, 90]], adminAt: [5, 90] } };
+  expect(draw()).toEqual(['detector', 'admin', 'c', 'b', 'a', 'hero']);
+  view.replay = null;
+  expect(draw()).toEqual(['c', 'b', 'a', 'hero']);
+  objects.pop();
+  objects[1].door = {};
+  objects[1].mark = 'mat';
+  expect(draw()).toEqual(['b', 'c', 'hero']);
+});
 
 describe('labelsToDraw', () => {
   it('沒設 labels 的場景：寬螢幕全部畫，跟鏡頭時畫半徑以內的（跟原本一樣）', () => {

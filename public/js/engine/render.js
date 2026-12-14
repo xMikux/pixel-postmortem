@@ -38,6 +38,7 @@ const DOOR_HINT_RADIUS = 80;
 
 /** 標籤跟角色重疊時的不透明度（標籤調淡，看得到底下的角色）。 */
 const LABEL_BEHIND_ALPHA = 0.35;
+const ZERO_OFFSET = [0, 0];
 
 /**
  * 物件的圖高（世界像素），點選用。`sprite: "none"` 的視覺中心在 (x, y − 11)。
@@ -174,7 +175,13 @@ export function doorLabelShown(obj, pos, focusId) {
  *   fxLayer: DrawView['fxLayer'] | null, ambient: { phone: boolean, budget: number, draws: number },
  * }} Frame
  */
-/** 依 y 排前後畫的東西（同 y 時 tie 小的先畫）。 @typedef {{ y: number, tie: number, draw: () => void }} Entity */
+/** @typedef {{ y: number, tie: number, draw: () => void }} ReplayActor */
+/** @typedef {{ y: number, tie: number, obj: SceneObject, label: string, ring: boolean, alpha: number,
+ * fr: ReturnType<Sprites['frame']>, w: number, h: number, topY: number }} Display */
+/** @typedef {{ slots: Display[], entities: (Display | ReplayActor)[], actors: ReplayActor[], labels: Display[],
+ * tops: Map<string, number>, bars: { x: number, topY: number, ratio: number, color: string }[] }} DrawList */
+/** @type {WeakMap<CanvasRenderingContext2D, DrawList>} */
+const drawLists = new WeakMap();
 /** @typedef {{ fg?: string, fontDelta?: number }} LabelStyle 字級差以世界像素計。 */
 /** @typedef {(obj: SceneObject, normallyShown: boolean, frame: Pick<Frame, 'view' | 'player' | 'scene'>) => LabelStyle | null} LabelStyler 回傳 null 隱藏標籤。 */
 /**
@@ -230,11 +237,8 @@ export function drawScene(ctx, game, sprites, view, styleLabel) {
   drawDownloadZone(f); //                             1c. 下載區（重播）
   drawMarker(f); //                                   2. 點地板的目標框
   const { entities, labels, tops, bars } = collectObjects(f, Boolean(styleLabel)); // 3. 物件、偵測器、管理員與角色依 y 排前後
-  pushReplayActors(f, entities);
   const hero = heroFor(f);
-  entities.push(hero.entity);
-  entities.sort((a, b) => a.y - b.y || a.tie - b.tie);
-  for (const entity of entities) entity.draw();
+  drawEntities(f, entities, hero);
   drawAmbientPass(f, 'over'); //                        氣氛粒子（上層）與灰塵星星
   drawBars(f, bars); //                               4a. 血條與翻找進度
   const painter = labelPainter(f, hero, labels, styleLabel); // 4b. 標籤（labelOnTop 的留到第 9 步）
@@ -305,41 +309,67 @@ function drawMarker(f) {
  * @param {Frame} f
  */
 function collectObjects(f, includeFarDoors = false) {
-  const { objects, player, view, rdef } = f;
-  /** @type {Entity[]} */
-  const entities = [];
-  /** @type {{ obj: SceneObject, label: string }[]} */
-  const labels = [];
-  /** @type {Map<string, number>} */
-  const tops = new Map();
-  /** @type {{ x: number, topY: number, ratio: number, color: string }[]} */
-  const bars = [];
-  for (const obj of objects) {
-    const { look, fr, w, h } = objectDisplay(f, obj);
-    const topY = obj.y - h;
-    tops.set(obj.id, topY);
-    if (look.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, view.focus?.id))) labels.push({ obj, label: look.label }); // hideLabel：模組暫時不畫這個標籤
-    const bar = objectBar(obj, topY, rdef?.clicks);
-    if (bar) bars.push(bar);
-    entities.push({
-      y: obj.door && obj.mark === 'mat' ? -Infinity : obj.y, // 地墊是地板上的東西，畫在所有角色、物件底下
-      tie: 1,
-      draw: () => drawObject(f, obj, look, fr, w, h, topY),
-    });
+  const { objects, rdef } = f;
+  let list = drawLists.get(f.ctx);
+  if (!list) {
+    list = { slots: [], entities: [], actors: [], labels: [], tops: new Map(), bars: [] };
+    drawLists.set(f.ctx, list);
   }
-  return { entities, labels, tops, bars };
+  const { slots, entities, actors, labels, tops, bars } = list;
+  let reorder = slots.length !== objects.length || actors.length > 0;
+  slots.length = objects.length;
+  actors.length = labels.length = bars.length = 0;
+  if (tops.size) tops.clear();
+  for (let i = 0; i < objects.length; i++) {
+    const obj = objects[i];
+    const item = slots[i] ??= { obj, y: NaN, tie: 1, label: '', ring: false, alpha: 1, fr: null, w: 0, h: 0, topY: 0 };
+    const y = obj.door && obj.mark === 'mat' ? -Infinity : obj.y;
+    if (item.y !== y) reorder = true;
+    item.y = y;
+    objectDisplay(f, obj, item);
+    collectLabel(f, list, item, includeFarDoors);
+    const bar = objectBar(obj, item.topY, rdef?.clicks);
+    if (bar) bars.push(bar);
+  }
+  if (rdef) pushReplayActors(f, actors);
+  if (reorder || actors.length) {
+    // 每次重排都從原本的物件順序開始，避免同 y 時沿用上一幀的前後關係。
+    entities.length = 0;
+    entities.push(...slots, ...actors);
+    entities.sort((a, b) => a.y - b.y || a.tie - b.tie);
+  }
+  return list;
 }
 
-/** @param {Frame} f @param {SceneObject} obj */
-function objectDisplay({ sprites, spriteScale, now }, obj) {
-  const look = /** @type {{ sprite: string, label: string, alpha: number, clock?: number }} */ (
-    obj.act ? lookOf(obj, now, sprites?.meta) : { sprite: obj.sprite, label: obj.label, alpha: obj.alpha ?? 1 });
-  if (look.sprite === 'none') {
-    const [w, h] = obj.mark === 'mat' ? matSize(obj, sprites, spriteScale) : [NONE_ELLIPSE_W, NONE_ELLIPSE_OFFSET_Y + NONE_ELLIPSE_H / 2];
-    return { look, fr: null, w, h };
+/** 只有箭頭與提示目標會查圖頂。 @param {Frame} f @param {DrawList} list @param {Display} item @param {boolean} includeFarDoors */
+function collectLabel({ view, player, replay }, { tops, labels }, item, includeFarDoors) {
+  const { obj } = item;
+  const focusId = view.focus?.id;
+  if (obj.id === focusId || obj.id === replay?.hint) tops.set(obj.id, item.topY);
+  if (item.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, focusId))) labels.push(item);
+}
+
+/** @param {Frame} f @param {SceneObject} obj @param {Display} item */
+function objectDisplay({ sprites, spriteScale, now }, obj, item) {
+  const look = obj.act ? lookOf(obj, now, sprites?.meta) : null;
+  const sprite = look ? look.sprite : obj.sprite;
+  item.obj = obj;
+  item.label = (look ? look.label : obj.label) ?? '';
+  item.alpha = look?.alpha ?? obj.alpha ?? 1;
+  item.ring = sprite === 'none';
+  if (item.ring) {
+    item.fr = null;
+    if (obj.mark === 'mat') [item.w, item.h] = matSize(obj, sprites, spriteScale);
+    else {
+      item.w = NONE_ELLIPSE_W;
+      item.h = NONE_ELLIPSE_OFFSET_Y + NONE_ELLIPSE_H / 2;
+    }
+  } else {
+    const fr = item.fr = sprites?.frame?.(/** @type {string} */ (sprite), look?.clock ?? now) ?? null;
+    item.w = (fr ? fr.sw : 20) * spriteScale;
+    item.h = (fr ? fr.sh : 20) * spriteScale;
   }
-  const fr = sprites?.frame?.(look.sprite, look.clock ?? now) ?? null;
-  return { look, fr, w: (fr ? fr.sw : 20) * spriteScale, h: (fr ? fr.sh : 20) * spriteScale };
+  item.topY = obj.y - item.h;
 }
 
 /** @param {SceneObject} obj @param {number} topY @param {number} [clicks] */
@@ -355,19 +385,20 @@ function objectBar(obj, topY, clicks) {
 
 /**
  * 畫一件物件：`sprite: "none"` 畫門的標記；有圖畫圖（alpha、gray）；圖還沒載好畫一塊鋼灰色。
- * @param {Frame} f @param {SceneObject} obj @param {{ sprite: string, alpha: number }} look @param {any} fr
- * @param {number} w @param {number} h @param {number} topY
+ * @param {Frame} f @param {Display} item
  */
-function drawObject(f, obj, look, fr, w, h, topY) {
+function drawObject(f, { obj, ring, alpha, fr, w, h, topY }) {
   const { ctx, s, wx, wy } = f;
-  if (look.sprite === 'none') {
+  if (ring) {
     drawDoorRing(f, obj);
   } else if (fr) {
-    ctx.save();
-    ctx.globalAlpha = look.alpha;
+    if (alpha !== 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+    }
     ctx.drawImage(obj.gray ? grayImage(fr.img) : fr.img, fr.sx, fr.sy, fr.sw, fr.sh, // gray：灰階
       Math.round(wx(obj.x - w / 2)), Math.round(wy(topY)), Math.round(w * s), Math.round(h * s));
-    ctx.restore();
+    if (alpha !== 1) ctx.restore();
   } else {
     ctx.fillStyle = COLORS.steel;
     ctx.fillRect(Math.round(wx(obj.x - w / 2)), Math.round(wy(topY)), Math.round(w * s), Math.round(h * s));
@@ -394,8 +425,8 @@ function drawDoorRing(f, obj) {
 }
 
 /**
- * 3. 自己的角色（重播時是半透明的攻擊者影子）：算姿勢、圖、頭頂與舉著的道具，回傳要排進 entities 的那一筆。
- * @param {Frame} f @returns {Hero & { entity: Entity }}
+ * 3. 自己的角色（重播時是半透明的攻擊者影子）：算姿勢、圖、頭頂與舉著的道具，供依深度插入。
+ * @param {Frame} f @returns {Hero & { charFr: ReturnType<Sprites['charFrame']>, hatFr: ReturnType<Sprites['frame']> }}
  */
 function heroFor(f) {
   const { content, player, game, view, motion, sprites, spriteScale, now, reduced, world } = f;
@@ -414,22 +445,35 @@ function heroFor(f) {
   // 舉在頭上的道具（features/eggs.js 的 drawOptions 給 view.hat）：sink 是底部壓進頭頂多少（負的＝浮在頭上）
   const hatFr = view.hat ? sprites?.frame?.(view.hat.sprite, now) ?? null : null;
   const hatHeight = hatFr ? (hatFr.sh - (view.hat?.sink ?? 0)) * spriteScale : 0;
-  /** @type {Hero} */
-  const hero = { px, py, pose, cw, ch, charTop, headY, hatHeight };
-  const draw = () => {
-    drawHeroSprite(f, hero, charFr);
-    if (hatFr) drawHat(f, hero, hatFr);
-  };
-  return { ...hero, entity: { y: py, tie: 2, draw } };
+  return { px, py, pose, cw, ch, charTop, headY, hatHeight, charFr, hatFr };
+}
+
+/** 玩家原為 tie 2，接在同 y 的重播角色（0）與場景物件（1）之後。
+ * @param {Frame} f @param {DrawList['entities']} entities @param {ReturnType<typeof heroFor>} hero */
+function drawEntities(f, entities, hero) {
+  let i = 0;
+  for (; i < entities.length && entities[i].y <= hero.py; i++) drawEntity(f, entities[i]);
+  drawHeroSprite(f, hero, hero.charFr);
+  if (hero.hatFr) drawHat(f, hero, hero.hatFr);
+  for (; i < entities.length; i++) drawEntity(f, entities[i]);
+}
+
+/** @param {Frame} f @param {Display | ReplayActor} entity */
+function drawEntity(f, entity) {
+  if ('draw' in entity) entity.draw();
+  else drawObject(f, entity);
 }
 
 /** 角色的影子與圖（朝向跟圖相反時左右翻）。 @param {Frame} f @param {Hero} hero @param {any} charFr */
 function drawHeroSprite(f, { px, py, pose, cw, ch, charTop }, charFr) {
   const { ctx, view, motion, reduced, content, s, wx, wy } = f;
   const flipX = pose.face !== (content.motion?.faces ?? 'left');
-  ctx.save();
-  ctx.globalAlpha = pose.alpha * (view.playerAlpha ?? 1);
-  if (motion && !reduced) {
+  const alpha = pose.alpha * (view.playerAlpha ?? 1);
+  const shadow = motion && !reduced;
+  const save = alpha !== 1 || flipX || shadow || !charFr;
+  if (save) ctx.save();
+  if (alpha !== 1) ctx.globalAlpha = alpha;
+  if (shadow) {
     const shrink = 1 - Math.min(0.55, pose.lift / (motion.dropPx * 2));
     ctx.fillStyle = 'rgba(0, 0, 0, 0.27)';
     ctx.beginPath();
@@ -452,7 +496,7 @@ function drawHeroSprite(f, { px, py, pose, cw, ch, charTop }, charFr) {
     ctx.fillStyle = COLORS.lime;
     ctx.fillRect(Math.round(wx(px - cw / 2)), destY, destW, destH);
   }
-  ctx.restore();
+  if (save) ctx.restore();
 }
 
 /** 舉在頭上的道具（舉著時慢慢上下晃）。 @param {Frame} f @param {Hero} hero @param {any} hatFr */
@@ -460,11 +504,14 @@ function drawHat(f, { px, pose, headY, hatHeight }, hatFr) {
   const { ctx, view, reduced, now, spriteScale, s, wx, wy } = f;
   const w = hatFr.sw * spriteScale * s;
   const bob = view.hat?.held && !reduced ? Math.round(0.5 + 0.5 * Math.sin(now / 420)) : 0;
-  ctx.save();
-  ctx.globalAlpha = pose.alpha * (view.playerAlpha ?? 1);
+  const alpha = pose.alpha * (view.playerAlpha ?? 1);
+  if (alpha !== 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+  }
   ctx.drawImage(hatFr.img, hatFr.sx, hatFr.sy, hatFr.sw, hatFr.sh, Math.round(wx(px + pose.offsetX) - w / 2),
     Math.round(wy(headY - hatHeight - bob)), Math.round(w), Math.round(hatFr.sh * spriteScale * s));
-  ctx.restore();
+  if (alpha !== 1) ctx.restore();
 }
 
 /**
@@ -511,7 +558,7 @@ function labelPainter(f, { px, py, pose, cw, charTop }, labels, styleLabel) {
     const style = styles?.get(obj);
     const labelFontPx = Math.max(8, Math.round((baseFont + (style?.fontDelta ?? 0)) * s));
     const text = view.t(label);
-    const [ldx, ldy] = Array.isArray(obj.labelOffset) ? obj.labelOffset : [0, 0]; // 場景可把標籤挪到背景裡那件東西身上
+    const [ldx, ldy] = obj.labelOffset ?? ZERO_OFFSET; // 場景可把標籤挪到背景裡那件東西身上
     const x = wx(obj.x + ldx);
     const y = wy(obj.y + LABEL_OFFSET_Y + ldy);
     // 常駐名牌跟著場景捲出畫面，避免入口在鏡頭外時名牌黏在畫布邊緣。
@@ -576,9 +623,10 @@ export function floatBox(f, fl, floatPx) {
  */
 function drawFloats(f, hero) {
   const { ctx, view, now, reduced, s, wx, wy } = f;
+  if (!view.floats?.length) return;
   const { px, py, cw, headY, hatHeight } = hero;
   const floatPx = Math.max(8, Math.round(8 * s));
-  const floatBoxes = (view.floats ?? []).filter((fl) => now - fl.at >= 0 && now - fl.at <= FLOAT_MS)
+  const floatBoxes = view.floats.filter((fl) => now - fl.at >= 0 && now - fl.at <= FLOAT_MS)
     .map((fl) => ({ fl, box: floatBox(f, fl, floatPx) }));
   const floatDy = floatBoxes.length
     ? floatLift(floatBoxes.map((b) => b.box), headStackBox(ctx, view, { cx: wx(px), top: wy(headY - 3 - hatHeight), feet: wy(py), cw, s,
@@ -588,11 +636,14 @@ function drawFloats(f, hero) {
     const age = now - fl.at;
     const rise = reduced ? 0 : age / FLOAT_MS * FLOAT_RISE;
     ctx.font = `${floatPx}px ${PIXEL_FONT_STACK}`;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, (FLOAT_MS - age) / 400);
+    const alpha = Math.min(1, (FLOAT_MS - age) / 400);
+    if (alpha !== 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+    }
     paintTag(ctx, fl.text, { ...box, y: Math.round(box.y - (box.lifted ? floatDy : 0) - rise * s) },
       { bg: 'rgba(26, 28, 44, 0.88)', fg: fl.color ?? COLORS.paper });
-    ctx.restore();
+    if (alpha !== 1) ctx.restore();
   }
 }
 
@@ -624,11 +675,14 @@ function drawBubble(f, hero, tagTop) {
   const fraction = persistent || reduced ? 1 : Math.min(1, 0.4 + pose.bubbleAge / motion.lungeMs);
   const w = Math.round(bubble.sw * s * fraction);
   const h = Math.round(bubble.sh * s * fraction);
-  ctx.save();
-  ctx.globalAlpha = persistent ? 1 : Math.min(1, Math.max(0, (motion.emoteDuration - pose.bubbleAge) / motion.shakeMs));
+  const alpha = persistent ? 1 : Math.min(1, Math.max(0, (motion.emoteDuration - pose.bubbleAge) / motion.shakeMs));
+  if (alpha !== 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+  }
   ctx.drawImage(bubble.img, bubble.sx, bubble.sy, bubble.sw, bubble.sh,
     Math.round(wx(px) - w / 2), Math.round(tagTop - h), w, h);
-  ctx.restore();
+  if (alpha !== 1) ctx.restore();
 }
 
 /**
