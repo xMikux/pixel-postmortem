@@ -11,8 +11,11 @@ const CHARS_PER_SECOND = 30;
  * @param {boolean} [reduced] 減少動態效果時直接顯示全文
  */
 export function typedText(text, elapsedMs, reduced = false) {
-  const chars = Array.from(text);
-  if (reduced) return text;
+  return reduced ? text : typedCharacters(text, Array.from(text), elapsedMs);
+}
+
+/** @param {string} text @param {string[]} chars @param {number} elapsedMs */
+function typedCharacters(text, chars, elapsedMs) {
   const count = Math.max(0, Math.floor(elapsedMs * CHARS_PER_SECOND / 1000));
   return count >= chars.length ? text : chars.slice(0, count).join('');
 }
@@ -22,7 +25,7 @@ export function typedText(text, elapsedMs, reduced = false) {
  * @param {string[]} lines
  */
 export function createDialogState(lines) {
-  return { lines, index: 0, startedAt: 0, skipped: false };
+  return { lines, index: 0, chars: Array.from(lines[0] ?? ''), startedAt: 0, skipped: false };
 }
 
 /** @param {ReturnType<typeof createDialogState>} state */
@@ -38,13 +41,14 @@ function onLastLine(state) {
  */
 export function advanceDialog(state, now, reduced = false) {
   const line = state.lines[state.index] ?? '';
-  const done = state.skipped || typedText(line, now - state.startedAt, reduced) === line;
+  const done = state.skipped || reduced || typedCharacters(line, state.chars, now - state.startedAt) === line;
   if (!done) {
     state.skipped = true;
     return 'typed';
   }
   if (!onLastLine(state)) {
     state.index += 1;
+    state.chars = Array.from(state.lines[state.index] ?? '');
     state.startedAt = now;
     state.skipped = false;
     return 'next';
@@ -65,12 +69,13 @@ export function createDialogBox(els, opts) {
   function render(now) {
     if (!state) return;
     const line = state.lines[state.index] ?? '';
-    const visible = state.skipped ? line : typedText(line, now - state.startedAt, opts.reduced());
+    const visible = state.skipped || opts.reduced() ? line : typedCharacters(line, state.chars, now - state.startedAt);
     if (visible !== shown) {
       shown = visible;
       els.text.textContent = visible;
     }
-    els.next.hidden = visible !== line;
+    const hideNext = visible !== line;
+    if (els.next.hidden !== hideNext) els.next.hidden = hideNext;
   }
 
   return {

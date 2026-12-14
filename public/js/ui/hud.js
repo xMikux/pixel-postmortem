@@ -47,7 +47,8 @@ export function createHud(ctx) {
   const floats = [];
   let toastTimer = 0;
   let bannerTimer = 0;
-  let dockKey = '';
+  /** @type {{ lang: string, focusId: string, cleared: boolean | undefined, open: boolean, verb: string, sheetOpen: boolean } | null} */
+  let dock = null;
 
   /** 依目前的語言與場景重填畫面上的字（換語言、換場景時）。 */
   function renderText() {
@@ -61,7 +62,7 @@ export function createHud(ctx) {
     $('hud-quit').textContent = t('ui.quit');
     ctx.canvas.setAttribute('aria-label', t('ui.canvasLabel'));
     ctx.features.emit('onRenderText');
-    dockKey = '';
+    dock = null;
     updateDock();
   }
 
@@ -71,9 +72,12 @@ export function createHud(ctx) {
     const { open, lastLine } = ctx.dialog;
     const sheetOpen = ctx.sheet.isOpen;
     const verb = open ? (lastLine ? 'ui.close' : 'ui.dialogNextLabel') : verbOf(focus);
-    const key = `${ctx.i18n.lang}|${focus?.id ?? ''}|${focus?.cleared ?? ''}|${open}|${verb}|${sheetOpen}`;
-    if (key === dockKey) return;
-    dockKey = key;
+    const { lang } = ctx.i18n;
+    const focusId = focus?.id ?? '';
+    const cleared = focus?.cleared;
+    if (dock && dock.lang === lang && dock.focusId === focusId && dock.cleared === cleared
+      && dock.open === open && dock.verb === verb && dock.sheetOpen === sheetOpen) return;
+    dock = { lang, focusId, cleared, open, verb, sheetOpen };
     const btn = /** @type {HTMLButtonElement} */ ($('act-btn'));
     btn.textContent = t(verb);
     btn.disabled = sheetOpen || (!open && !focus);
