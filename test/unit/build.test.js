@@ -224,11 +224,24 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     expect(Object.keys(bundle)).toEqual(expect.arrayContaining(['index.json', 'shared/i18n/zh-TW/core.json', 'rooms/lobby/scene.json', 'shared/credits.json']));
     const [js] = readdirSync(join(dist, 'js'));
     expect(read(dist, `js/${js}`)).toContain(JSON.stringify(`/bundle/${bundleFile}`));
-    // 兩個入口 HTML 預載合成檔：網址跟 JS 裡的一致，crossorigin 跟 fetch 的模式相符。
+    // 兩個入口 HTML 預載合成檔，且緊跟在標題字型 preload 之後：網址跟 JS 裡的一致，crossorigin 跟 fetch 的模式相符。
     for (const page of ['index.html', 'en/index.html']) {
       const html = read(dist, page);
       expect(html.match(/<link rel="preload" href="\/bundle\/[^"]+" as="fetch" crossorigin(?:="")?>/g), page)
         .toEqual([expect.stringContaining(`href="/bundle/${bundleFile}" as="fetch" crossorigin`)]);
+      const head = parse(html).childNodes.filter(defaultTreeAdapter.isElementNode).find((n) => n.tagName === 'html')
+        ?.childNodes.filter(defaultTreeAdapter.isElementNode).find((n) => n.tagName === 'head');
+      const links = (head?.childNodes.filter(defaultTreeAdapter.isElementNode) ?? []).filter((n) => n.tagName === 'link');
+      const fontIdx = links.findIndex((n) => n.attrs.some((a) => a.name === 'rel' && a.value === 'preload') && n.attrs.some((a) => a.name === 'as' && a.value === 'font'));
+      const fetchIdx = links.findIndex((n) => n.attrs.some((a) => a.name === 'rel' && a.value === 'preload') && n.attrs.some((a) => a.name === 'as' && a.value === 'fetch'));
+      const cssIdx = links.findIndex((n) => n.attrs.some((a) => a.name === 'rel' && a.value === 'stylesheet'));
+      expect(fontIdx, page).toBeGreaterThan(-1);
+      expect(fetchIdx, page).toBe(fontIdx + 1);
+      expect(fetchIdx, page).toBeLessThan(cssIdx);
+    }
+    // 標題背景圖在原始版與兩個發行版入口都標了 fetchpriority="high"。
+    for (const [dir, page] of [[source, 'index.html'], [dist, 'index.html'], [dist, 'en/index.html']]) {
+      expect(read(dir, page), `${dir}/${page}`).toMatch(/<img class="title-bg"[^>]*fetchpriority="high"/);
     }
     // 成就的字一樣編碼過，合成檔裡也看不到明文。
     expect(text).not.toContain('謝幕');

@@ -49,7 +49,7 @@
 <body>
   <!-- 畫面上的字都由 js/ui/title.js、js/ui/hud.js 從 content/i18n/ 填進來 -->
   <section id="title" aria-labelledby="title-name">
-    <img class="title-bg" src="/assets/rooms/room-lobby.png" alt="">
+    <img class="title-bg" src="/assets/rooms/room-lobby.png" alt="" fetchpriority="high">
     <div class="title-panel px-frame">
       <!-- 標題字直接寫在 HTML（跟兩種語言的 game.title 相同），不等 JS 與完整字型就畫得出來 -->
       <h1 id="title-name">Pixel Postmortem</h1>

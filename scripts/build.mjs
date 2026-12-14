@@ -291,8 +291,10 @@ export async function buildSite(out = join(root, 'dist')) {
     const jsPath = writeHashed(entry, outputFiles[0].contents);
     const html = readFileSync(join(source, 'index.html'), 'utf8');
     const linkedHtml = updateFontPaths(updateImagePaths(updateCssPaths(html), images)).replace(`src="/${entry}"`, `src="${jsPath}"`);
-    // 內容合成檔在 HTML 就開始下載；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
-    const preloadedHtml = linkedHtml.replace('</head>', `<link rel="preload" href="${contentPath}" as="fetch" crossorigin></head>`);
+    // 內容合成檔在 HTML 就開始下載，緊跟在標題字型 preload 之後；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
+    const titlePreload = /<link rel="preload" href="\/fonts\/hashed\/Cubic_11-title-[^"]+" as="font" type="font\/woff2" crossorigin>/;
+    if (!titlePreload.test(linkedHtml)) throw new Error('index.html 找不到標題字型 preload');
+    const preloadedHtml = linkedHtml.replace(titlePreload, `$&\n  <link rel="preload" href="${contentPath}" as="fetch" crossorigin>`);
     write('index.html', minifyHtml(preloadedHtml));
     write('en/index.html', minifyHtml(englishPage(preloadedHtml)));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));
