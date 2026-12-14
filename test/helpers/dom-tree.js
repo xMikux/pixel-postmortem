@@ -145,6 +145,12 @@ function makeElement(tag, doc) {
     removeAttribute(k) { delete raw.attrs[k]; },
     /** @param {string} k */
     hasAttribute(k) { return k in raw.attrs; },
+    /** @param {string} k @param {boolean} [force] */
+    toggleAttribute(k, force = !(k in raw.attrs)) {
+      if (force) raw.attrs[k] = '';
+      else delete raw.attrs[k];
+      return force;
+    },
     /** @param {string} type @param {Function} fn */
     addEventListener(type, fn) { (raw.listeners[type] ??= []).push(fn); },
     /** @param {string} type @param {Function} fn */

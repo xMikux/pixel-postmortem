@@ -136,4 +136,10 @@ if (new URL(import.meta.url).pathname === '/js/main.js' && new URLSearchParams(l
     console.error(error);
     $('loading').textContent = '⚠';
   });
-} else boot();
+} else {
+  // 讀內容那段自己會接住；之後的步驟（字典、字型、建遊戲與標題）出錯也不能卡在「…」。
+  boot().catch((error) => {
+    console.error(error);
+    showBootError();
+  });
+}

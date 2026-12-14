@@ -261,8 +261,15 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     if (busy) setBusy(true);
     else show(); // 進場出錯，即使已藏起標題也要恢復。
   });
-  $('btn-start').addEventListener('click', () => void enter(true));
-  $('btn-continue').addEventListener('click', () => void enter(false));
+  /** 進場出錯：entryGuard 已經把標題與按鈕還原，這裡印出原因、在標題上顯示載入失敗（可以再按一次）。 @param {boolean} fresh */
+  function start(fresh) {
+    enter(fresh).catch((error) => {
+      console.error(error);
+      $('loading').textContent = i18n.t('ui.loadFailed');
+    });
+  }
+  $('btn-start').addEventListener('click', () => start(true));
+  $('btn-continue').addEventListener('click', () => start(false));
 
   /** 從遊戲回到標題。 */
   function show() {
