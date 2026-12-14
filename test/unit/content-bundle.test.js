@@ -55,19 +55,33 @@ describe('contentFetcher', () => {
     expect(await fetchJson('/content/shared/list.json', get)).toEqual([2]); // 陣列有效
   });
 
-  it('合成檔載不到或壞掉：退回一個一個讀', async () => {
+  it('合成檔載不到、壞掉或最外層不是物件：警告一次原因，退回一個一個讀', async () => {
     const single = { '/content/index.json': { rooms: [] } };
-    for (const fetcher of [
-      network(single),
-      vi.fn(/** @type {typeof fetch} */ (async (input) => String(input) === BUNDLE ? new Response('{oops') : Response.json(single['/content/index.json']))),
-      vi.fn(/** @type {typeof fetch} */ (async (input) => {
+    /** @type {[typeof fetch, RegExp][]} */
+    const cases = [
+      [network(single), /HTTP 404/],
+      [vi.fn(/** @type {typeof fetch} */ (async (input) => String(input) === BUNDLE ? new Response('{oops') : Response.json(single['/content/index.json']))), /JSON/],
+      [vi.fn(/** @type {typeof fetch} */ (async (input) => {
         if (String(input) === BUNDLE) throw new TypeError('offline');
         return Response.json(single['/content/index.json']);
-      })),
-    ]) {
-      const get = await contentFetcher('/content/', fetcher, BUNDLE);
+      })), /offline/],
+      [network({ [BUNDLE]: [files], ...single }), /不是物件：array/],
+      [network({ [BUNDLE]: null, ...single }), /不是物件：null/],
+    ];
+    for (const [fetcher, reason] of cases) {
+      const warn = vi.fn();
+      const get = await contentFetcher('/content/', fetcher, BUNDLE, warn);
       expect(get).toBe(fetcher);
       expect(await fetchJson('/content/index.json', get)).toEqual({ rooms: [] });
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain(`內容合成檔載不到，改成一個一個讀（${BUNDLE}：`);
+      expect(warn.mock.calls[0][0]).toMatch(reason);
     }
+  });
+
+  it('合成檔載到了：不警告', async () => {
+    const warn = vi.fn();
+    await contentFetcher('/content/', network({ [BUNDLE]: files }), BUNDLE, warn);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
