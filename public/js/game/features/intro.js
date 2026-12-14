@@ -20,6 +20,8 @@ const SHADE_MAX = 0.74;
 export const INTRO_CUES = /** @type {const} */ ({ full: 'intro', short: 'introResume' });
 /** 開場一開始，標題的背景音樂在這麼久內淡掉，讓位給開場音樂。 */
 const TITLE_MUSIC_FADE_MS = 300;
+/** 看門狗：自然播完（含淡出）之後再等多久，還沒收掉就強制收掉。 */
+const WATCHDOG_SLACK_MS = 1500;
 
 /**
  * 開場音樂：跟動畫同一個起點（startAt）。場景的背景音樂一直壓著，到動畫「開始淡出」那一刻才放開
@@ -256,6 +258,23 @@ function buildLayer(ctx, mode, sceneId, text) {
 }
 
 /**
+ * 建這一層，再拿兩張畫布的 context。拿 context 出錯時把已經加到 body 的這一層拆掉再往外丟（不留下全螢幕的遮罩）。
+ * @param {Ctx} ctx @param {'full' | 'short'} mode @param {string} sceneId @param {{ title: string, subtitle: string, start: string }} text
+ */
+function buildParts(ctx, mode, sceneId, text) {
+  const parts = buildLayer(ctx, mode, sceneId, text);
+  try {
+    const g = /** @type {CanvasRenderingContext2D | null} */ (parts.canvas.getContext('2d'));
+    const faces = document.createElement('canvas');
+    const facesG = /** @type {CanvasRenderingContext2D | null} */ (faces.getContext('2d'));
+    return { ...parts, g, faces, facesG };
+  } catch (error) {
+    parts.layer.remove();
+    throw error;
+  }
+}
+
+/**
  * 這一層上的點擊不往外傳：遊戲在按下跳過的同一刻就開始了，別的功能掛在 document 上的監聽不該收到這一下。
  * 點一下就是跳過。
  * @param {HTMLElement} layer @param {() => void} skip
@@ -287,10 +306,17 @@ function play(ctx, mode, save) {
       start: mode === 'short' ? t('intro.resume', { room: t(`scene.${sceneId}.name`) }) : t('intro.start'),
     };
 
-    const { layer, shade, canvas, flash, skipBtn } = buildLayer(ctx, mode, sceneId, text);
-    const g = /** @type {CanvasRenderingContext2D | null} */ (canvas.getContext('2d'));
-    const faces = document.createElement('canvas');
-    const facesG = /** @type {CanvasRenderingContext2D | null} */ (faces.getContext('2d'));
+    /** @type {ReturnType<typeof buildParts>} */
+    let parts;
+    try {
+      parts = buildParts(ctx, mode, sceneId, text);
+    } catch (error) {
+      // 這一層還沒建好（或已經拆掉）：沒有東西要收，直接交還給遊戲
+      console.error('feature intro.build', error);
+      resolve(undefined);
+      return;
+    }
+    const { layer, shade, canvas, flash, skipBtn, g, faces, facesG } = parts;
 
     const startAt = performance.now();
     /** @type {ReturnType<typeof startMusic> | null} */
@@ -302,6 +328,8 @@ function play(ctx, mode, save) {
     let handedOver = false;
     let raf = 0;
     let stopped = false;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let watchdog;
 
     function rebuild() {
       scene = buildScene(ctx, mode, text, layer.clientWidth || globalThis.innerWidth, layer.clientHeight || globalThis.innerHeight);
@@ -339,6 +367,7 @@ function play(ctx, mode, save) {
       stopped = true;
       if (interrupted) music?.cut();
       cancelAnimationFrame(raf);
+      clearTimeout(watchdog);
       removeEventListener('resize', rebuild);
       layer.remove();
       if (current === handle) current = null;
@@ -394,17 +423,20 @@ function play(ctx, mode, save) {
     current = handle;
     try {
       rebuild();
+      // 音樂在畫面建好之後才開始（要用這次的時間表），起點仍是 startAt：中間花的時間會跳過，不會晚半拍
+      music = startMusic(mode, startAt, mode === 'short' ? SHORT.end : (/** @type {ReturnType<typeof buildScene> | null} */ (scene)?.timeline.end ?? 0));
+      addEventListener('resize', rebuild);
+      addEventListener('keydown', onKey, true);
+      guardPointer(layer, skip);
+      skipBtn.focus({ preventScroll: true });
+      // 分頁被藏起來時 requestAnimationFrame 會停，tick 也可能因為別的原因不再跑：時間到了照樣收掉，不讓遮罩擋住遊戲
+      const { endAt, fadeMs } = ending();
+      watchdog = setTimeout(() => stop(false), endAt + fadeMs + WATCHDOG_SLACK_MS);
     } catch (error) {
       console.error('feature intro.build', error);
       stop();
       return;
     }
-    // 音樂在畫面建好之後才開始（要用這次的時間表），起點仍是 startAt：中間花的時間會跳過，不會晚半拍
-    music = startMusic(mode, startAt, mode === 'short' ? SHORT.end : (/** @type {ReturnType<typeof buildScene> | null} */ (scene)?.timeline.end ?? 0));
-    addEventListener('resize', rebuild);
-    addEventListener('keydown', onKey, true);
-    guardPointer(layer, skip);
-    skipBtn.focus({ preventScroll: true });
     tick();
   });
 }
