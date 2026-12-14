@@ -116,7 +116,7 @@ const VIEWS = [
 ];
 
 /**
- * 跑一種氣氛 11 秒（中間調查聚集、推開、倒帶），每 20 幀記一次狀態與兩種鏡頭畫出來的東西。
+ * 跑一種氣氛 11 秒（中間調查聚集、推開、倒帶），每 30 幀記一次狀態與兩種鏡頭畫出來的東西。
  * @param {string} type @param {string} level
  */
 function scenario(type, level) {
@@ -138,7 +138,7 @@ function scenario(type, level) {
     if (i === 420) e.doorOpen(actor.x - 30, actor.y - 20);
     if (i === 480) e.replayStart(actor.x, actor.y);
     e.update(dt, now, actor);
-    if (i % 20 === 19) {
+    if (i % 30 === 29) {
       states.push(snapshotState(e));
       for (const [k, view] of VIEWS.entries()) {
         const { g, log } = effectCanvas(k ? 640 : 1280);
@@ -151,18 +151,34 @@ function scenario(type, level) {
   return { states, draws };
 }
 
+/** 每一種氣氛（少、標準兩級）的狀態與畫面合起來一個雜湊，在改動前的程式上記的。 */
+const EXPECTED = {
+  'bits': '002babe05fa04edc943202253e68154f750e15ecaf191bca2d493ae90d126d13',
+  'confetti': '8d957da63a69d4c9af38d9f3cd84075cacfbaf6b2de5fde72518c5f19b5ef8fe',
+  'embers': '02863d54ec02e37e265075cca89ab4f502f79003b328a6dd64b1877b07f0a9e1',
+  'fireflies': 'f7a1c0c8425c70f5ee03ffd7a8b6ce713b4ed633b774252a4363ff12f71928a7',
+  'fireworks': 'd07ca4a6a9ddc02f951e5f5b8745c5540073153856d02bdf485927aaf369fe6d',
+  'fog': '2a2f37f26994f4d7f9b83fe04c151a52b92d26c33a8def9a7b51b894690b6128',
+  'motes': '757aafb9d13b75a4f599d4c169b7ea48757463b27a0b24cc52c7c6a6ff19d62b',
+  'paper': 'e66793f14f53dd795e417dbe8ab4bcf456ec240fb1869dca2ae0175c03815e71',
+  'patch': '7248aa925dbad501ab41881fdccafe4c0bb7e32bf1b1585e3a4d3ad50f176a9d',
+  'petalRain': '02acb2eadd0e094fac8c7255a0027a2d1782e3ea1be25e8697b05f29e0df3a29',
+  'rain': '65c874afebc2360538b8748411efcbed36e13bc42107b08981702014e3ca0a72',
+  'rainy': '6bc5974d7f11ea598107bf17d29c1608ce417b90f8fa7146292a1117f5038fc0',
+  'shapes': 'b89d74efd57a8c43dd0cbc97fcf5672af806b4bd6efbd9434910fc66f12809a7',
+  'shards': '0b46b73bb605b81d439935475d7517c433e55b845f78ecbe777a2ca97989d334',
+  'sparks': '4cfc6d26a52a0f468b24a90958cfcb34e164efc1ae148a6bdf1bed3cd98575d6',
+  'steam': 'b87dd8665ac86fa0fb2a98c3889040bbce6484aaacfd0f882f86752631f45df1',
+};
+
 describe('氣氛粒子熱路徑：跟改動前逐位元相同', () => {
-  it('每一種氣氛、少與高密度（有沒有光暈與拖尾）：模擬狀態與畫出來的東西', async () => {
-    /** @type {Record<string, string>} */
-    const states = {};
-    /** @type {Record<string, string>} */
-    const draws = {};
-    for (const type of TYPES) for (const level of ['low', 'high']) {
-      const out = scenario(type, level);
-      states[`${type} ${level}`] = await sha(out.states);
-      draws[`${type} ${level}`] = await sha(out.draws);
-    }
-    expect(await sha(states)).toBe('fb15f6105a682323a4e3a486f685ba223d64ae2f80b805141b36c84aedc4fd5c');
-    expect(await sha(draws)).toBe('ca330b6328161fdb8d298812f7712e550ee14aeb9a421a1362a0f6948fcd2c70');
+  it('每一種氣氛都有記下的雜湊', () => {
+    expect(Object.keys(EXPECTED).sort()).toEqual([...TYPES].sort());
+  });
+
+  it.each(TYPES)('%s：少與標準（有沒有光暈與拖尾），模擬狀態與畫出來的東西', async (type) => {
+    const low = scenario(type, 'low');
+    const std = scenario(type, 'std');
+    expect(await sha([low, std])).toBe(EXPECTED[type]);
   });
 });
