@@ -70,6 +70,8 @@
   "ui": {
     "loading": "載入中……",
     "loadFailed": "內容載入失敗，請重新整理頁面。",
+    "gameStopped": "遊戲出了問題，已經停下來。請重新整理頁面。",
+    "reload": "重新整理",
     "saveFailed": "無法儲存進度，請再試一次。",
     "menu": "選單",
     "settings": "設定",

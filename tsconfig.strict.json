@@ -148,6 +148,8 @@
     "test/unit/egg-book-dom.test.js",
     "test/unit/collection-prizes-dom.test.js",
     "test/unit/devroom-making-dom.test.js",
-    "test/unit/creature-draw-calls.test.js"
+    "test/unit/creature-draw-calls.test.js",
+    "test/unit/frame-guard.test.js",
+    "test/unit/game-loop-errors.test.js"
   ]
 }

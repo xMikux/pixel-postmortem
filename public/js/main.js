@@ -18,16 +18,18 @@ import features from './game/features/index.js';
 const CONTENT_BASE = '/content/';
 
 /**
- * 開機失敗（內容檔或兩個語言的核心字典都載不到）：顯示可以重新整理的訊息。
- * 字典可能就是載不到的那個，所以文字直接寫在這裡，兩種語言都列。原因已經在主控台印過一次。
+ * 開機失敗（內容檔或兩個語言的核心字典都載不到，或之後的步驟出錯）：顯示可以重新整理的訊息。
+ * 字典可能就是載不到的那個，所以預設的文字直接寫在這裡，兩種語言都列。原因已經在主控台印過一次。
+ * 遊戲迴圈停下來時也用這裡顯示，那時字典已經有了，文字由呼叫端從字典給。
+ * @param {string} [message] @param {string} [label] 按鈕的字
  */
-function showBootError() {
+function showBootError(message = '遊戲載入失敗，請重新整理。The game couldn\u2019t load. Please reload.', label = '重新整理 Reload') {
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'plain-btn';
-  retry.textContent = '重新整理 Reload';
+  retry.textContent = label;
   retry.addEventListener('click', () => location.reload());
-  $('loading').replaceChildren('⚠ 遊戲載入失敗，請重新整理。The game couldn\u2019t load. Please reload. ', retry);
+  $('loading').replaceChildren(`⚠ ${message} `, retry);
 }
 
 async function boot() {
@@ -111,6 +113,13 @@ async function boot() {
   const title = createTitle({ i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame });
   titleView = title;
   game.onMenu = () => title.show();
+  // 遊戲迴圈連續出錯停下來（game.js）：回到標題畫面，在開機訊息的位置顯示錯誤與重新整理鈕。
+  // 標題的按鈕照樣能按（繼續會從存檔重新開始迴圈）。
+  game.onFatal = () => {
+    $('app').hidden = true;
+    $('title').hidden = false;
+    showBootError(i18n.t('ui.gameStopped'), i18n.t('ui.reload'));
+  };
 
   $('loading').textContent = '';
   title.render();

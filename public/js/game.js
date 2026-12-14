@@ -18,6 +18,38 @@ import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
 
 const POSITION_SAVE_MS = 1500;
+/** 遊戲迴圈連續出錯幾次就停下來（偶發的錯照樣排下一幀，畫面不會因為一次出錯就永久凍結）。 */
+export const MAX_FRAME_ERRORS = 3;
+
+/**
+ * 把每一幀包一層：丟錯就印到主控台、照樣排下一幀；連續丟錯 maxErrors 次才停下，交給 onFatal（顯示錯誤）。
+ * 中間有一幀成功就重新數；停下之後再跑（回標題再繼續）也從 0 數。
+ * @param {(now: number) => void} step 一幀要做的事
+ * @param {(error: unknown) => void} onFatal 停下來時呼叫一次，收到最後一次的錯誤；它自己丟錯也只印出來
+ * @param {number} [maxErrors]
+ * @returns {(now: number) => boolean} 跑一幀；回傳要不要排下一幀
+ */
+export function guardFrame(step, onFatal, maxErrors = MAX_FRAME_ERRORS) {
+  let errors = 0;
+  return (now) => {
+    try {
+      step(now);
+      errors = 0;
+      return true;
+    } catch (error) {
+      console.error(error);
+      errors += 1;
+      if (errors < maxErrors) return true;
+      errors = 0;
+      try {
+        onFatal(error);
+      } catch (fatalError) {
+        console.error(fatalError);
+      }
+      return false;
+    }
+  };
+}
 
 /**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
@@ -237,6 +269,26 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   function frame(now) {
     frameId = null;
     if (!ctx.running) return;
+    if (runFrame(now)) scheduleFrame();
+  }
+
+  /**
+   * 連續出錯停下來：盡量照回標題的流程收尾（存檔、通知模組、顯示標題），再交給 main.js 顯示錯誤。
+   * 收尾本身也可能是出錯的那一步，所以出錯也一定把迴圈停掉。
+   * @param {unknown} error
+   */
+  function stopOnError(error) {
+    try {
+      quitToMenu();
+    } catch (quitError) {
+      console.error(quitError);
+      ctx.running = false;
+    }
+    api.onFatal(error);
+  }
+
+  /** 一幀：更新、存位置、畫畫面、對話框、底下的按鈕。功能模組的掛鉤各自有 registry.js 的防護，這裡包的是核心的步驟。 @param {number} now */
+  function drawFrame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     update(now, dt);
@@ -256,8 +308,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     ctx.dialog.render(now);
     ctx.updateDock();
     features.emit('drawOverlay', g2d, view);
-    scheduleFrame();
   }
+  const runFrame = guardFrame(drawFrame, stopOnError);
 
   const sampleJoystick = bindInput(ctx);
   const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = true; } });
@@ -301,6 +353,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     snapshot,
     /** 回標題時呼叫（main.js 設定）。 */
     onMenu: () => {},
+    /** 遊戲迴圈連續出錯、停下來之後呼叫（main.js 設定：顯示錯誤）。 @param {unknown} _error 最後一次的錯誤 */
+    onFatal: (_error) => {},
   };
   return api;
 }
