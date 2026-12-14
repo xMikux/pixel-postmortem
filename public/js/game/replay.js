@@ -436,14 +436,27 @@ function warnScanWaves(state, now, pos, t0, events, speed) {
  */
 function tickScans(state, now, pos, t0, events, speed) {
   warnScanWaves(state, now, pos, t0, events, speed);
+  /** @type {string[] | undefined} */
+  let zones;
+  let final = false;
+  let pending = 0;
+  const scans = state.scans;
+  // 保留預告順序。有些波次的延遲較短，會比更早預告的掃描先發動。
+  for (let i = 0; i < scans.length; i++) {
+    const scan = scans[i];
+    if (scan.fireAt <= now) {
+      (zones ??= []).push(scan.zone);
+      final ||= scan.final;
+    } else {
+      if (pending !== i) scans[pending] = scan;
+      pending++;
+    }
+  }
+  if (!zones) return;
+  scans.length = pending;
   const def = state.def;
-  const due = state.scans.filter((/** @type {ReplayScan} */ scan) => scan.fireAt <= now);
-  if (!due.length) return;
-  state.scans = state.scans.filter((/** @type {ReplayScan} */ scan) => scan.fireAt > now);
   const here = zoneAt(def, pos);
-  const zones = due.map((/** @type {ReplayScan} */ scan) => scan.zone);
   const caught = here !== null && zones.includes(here);
-  const final = due.some((/** @type {ReplayScan} */ scan) => scan.final);
   events.push({ type: 'scanFire', zones, caught });
   if (final) {
     // 全區掃描：躲不掉了，這一段到此結束（原版就是這樣演的）。
@@ -494,51 +507,79 @@ export function replayTick(state, now, pos, opts = {}) {
   return events;
 }
 
+/** @typedef {{ key: string, vars: Record<string, string | number> }} ReplayGoal */
+const HP_FIELDS = ['hp', 'max'];
+const TOTAL_FIELDS = ['n', 'total'];
+const GATE_FIELDS = ['n', 'gate'];
+const DOWNLOAD_FIELDS = ['p', 'env', 'accounts'];
+const SCAN_FIELDS = ['s'];
+const NO_FIELDS = /** @type {string[]} */ ([]);
+
+/** @type {WeakMap<ReplayState, { fields: string[], a: number, b: number, c: number, goal: ReplayGoal }>} */
+const goals = new WeakMap();
+
+/** 比對畫面上實際用到的整數，只有改變的下載數字才重新加分隔符。
+ * @param {ReplayState} state @param {string} key @param {string[]} fields
+ * @param {number} [a] @param {number} [b] @param {number} [c]
+ */
+function goalValues(state, key, fields, a = 0, b = 0, c = 0) {
+  const previous = goals.get(state);
+  if (previous?.fields === fields && previous.goal.key === key && previous.a === a && previous.b === b && previous.c === c) return previous.goal;
+  /** @type {ReplayGoal['vars']} */
+  const vars = {};
+  if (fields === DOWNLOAD_FIELDS) {
+    vars.p = a;
+    vars.env = previous?.b === b ? previous.goal.vars.env : b.toLocaleString('en-US');
+    vars.accounts = previous?.c === c ? previous.goal.vars.accounts : c.toLocaleString('en-US');
+  } else {
+    if (fields.length) vars[fields[0]] = a;
+    if (fields.length > 1) vars[fields[1]] = b;
+  }
+  const goal = { key, vars };
+  goals.set(state, { fields, a, b, c, goal });
+  return goal;
+}
+
 /** @param {ReplayState} state @returns {ReturnType<typeof replayGoal>} */
 function octoGoal(state) {
   const def = state.def;
   const octo = /** @type {OctoState} */ (state);
-  if (state.phase === 'read') return { key: def.goal, vars: { n: octo.counter, total: /** @type {number} */ (def.total) } };
-  if (nodeLocked(state) && def.goalWait) return { key: def.goalWait, vars: {} };
+  if (state.phase === 'read') return goalValues(state, def.goal, TOTAL_FIELDS, octo.counter, def.total);
+  if (nodeLocked(state) && def.goalWait) return goalValues(state, def.goalWait, NO_FIELDS);
   const node = state.objects.find((/** @type {SceneObject} */ obj) => obj.node);
-  return { key: /** @type {string} */ (def.goal2), vars: { hp: node?.hp ?? 0, max: node?.maxHp ?? 0 } };
+  return goalValues(state, /** @type {string} */ (def.goal2), HP_FIELDS, node?.hp ?? 0, node?.maxHp ?? 0);
 }
 
 /**
  * HUD 要顯示的進度（鍵名＋數字），畫面自己翻譯。
  * @param {ReplayState} state @param {number} now
- * @returns {{ key: string, vars: Record<string, string | number> }}
+ * @returns {ReplayGoal} 進度相同時重用，呼叫端不修改回傳值。
  */
 export function replayGoal(state, now) {
   const def = state.def;
   switch (state.kind) {
     case 'hp': {
       const target = state.objects.find((/** @type {SceneObject} */ obj) => obj.target);
-      return { key: def.goal, vars: { hp: target?.hp ?? 0, max: target?.maxHp ?? 0 } };
+      return goalValues(state, def.goal, HP_FIELDS, target?.hp ?? 0, target?.maxHp ?? 0);
     }
-    case 'lottery': return { key: def.goal, vars: { n: state.progress, total: state.objects.length } };
+    case 'lottery': return goalValues(state, def.goal, TOTAL_FIELDS, state.progress, state.objects.length);
     case 'search':
-      if (def.filter) return { key: def.goal, vars: { n: state.progress, total: state.objects.length } };
-      return { key: def.goal, vars: { n: Math.min(state.progress, /** @type {number} */ (def.gate)), gate: /** @type {number} */ (def.gate) } };
+      if (def.filter) return goalValues(state, def.goal, TOTAL_FIELDS, state.progress, state.objects.length);
+      return goalValues(state, def.goal, GATE_FIELDS, Math.min(state.progress, /** @type {number} */ (def.gate)), def.gate);
     case 'octo': {
       return octoGoal(state);
     }
     case 'download': {
+      const [env, accounts] = /** @type {number[]} */ (def.counts);
       const p = state.progress;
-      const part = (/** @type {number} */ n) => Math.floor(n * p + 1e-6); // 累加的浮點誤差不要讓 50% 變成 49%
-      return {
-        key: def.goal,
-        vars: {
-          p: part(100),
-          env: part(/** @type {number[]} */ (def.counts)[0]).toLocaleString('en-US'),
-          accounts: part(/** @type {number[]} */ (def.counts)[1]).toLocaleString('en-US'),
-        },
-      };
+      // 累加的浮點誤差不要讓 50% 變成 49%。
+      return goalValues(state, def.goal, DOWNLOAD_FIELDS, Math.floor(100 * p + 1e-6),
+        Math.floor(env * p + 1e-6), Math.floor(accounts * p + 1e-6));
     }
     case 'scan': {
       const end = state.startedAt + ((def.waves?.at(-1)?.at ?? 0) * 1000) + (def.waves?.at(-1)?.delay ?? 0);
-      return { key: def.goal, vars: { s: Math.max(0, Math.ceil((end - now) / 1000)) } };
+      return goalValues(state, def.goal, SCAN_FIELDS, Math.max(0, Math.ceil((end - now) / 1000)));
     }
-    default: return { key: def.goal, vars: {} };
+    default: return goalValues(state, def.goal, NO_FIELDS);
   }
 }

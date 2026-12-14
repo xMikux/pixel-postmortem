@@ -53,6 +53,8 @@ export function drainCore(S, ctx) {
   list.length = 0;
 }
 
+const REPLAY_FLAGS = ['false|false|', 'false|true|', 'true|false|', 'true|true|'];
+
 /** 重播的物件被打開、試完、翻完時放特效（看狀態有沒有變，不改重播模組）。 @param {FxState} S @param {Ctx} ctx */
 export function watchReplay(S, ctx) {
   const engine = S.engine;
@@ -66,10 +68,12 @@ export function watchReplay(S, ctx) {
   const [px, py] = ctx.game.player.pos;
   S.ghost = [px, py];
   for (const obj of state.objects) {
-    const sig = `${Boolean(obj.cleared)}|${Boolean(obj.done)}|${obj.result ?? ''}`;
+    const flags = REPLAY_FLAGS[(obj.cleared ? 2 : 0) + (obj.done ? 1 : 0)];
+    const result = obj.result ?? '';
     const before = S.replayObjects.get(obj.id);
-    S.replayObjects.set(obj.id, sig);
-    if (before === undefined || before === sig) continue;
+    if (before?.length === flags.length + result.length && before.startsWith(flags) && before.endsWith(result)) continue;
+    S.replayObjects.set(obj.id, flags + result);
+    if (before === undefined) continue;
     const [x, y] = centerOf(ctx, obj);
     engine.pop(x, y, obj.result !== 'dead');
   }

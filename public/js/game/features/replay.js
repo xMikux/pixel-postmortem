@@ -7,6 +7,7 @@ import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } fro
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
 import { $, coarse, el } from '../../engine/dom.js';
+import { textRevision } from '../../engine/i18n.js';
 import { COLORS } from '../../engine/palette.js';
 
 const WIN_PAUSE_MS = 900;
@@ -16,6 +17,28 @@ export const TOAST_GAP_MS = 2600;
 /** 重播 toast 的排隊狀態：下一則最早什麼時候能出現、還沒出現的計時器。 */
 /** @type {{ freeAt: number, timers: ReturnType<typeof setTimeout>[] }} */
 const toastQueue = { freeAt: 0, timers: [] };
+
+function hudElements() {
+  return {
+    root: $('replay-hud'), title: $('hud-title'), goal: $('hud-goal'), time: $('hud-time'), map: $('hud-scan'),
+    quit: /** @type {HTMLButtonElement} */ ($('hud-quit')),
+  };
+}
+
+/** @type {ReturnType<typeof hudElements> | undefined} */
+let hud;
+/** @type {ReturnType<typeof replayGoal> | undefined} */
+let lastGoal;
+/** @type {number | null | undefined} */
+let lastSeconds;
+/** @type {Ctx['t'] | undefined} */
+let lastTranslator;
+let lastTextRevision = -1;
+
+/** @param {HTMLElement} node @param {string} value */
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
 
 /**
  * 這一則 toast 要等多久才出現（純函式，測試用）：上一則出現後不到 gap 就排在它後面。
@@ -57,7 +80,7 @@ function needsScanMap(state, { camX, camY, viewW, viewH }) {
 
 /** @param {ReplayState} state @param {[number, number]} pos @param {DrawView} view */
 function updateScanMap(state, pos, view) {
-  const map = $('hud-scan');
+  const { map } = hud ??= hudElements();
   const hidden = !needsScanMap(state, view);
   if (map.hidden !== hidden) map.hidden = hidden;
   const zones = state.def.zones;
@@ -87,8 +110,9 @@ function startReplay(ctx, room, retry = false) {
   ctx.clearFloats();
   ctx.placePlayer(def.spawn);
   ctx.refreshObjects();
-  $('replay-hud').hidden = false;
-  $('hud-title').textContent = ctx.t(def.title);
+  const ui = hud ??= hudElements();
+  ui.root.hidden = false;
+  setText(ui.title, ctx.t(def.title));
   if (!retry) ctx.showBanner(ctx.t('ui.replayStart'), true, 1800);
   if (def.kind === 'scan' && coarse() && needsScanMap(game.replay.state, ctx.view())) {
     ctx.showToast(ctx.t('replay.proddb.mapHint'));
@@ -97,10 +121,12 @@ function startReplay(ctx, room, retry = false) {
 }
 
 function hideHud() {
-  $('replay-hud').hidden = true;
-  $('hud-scan').hidden = true;
-  $('hud-time').textContent = '';
-  /** @type {HTMLButtonElement} */ ($('hud-quit')).disabled = false;
+  const ui = hud ??= hudElements();
+  ui.root.hidden = true;
+  ui.map.hidden = true;
+  setText(ui.time, '');
+  ui.quit.disabled = false;
+  lastSeconds = undefined;
 }
 
 /** 結束重播：影子消失，調查員回到紀錄碎片旁邊（換場景時不用放回去）。 @param {Ctx} ctx @param {boolean} [placeBack] */
@@ -172,7 +198,7 @@ function onWon(ctx) {
   replay.wonAt = performance.now();
   // 等結尾對話接手前，暫停離開按鈕和上方的選單、地圖等操作。
   ctx.busy = true;
-  /** @type {HTMLButtonElement} */ ($('hud-quit')).disabled = true;
+  (hud ??= hudElements()).quit.disabled = true;
   ctx.track?.('replay_won', { room });
   replay.winTimer = setTimeout(() => {
     if (game.replay !== replay) return;
@@ -203,7 +229,9 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   init(ctx) {
-    $('hud-quit').addEventListener('click', (event) => {
+    hud = hudElements();
+    lastGoal = lastSeconds = undefined;
+    hud.quit.addEventListener('click', (event) => {
       endReplay(ctx);
       /** @type {HTMLElement} */ (event.currentTarget).blur();
     });
@@ -227,7 +255,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onRenderText(ctx) {
-    if (ctx.game.replay) $('hud-title').textContent = ctx.t(ctx.game.replay.state.def.title);
+    if (ctx.game.replay) setText((hud ??= hudElements()).title, ctx.t(ctx.game.replay.state.def.title));
   },
 
   /** 重播中：只有小遊戲的物件能動；不在重播：紀錄碎片開始重播。 @param {Ctx} ctx @param {SceneObject} obj @param {{ now: number }} info */
@@ -292,15 +320,22 @@ export default defineFeature({
     if (!rp) return;
     const { now } = view;
     if (rp.state.kind === 'scan') updateScanMap(rp.state, ctx.game.player.pos, view);
+    const ui = hud ??= hudElements();
+    const changedLanguage = lastTranslator !== ctx.t || lastTextRevision !== textRevision;
+    lastTranslator = ctx.t;
+    lastTextRevision = textRevision;
     const goal = replayGoal(rp.state, now);
-    const goalEl = $('hud-goal');
-    const goalText = ctx.t(goal.key, goal.vars);
-    if (goalEl.textContent !== goalText) goalEl.textContent = goalText;
+    if (changedLanguage || goal !== lastGoal) {
+      setText(ui.goal, ctx.t(goal.key, goal.vars));
+      lastGoal = goal;
+    }
     const left = timeLeft(rp.state, now);
-    const timeEl = $('hud-time');
-    const timeText = left === null ? '' : ctx.t('ui.timeLeft', { s: left });
-    if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
-    timeEl.classList.toggle('is-low', left !== null && left <= 10);
+    if (changedLanguage || left !== lastSeconds) {
+      setText(ui.time, left === null ? '' : ctx.t('ui.timeLeft', { s: left }));
+      const low = left !== null && left <= 10;
+      if (ui.time.classList.contains('is-low') !== low) ui.time.classList.toggle('is-low', low);
+      lastSeconds = left;
+    }
   },
 
   /** @param {Ctx} ctx @param {Snapshot} snap @param {number} now */

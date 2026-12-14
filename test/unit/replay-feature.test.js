@@ -174,6 +174,41 @@ describe('重播 HUD', () => {
     }
   });
 
+  it('下載進度維持 en-US 分隔符，小於畫面精度的變動不格式化或寫字', () => {
+    vi.useFakeTimers();
+    const { ctx, start } = setup('platformdb');
+    const { state } = start();
+    const draw = () => replay.drawOverlay(ctx, null, { now: 0 });
+    const format = vi.spyOn(Number.prototype, 'toLocaleString');
+    const translate = vi.spyOn(ctx, 't');
+    const writes = vi.spyOn(FakeElement.prototype, 'textContent', 'set');
+    try {
+      state.progress = 0.5;
+      draw();
+      const text = $('hud-goal').textContent;
+      expect(text).toContain('1,609,482');
+      expect(format).toHaveBeenCalledTimes(2);
+      format.mockClear();
+      translate.mockClear();
+      writes.mockClear();
+      state.progress += 1e-9;
+      draw();
+      expect($('hud-goal').textContent).toBe(text);
+      expect(format).not.toHaveBeenCalled();
+      expect(translate).not.toHaveBeenCalled();
+      expect(writes).not.toHaveBeenCalled();
+      state.progress += 4e-7;
+      draw();
+      expect($('hud-goal').textContent).toContain('1,609,483');
+      expect(format).toHaveBeenCalledTimes(1);
+      expect(writes).toHaveBeenCalledTimes(1);
+    } finally {
+      format.mockRestore();
+      translate.mockRestore();
+      writes.mockRestore();
+    }
+  });
+
   it('語言、目標數量、階段和有無倒數改變時仍即時更新', () => {
     vi.useFakeTimers();
     const { ctx, start } = setup('octcluster');
