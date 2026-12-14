@@ -149,6 +149,53 @@ describe('features/lies.js 的 draw（謊言與真相）', () => {
     `);
   });
 
+  it.each(['devroom', 'lies'])('%s 的泡泡重用行寬，遊戲字型、補載字型與語言改變時重新量字', async (kind) => {
+    const fonts = new EventTarget();
+    let finishLoading = () => {};
+    const loading = new Promise((resolve) => { finishLoading = () => resolve([]); });
+    vi.stubGlobal('document', { fonts: Object.assign(fonts, { load: () => loading }) });
+    vi.resetModules();
+    try {
+      const { ensurePixelFont } = await import('../../public/js/engine/render-tags.js');
+      const { createI18n } = await import('../../public/js/engine/i18n.js');
+      const { bubble } = await import('../../public/js/game/features/devroom/draw.js');
+      const { default: freshLies } = await import('../../public/js/game/features/lies.js');
+      const { g, log } = canvasLog(1280);
+      let charWidth = 20;
+      const measureText = vi.fn((/** @type {string} */ text) => ({ width: text.length * charWidth }));
+      Object.defineProperty(g, 'measureText', { value: measureText });
+      const one = snack(lie);
+      const ctx = ctxOf({ visible: [one], player: [one.x + 20, one.y] });
+      const i18n = createI18n({ 'zh-TW': {}, en: {} }, 'zh-TW');
+      ctx.t = () => 'alpha beta';
+      const drawRows = () => {
+        log.length = 0;
+        if (kind === 'devroom') bubble(g, [{ text: ctx.t() }], 100, 100, 2, { maxW: 140 });
+        else freshLies.draw(ctx, g, /** @type {any} */ ({ now: 3000, viewW: 640, camX: 10, camY: 4 }));
+        return log.filter(([method]) => method === 'fillText').map(([, text]) => text);
+      };
+      const ready = ensurePixelFont();
+      expect(drawRows()).toEqual(['alpha beta']);
+      const firstMeasures = measureText.mock.calls.length;
+      expect(firstMeasures).toBeGreaterThan(0);
+      charWidth = 34;
+      expect(drawRows()).toEqual(['alpha beta']);
+      expect(measureText).toHaveBeenCalledTimes(firstMeasures);
+      finishLoading();
+      await ready;
+      expect(drawRows()).toEqual(['alpha', 'beta']);
+      charWidth = 20;
+      fonts.dispatchEvent(new Event('loadingdone'));
+      expect(drawRows()).toEqual(['alpha beta']);
+      charWidth = 34;
+      i18n.setLang('en');
+      expect(drawRows()).toEqual(['alpha', 'beta']);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
   it('吃掉的動畫：真相縮小飛向小龍；減少動態效果時直接淡出', () => {
     const run = (/** @type {boolean} */ reduced) => {
       lies.onStart(ctxOf());

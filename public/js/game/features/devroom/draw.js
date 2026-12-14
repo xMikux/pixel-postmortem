@@ -2,8 +2,10 @@
 // 開發者小房間：畫圖的小工具（世界座標換成畫布座標、字牌），以及開面板前的法陣、打盹、擋住玩家的半透明物件。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
+import { textRevision } from '../../../engine/i18n.js';
+import { PIXEL_FONT_STACK } from '../../../engine/render-tags.js';
 import * as R from '../../devroom.js';
-import { FONT, S } from './state.js';
+import { S } from './state.js';
 
 /** @typedef {{ s: number, wx: (x: number) => number, wy: (y: number) => number }} Projection */
 /** @type {(Projection & { camX: number, camY: number }) | undefined} */
@@ -19,41 +21,57 @@ export function viewport(view, g) {
   return projection;
 }
 
-/** @param {CanvasRenderingContext2D} g @param {Parameters<typeof bubble>[1]} lines
- * @param {number} s @param {number} maxW @param {string} color */
-function wrapBubbleLines(g, lines, s, maxW, color) {
-  const px = Math.round(Math.max(9 * s, 11));
-  const small = Math.round(Math.max(7.5 * s, 10));
-  /** @type {{ text: string, px: number, color: string }[]} */
-  const rows = [];
-  for (const line of lines) {
-    if (!line) continue;
-    const size = line.small ? small : px;
-    g.font = `${size}px ${FONT}`;
-    const words = /[\u3000-鿿]/.test(line.text) ? [...line.text] : line.text.split(/(?<=\s)/);
-    let row = '';
-    for (const w of words) {
-      if (row && g.measureText(row + w).width > maxW * s) {
-        rows.push({ text: row.trimEnd(), px: size, color: line.color ?? color });
-        row = w.trimStart();
-      } else row += w;
-    }
-    if (row) rows.push({ text: row.trimEnd(), px: size, color: line.color ?? color });
+/** @type {WeakMap<CanvasRenderingContext2D, { revision: number, layouts: Map<string, { rows: string[], width: number }> }>} */
+const bubbleMeasures = new WeakMap();
+
+/** @param {CanvasRenderingContext2D} g @param {string} text @param {string} font @param {number} maxW */
+function measureBubbleLine(g, text, font, maxW) {
+  let cache = bubbleMeasures.get(g);
+  if (cache?.revision !== textRevision) {
+    cache = { revision: textRevision, layouts: new Map() };
+    bubbleMeasures.set(g, cache);
   }
-  return rows;
+  const key = `${font}|${maxW}|${text}`;
+  const hit = cache.layouts.get(key);
+  if (hit) return hit;
+  const words = /[\u3000-鿿]/.test(text) ? [...text] : text.split(/(?<=\s)/);
+  /** @type {string[]} */
+  const rows = [];
+  let row = '';
+  for (const w of words) {
+    if (row && g.measureText(row + w).width > maxW) {
+      rows.push(row.trimEnd());
+      row = w.trimStart();
+    } else row += w;
+  }
+  if (row) rows.push(row.trimEnd());
+  let width = 0;
+  for (const line of rows) width = Math.max(width, g.measureText(line).width);
+  const layout = { rows, width };
+  if (cache.layouts.size >= 256) cache.layouts.clear();
+  cache.layouts.set(key, layout);
+  return layout;
 }
 
 /** 深色底的小字牌（自動換行）。回傳高度。 @param {CanvasRenderingContext2D} g @param {({ text: string, small?: boolean, color?: string } | null | undefined | false)[]} lines @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, color?: string, bg?: string }} [opts] */
 export function bubble(g, lines, cx, bottom, s, { maxW = 150, tail = true, color = COLORS.ink, bg = COLORS.paper } = {}) {
-  const rows = wrapBubbleLines(g, lines, s, maxW, color);
+  const px = Math.round(Math.max(9 * s, 11));
+  const small = Math.round(Math.max(7.5 * s, 10));
+  /** @type {{ text: string, size: number, font: string, color: string }[]} */
+  const rows = [];
   let width = 0;
-  for (const r of rows) {
-    g.font = `${r.px}px ${FONT}`;
-    width = Math.max(width, g.measureText(r.text).width);
+  for (const line of lines) {
+    if (!line) continue;
+    const size = line.small ? small : px;
+    const font = `${size}px ${PIXEL_FONT_STACK}`;
+    g.font = font;
+    const layout = measureBubbleLine(g, line.text, font, maxW * s);
+    width = Math.max(width, layout.width);
+    for (const text of layout.rows) rows.push({ text, size, font, color: line.color ?? color });
   }
   const pad = Math.round(5 * s);
   const gap = Math.round(2 * s);
-  const height = rows.reduce((h, r) => h + r.px + gap, 0) - gap + pad * 2;
+  const height = rows.reduce((h, r) => h + r.size + gap, 0) - gap + pad * 2;
   const w = Math.ceil(width + pad * 2);
   const left = Math.round(Math.max(2, Math.min(g.canvas.width - w - 2, cx - w / 2)));
   const top = Math.round(bottom - height - (tail ? 5 * s : 0));
@@ -72,10 +90,10 @@ export function bubble(g, lines, cx, bottom, s, { maxW = 150, tail = true, color
   g.textBaseline = 'top';
   let y = top + pad;
   for (const r of rows) {
-    g.font = `${r.px}px ${FONT}`;
+    g.font = r.font;
     g.fillStyle = r.color;
     g.fillText(r.text, left + w / 2, y);
-    y += r.px + gap;
+    y += r.size + gap;
   }
   return height;
 }
@@ -129,14 +147,14 @@ export function drawNap(ctx, g, view, zzKey) {
   g.strokeStyle = COLORS.ink;
   g.lineWidth = Math.max(2, s);
   if (reduced) {
-    g.font = `${Math.round(Math.max(10 * s, 12))}px ${FONT}`;
+    g.font = `${Math.round(Math.max(10 * s, 12))}px ${PIXEL_FONT_STACK}`;
     g.strokeText(zz, wx(x + 8), wy(y - 22));
     g.fillText(zz, wx(x + 8), wy(y - 22));
   } else {
     for (let i = 0; i < 3; i++) {
       const p = ((view.now - S.napAt) / 1800 + i / 3) % 1;
       g.globalAlpha = Math.sin(p * Math.PI);
-      g.font = `${Math.round(Math.max((7 + p * 5) * s, 10))}px ${FONT}`;
+      g.font = `${Math.round(Math.max((7 + p * 5) * s, 10))}px ${PIXEL_FONT_STACK}`;
       const tx = wx(x + 8 + p * 10);
       const ty = wy(y - 18 - p * 18);
       g.strokeText('z', tx, ty);

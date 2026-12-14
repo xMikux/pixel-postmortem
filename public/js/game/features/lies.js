@@ -7,7 +7,9 @@
 /** @import { BagData, Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
+import { textRevision } from '../../engine/i18n.js';
 import { COLORS } from '../../engine/palette.js';
+import { PIXEL_FONT_STACK } from '../../engine/render-tags.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { emoteFrame } from '../../engine/motion.js';
 import { unlock } from './achievements.js';
@@ -16,7 +18,6 @@ import { visitedStations } from '../travelmap.js';
 
 const SAVE_ID = 'dragon';
 const EAT_MS = 620;
-const FONT = '"Cubic 11", ui-monospace, monospace';
 
 // ── 執行中的狀態（不存檔） ──
 const S = {
@@ -136,22 +137,42 @@ function drawTruthBall(g, cx, cy, u, r, scale) {
   g.fillRect(Math.round(cx - 3 * u * scale), Math.round(cy - 3 * u * scale), 2 * u, 2 * u);
 }
 
-/** 小字牌（自動換行）。tail＝下面有小尖角。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, bg?: string, fg?: string, px?: number }} [opts] */
-function bubble(g, text, cx, bottom, s, { maxW = 150, tail = true, bg = COLORS.paper, fg = COLORS.ink, px = 9 } = {}) {
-  const size = Math.round(Math.max(px * s, 10));
-  g.font = `${size}px ${FONT}`;
+/** @type {WeakMap<CanvasRenderingContext2D, { revision: number, layouts: Map<string, { rows: string[], width: number }> }>} */
+const bubbleMeasures = new WeakMap();
+
+/** @param {CanvasRenderingContext2D} g @param {string} text @param {string} font @param {number} maxW */
+function measureBubble(g, text, font, maxW) {
+  let cache = bubbleMeasures.get(g);
+  if (cache?.revision !== textRevision) {
+    cache = { revision: textRevision, layouts: new Map() };
+    bubbleMeasures.set(g, cache);
+  }
+  const key = `${font}|${maxW}|${text}`;
+  const hit = cache.layouts.get(key);
+  if (hit) return hit;
   const words = /[\u3000-鿿]/.test(text) ? [...text] : text.split(/(?<=\s)/);
   /** @type {string[]} */
   const rows = [];
   let row = '';
   for (const w of words) {
-    if (row && g.measureText(row + w).width > maxW * s) {
+    if (row && g.measureText(row + w).width > maxW) {
       rows.push(row.trimEnd());
       row = w.trimStart();
     } else row += w;
   }
   if (row) rows.push(row.trimEnd());
-  const width = Math.max(...rows.map((r) => g.measureText(r).width));
+  const layout = { rows, width: Math.max(...rows.map((r) => g.measureText(r).width)) };
+  if (cache.layouts.size >= 256) cache.layouts.clear();
+  cache.layouts.set(key, layout);
+  return layout;
+}
+
+/** 小字牌（自動換行）。tail＝下面有小尖角。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, bg?: string, fg?: string, px?: number }} [opts] */
+function bubble(g, text, cx, bottom, s, { maxW = 150, tail = true, bg = COLORS.paper, fg = COLORS.ink, px = 9 } = {}) {
+  const size = Math.round(Math.max(px * s, 10));
+  const font = `${size}px ${PIXEL_FONT_STACK}`;
+  g.font = font;
+  const { rows, width } = measureBubble(g, text, font, maxW * s);
   const pad = Math.round(4 * s);
   const gap = Math.round(2 * s);
   const height = rows.length * (size + gap) - gap + pad * 2;
