@@ -56,13 +56,32 @@ export function forgetImage(src) {
   decoding.delete(src);
 }
 
-/** 房間裡用的小圖（木箱探頭的走路圖），載過就快取。 @param {string} src */
+/** 房間的小圖載不到之後，隔多久才再試一次（這個函式每一幀都會被呼叫，不能每一幀重抓）。 */
+export const ROOM_IMAGE_RETRY_MS = 5000;
+/** @type {Map<string, number>} 載不到的圖 → 什麼時候（performance.now）可以再試 */
+const roomImageRetry = new Map();
+
+/**
+ * 房間裡用的小圖（木箱探頭的走路圖），載過就快取。還沒載好、沒有網址或載不到時回傳 null（這一幀不畫）。
+ * 載不到的圖跟 decodedImage 一樣從快取淘汰，隔 ROOM_IMAGE_RETRY_MS 再試，不會整場都是空白；第一次載不到時警告一次。
+ * @param {string} src
+ */
 export function roomImage(src) {
+  if (!src) return null;
   let image = S.imgs.get(src);
   if (!image) {
-    image = new Image();
-    image.src = src;
-    S.imgs.set(src, image);
+    const retryAt = roomImageRetry.get(src);
+    if (retryAt !== undefined && performance.now() < retryAt) return null;
+    const created = new Image();
+    created.onerror = () => {
+      if (S.imgs.get(src) === created) S.imgs.delete(src);
+      if (!roomImageRetry.has(src)) console.warn('devroom: 房間的小圖載不到，稍後再試', src);
+      roomImageRetry.set(src, performance.now() + ROOM_IMAGE_RETRY_MS);
+    };
+    created.onload = () => { roomImageRetry.delete(src); };
+    created.src = src;
+    S.imgs.set(src, created);
+    image = created;
   }
   return image.complete && image.naturalWidth ? image : null;
 }

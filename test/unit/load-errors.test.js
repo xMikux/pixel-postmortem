@@ -75,3 +75,53 @@ describe('沒有網址的圖不設 src', () => {
     expect(img('/a.png').src).toBe('/a.png');
   });
 });
+
+describe('開發者房間的小圖（roomImage）', () => {
+  /** 假的 Image：記下每一張，測試自己決定 onload 或 onerror。 */
+  function stubRoomImages() {
+    const made = [];
+    vi.stubGlobal('Image', class {
+      constructor() { this.complete = false; this.naturalWidth = 0; made.push(this); }
+    });
+    return made;
+  }
+
+  it('載不到：從快取淘汰，5 秒內不重抓，之後再試；載到了就照常回傳', async () => {
+    const made = stubRoomImages();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.resetModules();
+    const { roomImage, ROOM_IMAGE_RETRY_MS } = await import('../../public/js/game/features/devroom/ui.js');
+    expect(roomImage('/walk.png')).toBeNull();
+    expect(roomImage('/walk.png')).toBeNull();
+    expect(made).toHaveLength(1);
+    made[0].onerror();
+    expect(warn).toHaveBeenCalledTimes(1);
+    // 每一幀都會問：等待期間不建新的圖
+    for (let i = 0; i < 10; i += 1) {
+      now += 100;
+      expect(roomImage('/walk.png')).toBeNull();
+    }
+    expect(made).toHaveLength(1);
+    now = 1000 + ROOM_IMAGE_RETRY_MS;
+    expect(roomImage('/walk.png')).toBeNull();
+    expect(made).toHaveLength(2);
+    expect(made[1].src).toBe('/walk.png');
+    Object.assign(made[1], { complete: true, naturalWidth: 32 });
+    made[1].onload();
+    expect(roomImage('/walk.png')).toBe(made[1]);
+    expect(made).toHaveLength(2);
+    // 等待與重試期間都沒有再警告
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('沒有網址：不建圖', async () => {
+    const made = stubRoomImages();
+    vi.resetModules();
+    const { roomImage } = await import('../../public/js/game/features/devroom/ui.js');
+    expect(roomImage('')).toBeNull();
+    expect(made).toHaveLength(0);
+  });
+});
