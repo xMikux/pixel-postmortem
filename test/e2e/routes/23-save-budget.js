@@ -157,12 +157,14 @@ async function newGame(browser, url) {
     await s.tally('inspect-again');
     await s.closeDialog();
 
-    // 切到背景：visibilitychange 與 pagehide 連著來（關分頁時瀏覽器的順序）
+    // 切到背景：visibilitychange 與 pagehide 連著來（關分頁時瀏覽器的順序）；
+    // 再切回前景，跟瀏覽器一樣也發一次 visibilitychange（遊戲迴圈在背景時會停，要靠這個事件再排下一幀）
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       globalThis.dispatchEvent(new Event('pagehide'));
       document.dispatchEvent(new Event('visibilitychange'));
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
     });
     await s.mark('hidden');
     await s.tally('hide');

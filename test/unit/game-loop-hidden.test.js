@@ -136,6 +136,22 @@ describe('分頁在背景時停掉迴圈（B1-a）', () => {
     expect(mostPending).toBe(1);
   });
 
+  it('第一幀的 dt 只扣掉背景的時間：切背景前的那一小段照樣算；同一刻切背景又切回來跟沒切一樣', () => {
+    const { step } = setup();
+    step(1016);
+    clock = 1020; // 上一幀之後 4 ms 才切到背景
+    setHidden(true);
+    clock = 61_000;
+    setHidden(false);
+    step(61_010);
+    expect(fake.dts[1]).toBeCloseTo(0.014, 10);
+    clock = 61_015;
+    setHidden(true);
+    setHidden(false);
+    step(61_026);
+    expect(fake.dts[2]).toBeCloseTo(0.016, 10);
+  });
+
   it('dt 照舊夾在 0 到 0.05 秒；背景回來時 rAF 的時間戳比 visibilitychange 早也不會是負的', () => {
     const { step } = setup();
     step(1016);

@@ -349,16 +349,22 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     if (ctx.running && frameId === null && !pageHidden()) frameId = requestAnimationFrame(frame);
   }
 
+  /** 這一次切到背景的時間。 */
+  let hiddenAt = 0;
+
   /**
-   * 分頁切到背景就停掉迴圈，回到前景再排。回來時把 lastFrame 設成現在，第一幀的 dt 不含在背景的時間（跟以前 dt 夾在 0.05 秒一樣：背景時間不算進速通計時）。
+   * 分頁切到背景就停掉迴圈，回到前景再排。回來時把 lastFrame 往後挪，第一幀的 dt 只扣掉在背景的那段時間
+   * （切背景前那一幀之後、切背景之前的時間照樣算），所以背景時間不算進速通計時（以前靠 dt 夾在 0.05 秒）。
    * 背景時的存檔照舊由 engine/input.js 的 visibilitychange／pagehide 負責。
    */
   function onVisibility() {
     if (pageHidden()) {
+      hiddenAt = performance.now();
       if (frameId !== null) cancelAnimationFrame(frameId);
       frameId = null;
     } else if (ctx.running && frameId === null) {
-      lastFrame = performance.now();
+      // 在背景時才開始的話（lastFrame 比 hiddenAt 晚），前面沒有要接著算的時間
+      lastFrame = performance.now() - Math.max(0, hiddenAt - lastFrame);
       scheduleFrame();
     }
   }
