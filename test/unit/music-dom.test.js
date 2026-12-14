@@ -40,6 +40,7 @@ function fakeDocument() {
     proxy = new Proxy(self, {
       get(target, key) {
         if (key in api) return /** @type {any} */ (api)[key];
+        if (key === 'isConnected') return target.tagName === 'BODY' || Boolean(target.parent?.isConnected);
         if (key === 'textContent') return textOf(target);
         if (key === 'id' || key === 'className') return target.props[key] ?? '';
         if (key in target) return /** @type {any} */ (target)[key];
@@ -419,6 +420,7 @@ describe('設定面板：音量那一段', () => {
     feature.init(ctx);
     const panel = { sections: [], footer: /** @type {any[]} */ ([]), focus: null };
     feature.settings(ctx, panel);
+    doc.body.append(panel.footer[0]); // 設定面板開著：音量段落在畫面上
     return { doc, feature, ctx, panel, root: panel.footer[0] };
   };
   /** @param {any} root @param {string} id */

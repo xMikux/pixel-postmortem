@@ -235,6 +235,8 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
     },
 
     onRenderText(/** @type {Ctx} */ ctx) {
+      // 設定面板關掉之後，那一份音量段落已經不在畫面上：不再更新它，也不留著參照
+      if (ui && !ui.root.isConnected) ui = null;
       ui?.render(ctx);
       renderCredits(doc, ctx);
     },

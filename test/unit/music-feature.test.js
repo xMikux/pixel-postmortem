@@ -410,6 +410,7 @@ describe('音樂模組：設定面板的音量段落（settings 掛鉤）', () =
     const { feature, ctx } = withDoc();
     const panel = { sections: [], footer: [], focus: null };
     feature.settings(ctx, panel);
+    panel.footer[0].isConnected = true; // 設定面板開著：音量段落在畫面上
     const en = createI18n(dicts, 'en');
     feature.onRenderText({ ...ctx, t: en.t, i18n: en });
     expect(panel.footer[0].textContent).toContain(en.t('music.settings'));

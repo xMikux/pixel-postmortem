@@ -135,8 +135,12 @@ function creditItem(doc, t, kind, entry) {
   return item;
 }
 
+/** @type {WeakMap<HTMLElement, { lang: string, credits: any }>} 每個 #about-music 上次畫的是哪個語言、哪一份素材清單 */
+const drawn = new WeakMap();
+
 /**
  * 把素材來源畫進「關於」頁（返回鈕前面的 #about-music，第一次畫時建立）；沒有「關於」頁或素材清單就不畫。
+ * 每次換場景都會叫（onRenderText）：語言與素材清單都跟上次一樣就不重畫（整理分組、切句子都省下來）。
  * @param {Document | undefined} doc @param {Ctx} ctx
  */
 export function renderCredits(doc, ctx) {
@@ -150,12 +154,16 @@ export function renderCredits(doc, ctx) {
     box.className = 'about-music';
     about.insertBefore(box, doc.getElementById('btn-about-back'));
   }
+  const lang = ctx.i18n.lang;
+  const last = drawn.get(box);
+  if (last && last.lang === lang && last.credits === credits) return;
   const t = ctx.t;
   const nodes = [textNode(doc, t('music.aboutHeading'), 'h3'), textNode(doc, t('music.aboutNote'), 'p', 'about-music-note')];
-  for (const section of creditSections(credits, ctx.i18n.lang, t)) {
+  for (const section of creditSections(credits, lang, t)) {
     if (section.kind === 'font') nodes.push(textNode(doc, t('music.fontHeading'), 'h3'));
     else nodes.push(textNode(doc, t(`music.${section.kind}`), 'h4'));
     for (const entry of section.groups) nodes.push(creditItem(doc, t, section.kind, entry));
   }
   box.replaceChildren(...nodes);
+  drawn.set(box, { lang, credits });
 }
