@@ -94,7 +94,7 @@ function setup(url = HOST, { webdriver = false, pixelPerfect = false, save = emp
     featureData: (id) => stored.ext?.[id],
     /** @param {string} id @param {unknown} value */
     setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-    persist() { stored = { ...stored, inspected: [...ctx.game.inspected], cards: [...ctx.game.cards] }; },
+    persist(ext = {}) { stored = { ...stored, ext: { ...stored.ext, ...ext }, inspected: [...ctx.game.inspected], cards: [...ctx.game.cards] }; },
     features: { emit: (/** @type {string} */ hook, /** @type {{ fresh: string[] }} */ data) => {
       if (hook === 'onCards') analytics.onCards?.(ctx, data);
     } },

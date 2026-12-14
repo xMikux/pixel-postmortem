@@ -22,12 +22,22 @@ const AUTO_CHECK_MS = 1000;
 const TOAST_GAP_MS = 2200;
 
 // ── 本機的「留著」資料（不跟著從頭開始清掉） ──
+// 解析過的那一份放在記憶體（keepCache）：每秒的成就、特技、收集檢查，後台門、管理員台詞、成就面板都要看它，
+// 不用每次都 getItem 再 JSON.parse。它只有兩種時候會變，兩種都更新記憶體這一份：
+// - 這個分頁自己寫（writeKeep）；
+// - 別的分頁寫（window 的 storage 事件）。
+// 要寫、要解開新成就的時候照樣先重新讀一次 storage（refreshKeep），不拿記憶體裡可能慢一步的那份去蓋別的分頁剛寫的。
 
+/** @type {{ storage: Storage, value: Record<string, any> } | null} */
+let keepCache = null;
+/** 記憶體那一份每換一次就加一（輪詢用來判斷「本機那份有沒有變」）。 */
+let keepRev = 0;
+/** @type {EventTarget | null} 已經接了 storage 事件的對象（瀏覽器的 window） */
+let keepWatched = null;
 
-/** @param {Storage | null | undefined} storage @returns {Record<string, any>} */
-export function readKeep(storage) {
+/** @param {string | null | undefined} raw @returns {Record<string, any>} */
+function decodeKeep(raw) {
   try {
-    const raw = storage?.getItem(KEEP_KEY);
     const value = raw ? JSON.parse(raw) : {};
     return isObject(value) ? value : {};
   } catch {
@@ -35,16 +45,76 @@ export function readKeep(storage) {
   }
 }
 
+/** @param {Storage} storage @param {Record<string, any>} value */
+function cacheKeep(storage, value) {
+  keepCache = { storage, value };
+  keepRev += 1;
+  watchKeep();
+}
+
+/**
+ * 別的分頁改了本機那份（或清掉整個 storage）：重新讀進記憶體。
+ * storage 事件只會在「別的」分頁寫的時候收到，自己寫的由 writeKeep 更新。
+ */
+function watchKeep() {
+  const target = /** @type {EventTarget | undefined} */ (/** @type {unknown} */ (globalThis));
+  if (keepWatched === target || typeof target?.addEventListener !== 'function') return;
+  keepWatched = target;
+  target.addEventListener('storage', (event) => {
+    const e = /** @type {StorageEvent} */ (event);
+    if (!keepCache || (e.key !== null && e.key !== KEEP_KEY)) return;
+    if (e.storageArea && e.storageArea !== keepCache.storage) return;
+    refreshKeep(keepCache.storage);
+  });
+}
+
+/**
+ * 從 storage 重新讀一次，換掉記憶體那一份。讀不到（getItem 丟錯）就當作空的，而且不記下來，下次再讀。
+ * @param {Storage | null | undefined} storage @returns {Record<string, any>}
+ */
+function refreshKeep(storage) {
+  if (!storage) return {};
+  let raw;
+  try {
+    raw = storage.getItem(KEEP_KEY);
+  } catch {
+    if (keepCache?.storage === storage) keepCache = null;
+    keepRev += 1;
+    return {};
+  }
+  const value = decodeKeep(raw);
+  cacheKeep(storage, value);
+  return value;
+}
+
+/**
+ * 本機那份（解析過的）。同一個 storage 第二次以後直接拿記憶體裡的，不碰 storage。回傳的物件是共用的，不要改它。
+ * @param {Storage | null | undefined} storage @returns {Record<string, any>}
+ */
+export function readKeep(storage) {
+  if (!storage) return {};
+  return keepCache?.storage === storage ? keepCache.value : refreshKeep(storage);
+}
+
+/** 丟掉記憶體那一份，下次讀的時候重新從 storage 拿（測試直接改 storage 之後用）。 */
+export function resetKeepCache() {
+  keepCache = null;
+  keepRev += 1;
+}
+
 /**
  * 併進去再寫回；寫不進去（無痕、被擋）回傳 false。
  * 寫之前走主存檔的即時版本守門（save.js 的 probeSave）：同一個 storage 的主存檔是比這個程式新的版本
  * （別的分頁用新版程式寫的），或這次讀不到版本，就不寫，免得舊分頁用它認得的那幾個成就蓋掉新版的備份。
+ * 併的對象是這一刻重新從 storage 讀的（不是記憶體那一份）；寫成功之後記憶體那一份換成剛寫進去的。
  * @param {Storage | null | undefined} storage @param {Record<string, any>} patch
  */
 export function writeKeep(storage, patch) {
   try {
     if (!storage || probeSave(storage) !== 'ok') return false;
-    storage.setItem(KEEP_KEY, JSON.stringify({ ...readKeep(storage), ...patch }));
+    const text = JSON.stringify({ ...refreshKeep(storage), ...patch });
+    storage.setItem(KEEP_KEY, text);
+    cacheKeep(storage, decodeKeep(text));
     return true;
   } catch {
     return false;
@@ -64,6 +134,32 @@ export function keepStorage(ctx) {
 export function keepWrite(ctx, patch) {
   if (typeof ctx?.saveWritable === 'function' && !ctx.saveWritable()) return false;
   return writeKeep(keepStorage(ctx), patch);
+}
+
+/**
+ * 輪詢用的「有沒有變」。每秒的成就、特技、收集檢查都是只看存檔、調查旗標、證據卡與本機那份的計算：
+ * 上一次看過之後這四樣都沒變，結果就一樣，不用重算，也不用把已經解開的再丟進 unlock 一次。
+ * 怎麼知道沒變：
+ * - 存檔：每次寫存檔都換一個新的存檔物件（setSave 的呼叫端都是展開一份新的），所以比物件是不是同一個；
+ * - 調查旗標：還沒存檔的新旗標看數量（唯一會拿掉旗標的 festival.js 的 finish 緊接著就存檔）；
+ * - 證據卡：換了陣列或變長；
+ * - 本機那份：記憶體那一份每換一次，keepRev 就加一。
+ * 第一次問、reset 之後第一次問，一律算有變。
+ */
+export function createSaveWatch() {
+  /** @type {unknown[] | null} */
+  let seen = null;
+  return {
+    /** @param {Ctx} ctx @returns {boolean} 有變；回傳 true 的同時記下現在的樣子 */
+    changed(ctx) {
+      const game = ctx.game;
+      const now = [ctx.getSave?.(), game?.inspected, game?.inspected?.size, game?.cards, game?.cards?.length, keepRev];
+      if (seen && now.every((value, i) => value === /** @type {unknown[]} */ (seen)[i])) return false;
+      seen = now;
+      return true;
+    },
+    reset() { seen = null; },
+  };
 }
 
 // ── 解開的清單（純函式） ──
@@ -248,17 +344,25 @@ export function checkPlatinum(ctx) {
  */
 function stageUnlocks(ctx, ids, at = Date.now()) {
   const known = knownIds(ctx);
-  let unlocked = unlockedOf(ctx);
-  /** @type {string[]} */
-  const added = [];
-  for (const id of ids) {
-    if (!id) continue;
-    const res = addUnlock(unlocked, id, known, at);
-    if (!res.added) continue;
-    unlocked = res.unlocked;
-    added.push(id);
-  }
-  return { added, unlocked };
+  const stage = () => {
+    let unlocked = unlockedOf(ctx);
+    /** @type {string[]} */
+    const added = [];
+    for (const id of ids) {
+      if (!id) continue;
+      const res = addUnlock(unlocked, id, known, at);
+      if (!res.added) continue;
+      unlocked = res.unlocked;
+      added.push(id);
+    }
+    return { added, unlocked };
+  };
+  // 先照記憶體那一份算：都已經解開（或不認得）就到此為止，不碰 storage（每秒的檢查幾乎都走這裡）。
+  const staged = stage();
+  if (!staged.added.length) return staged;
+  // 有新的要解開：重新讀一次本機那份再算。別的分頁可能剛解開同一個，而 storage 事件還沒送到這個分頁。
+  refreshKeep(keepStorage(ctx));
+  return stage();
 }
 
 /**
@@ -267,6 +371,7 @@ function stageUnlocks(ctx, ids, at = Date.now()) {
  */
 function commitUnlocks(ctx, staged) {
   if (!staged.added.length) return;
+  refreshKeep(keepStorage(ctx)); // 要寫本機那份了：拿 storage 裡現在的來併，不拿記憶體裡可能慢一步的
   const unlocked = mergeUnlocked(unlockedOf(ctx), staged.unlocked);
   keepWrite(ctx, { achievements: unlocked });
   const list = ctx.content?.achievements ?? [];
@@ -566,6 +671,7 @@ export function openAchievements(ctx) {
 
 const BUTTON_ID = 'btn-achievements';
 let lastCheck = 0;
+const watch = createSaveWatch();
 
 export default defineFeature({
   id: ACH_ID,
@@ -604,6 +710,7 @@ export default defineFeature({
     const merged = unlockedOf(ctx);
     if (Object.keys(merged).length) ctx.setFeatureData(ACH_ID, merged);
     lastCheck = 0;
+    watch.reset();
     checkPlatinum(ctx); // 舊存檔：其他都解開了就補發白金
   },
 
@@ -612,6 +719,7 @@ export default defineFeature({
     if (now - lastCheck < AUTO_CHECK_MS) return;
     lastCheck = now;
     retryDeferred(ctx);
+    if (!watch.changed(ctx)) return; // 存檔與本機那份都沒變：上一次已經檢查過了
     for (const id of autoUnlocks(ctx.getSave(), ctx.content?.defense, ctx.content?.plaza?.combos ?? COMBO_COUNT)) unlock(ctx, id);
     checkPlatinum(ctx);
   },

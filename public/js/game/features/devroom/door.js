@@ -108,6 +108,8 @@ export default defineFeature({
 
   /** 謝幕了沒（門要不要換樣子）；謝幕之後第一次在廣場：一句提示（只說一次）。 @param {Ctx} ctx @param {{ now: number }} info */
   tick(ctx, { now: at }) {
+    // 門已經開了就沒有要看的：謝幕的成就與「找到門」的旗標只會增加，進廣場重算物件（objects）時 S.door 會重新算
+    if (S.door === 'open') return;
     if (!room(ctx) || !festivalLit(ctx.game.inspected) || at - S.lastUnlockCheck <= UNLOCK_CHECK_MS) return;
     S.lastUnlockCheck = at;
     if (S.plazaAt === Infinity) S.plazaAt = at;

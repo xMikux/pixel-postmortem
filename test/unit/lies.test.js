@@ -229,7 +229,7 @@ function fakeCtx({ name = 'Efina', sceneId = 'cache', replaying = false, ext = {
     featureData: (id) => save.ext?.[id],
     setFeatureData: (id, value) => { save = { ...save, ext: { ...save.ext, [id]: value } }; },
     replaying: () => replaying,
-    persist: vi.fn(),
+    persist: vi.fn((ext = {}) => { save = { ...save, ext: { ...save.ext, ...ext } }; }), // 跟 game.js 的 persist 一樣：ext 併進存檔（模組資料與進度同一筆寫入）
     refreshObjects: vi.fn(),
     say: vi.fn((lines, speaker, then) => then?.()),
     showToast: vi.fn(),

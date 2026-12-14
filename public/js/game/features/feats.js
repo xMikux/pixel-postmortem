@@ -17,7 +17,7 @@ import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { dist, inRectInclusive } from '../../engine/geom.js';
 import { isObject } from '../../engine/util.js';
-import { unlock } from './achievements.js';
+import { createSaveWatch, unlock } from './achievements.js';
 import { foundIds, loadState as loadEggs } from '../eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
 import { comboKey, EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
@@ -243,6 +243,8 @@ const st = {
   toy: null,
   lastCheck: -Infinity,
 };
+/** 每秒的檢查只在存檔、旗標、卡有變時才重算。 */
+const watch = createSaveWatch();
 
 /** @param {Ctx} ctx */
 const load = (ctx) => loadFeats(ctx.featureData(FEATS_ID));
@@ -302,6 +304,7 @@ export default defineFeature({
     st.run = null;
     st.toy = null;
     st.lastCheck = -Infinity;
+    watch.reset();
     if (!ctx.content.feats) return;
     checkSaved(ctx); // 舊存檔：看存檔就知道的先補發
   },
@@ -382,7 +385,7 @@ export default defineFeature({
     }
     if (now - st.lastCheck < CHECK_MS) return;
     st.lastCheck = now;
-    checkSaved(ctx);
+    if (watch.changed(ctx)) checkSaved(ctx);
   },
 
   /** 測試用：pixelRpg.state.feats。 @param {Ctx} ctx @param {Snapshot} snap */

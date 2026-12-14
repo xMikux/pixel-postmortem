@@ -238,24 +238,15 @@ function cleanSave(data, content, fallbackLang) {
  * @returns {Record<string, any> | undefined}
  */
 export function cleanExt(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  /** @type {Record<string, any>} */
-  const ext = {};
-  for (const [id, value] of Object.entries(raw)) {
-    if (!EXT_ID.test(id) || value === undefined) continue;
-    let text;
-    try {
-      text = JSON.stringify(value);
-    } catch {
-      continue;
-    }
-    if (typeof text === 'string' && text.length <= EXT_MAX_CHARS) ext[id] = JSON.parse(text);
-  }
-  return Object.keys(ext).length ? ext : undefined;
+  return fitExt(raw, undefined).ext;
 }
 
-/** @param {SaveData} save @returns {string} */
-export function serializeSave(save) {
+/**
+ * 存檔 → 寫進 storage 的字串。ext 是已經整理過的（cleanExt 或 fitExt 的結果），這裡不再整理一次。
+ * @param {SaveData} save @param {Record<string, any> | undefined} ext
+ * @returns {string}
+ */
+function serializeWith(save, ext) {
   return JSON.stringify({
     v: SAVE_VERSION,
     lang: save.lang,
@@ -265,8 +256,13 @@ export function serializeSave(save) {
     kind: save.kind,
     name: save.name,
     cards: save.cards,
-    ext: cleanExt(save.ext),
+    ext,
   });
+}
+
+/** @param {SaveData} save @returns {string} */
+export function serializeSave(save) {
+  return serializeWith(save, cleanExt(save.ext));
 }
 
 /**
@@ -334,14 +330,24 @@ function isNewerRaw(raw) {
  * @returns {'ok' | 'newer' | 'unknown'}
  */
 export function probeSave(storage, known = null) {
+  return probeRaw(storage, known).state;
+}
+
+/**
+ * probeSave 的本體，多回傳這次讀到的字串（raw；讀不到是 undefined）。
+ * createSaveStore 拿它判斷「storage 裡還是不是自己上一次寫的那串」，不用為了這件事再讀一次。
+ * @param {Storage | null | undefined} storage @param {string | null} known
+ * @returns {{ state: 'ok' | 'newer' | 'unknown', raw: string | null | undefined }}
+ */
+function probeRaw(storage, known) {
   let raw;
   try {
     raw = storage ? storage.getItem(SAVE_KEY) : null;
   } catch {
-    return 'unknown';
+    return { state: 'unknown', raw: undefined };
   }
-  if (raw !== null && raw === known) return 'ok';
-  return isNewerRaw(raw) ? 'newer' : 'ok';
+  if (raw !== null && raw === known) return { state: 'ok', raw };
+  return { state: isNewerRaw(raw) ? 'newer' : 'ok', raw };
 }
 
 /** @param {unknown} value @returns {string | undefined} */
@@ -399,6 +405,8 @@ export function fitExt(ext, previous) {
  * - 有模組的資料存不下（fitExt）→ 照樣寫，那個模組留著上一次寫進去的值，回傳 false。
  * - storage 寫不進去、沒有 storage → false。
  * 每一種情況記憶體都照樣更新，遊戲照常可以玩。
+ * 內容沒變就不呼叫 setItem：要寫的字串跟上一次自己寫的一樣，而且守門剛讀到的 storage 裡也還是那一串
+ * （別的分頁刪掉或蓋掉存檔之後，storage 裡不是那一串了，照樣寫回去）。回傳值照「寫進去了」算。
  * @param {Storage | null | undefined} storage
  * @param {SaveData} initial
  * @param {{ readOnly?: boolean, onReadOnly?: () => void, onWriteChange?: () => void }} [opts]
@@ -409,27 +417,56 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
   let writeFailed = false;
   /** @type {string | null} 上一次自己寫進 storage 的字串 */
   let written = null;
-  /** @type {Record<string, any> | undefined} storage 裡現在的 ext（開機讀進來的，或上一次寫進去的） */
-  let stored = initial.ext;
+  /**
+   * storage 裡現在的 ext（開機讀進來的，或上一次寫進去的），整理過（cleanExt）：
+   * 模組的資料存不下時拿它頂替，所以這裡面的值一定存得下，write 組字串時不用再整理一次。
+   * @type {Record<string, any> | undefined}
+   */
+  let stored = cleanExt(initial.ext);
+  /**
+   * stage 之後、下一次寫入之前：照「每一次 stage 都寫進去了」算出來的 ext。存不下的資料要頂替成哪一份，
+   * 跟一筆一筆寫的時候一樣（同一個模組先放了存得下的、再放存不下的 → 留前面那一份），合併之後的字串才會一模一樣。
+   * 下一次寫入不論成敗都清掉：寫失敗的話 storage 裡沒有那些資料，不能再拿來頂替。
+   * @type {{ ext: Record<string, any> | undefined } | null}
+   */
+  let pending = null;
 
-  /** 寫入前的守門：別的分頁寫了新版本就轉成唯讀。 @returns {'ok' | 'newer' | 'unknown'} */
+  /**
+   * 寫入前的守門：別的分頁寫了新版本就轉成唯讀。raw 是這次從 storage 讀到的字串（已經唯讀、讀不到時是 undefined）。
+   * @returns {{ state: 'ok' | 'newer' | 'unknown', raw: string | null | undefined }}
+   */
   function guard() {
-    if (locked) return 'newer';
-    const state = probeSave(storage, written);
-    if (state === 'newer') {
+    if (locked) return { state: 'newer', raw: undefined };
+    const probe = probeRaw(storage, written);
+    if (probe.state === 'newer') {
       locked = true;
       onReadOnly?.();
     }
-    return state;
+    return probe;
   }
 
   return {
     /** 唯讀（storage 裡是比這個程式新的版本）。 */
     get readOnly() { return locked; },
     get writeFailed() { return writeFailed; },
+    /** 有沒有 storage 可以寫。沒有的話（無痕、被擋掉）每一次 set 都是 false，重試也沒有用。 */
+    get hasStorage() { return Boolean(storage); },
     get: () => save,
     /** 現在可以寫 storage 嗎（同一個版本守門；看到新版就轉唯讀）。寫成就備份之前問。 */
-    writable: () => guard() === 'ok',
+    writable: () => guard().state === 'ok',
+    /**
+     * 只換記憶體裡的存檔，這一次不寫 storage：給「同一個同步流程裡馬上還有一次 set」的呼叫端合併寫入用
+     * （game.js 的 mergeWrites：開始遊戲、回標題時各模組的收尾）。呼叫端要保證之後一定會 set 一次，不然這份不會進 storage。
+     * 回傳這份資料存不存得下（跟 set 的「有模組的資料存不下 → false」同一個判斷）；
+     * storage 讀不到、寫不進去這類結果，由之後那一次 set 回報。
+     * @param {SaveData} next @returns {boolean}
+     */
+    stage(next) {
+      save = next;
+      const fit = fitExt(save.ext, pending ? pending.ext : stored);
+      pending = { ext: fit.ext };
+      return fit.over.length === 0;
+    },
     /** @param {SaveData} next @returns {boolean} 已完整寫入，或保留了較新的唯讀存檔 */
     set(next) {
       save = next;
@@ -443,14 +480,18 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
   };
 
   function write() {
-    const state = guard();
+    const base = pending ? pending.ext : stored;
+    pending = null;
+    const { state, raw } = guard();
     if (state === 'newer') return true;
     if (state === 'unknown' || !storage) return false;
     try {
-      const fit = fitExt(save.ext, stored);
-      const text = serializeSave({ ...save, ext: fit.ext });
-      storage.setItem(SAVE_KEY, text);
-      written = text;
+      const fit = fitExt(save.ext, base);
+      const text = serializeWith(save, fit.ext);
+      if (text !== written || raw !== written) {
+        storage.setItem(SAVE_KEY, text);
+        written = text;
+      }
       stored = fit.ext;
       if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
       return fit.over.length === 0;

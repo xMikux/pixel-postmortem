@@ -48,7 +48,7 @@ export function found(ctx) {
 const stateData = () => ({ found: st.state.found, hat: st.state.hat, ...(st.state.title ? { title: true } : {}) });
 
 /**
- * 存檔：ext.eggs 跟遊戲進度一起寫一次。
+ * 存檔：ext.eggs 跟遊戲進度一起寫一次（ctx.persist 帶 ext；攤位、謊言也是這個寫法，不先 setFeatureData 再 persist 寫兩次）。
  * unlocks：同一次要解開的成就（稱號、全部找到），也併進同一筆主存檔，寫成功之後才跳提示。
  * @param {Ctx} ctx @param {(string | undefined)[]} [unlocks]
  */

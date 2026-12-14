@@ -2,7 +2,7 @@
 // 彩蛋全找齊（成就 eggs-all）之後，點燈後的祭典廣場裡，系統管理員頭上冒的那句換成 afterword.admin。
 // 只換台詞，不改物件 id、座標與 toy，所以小玩具成就、圖鑑、收集總數都不受影響。
 // 廣場點燈前的物件清單由 festival 的 objects 掛鉤換掉，所以這裡排在它後面、而且只在點燈後動手。
-// 在廣場裡剛好找到最後一格時，每秒看一次要不要換，換了就重算物件。
+// 在廣場裡剛好找到最後一格時，每秒看一次要不要換，換了就重算物件；已經換過就不再看。
 /** @import { Ctx, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
@@ -44,6 +44,7 @@ export default defineFeature({
   tick(ctx, { now }) {
     if (now - checkedAt < CHECK_MS) return;
     checkedAt = now;
-    if (applied !== null && wantsAfterword(ctx) !== applied) ctx.refreshObjects();
+    // 已經換過台詞就不用再看：旗標與成就只會增加，下次重算物件（objects）時 applied 會重新算
+    if (applied === false && wantsAfterword(ctx)) ctx.refreshObjects();
   },
 });

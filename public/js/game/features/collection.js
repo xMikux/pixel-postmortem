@@ -14,7 +14,7 @@ import { el, ensureStylesheet } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import {
-  keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
+  createSaveWatch, keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
 } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, unlockedItems } from '../eggs.js';
@@ -491,6 +491,8 @@ export function registerAll() {
 }
 
 let lastCheck = 0;
+/** 每秒的檢查只在存檔、旗標、卡、本機那份有變時才重算。 */
+const watch = createSaveWatch();
 
 /** @param {Ctx} ctx */
 function check(ctx) {
@@ -508,12 +510,13 @@ export default defineFeature({
   /** 開始遊戲：下一幀馬上檢查一次（事後補發）。 */
   onStart() {
     lastCheck = 0;
+    watch.reset();
   },
 
   /** 每秒看一次存檔。 @param {Ctx} ctx @param {{ now: number }} info */
   tick(ctx, { now }) {
     if (lastCheck && now - lastCheck < CHECK_MS) return;
     lastCheck = now || 1;
-    check(ctx);
+    if (watch.changed(ctx)) check(ctx);
   },
 });

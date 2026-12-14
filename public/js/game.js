@@ -54,7 +54,8 @@ export function guardFrame(step, onFatal, maxErrors = MAX_FRAME_ERRORS) {
 /**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
- *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean },
+ *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean,
+ *     hasStorage?: boolean, stage?: (save: import('./game/save.js').SaveData) => boolean },
  *   features: Feature[] }} opts
  */
 export function createGame({ content, i18n, sheet, store, features: featureList }) {
@@ -68,6 +69,10 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   let lastFrame = 0;
   let lastSavedAt = 0;
   let positionDirty = false;
+  /** 正在合併寫入（mergeWrites）的層數。 */
+  let merging = 0;
+  /** 合併中有只改了記憶體、還沒寫進 storage 的資料。 */
+  let staged = false;
 
   /** @type {Game} 執行中的遊戲狀態（render.js 的 drawScene 也讀它）。 */
   const game = {
@@ -107,7 +112,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     layout: layoutFor(innerWidth, innerHeight, world),
     afterDialog: /** @type {(() => void) | null} */ (null),
     getSave: store.get,
-    setSave: store.set,
+    setSave,
     saveWritable: () => store.writable?.() ?? true,
     replaying: () => Boolean(game.replay),
     setScene,
@@ -189,13 +194,44 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       cards: [...game.cards],
     }));
     lastSavedAt = performance.now();
-    positionDirty = !saved; // 寫入失敗仍要重試，沿用位置存檔間隔。
+    positionDirty = !saved && canRetry(); // 寫入失敗仍要重試，沿用位置存檔間隔。
     return saved;
+  }
+
+  /**
+   * 存檔失敗之後重試有沒有用。根本沒有 storage（無痕、被擋掉，store.hasStorage 是 false）時每一次都會失敗，
+   * 所以不標記要重存：不然每隔 POSITION_SAVE_MS 就白跑一次 persist 與所有模組的 onSave。
+   * 記憶體裡的存檔照樣在每個動作（調查、拿卡、換場景、回標題）更新。
+   */
+  function canRetry() {
+    return store.hasStorage !== false;
   }
 
   /** 功能模組自己的存檔資料（存在 save.ext[id]）。 @param {string} id */
   function featureData(id) {
     return ctx.getSave().ext?.[id];
+  }
+
+  /** 寫整份存檔（記憶體與 storage）。合併中先放在記憶體的資料也跟著這一筆寫進去。 @param {import('./game/save.js').SaveData} save */
+  function setSave(save) {
+    staged = false;
+    return store.set(save);
+  }
+
+  /**
+   * 合併寫入：fn 裡各模組用 setFeatureData 寫的資料先只放進記憶體（時間點與順序照舊，所以存檔內容不變），
+   * 由 fn 裡後面的 persist 一次寫進 storage，不用每個模組各寫一次。開始遊戲與回標題用：這兩個流程最後一定會 persist。
+   * 全程同步，沒有延後：fn 結束時（包含丟錯）記憶體裡還有沒寫的，就在這裡補寫一次。
+   * @param {() => void} fn
+   */
+  function mergeWrites(fn) {
+    merging += 1;
+    try {
+      fn();
+    } finally {
+      merging -= 1;
+      if (!merging && staged) positionDirty = !setSave(ctx.getSave()) && canRetry();
+    }
   }
 
   /** 把功能模組的資料併進 ext。 @param {Record<string, any> | undefined} ext @param {Record<string, unknown>} patch undefined 表示刪掉 */
@@ -210,11 +246,17 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
 
   /**
    * 馬上寫進存檔（只寫 ext，不動遊戲進度）。回傳 store.set 的結果（false：這次沒有完整寫進去，例如資料存不下）。
+   * 例外：開始遊戲與回標題的流程裡（mergeWrites）先只放進記憶體，跟流程最後的 persist 合成一筆；這時回傳的是資料存不存得下。
    * @param {string} id @param {unknown} value 要能轉成 JSON；undefined 表示刪掉
    */
   function setFeatureData(id, value) {
     const save = ctx.getSave();
-    return ctx.setSave({ ...save, ext: withFeatureData(save.ext, { [id]: value }) });
+    const next = { ...save, ext: withFeatureData(save.ext, { [id]: value }) };
+    if (merging && store.stage) {
+      staged = true; // 合併中：先只放進記憶體，由這個流程後面的 persist 一起寫
+      return store.stage(next);
+    }
+    return ctx.setSave(next);
   }
 
   /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */
@@ -226,15 +268,18 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   /** @param {Sprites | null} loadedSprites 圖載不到時是 null（畫面照樣跑） @param {import('./game/save.js').SaveData} save */
   function start(loadedSprites, save) {
     ctx.sprites = loadedSprites;
-    features.emit('onStart');
-    game.inspected = new Set(save.inspected);
-    game.cards = [...save.cards];
-    let sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
-    if (!roomUnlocked(content, game.cards, sceneId)) sceneId = content.start.scene;
-    const pos = save.scene === sceneId && save.pos ? save.pos : content.start.at;
-    setScene(sceneId, pos, 'start');
-    ctx.held.clear();
-    persist();
+    // 各模組開始時寫的資料（成就併回、音量、計時）跟最後這一次存檔合成一筆
+    mergeWrites(() => {
+      features.emit('onStart');
+      game.inspected = new Set(save.inspected);
+      game.cards = [...save.cards];
+      let sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
+      if (!roomUnlocked(content, game.cards, sceneId)) sceneId = content.start.scene;
+      const pos = save.scene === sceneId && save.pos ? save.pos : content.start.at;
+      setScene(sceneId, pos, 'start');
+      ctx.held.clear();
+      persist();
+    });
     ctx.resize();
     if (!ctx.running) {
       ctx.running = true;
@@ -250,8 +295,10 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   function quitToMenu() {
     ctx.afterDialog = null;
     ctx.dialog.close();
-    features.emit('onStop');
-    persist();
+    mergeWrites(() => {
+      features.emit('onStop');
+      persist();
+    });
     ctx.running = false;
     if (frameId !== null) cancelAnimationFrame(frameId);
     frameId = null;
@@ -312,7 +359,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   const runFrame = guardFrame(drawFrame, stopOnError);
 
   const sampleJoystick = bindInput(ctx);
-  const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = true; } });
+  const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = canRetry(); } });
 
   /** 自動化測試與除錯用：唯讀地看目前狀態。 */
   function snapshot() {

@@ -44,8 +44,9 @@ function eatSnack(ctx, obj, at) {
   const data = stored(ctx);
   const before = L.eatenOfKind(items(ctx), data.eaten, /** @type {'lie' | 'truth'} */ (item.kind));
   const eaten = L.eat(data.eaten, item.id, items(ctx));
-  ctx.setFeatureData(SAVE_ID, { ...data, eaten });
-  ctx.persist?.();
+  // 吃掉的清單跟遊戲進度（位置、旗標）寫成同一筆存檔；ctx 沒有 persist（測試的假 ctx）時只寫模組資料
+  if (typeof ctx.persist === 'function') ctx.persist({ [SAVE_ID]: { ...data, eaten } });
+  else ctx.setFeatureData(SAVE_ID, { ...data, eaten });
   if (item.kind === 'lie' && !data.eaten.includes(item.id)) ctx.track?.('lie_eaten', { id: item.id });
   S.eating.push({ item, x: obj.x, y: obj.y, at });
   if (S.focus === obj) S.focus = null;

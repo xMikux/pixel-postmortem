@@ -160,8 +160,12 @@ export function lastBuilt(data, raw) {
 /** 三道沒蓋完的牆都蓋完了沒。 @param {DefenseRules | null | undefined} data @param {unknown} raw */
 export function wallsDone(data, raw) {
   if (!data?.walls.length) return false;
-  const { walls } = readDefense(data, raw);
-  return data.walls.every((w) => walls[w.id] >= w.total);
+  return wallsFull(data, readDefense(data, raw).walls);
+}
+
+/** @param {DefenseRules} data @param {Record<string, number>} walls readDefense 讀出來的 */
+function wallsFull(data, walls) {
+  return data.walls.length > 0 && data.walls.every((w) => walls[w.id] >= w.total);
 }
 
 /**
@@ -172,7 +176,9 @@ export function wallsDone(data, raw) {
 export function defenseUnlocks(data, raw, combos) {
   /** @type {string[]} */
   const ids = [];
-  if (data && readDefense(data, raw).tried.length >= combos) ids.push('all-combos');
-  if (wallsDone(data, raw)) ids.push('walls');
+  if (!data) return ids;
+  const progress = readDefense(data, raw); // 讀一次，兩個成就都看它
+  if (progress.tried.length >= combos) ids.push('all-combos');
+  if (wallsFull(data, progress.walls)) ids.push('walls');
   return ids;
 }

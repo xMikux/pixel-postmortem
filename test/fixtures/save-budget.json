@@ -1,0 +1,215 @@
+{
+  "note": "改存檔寫入之前（commit 6ded616）錄的；counts 是當時的讀寫次數，只當對照",
+  "checkpoints": [
+    {
+      "name": "new:start",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[256,292],\"inspected\":[\"visited/lobby\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":0}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:inspect",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":127796}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:inspect-again",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":130148}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:hidden",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":130516}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:quit",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":133508}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:nickname",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"Ab\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":133508}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "new:continue",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[118,318],\"inspected\":[\"visited/lobby\",\"lobby/lobby-chest\",\"lobbyscan/done\",\"lobby/terminal\"],\"kind\":\"robot\",\"name\":\"Ab\",\"cards\":[],\"ext\":{\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"achievements\":{\"stone-100\":1765400000000},\"plaza\":{\"run\":{\"ms\":133508}}}}",
+      "keep": "{\"achievements\":{\"stone-100\":1765400000000},\"stone\":120}"
+    },
+    {
+      "name": "mid:start",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[320,268],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:gacha-1",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:gacha-2",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}},\"stalls\":{\"collected\":{},\"prizes\":{\"gacha\":[\"firewall\"]}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:gacha-settled",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.25,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}},\"stalls\":{\"collected\":{},\"prizes\":{\"gacha\":[\"firewall\"]}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:volume",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.15,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}},\"stalls\":{\"collected\":{},\"prizes\":{\"gacha\":[\"firewall\"]}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:stand-10s",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.15,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}},\"stalls\":{\"collected\":{},\"prizes\":{\"gacha\":[\"firewall\"]}}}}",
+      "keep": null
+    },
+    {
+      "name": "mid:quit",
+      "save": "{\"v\":4,\"lang\":\"zh-TW\",\"scene\":\"lobby\",\"pos\":[104,262],\"inspected\":[\"lobby/guide\",\"visited/lobby\",\"lobby/__enter\",\"lobby/gacha\"],\"kind\":\"robot\",\"name\":\"\",\"cards\":[\"ev-nextchat\",\"ev-adminkey\",\"ev-rootkey\",\"ev-cleanup\"],\"ext\":{\"fx\":{\"level\":\"std\"},\"music\":{\"music\":0.15,\"sfx\":0.25,\"musicMuted\":false,\"sfxMuted\":false},\"plaza\":{\"run\":{\"ms\":0,\"untimed\":true}},\"stalls\":{\"collected\":{},\"prizes\":{\"gacha\":[\"firewall\"]}}}}",
+      "keep": null
+    }
+  ],
+  "counts": {
+    "new:boot": {
+      "saveGet": 1,
+      "saveSet": 0,
+      "keepGet": 2,
+      "keepSet": 1
+    },
+    "new:start": {
+      "saveGet": 6,
+      "saveSet": 6,
+      "keepGet": 29,
+      "keepSet": 0
+    },
+    "new:settle": {
+      "saveGet": 0,
+      "saveSet": 0,
+      "keepGet": 5,
+      "keepSet": 0
+    },
+    "new:walk-60s": {
+      "saveGet": 55,
+      "saveSet": 55,
+      "keepGet": 165,
+      "keepSet": 0
+    },
+    "new:stand-60s": {
+      "saveGet": 13,
+      "saveSet": 13,
+      "keepGet": 118,
+      "keepSet": 0
+    },
+    "new:walk-to-terminal": {
+      "saveGet": 3,
+      "saveSet": 3,
+      "keepGet": 18,
+      "keepSet": 0
+    },
+    "new:inspect": {
+      "saveGet": 1,
+      "saveSet": 1,
+      "keepGet": 0,
+      "keepSet": 0
+    },
+    "new:after-inspect": {
+      "saveGet": 0,
+      "saveSet": 0,
+      "keepGet": 15,
+      "keepSet": 0
+    },
+    "new:inspect-again": {
+      "saveGet": 1,
+      "saveSet": 1,
+      "keepGet": 0,
+      "keepSet": 0
+    },
+    "new:hide": {
+      "saveGet": 3,
+      "saveSet": 3,
+      "keepGet": 9,
+      "keepSet": 0
+    },
+    "new:before-quit": {
+      "saveGet": 0,
+      "saveSet": 0,
+      "keepGet": 6,
+      "keepSet": 0
+    },
+    "new:quit": {
+      "saveGet": 2,
+      "saveSet": 2,
+      "keepGet": 4,
+      "keepSet": 0
+    },
+    "new:nickname": {
+      "saveGet": 2,
+      "saveSet": 2,
+      "keepGet": 0,
+      "keepSet": 0
+    },
+    "new:continue": {
+      "saveGet": 4,
+      "saveSet": 4,
+      "keepGet": 8,
+      "keepSet": 0
+    },
+    "mid:boot": {
+      "saveGet": 1,
+      "saveSet": 1,
+      "keepGet": 2,
+      "keepSet": 0
+    },
+    "mid:start": {
+      "saveGet": 3,
+      "saveSet": 3,
+      "keepGet": 29,
+      "keepSet": 0
+    },
+    "mid:walk-to-gacha": {
+      "saveGet": 3,
+      "saveSet": 3,
+      "keepGet": 27,
+      "keepSet": 0
+    },
+    "mid:gacha-1": {
+      "saveGet": 1,
+      "saveSet": 1,
+      "keepGet": 0,
+      "keepSet": 0
+    },
+    "mid:gacha-2": {
+      "saveGet": 3,
+      "saveSet": 3,
+      "keepGet": 6,
+      "keepSet": 0
+    },
+    "mid:open-settings": {
+      "saveGet": 0,
+      "saveSet": 0,
+      "keepGet": 7,
+      "keepSet": 0
+    },
+    "mid:volume": {
+      "saveGet": 2,
+      "saveSet": 2,
+      "keepGet": 0,
+      "keepSet": 0
+    },
+    "mid:stand-10s": {
+      "saveGet": 0,
+      "saveSet": 0,
+      "keepGet": 25,
+      "keepSet": 0
+    },
+    "mid:quit": {
+      "saveGet": 2,
+      "saveSet": 2,
+      "keepGet": 4,
+      "keepSet": 0
+    }
+  }
+}

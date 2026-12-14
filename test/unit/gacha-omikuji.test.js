@@ -145,7 +145,7 @@ describe('掛鉤：轉扭蛋、抽籤', () => {
       replaying: () => false,
       featureData: (/** @type {string} */ id) => stored.ext[id],
       setFeatureData: (/** @type {string} */ id, /** @type {any} */ value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-      persist: vi.fn(),
+      persist: vi.fn((/** @type {Record<string, any>} */ ext = {}) => { stored = { ...stored, ext: { ...stored.ext, ...ext } }; }), // 跟 game.js 的 persist 一樣：ext 併進存檔（模組資料與進度同一筆寫入）
       showToast: (/** @type {string} */ text) => toasts.push(text),
       playToy: vi.fn(),
     };

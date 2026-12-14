@@ -297,7 +297,7 @@ const builtNames = (ctx) => (lastBuilt(ctx.content.defense, ctx.featureData(DEFE
 
 /** @param {Ctx} ctx */
 function saveRun(ctx) {
-  ctx.setFeatureData(PLAZA, { ...ctx.featureData(PLAZA), run });
+  ctx.setFeatureData(PLAZA, { ...ctx.featureData(PLAZA), run: { ...run } }); // run 每一幀原地累加，存檔裡放的是這一刻的一份
   lastRunSave = performance.now();
 }
 
@@ -603,13 +603,15 @@ export default defineFeature({
       revealStone(ctx);
     }
     if (run.done || run.untimed) return;
-    run = addTime(run, dt * 1000);
+    const ms = dt * 1000;
+    if (Number.isFinite(ms) && ms > 0) run.ms += ms; // 原地累加（規則同 addTime），不每一幀配一個新物件；存檔時才複製
     if (now - lastRunSave > RUN_SAVE_MS) saveRun(ctx);
   },
 
-  /** 每次存檔都帶上目前的計時。 @param {Ctx} ctx @param {SaveData} data */
+  /** 每次存檔都帶上目前的計時；這一筆已經有計時了，定時的那一次從這裡重新算起，不重複寫。 @param {Ctx} ctx @param {SaveData} data */
   onSave(ctx, data) {
-    return { ...data, ext: { ...data.ext, [PLAZA]: { ...data.ext?.[PLAZA], run } } };
+    lastRunSave = performance.now();
+    return { ...data, ext: { ...data.ext, [PLAZA]: { ...data.ext?.[PLAZA], run: { ...run } } } };
   },
 
   /** @param {Ctx} ctx */

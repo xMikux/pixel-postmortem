@@ -117,6 +117,15 @@ export function setPrizeRandom(fn) {
 }
 
 /**
+ * 把攤位的資料跟遊戲進度（位置、旗標）寫成同一筆存檔。ctx 沒有 persist（測試的假 ctx）時只寫模組資料。
+ * @param {Ctx} ctx
+ */
+function saveStalls(ctx) {
+  if (typeof ctx.persist === 'function') ctx.persist({ [DATA_ID]: stallsData(st.state) });
+  else ctx.setFeatureData(DATA_ID, stallsData(st.state));
+}
+
+/**
  * 從獎池抽一個、記進存檔、出提示。回傳抽到的品項（獎池是空的就是 null）。
  * @param {Ctx} ctx @param {SceneObject} obj @param {string} pool @param {number} index
  */
@@ -127,8 +136,7 @@ function givePrize(ctx, obj, pool, index) {
   const result = recordPrize(st.state.prizes[pool], item.id, items);
   if (result.fresh) {
     st.state.prizes = { ...st.state.prizes, [pool]: result.list };
-    ctx.setFeatureData(DATA_ID, stallsData(st.state));
-    ctx.persist?.();
+    saveStalls(ctx);
   }
   if (typeof ctx.t === 'function') {
     let text = prizeToast(ctx.t, pool, item, result);
@@ -157,8 +165,7 @@ function recordToyCollection(ctx, obj, key, index) {
   const result = collectLine(st.state.collected[key] ?? [], index, /** @type {string[]} */ (obj.lines).length);
   if (result.fresh) {
     st.state.collected = { ...st.state.collected, [key]: result.list };
-    ctx.setFeatureData(DATA_ID, stallsData(st.state));
-    ctx.persist?.();
+    saveStalls(ctx);
   }
   if (result.complete) ctx.showToast?.(ctx.t(`stalls.${key}.all`));
 }

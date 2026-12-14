@@ -190,7 +190,7 @@ describe('features/stalls.js 的掛鉤', () => {
       replaying: () => false,
       featureData: (id) => stored.ext[id],
       setFeatureData: (id, value) => { stored = { ...stored, ext: { ...stored.ext, [id]: value } }; },
-      persist: vi.fn(),
+      persist: vi.fn((ext = {}) => { stored = { ...stored, ext: { ...stored.ext, ...ext } }; }), // 跟 game.js 的 persist 一樣：ext 併進存檔（模組資料與進度同一筆寫入）
       showToast: (text) => toasts.push(text),
       playToy: vi.fn(),
     };
