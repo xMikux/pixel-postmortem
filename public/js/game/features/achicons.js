@@ -226,6 +226,20 @@ export function showAchToast(ctx, a, text) {
   partyTimer = setTimeout(() => node.querySelector('.ach-confetti')?.remove(), CELEBRATE_MS);
 }
 
+/** 回標題：收起提示，停掉收起與彩紙的計時、位置監看（MutationObserver）。 */
+export function hideAchToast() {
+  clearTimeout(hideTimer);
+  clearTimeout(partyTimer);
+  hideTimer = partyTimer = undefined;
+  overlapWatch?.disconnect();
+  overlapWatch = undefined;
+  const node = typeof globalThis.document?.getElementById === 'function' ? document.getElementById(TOAST_ID) : null;
+  if (!node) return;
+  node.hidden = true;
+  node.style.marginTop = '';
+  node.querySelector('.ach-confetti')?.remove();
+}
+
 /** 彩紙：幾片小方塊往外噴，CSS 動畫 1.6 秒內結束。 */
 function confetti() {
   const box = document.createElement('span');

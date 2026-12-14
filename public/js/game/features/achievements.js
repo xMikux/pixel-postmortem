@@ -11,7 +11,7 @@ import { $, el } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
 import { browserStorage, probeSave, warnSaveOnce } from '../save.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
-import { ensureIconStyles, ensureToast, iconNode, platinumDue, showAchToast } from './achicons.js';
+import { ensureIconStyles, ensureToast, hideAchToast, iconNode, platinumDue, showAchToast } from './achicons.js';
 import { defenseUnlocks, EXT_ID as DEFENSE_EXT } from '../defense-progress.js';
 
 const ACH_ID = 'achievements';
@@ -226,7 +226,11 @@ const toastQueue = [];
 let toastBusy = false;
 /** @type {ReturnType<typeof setTimeout> | undefined} 提示被擋住時，下一次回頭看的計時 */
 let toastRetry;
-/** 被擋住時每隔多久回頭看一次（毫秒）。 */
+/** @type {ReturnType<typeof setTimeout> | undefined} 一個提示出來後，等多久再放下一個 */
+let toastGap;
+/** 被面板擋住（或遊戲沒在跑）：不用計時器輪詢，等 tick 看到面板關了再放（分頁在背景時迴圈停著，也就不會試）。 */
+let toastWaiting = false;
+/** 被面板以外的東西擋住時每隔多久回頭看一次（毫秒）：提示條、橫幅、過場都只有幾秒。 */
 export const TOAST_RETRY_MS = 250;
 /** 真的有畫面時，解開後先等一下再看有沒有擋著：同一個動作裡後面才跳的別的提示（找到彩蛋）要來得及先出現。 */
 const TOAST_SETTLE_MS = 60;
@@ -257,6 +261,7 @@ function nodeShown(id) {
 
 /**
  * 現在有什麼擋著、成就提示該先排隊；沒有就是 null。
+ * - `stopped`：遊戲沒在跑（回標題的收尾途中才解開的，例如被直接收掉的面板在離開時解開）。等下次進遊戲再出來。
  * - `sheet`：面板開著（卡片、背包、地圖、選單、設定、圖鑑、謝幕、開發者房間的告示板與小遊戲…全部走 `ctx.sheet`）。
  * - `busy`：換場景的過場中（淡出淡入、走地圖）。
  * - 上面 BLOCKING_NODES 的其中一個正顯示著，或登記的規則（registerToastBlocker）說先等。
@@ -264,6 +269,7 @@ function nodeShown(id) {
  * @param {Ctx} ctx @returns {string | null}
  */
 export function toastBlocker(ctx) {
+  if (ctx.running === false) return 'stopped';
   if (ctx.sheet?.isOpen) return 'sheet';
   if (ctx.busy) return 'busy';
   const node = BLOCKING_NODES.find(nodeShown);
@@ -282,32 +288,48 @@ export function toastBlocker(ctx) {
 /** 還在排隊、沒顯示的提示有幾個（測試用）。 */
 export const pendingToasts = () => toastQueue.length;
 
-/** 清掉排隊與計時（測試用）。 */
+/** 清掉排隊與計時（回標題時；測試也用）。 */
 export function resetToasts() {
   toastQueue.length = 0;
   toastBusy = false;
+  toastWaiting = false;
   clearTimeout(toastRetry);
   toastRetry = undefined;
+  clearTimeout(toastGap);
+  toastGap = undefined;
 }
 
 /**
- * 把排隊的提示一個一個放出來。有東西擋著就不丟、只是晚點再看（解鎖與存檔的時間點不變，只延後「顯示」）。
+ * 把排隊的提示一個一個放出來。有東西擋著就不丟、只是晚點再看（解鎖與存檔的時間點不變，只延後「顯示」）：
+ * 面板開著、遊戲沒在跑就等 tick 看到面板關了（resumeToasts）；其他短暫的東西每 TOAST_RETRY_MS 回頭看一次。
  * @param {Ctx} ctx
  */
 function pump(ctx) {
   if (toastBusy || !toastQueue.length) return;
-  if (toastBlocker(ctx)) {
+  const blocker = toastBlocker(ctx);
+  if (blocker) {
     clearTimeout(toastRetry);
-    toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_RETRY_MS);
+    toastRetry = undefined;
+    if (blocker === 'sheet' || blocker === 'stopped') toastWaiting = true;
+    else toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_RETRY_MS);
     return;
   }
+  toastWaiting = false;
   const item = /** @type {{ text: string, def: any }} */ (toastQueue.shift());
   toastBusy = true;
   showAchToast(ctx, item.def, item.text);
-  setTimeout(() => {
+  toastGap = setTimeout(() => {
+    toastGap = undefined;
     toastBusy = false;
     pump(ctx);
   }, TOAST_GAP_MS);
+}
+
+/** 每一幀（tick）：等面板關掉的提示，面板一關就放出來。 @param {Ctx} ctx */
+function resumeToasts(ctx) {
+  if (!toastWaiting || ctx.sheet?.isOpen || ctx.running === false) return;
+  toastWaiting = false;
+  pump(ctx);
 }
 
 /**
@@ -322,7 +344,7 @@ function announce(ctx, text, def) {
     pump(ctx);
     return;
   }
-  if (!toastBusy && toastRetry === undefined) toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_SETTLE_MS);
+  if (!toastBusy && !toastWaiting && toastRetry === undefined) toastRetry = setTimeout(() => { toastRetry = undefined; pump(ctx); }, TOAST_SETTLE_MS);
 }
 
 /**
@@ -715,8 +737,18 @@ export default defineFeature({
     checkPlatinum(ctx); // 舊存檔：其他都解開了就補發白金
   },
 
-  /** 每秒看一次存檔，防守房間的成就自己解開（不用防守模組來呼叫）。 @param {Ctx} ctx @param {{ now: number }} info */
+  /** 回標題：排隊的提示、計時器、提示本身與它的位置監看都收掉，標題畫面上不會再跳。 */
+  onStop() {
+    resetToasts();
+    hideAchToast();
+  },
+
+  /**
+   * 面板關了就放出等著的提示；每秒看一次存檔，防守房間的成就自己解開（不用防守模組來呼叫）。
+   * @param {Ctx} ctx @param {{ now: number }} info
+   */
   tick(ctx, { now }) {
+    resumeToasts(ctx);
     if (now - lastCheck < AUTO_CHECK_MS) return;
     lastCheck = now;
     retryDeferred(ctx);

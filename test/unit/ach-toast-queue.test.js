@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import achievements, {
   pendingToasts, registerToastBlocker, resetToasts, toastBlocker, TOAST_RETRY_MS, unlock,
 } from '../../public/js/game/features/achievements.js';
-import { shiftBelow } from '../../public/js/game/features/achicons.js';
+import { shiftBelow, showAchToast, TOAST_ID } from '../../public/js/game/features/achicons.js';
 import { floatBox } from '../../public/js/engine/render.js';
 import { content } from '../helpers/content.js';
 
@@ -28,6 +28,13 @@ function fakeCtx() {
     unlocked: () => Object.keys(current.ext.achievements ?? {}),
   };
 }
+/** 遊戲的下一幀（achievements 的 tick；now 不到一秒，不跑每秒的存檔檢查）。 */
+const frame = (ctx) => achievements.tick(ctx, { now: 0 });
+/** 關掉面板，再過一幀：面板關掉的那一幀就放出來，不用等計時器輪詢。 */
+const closeSheet = (ctx) => {
+  ctx.sheet = { isOpen: false, kind: null };
+  frame(ctx);
+};
 const [A, B] = list.filter((a) => !a.platinum && !a.dragon).map((a) => a.id);
 const name = (id, ctx) => ctx.t('ach.toast', { name: ctx.t(list.find((a) => a.id === id).title) });
 
@@ -48,11 +55,13 @@ describe('面板開著時，成就提示先排隊', () => {
     expect(toastBlocker(ctx)).toBe('sheet');
     expect(unlock(ctx, A)).toBe(true);
     expect(ctx.unlocked()).toContain(A); // 存檔的時間點不變
+    expect(vi.getTimerCount()).toBe(0); // 面板開著時不輪詢
     vi.advanceTimersByTime(10 * 60 * 1000); // 等很久也不會被丟掉
+    frame(ctx);
     expect(ctx.toasts).toEqual([]);
     expect(pendingToasts()).toBe(1);
-    ctx.sheet = { isOpen: false, kind: null };
-    vi.advanceTimersByTime(TOAST_RETRY_MS);
+    expect(vi.getTimerCount()).toBe(0);
+    closeSheet(ctx);
     expect(ctx.toasts).toEqual([name(A, ctx)]);
     expect(pendingToasts()).toBe(0);
   });
@@ -74,8 +83,8 @@ describe('面板開著時，成就提示先排隊', () => {
     unlock(ctx, A);
     unlock(ctx, B);
     expect(pendingToasts()).toBe(2);
-    ctx.sheet = { isOpen: false, kind: null };
-    vi.advanceTimersByTime(TOAST_RETRY_MS);
+    expect(vi.getTimerCount()).toBe(0);
+    closeSheet(ctx);
     expect(ctx.toasts).toEqual([name(A, ctx)]); // 第二個還在排隊
     vi.advanceTimersByTime(5000);
     expect(ctx.toasts).toEqual([name(A, ctx), name(B, ctx)]);
@@ -88,10 +97,100 @@ describe('面板開著時，成就提示先排隊', () => {
     expect(ctx.toasts).toEqual([name(A, ctx)]);
     ctx.sheet = { isOpen: true, kind: 'map' };
     vi.advanceTimersByTime(60_000);
+    frame(ctx);
     expect(ctx.toasts).toEqual([name(A, ctx)]);
-    ctx.sheet = { isOpen: false, kind: null };
-    vi.advanceTimersByTime(TOAST_RETRY_MS);
+    expect(vi.getTimerCount()).toBe(0);
+    closeSheet(ctx);
     expect(ctx.toasts).toEqual([name(A, ctx), name(B, ctx)]);
+  });
+});
+
+describe('回標題之後不再跳提示', () => {
+  it('排隊中的提示、等面板關的提示：onStop 全部丟掉，計時器一個不留', () => {
+    const ctx = fakeCtx();
+    ctx.sheet = { isOpen: true, kind: 'bag' };
+    unlock(ctx, A);
+    unlock(ctx, B);
+    expect(pendingToasts()).toBe(2);
+    achievements.onStop(ctx);
+    expect(pendingToasts()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+    ctx.sheet = { isOpen: false, kind: null };
+    vi.advanceTimersByTime(60_000);
+    expect(ctx.toasts).toEqual([]);
+    expect(ctx.unlocked()).toEqual(expect.arrayContaining([A, B])); // 解開與存檔不受影響
+  });
+
+  it('一個提示剛出來、下一個在等間隔：onStop 之後間隔到了也不會再跳', () => {
+    const ctx = fakeCtx();
+    unlock(ctx, A);
+    unlock(ctx, B);
+    expect(ctx.toasts).toEqual([name(A, ctx)]);
+    expect(vi.getTimerCount()).toBe(1); // 下一個的間隔
+    achievements.onStop(ctx);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(60_000);
+    expect(ctx.toasts).toEqual([name(A, ctx)]);
+  });
+
+  it('回標題的收尾途中才解開的（遊戲已經停了）：標題畫面上不跳，下次進遊戲的第一幀才出來', () => {
+    const ctx = fakeCtx();
+    achievements.onStop(ctx);
+    ctx.running = false;
+    expect(toastBlocker(ctx)).toBe('stopped');
+    unlock(ctx, A);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(60_000);
+    expect(ctx.toasts).toEqual([]);
+    ctx.running = true;
+    frame(ctx);
+    expect(ctx.toasts).toEqual([name(A, ctx)]);
+  });
+});
+
+describe('回標題時收起畫面上的提示（DOM）', () => {
+  /** 很小的假元素：提示會用到的部分。 */
+  class Node {
+    constructor(tag) {
+      this.tagName = tag; this.children = []; this.hidden = false; this.className = ''; this.dataset = {};
+      this.style = { marginTop: '', setProperty() {} };
+      this.classList = { add() {}, remove() {} };
+      this.offsetWidth = 200; this.offsetHeight = 40;
+    }
+    append(...nodes) { for (const n of nodes) { n.parentNode = this; this.children.push(n); } }
+    replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+    remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter((c) => c !== this); }
+    setAttribute() {}
+    addEventListener() {}
+    getBoundingClientRect() { return { left: 0, top: 0, right: 200, bottom: 40, width: 200, height: 40 }; }
+    querySelector(sel) { return this.children.find((c) => `.${c.className}` === sel) ?? null; }
+  }
+
+  it('提示顯示中回標題：收起來、收起與彩紙的計時器清掉、位置監看（MutationObserver）停掉', () => {
+    const toast = new Node('div');
+    const nodes = { [TOAST_ID]: toast, toast: Object.assign(new Node('div'), { hidden: true }) };
+    vi.stubGlobal('document', { getElementById: (id) => nodes[id] ?? null, createElement: (tag) => new Node(tag) });
+    const observers = [];
+    vi.stubGlobal('MutationObserver', class {
+      constructor() { this.connected = 0; observers.push(this); }
+      observe() { this.connected += 1; }
+      disconnect() { this.connected = 0; }
+    });
+    try {
+      const ctx = fakeCtx();
+      const plat = list.find((a) => a.platinum);
+      showAchToast(ctx, plat, '白金'); // 白金：收起＋彩紙兩個計時器
+      expect(toast.hidden).toBe(false);
+      expect(vi.getTimerCount()).toBe(2);
+      expect(observers.at(-1).connected).toBeGreaterThan(0);
+      achievements.onStop(ctx);
+      expect(toast.hidden).toBe(true);
+      expect(toast.querySelector('.ach-confetti')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(observers.every((o) => o.connected === 0)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
