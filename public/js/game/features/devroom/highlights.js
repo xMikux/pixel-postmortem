@@ -6,9 +6,12 @@ import * as R from '../../devroom.js';
 import { viewport } from './draw.js';
 import { dist, HL_RADIUS, S } from './state.js';
 
-/** 背景圖的像素（算描邊用，算過就快取）。 @param {Ctx} ctx */
+/** S.hl 裡背景像素的鍵。 */
+const BG_KEY = '§bg';
+
+/** 背景圖的像素（算描邊用，算過就快取；描邊都算好後釋放）。 @param {Ctx} ctx */
 export function bgPixels(ctx) {
-  const key = '§bg';
+  const key = BG_KEY;
   if (S.hl.has(key)) return S.hl.get(key);
   const scene = ctx.content.scenes[R.SCENE];
   const frame = ctx.sprites?.frame?.(scene?.bg, 0);
@@ -23,6 +26,32 @@ export function bgPixels(ctx) {
   } catch { c = null; }
   S.hl.set(key, c);
   return c;
+}
+
+/** 離屏畫布縮成 0×0（把像素記憶體還回去）。 @param {HTMLCanvasElement | null | undefined} canvas */
+function shrink(canvas) {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+/**
+ * 背景裡每一件 edge 描邊都算好了：整張背景的像素（willReadFrequently，留在 CPU 記憶體）不會再用到，釋放掉。
+ * 之後又要算新的描邊時，bgPixels 會重新讀一次，讀出來的一樣。
+ * @param {Ctx} ctx
+ */
+function releaseBgWhenDone(ctx) {
+  if (!S.hl.has(BG_KEY)) return;
+  const objects = ctx.content.scenes[R.SCENE]?.objects ?? [];
+  if (!objects.every((o) => o.hl?.mode !== 'edge' || S.hl.has(`edge:${o.id}`))) return;
+  shrink(S.hl.get(BG_KEY));
+  S.hl.delete(BG_KEY);
+}
+
+/** 離開房間、回標題：描邊用的離屏畫布（背景像素、每件東西的描邊）都釋放；下次走近時再算，算出來的一樣。 */
+export function releaseHighlights() {
+  for (const canvas of S.hl.values()) shrink(canvas);
+  S.hl.clear();
 }
 
 /** 背景裡某一塊的描邊：深色的線條（亮度 < 55）變成金色。 @param {Ctx} ctx @param {SceneObject} obj */
@@ -50,6 +79,7 @@ export function edgeMask(ctx, obj) {
     cg.putImageData(out, 0, 0);
   } catch { c = null; }
   S.hl.set(key, c);
+  releaseBgWhenDone(ctx);
   return c;
 }
 

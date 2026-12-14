@@ -13,7 +13,7 @@ import { drawEfina, drawLies, guideTick, lieDefs, spawnEfina, spawnLies, talkEfi
 import { drawFaded, drawNap, drawPre } from './draw.js';
 import { openCorner, openExhibit, openExtra } from './exhibits.js';
 import { openJukebox, stopJukebox } from './jukebox.js';
-import { drawHighlights, propSprite } from './highlights.js';
+import { drawHighlights, propSprite, releaseHighlights } from './highlights.js';
 import { openStats, statsTick, stopStats } from './stats.js';
 import { prepareStatsArt } from './stats-art.js';
 import {
@@ -63,6 +63,7 @@ export function catchUpUnlocks(ctx, inspected) {
 
 function resetRoom() {
   clearRoomCaches();
+  releaseHighlights(); // 描邊的離屏畫布：離開房間就不用了，下次走近時再算
   stopJukebox(); // 離開房間、從頭開始：點唱機停
   stopStats(); // 統計看板也停止讀取
   S.guideAt = null;
@@ -207,9 +208,10 @@ export default defineFeature({
     resetRoom();
   },
 
-  /** 回標題：點唱機停、統計看板停止讀取。 */
+  /** 回標題：點唱機停、統計看板停止讀取、描邊的離屏畫布釋放。 */
   onStop() {
     clearRoomCaches();
+    releaseHighlights();
     stopJukebox();
     stopStats();
   },
