@@ -121,8 +121,12 @@ function statusText(ctx, state, now) {
   return parts.join(ctx.i18n.lang === 'en' ? ' ' : '');
 }
 
-/** 調查統計螢幕：打開看板。 @param {Ctx} ctx @param {SceneObject} obj */
-export function openStats(ctx, obj) {
+/**
+ * 調查統計螢幕：打開看板。
+ * @param {Ctx} ctx @param {SceneObject} obj
+ * @param {() => number} [now] 現在的時間（毫秒）：讀取排程與狀態那一行的「幾點讀的、要等到幾點」都用它；測試傳假的時鐘
+ */
+export function openStats(ctx, obj, now = Date.now) {
   stopStats();
   ctx.markInspected(obj.id);
   const t = ctx.t;
@@ -158,7 +162,7 @@ export function openStats(ctx, obj) {
       halt();
       return;
     }
-    status.textContent = statusText(ctx, state, Date.now());
+    status.textContent = statusText(ctx, state, now());
     status.classList.toggle('is-error', state.status === 'error');
     action.textContent = t('devroom.stats.retry');
     action.hidden = state.status !== 'error';
@@ -179,7 +183,7 @@ export function openStats(ctx, obj) {
   }
 
   const hidden = () => document.visibilityState === 'hidden';
-  const feed = createStatsFeed({ load, onChange: render, cooldown, isActive: alive, isHidden: hidden, onInactive: () => halt() });
+  const feed = createStatsFeed({ load, onChange: render, cooldown, isActive: alive, isHidden: hidden, onInactive: () => halt(), now });
   const onVisibility = () => {
     if (hidden()) feed.pause();
     else feed.resume();

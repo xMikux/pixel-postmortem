@@ -1,0 +1,87 @@
+// 統計看板面板的時間由呼叫的人傳入（預設 Date.now）：測試直接給假的時鐘，不用改全域的時間。
+// 也檢查開關很多次之後，監聽與計時器不會越積越多。
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clock, openStats, stopStats } from '../../public/js/game/features/devroom/stats.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
+
+/** @type {any} */
+let doc;
+/** 掛著的監聽（同一個函式重複拆掉在瀏覽器裡沒事，所以記函式本身）。 @type {Set<Function>} */
+let windowListeners;
+/** @type {Set<Function>} */
+let docListeners;
+beforeEach(() => {
+  windowListeners = new Set();
+  docListeners = new Set();
+  doc = Object.assign(fakeDocument(), {
+    visibilityState: 'visible',
+    addEventListener: (_type, fn) => docListeners.add(fn),
+    removeEventListener: (_type, fn) => docListeners.delete(fn),
+  });
+  vi.stubGlobal('document', doc);
+  vi.stubGlobal('location', undefined); // 不連真的統計服務：用示範資料
+  vi.stubGlobal('addEventListener', (_type, fn) => windowListeners.add(fn));
+  vi.stubGlobal('removeEventListener', (_type, fn) => windowListeners.delete(fn));
+});
+afterEach(() => {
+  stopStats();
+  vi.unstubAllGlobals();
+});
+
+/** 只做 openPanel 用得到的假 sheet：打開就把節點放進 body，close() 收掉並叫 onRemoved。 */
+function fakeCtx() {
+  /** @type {any} */
+  let open = null;
+  const sheet = {
+    isOpen: false,
+    kind: null,
+    showPanel(opts) {
+      open?.onRemoved?.();
+      for (const node of open?.nodes ?? []) node.remove();
+      open = opts;
+      doc.body.append(...opts.nodes);
+      Object.assign(sheet, { isOpen: true, kind: opts.kind });
+    },
+    close() {
+      const was = open;
+      open = null;
+      for (const node of was?.nodes ?? []) node.remove();
+      Object.assign(sheet, { isOpen: false, kind: null });
+      was?.onRemoved?.();
+    },
+  };
+  return /** @type {any} */ ({
+    t: (key, p) => (p ? `${key}(${Object.values(p).join(',')})` : key),
+    i18n: { lang: 'zh-TW' },
+    content: { analytics: { events: { game_started: {} } } },
+    sheet,
+    markInspected: vi.fn(),
+  });
+}
+
+const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
+
+describe('統計看板：注入的時鐘', () => {
+  it('讀到資料後，狀態那一行寫的是注入時鐘的時間', async () => {
+    const ctx = fakeCtx();
+    const at = new Date(2026, 11, 8, 9, 41).getTime();
+    openStats(ctx, { id: 'devroom/stats' }, () => at);
+    await flush();
+    const status = doc.body.querySelector('.dr-stats-status');
+    expect(status.textContent).toContain(`devroom.stats.readAt(${clock(at)})`);
+    expect(clock(at)).toBe('09:41');
+    ctx.sheet.close();
+  });
+
+  it('開開關關 20 次：window、document 的監聽數量都回到 0', async () => {
+    const ctx = fakeCtx();
+    for (let i = 0; i < 20; i++) {
+      openStats(ctx, { id: 'devroom/stats' }, () => 0);
+      await flush();
+      expect([windowListeners.size, docListeners.size]).toEqual([2, 1]);
+      ctx.sheet.close();
+    }
+    expect(windowListeners.size).toBe(0);
+    expect(docListeners.size).toBe(0);
+  });
+});

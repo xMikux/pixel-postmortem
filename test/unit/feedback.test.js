@@ -138,9 +138,10 @@ describe('回饋連結的顯示與到期', () => {
   it('從背景回來時重查期限，通知畫面移走焦點', () => {
     const { link, i18n, events } = setup();
     const onExpire = vi.fn();
-    renderFeedbackLink(link, config, i18n, onExpire);
+    let now = before;
+    renderFeedbackLink(link, config, i18n, onExpire, () => now);
     link.focus();
-    vi.setSystemTime(deadline);
+    now = deadline; // 只動傳進去的時鐘，不改全域時間
     events.dispatchEvent(new Event('visibilitychange'));
     expect(onExpire).toHaveBeenCalledWith(true);
     expect(link.hidden).toBe(true);
@@ -150,8 +151,9 @@ describe('回饋連結的顯示與到期', () => {
   it('背景暫停時即使計時器還沒執行，過期的點擊也不開表單', () => {
     const { link, i18n } = setup();
     const preventDefault = vi.fn();
-    renderFeedbackLink(link, config, i18n, vi.fn());
-    vi.setSystemTime(deadline);
+    let now = before;
+    renderFeedbackLink(link, config, i18n, vi.fn(), () => now);
+    now = deadline;
     link.fire('click', { preventDefault });
     expect(preventDefault).toHaveBeenCalledOnce();
     expect(link.hidden).toBe(true);

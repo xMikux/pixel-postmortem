@@ -5,12 +5,13 @@ import { buildInfo } from './build-info.js';
 import { feedbackLink } from './feedback.js';
 
 /**
- * 入口開放時回傳清理函式，重畫標題或離開謝幕時呼叫。
+ * 入口開放時回傳清理函式，重畫標題、進遊戲或離開謝幕時呼叫。
  * @param {HTMLAnchorElement} link @param {Credits['feedback']} config @param {I18n} i18n
  * @param {(focused: boolean) => void} onExpire 收起入口，必要時把焦點移回同一區
+ * @param {() => number} [now] 現在的時間（毫秒）；測試傳假的時鐘
  */
-export function renderFeedbackLink(link, config, i18n, onExpire) {
-  const form = feedbackLink(config, i18n?.lang, buildInfo.short, Date.now());
+export function renderFeedbackLink(link, config, i18n, onExpire, now = Date.now) {
+  const form = feedbackLink(config, i18n?.lang, buildInfo.short, now());
   link.hidden = !form;
   if (!form) {
     if (link.href) link.removeAttribute('href');
@@ -36,7 +37,7 @@ export function renderFeedbackLink(link, config, i18n, onExpire) {
   /** @param {Event} [event] */
   function check(event) {
     clearTimeout(timer);
-    const remaining = closesAt - Date.now();
+    const remaining = closesAt - now();
     if (remaining > 0) {
       timer = setTimeout(check, Math.min(remaining, 2_147_483_647));
       return;
