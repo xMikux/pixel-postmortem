@@ -1,7 +1,7 @@
 // 開發者房間的翻頁：圖與說明同一幀換、連翻只換最後一頁、解碼失敗／逾時／關面板的收尾。
 // 測試環境是 node：用很小的假 DOM 與可以手動決定「解碼何時完成」的假 Image 跑真的 pager()。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pager } from '../../public/js/game/features/devroom/pages.js';
+import { openFlip, openPages, pager } from '../../public/js/game/features/devroom/pages.js';
 import { forgetImage, openPanel } from '../../public/js/game/features/devroom/ui.js';
 import { S } from '../../public/js/game/features/devroom/state.js';
 
@@ -30,6 +30,7 @@ class El {
   getAttribute(k) { return this.attrs[k] ?? null; }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
   click() { if (!this.disabled) for (const fn of this.listeners.click ?? []) fn({}); }
+  closest(sel) { for (let n = this; n; n = n.parentNode) if (sel.startsWith('.') && n.className?.split?.(' ').includes(sel.slice(1))) return n; return null; }
 }
 const doc = { createElement: (tag) => new El(tag), createTextNode: (text) => Object.assign(new El('#text'), { _t: text }) };
 
@@ -208,6 +209,64 @@ describe('開發者房間翻頁', () => {
       await ok('b');
       expect(S.panel).toEqual({ kind: 'spot' });
       expect(oldPanel.page).toBe('a');
+    });
+  });
+
+  describe('sheet.close() 直接收掉（只叫 onRemoved，不叫 onClose）', () => {
+    /** window 上的鍵盤監聽（listenKeys 掛的）：種類 → 監聽。 */
+    let listeners;
+    const count = () => [...listeners.values()].reduce((n, list) => n + list.length, 0);
+    /** 面板交給 sheet 的參數，與它的 onRemoved 叫過沒。 */
+    let shown;
+    beforeEach(() => {
+      listeners = new Map();
+      const of = (type) => listeners.get(type) ?? [];
+      vi.stubGlobal('addEventListener', (type, fn) => listeners.set(type, [...of(type), fn]));
+      vi.stubGlobal('removeEventListener', (type, fn) => listeners.set(type, of(type).filter((f) => f !== fn)));
+      shown = null;
+    });
+    afterEach(() => vi.unstubAllGlobals());
+    const sheetCtx = () => ({
+      ...ctx,
+      getSave: () => ({ name: '', kind: 'robot' }),
+      sheet: { kind: null, showPanel(opts) { shown = opts; this.kind = opts.kind; } },
+    });
+    const walk = (n) => [n, ...(n.children ?? []).flatMap(walk)];
+    const button = (cls) => shown.nodes.flatMap(walk).find((n) => String(n.className).split(' ').includes(cls));
+    /** sheet.js 的 close()：不叫 onClose，只叫 onRemoved。 */
+    const close = (sctx) => { sctx.sheet.kind = null; shown.onRemoved(); };
+
+    for (const [name, open] of /** @type {const} */ ([
+      ['圖頁面板（openPages）', (sctx) => openPages(sctx, { id: 'easel', panel: 'gallery', name: 'n', sets })],
+      ['相框（openFlip）', (sctx) => openFlip(sctx, {
+        id: 'frame', name: 'n', intro: 'i', sets, back: { title: 't', sprites: [], date: '12-07', caption: 'c', quote: null },
+      })],
+    ])) {
+      it(`${name}：翻頁還在等圖時被收掉，200 毫秒與 8 秒的計時器、鍵盤監聽都不留`, async () => {
+        const sctx = sheetCtx();
+        open(sctx);
+        expect(count()).toBe(2); // keydown、keyup
+        button('dr-next').click();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(vi.getTimerCount()).toBe(2); // 變暗、放棄
+        close(sctx);
+        expect(vi.getTimerCount()).toBe(0);
+        expect(count()).toBe(0);
+        await ok('b'); // 晚到的圖不再動畫面
+        expect(button('dr-img').getAttribute('src')).toBe('/assets/x/a.png');
+      });
+    }
+
+    it('同一個面板開關 20 次：計時器與監聽都不會變多', async () => {
+      const sctx = sheetCtx();
+      for (let i = 0; i < 20; i += 1) {
+        openPages(sctx, { id: 'easel', panel: 'gallery', name: 'n', sets });
+        button('dr-next').click();
+        await vi.advanceTimersByTimeAsync(10);
+        close(sctx);
+        expect(vi.getTimerCount(), `第 ${i + 1} 次`).toBe(0);
+        expect(count(), `第 ${i + 1} 次`).toBe(0);
+      }
     });
   });
 

@@ -1,7 +1,7 @@
 // @ts-check
 // 開發者小房間：可以左右翻的圖頁面板（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌）、找不同、相框翻面。
 /** @import { Ctx } from '../../../../../types/ctx' */
-import { el } from '../../../engine/dom.js';
+import { el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { ACH, isDragon, room, S, store, stored } from './state.js';
@@ -317,6 +317,19 @@ export function pager(ctx, exhibit, opts) {
   };
 }
 
+/**
+ * 翻頁面板不管怎麼離開（Esc、✕、sheet.close() 直接收掉、被別的面板取代）：翻頁器的計時器清掉、還在等的請求作廢，
+ * 這個面板還是目前的面板時也拆掉鍵盤監聽（被小房間的另一個面板取代時，openPanel 已經拆過，新的還沒掛）。
+ * onClose 只有 Esc、✕ 與小房間自己換面板時會叫，sheet.close() 不會，所以另外掛在 onRemoved；dispose 叫兩次也沒關係。
+ * @param {ReturnType<typeof pager>} p @param {any} panel 開面板時交給 openPanel 的 panel
+ */
+function leaving(p, panel) {
+  return () => {
+    p.dispose();
+    if (S.panel === panel) stopKeys(S, true);
+  };
+}
+
 /** 一般的圖頁面板（compare、gallery、card）。 @param {Ctx} ctx @param {any} exhibit @param {{ set?: number, page?: number }} [at] */
 export function openPages(ctx, exhibit, at = {}) {
   const t = ctx.t;
@@ -341,7 +354,8 @@ export function openPages(ctx, exhibit, at = {}) {
     p.root,
     exhibit.footer ? el('p', 'dr-footer', t(exhibit.footer)) : null,
   );
-  openPanel(ctx, t(exhibit.name), nodes, { className: `dr-${exhibit.panel}`, panel: { kind: exhibit.panel, exhibit: exhibit.id }, onClose: p.dispose });
+  const panel = { kind: exhibit.panel, exhibit: exhibit.id };
+  openPanel(ctx, t(exhibit.name), nodes, { className: `dr-${exhibit.panel}`, panel, onClose: p.dispose, onRemoved: leaving(p, panel) });
   p.bind(S.panel);
   p.root.closest('.dr')?.setAttribute('data-exhibit', exhibit.id);
   listenKeys(ctx, (e) => p.key(e));
@@ -450,8 +464,9 @@ export function openFlip(ctx, exhibit) {
     if (S.panel) S.panel.flipped = on;
   };
   backFace.inert = true;
+  const panel = { kind: 'flip', exhibit: exhibit.id, flipped: false };
   openPanel(ctx, t(exhibit.name), [el('p', 'dr-intro', t(exhibit.intro)), card, toggle], {
-    className: 'dr-flip-panel', panel: { kind: 'flip', exhibit: exhibit.id, flipped: false }, onClose: p.dispose,
+    className: 'dr-flip-panel', panel, onClose: p.dispose, onRemoved: leaving(p, panel),
   });
   p.bind(S.panel);
   listenKeys(ctx, (e) => p.key(e));
