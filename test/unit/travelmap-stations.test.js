@@ -285,7 +285,10 @@ describe('減少動態效果：靜止的地圖卡', () => {
 
 describe('掛鉤（features/travelmap.js）', () => {
   const realDocument = globalThis.document;
-  afterEach(() => { globalThis.document = realDocument; });
+  afterEach(() => {
+    globalThis.document = realDocument;
+    vi.useRealTimers();
+  });
 
   /** 淡出淡入那條路只碰 #fade 的 class，給它一個假的。 */
   function fakeCtx({ reduced = false, inspected = [], cards = [] } = {}) {
@@ -323,17 +326,23 @@ describe('掛鉤（features/travelmap.js）', () => {
   });
 
   it('去過的隔壁房間：淡出淡入', async () => {
+    vi.useFakeTimers();
     const ctx = fakeCtx({ inspected: [seenKey('services'), seenKey('cache')] });
     const swap = vi.fn();
-    await travelmap.transition(ctx, { from: 'cache', to: 'services', pos: [0, 0], swap });
+    const transition = travelmap.transition(ctx, { from: 'cache', to: 'services', pos: [0, 0], swap });
+    await vi.runAllTimersAsync();
+    await transition;
     expect(swap).toHaveBeenCalledTimes(1);
     expect(ctx.fade.classList.add).toHaveBeenCalled();
   });
 
   it('不在路線上的場景：淡出淡入，不亂記旗標', async () => {
+    vi.useFakeTimers();
     const ctx = fakeCtx();
     const swap = vi.fn();
-    await travelmap.transition(ctx, { from: 'lobby', to: 'not-a-room', pos: [0, 0], swap });
+    const transition = travelmap.transition(ctx, { from: 'lobby', to: 'not-a-room', pos: [0, 0], swap });
+    await vi.runAllTimersAsync();
+    await transition;
     expect(swap).toHaveBeenCalledTimes(1);
     expect([...ctx.game.inspected]).toEqual([]);
   });

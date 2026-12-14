@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { commentPrefix, commitSubject } from '../scripts/build-version.mjs';
+import { commitMessageError } from '../scripts/build-version.mjs';
 
 /** @param {string} key */
 function config(key) {
@@ -12,10 +12,9 @@ function config(key) {
   }
 }
 
-const comment = commentPrefix(config('core.commentString') || config('core.commentChar'));
-if (!/\p{Script=Han}/u.test(commitSubject(readFileSync(process.argv[2], 'utf8'), comment))) {
-  console.error(`Commit 訊息去掉註解行後，第一行須包含中文字。範例：
-
-修正地圖在手機上的顯示`);
+const comment = config('core.commentString') || config('core.commentChar');
+const error = commitMessageError(readFileSync(process.argv[2], 'utf8'), comment);
+if (error) {
+  console.error(error);
   process.exitCode = 1;
 }

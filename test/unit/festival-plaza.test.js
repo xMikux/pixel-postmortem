@@ -1,6 +1,6 @@
 // 祭典廣場：紀念碑計數、第一次謝幕的結論與反思題、柱子光暈。
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import plaza, { pillarBreath } from '../../public/js/game/features/plaza.js';
 import { FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import { GATHER_MS, RISE_MS } from '../../public/js/game/features/plaza-effects.js';
@@ -95,6 +95,8 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
   });
 
   it('收起最後一根柱子的面板才匯光，升完才加入點選與碰撞', () => {
+    const now = 1000;
+    vi.spyOn(performance, 'now').mockReturnValue(now);
     const ctx = fakeCtx({ sceneId: 'sanctum', inspected: ['sanctum/pillar-verify', 'sanctum/pillar-least'] });
     const stone = shrineObj('conclusion-stone');
     plaza.onStart(ctx);
@@ -109,7 +111,6 @@ describe('features/plaza.js：紀念碑、第一次謝幕', () => {
     plaza.onInteract(ctx, shrineObj('pillar-assume'));
     checkStone(false);
     ctx.panels.at(-1).buttons[0].onClick();
-    const now = performance.now();
     expect(plaza.snapshot(ctx, {}, now).sanctum.conclusion).toBe('gathering');
     checkStone(false);
     plaza.tick(ctx, { now: now + GATHER_MS + 100, dt: 0 });

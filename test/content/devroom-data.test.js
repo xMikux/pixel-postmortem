@@ -23,14 +23,25 @@ const FORBIDDEN = [
  * 課名、學校名、組別編號：只放在 repo 外的私有清單（`hashed`，[字數, SHA-256]），
  * 檢查時對每個字串的每一段同長度子字串算雜湊比對。沒有私有清單時這項檢查略過。
  */
-const FORBIDDEN_HASHED = DENY_HASHED;
-
-/** 字串裡有沒有哪一段的雜湊在清單裡；有就回傳那一段的雜湊。 @param {string} text @param {Array<[number, string]>} [list] */
-function hashedHit(text, list = FORBIDDEN_HASHED) {
-  const chars = [...text];
+function groupHashes(/** @type {Array<[number, string]>} */ list) {
+  /** @type {Map<number, Set<string>>} */
+  const groups = new Map();
   for (const [len, hash] of list) {
+    if (!groups.has(len)) groups.set(len, new Set());
+    groups.get(len).add(hash);
+  }
+  return groups;
+}
+
+const forbiddenHashes = groupHashes(DENY_HASHED);
+
+/** 字串裡有沒有哪一段的雜湊在清單裡；有就回傳那一段的雜湊。 @param {string} text @param {Map<number, Set<string>>} [groups] */
+function hashedHit(text, groups = forbiddenHashes) {
+  const chars = [...text];
+  for (const [len, hashes] of groups) {
     for (let i = 0; i + len <= chars.length; i += 1) {
-      if (createHash('sha256').update(chars.slice(i, i + len).join('')).digest('hex') === hash) return hash;
+      const hash = createHash('sha256').update(chars.slice(i, i + len).join('')).digest('hex');
+      if (hashes.has(hash)) return hash;
     }
   }
   return null;
@@ -139,15 +150,31 @@ describe('開發者小房間：文字', () => {
 
   it('沒有禁用字（組別、課名、學校、本機路徑）', () => {
     const all = [...dataStrings, ...zhKeys.values(), ...enKeys.values()];
-    for (const text of all) for (const word of FORBIDDEN) expect(text, word).not.toContain(word);
-    for (const text of all) expect(hashedHit(text), text).toBeNull();
+    for (const text of all) {
+      expect(FORBIDDEN.find((word) => text.includes(word)), text).toBeUndefined();
+      expect(hashedHit(text), text).toBeNull();
+    }
   });
 
   it('雜湊比對真的抓得到（用一個假字自我檢查）', () => {
     const fake = /** @type {[number, string]} */ ([5, createHash('sha256').update('測試用假字').digest('hex')]);
-    expect(hashedHit('前面測試用假字後面', [fake])).toBe(fake[1]);
-    expect(hashedHit('測試用假', [fake])).toBeNull();
+    expect(hashedHit('前面測試用假字後面', groupHashes([fake]))).toBe(fake[1]);
+    expect(hashedHit('測試用假', groupHashes([fake]))).toBeNull();
     expect(hashedHit('祭典廣場')).toBeNull();
+  });
+
+  it('依長度分組後，同長度、重疊及含非 BMP 字元的禁詞都能檢出', () => {
+    const words = ['甲乙', '乙甲', '乙🐉', '🐉丙丁', '甲乙'];
+    const hashes = words.map((word) => createHash('sha256').update(word).digest('hex'));
+    const groups = groupHashes(words.map((word, i) => [[...word].length, hashes[i]]));
+    for (const [i, word] of words.entries()) expect(hashedHit(word, groups)).toBe(hashes[i]);
+    // 直接比對原文作為基準，包含交疊、單一命中，以及只有部分相符的字串。
+    for (const text of [...words.map((word) => `前${word}後`), '乙甲乙🐉甲乙', '', '甲🐉', '🐉乙甲']) {
+      const matches = hashes.filter((_, i) => text.includes(words[i]));
+      const hit = hashedHit(text, groups);
+      if (matches.length) expect(matches, text).toContain(hit);
+      else expect(hit, text).toBeNull();
+    }
   });
 });
 

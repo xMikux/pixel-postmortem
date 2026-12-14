@@ -27,6 +27,15 @@ export function commitSubject(message, comment = '#') {
   return /^[\w-]+-by:/i.test(subject) ? '' : subject;
 }
 
+/**
+ * @param {string} message @param {string} [configuredPrefix]
+ * @returns {string | null} 拒絕訊息的原因；標題合格時回傳 null。
+ */
+export function commitMessageError(message, configuredPrefix) {
+  const title = commitSubject(message, commentPrefix(configuredPrefix));
+  return /\p{Script=Han}/u.test(title) ? null : 'Commit 訊息去掉註解行後，第一行須包含中文字。範例：\n\n修正地圖在手機上的顯示';
+}
+
 /** @param {string} root @param {string[]} args */
 function git(root, args) {
   try {

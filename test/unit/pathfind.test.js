@@ -161,29 +161,31 @@ describe('格子圖的快取', () => {
 describe('真的場景', () => {
   const W = content.world;
 
-  /** @param {any} scene @param {[number, number]} start @param {any} obj */
-  function reaches(scene, start, obj) {
+  /** @param {any} scene @param {[number, number]} start @param {any} obj @param {ReturnType<typeof blockers>} blocks */
+  function reaches(scene, start, obj, blocks) {
     const target = approachPoint(start, obj, W.standOff, scene);
-    const r = walk(start, target, scene);
+    const r = walk(start, target, scene, blocks);
     return withinReach(r.pos, obj, W.reach);
   }
 
   it('防守房間：站在 m5 左邊點 m6，會繞過 m5 走到 m6 旁邊（之前回報過的卡住）', () => {
     const scene = content.scenes.defend;
+    const blocks = blockers(scene);
     const m6 = scene.objects.find((o) => o.id === 'wall-m6');
     const start = /** @type {[number, number]} */ ([290, 297]);
-    expect(canStand(start, scene)).toBe(true);
-    expect(segmentClear(start, approachPoint(start, m6, W.standOff, scene), scene)).toBe(false);
-    expect(reaches(scene, start, m6)).toBe(true);
+    expect(canStand(start, scene, blocks)).toBe(true);
+    expect(segmentClear(start, approachPoint(start, m6, W.standOff, scene), scene, blocks)).toBe(false);
+    expect(reaches(scene, start, m6, blocks)).toBe(true);
   });
 
   it('每個場景：從中央與每扇門口，點每個能調查的東西都走得到旁邊', () => {
     for (const [id, scene] of Object.entries(content.scenes)) {
+      const blocks = blockers(scene);
       const objs = scene.objects.filter(isInteractable);
       const starts = [spawnPoint(scene), ...objs.filter((o) => o.door).map((o) => clampToWalk([o.x, o.y + 10], scene))]
-        .filter((p) => canStand(p, scene));
+        .filter((p) => canStand(p, scene, blocks));
       for (const start of starts) {
-        for (const obj of objs) expect(reaches(scene, start, obj), `${id}: ${start} → ${obj.id}`).toBe(true);
+        for (const obj of objs) expect(reaches(scene, start, obj, blocks), `${id}: ${start} → ${obj.id}`).toBe(true);
       }
     }
   }, 30000); // 單跑約 1 秒；高負載時會超過預設的 5 秒

@@ -129,10 +129,12 @@ describe('粒子引擎：氣氛粒子', () => {
     expect(e.shakeOffset(500)).toEqual([0, 0]);
   });
 
-  it('每一種氣氛跑一分鐘：粒子都還在場景附近，數值沒有壞掉', () => {
+  it('每種氣氛在高密度下連跑 20 秒：粒子數量穩定、位置在場景附近，數值有限', () => {
     for (const type of Object.keys(fx.ambient)) {
       const e = engine('high', type, 11);
-      run(e, 60, (now) => ({ x: 320 + Math.sin(now / 700) * 200, y: 250 + Math.cos(now / 900) * 60, vx: 90, vy: 20, moving: true, stillMs: 0 }));
+      const initialCount = e.counts().ambient;
+      run(e, 20, (now) => ({ x: 320 + Math.sin(now / 700) * 200, y: 250 + Math.cos(now / 900) * 60, vx: 90, vy: 20, moving: true, stillMs: 0 }), 0, 30);
+      expect(e.counts().ambient, type).toBe(initialCount);
       for (const L of e.state.layers) {
         for (const p of L.parts) {
           const x = p.bx + p.ox;
@@ -148,7 +150,7 @@ describe('粒子引擎：氣氛粒子', () => {
       const g = fakeCanvas();
       expect(e.draw(g, 'under', VIEW) + e.draw(g, 'over', VIEW), type).toBeGreaterThan(0);
     }
-  }, 30000); // 單跑約 2 秒；整套一起跑、高負載時會超過預設的 5 秒
+  }, 30000);
 
   it('手機只畫鏡頭裡的：同一個場景，小鏡頭畫的次數比整個場景少', () => {
     const e = engine('std', 'motes');

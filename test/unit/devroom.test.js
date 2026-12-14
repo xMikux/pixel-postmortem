@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as R from '../../public/js/game/devroom.js';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
-import { approachPoint, blockers, canStand, clearPathCache, inWalk, isInteractable, moveToward, nearestInteractable, withinReach } from '../../public/js/engine/world.js';
+import { approachPoint, blockers, canStand, inWalk, isInteractable, moveToward, nearestInteractable, withinReach } from '../../public/js/engine/world.js';
 import { keyboardShare, KEY_MIN, standingPoints, TAP_MIN, tapCenter, tapShare } from '../../public/js/tools/editor/spacing.js';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
 import { allFlags } from '../../public/js/game/features/devroom/ui.js';
@@ -13,6 +13,7 @@ import { STATS_ART_SIZE, STATS_SPRITE } from '../../public/js/game/features/devr
 
 const room = content.devroom;
 const scene = content.scenes.devroom;
+const blocks = blockers(scene);
 const manifest = readJson('assets/manifest.json');
 const zh = createI18n(dicts, 'zh-TW');
 const en = createI18n(dicts, 'en');
@@ -25,7 +26,7 @@ const propSize = (key) => (key === STATS_SPRITE ? { width: STATS_ART_SIZE.w, hei
 function walkToward(start, target, step) {
   let pos = [...start];
   for (let i = 0; i < 800; i++) {
-    const r = moveToward(pos, target, step, scene, []);
+    const r = moveToward(pos, target, step, scene, blocks);
     pos = r.pos;
     if (r.arrived || r.stuck) break;
   }
@@ -101,7 +102,6 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
     const [lo, hi] = board.pins.follow;
     // 遊戲裡（features/devroom.js 的 tick）：站在告示板前面那一排時，告示板的點跟著玩家的 x 走（夾在 follow 裡）
     const boardAt = (pos) => (R.boardSegment(pos, board.pins, n) >= 0 ? Math.max(lo, Math.min(hi, pos[0])) : board.x);
-    const blocks = blockers(scene);
     const live = { ...board };
     const objs = scene.objects.map((o) => (o === board ? live : o));
     const pick = (o) => (o === board ? live : o);
@@ -124,7 +124,6 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
     for (const step of [1.2, 1.87, 3, 3.7, 5.6]) {
       for (const start of starts) {
         for (const obj of interactables) {
-          clearPathCache();
           const pos = walkToward(start, approachPoint(start, obj, content.world.standOff, scene), step);
           expect(withinReach(pos, obj, content.world.reach), `${obj.id} from ${start} step ${step}`).toBe(true);
         }
@@ -162,7 +161,6 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
   });
 
   it('實體物件腳下擋路：衣櫃、藍圖立牌站不上去', () => {
-    const blocks = blockers(scene);
     expect(canStand([465, 322], scene, blocks)).toBe(false);
     expect(canStand([395, 324], scene, blocks)).toBe(false);
   });
@@ -170,7 +168,6 @@ describe('場景：每個能調查的東西都是看得到的物件', () => {
   it('標籤挪到那件東西身上（labelOffset）：站在對到它的位置時，標籤不會被角色擋住', () => {
     const W = 16; // 角色半寬（世界像素，角色圖 32×32）
     const H = 34; // 角色高（含走路的上下晃動）
-    const blocks = blockers(scene);
     for (const o of interactables.filter((x) => x.labelOffset)) {
       const [dx, dy] = o.labelOffset;
       const ax = o.x + dx;

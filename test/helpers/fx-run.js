@@ -19,12 +19,12 @@ export function engine(level = 'std', type = 'motes', seed = 7) {
   return e;
 }
 
-/** 跑 seconds 秒（每幀 1/60）。 */
-export function run(e, seconds, actor = FAR, from = 0) {
+/** 跑 seconds 秒（預設每秒 60 幀）。 */
+export function run(e, seconds, actor = FAR, from = 0, fps = 60) {
   let now = from;
-  for (let i = 0; i < Math.round(seconds * 60); i++) {
-    now += 1000 / 60;
-    e.update(1 / 60, now, typeof actor === 'function' ? actor(now) : actor);
+  for (let i = 0; i < Math.round(seconds * fps); i++) {
+    now += 1000 / fps;
+    e.update(1 / fps, now, typeof actor === 'function' ? actor(now) : actor);
   }
   return now;
 }

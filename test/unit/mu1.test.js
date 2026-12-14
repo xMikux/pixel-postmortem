@@ -134,16 +134,18 @@ describe('播放器的片段（engine.cue／hold／release）', () => {
 
   it('解鎖後播：接在「音樂」的 bus；since 讓聲音跟畫面同一個起點（載入花的時間跳過）', async () => {
     const fake = createFakeAudio({ startRunning: true });
-    const engine = createAudioEngine(audio, { settings, env: fake.env });
+    let now = 1000;
+    const env = { ...fake.env, performance: { now: () => now } };
+    const engine = createAudioEngine(audio, { settings, env });
     engine.unlock();
     await flush();
-    const since = performance.now() - 300;
+    const since = now;
     const handle = engine.cue(audio.cues.intro, { since });
+    now += 300; // 音檔尚未載入完成，畫面已前進 300 ms
     expect(await handle.ready).toBe(true);
     const start = fake.log.started.at(-1);
     expect(start.loop).toBe(false);
-    expect(start.offset).toBeGreaterThanOrEqual(0.3);
-    expect(start.offset).toBeLessThan(0.5);
+    expect(start.offset).toBe(0.3);
     const musicBus = fake.log.contexts[0].gains[0];
     const gain = start.source.to[0];
     expect(gain.to[0]).toBe(musicBus);
@@ -328,8 +330,12 @@ describe('過場音樂（features/travelmap.js 的 createTravelMusic）', () => 
     globalThis.document = /** @type {any} */ ({ getElementById: () => fadeEl });
     try {
       const ctx = { content, game: { inspected: new Set([seenKey('services'), seenKey('cache')]), cards: [] }, reduced: () => false };
-      await travelmap.transition(ctx, { from: 'cache', to: 'services', pos: [0, 0], swap: () => {} });
+      vi.useFakeTimers();
+      const transition = travelmap.transition(ctx, { from: 'cache', to: 'services', pos: [0, 0], swap: () => {} });
+      await vi.runAllTimersAsync();
+      await transition;
     } finally {
+      vi.useRealTimers();
       globalThis.document = realDocument;
     }
     await flush();
