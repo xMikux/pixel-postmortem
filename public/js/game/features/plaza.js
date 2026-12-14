@@ -589,7 +589,9 @@ function greetSanctum(ctx) {
   ctx.say([ctx.t(line)], ctx.t('scene.sanctum.name'));
 }
 
-export default defineFeature({
+/** 建立廣場功能；可注入時鐘供測試使用。 @param {() => number} [now] */
+export function createPlaza(now = () => Date.now()) {
+return defineFeature({
   id: PLAZA,
   scenes: {
     onEnterScene: [PLAZA, SANCTUM], onLeaveScene: [SANCTUM], onInteract: [PLAZA, SANCTUM],
@@ -599,7 +601,7 @@ export default defineFeature({
   /** 打開頁面的時間（或網址的 ?now=）在 12/8 16:01 那一分鐘，就掛燈籠。 @param {Ctx} ctx */
   init(ctx) {
     const when = cfg(ctx).lantern ?? DEFAULT_LANTERN;
-    lit = isLanternTime(fakeNow(globalThis.location?.search ?? '') ?? new Date(), when);
+    lit = isLanternTime(fakeNow(globalThis.location?.search ?? '') ?? new Date(now()), when);
   },
 
   /** 讀計時；開始遊戲那一刻也算「打開」。 @param {Ctx} ctx */
@@ -609,7 +611,7 @@ export default defineFeature({
     stoneCache = null;
     revealAt = null;
     lastRunSave = performance.now();
-    if (!lit) lit = isLanternTime(fakeNow(globalThis.location?.search ?? '') ?? new Date(), cfg(ctx).lantern ?? DEFAULT_LANTERN);
+    if (!lit) lit = isLanternTime(fakeNow(globalThis.location?.search ?? '') ?? new Date(now()), cfg(ctx).lantern ?? DEFAULT_LANTERN);
     saveRun(ctx);
   },
 
@@ -726,3 +728,6 @@ export default defineFeature({
     };
   },
 });
+}
+
+export default createPlaza();

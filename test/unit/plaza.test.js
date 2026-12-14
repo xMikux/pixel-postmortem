@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { validateContent } from '../../public/js/game/content.js';
 import plaza, {
-  addTime, cleanRun, fakeNow, finishRun, formatCount, formatDuration, isFastRun, isLanternTime, pillarsSeen,
+  addTime, cleanRun, createPlaza, fakeNow, finishRun, formatCount, formatDuration, isFastRun, isLanternTime, pillarsSeen,
   runFor, runIsFast, splitDuration, stoneCount, stoneMark,
 } from '../../public/js/game/features/plaza.js';
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
@@ -147,6 +147,24 @@ describe('12 月 8 日 16:01 的燈籠', () => {
     } finally {
       vi.unstubAllGlobals();
       vi.useRealTimers();
+      plaza.init(fakeCtx());
+    }
+  });
+});
+
+describe('廣場時鐘', () => {
+  it('注入時鐘決定點燈分鐘的 lit 狀態', () => {
+    vi.stubGlobal('location', { search: '' });
+    try {
+      const atMinute = createPlaza(() => new Date(2026, 11, 8, 16, 1, 0).getTime());
+      const beforeMinute = createPlaza(() => new Date(2026, 11, 8, 16, 0, 59).getTime());
+      const ctx = fakeCtx();
+      atMinute.init(ctx);
+      expect(atMinute.snapshot(ctx, {}).plaza.lanterns).toBe(true);
+      beforeMinute.init(ctx);
+      expect(beforeMinute.snapshot(ctx, {}).plaza.lanterns).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
       plaza.init(fakeCtx());
     }
   });
