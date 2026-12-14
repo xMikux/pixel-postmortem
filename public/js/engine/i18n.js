@@ -53,17 +53,48 @@ export function format(text, vars) {
     .replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
 }
 
+// 字型或語言改變時，字典與量字快取在下次讀取前一起失效，不用留住各畫布或字典的參照。
+export let textRevision = 0;
+export function invalidateTextCaches() {
+  textRevision++;
+}
+
+/** 只收 lookup 能走到的字串。含句點的欄名不是一段合法的路徑。
+ * @param {any} node @param {Map<string, string>} out @param {string} [prefix] */
+function flatten(node, out, prefix = '') {
+  if (!node || typeof node !== 'object') return;
+  for (const [part, value] of Object.entries(node)) {
+    if (part.includes('.')) continue;
+    const key = prefix + part;
+    if (typeof value === 'string') out.set(key, value);
+    else flatten(value, out, key + '.');
+  }
+}
+
 /**
  * @param {Record<string, any>} dicts 語言代碼 → 字典
  * @param {string} lang
  */
 export function createI18n(dicts, lang) {
   let current = isLang(lang) && dicts[lang] ? lang : DEFAULT_LANG;
+  /** @type {Map<string, string>} */
+  const texts = new Map();
+  let revision = -1;
+  function refresh() {
+    texts.clear();
+    if (current !== DEFAULT_LANG) flatten(dicts[DEFAULT_LANG], texts);
+    flatten(dicts[current], texts);
+    revision = textRevision;
+  }
+  refresh();
   return {
     get lang() { return current; },
     /** @param {string} next */
     setLang(next) {
-      if (isLang(next) && dicts[next]) current = next;
+      if (next !== current && isLang(next) && dicts[next]) {
+        current = next;
+        invalidateTextCaches();
+      }
       return current;
     },
     /**
@@ -71,11 +102,12 @@ export function createI18n(dicts, lang) {
      * @param {Record<string, string | number>} [vars]
      */
     t(key, vars) {
-      const text = lookup(dicts[current], key) ?? lookup(dicts[DEFAULT_LANG], key) ?? key;
-      return format(text, vars);
+      if (revision !== textRevision) refresh();
+      return format(texts.get(key) ?? key, vars);
     },
     /** @param {string} key */
     has(key) {
+      // has 只檢查目前語言，不能把補上的繁中也算進去。
       return lookup(dicts[current], key) !== undefined;
     },
   };

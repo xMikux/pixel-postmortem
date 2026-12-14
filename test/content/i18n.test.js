@@ -25,6 +25,44 @@ describe('i18n', () => {
     expect(createI18n(dicts, 'en').t('ui.missing')).toBe('ui.missing');
   });
 
+  it('攤平後沿用路徑規則，空字串有翻譯，非字串仍可退回繁中', () => {
+    const languages = {
+      'zh-TW': { empty: '空', label: '字牌', group: { name: '名稱' }, n: '數量' },
+      en: { empty: '', label: {}, group: 'Group', n: 0, list: ['one'], 'a.b': 'unreachable' },
+    };
+    const i18n = createI18n(languages, 'en');
+    for (const lang of ['en', 'zh-TW', 'en']) {
+      i18n.setLang(lang);
+      for (const key of ['empty', 'label', 'group', 'group.name', 'n', 'list.0', 'a.b', 'missing']) {
+        const own = lookup(languages[lang], key);
+        expect(i18n.t(key)).toBe(own ?? lookup(languages['zh-TW'], key) ?? key);
+        expect(i18n.has(key)).toBe(own !== undefined);
+      }
+    }
+  });
+
+  it('缺少預設字典時照樣可查英文，兩本都缺時退回鍵名', () => {
+    const english = createI18n({ en: dicts.en }, 'en');
+    expect(english.t('ui.start')).toBe('Start');
+    expect(english.t('ui.only')).toBe('ui.only');
+    expect(english.setLang('zh-TW')).toBe('en');
+    const missing = createI18n({}, 'en');
+    expect(missing.lang).toBe('zh-TW');
+    expect(missing.t('ui.start')).toBe('ui.start');
+    expect(missing.has('ui.start')).toBe(false);
+  });
+
+  it('每次查詢才替換佔位字，退回繁中或鍵名也一樣', () => {
+    const template = '{n} {n:item|items} {name} {unknown}';
+    const { t } = createI18n({ en: { a: template }, 'zh-TW': { b: template } }, 'en');
+    for (const key of ['a', 'b', template]) {
+      expect(t(key)).toBe(template);
+      expect(t(key, { n: '1', name: 'Ada' })).toBe('1 item Ada {unknown}');
+      expect(t(key, { n: 0, name: 'Bob' })).toBe('0 items Bob {unknown}');
+      expect(t(key, { name: 'C' })).toBe('{n} {n:item|items} C {unknown}');
+    }
+  });
+
   it('路徑指到物件或穿過字串時不算找到', () => {
     expect(lookup(dicts['zh-TW'], 'scene.lobby')).toBeUndefined();
     expect(lookup(dicts['zh-TW'], 'ui.start.x')).toBeUndefined();
