@@ -1,7 +1,7 @@
 // @ts-check
 // 遊戲本體：建立共用的 ctx（狀態＋服務），把 HUD、動作、面板、換場景、輸入與功能模組接起來，跑遊戲迴圈。
 // 每個掛鉤的呼叫方式在 `game/registry.js` 的 HOOKS，參數與呼叫時機在 `types/feature.d.ts` 的 Hooks。
-/** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites } from '../../types/ctx' */
+/** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites, Translate } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
 import { blockers } from './engine/world.js';
@@ -16,6 +16,7 @@ import { createTravel } from './game/travel.js';
 import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
 import { playerName } from './ui/title.js';
+import { textRevision } from './engine/i18n.js';
 
 const POSITION_SAVE_MS = 1500;
 /** 遊戲迴圈連續出錯幾次就停下來（偶發的錯照樣排下一幀，畫面不會因為一次出錯就永久凍結）。 */
@@ -51,6 +52,40 @@ export function guardFrame(step, onFatal, maxErrors = MAX_FRAME_ERRORS) {
   };
 }
 
+/** 分頁在背景（看不到）嗎。沒有 document（單元測試的 node 環境）就當作看得到。 */
+function pageHidden() {
+  return globalThis.document?.visibilityState === 'hidden';
+}
+
+/**
+ * 頭上名牌的名字與角色：每一幀都要，但只有存檔的暱稱、角色或語言（與字典）變了才會不一樣，所以記住上一次的結果。
+ * 改名、換角色之後下一幀就會重算（比對的是存檔裡的欄位，不是存檔物件本身）。
+ * @param {Translate} t @param {() => string} lang 目前的語言
+ */
+export function createPlayerLabel(t, lang) {
+  /** @type {unknown} */
+  let name;
+  /** @type {unknown} */
+  let kind;
+  /** @type {string | null} */
+  let langNow = null;
+  let revision = -1;
+  const label = { name: '', kind: '' };
+  /** @param {{ kind?: string, name?: string }} save @returns {Readonly<{ name: string, kind: string }>} */
+  return (save) => {
+    const lng = lang();
+    if (save.name !== name || save.kind !== kind || lng !== langNow || textRevision !== revision) {
+      name = save.name;
+      kind = save.kind;
+      langNow = lng;
+      revision = textRevision;
+      label.kind = playerKind(save);
+      label.name = playerName(save, t);
+    }
+    return label;
+  };
+}
+
 /**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
@@ -64,6 +99,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   const world = content.world;
   const t = i18n.t;
   const features = createRegistry(featureList);
+  const playerLabel = createPlayerLabel(t, () => i18n.lang);
   /** @type {number | null} */
   let frameId = null;
   let lastFrame = 0;
@@ -308,9 +344,25 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   }
 
   // ── 每一幀 ──
+  /** 排下一幀：遊戲在跑、還沒排過，而且分頁看得到（在背景時不排，回到前景再排）。 */
   function scheduleFrame() {
-    if (ctx.running && frameId === null) frameId = requestAnimationFrame(frame);
+    if (ctx.running && frameId === null && !pageHidden()) frameId = requestAnimationFrame(frame);
   }
+
+  /**
+   * 分頁切到背景就停掉迴圈，回到前景再排。回來時把 lastFrame 設成現在，第一幀的 dt 不含在背景的時間（跟以前 dt 夾在 0.05 秒一樣：背景時間不算進速通計時）。
+   * 背景時的存檔照舊由 engine/input.js 的 visibilitychange／pagehide 負責。
+   */
+  function onVisibility() {
+    if (pageHidden()) {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+    } else if (ctx.running && frameId === null) {
+      lastFrame = performance.now();
+      scheduleFrame();
+    }
+  }
+  globalThis.document?.addEventListener?.('visibilitychange', onVisibility);
 
   /** @param {number} now */
   function frame(now) {
@@ -340,15 +392,16 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
     lastFrame = now;
     update(now, dt);
     if (positionDirty && now - lastSavedAt > POSITION_SAVE_MS) persist();
-    const v = ctx.view();
-    const save = ctx.getSave();
     const layout = ctx.layout;
+    // 跟 ctx.view() 同一個鏡頭，只是不另外展開成一個 layout 的副本
+    const cam = cameraFor(ctx.cameraTarget ?? game.player.pos, layout, ctx.world);
+    const label = playerLabel(ctx.getSave());
     const view = features.pipe('drawOptions', {
-      now, scale: layout.scale, camX: v.camX, camY: v.camY, viewW: layout.viewW, viewH: layout.viewH,
-      whole: layout.whole, t: (/** @type {string} */ key, /** @type {Record<string, string | number> | undefined} */ vars) => t(key, vars),
+      now, scale: layout.scale, camX: cam.camX, camY: cam.camY, viewW: layout.viewW, viewH: layout.viewH,
+      whole: layout.whole, t,
       focus: ctx.dialog.open || sheet.isOpen ? null : ctx.focus,
       reduced: reduced(), objects: ctx.visible, replay: null, floats: ctx.floats,
-      kind: playerKind(save), playerAlpha: 1, name: playerName(save, t), murmur: '',
+      kind: label.kind, playerAlpha: 1, name: label.name, murmur: '',
     });
     drawScene(g2d, game, ctx.sprites, view);
     features.emit('draw', g2d, view);

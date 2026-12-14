@@ -251,8 +251,44 @@ function scenesFor(feature, hook) {
 }
 
 /**
+ * 一個掛鉤的分派表（建立掛載點時算好，不用每次呼叫都掃一遍所有模組）：
+ * - features：有實作這個掛鉤的模組，照呼叫順序；scenes：各自限定的場景（沒限定是 null）。
+ * - scoped：有沒有模組用 scenes 限定這個掛鉤。有的話再快取「這個場景要呼叫哪些」（here，features 的索引），換場景才重算。
+ * sceneId 是 here 算給哪個場景（null：還沒算過）。
+ * @typedef {{ features: Feature[], scenes: (Set<string> | null)[], scoped: boolean, sceneId: string | undefined | null, here: number[] }} HookTable
+ */
+
+/**
+ * 某個場景要呼叫的模組：features 的索引，照呼叫順序。快取在 table 上，換場景時換一個新陣列（舊的不改，正在跑的迴圈照樣用得下去）。
+ * @param {HookTable} table @param {string | undefined} sceneId @returns {number[]}
+ */
+function indexesIn(table, sceneId) {
+  if (!table.scoped || table.sceneId === sceneId) return table.here;
+  /** @type {number[]} */
+  const here = [];
+  table.scenes.forEach((scenes, i) => {
+    if (!scenes || (sceneId !== undefined && scenes.has(sceneId))) here.push(i);
+  });
+  table.sceneId = sceneId;
+  table.here = here;
+  return here;
+}
+
+/**
+ * 呼叫 features[i] 的途中換了場景：照「每個模組呼叫前才看場景」的規則，從新場景的清單裡 i 後面那一個接著呼叫。
+ * 回傳那一個的位置減一（給迴圈的 j += 1）。
+ * @param {number[]} here @param {number} i
+ */
+function resumeAfter(here, i) {
+  let j = 0;
+  while (j < here.length && here[j] <= i) j += 1;
+  return j - 1;
+}
+
+/**
  * 建立掛載點。模組丟錯時不會弄壞遊戲：錯誤交給 onError，這個模組這次當作沒回傳東西。
  * 呼叫順序是 sortFeatures 排出來的；宣告了 scenes 的掛鉤，不在那些場景時當作模組沒有實作。
+ * 每一幀都會呼叫好幾個掛鉤，所以分派表先算好、呼叫時不配置包裝物件。
  * @param {Feature[]} input features/index.js 的清單（沒有宣告順序的模組照清單順序）
  * @param {{ onError?: (id: string, hook: string, error: unknown) => void }} [opts]
  */
@@ -260,43 +296,59 @@ export function createRegistry(input, opts = {}) {
   const problems = validateFeatures(input);
   if (problems.length) throw new Error(`features: ${problems.join('；')}`);
   const list = sortFeatures(input);
-  /** @type {Map<Feature, Map<string, Set<string> | null>>} 每個模組每個掛鉤限定的場景（算一次） */
-  const sceneCache = new Map(list.map((feature) => [feature, new Map()]));
   const onError = opts.onError ?? ((id, hook, error) => console.error(`feature ${id}.${hook}`, error));
   /** @type {Ctx | null} 掛鉤的第一個參數（遊戲的 ctx），createGame 建好之後設定 */
   let ctx = null;
-
-  /** @param {string} name @param {string} kind */
-  function check(name, kind) {
-    if (/** @type {Record<string, string>} */ (HOOKS)[name] !== kind) throw new Error(`hook ${name} 不是 ${kind}`);
-  }
-
-  /**
-   * 掛鉤依名字動態呼叫，參數型別由 emit／claim／pipe／takeover 的簽名把關，這裡就當成一般函式。
-   * @param {Feature} feature @param {string} name @param {unknown[]} args
-   * @returns {{ ok: boolean, value: any }}
-   */
-  function call(feature, name, args) {
-    try {
-      return { ok: true, value: /** @type {any} */ (feature)[name](ctx, ...args) }; // 用 feature[name](…) 呼叫，this 照舊是模組物件
-    } catch (error) {
-      onError(feature.id, name, error);
-      return { ok: false, value: undefined };
-    }
-  }
 
   /** 掛鉤本身（只拿來看有沒有實作；呼叫要用 feature[name](…)，this 才會是模組）。 @param {Feature} feature @param {string} name @returns {unknown} */
   function hookOf(feature, name) {
     return /** @type {any} */ (feature)[name];
   }
 
-  /** 這一次要不要呼叫這個模組的這個掛鉤：有實作，而且（有限定場景的話）現在在那些場景。 @param {Feature} feature @param {string} name */
-  function active(feature, name) {
-    if (typeof hookOf(feature, name) !== 'function') return false;
-    const cache = /** @type {Map<string, Set<string> | null>} */ (sceneCache.get(feature));
-    if (!cache.has(name)) cache.set(name, scenesFor(feature, name));
-    const scenes = cache.get(name);
-    return !scenes || scenes.has(/** @type {string} */ (ctx?.game?.sceneId));
+  /** @type {Map<string, HookTable>} */
+  const tables = new Map();
+  for (const name of Object.keys(HOOKS)) {
+    const features = list.filter((feature) => typeof hookOf(feature, name) === 'function');
+    const scenes = features.map((feature) => scenesFor(feature, name));
+    const scoped = scenes.some(Boolean);
+    tables.set(name, { features, scenes, scoped, sceneId: scoped ? null : undefined, here: features.map((_, i) => i) });
+  }
+
+  /** 掛鉤的分派表；名字跟呼叫方式對不上就丟錯。 @param {string} name @param {string} kind @returns {HookTable} */
+  function tableOf(name, kind) {
+    if (/** @type {Record<string, string>} */ (HOOKS)[name] !== kind) throw new Error(`hook ${name} 不是 ${kind}`);
+    return /** @type {HookTable} */ (tables.get(name));
+  }
+
+  /** 現在的場景（有限定 scenes 的掛鉤看它；onLeaveScene 時還是舊場景）。 */
+  function sceneNow() {
+    return ctx?.game?.sceneId;
+  }
+
+  /**
+   * 呼叫一個模組的掛鉤，參數個數照呼叫端給的（不另外配陣列）。丟錯由呼叫端接。
+   * 掛鉤依名字動態呼叫，參數型別由 emit／claim／pipe／takeover 的簽名把關，這裡就當成一般函式。
+   * 用 feature[name](…) 呼叫，this 照舊是模組物件。
+   * @param {Feature} feature @param {string} name @param {readonly unknown[]} args @returns {any}
+   */
+  function invoke(feature, name, args) {
+    const f = /** @type {any} */ (feature);
+    switch (args.length) {
+      case 0: return f[name](ctx);
+      case 1: return f[name](ctx, args[0]);
+      case 2: return f[name](ctx, args[0], args[1]);
+      default: return f[name](ctx, ...args);
+    }
+  }
+
+  /** pipe 用：第一個參數是目前的值，後面接呼叫端給的參數。 @param {Feature} feature @param {string} name @param {unknown} value @param {readonly unknown[]} rest @returns {any} */
+  function invokePipe(feature, name, value, rest) {
+    const f = /** @type {any} */ (feature);
+    switch (rest.length) {
+      case 0: return f[name](ctx, value);
+      case 1: return f[name](ctx, value, rest[0]);
+      default: return f[name](ctx, value, ...rest);
+    }
   }
 
   return {
@@ -309,29 +361,67 @@ export function createRegistry(input, opts = {}) {
     has(name) { return list.some((feature) => typeof hookOf(feature, name) === 'function'); },
     /** @type {<K extends EmitHook>(name: K, ...args: HookArgs<K>) => boolean} */
     emit(name, ...args) {
-      check(name, 'emit');
+      const table = tableOf(name, 'emit');
+      const { features, scoped } = table;
+      let sceneId = sceneNow();
+      let here = indexesIn(table, sceneId);
       let any = false;
-      for (const feature of list) {
-        if (active(feature, name) && call(feature, name, args).value === true) any = true;
+      for (let j = 0; j < here.length; j += 1) {
+        const i = here[j];
+        try {
+          if (invoke(features[i], name, args) === true) any = true;
+        } catch (error) {
+          onError(features[i].id, name, error);
+        }
+        if (scoped && sceneNow() !== sceneId) {
+          sceneId = sceneNow();
+          here = indexesIn(table, sceneId);
+          j = resumeAfter(here, i);
+        }
       }
       return any;
     },
     /** @type {<K extends ClaimHook>(name: K, ...args: HookArgs<K>) => boolean} */
     claim(name, ...args) {
-      check(name, 'claim');
-      for (const feature of list) {
-        if (active(feature, name) && call(feature, name, args).value === true) return true;
+      const table = tableOf(name, 'claim');
+      const { features, scoped } = table;
+      let sceneId = sceneNow();
+      let here = indexesIn(table, sceneId);
+      for (let j = 0; j < here.length; j += 1) {
+        const i = here[j];
+        try {
+          if (invoke(features[i], name, args) === true) return true;
+        } catch (error) {
+          onError(features[i].id, name, error);
+        }
+        if (scoped && sceneNow() !== sceneId) {
+          sceneId = sceneNow();
+          here = indexesIn(table, sceneId);
+          j = resumeAfter(here, i);
+        }
       }
       return false;
     },
     /** @type {<K extends PipeHook>(name: K, value: PipeValue<K>, ...args: PipeRest<K>) => PipeValue<K>} */
     pipe(name, value, ...args) {
-      check(name, 'pipe');
+      const table = tableOf(name, 'pipe');
+      const { features, scoped } = table;
+      let sceneId = sceneNow();
+      let here = indexesIn(table, sceneId);
       let current = value;
-      for (const feature of list) {
-        if (!active(feature, name)) continue;
-        const result = call(feature, name, [current, ...args]);
-        if (result.ok && result.value !== undefined) current = result.value;
+      for (let j = 0; j < here.length; j += 1) {
+        const i = here[j];
+        try {
+          const result = invokePipe(features[i], name, current, args);
+          if (result !== undefined) current = result; // 模組不想改（回傳 undefined）或丟錯：照原樣交給下一個
+        } catch (error) {
+          onError(features[i].id, name, error);
+        }
+        if (scoped && sceneNow() !== sceneId) {
+          sceneId = sceneNow();
+          here = indexesIn(table, sceneId);
+          j = resumeAfter(here, i);
+        }
       }
       return current;
     },
@@ -340,9 +430,10 @@ export function createRegistry(input, opts = {}) {
      * @type {<K extends TakeoverHook>(name: K, ...args: HookArgs<K>) => Promise<void> | null}
      */
     takeover(name, ...args) {
-      check(name, 'takeover');
-      const feature = list.find((item) => active(item, name));
-      if (!feature) return null;
+      const table = tableOf(name, 'takeover');
+      const here = indexesIn(table, sceneNow());
+      if (!here.length) return null;
+      const feature = table.features[here[0]];
       return Promise.resolve()
         .then(() => /** @type {any} */ (feature)[name](ctx, ...args))
         .then(() => undefined, (error) => onError(feature.id, name, error));
