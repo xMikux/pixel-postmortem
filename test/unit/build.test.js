@@ -178,7 +178,7 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
 });
 
 describe('發行版建置：字型、快取規則與內容合成檔', () => {
-  it('CSS 與 HTML 的字型改成雜湊檔名；原檔仍在 fonts/', () => {
+  it('CSS、HTML 與 credits.json 的字型子集改成雜湊檔名，不重複留在 fonts/', () => {
     const css = readdirSync(join(dist, 'css')).map((file) => read(dist, `css/${file}`)).join('\n');
     const pages = ['index.html', 'en/index.html', '404.html'].map((page) => read(dist, page));
     const fonts = new Set([css, ...pages].flatMap((text) => [...text.matchAll(/\/fonts\/[\w./-]+\.woff2/g)].map((m) => m[0])));
@@ -191,6 +191,14 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     }
     expect(pages[2]).toMatch(/src: url\("\/fonts\/hashed\/Cubic_11-game-[0-9a-f]{12}\.woff2"\)/);
     for (const file of ['Cubic_11.woff2', 'Cubic_11-LICENSE.txt']) expect(existsSync(join(dist, 'fonts', file)), file).toBe(true);
+    for (const file of ['Cubic_11-game.woff2', 'Cubic_11-other.woff2', 'Cubic_11-title.woff2']) {
+      expect(existsSync(join(dist, 'fonts', file)), file).toBe(false);
+    }
+    const credits = JSON.parse(read(dist, 'content/shared/credits.json'));
+    const creditFonts = credits.items.filter((/** @type {any} */ item) => item.kind === 'font').map((/** @type {any} */ item) => item.file);
+    expect(creditFonts).toContain('/fonts/Cubic_11.woff2');
+    for (const url of fonts) expect(creditFonts).toContain(url);
+    for (const file of creditFonts) expect(existsSync(join(dist, file)), file).toBe(true);
   });
 
   it('_headers 的 immutable 規則只套到帶正確雜湊的檔', () => {

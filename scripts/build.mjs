@@ -142,17 +142,18 @@ const updateImagePaths = (text, table) => text.replace(/\/assets\/[\w./-]+\.png\
 
 /**
  * 文字裡的 /fonts/<字型>.woff2 換成帶內容雜湊的 /fonts/hashed/ 網址（CSS、HTML）；用到哪個才寫哪個。
- * 原檔照樣複製到 fonts/（credits.json 列的檔，以及部署當下還開著的舊頁面）。
+ * 已雜湊的子集不重複留在 dist/fonts/，credits.json 的路徑也會同步改寫；完整字型 Cubic_11.woff2 與授權檔仍留在 fonts/。
  * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
  */
 function fontHasher(writeHashed) {
   /** @type {Map<string, string>} */
   const paths = new Map();
   /** @param {string} text */
-  return (text) => text.replace(/\/fonts\/[\w.-]+\.woff2\b/g, (url) => {
+  const replace = (text) => text.replace(/\/fonts\/[\w.-]+\.woff2\b/g, (url) => {
     if (!paths.has(url)) paths.set(url, writeHashed(`fonts/hashed${url.slice('/fonts'.length)}`, readFileSync(join(source, url.slice(1)))));
     return /** @type {string} */ (paths.get(url));
   });
+  return { paths, replace };
 }
 
 /**
@@ -233,23 +234,30 @@ export async function buildSite(out = join(root, 'dist')) {
     const version = buildVersion(root);
     const images = await hashImages(sourceFiles, writeHashed);
     const { audioPaths, manifestPath } = await hashMedia(sourceFiles, writeHashed, write, images);
-    const updateFontPaths = fontHasher(writeHashed);
+    const { paths: fontPaths, replace: updateFontPaths } = fontHasher(writeHashed);
+    const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
+      const text = updateFontPaths(updateImagePaths(readFileSync(join(source, file), 'utf8'), images));
+      const { code } = await transform(text, { loader: 'css', sourcefile: file, minify: true });
+      return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
+    })));
+    const notFoundHtml = updateFontPaths(readFileSync(join(source, '404.html'), 'utf8'));
+    const htmlWithFonts = updateFontPaths(readFileSync(join(source, 'index.html'), 'utf8'));
     /** @type {Map<string, Record<string, any>>} */
     const content = new Map();
     for (const file of sourceFiles) {
       if (file.startsWith('content/schema/') || file === 'audio/CREDITS.md') continue;
-      if (file === manifestPath || file.startsWith('assets/atlas/') || audioPaths.has(`/${file}`) || IMAGE.test(file)) continue;
+      if (file === manifestPath || file.startsWith('assets/atlas/') || audioPaths.has(`/${file}`) || fontPaths.has(`/${file}`) || IMAGE.test(file)) continue;
       if (file === 'index.html' || file.startsWith('js/') || file.startsWith('css/')) continue;
       if (file.startsWith('content/') && file.endsWith('.json')) {
         const { $schema, ...data } = JSON.parse(readFileSync(join(source, file), 'utf8'), (_key, value) => (
-          typeof value === 'string' ? audioPaths.get(value) ?? value : value
+          typeof value === 'string' ? audioPaths.get(value) ?? fontPaths.get(value) ?? value : value
         ));
         content.set(file, data);
       } else if (file === '_headers') {
         // dist/js、dist/css 只有帶雜湊的檔，才加一年 immutable；開發時的 public/js、public/css 是固定檔名，不能快取一年。
         const rules = ['/js/*', '/css/*'].map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('\n');
         write(file, `${readFileSync(join(source, file), 'utf8').trimEnd()}\n\n${rules}`);
-      } else if (file === '404.html') write(file, updateFontPaths(readFileSync(join(source, file), 'utf8')));
+      } else if (file === '404.html') write(file, notFoundHtml);
       else write(file);
     }
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
@@ -259,11 +267,6 @@ export async function buildSite(out = join(root, 'dist')) {
     const bundle = Object.fromEntries([...content].map(([file, data]) => [file.slice('content/'.length), data]));
     const contentPath = writeHashed('bundle/content.json', stringifyContent(bundle, phrasePattern));
 
-    const cssPaths = new Map(await Promise.all(sourceFiles.filter((file) => file.startsWith('css/') && file.endsWith('.css')).map(async (file) => {
-      const text = updateFontPaths(updateImagePaths(readFileSync(join(source, file), 'utf8'), images));
-      const { code } = await transform(text, { loader: 'css', sourcefile: file, minify: true });
-      return /** @type {const} */ ([`/${file}`, writeHashed(file, code)]);
-    })));
     /** @param {string} text */
     const updateCssPaths = (text) => text.replace(/(['"])(\/css\/[^'"\n]+\.css)\1/g, (match, quote, url) => {
       const hashed = cssPaths.get(url);
@@ -289,8 +292,7 @@ export async function buildSite(out = join(root, 'dist')) {
       }],
     });
     const jsPath = writeHashed(entry, outputFiles[0].contents);
-    const html = readFileSync(join(source, 'index.html'), 'utf8');
-    const linkedHtml = updateFontPaths(updateImagePaths(updateCssPaths(html), images)).replace(`src="/${entry}"`, `src="${jsPath}"`);
+    const linkedHtml = updateImagePaths(updateCssPaths(htmlWithFonts), images).replace(`src="/${entry}"`, `src="${jsPath}"`);
     // 內容合成檔在 HTML 就開始下載，緊跟在標題字型 preload 之後；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
     const titlePreload = /<link rel="preload" href="\/fonts\/hashed\/Cubic_11-title-[^"]+" as="font" type="font\/woff2" crossorigin>/;
     if (!titlePreload.test(linkedHtml)) throw new Error('index.html 找不到標題字型 preload');
