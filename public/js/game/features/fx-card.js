@@ -6,6 +6,22 @@
 
 const hasDom = () => typeof document !== 'undefined';
 
+/** @type {WeakMap<Document, { body: HTMLElement, panel: Element }>} */
+const cardSheet = new WeakMap();
+
+/** 卡片換頁時只替換 #sheet-body 裡的第一個元素，面板和容器本身會保留。 */
+function cardElements() {
+  let elements = cardSheet.get(document);
+  if (!elements) {
+    const body = document.getElementById('sheet-body');
+    const panel = document.querySelector('#sheet .sheet-panel');
+    if (!body || !panel) return null;
+    elements = { body, panel };
+    cardSheet.set(document, elements);
+  }
+  return elements;
+}
+
 /** 上層畫布；沒有就建一張接在 body 最後。沒有 DOM 時是 null。 @param {FxState} S */
 function ensureTop(S) {
   if (S.top || !hasDom()) return S.top;
@@ -43,13 +59,13 @@ export function watchCard(S, ctx) {
   if (!open && S.card.shown === null) return;
   const unit = Math.max(2, Math.round(ctx.layout?.scale ?? 2));
   if (open) {
-    const id = /** @type {HTMLElement | null} */ (document.querySelector('#sheet-body .ev-card'))?.dataset.card ?? '';
+    const elements = cardElements();
+    if (!elements) return;
+    const id = /** @type {HTMLElement | null} */ (elements.body.firstElementChild)?.dataset.card ?? '';
     if (id === S.card.shown) return;
-    const panel = document.querySelector('#sheet .sheet-panel');
-    if (!panel) return;
     if (S.card.shown !== null && S.card.rect) flyToBag(S, S.card.rect, unit);
     S.card.shown = id;
-    S.card.rect = panel.getBoundingClientRect();
+    S.card.rect = elements.panel.getBoundingClientRect();
     engine.cardShine(S.card.rect, unit);
     return;
   }

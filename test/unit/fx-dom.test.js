@@ -41,6 +41,7 @@ function fakeDocument() {
       get(target, key) {
         if (key in api) return /** @type {any} */ (api)[key];
         if (key === 'textContent') return textOf(target);
+        if (key === 'firstElementChild') return target.children.find((n) => typeof n !== 'string') ?? null;
         if (key === 'id' || key === 'className') return target.props[key] ?? '';
         if (key in target) return /** @type {any} */ (target)[key];
         return target.props[/** @type {string} */ (key)];
@@ -342,6 +343,7 @@ describe('拿到卡：面板四周的星星與飛進背包', () => {
 
   it('打開、換一張、收下、回標題：星星、飛進背包、上層畫布的大小與清除', () => {
     const { doc, ctx, f, log, engine, frame, showCard, bag } = setup();
+    const query = vi.spyOn(doc, 'querySelector');
     frame('沒有面板');
     ctx.sheet.kind = 'card';
     showCard('ev-a');
@@ -366,6 +368,7 @@ describe('拿到卡：面板四周的星星與飛進背包', () => {
     const top = doc.getElementById('fx-top');
     log.push(`top ${top.width}x${top.height} ${JSON.stringify(top.attrs)}`);
     expect(doc.body.children.filter((/** @type {any} */ c) => c.id === 'fx-top')).toHaveLength(1);
+    expect(query.mock.calls).toEqual([['#sheet .sheet-panel']]);
     expect(log).toMatchInlineSnapshot(`
       [
         "-- 沒有面板",
