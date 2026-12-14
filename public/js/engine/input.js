@@ -55,6 +55,60 @@ export function keyBelongsToControl(target) {
   return true;
 }
 
+/** @param {Ctx} ctx @param {(point: [number, number]) => unknown} objectAt */
+function bindCanvasHover(ctx, objectAt) {
+  const { canvas } = ctx;
+  /** @type {DOMRect | null} */
+  let rect = null;
+  let layout = ctx.layout;
+  /** @type {PointerEvent | null} */
+  let pending = null;
+  /** @type {number | null} */
+  let frame = null;
+
+  function invalidateRect() { rect = null; }
+  // #board 置中畫布，自己縮放時即使畫布大小相同，畫布的位置也可能變。
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(invalidateRect);
+    observer.observe(canvas);
+    const board = $('board');
+    if (board) observer.observe(board);
+  }
+  addEventListener('resize', invalidateRect);
+  addEventListener('orientationchange', invalidateRect);
+  addEventListener('scroll', invalidateRect, { capture: true, passive: true });
+  document.addEventListener('fullscreenchange', invalidateRect);
+  // 手機位址列、縮放或平移可能只影響 visual viewport。
+  globalThis.visualViewport?.addEventListener('resize', invalidateRect);
+  globalThis.visualViewport?.addEventListener('scroll', invalidateRect);
+
+  function hover() {
+    frame = null;
+    const event = pending;
+    pending = null;
+    if (!event || !ctx.running) return;
+    // 遊戲設定會同步重排版，可能早於 ResizeObserver 的通知。
+    if (layout !== ctx.layout) {
+      layout = ctx.layout;
+      invalidateRect();
+    }
+    rect ??= canvas.getBoundingClientRect();
+    const point = toWorldPoint(event.clientX, event.clientY, rect, ctx.view());
+    canvas.classList.toggle('is-pointer', Boolean(objectAt(point)));
+  }
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (!ctx.running || event.pointerType !== 'mouse') return;
+    pending = event;
+    if (frame === null) frame = requestAnimationFrame(hover);
+  });
+  canvas.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    pending = null;
+    canvas.classList.remove('is-pointer');
+  });
+}
+
 /** @param {Ctx} ctx createGame 的 ctx */
 export function bindInput(ctx) {
   const { canvas, game, sheet, world } = ctx;
@@ -72,6 +126,7 @@ export function bindInput(ctx) {
       ctx.dialog.advance(performance.now());
       return;
     }
+    // 點擊用當下的座標與畫布位置，包含觀察器還沒通知的排版變動。
     const point = toWorldPoint(x, y, canvas.getBoundingClientRect(), ctx.view());
     const player = game.player;
     const obj = objectAt(point);
@@ -104,11 +159,7 @@ export function bindInput(ctx) {
     node.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
   }
 
-  canvas.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
-    if (!ctx.running || event.pointerType !== 'mouse') return;
-    const point = toWorldPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), ctx.view());
-    canvas.classList.toggle('is-pointer', Boolean(objectAt(point)));
-  });
+  bindCanvasHover(ctx, objectAt);
 
   dialogue.addEventListener('pointerdown', (event) => {
     event.preventDefault();

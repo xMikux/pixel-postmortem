@@ -26,12 +26,13 @@ function mobileInput(lang = 'zh-TW') {
     replaying: () => false, view: () => ({ camX: 120, camY: 0, viewW: 400, viewH: 360 }),
     interact: vi.fn(), persist: vi.fn(),
   };
+  ctx.resize = vi.fn();
   const sample = bindInput(ctx);
   const point = (type, x, y, id = 1, pointerType = 'touch') => canvas.emit(type, {
     clientX: x, clientY: y, pointerId: id, pointerType, preventDefault() {},
   });
   const activateKey = (code) => keys.emit('keydown', { code, target: fakeDoc.body, preventDefault() {} });
-  return { ctx, player, sample, point, activateKey, updateDock: createHud(ctx).updateDock };
+  return { ctx, player, sample, point, activateKey, keys, updateDock: createHud(ctx).updateDock };
 }
 
 describe('手機虛擬搖桿', () => {
@@ -176,6 +177,74 @@ describe('手機虛擬搖桿', () => {
     expect(ext).toEqual({ enabled: false });
     button.click();
     expect(ext).toBeUndefined();
+  });
+});
+
+describe('畫布點選與游標', () => {
+  it('點下去用最新的畫布位置與滑鼠座標，與原本相同', () => {
+    const { ctx, point } = mobileInput();
+    const first = { id: 'first', x: 320, y: 268, lines: ['first'] };
+    const second = { id: 'second', x: 360, y: 268, lines: ['second'] };
+    ctx.visible = [first, second];
+    const rect = { left: 0, top: 60, width: 400, height: 720 };
+    vi.spyOn(ctx.canvas, 'getBoundingClientRect').mockImplementation(() => ({ ...rect }));
+    let hover;
+    vi.stubGlobal('requestAnimationFrame', (fn) => { hover = fn; return 1; });
+    point('pointermove', 240, 576, 1, 'mouse');
+    hover?.();
+    point('pointerdown', 240, 576, 1, 'mouse');
+    expect(ctx.interact).toHaveBeenLastCalledWith(second, false);
+    rect.left = 40;
+    point('pointerdown', 240, 576, 1, 'mouse');
+    expect(ctx.interact).toHaveBeenLastCalledWith(first, false);
+  });
+
+  it('每幀只檢查最後一筆移動，視窗或排版變動後更新快取', () => {
+    let observer;
+    class ResizeObserver {
+      constructor(fn) { observer = fn; }
+      observe() {}
+    }
+    vi.stubGlobal('ResizeObserver', ResizeObserver);
+    const viewport = new FakeElement();
+    vi.stubGlobal('visualViewport', viewport);
+    const callbacks = [];
+    const raf = vi.fn((fn) => callbacks.push(fn));
+    vi.stubGlobal('requestAnimationFrame', raf);
+    const { ctx, point, keys } = mobileInput();
+    ctx.visible = [{ id: 'first', x: 320, y: 268, lines: ['first'] }];
+    const rect = { left: 0, top: 60, width: 400, height: 720 };
+    const measure = vi.spyOn(ctx.canvas, 'getBoundingClientRect').mockImplementation(() => ({ ...rect }));
+    const move = (x) => point('pointermove', x, 576, 1, 'mouse');
+    move(100);
+    move(200);
+    expect(raf).toHaveBeenCalledTimes(1);
+    expect(measure).not.toHaveBeenCalled();
+    callbacks.shift()();
+    expect(ctx.canvas.classList.contains('is-pointer')).toBe(true);
+    move(100);
+    callbacks.shift()();
+    expect(ctx.canvas.classList.contains('is-pointer')).toBe(false);
+    expect(measure).toHaveBeenCalledTimes(1);
+
+    const invalidate = [
+      () => keys.emit('resize'), () => keys.emit('orientationchange'), () => keys.emit('scroll'),
+      () => viewport.emit('resize'), () => viewport.emit('scroll'), () => observer(),
+      () => { ctx.layout = {}; },
+    ];
+    for (const [i, notify] of invalidate.entries()) {
+      rect.left += 40;
+      notify();
+      move(200 + rect.left);
+      callbacks.shift()();
+      expect(ctx.canvas.classList.contains('is-pointer')).toBe(true);
+      expect(measure).toHaveBeenCalledTimes(i + 2);
+    }
+
+    move(200 + rect.left);
+    point('pointerleave', 0, 0, 1, 'mouse');
+    callbacks.shift()();
+    expect(ctx.canvas.classList.contains('is-pointer')).toBe(false);
   });
 });
 
