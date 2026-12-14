@@ -10,24 +10,56 @@ export const PIXEL_FONT_STACK = '"Cubic 11", ui-monospace, monospace';
 /** 物件標籤的上緣預設在腳底（y）下方幾個世界 px（再加上各物件的 labelOffset；開發版擺位工具也用同一個錨點）。 */
 export const LABEL_OFFSET_Y = 2;
 
+/** 進遊戲前最多等俐方體幾毫秒；逾時就先用系統字畫，字型晚到時量字快取會清空重量。 */
+export const PIXEL_FONT_WAIT_MS = 2000;
+
 /** @type {Promise<void> | null} */
 let pixelFontPromise = null;
+let pixelFontWarned = false;
 
-// 暱稱可能再載入第二段字型，不能只等第一次 fonts.load。
+// 暱稱可能再載入第二段字型，不能只等第一次 fonts.load。字型在標題畫面出現之後才到，也是靠這個清空量字快取。
 globalThis.document?.fonts?.addEventListener?.('loadingdone', invalidateTextCaches);
 
+/** 字型載不到或等太久：整場只印一次（之後還是用系統字畫，不會卡住）。 @param {string} reason */
+function warnPixelFont(reason) {
+  if (pixelFontWarned) return;
+  pixelFontWarned = true;
+  console.warn(`[font] 俐方體${reason}，先用系統字畫，字型到了再換上`);
+}
+
 /**
- * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住。
+ * canvas 第一次畫字前先載俐方體；載不到就用系統字，不會卡住（失敗印一次警告）。
  * 只載含空白的那一段（遊戲用得到的字，見 css/tokens.css），其他的字畫面上出現時瀏覽器才下載。
  */
 export function ensurePixelFont() {
   if (!pixelFontPromise) {
     const fonts = globalThis.document?.fonts;
     pixelFontPromise = fonts && typeof fonts.load === 'function'
-      ? fonts.load('12px "Cubic 11"').then(invalidateTextCaches, invalidateTextCaches)
+      ? fonts.load('12px "Cubic 11"').then(invalidateTextCaches, (error) => {
+        warnPixelFont(`載不到（${error instanceof Error ? error.message : String(error)}）`);
+        invalidateTextCaches();
+      })
       : Promise.resolve();
   }
   return pixelFontPromise;
+}
+
+/**
+ * 等俐方體，但最多等 ms 毫秒（不會 reject）。標題畫面不等字型；進遊戲時跟 sprite 一起等這個。
+ * 逾時只是不再等，字型照樣在背景載，到了由 loadingdone 清空量字快取。
+ * @param {number} [ms]
+ * @returns {Promise<void>}
+ */
+export function waitPixelFont(ms = PIXEL_FONT_WAIT_MS) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      warnPixelFont(` ${ms} ms 內沒有載完`);
+      resolve(undefined);
+    }, ms);
+  });
+  return Promise.race([ensurePixelFont(), timeout]).then(() => clearTimeout(timer));
 }
 
 /** @typedef {{ w: number, h: number, padX: number, padY: number, textW: number }} TagSize */

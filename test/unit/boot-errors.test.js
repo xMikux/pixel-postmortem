@@ -12,13 +12,15 @@ const dicts = {
 
 const fake = vi.hoisted(() => ({
   /** @type {Record<string, any>} */ dicts: {},
-  /** @type {(() => void) | null} 設定時，那一步丟錯 */ fontFails: null,
+  /** @type {Promise<void>} ensurePixelFont 回傳的（預設已經載好） */ font: Promise.resolve(),
+  /** @type {Promise<void>} waitPixelFont 回傳的（預設已經載好） */ fontWait: Promise.resolve(),
   /** @type {any} */ createGame: null,
   /** @type {any} */ createTitle: null,
 }));
 
-vi.mock('../../public/js/engine/render.js', () => ({
-  ensurePixelFont: vi.fn(async () => { fake.fontFails?.(); }),
+vi.mock('../../public/js/engine/render-tags.js', () => ({
+  ensurePixelFont: vi.fn(() => fake.font),
+  waitPixelFont: vi.fn(() => fake.fontWait),
 }));
 vi.mock('../../public/js/game/content-bundle.js', () => ({ contentFetcher: async () => async () => ({}) }));
 vi.mock('../../public/js/game/content.js', () => ({
@@ -76,7 +78,8 @@ beforeEach(() => {
   page = { loading: new Node('p'), title: new Node('section'), app: new Node() };
   page.app.hidden = true;
   page.loading.textContent = '…';
-  fake.fontFails = null;
+  fake.font = Promise.resolve();
+  fake.fontWait = Promise.resolve();
   fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}) });
   fake.createTitle = () => ({ render: () => {}, show: () => {}, renderNotice: () => {} });
   vi.stubGlobal('document', {
@@ -112,7 +115,6 @@ describe('boot：讀完內容之後的步驟出錯', () => {
   });
 
   for (const [step, arrange] of /** @type {[string, () => void][]} */ ([
-    ['等字型', () => { fake.fontFails = () => { throw new Error('font boom'); }; }],
     ['建遊戲', () => { fake.createGame = () => { throw new Error('game boom'); }; }],
     ['建標題', () => { fake.createTitle = () => { throw new Error('title boom'); }; }],
   ])) {
@@ -128,6 +130,50 @@ describe('boot：讀完內容之後的步驟出錯', () => {
       expect(reload).toHaveBeenCalled();
     });
   }
+});
+
+describe('boot：遊戲字型', () => {
+  it('字型一直沒載到：標題畫面照樣出現（標題不等字型）', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    fake.font = new Promise(() => {});
+    fake.fontWait = new Promise(() => {});
+    const render = vi.fn();
+    fake.createTitle = () => ({ render, show: () => {}, renderNotice: () => {} });
+    await boot();
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(page.loading.textContent).toBe('');
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('進遊戲時才等字型（跟 sprite 一起）：字型還沒好就停在「載入中」，好了才藏標題、播開場', async () => {
+    /** @type {() => void} */
+    let arrive = () => {};
+    fake.fontWait = new Promise((resolve) => { arrive = resolve; });
+    /** @type {any} */
+    let title;
+    fake.createTitle = (/** @type {any} */ opts) => {
+      title = opts;
+      return { render: () => {}, show: () => {}, renderNotice: () => {} };
+    };
+    const intro = vi.fn(async () => {});
+    const start = vi.fn();
+    fake.createGame = () => ({ ctx: {}, onMenu: () => {}, onFatal: () => {}, snapshot: () => ({}), intro, start });
+    await boot();
+    const tags = await import('../../public/js/engine/render-tags.js');
+    expect(tags.ensurePixelFont).toHaveBeenCalled();
+    expect(tags.waitPixelFont).not.toHaveBeenCalled();
+    const entering = title.onEnter(false);
+    for (let i = 0; i < 5; i += 1) await new Promise((resolve) => { setTimeout(resolve, 0); });
+    expect(tags.waitPixelFont).toHaveBeenCalledTimes(1);
+    expect(page.loading.textContent).toBe(dicts['zh-TW'].ui.loading);
+    expect(page.title.hidden).toBe(false);
+    expect(intro).not.toHaveBeenCalled();
+    arrive();
+    await entering;
+    expect(page.title.hidden).toBe(true);
+    expect(intro).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('遊戲迴圈停下來（game.onFatal）', () => {

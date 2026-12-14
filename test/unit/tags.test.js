@@ -51,6 +51,74 @@ describe('字牌', () => {
     }
   });
 
+  it('進遊戲最多等字型 2 秒：逾時印一次警告、照樣進；字型之後才到，量字快取照樣清空', async () => {
+    const fonts = new EventTarget();
+    const loading = Promise.withResolvers();
+    const load = vi.fn(() => loading.promise);
+    vi.stubGlobal('document', { fonts: Object.assign(fonts, { load }) });
+    vi.useFakeTimers();
+    vi.resetModules();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const tags = await import('../../public/js/engine/render-tags.js');
+      let width = 10;
+      const ctx = { measureText: vi.fn(() => ({ width })) };
+      const measure = () => tags.measureTag(ctx, 'abc', 14, 2).textW;
+      // 標題畫面：開始載，但不等
+      void tags.ensurePixelFont();
+      expect(measure()).toBe(10);
+      let entered = false;
+      const waiting = tags.waitPixelFont().then(() => { entered = true; });
+      await vi.advanceTimersByTimeAsync(tags.PIXEL_FONT_WAIT_MS - 1);
+      expect(entered).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await waiting;
+      expect(entered).toBe(true);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/俐方體 2000 ms 內沒有載完/);
+      // 已經進遊戲了，再等一次（例如回標題再進）也只印過那一次
+      const again = tags.waitPixelFont();
+      await vi.advanceTimersByTimeAsync(tags.PIXEL_FONT_WAIT_MS);
+      await again;
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(load).toHaveBeenCalledTimes(1);
+      // 字型在畫面出現之後才到：瀏覽器發 loadingdone，同一段字重新量
+      width = 18;
+      expect(measure()).toBe(10);
+      fonts.dispatchEvent(new Event('loadingdone'));
+      expect(measure()).toBe(18);
+      loading.resolve([]);
+      await tags.ensurePixelFont();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.resetModules();
+      warn.mockRestore();
+    }
+  });
+
+  it('字型載不到：印一次警告、清空量字快取，等字型的一方不會卡住也不會 reject', async () => {
+    const fonts = new EventTarget();
+    vi.stubGlobal('document', { fonts: Object.assign(fonts, { load: () => Promise.reject(new DOMException('A network error occurred.', 'NetworkError')) }) });
+    vi.resetModules();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const tags = await import('../../public/js/engine/render-tags.js');
+      const { textRevision: before } = await import('../../public/js/engine/i18n.js');
+      await tags.waitPixelFont();
+      await tags.waitPixelFont();
+      const { textRevision: after } = await import('../../public/js/engine/i18n.js');
+      expect(after).toBe(before + 1);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/俐方體載不到（A network error occurred\.）/);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+      warn.mockRestore();
+    }
+  });
+
   it('字級相同時仍按縮放倍率計算留白，各畫布獨立量字', () => {
     const { g } = canvasLog(800);
     expect(measureTag(g, 'a', 12, 1).padX).toBe(2);

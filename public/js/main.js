@@ -7,7 +7,7 @@ import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/c
 import { contentFetcher } from './game/content-bundle.js';
 import { loadSprites } from './engine/sprites.js';
 import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
-import { ensurePixelFont } from './engine/render.js';
+import { ensurePixelFont, waitPixelFont } from './engine/render-tags.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
 import { createTitle } from './ui/title.js';
@@ -34,6 +34,7 @@ function showBootError(message = '遊戲載入失敗，請重新整理。The gam
 
 async function boot() {
   // 完整字型不在 HTML 預先載入（那裡只預載標題用的小字型），開機一開始就開始下載，跟內容檔同時進行。
+  // 標題畫面不等它（標題用 1.4 KB 的標題字型，按鈕的字先用系統字，字型到了自己換上）；進遊戲時才等，最多 2 秒。
   void ensurePixelFont();
   const storage = browserStorage();
   /** @type {Awaited<ReturnType<typeof assembleContent>>} */
@@ -77,7 +78,6 @@ async function boot() {
     const icon = sprites?.imageUrl('icon-evidence');
     if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);
   });
-  await ensurePixelFont();
 
   const sheet = createSheet(i18n, content);
   const game = createGame({ content, i18n, sheet, store, features });
@@ -96,7 +96,8 @@ async function boot() {
     }
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
-    const sprites = await spritesPromise;
+    // 畫布上的字要用俐方體量：跟 sprite 一起等，字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）
+    const [sprites] = await Promise.all([spritesPromise, waitPixelFont()]);
     $('loading').textContent = '';
     $('title').hidden = true;
     const app = $('app');
