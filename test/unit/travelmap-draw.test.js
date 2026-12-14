@@ -212,23 +212,23 @@ const seen = (...rooms) => rooms.map((room) => seenKey(room));
 /** 場面與拆開前記下的雜湊。 */
 /** @type {Record<string, { scene: Partial<Scene> & Pick<Scene, 'from' | 'to' | 'w' | 'h' | 'dpr'>, hash: string }>} */
 const SCENES = {
-  '完整版：大廳 → 第一站（桌機）': { scene: { from: 'lobby', to: route[1], ...DESKTOP }, hash: 'e80ca9505d7d5868' },
+  '完整版：大廳 → 第一站（桌機）': { scene: { from: 'lobby', to: route[1], ...DESKTOP }, hash: 'eab923007f2478c7' },
   '很短的：往回走六站，目的地去過（桌機，中途按空白鍵跳過）': {
     scene: { from: route[8], to: route[2], ...DESKTOP, inspected: seen(route[2], route[3], route[5]), events: [{ at: 900, do: 'Space' }] },
-    hash: '889fe0d7d791ff3c',
+    hash: 'fa26b10aa79c2d4c',
   },
   '很短的：往前走四站，目的地去過（桌機，點一下跳過）': {
     scene: { from: 'lobby', to: route[4], ...DESKTOP, inspected: seen(route[4]), step: 25, events: [{ at: 400, do: 'pointer' }] },
-    hash: 'd8bfe28a0b1d01cc',
+    hash: 'b0ace8b3e692b1fc',
   },
   '完整版：直式手機（中途轉橫、按跳過鈕）': {
     scene: { from: 'lobby', to: route[5], ...PHONE, step: 60, events: [{ at: 600, do: 'resize' }, { at: 1500, do: 'button' }] },
-    hash: 'fd4c20dbd0a71ad1',
+    hash: '775b4fcba2c09be4',
   },
-  '靜止的地圖卡：桌機': { scene: { from: 'lobby', to: route[3], ...DESKTOP, reduced: true }, hash: 'fe619b12e56ff11c' },
+  '靜止的地圖卡：桌機': { scene: { from: 'lobby', to: route[3], ...DESKTOP, reduced: true }, hash: '4355db8ba6a3f01b' },
   '靜止的地圖卡：直式手機往回走，按任意鍵繼續': {
     scene: { from: route[7], to: route[4], ...PHONE, reduced: true, inspected: seen(route[4]), events: [{ at: 800, do: 'Tab' }, { at: 900, do: 'KeyA' }] },
-    hash: 'e9b2e7eba31a0d14',
+    hash: 'c64d2211795d162e',
   },
 };
 
@@ -258,6 +258,17 @@ describe('走地圖過場的畫面記錄', () => {
       expect(hash(records)).toBe(expected);
     });
   }
+
+  it('播完就把全螢幕的畫布縮成 0×0（釋放記憶體），下一次播時照視窗重新設大小', async () => {
+    /** @param {Rec | undefined} rec */
+    const size = (rec) => /** @type {any} */ (rec?.dom)?.children[0].size;
+    const first = await playScene({ from: 'lobby', to: route[1], ...DESKTOP });
+    expect(size(first.at(-1))).toEqual([0, 0]);
+    const second = await playScene({ from: 'lobby', to: route[5], ...PHONE, step: 60 });
+    expect(size(second[0])).toEqual([PHONE.w * PHONE.dpr, PHONE.h * PHONE.dpr]);
+    expect(size(second.at(-3))).toEqual([PHONE.w * PHONE.dpr, PHONE.h * PHONE.dpr]); // 最後一幀（收掉）之前一直是全螢幕
+    expect(size(second.at(-1))).toEqual([0, 0]);
+  });
 });
 
 describe('地圖的版面記錄', () => {

@@ -110,6 +110,45 @@ let cached = null;
 /** @type {Background | null} cached 是用哪一張背景做的（做不出來也記下，不在每一幀重試） */
 let cachedFor = null;
 
+/** 點燈的畫面停畫這麼久就釋放夜色快取（毫秒）：點燈只播一次，點完之後廣場一直是亮的，不會再用到。 */
+export const NIGHT_RELEASE_MS = 1000;
+let lastDrawAt = 0;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let releaseTimer;
+
+/**
+ * 把夜色的離屏畫布（整張背景大小的夜色與挖洞用的兩張、每盞燈與光暈）縮成 0×0 並丟掉快取。
+ * 之後再用到（例如從頭開始再點一次燈、還沒點燈的廣場在地圖上的小圖）時重新做，做出來的一樣。
+ */
+export function releaseFestivalNight() {
+  clearTimeout(releaseTimer);
+  releaseTimer = undefined;
+  if (cached) {
+    for (const canvas of [cached.night, cached.scratch.canvas, cached.halo, ...cached.lamps.map((lamp) => lamp.canvas)]) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
+  cached = null;
+  cachedFor = null;
+}
+
+/** 點燈畫了一幀：記下時間；停畫 NIGHT_RELEASE_MS 之後釋放（整段點燈只排一個計時器，到點時還在畫就往後延）。 */
+function releaseWhenIdle() {
+  lastDrawAt = performance.now();
+  if (releaseTimer !== undefined) return;
+  const check = () => {
+    const idle = performance.now() - lastDrawAt;
+    if (idle < NIGHT_RELEASE_MS) {
+      releaseTimer = setTimeout(check, NIGHT_RELEASE_MS - idle);
+      return;
+    }
+    releaseTimer = undefined;
+    releaseFestivalNight();
+  };
+  releaseTimer = setTimeout(check, NIGHT_RELEASE_MS);
+}
+
 /** 一張離屏畫布與它的 2D context；拿不到 context（例如記憶體不夠）回傳 null。 @param {number} w @param {number} h */
 function layer(w, h) {
   const canvas = document.createElement('canvas');
@@ -202,9 +241,11 @@ export function festivalNight(bg) {
 
 /**
  * 畫在背景之上、物件之下：夜色（光圈內挖掉）、還沒被光圈蓋過的燈、光暈與最後的一亮。
+ * 點燈結束（不再呼叫）之後 NIGHT_RELEASE_MS 釋放夜色快取。
  * @param {CanvasRenderingContext2D} g @param {Background} bg @param {Rect} area @param {LightupFrame} frame
  */
 export function drawFestivalNight(g, bg, [x, y, w, h], frame) {
+  releaseWhenIdle();
   const layers = festivalNight(bg);
   if (!layers) return;
   const { night, scratch, halo, lamps } = layers;

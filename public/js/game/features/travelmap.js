@@ -492,6 +492,9 @@ function play(ctx, info, plan, visited, swap) {
       view.root.removeEventListener('pointerdown', onPointer);
       view.skip.removeEventListener('click', onSkipClick);
       view.root.hidden = true;
+      // 全螢幕的地圖畫布（Retina 上約 2880×1800，約 20 MB）藏起來就釋放；下次播時 mountMap 重新設大小
+      view.canvas.width = 0;
+      view.canvas.height = 0;
       active = null;
       music?.end();
       resolve();

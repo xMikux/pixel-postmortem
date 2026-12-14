@@ -33,12 +33,24 @@ function ensureTop(S) {
   return canvas;
 }
 
-/** 畫上層畫布：有星星就清掉重畫；星星剛放完時再清一次。 @param {FxState} S @param {Ctx} ctx */
+/**
+ * 畫上層畫布：有星星就清掉重畫。星星剛放完時把畫布縮成 0×0：等於清空，也把全螢幕大小的畫布記憶體還回去；
+ * 下次有星星時照視窗大小重新設回來。
+ * @param {FxState} S @param {Ctx} ctx
+ */
 export function drawTop(S, ctx) {
   const engine = S.engine;
   if (!engine) return;
   const live = engine.state.tops.length > 0;
   if (!live && !S.topDirty) return;
+  if (!live) {
+    S.topDirty = false;
+    if (S.top) {
+      S.top.width = 0;
+      S.top.height = 0;
+    }
+    return;
+  }
   const canvas = ensureTop(S);
   const g = canvas?.getContext('2d');
   if (!canvas || !g) return;
@@ -47,8 +59,8 @@ export function drawTop(S, ctx) {
     canvas.height = innerHeight;
   }
   g.clearRect(0, 0, canvas.width, canvas.height);
-  S.topDirty = live;
-  if (live) engine.drawTop(g, 1, Math.max(2, Math.round(ctx.layout?.scale ?? 2)));
+  S.topDirty = true;
+  engine.drawTop(g, 1, Math.max(2, Math.round(ctx.layout?.scale ?? 2)));
 }
 
 /** 拿到卡的面板：每出現一張就在四周冒星星；收下之後星星飛進背包。 @param {FxState} S @param {Ctx} ctx */

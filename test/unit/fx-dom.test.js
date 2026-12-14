@@ -354,13 +354,19 @@ describe('拿到卡：面板四周的星星與飛進背包', () => {
     ctx.sheet.kind = null;
     frame('收下');
     frame('收下之後');
+    const size = () => {
+      const top = doc.getElementById('fx-top');
+      log.push(`top ${top.width}x${top.height}`);
+    };
     engine.state.tops.length = 0;
     frame('星星都沒了');
+    size(); // 縮成 0×0：等於清空，也釋放記憶體
     frame('再一幀');
     bag.rect = { left: 0, top: 0, width: 0, height: 0 };
     ctx.sheet.kind = 'card';
     showCard('ev-c');
     frame('背包按鈕看不到');
+    size(); // 又有星星：照視窗大小設回來
     ctx.sheet.kind = null;
     frame('收下（背包看不到不飛）');
     log.push('-- 回標題');
@@ -392,18 +398,18 @@ describe('拿到卡：面板四周的星星與飛進背包', () => {
         "clearRect 0,0,800,600",
         "drawTop g 1 3 tops=160",
         "-- 星星都沒了",
-        "clearRect 0,0,800,600",
+        "top 0x0",
         "-- 再一幀",
         "-- 背包按鈕看不到",
         "cardShine {"left":100,"top":50,"width":300,"height":200} 3",
         "clearRect 0,0,800,600",
         "drawTop g 1 3 tops=64",
+        "top 800x600",
         "-- 收下（背包看不到不飛）",
         "clearRect 0,0,800,600",
         "drawTop g 1 3 tops=64",
         "-- 回標題",
-        "clearRect 0,0,800,600",
-        "top 800x600 {"aria-hidden":"true"}",
+        "top 0x0 {"aria-hidden":"true"}",
       ]
     `);
   });
