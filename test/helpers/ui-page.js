@@ -91,7 +91,13 @@ export class FakeElement {
 export const fakeDoc = {
   body: new FakeElement('body'),
   activeElement: null,
-  addEventListener() {},
+  /** 分頁看不看得到（測試改它，再 emit('visibilitychange')）。 */
+  visibilityState: 'visible',
+  /** @type {Record<string, Function[]>} document 上的監聽 */
+  listeners: {},
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); },
+  removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] ?? []).filter((f) => f !== fn); },
+  emit(type, event = {}) { for (const fn of this.listeners[type] ?? []) fn(event); },
   createElement: (tag) => new FakeElement(tag),
   getElementById(id) {
     const walk = (n) => (n.id === id ? n : n.children.map(walk).find(Boolean) ?? null);
@@ -111,6 +117,8 @@ export function add(parent, tag, id = '') {
 export function buildPage() {
   fakeDoc.body = new FakeElement('body');
   fakeDoc.activeElement = fakeDoc.body;
+  fakeDoc.visibilityState = 'visible';
+  fakeDoc.listeners = {};
   const title = add(fakeDoc.body, 'section', 'title');
   add(title, 'button', 'btn-settings');
   const app = add(fakeDoc.body, 'div', 'app');

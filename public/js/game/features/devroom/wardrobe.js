@@ -14,8 +14,14 @@ export function openWardrobe(ctx, extra) {
   const dragon = isDragon(ctx);
   const turn = el('figure', 'dr-ward-turn');
   const dirs = /** @type {string[]} */ (extra.dirs);
-  /** @type {ReturnType<typeof setInterval> | undefined} */
+  /** @type {ReturnType<typeof setInterval> | undefined} 轉一圈的換圖（分頁在背景時停掉） */
   let turnTimer;
+  const stopTurn = () => {
+    clearInterval(turnTimer);
+    turnTimer = undefined;
+  };
+  /** @type {(() => void) | null} */
+  let onVisibility = null;
   if (reduced) {
     const row = el('div', 'dr-ward-dirs');
     dirs.forEach((key, i) => {
@@ -29,12 +35,19 @@ export function openWardrobe(ctx, extra) {
     const cap = el('figcaption', 'dr-tag', t(extra.turn));
     turn.append(big, cap);
     let i = 0;
-    turnTimer = setInterval(() => {
-      i = (i + 1) % dirs.length;
-      big.src = imageUrl(ctx, dirs[i]);
-      big.alt = t(extra.dirNames[i]);
-      if (S.panel) S.panel.dir = i;
-    }, 700);
+    const startTurn = () => {
+      if (turnTimer !== undefined) return;
+      turnTimer = setInterval(() => {
+        i = (i + 1) % dirs.length;
+        big.src = imageUrl(ctx, dirs[i]);
+        big.alt = t(extra.dirNames[i]);
+        if (S.panel) S.panel.dir = i;
+      }, 700);
+    };
+    // 分頁在背景時看不到，不用換圖；回到前景從目前的方向接著轉
+    onVisibility = () => (document.visibilityState === 'hidden' ? stopTurn() : startTurn());
+    document.addEventListener?.('visibilitychange', onVisibility);
+    onVisibility();
   }
   const run = el('figure', 'dr-ward-run');
   const strip = el('div', `dr-run-strip${reduced ? ' is-still' : ''}`);
@@ -84,7 +97,8 @@ export function openWardrobe(ctx, extra) {
   openPanel(ctx, t(extra.name), nodes, {
     className: 'dr-wardrobe', panel: { kind: 'wardrobe', extra: extra.id, dir: 0, reduced, dressed: stored(ctx).dressed },
     onRemoved: () => {
-      clearInterval(turnTimer);
+      stopTurn();
+      if (onVisibility) document.removeEventListener?.('visibilitychange', onVisibility);
       S.wardrobeOpen = false;
     },
   });

@@ -8,7 +8,7 @@ import devroomFeature from '../../public/js/game/features/devroom.js';
 import { openWardrobe } from '../../public/js/game/features/devroom/wardrobe.js';
 import { createSheet } from '../../public/js/ui/sheet.js';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
-import { $, FakeElement, useFakePage } from '../helpers/ui-page.js';
+import { $, fakeDoc, FakeElement, useFakePage } from '../helpers/ui-page.js';
 
 const zh = createI18n(dicts, 'zh-TW');
 const manifest = readJson('assets/manifest.json');
@@ -149,5 +149,56 @@ describe('衣櫃的換圖計時器', () => {
     vi.advanceTimersByTime(1400);
     expect(image.src).toBe(before);
     expect(image.alt).toBe(zh.t(extra.dirNames[1]));
+  });
+
+  /** 開衣櫃（動態效果開著），回傳轉圈的那張大圖。 */
+  const openTurning = () => {
+    const sheet = createSheet(zh, content);
+    const ctx = { ...fakeCtx({ sceneId: 'devroom', name: '' }), sheet, reduced: () => false };
+    const extra = content.devroom.extras.find((item) => item.id === 'wardrobe');
+    openWardrobe(ctx, extra);
+    const stage = $('sheet-body').children[0].children[0].children.find((node) => node.className === 'dr-ward-stage');
+    return { sheet, extra, image: stage.children[0].children[0] };
+  };
+
+  it('分頁在背景時暫停換圖，回到前景從原本的方向接著轉', () => {
+    vi.useFakeTimers();
+    const { extra, image } = openTurning();
+    vi.advanceTimersByTime(700);
+    expect(image.alt).toBe(zh.t(extra.dirNames[1]));
+    fakeDoc.visibilityState = 'hidden';
+    fakeDoc.emit('visibilitychange');
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(7000);
+    expect(image.alt).toBe(zh.t(extra.dirNames[1]));
+    fakeDoc.visibilityState = 'visible';
+    fakeDoc.emit('visibilitychange');
+    fakeDoc.emit('visibilitychange'); // 重複的事件不會多開一個計時器
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(700);
+    expect(image.alt).toBe(zh.t(extra.dirNames[2]));
+  });
+
+  it('在背景時打開（例如分頁切走前剛按）：先不轉，回到前景才轉', () => {
+    vi.useFakeTimers();
+    fakeDoc.visibilityState = 'hidden';
+    const { image, extra } = openTurning();
+    expect(vi.getTimerCount()).toBe(0);
+    fakeDoc.visibilityState = 'visible';
+    fakeDoc.emit('visibilitychange');
+    vi.advanceTimersByTime(700);
+    expect(image.alt).toBe(zh.t(extra.dirNames[1]));
+  });
+
+  it('開關 20 次：計時器與 document 上的 visibilitychange 監聽都不會變多', () => {
+    vi.useFakeTimers();
+    const before = (fakeDoc.listeners.visibilitychange ?? []).length;
+    for (let i = 0; i < 20; i += 1) {
+      const { sheet } = openTurning();
+      expect(fakeDoc.listeners.visibilitychange.length, `第 ${i + 1} 次`).toBe(before + 1);
+      sheet.close();
+      expect(vi.getTimerCount(), `第 ${i + 1} 次`).toBe(0);
+      expect(fakeDoc.listeners.visibilitychange.length, `第 ${i + 1} 次`).toBe(before);
+    }
   });
 });
