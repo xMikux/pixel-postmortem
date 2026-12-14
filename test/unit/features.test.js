@@ -99,6 +99,33 @@ describe('掛載點的呼叫順序', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
+  it('async 的 emit、claim 掛鉤之後才 reject：交給 onError，不留下沒人接的 rejection；回傳值照舊', async () => {
+    const onError = vi.fn();
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      const log = [];
+      const reg = createRegistry([
+        { id: 'a', onEnterScene: async () => { await Promise.resolve(); throw new Error('enter boom'); } },
+        { id: 'b', onEnterScene: () => { log.push('b'); } },
+        { id: 'c', onInteract: async () => { throw new Error('interact boom'); } },
+        { id: 'd', onInteract: () => { log.push('d'); return true; } },
+        { id: 'e', onEnterScene: async () => { log.push('e'); } },
+      ], { onError });
+      expect(reg.emit('onEnterScene', 'lobby')).toBe(false);
+      // async 掛鉤回傳的 Promise 不是 true：claim 照樣往下問
+      expect(reg.claim('onInteract', {})).toBe(true);
+      expect(log).toEqual(['b', 'e', 'd']);
+      await new Promise((resolve) => { setTimeout(resolve, 0); });
+      expect(onError).toHaveBeenCalledTimes(2);
+      expect(onError).toHaveBeenCalledWith('a', 'onEnterScene', expect.objectContaining({ message: 'enter boom' }));
+      expect(onError).toHaveBeenCalledWith('c', 'onInteract', expect.objectContaining({ message: 'interact boom' }));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+  });
+
   it('takeover：只有第一個有實作的模組接手；沒有就回傳 null；出錯也會結束', async () => {
     const log = [];
     const reg = createRegistry([

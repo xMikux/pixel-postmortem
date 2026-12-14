@@ -341,6 +341,16 @@ export function createRegistry(input, opts = {}) {
     }
   }
 
+  /**
+   * 掛鉤回傳 Promise（寫成 async 的 emit／claim 掛鉤）：之後的 rejection 一樣交給 onError，不留下沒人接的 rejection。
+   * 回傳 true 或 undefined 的一般掛鉤不會走到這裡，每一幀的分派不多配置東西。
+   * @param {unknown} result @param {Feature} feature @param {string} name
+   */
+  function watchAsync(result, feature, name) {
+    const then = /** @type {{ then?: unknown }} */ (result).then;
+    if (typeof then === 'function') then.call(result, undefined, (/** @type {unknown} */ error) => onError(feature.id, name, error));
+  }
+
   /** pipe 用：第一個參數是目前的值，後面接呼叫端給的參數。 @param {Feature} feature @param {string} name @param {unknown} value @param {readonly unknown[]} rest @returns {any} */
   function invokePipe(feature, name, value, rest) {
     const f = /** @type {any} */ (feature);
@@ -369,7 +379,9 @@ export function createRegistry(input, opts = {}) {
       for (let j = 0; j < here.length; j += 1) {
         const i = here[j];
         try {
-          if (invoke(features[i], name, args) === true) any = true;
+          const result = invoke(features[i], name, args);
+          if (result === true) any = true;
+          else if (result) watchAsync(result, features[i], name);
         } catch (error) {
           onError(features[i].id, name, error);
         }
@@ -390,7 +402,9 @@ export function createRegistry(input, opts = {}) {
       for (let j = 0; j < here.length; j += 1) {
         const i = here[j];
         try {
-          if (invoke(features[i], name, args) === true) return true;
+          const result = invoke(features[i], name, args);
+          if (result === true) return true;
+          if (result) watchAsync(result, features[i], name);
         } catch (error) {
           onError(features[i].id, name, error);
         }

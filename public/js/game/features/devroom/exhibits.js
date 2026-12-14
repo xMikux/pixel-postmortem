@@ -103,8 +103,11 @@ export function openOrb(ctx, exhibit, fromCanvasTouch = false) {
   }).catch((error) => {
     console.warn('devroom: 製作紀錄面板載不到', error);
     fallback();
-  }).then(() => {
+  }).finally(() => {
     if (fromCanvasTouch) ctx.sheet.guardOpeningTouch();
+  }).catch((error) => {
+    // 退回的「整理中」卡或觸控防護本身出錯：記下來，不留下沒人接的 rejection
+    console.error('devroom: 製作紀錄面板打不開', error);
   });
 }
 
