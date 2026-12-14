@@ -9,6 +9,7 @@ import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
 import { drawChip, viewProjector } from '../../engine/render.js';
+import { COLORS } from '../../engine/palette.js';
 import { cardOrder, roomSolved } from '../progress.js';
 
 export const SCENE = 'causes';
@@ -207,7 +208,7 @@ export function tryPlace(ctx, n, cardId) {
     const obj = ctx.visible.find((/** @type {SceneObject} */ o) => o.pedestal === n);
     if (obj) {
       if (content.motion) burst(game.visual, content.motion, ctx.reduced(), 'egg', obj.x, obj.y - 30, performance.now());
-      ctx.addFloat(obj.x, obj.y, '✓', 'var(--lime)');
+      ctx.addFloat(obj.x, obj.y, '✓', COLORS.lime);
     }
     ctx.showToast(t('causes.right', { n }));
     if (allLit(data, res.placed)) finish(ctx);

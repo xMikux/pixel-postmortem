@@ -7,6 +7,7 @@ import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } fro
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
 import { $, coarse, el } from '../../engine/dom.js';
+import { COLORS } from '../../engine/palette.js';
 
 const WIN_PAUSE_MS = 900;
 /** 重播裡兩則 toast 至少隔多久：畫面一次只顯示一則，同時來的兩則（例如共享叢集第 4 則教學和「查得夠多了」）排隊輪流出現。 */
@@ -144,7 +145,7 @@ function handleEvents(ctx, events) {
         if (ev.banner) ctx.showBanner(t(ev.banner), true, 1800);
         break;
       case 'scanFire':
-        if (ev.caught) ctx.addFloat(game.player.pos[0], game.player.pos[1], '!', 'var(--red)');
+        if (ev.caught) ctx.addFloat(game.player.pos[0], game.player.pos[1], '!', COLORS.red);
         break;
       case 'respawn':
         ctx.placePlayer(ev.pos);

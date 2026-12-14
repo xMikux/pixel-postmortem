@@ -7,6 +7,7 @@ import { renderFeedbackLink } from '../feedback-link.js';
 import { inspectKey } from '../save.js';
 import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
+import { COLORS } from '../../engine/palette.js';
 import { keepStorage, keepWrite, readKeep, unlock } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, lastBuilt } from '../defense-progress.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
@@ -454,7 +455,7 @@ function touchMonument(ctx, obj) {
   stoneCache = clicks;
   keepWrite(ctx, { stone: clicks }); // 跟主存檔同一個版本守門
   const total = stoneCount(cfg(ctx).stoneStart ?? 0, clicks);
-  ctx.addFloat?.(obj.x, obj.y - 40, `+1`, '#ffcd75');
+  ctx.addFloat?.(obj.x, obj.y - 40, `+1`, COLORS.gold);
   if (clicks >= (cfg(ctx).stoneGoal ?? 100)) unlock(ctx, 'stone-100');
   const mark = stoneMark(cfg(ctx).stoneMarks, clicks);
   if (mark) ctx.showToast?.(t(mark));

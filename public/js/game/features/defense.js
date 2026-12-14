@@ -10,6 +10,7 @@ import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
 import { drawChip, measureTag, viewProjector } from '../../engine/render.js';
+import { COLORS } from '../../engine/palette.js';
 import { roomSolved } from '../progress.js';
 import { unlock } from './achievements.js';
 import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
@@ -477,7 +478,7 @@ export function buildWall(ctx, obj) {
   /** @type {Record<string, number>} */
   const walls = { ...state.walls, [id]: next };
   if (!save(ctx, { walls })) return;
-  ctx.addFloat(obj.x, obj.y - 10, t('defense.wall.add', { n: next - now }), 'var(--gold)');
+  ctx.addFloat(obj.x, obj.y - 10, t('defense.wall.add', { n: next - now }), COLORS.gold);
   if (ctx.content.motion) burst(ctx.game.visual, ctx.content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 12, performance.now());
   ctx.refreshObjects();
   if (next >= wall.total) {
