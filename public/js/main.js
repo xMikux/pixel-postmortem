@@ -73,7 +73,11 @@ async function boot() {
   });
 
   $('loading').textContent = i18n.t('ui.loading');
-  const spritesPromise = loadSprites('/assets/manifest.json').catch(() => null);
+  // 圖檔清單載不到：沒有圖也照樣能玩（只畫字與色塊），原因印一次；個別圖載不到由 loadSprites 合成一則警告
+  const spritesPromise = loadSprites('/assets/manifest.json').catch((error) => {
+    console.warn('[sprites] 圖檔清單載不到，沒有圖照樣玩', error);
+    return null;
+  });
   void spritesPromise.then((sprites) => {
     const icon = sprites?.imageUrl('icon-evidence');
     if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);

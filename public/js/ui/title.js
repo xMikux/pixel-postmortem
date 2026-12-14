@@ -116,7 +116,10 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     for (const btn of grid.querySelectorAll('.kind-btn')) {
       const kind = /** @type {HTMLElement} */ (btn).dataset.kind;
       const img = btn.querySelector('img');
-      if (img) img.src = loaded?.imageUrl(`char-${kind}`) ?? '';
+      const url = loaded?.imageUrl(`char-${kind}`);
+      // 沒有圖就拿掉 src：設成空字串會讓瀏覽器再抓一次目前的頁面
+      if (img && url) img.src = url;
+      else img?.removeAttribute('src');
     }
     renderWho();
   });
@@ -157,7 +160,9 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     const save = store.get();
     const kind = playerKind(save);
     const dragon = kind === DRAGON_KIND;
-    if (loaded) preview.src = loaded.imageUrl(`char-${kind}`);
+    const url = loaded?.imageUrl(`char-${kind}`);
+    if (url) preview.src = url;
+    else if (loaded) preview.removeAttribute('src');
     $('who-preview').setAttribute('alt', t(`kinds.${kind}`));
     $('nickname-note').textContent = dragon ? t('title.dragonNote') : t('title.nicknameNote');
     nickname.placeholder = t('title.nicknameDefault', { name: playerName({ kind: save.kind }, t) });

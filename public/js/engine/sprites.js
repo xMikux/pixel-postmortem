@@ -426,9 +426,11 @@ function baseDirOf(manifestUrl) {
  * Entries with `atlas` load once per atlas (JSON + one PNG) and are cut back into per-sprite canvases;
  * legacy entries can still fall back to a single `file`.
  * Uses bounded concurrency so classroom Wi-Fi and local dev servers are not flooded.
+ * 載不到的圖與合圖資料（重試過還是失敗）全部載完後合成一則訊息交給 warn，不一個檔一則；那些圖畫面上就不畫。
  * @param {string} [manifestUrl]
+ * @param {(message: string) => void} [warn]
  */
-export async function loadSprites(manifestUrl = '/assets/manifest.json') {
+export async function loadSprites(manifestUrl = '/assets/manifest.json', warn = (message) => console.warn(message)) {
   const res = await fetch(manifestUrl);
   if (!res.ok) {
     throw new Error(`Failed to load manifest: ${manifestUrl} (${res.status})`);
@@ -446,6 +448,8 @@ export async function loadSprites(manifestUrl = '/assets/manifest.json') {
   const atlases = new Map();
   /** @type {(() => Promise<void>)[]} */
   const queue = [];
+  /** @type {string[]} 載不到的網址 */
+  const failed = [];
 
   /** @param {string} key */
   const loadSingle = async (key) => {
@@ -453,6 +457,7 @@ export async function loadSprites(manifestUrl = '/assets/manifest.json') {
     if (!file) return;
     const img = await loadImage(urlOf(file));
     if (img) images.set(key, img);
+    else failed.push(urlOf(file));
   };
 
   for (const [key, value] of Object.entries(raw ?? {})) {
@@ -470,7 +475,10 @@ export async function loadSprites(manifestUrl = '/assets/manifest.json') {
     queue.unshift(async () => {
       /** @type {AtlasData | null} */
       const data = await fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const sheet = data?.meta?.image ? await loadImage(`${baseDirOf(url)}${data.meta.image}`) : null;
+      if (!data) failed.push(url);
+      const sheetUrl = data?.meta?.image ? `${baseDirOf(url)}${data.meta.image}` : null;
+      const sheet = sheetUrl ? await loadImage(sheetUrl) : null;
+      if (sheetUrl && !sheet) failed.push(sheetUrl);
       for (const key of keys) {
         const meta = metas[key];
         const cells = sheet ? atlasCells(data, meta.frame ?? key, meta.frames) : null;
@@ -490,5 +498,6 @@ export async function loadSprites(manifestUrl = '/assets/manifest.json') {
   }
 
   await Promise.all(Array.from({ length: concurrency }, worker));
+  if (failed.length) warn(`[sprites] 有 ${failed.length} 個檔載不到（畫面上不畫這些圖）：${failed.join('、')}`);
   return createSpritesFromLoaded(metas, images);
 }

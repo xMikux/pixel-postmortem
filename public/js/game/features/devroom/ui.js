@@ -24,7 +24,7 @@ export function imageUrl(ctx, key) {
 /** @param {string} src @param {string} [alt] @param {string} [className] */
 export function img(src, alt = '', className = 'dr-img') {
   const node = el('img', className);
-  node.src = src;
+  if (src) node.src = src; // 沒有網址就不設：空字串會讓瀏覽器再抓一次目前的頁面
   node.alt = alt;
   node.decoding = 'async';
   node.draggable = false;
