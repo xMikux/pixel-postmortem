@@ -269,10 +269,26 @@ const finaleDone = (ctx) => ctx.game.inspected.has(FINALE_FLAG);
 const stoneRecorded = (ctx) => finaleDone(ctx) || ctx.game.inspected.has(inspectKey(SANCTUM, STONE));
 /** @param {Ctx} ctx @param {string} id */
 const pillarRead = (ctx, id) => stoneRecorded(ctx) || ctx.game.inspected.has(inspectKey(SANCTUM, id));
+
+/** @type {{ content: Ctx['content'], cards: string[], size: number, missing: number } | undefined} */
+let evidence;
+
 /** @param {Ctx} ctx */
-function missingEvidence(ctx) {
+function updateEvidence(ctx) {
   const have = new Set(ctx.game.cards);
-  return cardOrder(ctx.content).filter((id) => !have.has(id)).length;
+  let missing = 0;
+  for (const id of cardOrder(ctx.content)) if (!have.has(id)) missing++;
+  evidence = { content: ctx.content, cards: ctx.game.cards, size: ctx.game.cards.length, missing };
+  return missing;
+}
+
+/** objects 會在 onEnterScene 前執行；讀檔已經換了 cards，要以新資料算。
+ * @param {Ctx} ctx
+ */
+function missingEvidence(ctx) {
+  const { cards } = ctx.game;
+  if (evidence?.content !== ctx.content || evidence.cards !== cards || evidence.size !== cards.length) return updateEvidence(ctx);
+  return evidence.missing;
 }
 
 /** @param {Ctx} ctx */
@@ -589,6 +605,7 @@ export default defineFeature({
   /** 讀計時；開始遊戲那一刻也算「打開」。 @param {Ctx} ctx */
   onStart(ctx) {
     run = runFor(ctx.getSave(), ctx.content);
+    evidence = undefined;
     stoneCache = null;
     revealAt = null;
     lastRunSave = performance.now();
@@ -622,6 +639,7 @@ export default defineFeature({
   /** 進神域給進度提示；進廣場若是燈籠時間就提示一下、解開成就。 @param {Ctx} ctx */
   onEnterScene(ctx) {
     if (ctx.game.sceneId === SANCTUM) {
+      updateEvidence(ctx);
       greetSanctum(ctx);
       return;
     }
@@ -631,6 +649,11 @@ export default defineFeature({
       litToastShown = true;
       ctx.showBanner?.(ctx.t('plaza.lanterns'), false, 2600);
     }
+  },
+
+  /** @param {Ctx} ctx */
+  onCards(ctx) {
+    updateEvidence(ctx);
   },
 
   onLeaveScene() {
