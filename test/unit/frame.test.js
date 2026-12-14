@@ -94,3 +94,57 @@ describe('update 的到達與調查', () => {
     expect(s.game.player.targetObj).toBeNull();
   });
 });
+
+
+describe('update 的最近調查物件', () => {
+  it('等距選清單第一個，位置不變時沿用，換位置、清單或 reach 時重算', () => {
+    const { ctx, update } = setup({ held: [] });
+    let reads = 0;
+    /** @type {SceneObject} */
+    const first = { id: 'first', sprite: 'none', get x() { reads++; return 47; }, y: 54, lines: ['first'] };
+    /** @type {SceneObject} */
+    const second = { id: 'second', sprite: 'none', x: 55, y: 50, lines: ['second'] };
+    ctx.visible = [first, second];
+    update(0, 0.016);
+    expect(ctx.focus).toBe(first);
+    const initialReads = reads;
+    ctx.busy = true;
+    update(16, 0.016);
+    expect(reads).toBe(initialReads);
+    ctx.game.player.pos[0] = 53;
+    update(32, 0.016);
+    expect(ctx.focus).toBe(second);
+    ctx.visible = [first];
+    update(48, 0.016);
+    expect(ctx.focus).toBe(first);
+    ctx.world.reach = 1;
+    update(64, 0.016);
+    expect(ctx.focus).toBeNull();
+  });
+
+  it('距離平方略有不同、Math.hypot 捨入為同距時，仍選清單第一個', () => {
+    const { ctx, update } = setup({ pos: [0, 0], held: [] });
+    /** @type {SceneObject} */
+    const first = { id: 'first', sprite: 'none', x: 1 + Number.EPSILON, y: 1, lines: ['first'] };
+    /** @type {SceneObject} */
+    const second = { id: 'second', sprite: 'none', x: 1, y: 1, lines: ['second'] };
+    ctx.visible = [first, second];
+    update(0, 0.016);
+    expect(ctx.focus).toBe(first);
+  });
+
+  it('玩家站著時，原地更新的小房間謊言仍能進入或離開調查範圍', () => {
+    const { ctx, update } = setup({ held: [] });
+    /** @type {SceneObject} */
+    const lie = { id: 'lie', sprite: 'none', x: 70, y: 50, lie: 'oops', lines: ['lie'] };
+    ctx.visible = [lie];
+    update(0, 0.016);
+    expect(ctx.focus).toBeNull();
+    lie.x = 60;
+    update(16, 0.016);
+    expect(ctx.focus).toBe(lie);
+    lie.x = 61;
+    update(32, 0.016);
+    expect(ctx.focus).toBeNull();
+  });
+});
