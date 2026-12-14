@@ -58,6 +58,7 @@ export function createTravel(ctx) {
 
   /**
    * 走到另一個場景。過場期間 ctx.busy 為 true（不能走、不能調查）。
+   * 哪一步出錯都只印到主控台：一定換過去、放開 busy，回傳的 Promise 不會 reject（呼叫端不用 await 也不用 .catch）。
    * @param {string} sceneId @param {[number, number]} pos 抵達點 @param {() => void} [then] 過場完再做
    */
   async function travel(sceneId, pos, then) {
@@ -65,24 +66,39 @@ export function createTravel(ctx) {
     if (ctx.features.claim('leaveScene', { sceneId: game.sceneId, to: sceneId })) return; // 有模組不讓走：留在原地
     ctx.busy = true;
     const from = game.sceneId;
-    prepareArrival(ctx, sceneId);
     let swapped = false;
+    // 只換一次；換的途中出錯也算換過了（不再重試），錯誤印出來，不往外丟，過場的淡入照樣做完
     const swap = () => {
       if (swapped) return;
       swapped = true;
-      ctx.features.emit('onLeaveScene', { sceneId: from, to: sceneId });
-      ctx.setScene(sceneId, pos, 'travel');
-      ctx.persist();
+      try {
+        ctx.features.emit('onLeaveScene', { sceneId: from, to: sceneId });
+        ctx.setScene(sceneId, pos, 'travel');
+        ctx.persist();
+      } catch (error) {
+        console.error(error);
+      }
     };
-    /** @type {TransitionInfo} */
-    const info = { from, to: sceneId, pos: [...pos], swap };
-    await (ctx.features.takeover('transition', info) ?? fadeTransition(ctx, info));
-    swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
-    ctx.busy = false;
-    const at = game.player?.pos;
-    arrival = at ? { at: performance.now(), pos: [at[0], at[1]] } : null;
-    then?.();
-    maybeEnterLines();
+    try {
+      prepareArrival(ctx, sceneId);
+      /** @type {TransitionInfo} */
+      const info = { from, to: sceneId, pos: [...pos], swap };
+      await (ctx.features.takeover('transition', info) ?? fadeTransition(ctx, info));
+    } catch (error) {
+      console.error(error);
+      document.getElementById('fade')?.classList.remove('is-on'); // 預設過場在淡出時出錯：別讓畫面停在全黑
+    } finally {
+      swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
+      ctx.busy = false;
+    }
+    try {
+      const at = game.player?.pos;
+      arrival = at ? { at: performance.now(), pos: [at[0], at[1]] } : null;
+      then?.();
+      maybeEnterLines();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   /** 第一次走進有 enterLines 的場景（後巷）說一段話。 */
