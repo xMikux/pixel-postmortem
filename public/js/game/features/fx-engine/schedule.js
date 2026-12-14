@@ -73,6 +73,8 @@ export function update(fx, dt, now, actor) {
   if (actor) st.actor = actor;
   const ts = timeScale(fx, now);
   const reactive = Boolean(st.lv.react);
+  // 每顆粒子的阻尼都一樣（同一個 dt），整幀算一次
+  const damp = reactive ? Math.exp(-fx.R.damp * dt) : 1;
   for (let i = st.gathers.length - 1; i >= 0; i--) {
     const G = st.gathers[i];
     if (now - G.at < G.ms) continue;
@@ -88,7 +90,7 @@ export function update(fx, dt, now, actor) {
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
       path(fx, L, p, dt * ts);
-      if (reactive && !L.inert) react(fx, L, p, dt, now);
+      if (reactive && !L.inert) react(fx, L, p, dt, now, damp);
     }
   }
   st.impulses.length = 0;

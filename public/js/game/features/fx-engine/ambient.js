@@ -266,7 +266,10 @@ export function path(fx, L, p, dt) {
   p.a = alpha;
 }
 
-/** @param {Fx} fx @param {any} L @param {number} x @param {number} y */
+/** actorReaction 的結果：每顆粒子每幀都重用這一個，不配新物件（呼叫端馬上讀走）。 */
+const force = { ax: 0, ay: 0, excite: 0 };
+
+/** @param {Fx} fx @param {any} L @param {number} x @param {number} y @returns {typeof force} */
 function actorReaction(fx, L, x, y) {
   const { st: { actor: a }, R } = fx;
   let ax = 0;
@@ -303,12 +306,16 @@ function actorReaction(fx, L, x, y) {
       ay += (hy * 0.55 + hx * side * R.wakeCurl - R.wakeLift) * f;
     }
   }
-  return { ax, ay, excite };
+  force.ax = ax;
+  force.ay = ay;
+  force.excite = excite;
+  return force;
 }
 
 /** @param {Fx['st']['impulses']} impulses @param {any} p @param {number} x @param {number} y */
 function applyImpulses(impulses, p, x, y) {
-  for (const I of impulses) {
+  for (let i = 0; i < impulses.length; i++) {
+    const I = impulses[i];
     const ix = x - I.x;
     const iy = y - I.y;
     if (ix > I.R || ix < -I.R || iy > I.R || iy < -I.R) continue;
@@ -320,14 +327,25 @@ function applyImpulses(impulses, p, x, y) {
   }
 }
 
-/** 玩家對氣氛粒子的影響：散開、揚起、聚過去。 @param {Fx} fx @param {any} L @param {any} p @param {number} dt 秒 @param {number} now */
-export function react(fx, L, p, dt, now) {
+/**
+ * 玩家對氣氛粒子的影響：散開、揚起、聚過去。
+ * 靜止的粒子（速度、位移都是 0）在角色、聚集、衝擊的範圍外時，上面三種力都只做方框比較，速度與位移的長度直接是 0，
+ * 不呼叫 Math.hypot（Math.hypot(±0, ±0) 本來就是 +0，結果逐位元相同）。
+ * @param {Fx} fx @param {any} L @param {any} p @param {number} dt 秒 @param {number} now
+ * @param {number} [damp] Math.exp(-R.damp * dt)：整幀都一樣，schedule.js 的 update() 算一次傳進來
+ */
+export function react(fx, L, p, dt, now, damp = Math.exp(-fx.R.damp * dt)) {
   const { st, R } = fx;
   const x = p.bx + p.ox;
   const y = p.by + p.oy;
-  let { ax, ay, excite } = actorReaction(fx, L, x, y);
+  const f = actorReaction(fx, L, x, y);
+  let ax = f.ax;
+  let ay = f.ay;
+  let excite = f.excite;
 
-  for (const G of st.gathers) {
+  const gathers = st.gathers;
+  for (let i = 0; i < gathers.length; i++) {
+    const G = gathers[i];
     const gx = G.x - x;
     const gy = G.y - y;
     if (gx > G.R || gx < -G.R || gy > G.R || gy < -G.R) continue;
@@ -350,17 +368,16 @@ export function react(fx, L, p, dt, now) {
   const home = L.home ?? R.home;
   p.vx += (ax - p.ox * home) * dt;
   p.vy += (ay - p.oy * home) * dt;
-  const damp = Math.exp(-R.damp * dt);
   p.vx *= damp;
   p.vy *= damp;
-  const v = Math.hypot(p.vx, p.vy);
+  const v = p.vx === 0 && p.vy === 0 ? 0 : Math.hypot(p.vx, p.vy);
   if (v > R.maxSpeed) {
     p.vx *= R.maxSpeed / v;
     p.vy *= R.maxSpeed / v;
   }
   p.ox += p.vx * dt;
   p.oy += p.vy * dt;
-  const o = Math.hypot(p.ox, p.oy);
+  const o = p.ox === 0 && p.oy === 0 ? 0 : Math.hypot(p.ox, p.oy);
   if (o > R.maxOffset) {
     p.ox *= R.maxOffset / o;
     p.oy *= R.maxOffset / o;
