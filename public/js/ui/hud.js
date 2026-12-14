@@ -40,13 +40,23 @@ export function stackFloatY(floats, x, y, now) {
   return Math.max(top, y - 3 * FLOAT_GAP);
 }
 
+/** @type {(() => void) | null} 目前這一份 HUD 的「收起提示條與橫幅」 */
+let hideMessages = null;
+
+/** 回到標題：遊戲畫面上的提示條（#toast）與橫幅（#banner）收起來，還沒到的收起計時器清掉（title.js 呼叫）。 */
+export function clearHudMessages() {
+  hideMessages?.();
+}
+
 /** @param {Ctx} ctx createGame 的 ctx @returns {HudApi} */
 export function createHud(ctx) {
   const t = ctx.t;
   /** @type {{ x: number, y: number, text: string, at: number, color?: string }[]} */
   const floats = [];
-  let toastTimer = 0;
-  let bannerTimer = 0;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let toastTimer;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let bannerTimer;
   /** @type {{ lang: string, focusId: string, cleared: boolean | undefined, open: boolean, verb: string, sheetOpen: boolean } | null} */
   let dock = null;
 
@@ -126,6 +136,14 @@ export function createHud(ctx) {
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
+
+  hideMessages = () => {
+    clearTimeout(toastTimer);
+    clearTimeout(bannerTimer);
+    toastTimer = bannerTimer = undefined;
+    $('toast').hidden = true;
+    $('banner').hidden = true;
+  };
 
   /** 場景上的浮字（世界座標）。 @param {number} x @param {number} y @param {string} text @param {string} [color] */
   function addFloat(x, y, text, color) {

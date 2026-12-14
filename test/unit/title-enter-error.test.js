@@ -31,6 +31,7 @@ async function setup(onEnter) {
   const doc = fakeDocument();
   vi.stubGlobal('document', doc);
   vi.stubGlobal('addEventListener', vi.fn());
+  vi.stubGlobal('removeEventListener', vi.fn());
   mount(page, doc.body);
   Object.assign(doc, { documentElement: doc.querySelector('html'), querySelectorAll: doc.body.querySelectorAll });
   const i18n = createI18n(dicts, 'zh-TW');

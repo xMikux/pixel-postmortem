@@ -303,6 +303,14 @@ export default defineFeature({
     resetEggState(ctx.featureData(DATA_ID));
   },
 
+  /** 回標題：找到彩蛋的提示收起來，計時器清掉。 */
+  onStop() {
+    clearTimeout(toastTimer);
+    toastTimer = undefined;
+    const node = typeof document !== 'undefined' ? document.getElementById(TOAST_ID) : null;
+    if (node) node.hidden = true;
+  },
+
   /** 進場景（含重播開始、結束）：重新算小蟲的保護時間，記下玩家進場的位置。 @param {Ctx} ctx */
   onEnterScene(ctx) {
     st.enteredAt = null;

@@ -6,6 +6,7 @@ import { $, el } from '../engine/dom.js';
 import { DEFAULT_LANG } from '../engine/i18n.js';
 import { buildInfo } from '../game/build-info.js';
 import { renderFeedbackLink } from '../game/feedback-link.js';
+import { clearHudMessages } from './hud.js';
 import { cleanName, DRAGON_KIND, KINDS, playerKind } from '../game/progress.js';
 
 /**
@@ -247,13 +248,16 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $('btn-about').focus();
   });
   $('btn-settings').addEventListener('click', () => game.ctx?.openSettings?.({ fromTitle: true }));
-  // 標題畫面上打開的面板（設定、成就）：遊戲還沒在跑，input.js 不處理按鍵，Esc 在這裡關
-  addEventListener('keydown', (event) => {
+  // 標題畫面上打開的面板（設定、成就）：遊戲還沒在跑，input.js 不處理按鍵，Esc 在這裡關。
+  // 只在標題畫面掛著：進遊戲後拆掉（遊戲裡的 Esc 由 input.js 處理），回到標題再掛回來。
+  /** @param {KeyboardEvent} event */
+  function onTitleKey(event) {
     const sheet = game.ctx?.sheet;
     if (event.code !== 'Escape' || $('title').hidden || !sheet?.isOpen) return;
     event.preventDefault();
     sheet.dismiss();
-  });
+  }
+  addEventListener('keydown', onTitleKey);
   const entryButtons = /** @type {HTMLButtonElement[]} */ ([$('btn-start'), $('btn-continue')]);
   // #loading 留在可讀區；設定、成就、角色、連結等都跟著進場鎖一起停用。
   const controls = document.querySelectorAll('#title :is(.title-lang, .title-who, .title-actions, #about, .title-credit)');
@@ -266,9 +270,16 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     if (busy) setBusy(true);
     else show(); // 進場出錯，即使已藏起標題也要恢復。
   });
+  /** 進了遊戲：標題畫面的 Esc 監聽與回饋入口的計時、監聽都停掉（回到標題時 show() 再掛回來）。 */
+  function leaveTitle() {
+    if ($('title').hidden === false) return; // 沒真的進去（例如連按兩下的第二下）
+    removeEventListener('keydown', onTitleKey);
+    stopFeedback?.();
+    stopFeedback = undefined;
+  }
   /** 進場出錯：entryGuard 已經把標題與按鈕還原，這裡印出原因、在標題上顯示載入失敗（可以再按一次）。 @param {boolean} fresh */
   function start(fresh) {
-    enter(fresh).catch((error) => {
+    enter(fresh).then(leaveTitle, (error) => {
       console.error(error);
       $('loading').textContent = i18n.t('ui.loadFailed');
     });
@@ -278,6 +289,9 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
 
   /** 從遊戲回到標題。 */
   function show() {
+    clearHudMessages(); // 遊戲畫面上還沒收起的提示條、橫幅不留到下一次進遊戲
+    removeEventListener('keydown', onTitleKey); // 進場出錯時也會叫：先拆再掛，不會掛兩次
+    addEventListener('keydown', onTitleKey);
     $('app').hidden = true;
     $('title').hidden = false;
     setBusy(false);

@@ -344,6 +344,14 @@ function showMeasure(ctx, obj) {
   ctx.sheet.showPanel({ kind: 'defense-measure', title: t(`defense.${m}.short`), nodes, className: 'rv-panel', buttons });
 }
 
+/** @type {ReturnType<typeof setTimeout> | undefined} 防線蓋滿之後 0.3 秒才跳的「準備好了」橫幅 */
+let readyTimer;
+/** 離開房間、回標題：還沒跳的橫幅不跳了。 */
+function cancelReady() {
+  clearTimeout(readyTimer);
+  readyTimer = undefined;
+}
+
 /** 蓋或拆（防線面板的按鈕）。 @param {Ctx} ctx @param {string} m */
 export function toggle(ctx, m) {
   const t = ctx.t;
@@ -356,7 +364,13 @@ export function toggle(ctx, m) {
   const obj = ctx.visible.find((/** @type {SceneObject} */ o) => o.measure === m);
   if (obj && res.result === 'built' && ctx.content.motion) burst(ctx.game.visual, ctx.content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 10, performance.now());
   ctx.showToast(t(res.result === 'built' ? 'defense.builtToast' : 'defense.removedToast', { name, n: res.built.length }));
-  if (res.result === 'built' && res.built.length === data.limit) setTimeout(() => ctx.showBanner(t('defense.ready'), false, 2400), 300);
+  if (res.result === 'built' && res.built.length === data.limit) {
+    cancelReady();
+    readyTimer = setTimeout(() => {
+      readyTimer = undefined;
+      ctx.showBanner(t('defense.ready'), false, 2400);
+    }, 300);
+  }
 }
 
 /** 讓攻擊者再來一次。 @param {Ctx} ctx */
@@ -572,6 +586,12 @@ export default defineFeature({
   onLeaveScene(ctx) {
     run = null;
     ctx.cameraTarget = null;
+    cancelReady();
+  },
+
+  /** 回標題：還沒跳的橫幅不跳了。 */
+  onStop() {
+    cancelReady();
   },
 
   /** 防線：蓋好的標記；牆：進度條；重跑時影子物件先收起來。 @param {Ctx} ctx @param {SceneObject[]} list */

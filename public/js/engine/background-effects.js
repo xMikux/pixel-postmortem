@@ -206,14 +206,19 @@ function prepareMasks(effects, bg, mode, budgetMs) {
   return true;
 }
 
+/** 分批準備的世代：每次換場景加一，舊場景排著的下一批看到世代變了就停。 */
+let soonGeneration = 0;
+
 /**
  * 進房過場時在背景分批準備（每批 SLICE_MS 毫秒，批與批之間讓出主執行緒），到了新場景首幀就不用再讀像素。
  * 特效關閉（`?bgfx=0`、最近一次看到的特效設定是關）時不做。
  * @param {BackgroundEffect[] | undefined} effects @param {BackgroundFrame | null | undefined} bg @param {PrepareMode} mode
  */
 export function prepareBackgroundEffectsSoon(effects, bg, mode) {
+  const mine = ++soonGeneration;
   if (!effects?.length || !bg || disabled || lastSkipped) return;
   const step = () => {
+    if (mine !== soonGeneration) return; // 又換了場景：上一個場景還沒做完的分批工作就不做了
     if (!prepareBackgroundEffects(effects, bg, mode, SLICE_MS)) setTimeout(step, 0);
   };
   setTimeout(step, 0);
