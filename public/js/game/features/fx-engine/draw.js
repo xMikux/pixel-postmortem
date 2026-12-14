@@ -7,6 +7,16 @@ import { TAU, lerp, mod } from './pool.js';
 
 /** @typedef {{ camX: number, camY: number, viewW: number, viewH: number, s: number, u: number }} ParticleView */
 
+/** draw() 每次呼叫重填的鏡頭與倍率（也傳給 drawBursts）；沒有人留著它，所以整個模組共用一個，不每幀配。 @type {ParticleView} */
+const viewPx = { camX: 0, camY: 0, viewW: 0, viewH: 0, s: 1, u: 1 };
+
+/**
+ * 正在畫的那一顆氣氛粒子：drawLayer 每顆重填，particleShape 寫入大小與形狀，drawStroke、drawParticleRects 讀。
+ * 整個模組共用一個，不每顆配物件。
+ */
+const part = { x: 0, y: 0, X: 0, Y: 0, size: 0, alpha: 0, w: 0, h: 0, shape: 'px', glint: false };
+/** @typedef {typeof part} Part */
+
 /** @param {CanvasRenderingContext2D} g @param {any} L @param {ParticleView} view */
 function drawRocket(g, L, { camX, camY, s, u }) {
   const r = L.fw?.rocket;
@@ -52,8 +62,9 @@ function drawGlow(g, L, glow, { camX, camY, viewW, viewH, s }) {
   return draws;
 }
 
-/** @param {any} L @param {any} p @param {number} size @param {number} s @param {number} u */
-function particleShape(L, p, size, s, u) {
+/** 算出這一顆的大小與形狀，寫進 out 的 w、h、shape、glint。 @param {any} L @param {any} p @param {Part} out @param {number} s @param {number} u */
+function particleShape(L, p, out, s, u) {
+  const size = out.size;
   let w = Math.max(1, Math.round(size * s));
   let h = w;
   let shape = L.shape;
@@ -103,13 +114,15 @@ function particleShape(L, p, size, s, u) {
     default:
       break;
   }
-  return { w, h, shape, glint };
+  out.w = w;
+  out.h = h;
+  out.shape = shape;
+  out.glint = glint;
 }
 
-/** @param {CanvasRenderingContext2D} g @param {any} L @param {any} p
- * @param {{ x: number, y: number, X: number, Y: number, size: number, alpha: number }} part
- * @param {ParticleView} view @param {number} worldH */
-function drawStroke(g, L, p, { x, y, X, Y, size, alpha }, { camX, camY, s, u }, worldH) {
+/** @param {CanvasRenderingContext2D} g @param {any} L @param {any} p @param {Part} part @param {ParticleView} view @param {number} worldH */
+function drawStroke(g, L, p, part, { camX, camY, s, u }, worldH) {
+  const { x, y, X, Y, size, alpha } = part;
   let draws = 1;
   g.globalAlpha = alpha;
 
@@ -144,10 +157,10 @@ function drawStroke(g, L, p, { x, y, X, Y, size, alpha }, { camX, camY, s, u }, 
   return draws;
 }
 
-/** @param {CanvasRenderingContext2D} g @param {any} L @param {string} color
- * @param {{ X: number, Y: number, size: number, alpha: number, w: number, h: number, shape: string }} part
+/** @param {CanvasRenderingContext2D} g @param {any} L @param {string} color @param {Part} part
  * @param {number} s @param {number} u @param {number} trail */
-function drawParticleRects(g, L, color, { X, Y, size, alpha, w, h, shape }, s, u, trail) {
+function drawParticleRects(g, L, color, part, s, u, trail) {
+  const { X, Y, size, alpha, w, h, shape } = part;
   let draws = 0;
   if (L.shadow) {
     g.fillStyle = L.shadow;
@@ -169,8 +182,17 @@ function drawParticleRects(g, L, color, { X, Y, size, alpha, w, h, shape }, s, u
   return draws;
 }
 
-/** @param {Fx} fx @param {CanvasRenderingContext2D} g @param {any} L @param {ParticleView} viewPx */
-function drawLayer(fx, g, L, viewPx) {
+/**
+ * 換這一顆的顏色：填色一定換；描邊色只有畫線的層才會用到，其他層不設（g.save／restore 包住整個 draw，不會漏到外面）。
+ * @param {CanvasRenderingContext2D} g @param {string} color @param {boolean} stroked
+ */
+function setColor(g, color, stroked) {
+  g.fillStyle = color;
+  if (stroked) g.strokeStyle = color;
+}
+
+/** @param {Fx} fx @param {CanvasRenderingContext2D} g @param {any} L */
+function drawLayer(fx, g, L) {
   const { st, colors } = fx;
   const lv = st.lv;
   const { camX, camY, viewW, viewH, s, u } = viewPx;
@@ -196,21 +218,24 @@ function drawLayer(fx, g, L, viewPx) {
     if (x + reach < camX || x - reach > camX + viewW || y + reach < camY || y - reach > camY + viewH) continue;
     if (p.color !== last) {
       last = p.color;
-      g.fillStyle = last;
-      g.strokeStyle = last;
+      setColor(g, last, stroked);
     }
-    const X = Math.round((x - camX) * s);
-    const Y = Math.round((y - camY) * s);
+    part.x = x;
+    part.y = y;
+    part.X = Math.round((x - camX) * s);
+    part.Y = Math.round((y - camY) * s);
+    part.size = size;
+    part.alpha = alpha;
     if (stroked) {
-      draws += drawStroke(g, L, p, { x, y, X, Y, size, alpha }, viewPx, st.world.h);
+      draws += drawStroke(g, L, p, part, viewPx, st.world.h);
       continue;
     }
-    const { w, h, shape, glint } = particleShape(L, p, size, s, u);
-    if (glint) {
+    particleShape(L, p, part, s, u);
+    if (part.glint) {
       g.fillStyle = colors.paper;
       last = '';
     }
-    draws += drawParticleRects(g, L, p.color, { X, Y, size, alpha, w, h, shape }, s, u, trail);
+    draws += drawParticleRects(g, L, p.color, part, s, u, trail);
   }
   return draws;
 }
@@ -227,12 +252,22 @@ export function draw(fx, g, pass, view) {
   const { st } = fx;
   const lv = st.lv;
   const { camX, camY, viewW, viewH } = view;
-  st.cam = { x: camX, y: camY, w: viewW, h: viewH };
+  // 鏡頭範圍每次都寫進同一個物件（只有 pool.js 的 inCam 讀，沒有人留著舊的）
+  const cam = st.cam ?? (st.cam = { x: 0, y: 0, w: 0, h: 0 });
+  cam.x = camX;
+  cam.y = camY;
+  cam.w = viewW;
+  cam.h = viewH;
   if (!(lv.ambient > 0) && !st.bursts.length) return 0;
   const s = g.canvas.width / viewW;
   const u = Math.max(1, Math.round(s));
   const over = pass === 'over';
-  const viewPx = { camX, camY, viewW, viewH, s, u };
+  viewPx.camX = camX;
+  viewPx.camY = camY;
+  viewPx.viewW = viewW;
+  viewPx.viewH = viewH;
+  viewPx.s = s;
+  viewPx.u = u;
   let draws = 0;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -244,7 +279,7 @@ export function draw(fx, g, pass, view) {
       draws += drawRocket(g, L, viewPx);
       continue;
     }
-    draws += drawLayer(fx, g, L, viewPx);
+    draws += drawLayer(fx, g, L);
   }
 
   draws += drawBursts(fx, g, st.bursts, over, viewPx);

@@ -151,7 +151,8 @@ describe('特效引擎的特效粒子', () => {
     const all = Object.values(out).flat();
     expect(all).toContainEqual(['=', 'globalCompositeOperation', 'lighter']);
     expect(/** @type {any[]} */ (out['std #1a1c2c'])).toContainEqual(['=', 'fillStyle', '#1a1c2c']);
-    expect(await sha(out)).toBe('c7f8901c2e0a5449c5404a1b53235ebd77a3bdb5d3b3409645cb542671d91274');
+    // 沒有描邊的層不再設 strokeStyle 之後更新（其餘呼叫逐筆相同；13 個場景截圖逐像素相同，fx-hotpath.test.js 比的是畫上去的有效狀態）
+    expect(await sha(out)).toBe('089d7246a13b4950cc9c0eacec6ef67e363cb5780a3600b9526c3060f68a2729');
   });
 });
 
