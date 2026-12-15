@@ -240,10 +240,14 @@ async function skipLights(browser, url, skip) {
     if (skip !== 'reduced') {
       await waitForFestival(page, 'lighting');
       await press();
-      await page.waitForTimeout(300);
-      check((await festivalState(page)).phase === 'lighting' && !(await festivalState(page)).fast, `${skip}：開頭 0.5 秒內的那一下只被吃掉，不跳過`);
+      // 等保護時間過去，同時留意第一下是否提早觸發快轉。
+      await page.waitForFunction((armed) => {
+        const { phase, fast, progress } = globalThis.pixelRpg.state.festival;
+        return phase !== 'lighting' || fast || progress > armed;
+      }, (SKIP_ARM_MS + 100) / LIGHTUP_MS);
+      const early = await festivalState(page);
+      check(early.phase === 'lighting' && !early.fast, `${skip}：開頭 0.5 秒內的那一下只被吃掉，不跳過`);
       check(!(await readSaveData(page)).inspected.includes('plaza/stall-omikuji'), `${skip}：被吃掉的那一下沒有抽籤`);
-      await page.waitForFunction((armed) => globalThis.pixelRpg.state.festival.progress > armed, (SKIP_ARM_MS + 100) / LIGHTUP_MS);
       const pressedAt = await page.evaluate(() => performance.now());
       await press();
       const fast = await festivalState(page);
@@ -353,8 +357,9 @@ async function welcomeMobile(browser, url, outDir) {
   }
 }
 
-export default {
+const finale = {
   name: 'plaza-finale',
+  slow: true,
   async run({ browser, url, outDir }) {
     const save = makeSave({ scene: 'defend', pos: [plazaDoor.x, plazaDoor.y + 20], cards: 'all', inspected: ['lobby/guide', 'defend/__enter'] });
     const { page, context, errors } = await openGame(browser, url, { save });
@@ -430,10 +435,19 @@ export default {
     } finally {
       await context.close();
     }
-    await checkMissing(browser, url, outDir);
-    await touchStone(browser, url, outDir);
-    await blockedMobile(browser, url, outDir);
-    await welcomeMobile(browser, url, outDir);
-    for (const skip of /** @type {const} */ (['pointer', 'keyboard', 'twice', 'reduced'])) await skipLights(browser, url, skip);
   },
 };
+
+export default [
+  finale,
+  ...[
+    ['missing-card', checkMissing],
+    ['touch-stone', touchStone],
+    ['letter-blocked-mobile', blockedMobile],
+    ['welcome-mobile', welcomeMobile],
+  ].map(([name, run]) => ({ name: `plaza-finale-${name}`, run: ({ browser, url, outDir }) => run(browser, url, outDir) })),
+  ...['pointer', 'keyboard', 'twice', 'reduced'].map((skip) => ({
+    name: `plaza-finale-skip-${skip}`,
+    run: ({ browser, url }) => skipLights(browser, url, skip),
+  })),
+];

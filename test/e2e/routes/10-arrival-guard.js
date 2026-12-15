@@ -72,25 +72,20 @@ async function doublePress(browser, url, { reduced, input, gap, outDir, shotName
   }
 }
 
-export default {
-  name: 'arrival-guard',
+export default [true, false].flatMap((reduced) => INPUTS.map((input) => ({
+  name: `arrival-guard-${reduced ? 'reduced' : 'normal'}-${input}`,
+  slow: !reduced,
   /** @param {{ browser: import('playwright-core').Browser, url: string, outDir: string }} env */
   async run({ browser, url, outDir }) {
     /** @type {string[]} */
     const bad = [];
-    let runs = 0;
-    for (const reduced of [true, false]) {
-      for (const input of INPUTS) {
-        for (const gap of GAPS) {
-          const shotName = gap === 400 ? `arrival-${reduced ? 'reduced' : 'normal'}-${input}` : undefined;
-          const r = await doublePress(browser, url, { reduced, input, gap, outDir, shotName });
-          runs++;
-          const tag = `${reduced ? '減少動態' : '一般'} ${input} ${gap}ms`;
-          if (process.env.E2E_VERBOSE) console.log(`    ${tag}：${JSON.stringify(r)}`);
-          if (r.scene !== 'plaza' || r.drew || r.sheet || !r.dialog || !r.welcome || !r.lit) bad.push(`${tag} ${JSON.stringify(r)}`);
-        }
-      }
+    for (const gap of GAPS) {
+      const shotName = gap === 400 ? `arrival-${reduced ? 'reduced' : 'normal'}-${input}` : undefined;
+      const r = await doublePress(browser, url, { reduced, input, gap, outDir, shotName });
+      const tag = `${reduced ? '減少動態' : '一般'} ${input} ${gap}ms`;
+      if (process.env.E2E_VERBOSE) console.log(`    ${tag}：${JSON.stringify(r)}`);
+      if (r.scene !== 'plaza' || r.drew || r.sheet || !r.dialog || !r.welcome || !r.lit) bad.push(`${tag} ${JSON.stringify(r)}`);
     }
-    check(bad.length === 0, `連按兩下下山，${runs} 次裡有 ${bad.length} 次第二下在廣場做了事：\n${bad.join('\n')}`);
+    check(bad.length === 0, `連按兩下下山，${GAPS.length} 次裡有 ${bad.length} 次第二下在廣場做了事：\n${bad.join('\n')}`);
   },
-};
+})));

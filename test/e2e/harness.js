@@ -104,16 +104,21 @@ export async function startServer(script = 'dev') {
 
 /**
  * 開 headless Chrome（靜音）：自己用 `--remote-debugging-port` 開，記下 PID，再用 CDP 連上去。
+ * @param {{ concurrent?: boolean }} [options]
  * @returns {Promise<{ browser: import('playwright-core').Browser, pid: number, stop: () => Promise<void> }>}
  */
-export async function startBrowser() {
+export async function startBrowser({ concurrent = false } = {}) {
   const executablePath = CHROME_CANDIDATES.find((p) => existsSync(p));
   if (!executablePath) throw new Error('找不到 Chrome：設環境變數 E2E_CHROME 指到 Chrome／Chromium 的執行檔');
   const port = await freePort();
   const profile = mkdtempSync(path.join(tmpdir(), 'pixel-postmortem-e2e-'));
+  // 跟 Playwright 啟動 Chromium 時一樣，避免其他 context 開頁面時節流遊戲動畫與計時器。
+  const foreground = concurrent ? [
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+  ] : [];
   const child = spawn(executablePath, [
     '--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-background-networking', 'about:blank',
+    '--no-first-run', '--no-default-browser-check', '--disable-background-networking', ...foreground, 'about:blank',
   ], { detached: true, stdio: 'ignore' });
   const pid = /** @type {number} */ (child.pid);
   let exited = false;
@@ -224,27 +229,32 @@ export async function openGame(browser, baseUrl, opts = {}) {
       : { viewport: { width: 1280, height: 800 }, locale: opts.lang ?? 'zh-TW', serviceWorkers: 'block' }),
     ...opts.context,
   });
-  await blockAnalytics(context);
-  if (styleWatch) await context.addInitScript(styleWatchScript);
-  await opts.setup?.(context);
-  const page = await context.newPage();
-  /** @type {string[]} */
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
-  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) errors.push(`${r.status()} ${r.url()}`); });
-  // 只在第一次載入時寫存檔（之後重新整理要保留遊戲自己存的）
-  await page.addInitScript(({ key, save, keepKey, keep }) => {
-    if (sessionStorage.getItem('e2e-seeded')) return;
-    sessionStorage.setItem('e2e-seeded', '1');
-    if (save) localStorage.setItem(key, JSON.stringify(save)); else localStorage.removeItem(key);
-    if (keep) localStorage.setItem(keepKey, JSON.stringify(keep));
-  }, { key: SAVE_KEY, save: opts.save ?? null, keepKey: KEEP_KEY, keep: opts.keep ?? null });
-  const query = opts.query ? `&${opts.query}` : '';
-  await page.goto(`${baseUrl}${opts.path ?? '/'}?mute=1${query}`, { waitUntil: 'load' });
-  // 開機完成＝標題畫面的按鈕已經填了字（HTML 一開始就有按鈕，但事件還沒接上）
-  await page.waitForFunction(() => document.querySelector('#btn-start')?.textContent?.trim(), null, { timeout: 20_000 });
-  return { page, context, errors };
+  try {
+    await blockAnalytics(context);
+    if (styleWatch) await context.addInitScript(styleWatchScript);
+    await opts.setup?.(context);
+    const page = await context.newPage();
+    /** @type {string[]} */
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
+    page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) errors.push(`${r.status()} ${r.url()}`); });
+    // 只在第一次載入時寫存檔（之後重新整理要保留遊戲自己存的）
+    await page.addInitScript(({ key, save, keepKey, keep }) => {
+      if (sessionStorage.getItem('e2e-seeded')) return;
+      sessionStorage.setItem('e2e-seeded', '1');
+      if (save) localStorage.setItem(key, JSON.stringify(save)); else localStorage.removeItem(key);
+      if (keep) localStorage.setItem(keepKey, JSON.stringify(keep));
+    }, { key: SAVE_KEY, save: opts.save ?? null, keepKey: KEEP_KEY, keep: opts.keep ?? null });
+    const query = opts.query ? `&${opts.query}` : '';
+    await page.goto(`${baseUrl}${opts.path ?? '/'}?mute=1${query}`, { waitUntil: 'load' });
+    // 開機完成＝標題畫面的按鈕已經填了字（HTML 一開始就有按鈕，但事件還沒接上）
+    await page.waitForFunction(() => document.querySelector('#btn-start')?.textContent?.trim(), null, { timeout: 20_000 });
+    return { page, context, errors };
+  } catch (error) {
+    await context.close().catch(() => {});
+    throw error;
+  }
 }
 
 /** 標題畫面按「開始」（新存檔）或「繼續」（有存檔時）。 */

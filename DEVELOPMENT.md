@@ -66,13 +66,15 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 ### 瀏覽器走查
 
 ```sh
-npm run e2e            # 對 public/ 跑全部路線
-npm run e2e -- plaza   # 只跑名字含 plaza 的路線
-npm run e2e -- --dist  # 先建置，再對 dist/ 跑
+npm run e2e                  # 對 public/ 跑全部路線
+npm run e2e -- plaza         # 只跑名字含 plaza 的路線
+npm run e2e -- --dist        # 先建置，再對 dist/ 跑
+npm run e2e -- --jobs 1      # 依檔名順序逐條跑
 ```
 
 - 用本機的 Chrome（headless，`--mute-audio`，網址帶 `?mute=1`）；路徑可以用環境變數 `E2E_CHROME` 指定。伺服器與 Chrome 都由 `test/e2e/harness.js` 自己開、只用記下的 PID 關。
-- 路線放 `test/e2e/routes/NN-名稱.js`，用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
+- 預設依可用的 CPU 核心數並行，最多 4 條。用 `--jobs N` 指定同時跑幾條。每條路線各用自己的瀏覽器 context，共用一個 Chrome。WebKit 冒煙路線用自己的瀏覽器。路線完成時印出結果，最後列出所有失敗的路線。
+- 路線放 `test/e2e/routes/NN-名稱.js`，檔案可匯出一條路線或一組彼此獨立的路線。每條路線用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
 - Simple Analytics 的網域一律攔下，不連到外面；開發者房間的統計看板在正式網站以外不會自己連線（用示範資料），`stats-board` 路線注入讀取函式，再對看板的網址回 `test/fixtures/simple-analytics.json` 或失敗。
 - 每條路線都順便看「要用時才載的樣式表有沒有趕在畫面出現之前載好」（`harness.js` 的 `watchStyles`）：畫面上看得到的元素符合某張還沒載好的樣式表的規則，就當成頁面錯誤。新的面板用到晚載的樣式表卻沒有先等，路線會失敗。
 - 進場景前才載的程式與內容由 `lazy-devroom` 路線看：從大廳開始不下載小房間那一包、存檔停在小房間的冷啟動、那一包很慢（留在原地顯示載入中）、載不到（顯示載入失敗，再試一次就進得去）。它用的網址開發版與發行版不同，路線裡兩種都認。

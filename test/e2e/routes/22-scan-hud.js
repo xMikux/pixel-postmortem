@@ -53,50 +53,49 @@ async function finishScan(page) {
   assert.equal(await map.isVisible(), false);
 }
 
-export default {
-  name: 'scan-hud',
+export default [false, true].map((mobile) => ({
+  name: `scan-hud-${mobile ? 'mobile' : 'desktop'}`,
+  slow: mobile,
   /** @param {{ browser: Browser, url: string }} env */
   async run({ browser, url }) {
-    for (const mobile of [false, true]) {
-      const lang = mobile ? 'zh-TW' : 'en';
-      const cards = allCards().slice(0, 4);
-      const save = makeSave({ scene: 'proddb', pos: [205, 236], cards, inspected: ['proddb/__enter'], lang });
-      const { page, context, errors } = await openGame(browser, url, { mobile, save, lang });
-      try {
-        await enter(page);
-        await skipIntro(page, { touch: mobile });
-        await waitPlayable(page);
-        if (mobile) await page.tap('#act-btn'); else await page.click('#act-btn');
-        await waitState(page, (s) => s.dialog);
-        await advanceDialogue(page);
-        await waitState(page, (s) => s.replay?.kind === 'scan');
-        await nextFrames(page);
-        const map = page.locator('#hud-scan');
-        const toast = page.locator('#toast');
-        assert.equal(await map.isVisible(), mobile);
-        if (mobile) {
-          assert.equal(await map.locator('span').count(), 4);
-          assert.equal(await toast.innerText(), '看腳下，往沒閃紅的地方走。看不到時，看上方的小地圖。');
-          assert.ok(await toast.isVisible());
-          await page.setViewportSize({ width: 1024, height: 500 });
-          await map.waitFor({ state: 'hidden' });
-          await page.setViewportSize({ width: 360, height: 800 });
-          await map.waitFor({ state: 'visible' });
-        } else {
-          assert.doesNotMatch(await toast.textContent() ?? '', /Watch your feet/);
-        }
-        await waitState(page, (s) => s.replay.scans.length);
-        await walkToZone(page, mobile, true);
-        await waitState(page, (s) => s.replay?.status === 'lost');
-        assert.equal(await page.locator('#sheet-body .sheet-note').last().innerText(), mobile
-          ? '已拿到的證據卡都會保留，隨時可以重來。'
-          : 'You keep your evidence cards. Try again anytime.');
-        assert.deepEqual((await gameState(page)).cards, cards);
-        if (mobile) await finishScan(page);
-        noErrors(errors);
-      } finally {
-        await context.close();
+    const lang = mobile ? 'zh-TW' : 'en';
+    const cards = allCards().slice(0, 4);
+    const save = makeSave({ scene: 'proddb', pos: [205, 236], cards, inspected: ['proddb/__enter'], lang });
+    const { page, context, errors } = await openGame(browser, url, { mobile, save, lang });
+    try {
+      await enter(page);
+      await skipIntro(page, { touch: mobile });
+      await waitPlayable(page);
+      if (mobile) await page.tap('#act-btn'); else await page.click('#act-btn');
+      await waitState(page, (s) => s.dialog);
+      await advanceDialogue(page);
+      await waitState(page, (s) => s.replay?.kind === 'scan');
+      await nextFrames(page);
+      const map = page.locator('#hud-scan');
+      const toast = page.locator('#toast');
+      assert.equal(await map.isVisible(), mobile);
+      if (mobile) {
+        assert.equal(await map.locator('span').count(), 4);
+        assert.equal(await toast.innerText(), '看腳下，往沒閃紅的地方走。看不到時，看上方的小地圖。');
+        assert.ok(await toast.isVisible());
+        await page.setViewportSize({ width: 1024, height: 500 });
+        await map.waitFor({ state: 'hidden' });
+        await page.setViewportSize({ width: 360, height: 800 });
+        await map.waitFor({ state: 'visible' });
+      } else {
+        assert.doesNotMatch(await toast.textContent() ?? '', /Watch your feet/);
       }
+      await waitState(page, (s) => s.replay.scans.length);
+      await walkToZone(page, mobile, true);
+      await waitState(page, (s) => s.replay?.status === 'lost');
+      assert.equal(await page.locator('#sheet-body .sheet-note').last().innerText(), mobile
+        ? '已拿到的證據卡都會保留，隨時可以重來。'
+        : 'You keep your evidence cards. Try again anytime.');
+      assert.deepEqual((await gameState(page)).cards, cards);
+      if (mobile) await finishScan(page);
+      noErrors(errors);
+    } finally {
+      await context.close();
     }
   },
-};
+}));
