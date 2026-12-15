@@ -5,7 +5,7 @@
 // 遊戲本體在 game.js（把三層接起來）；目錄、指令與開發流程見 repo 根目錄的 DEVELOPMENT.md。
 import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js';
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
-import { contentFetcher } from './game/content-bundle.js';
+import { contentFetcher, coreFetcher, loadLazyContent, mergeLazyContent } from './game/content-bundle.js';
 import { openSprites } from './engine/sprites.js';
 import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
 import { ensurePixelFont, waitPixelFont } from './engine/render-tags.js';
@@ -14,7 +14,7 @@ import { createGame } from './game.js';
 import { createTitle, TITLE_SPRITES } from './ui/title.js';
 import { createDebugHandle, printGreeting } from './ui/console-note.js';
 import { $ } from './engine/dom.js';
-import features from './game/features/index.js';
+import features, { lazyFeatures } from './game/features/index.js';
 
 const CONTENT_BASE = '/content/';
 
@@ -62,7 +62,8 @@ async function boot() {
   let dicts;
   try {
     // 發行版的內容檔合成一個檔，一次下載；開發版一個一個讀（content-bundle.js）。
-    const fetcher = await contentFetcher(CONTENT_BASE);
+    // 進場景前才載的那幾個檔（開發者的小房間）開機時只拿核心要的欄位，完整的等進房間前再載。
+    const fetcher = coreFetcher(CONTENT_BASE, await contentFetcher(CONTENT_BASE));
     const index = await fetchJson(`${CONTENT_BASE}index.json`, fetcher);
     [content, dicts] = await Promise.all([
       assembleContent(index, CONTENT_BASE, fetcher),
@@ -98,7 +99,14 @@ async function boot() {
   });
 
   const sheet = createSheet(i18n, content);
-  const game = createGame({ content, i18n, sheet, store, features });
+  const game = createGame({
+    content, i18n, sheet, store, features,
+    lazy: {
+      features: lazyFeatures,
+      // 那一包的內容載到就併進 content 與字典（遊戲各處、標題畫面拿的都是同一份）
+      loadContent: async (id) => mergeLazyContent(await loadLazyContent(id, CONTENT_BASE), content, dicts),
+    },
+  });
 
   /** @param {boolean} fresh 從頭開始 */
   async function enterGame(fresh) {
@@ -115,7 +123,8 @@ async function boot() {
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
     // 開場與第一個場景的圖這時才載（標題畫面只載了選角色用的）。畫布上的字要用俐方體量：跟圖一起等，
-    // 字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）
+    // 字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）。
+    // 存檔停在開發者的小房間時，它的程式與內容也在這裡等；沒載到會丟錯，標題畫面顯示載入失敗，再按一次重新載
     const sprites = await spritesPromise;
     await Promise.all([game.ready(sprites, store.get()), waitPixelFont()]);
     $('loading').textContent = '';
@@ -148,7 +157,8 @@ async function boot() {
   // 標題畫面出來、瀏覽器閒下來之後，先載進遊戲要用的圖（存檔所在的場景），按「開始」就不用再等
   const preload = () => {
     if ($('title').hidden) return;
-    void spritesPromise.then((sprites) => { if (!$('title').hidden) return game.ready(sprites, store.get()); });
+    // 先載的東西沒到（存檔那一間的程式或內容）不用在這裡處理：原因已經印過，按「繼續」時會再試
+    void spritesPromise.then((sprites) => { if (!$('title').hidden) return game.ready(sprites, store.get()); }).catch(() => {});
   };
   if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(preload);
   else setTimeout(preload, 750);

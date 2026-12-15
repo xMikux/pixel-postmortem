@@ -6,14 +6,11 @@ import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { bubble, viewport } from './draw.js';
-import { ACH, now, room, S, store, stored } from './state.js';
-import { checkAll, fmtDate, imageUrl, img, kids, openPanel, quoteBlock, roomImage, sourceLine } from './ui.js';
+import { ACH, cratePool, now, room, S, store, stored } from './state.js';
 
-/** 落選名冊的卡池（devroom.json 的 crate.pool 對到 rejects；含房間裡擺著的落選展品 crate.cut）。 @param {Ctx} ctx */
-export function cratePool(ctx) {
-  const byId = new Map(room(ctx).rejects.map((/** @type {any} */ r) => [r.id, r]));
-  return /** @type {any[]} */ ((room(ctx).crate?.pool ?? []).map((/** @type {string} */ id) => byId.get(id)).filter(Boolean));
-}
+// 卡池搬到 state.js（pixelRpg.state 在房間以外也要算木箱的進度），這裡照舊匯出。
+export { cratePool } from './state.js';
+import { checkAll, fmtDate, imageUrl, img, kids, openPanel, quoteBlock, roomImage, sourceLine } from './ui.js';
 
 /** 一張落選卡的詳細內容。 @param {Ctx} ctx @param {any} reject */
 export function rejectDetail(ctx, reject) {

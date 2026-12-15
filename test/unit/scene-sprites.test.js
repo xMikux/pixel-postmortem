@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';
 import { createRegistry } from '../../public/js/game/registry.js';
 import {
-  createTravel, LOADING_NOTE_MS, loadSceneSprites, nextRoom, preloadNextRoom, sceneSprites, SPRITE_WAIT_MS, spritePlan,
+  createTravel, forgetSpritePlans, LOADING_NOTE_MS, loadSceneAssets, loadSceneSprites, nextRoom, preloadDoorScenes, preloadNextRoom, sceneSprites,
+  SPRITE_WAIT_MS, spritePlan,
 } from '../../public/js/game/travel.js';
 import { content, readJson } from '../helpers/content.js';
 
@@ -249,5 +250,216 @@ describe('閒置時預載主線的下一間', () => {
     preloadNextRoom(/** @type {any} */ ({ content, sprites: null, running: true, game: { sceneId: 'lobby' } }));
     vi.advanceTimersByTime(750);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('程式與內容進去前才載的場景（game/scene-chunks.js）：先等那一包，再等圖', () => {
+  /**
+   * 假的 scene-chunks：只有 devroom 是晚載的，load 由測試決定什麼時候、成功或失敗。
+   * @param {{ done?: boolean }} [o]
+   */
+  function fakeChunks({ done = false } = {}) {
+    /** @type {((ok: boolean) => void)[]} */
+    const pending = [];
+    const state = { done, pending, loads: 0 };
+    /** @type {Promise<boolean> | null} */
+    let loading = null;
+    const chunks = /** @type {import('../../public/js/game/scene-chunks.js').SceneChunks} */ ({
+      load(sceneId) {
+        if (sceneId !== 'devroom' || state.done) return null;
+        state.loads += 1;
+        loading ??= new Promise((/** @type {(ok: boolean) => void} */ resolve) => { state.pending.push(resolve); })
+          .then((ok) => { loading = null; if (ok) state.done = true; return ok; });
+        return loading;
+      },
+      waiting: (sceneId) => sceneId === 'devroom' && !state.done,
+      anyWaiting: () => !state.done,
+      loading: () => loading !== null,
+    });
+    /** @param {boolean} ok */
+    const settle = (ok) => { for (const resolve of state.pending.splice(0)) resolve(ok); };
+    return { chunks, state, settle };
+  }
+
+  /** @param {Sprites} sprites @param {string[]} log @param {ReturnType<typeof fakeChunks>['chunks']} chunks */
+  function travelCtx(sprites, log, chunks) {
+    const ctx = /** @type {any} */ ({
+      busy: false, running: true, content, sprites, chunks, visible: [],
+      game: { sceneId: 'plaza', scene: content.scenes.plaza, inspected: new Set(), player: { pos: [0, 0] } },
+      dialog: { open: true, show: () => {} },
+      t: (/** @type {string} */ key) => key,
+      showToast: (/** @type {string} */ text) => log.push(`toast ${text}`),
+      features: createRegistry([{ id: 'walk', transition: async (/** @type {any} */ _c, /** @type {any} */ info) => { log.push('transition'); info.swap(); } }]),
+      setScene: (/** @type {string} */ id) => { log.push(`setScene ${id}`); ctx.game.sceneId = id; ctx.game.scene = content.scenes[id]; },
+      persist: () => {},
+      reduced: () => true,
+    });
+    ctx.features.setContext(ctx);
+    Object.assign(ctx, createTravel(ctx));
+    return ctx;
+  }
+
+  afterEach(() => {
+    forgetSpritePlans();
+  });
+
+  it('那一包還沒到：角色留在原地、還不要圖；到了才要那個場景的圖，圖到了才過場', async () => {
+    const { sprites, calls } = stagedSprites();
+    const { chunks, state, settle } = fakeChunks();
+    /** @type {string[]} */
+    const log = [];
+    const ctx = travelCtx(sprites, log, chunks);
+    const then = vi.fn();
+    const going = ctx.travel('devroom', [320, 290], then);
+    await Promise.resolve();
+    expect(state.loads).toBe(1);
+    expect(ctx.busy).toBe(true);
+    expect(calls).toHaveLength(0); // 要哪些圖寫在那一包的內容裡，到了才算
+    settle(true);
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].names.map(sourceOf)).toContain('rooms/room-devroom.png');
+    expect(log).toEqual([]);
+    expect(ctx.game.sceneId).toBe('plaza');
+    calls[0].finish();
+    await going;
+    expect(log).toEqual(['transition', 'setScene devroom']);
+    expect(ctx.busy).toBe(false);
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it('那一包載不到：不過場、不換場景，放開操作、提示載入失敗；再走一次會重載，載到就進去', async () => {
+    const { sprites } = stagedSprites({ loaded: Object.keys(metas).map(sourceOf) });
+    const { chunks, state, settle } = fakeChunks();
+    /** @type {string[]} */
+    const log = [];
+    const ctx = travelCtx(sprites, log, chunks);
+    const then = vi.fn();
+    const going = ctx.travel('devroom', [320, 290], then);
+    await Promise.resolve();
+    settle(false);
+    await going;
+    expect(log).toEqual(['toast ui.loadFailed']);
+    expect(ctx.game.sceneId).toBe('plaza');
+    expect(ctx.busy).toBe(false);
+    expect(then).not.toHaveBeenCalled();
+    const again = ctx.travel('devroom', [320, 290], then);
+    await Promise.resolve();
+    expect(state.loads).toBe(2);
+    settle(true);
+    await again;
+    expect(log).toEqual(['toast ui.loadFailed', 'transition', 'setScene devroom']);
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it('等得久先顯示載入中；等到 SPRITE_WAIT_MS 還沒到就當作沒載到，留在原地（那一包繼續載，下次就快）', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('document', { getElementById: () => null });
+    const { sprites } = stagedSprites({ loaded: Object.keys(metas).map(sourceOf) });
+    const { chunks, state, settle } = fakeChunks();
+    /** @type {string[]} */
+    const log = [];
+    const ctx = travelCtx(sprites, log, chunks);
+    const going = ctx.travel('devroom', [320, 290]);
+    await vi.advanceTimersByTimeAsync(LOADING_NOTE_MS);
+    expect(log).toEqual(['toast ui.loading']);
+    await vi.advanceTimersByTimeAsync(SPRITE_WAIT_MS);
+    await going;
+    // 等的時候「載入中」會重複顯示（提示條自己會收）；最後換成載入失敗
+    expect(new Set(log.slice(0, -1))).toEqual(new Set(['toast ui.loading']));
+    expect(log.at(-1)).toBe('toast ui.loadFailed');
+    expect(ctx.game.sceneId).toBe('plaza');
+    expect(ctx.busy).toBe(false);
+    // 晚到的那一包照樣收下：下一次不用再等
+    settle(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.done).toBe(true);
+    await ctx.travel('devroom', [320, 290]);
+    expect(log.slice(-2)).toEqual(['transition', 'setScene devroom']);
+  });
+
+  it('已經載好的那一包、不是晚載的場景：跟以前一樣只等圖', async () => {
+    const { sprites, calls } = stagedSprites({ loaded: Object.keys(metas).map(sourceOf) });
+    const { chunks, state } = fakeChunks({ done: true });
+    expect(loadSceneAssets(content, sprites, 'devroom', { chunks })).toBeNull();
+    expect(loadSceneAssets(content, sprites, 'services', { chunks: fakeChunks().chunks })).toBeNull();
+    expect(state.loads).toBe(0);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('loadSceneAssets 的結果：那一包到了是 true（圖沒到齊也算），沒到是 false', async () => {
+    const { sprites, calls } = stagedSprites();
+    const ok = fakeChunks();
+    const waiting = loadSceneAssets(content, sprites, 'devroom', { chunks: ok.chunks });
+    ok.settle(true);
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    calls[0].finish();
+    expect(await waiting).toBe(true);
+    const failed = fakeChunks();
+    const refused = loadSceneAssets(content, sprites, 'devroom', { chunks: failed.chunks });
+    failed.settle(false);
+    expect(await refused).toBe(false);
+    expect(calls).toHaveLength(1); // 沒到就不要圖
+  });
+
+  it('看得到通往那種場景的門：閒下來先載那一包，到了再載它的圖；只排一次，換了場景就不載', async () => {
+    /** @type {(() => void)[]} */
+    const idle = [];
+    vi.stubGlobal('requestIdleCallback', (/** @type {() => void} */ fn) => { idle.push(fn); });
+    const { sprites, calls } = stagedSprites();
+    const { chunks, state, settle } = fakeChunks();
+    const ctx = /** @type {any} */ ({
+      content, sprites, chunks, running: true, game: { sceneId: 'plaza' },
+      visible: [{ id: 'stall' }, { id: 'door-devroom', door: { to: 'devroom' } }, { id: 'door-lobby', door: { to: 'lobby' } }],
+    });
+    preloadDoorScenes(ctx);
+    preloadDoorScenes(ctx); // 物件重算好幾次也只排一次
+    expect(idle).toHaveLength(1);
+    expect(state.loads).toBe(0);
+    idle[0]();
+    expect(state.loads).toBe(1);
+    expect(calls).toHaveLength(0);
+    settle(true);
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].names.map(sourceOf)).toContain('rooms/room-devroom.png');
+    // 都載好了：之後看到門什麼都不做
+    preloadDoorScenes(ctx);
+    expect(idle).toHaveLength(1);
+
+    const later = fakeChunks();
+    const moved = /** @type {any} */ ({ content, sprites, chunks: later.chunks, running: true, game: { sceneId: 'plaza' }, visible: [{ id: 'door-devroom', door: { to: 'devroom' } }] });
+    preloadDoorScenes(moved);
+    moved.game.sceneId = 'lobby';
+    idle[1]();
+    expect(later.state.loads).toBe(0);
+    // 回來再看到門：可以再排
+    moved.game.sceneId = 'plaza';
+    preloadDoorScenes(moved);
+    expect(idle).toHaveLength(3);
+  });
+
+  it('閒置預載時那一包沒載到：不要圖、不報錯，真的要進去時再試', async () => {
+    /** @type {(() => void)[]} */
+    const idle = [];
+    vi.stubGlobal('requestIdleCallback', (/** @type {() => void} */ fn) => { idle.push(fn); });
+    const { sprites, calls } = stagedSprites();
+    const { chunks, state, settle } = fakeChunks();
+    const ctx = /** @type {any} */ ({ content, sprites, chunks, running: true, game: { sceneId: 'plaza' }, visible: [{ id: 'door-devroom', door: { to: 'devroom' } }] });
+    preloadDoorScenes(ctx);
+    idle[0]();
+    settle(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(calls).toHaveLength(0);
+    expect(state.done).toBe(false);
+    expect(chunks.waiting('devroom')).toBe(true);
+  });
+
+  it('沒有晚載的場景（ctx.chunks 沒給）：看到門什麼都不做', () => {
+    /** @type {(() => void)[]} */
+    const idle = [];
+    vi.stubGlobal('requestIdleCallback', (/** @type {() => void} */ fn) => { idle.push(fn); });
+    const { sprites } = stagedSprites();
+    preloadDoorScenes(/** @type {any} */ ({ content, sprites, running: true, game: { sceneId: 'plaza' }, visible: [{ id: 'door-devroom', door: { to: 'devroom' } }] }));
+    expect(idle).toHaveLength(0);
   });
 });

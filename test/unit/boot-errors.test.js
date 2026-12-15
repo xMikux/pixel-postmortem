@@ -22,7 +22,12 @@ vi.mock('../../public/js/engine/render-tags.js', () => ({
   ensurePixelFont: vi.fn(() => fake.font),
   waitPixelFont: vi.fn(() => fake.fontWait),
 }));
-vi.mock('../../public/js/game/content-bundle.js', () => ({ contentFetcher: async () => async () => ({}) }));
+vi.mock('../../public/js/game/content-bundle.js', () => ({
+  contentFetcher: async () => async () => ({}),
+  coreFetcher: (/** @type {string} */ _base, /** @type {unknown} */ fetcher) => fetcher,
+  loadLazyContent: async () => ({}),
+  mergeLazyContent: () => {},
+}));
 vi.mock('../../public/js/game/content.js', () => ({
   fetchJson: async () => ({}),
   assembleContent: async () => ({ start: { scene: 'lobby', at: [0, 0] }, scenes: {} }),
@@ -44,7 +49,7 @@ vi.mock('../../public/js/ui/sheet.js', () => ({ createSheet: () => ({}) }));
 vi.mock('../../public/js/game.js', () => ({ createGame: (/** @type {any} */ opts) => fake.createGame(opts) }));
 vi.mock('../../public/js/ui/title.js', () => ({ TITLE_SPRITES: [], createTitle: (/** @type {any} */ opts) => fake.createTitle(opts) }));
 vi.mock('../../public/js/ui/console-note.js', () => ({ printGreeting: () => {}, createDebugHandle: () => ({}) }));
-vi.mock('../../public/js/game/features/index.js', () => ({ default: [] }));
+vi.mock('../../public/js/game/features/index.js', () => ({ default: [], lazyFeatures: [] }));
 
 /** 很小的假元素：只做 boot 用得到的部分。 */
 class Node {

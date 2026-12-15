@@ -115,6 +115,28 @@ export function createI18n(dicts, lang) {
 }
 
 /**
+ * 把一個檔的字併進 into（就地改）。同一個鍵出現兩次算衝突：後面的蓋過前面的，並記進 conflicts。
+ * sameOk：兩邊一樣的字不算衝突（晚載的字典檔含有開機時已經載過的那幾個字）。
+ * @param {any} into @param {any} from @param {string} path @param {string} ns @param {string[]} conflicts @param {boolean} sameOk
+ */
+function mergeInto(into, from, path, ns, conflicts, sameOk) {
+  for (const [key, raw] of Object.entries(from ?? {})) {
+    const value = typeof raw === 'string' ? decodeText(raw) : raw;
+    const here = path ? `${path}.${key}` : key;
+    const isObj = isObject(value);
+    if (!Object.hasOwn(into, key)) {
+      into[key] = isObj ? mergeInto({}, value, here, ns, conflicts, sameOk) : value;
+    } else if (isObj && into[key] && typeof into[key] === 'object') {
+      mergeInto(into[key], value, here, ns, conflicts, sameOk);
+    } else if (!(sameOk && into[key] === value)) {
+      conflicts.push(`${ns}: ${here}`);
+      into[key] = isObj ? mergeInto({}, value, here, ns, conflicts, sameOk) : value;
+    }
+  }
+  return into;
+}
+
+/**
  * 把同一個語言的幾個命名空間檔深度合併成一本字典（純函式）。
  * 同一個鍵（或同一條路徑一邊是字、一邊是物件）出現兩次算衝突：後面的檔蓋過前面的，並列在 conflicts 裡。
  * @param {{ ns: string, dict: any }[]} parts 照呼叫端指定的檔案順序
@@ -125,29 +147,31 @@ export function mergeDicts(parts) {
   const conflicts = [];
   /** @type {Record<string, any>} */
   const dict = {};
-  /** @param {any} into @param {any} from @param {string} path @param {string} ns */
-  function merge(into, from, path, ns) {
-    for (const [key, raw] of Object.entries(from ?? {})) {
-      const value = typeof raw === 'string' ? decodeText(raw) : raw;
-      const here = path ? `${path}.${key}` : key;
-      const isObj = isObject(value);
-      if (!Object.hasOwn(into, key)) {
-        into[key] = isObj ? merge({}, value, here, ns) : value;
-      } else if (isObj && into[key] && typeof into[key] === 'object') {
-        merge(into[key], value, here, ns);
-      } else {
-        conflicts.push(`${ns}: ${here}`);
-        into[key] = isObj ? merge({}, value, here, ns) : value;
-      }
-    }
-    return into;
-  }
   // `$schema` 與發行版彩蛋 `_note` 都不併進字典。
   for (const { ns, dict: part } of parts) {
     const { $schema, _note, ...keys } = part ?? {};
-    merge(dict, keys, '', ns);
+    mergeInto(dict, keys, '', ns, conflicts, false);
   }
   return { dict, conflicts };
+}
+
+/**
+ * 晚一點才載的字典檔（進某個場景前才載的那一包）併進已經在用的字典：就地改 dict（createI18n 拿的是同一個物件），
+ * 併完讓字典與量字快取一起失效（跟換語言、字型載入同一套 invalidateTextCaches），下一次 t() 就查得到新的字。
+ * 開機時已經載過、內容一樣的字不動；同一個鍵兩邊不一樣算衝突，晚載的蓋過去，列在回傳值裡。
+ * @param {Record<string, any>} dict 某個語言的字典（loadDicts 的結果）
+ * @param {{ ns: string, dict: any }[]} parts
+ * @returns {string[]} 衝突
+ */
+export function extendDict(dict, parts) {
+  /** @type {string[]} */
+  const conflicts = [];
+  for (const { ns, dict: part } of parts) {
+    const { $schema, _note, ...keys } = part ?? {};
+    mergeInto(dict, keys, '', ns, conflicts, true);
+  }
+  invalidateTextCaches();
+  return conflicts;
 }
 
 /**

@@ -2,7 +2,9 @@
 // 換場景（門、地圖）。過場動畫是掛鉤：有功能模組實作 transition 就交給它，沒有就用原本的淡出淡入。
 // 圖是分批載的（engine/sprites.js）：哪個場景要哪些圖在這裡算，進場景前等它們到齊，閒置時先載主線的下一間。
 // 只有某些場景用的樣式表也是進場景前才載（engine/dom.js 的 ensureStylesheets，時機寫在 index.html 的標記上）。
+// 有些場景的程式與內容也是進去前才載（game/scene-chunks.js）：先等它，再等圖與樣式表；它沒載到就不換場景。
 /** @import { Content, Ctx, Sprites } from '../../../types/ctx' */
+/** @import { SceneChunks } from './scene-chunks.js' */
 /** @import { TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
 import { $, ensureStylesheets } from '../engine/dom.js';
@@ -84,7 +86,12 @@ export function spritePlan(content, sprites) {
 }
 
 /** @type {WeakMap<object, ReturnType<typeof spritePlan>>} 一份 sprites 只算一次 */
-const plans = new WeakMap();
+let plans = new WeakMap();
+
+/** 內容變了（晚載的那一包併進 content）：每個場景要哪些圖下次用到時重算。 */
+export function forgetSpritePlans() {
+  plans = new WeakMap();
+}
 
 /**
  * 某個場景要用的圖（鍵）。沒有圖庫、或圖庫不是分批載的（測試用的假圖庫）就是空的。
@@ -115,9 +122,10 @@ function pendingSprites(content, sprites, sceneId) {
  * 等東西載完，最多等 limit 毫秒；等超過 LOADING_NOTE_MS 時呼叫 onSlow。回傳的 Promise 不會 reject。
  * @param {Promise<unknown>} loading
  * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow 回傳的函式在等完時呼叫
- * @returns {Promise<void>}
+ * @param {() => boolean} [entered] 等完時問一次：可以進這個場景嗎（預設可以；圖與樣式表沒到齊照樣進去）
+ * @returns {Promise<boolean>}
  */
-function waitLoading(loading, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
+function waitLoading(loading, { limit = SPRITE_WAIT_MS, onSlow } = {}, entered = () => true) {
   let done = false;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let limitTimer;
@@ -129,13 +137,14 @@ function waitLoading(loading, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
     clearTimeout(noteTimer);
     clearTimeout(limitTimer);
     hideNote?.();
+    return entered();
   };
   return Promise.race([
     loading,
     new Promise((resolve) => { limitTimer = setTimeout(resolve, limit); }),
   ]).then(finish, (error) => {
     console.error(error);
-    finish();
+    return finish();
   });
 }
 
@@ -145,7 +154,7 @@ function waitLoading(loading, { limit = SPRITE_WAIT_MS, onSlow } = {}) {
  * 之後每次被用到（每一幀）隔一段時間會再試，下次進這個場景也會再試。最多等 limit 毫秒。
  * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
  * @param {{ limit?: number, onSlow?: () => (() => void) }} [o] onSlow：等超過 LOADING_NOTE_MS 時呼叫，回傳的函式在等完時呼叫
- * @returns {Promise<void> | null}
+ * @returns {Promise<unknown> | null}
  */
 export function loadSceneSprites(content, sprites, sceneId, o) {
   const loading = pendingSprites(content, sprites, sceneId);
@@ -166,15 +175,28 @@ export function loadSceneStyles(sceneId, extra = []) {
 }
 
 /**
- * 進場景前要等的都在這裡：場景的圖（loadSceneSprites）與面板的樣式表（loadSceneStyles）。
- * 都已經載好就回傳 null，呼叫端不用等。回傳的 Promise 不會 reject，最多等 limit 毫秒。
+ * 進場景前要等的都在這裡：這個場景晚載的程式與內容（chunks，game/scene-chunks.js）、場景的圖（loadSceneSprites）
+ * 與面板的樣式表（loadSceneStyles）。都已經載好就回傳 null，呼叫端不用等。回傳的 Promise 不會 reject，最多等 limit 毫秒。
+ * 結果是「可以進這個場景嗎」：圖或樣式表沒到齊照樣是 true（進去之後再補上）；
+ * 這個場景的程式或內容沒載到、或等到 limit 還沒到，是 false，不能進去（它還在載的話會繼續載，下次再試就快了）。
  * @param {Content} content @param {Sprites | null | undefined} sprites @param {string} sceneId
- * @param {{ styles?: readonly string[], limit?: number, onSlow?: () => (() => void) }} [o] styles：場景以外還要等的樣式時機
- * @returns {Promise<void> | null}
+ * @param {{ styles?: readonly string[], chunks?: SceneChunks | null, limit?: number, onSlow?: () => (() => void) }} [o] styles：場景以外還要等的樣式時機
+ * @returns {Promise<boolean> | null}
  */
-export function loadSceneAssets(content, sprites, sceneId, { styles = [], ...o } = {}) {
-  const loading = [pendingSprites(content, sprites, sceneId), loadSceneStyles(sceneId, styles)].filter(Boolean);
-  return loading.length ? waitLoading(Promise.all(loading), o) : null;
+export function loadSceneAssets(content, sprites, sceneId, { styles = [], chunks, ...o } = {}) {
+  const chunk = chunks?.load(sceneId) ?? null;
+  if (!chunk) {
+    const loading = [pendingSprites(content, sprites, sceneId), loadSceneStyles(sceneId, styles)].filter(Boolean);
+    return loading.length ? waitLoading(Promise.all(loading), o) : null;
+  }
+  // 樣式表不用等內容，跟那一包同時開始載；要哪些圖寫在內容檔裡，所以那一包到了才算得出來、才開始載
+  const styled = loadSceneStyles(sceneId, styles);
+  let loaded = false;
+  const all = chunk.then((ok) => {
+    loaded = ok;
+    return ok ? Promise.all([pendingSprites(content, sprites, sceneId), styled]) : undefined;
+  });
+  return waitLoading(all, o, () => loaded);
 }
 
 /**
@@ -218,6 +240,26 @@ export function prepareArrival(ctx, sceneId) {
   prepareBackgroundEffectsSoon(scene.bgFx, bg, ctx.layout?.whole === false ? 'pulse' : 'whole');
 }
 
+/** 瀏覽器閒下來時做（沒有 requestIdleCallback 就等一下）。 @param {() => void} run */
+function whenIdle(run) {
+  if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(run);
+  else setTimeout(run, 750);
+}
+
+/**
+ * 先載某個場景要用的東西（不等、不顯示載入中）：晚載的程式與內容、圖、樣式表。那一包沒載到就算了，真的要進去時會再試。
+ * @param {Ctx} ctx @param {Sprites} sprites @param {string} sceneId
+ */
+function preloadScene(ctx, sprites, sceneId) {
+  const assets = () => {
+    void sprites.load?.(sceneSprites(ctx.content, sprites, sceneId));
+  };
+  void loadSceneStyles(sceneId, ['travel']);
+  const chunk = ctx.chunks?.load(sceneId) ?? null;
+  if (chunk) void chunk.then((ok) => { if (ok) assets(); });
+  else assets();
+}
+
 /** @type {WeakMap<object, string>} 每個遊戲（ctx）已經排過閒置預載的場景 */
 const preloadFor = new WeakMap();
 
@@ -232,14 +274,39 @@ export function preloadNextRoom(ctx) {
   const next = nextRoom(ctx.content, from);
   if (!next || preloadFor.get(ctx) === from) return;
   preloadFor.set(ctx, from);
-  const run = () => {
+  whenIdle(() => {
     preloadFor.delete(ctx);
     if (ctx.game.sceneId !== from || ctx.sprites !== sprites || !ctx.running) return;
-    void sprites.load(sceneSprites(ctx.content, sprites, next));
-    void loadSceneStyles(next, ['travel']);
-  };
-  if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(run);
-  else setTimeout(run, 750);
+    preloadScene(ctx, sprites, next);
+  });
+}
+
+/** @type {WeakMap<object, Set<string>>} 每個遊戲（ctx）已經排過「看到門就先載」的場景 */
+const doorPreloads = new WeakMap();
+
+/**
+ * 場景裡看得到一扇門，通往程式與內容還沒載的場景（祭典廣場的後台門 → 開發者的小房間）：瀏覽器閒下來時先載，走進去就不用等。
+ * 看得到的物件重算時呼叫（game.js 的 refreshObjects：進場景、門剛露出來）。那種場景都載好之後這裡什麼都不做。
+ * @param {Ctx} ctx
+ */
+export function preloadDoorScenes(ctx) {
+  const chunks = ctx.chunks;
+  if (!chunks?.anyWaiting()) return;
+  for (const obj of ctx.visible) {
+    const to = obj.door?.to;
+    if (!to || !chunks.waiting(to)) continue;
+    let queued = doorPreloads.get(ctx);
+    if (!queued) doorPreloads.set(ctx, queued = new Set());
+    if (queued.has(to)) continue;
+    queued.add(to);
+    const from = ctx.game.sceneId;
+    whenIdle(() => {
+      queued.delete(to);
+      const sprites = ctx.sprites;
+      if (ctx.game.sceneId !== from || !ctx.running || !sprites) return;
+      preloadScene(ctx, sprites, to);
+    });
+  }
 }
 
 /** @param {Ctx} ctx createGame 的 ctx @returns {TravelApi} */
@@ -264,6 +331,7 @@ export function createTravel(ctx) {
   /**
    * 走到另一個場景。過場期間 ctx.busy 為 true（不能走、不能調查）。
    * 哪一步出錯都只印到主控台：一定換過去、放開 busy，回傳的 Promise 不會 reject（呼叫端不用 await 也不用 .catch）。
+   * 唯一不換過去的情形：目的地是進去前才載程式與內容的場景，而且沒載到；這時留在原地、提示載入失敗，then 不會呼叫。
    * @param {string} sceneId @param {[number, number]} pos 抵達點 @param {() => void} [then] 過場完再做
    */
   async function travel(sceneId, pos, then) {
@@ -272,6 +340,8 @@ export function createTravel(ctx) {
     ctx.busy = true;
     const from = game.sceneId;
     let swapped = false;
+    /** 目的地的程式或內容沒載到：不換過去，留在原地 */
+    let stay = false;
     // 只換一次；換的途中出錯也算換過了（不再重試），錯誤印出來，不往外丟，過場的淡入照樣做完
     const swap = () => {
       if (swapped) return;
@@ -286,8 +356,13 @@ export function createTravel(ctx) {
     };
     try {
       // 目的地的圖與樣式表還沒到齊就先等（閒置時通常已經載好）：角色留在原地，等到了才開始過場，不會走進半空的房間
-      const assets = loadSceneAssets(ctx.content, ctx.sprites, sceneId, { styles: ['travel'], onSlow: showLoading });
-      if (assets) await assets;
+      const assets = loadSceneAssets(ctx.content, ctx.sprites, sceneId, { styles: ['travel'], chunks: ctx.chunks, onSlow: showLoading });
+      if (assets && !(await assets)) {
+        // 進去前才載的程式或內容沒到（原因已經印過）：留在原地、說一聲，再走一次門會重新載
+        stay = true;
+        ctx.showToast(ctx.t('ui.loadFailed'));
+        return;
+      }
       prepareArrival(ctx, sceneId);
       /** @type {TransitionInfo} */
       const info = { from, to: sceneId, pos: [...pos], swap };
@@ -296,7 +371,7 @@ export function createTravel(ctx) {
       console.error(error);
       document.getElementById('fade')?.classList.remove('is-on'); // 預設過場在淡出時出錯：別讓畫面停在全黑
     } finally {
-      swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
+      if (!stay) swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
       ctx.busy = false;
     }
     try {

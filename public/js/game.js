@@ -12,9 +12,10 @@ import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
 import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
-import { createTravel, loadSceneAssets, preloadNextRoom } from './game/travel.js';
+import { createTravel, forgetSpritePlans, loadSceneAssets, preloadDoorScenes, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
 import { createRegistry } from './game/registry.js';
+import { createSceneChunks } from './game/scene-chunks.js';
 import { playerName } from './ui/title.js';
 import { textRevision } from './engine/i18n.js';
 
@@ -91,14 +92,24 @@ export function createPlayerLabel(t, lang) {
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
  *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean,
  *     hasStorage?: boolean, stage?: (save: import('./game/save.js').SaveData) => boolean },
- *   features: Feature[] }} opts
+ *   features: Feature[],
+ *   lazy?: { features: readonly import('./game/scene-chunks.js').LazyFeature[], loadContent: (id: string) => Promise<unknown> } }} opts
+ *   lazy：進特定場景前才載的程式（features/index.js 的 lazyFeatures）與載它那一包內容的函式（載到就併進 content 與字典）
  */
-export function createGame({ content, i18n, sheet, store, features: featureList }) {
+export function createGame({ content, i18n, sheet, store, features: featureList, lazy }) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('game'));
   const g2d = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   const world = content.world;
   const t = i18n.t;
   const features = createRegistry(featureList);
+  // 進場景前才載的程式與內容：內容併進來之後「每個場景要哪些圖」要重算；程式到了換掉清單裡的薄殼
+  const chunks = createSceneChunks(lazy?.features ?? [], {
+    loadContent: async (id) => {
+      await lazy?.loadContent(id);
+      forgetSpritePlans();
+    },
+    register: (feature) => features.replace(feature),
+  });
   const playerLabel = createPlayerLabel(t, () => i18n.lang);
   /** @type {number | null} */
   let frameId = null;
@@ -138,7 +149,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
    * 先放 createGame 自己的部分，對話框、hud、actions、panels、travel 下面再併進來，所以這裡用型別轉換。
    */
   const ctx = /** @type {Ctx} */ ({
-    content, i18n, t, sheet, canvas, world, game, features, reduced,
+    content, i18n, t, sheet, canvas, world, game, features, chunks, reduced,
     sprites: /** @type {Sprites | null} */ (null),
     running: false,
     busy: false, // 換場景的過場中
@@ -188,6 +199,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   function refreshObjects() {
     ctx.visible = features.pipe('objects', [...game.scene.objects]);
     game.blocks = blockers({ objects: ctx.visible });
+    preloadDoorScenes(ctx); // 看得到的門通往程式還沒載的場景：閒置時先載
   }
 
   /**
@@ -302,12 +314,16 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
   }
 
   /**
-   * 進遊戲前等開場與第一個場景要用的圖、遊戲畫面的樣式表（其他房間的進場景時才載）。不會 reject，載不到的圖先不畫。
+   * 進遊戲前等開場與第一個場景要用的圖、遊戲畫面的樣式表（其他房間的進場景時才載）。載不到的圖先不畫，不算失敗。
+   * 存檔停在進去前才載程式與內容的場景（開發者的小房間）時也在這裡等；那一包沒載到就 reject（原因已經印過），
+   * 呼叫端不能進遊戲（標題畫面顯示載入失敗，再按一次會重新載）。
    * @param {Sprites | null} loadedSprites @param {import('./game/save.js').SaveData} save
    */
   async function ready(loadedSprites, save) {
     ctx.sprites = loadedSprites;
-    await loadSceneAssets(content, loadedSprites, entryScene(save), { styles: ['game'] });
+    const sceneId = entryScene(save);
+    const entered = await loadSceneAssets(content, loadedSprites, sceneId, { styles: ['game'], chunks });
+    if (entered === false) throw new Error(`scene ${sceneId}: 程式或內容還沒載到`);
   }
 
   /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */
@@ -446,8 +462,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList 
       dialog: ctx.dialog.open,
       sheet: sheet.kind,
       busy: ctx.busy,
-      // 有圖或樣式表正在載（截圖與量測等它變 false 才繼續）
-      loading: Boolean(ctx.sprites?.pending?.()) || (typeof document !== 'undefined' && stylesheetsPending(document)),
+      // 有圖、樣式表，或進場景前才載的程式與內容正在載（截圖與量測等它變 false 才繼續）
+      loading: Boolean(ctx.sprites?.pending?.()) || (typeof document !== 'undefined' && stylesheetsPending(document)) || chunks.loading(),
       floats: ctx.floats.map((f) => f.text),
       inspected: [...game.inspected],
       cards: [...game.cards],

@@ -293,9 +293,6 @@ function resumeAfter(here, i) {
  * @param {{ onError?: (id: string, hook: string, error: unknown) => void }} [opts]
  */
 export function createRegistry(input, opts = {}) {
-  const problems = validateFeatures(input);
-  if (problems.length) throw new Error(`features: ${problems.join('；')}`);
-  const list = sortFeatures(input);
   const onError = opts.onError ?? ((id, hook, error) => console.error(`feature ${id}.${hook}`, error));
   /** @type {Ctx | null} 掛鉤的第一個參數（遊戲的 ctx），createGame 建好之後設定 */
   let ctx = null;
@@ -305,14 +302,34 @@ export function createRegistry(input, opts = {}) {
     return /** @type {any} */ (feature)[name];
   }
 
+  /** @type {Feature[]} 清單（還沒排序；replace 換的是這裡的位置） */
+  let source = [];
+  /** @type {Feature[]} 排好呼叫順序的模組 */
+  let list = [];
   /** @type {Map<string, HookTable>} */
-  const tables = new Map();
-  for (const name of Object.keys(HOOKS)) {
-    const features = list.filter((feature) => typeof hookOf(feature, name) === 'function');
-    const scenes = features.map((feature) => scenesFor(feature, name));
-    const scoped = scenes.some(Boolean);
-    tables.set(name, { features, scenes, scoped, sceneId: scoped ? null : undefined, here: features.map((_, i) => i) });
+  let tables = new Map();
+
+  /**
+   * 檢查、排序、算好每個掛鉤的分派表。有問題就丟錯，原本的清單與分派表不動。
+   * @param {Feature[]} features
+   */
+  function build(features) {
+    const problems = validateFeatures(features);
+    if (problems.length) throw new Error(`features: ${problems.join('；')}`);
+    const sorted = sortFeatures(features);
+    /** @type {Map<string, HookTable>} */
+    const next = new Map();
+    for (const name of Object.keys(HOOKS)) {
+      const having = sorted.filter((feature) => typeof hookOf(feature, name) === 'function');
+      const scenes = having.map((feature) => scenesFor(feature, name));
+      const scoped = scenes.some(Boolean);
+      next.set(name, { features: having, scenes, scoped, sceneId: scoped ? null : undefined, here: having.map((_, i) => i) });
+    }
+    source = features;
+    list = sorted;
+    tables = next;
   }
+  build([...input]);
 
   /** 掛鉤的分派表；名字跟呼叫方式對不上就丟錯。 @param {string} name @param {string} kind @returns {HookTable} */
   function tableOf(name, kind) {
@@ -362,9 +379,23 @@ export function createRegistry(input, opts = {}) {
   }
 
   return {
-    list,
+    /** 排好呼叫順序的模組（replace 之後是新的陣列）。 */
+    get list() { return list; },
     /** @param {Ctx} next */
     setContext(next) { ctx = next; },
+    /**
+     * 晚一點才載的模組到了（features/index.js 的 lazyFeatures）：換掉清單裡同一個 id 的那一個（開機時先放著的薄殼），
+     * 清單位置不變，照宣告重排順序、重算每個掛鉤的分派表。之後的呼叫就用新的；正在跑的那一輪照舊跑完。
+     * 要在用到它的場景開始之前換好（game/scene-chunks.js：換場景前等它）。清單裡沒有這個 id、或換上去之後不合規定就丟錯，什麼都不換。
+     * @param {Feature} feature
+     */
+    replace(feature) {
+      const at = source.findIndex((item) => item.id === feature?.id);
+      if (at < 0) throw new Error(`features: 清單裡沒有 ${feature?.id}，換不上去`);
+      const next = [...source];
+      next[at] = feature;
+      build(next);
+    },
     /** @param {string} id */
     get(id) { return list.find((feature) => feature.id === id) ?? null; },
     /** 有沒有任何模組實作這個掛鉤。 @param {string} name */

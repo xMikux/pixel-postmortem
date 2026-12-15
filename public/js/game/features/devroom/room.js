@@ -1,26 +1,27 @@
 // @ts-check
 // 開發者小房間（從 features/devroom.js 拆出來）：小房間這個場景的功能模組（id devroom），把各檔接到掛鉤上。
 // 祭典廣場的後台門在 door.js（另一個模組）；面板、畫圖、謊言與小龍各在自己的檔（見 features/devroom.js 的說明）。
-/** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../../types/ctx' */
+// 這個模組進小房間前才載（features/index.js 的 lazyFeatures）；載到之前清單裡是 shell.js 的薄殼，載到之後整個換成這個。
+// 房間以外也要做的事（「關於」的捷徑、補發成就、換裝、pixelRpg.state）跟薄殼用同一份函式（shell.js）。
+/** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { defineFeature } from '../../registry.js';
-import { $, stopKeys } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
-import { renderAbout, enterFromTitle } from './about.js';
-import { cratePool, drawCrate, inspectCut, openCrate } from './crate.js';
-import { drawEfina, drawLies, guideTick, lieDefs, spawnEfina, spawnLies, talkEfina, touchLie } from './critters.js';
+import { renderAbout } from './about.js';
+import { drawCrate, inspectCut, openCrate } from './crate.js';
+import { drawEfina, drawLies, guideTick, spawnEfina, spawnLies, talkEfina, touchLie } from './critters.js';
 import { drawFaded, drawNap, drawPre } from './draw.js';
 import { openCorner, openExhibit, openExtra } from './exhibits.js';
 import { openJukebox, stopJukebox } from './jukebox.js';
 import { drawHighlights, propSprite, releaseHighlights } from './highlights.js';
 import { openStats, statsTick, stopStats } from './stats.js';
 import { prepareStatsArt } from './stats-art.js';
-import {
-  ABOUT_BTN, ACH, doorFound, doorState, ENTER_MURMUR_MS, finale, ID, isDragon, now, room, S, stored, WANDER,
-} from './state.js';
+import { aboutShortcut, catchUpUnlocks, roomSnapshot, startOutside, wearDress } from './shell.js';
+import { ACH, ENTER_MURMUR_MS, ID, isDragon, now, room, S, WANDER } from './state.js';
 import { boardMs, drawBoard, resetBoardMs } from './timeline.js';
-import { allFlags, button, checkAll } from './ui.js';
+
+export { catchUpUnlocks } from './shell.js';
 
 /** @type {ReturnType<typeof collectRoomObjects> | undefined} */
 let roomObjects;
@@ -48,17 +49,6 @@ function cachedRoomObjects(ctx) {
 function clearRoomCaches() {
   roomObjects = lieNeighbors = undefined;
   resetBoardMs();
-}
-
-/**
- * 補發小房間的成就：四隻謊言已經吃完（吃飽了）、規則裡的東西都看過（幕後花絮），但當時的對話或面板沒有正常關掉
- * （例如吃完最後一隻、對話還開著就重新整理）。已經解開的 unlock 會略過，不會重複跳提示。
- * @param {Ctx} ctx @param {Iterable<string>} inspected
- */
-export function catchUpUnlocks(ctx, inspected) {
-  if (!room(ctx)) return;
-  if (R.allEaten(lieDefs(ctx), stored(ctx).eaten)) unlock(ctx, ACH.fed);
-  checkAll(ctx, inspected);
 }
 
 function resetRoom() {
@@ -159,16 +149,7 @@ export default defineFeature({
 
   /** 標題「關於」裡加一顆捷徑（謝幕前是停用的「???」，謝幕後可以直接進房間）。測試與截圖可以用 ?seed= 固定亂數。 @param {Ctx} ctx */
   init(ctx) {
-    const seed = Number(new URLSearchParams(globalThis.location?.search ?? '').get('seed'));
-    if (Number.isFinite(seed) && seed > 0) S.rng = R.seededRng(seed);
-    const body = $('about-body');
-    if (body && !$(ABOUT_BTN)) {
-      const btn = button('', () => enterFromTitle(ctx), 'plain-btn dr-about-btn');
-      btn.id = ABOUT_BTN;
-      btn.hidden = true;
-      body.after(btn);
-    }
-    renderAbout(ctx);
+    aboutShortcut(ctx);
   },
 
   /** @param {Ctx} ctx */
@@ -180,13 +161,7 @@ export default defineFeature({
   /** @param {Ctx} ctx */
   onStart(ctx) {
     resetRoom();
-    S.door = null;
-    S.revealAt = -Infinity;
-    S.panel = null;
-    stopKeys(S, true);
-    renderAbout(ctx);
-    // 讀檔、繼續：onStart 時 game.inspected 還是上一局的，看存檔的
-    catchUpUnlocks(ctx, ctx.getSave()?.inspected ?? []);
+    startOutside(ctx);
   },
 
   /** @param {Ctx} ctx */
@@ -322,8 +297,7 @@ export default defineFeature({
    */
   drawOptions(ctx, opts) {
     if (!room(ctx)) return opts;
-    // 小龍換上衣櫃的衣服：不管在哪個場景，走路的角色都是 32 px 的換裝版（站立與走路），只有回衣櫃「換回來」才恢復。
-    if (isDragon(ctx) && !ctx.replaying() && ctx.featureData(ID)?.dressed === true) opts = { ...opts, kind: R.DRESS_KIND };
+    opts = wearDress(ctx, opts);
     if (ctx.game.sceneId !== R.SCENE) return opts;
     const out = { ...opts };
     if (isDragon(ctx) && opts.now - S.enterAt < ENTER_MURMUR_MS && !ctx.replaying()) out.murmur = ctx.t('devroom.dragon.enter');
@@ -359,36 +333,5 @@ export default defineFeature({
     }
   },
 
-  /** @param {Ctx} ctx @param {Snapshot} snap */
-  snapshot(ctx, snap) {
-    if (!room(ctx)) return snap;
-    const data = stored(ctx);
-    const flags = allFlags(ctx);
-    const ids = cratePool(ctx).map((r) => r.id);
-    const crate = R.crateState(data.crate, ids);
-    const at = performance.now();
-    return {
-      ...snap,
-      devroom: {
-        unlocked: finale(ctx) && doorFound(ctx),
-        about: R.aboutButton(finale(ctx)).disabled ? 'hidden' : 'open',
-        guide: S.guideAt !== null,
-        door: doorState(ctx),
-        dragon: isDragon(ctx),
-        panel: S.panel ? { ...S.panel } : null,
-        pre: S.pre?.kind ?? null,
-        crateAnim: S.crate ? { id: S.crate.id, img: S.crate.img, fresh: S.crate.fresh, phase: R.crateTimeline(at - S.crate.at, ctx.reduced()).phase } : null,
-        crate: { seen: crate.seen.length, left: R.crateLeft(crate, ids), total: ids.length },
-        dressed: data.dressed,
-        efina: S.efina ? { x: Math.round(S.efina.x), y: Math.round(S.efina.y), mode: S.efina.mode } : null,
-        segment: S.segment,
-        seen: R.seenCount(ctx.game.inspected, flags),
-        lies: (S.lies ?? []).map((l) => ({ id: l.lie, x: Math.round(l.x), y: Math.round(l.y), taps: l.taps, bubble: Boolean(l.bubble && at < l.bubble.until) })),
-        eaten: data.eaten,
-        drawn: data.drawn.length,
-        spot: data.spot,
-        napping: S.nap.napping,
-      },
-    };
-  },
+  snapshot: roomSnapshot,
 });

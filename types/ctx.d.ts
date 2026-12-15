@@ -9,6 +9,7 @@ import type {
   ActionsApi, DialogBox, DrawView, HudApi, I18n, Layout, PanelsApi, Sheet, Sprites, Translate, TravelApi,
 } from './ui';
 import type { createRegistry } from '../public/js/game/registry.js';
+import type { SceneChunks } from '../public/js/game/scene-chunks.js';
 import type { createMotionState } from '../public/js/engine/motion.js';
 import type { SaveData } from '../public/js/game/save.js';
 
@@ -123,6 +124,8 @@ export interface CtxCore {
   world: WorldConfig;
   game: Game;
   features: Registry;
+  /** 進特定場景前才載的程式與內容（`game/scene-chunks.js`）；測試用的假 ctx 可以沒有 */
+  chunks?: SceneChunks;
   /** 使用者要減少動態效果 */
   reduced(): boolean;
   /** 載好的圖；標題畫面按開始之前是 null */

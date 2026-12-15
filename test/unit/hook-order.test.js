@@ -73,6 +73,26 @@ describe('宣告出來的順序跟改之前一樣', () => {
     }
   });
 
+  it('小房間的模組進房間前才載：載到之前清單裡是薄殼，它有的掛鉤排在同一個位置；換上去之後每個掛鉤都跟快照一樣', () => {
+    // 載到之前：薄殼只有每個場景都要跑的掛鉤，位置跟快照裡的 devroom 一樣
+    const shellHooks = Object.keys(BEFORE).filter((hook) => hookOrder(sorted, hook).includes('devroom'));
+    expect(shellHooks.sort()).toEqual(['drawOptions', 'init', 'onRenderText', 'onStart', 'snapshot']);
+    for (const hook of shellHooks) {
+      const now = hookOrder(sorted, hook).filter((id) => BEFORE[hook].includes(id));
+      expect(now, hook).toEqual(BEFORE[hook].filter((id) => now.includes(id)));
+      expect(now, hook).toContain('devroom');
+    }
+    // 載到之後（registry 的 replace）：快照裡有 devroom 的掛鉤，一個都沒少、順序一樣
+    const reg = createRegistry([...features]);
+    reg.replace(devroom);
+    for (const [hook, before] of Object.entries(BEFORE)) {
+      const now = hookOrder(reg.list, hook).filter((id) => before.includes(id));
+      expect(now, hook).toEqual(before.filter((id) => now.includes(id)));
+      if (before.includes('devroom')) expect(now, hook).toContain('devroom');
+    }
+    expect(reg.list.map((f) => f.id)).toEqual(sorted.map((f) => f.id));
+  });
+
   it('掛載點真的照這個順序呼叫（tick 走一次）', () => {
     const log = [];
     const spies = features.filter((f) => typeof f.tick === 'function').map((f) => vi.spyOn(f, 'tick').mockImplementation(() => { log.push(f.id); }));

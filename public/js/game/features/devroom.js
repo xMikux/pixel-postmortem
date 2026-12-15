@@ -1,6 +1,9 @@
 // @ts-check
 // 功能模組：開發者的小房間（場景 devroom；各部分拆在 features/devroom/ 資料夾）。
 // 這個檔只是入口：預設匯出小房間的模組（id devroom），另外匯出祭典廣場的後台門（door，id devroom-door）。
+// 小房間的程式進房間前才載：features/index.js 的清單不直接 import 這個檔，而是先放 devroom/shell.js 的薄殼，
+// 進小房間前（或存檔就在小房間）用動態 import 載這個檔，再把薄殼換成這裡的模組（lazyFeatures；發行版是另一個帶雜湊的 JS 檔）。
+// 後台門、「關於」的捷徑與薄殼留在主程式（devroom/door.js、about.js、shell.js、state.js）。
 // - 祭典廣場的後台門（objects 掛鉤動態加，不改 plaza.json）：謝幕（成就 finale）之前什麼都沒有；
 //   謝幕之後，左邊那座石燈籠的火光會偶爾晃一下；調查兩座燈籠中間那塊鬆掉的石板，才會露出門（記在 game.inspected 的 devroom/door-found）。
 // - 標題「關於」裡的捷徑（找到門之後才出現）。
@@ -15,10 +18,11 @@
 // 換上的衣服記在 ext.devroom。
 //
 // features/devroom/ 裡的檔：
-// - room.js       小房間的模組：掛鉤接線、snapshot（scenes 只在小房間；換裝的 drawOptions 每個場景都要）
+// - room.js       小房間的模組：掛鉤接線（scenes 只在小房間；換裝的 drawOptions 每個場景都要）
+// - shell.js      留在主程式的薄殼：「關於」的捷徑、補發成就、換裝、snapshot（room.js 用同一份函式）
 // - door.js       祭典廣場的後台門模組：石燈籠、石板、門浮出來、謝幕後的提示（scenes 只在祭典廣場）
-// - state.js      常數、執行中的狀態 S（兩個模組共用，不存檔）、小工具（room、finale、doorState、stored…）
-// - ui.js         面板的 DOM 小工具、openPanel、按鍵、「幕後花絮」檢查、小龍說話
+// - state.js      常數、執行中的狀態 S（幾個模組共用，不存檔）、小工具（room、finale、doorState、stored、viewport、「幕後花絮」檢查…）
+// - ui.js         面板的 DOM 小工具、openPanel、按鍵、小龍說話
 // - pages.js      可以左右翻的圖頁面板、找不同、相框翻面
 // - exhibits.js   調查時開哪個面板；紙簍、水晶球、小龍的角落
 // - timeline.js   告示板：時間軸面板與牆上的圖釘

@@ -1,8 +1,9 @@
 // @ts-check
 // 開發者小房間（features/devroom.js 拆出來的）：常數、執行中的狀態 S（不存檔）、小工具。
-// 小房間的模組（room.js）與祭典廣場的後台門（door.js）共用同一份 S。
+// 小房間的模組（room.js）、開機就在的薄殼（shell.js）與祭典廣場的後台門（door.js）共用同一份 S。
+// 這個檔跟 shell.js、door.js、about.js 留在主程式（房間以外也要用）；其他的檔進房間前才載，所以這裡不能 import 它們。
 /** @import { Ctx } from '../../../../../types/ctx' */
-import { unlockedOf } from '../achievements.js';
+import { unlock, unlockedOf } from '../achievements.js';
 import * as R from '../../devroom.js';
 
 export const ID = 'devroom';
@@ -98,5 +99,36 @@ export const stored = (ctx) => R.cleanRoomData(ctx.featureData(ID));
 /** @param {Ctx} ctx @param {Partial<ReturnType<typeof R.cleanRoomData>>} patch */
 export const store = (ctx, patch) => ctx.setFeatureData(ID, { ...stored(ctx), ...patch });
 export const now = () => performance.now();
+
+/** 小房間的四隻謊言（devroom.json 的 lies.items）。 @param {Ctx} ctx @returns {any[]} */
+export function lieDefs(ctx) {
+  return room(ctx).lies?.items ?? [];
+}
+
+/** 落選名冊的卡池（devroom.json 的 crate.pool 對到 rejects；含房間裡擺著的落選展品 crate.cut）。 @param {Ctx} ctx */
+export function cratePool(ctx) {
+  const byId = new Map(room(ctx).rejects.map((/** @type {any} */ r) => [r.id, r]));
+  return /** @type {any[]} */ ((room(ctx).crate?.pool ?? []).map((/** @type {string} */ id) => byId.get(id)).filter(Boolean));
+}
+
+/**
+ * 「幕後花絮」要看過的東西：devroom.json 成就規則的 flags（10 件展示物件、草稿本、書、藍圖、衣櫃、資料推車、無人機），
+ * 跟成就面板的進度同一份。規則沒寫 flags 時退回展示物件＋其他東西。
+ * @param {Ctx} ctx @returns {string[]}
+ */
+export function allFlags(ctx) {
+  const rule = (room(ctx).achievements ?? []).find((/** @type {any} */ a) => a.id === ACH.all)?.rule;
+  if (Array.isArray(rule?.flags) && rule.flags.length) return rule.flags.filter((/** @type {any} */ f) => typeof f === 'string');
+  return [...room(ctx).exhibits, ...(room(ctx).extras ?? [])].map((/** @type {any} */ e) => e.flag);
+}
+
+/**
+ * 規則裡的東西都看過：解開「幕後花絮」。已經解開的 unlock 會略過，不會再跳提示。
+ * @param {Ctx} ctx @param {Iterable<string>} [inspected] 預設看 game.inspected；剛讀檔、場景還沒進時傳存檔的 inspected
+ */
+export function checkAll(ctx, inspected = ctx.game.inspected) {
+  const flags = allFlags(ctx);
+  if (R.seenAll(inspected, flags)) unlock(ctx, ACH.all);
+}
 
 export { dist } from '../../../engine/geom.js';

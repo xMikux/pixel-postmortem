@@ -7,8 +7,11 @@ import { COLORS } from '../../../engine/palette.js';
 import { unlock, unlockedOf } from '../achievements.js';
 import * as R from '../../devroom.js';
 import { bubble } from './draw.js';
-import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, GUIDE_MS, isDragon, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
+import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, GUIDE_MS, isDragon, lieDefs, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
 import { dragonSay } from './ui.js';
+
+// 四隻謊言的定義搬到 state.js（開始遊戲時補發「吃飽了」在房間以外也要看），這裡照舊匯出。
+export { lieDefs } from './state.js';
 
 // ── 房間裡走來走去的小龍（不是小龍的玩家才看得到） ──
 
@@ -164,11 +167,6 @@ export function guideTick(ctx, at, pos) {
 }
 
 // ── 謊言小生物 ──
-
-/** @param {Ctx} ctx */
-export function lieDefs(ctx) {
-  return room(ctx).lies?.items ?? [];
-}
 
 /** 這次進房間的謊言物件（沒被吃掉的），隨機放在地板上。 @param {Ctx} ctx */
 export function spawnLies(ctx) {
