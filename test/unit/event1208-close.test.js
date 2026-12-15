@@ -1,3 +1,4 @@
+// @ts-check
 // 12/8 紀錄面板：不管怎麼關，看過的分頁都存檔一次、每頁都看過就解開成就一次。
 // 以前存檔與解鎖寫在 showPanel 的 onClose，只有 Esc、✕、按鈕會叫；sheet.close() 直接收掉（回標題、選單的按鈕、
 // 柱子選卡）或被別的面板取代時都會跳過。現在寫在 onRemoved，sheet 保證任何方式離開都只叫一次。
@@ -14,17 +15,17 @@ useFakePage();
 
 const ACH_ID = 'achievements'; // 成就模組在存檔 ext 裡的鍵
 
-/** 掛在 window 上的監聽（event1208 的翻頁鍵盤）：加了幾個、拆了幾個。 */
+/** 掛在 window 上的監聽（event1208 的翻頁鍵盤）：加了幾個、拆了幾個。 @type {Map<string, any[]>} */
 let windowListeners;
 beforeEach(() => {
   windowListeners = new Map();
-  vi.stubGlobal('addEventListener', (type, fn) => {
+  vi.stubGlobal('addEventListener', (/** @type {any} */ type, /** @type {any} */ fn) => {
     const list = windowListeners.get(type) ?? [];
     list.push(fn);
     windowListeners.set(type, list);
   });
-  vi.stubGlobal('removeEventListener', (type, fn) => {
-    windowListeners.set(type, (windowListeners.get(type) ?? []).filter((f) => f !== fn));
+  vi.stubGlobal('removeEventListener', (/** @type {any} */ type, /** @type {any} */ fn) => {
+    windowListeners.set(type, (windowListeners.get(type) ?? []).filter((/** @type {any} */ f) => f !== fn));
   });
   resetToasts();
   add(fakeDoc.body, 'span', 'save-warning'); // panels.js 的存檔提示
@@ -34,21 +35,24 @@ afterEach(() => resetToasts());
 const listenerCount = () => [...windowListeners.values()].reduce((n, list) => n + list.length, 0);
 
 /** 遊戲的 ctx（這個模組與 panels.js 用到的部分）：數 persist 與「解開 record-1208」各發生幾次。 */
+/** @param {{ seen?: string[] }} [options] */
 function gameCtx({ seen = [...PAGES] } = {}) {
   const i18n = zh();
   const sheet = createSheet(i18n, content);
+  /** @type {any} */
   let save = { lang: 'zh-TW', scene: 'plaza', inspected: [], cards: [], ext: { [EVENT_ID]: { seen } } };
   const counts = { persist: 0, unlock: 0 };
+  /** @type {any} */
   const ctx = {
     content, i18n, t: i18n.t, sheet,
     keepStorage: null, // 本機那份不寫（測試不碰 localStorage）
     running: true, busy: false, held: new Set(),
     game: { sceneId: 'plaza', inspected: new Set(), cards: [] },
     dialog: { open: false },
-    features: { pipe: (_name, value) => value },
+    features: { pipe: (/** @type {any} */ _name, /** @type {any} */ value) => value },
     getSave: () => save,
-    featureData: (id) => save.ext?.[id],
-    setFeatureData: (id, value) => {
+    featureData: (/** @type {any} */ id) => save.ext?.[id],
+    setFeatureData: (/** @type {any} */ id, /** @type {any} */ value) => {
       if (id === ACH_ID && value?.[ACHIEVEMENT] && !save.ext?.[ACH_ID]?.[ACHIEVEMENT]) counts.unlock += 1;
       save = { ...save, ext: { ...save.ext, [id]: value } };
     },
@@ -61,9 +65,10 @@ function gameCtx({ seen = [...PAGES] } = {}) {
   return { ctx, sheet, counts };
 }
 
+/** @type {any} */
 const EMA = { id: 'ema', record: EVENT_ID };
 
-/** 找某個 class 的元素（面板內容）。 */
+/** 找某個 class 的元素（面板內容）。 @param {any} node @param {string} cls @returns {any} */
 function find(node, cls) {
   if (String(node.className).split(' ').includes(cls)) return node;
   for (const child of node.children ?? []) {
@@ -74,14 +79,14 @@ function find(node, cls) {
 }
 
 /** 面板開著（看得到第一頁）。 */
-function open(ctx) {
+function open(/** @type {any} */ ctx) {
   expect(feature.onInteract(ctx, EMA)).toBe(true);
   expect(ctx.sheet.kind).toBe(EVENT_ID);
   expect(listenerCount()).toBe(1); // 翻頁鍵盤
 }
 
 /** 關掉後：存檔一次、解鎖一次、鍵盤監聽拆掉、snapshot 說面板沒開。 */
-function expectClosedOnce(ctx, counts) {
+function expectClosedOnce(/** @type {any} */ ctx, /** @type {any} */ counts) {
   expect(counts).toEqual({ persist: 1, unlock: 1 });
   expect(listenerCount()).toBe(0);
   expect(feature.snapshot(ctx, {})[EVENT_ID].open).toBe(false);
@@ -119,7 +124,7 @@ describe('12/8 紀錄面板：每一種關法都存檔、解鎖剛好一次', ()
   it('遊戲迴圈停下時由面板接手 Esc', () => {
     const { ctx, sheet, counts } = gameCtx();
     open(ctx);
-    const [keydown] = windowListeners.get('keydown');
+    const [keydown] = windowListeners.get('keydown') ?? [];
     keydown({ code: 'Escape' });
     expect(sheet.kind).toBe(EVENT_ID);
     ctx.running = false;
@@ -215,12 +220,12 @@ it('鍵盤和橫向滑動翻頁，直向捲動留在原頁，彩蛋可展開再�
   open(ctx);
   const wrap = $('sheet-body').querySelector('.ev1208');
   const page = () => feature.snapshot(ctx, {})[EVENT_ID].page;
-  const key = (code, options = {}) => {
+  const key = (/** @type {any} */ code, options = {}) => {
     const preventDefault = vi.fn();
-    windowListeners.get('keydown')[0]({ code, preventDefault, ...options });
+    windowListeners.get('keydown')?.[0]({ code, preventDefault, ...options });
     return preventDefault;
   };
-  const swipe = (x, y) => {
+  const swipe = (/** @type {any} */ x, /** @type {any} */ y) => {
     wrap.fire('touchstart', { touches: [{ clientX: 200, clientY: 200 }] });
     wrap.fire('touchend', { changedTouches: [{ clientX: x, clientY: y }] });
   };
@@ -259,8 +264,9 @@ describe('小圖沒有網址時不設 src', () => {
     const { ctx } = gameCtx();
     open(ctx);
     find($('sheet-body'), 'ev1208-next').click(); // 第二頁有防線的小圖
+    /** @type {any[]} */
     const icons = [];
-    const walk = (node) => {
+    const walk = (/** @type {any} */ node) => {
       if (String(node.className).split(' ').includes('ev1208-icon')) icons.push(node);
       for (const child of node.children ?? []) walk(child);
     };
@@ -271,7 +277,7 @@ describe('小圖沒有網址時不設 src', () => {
 
   it('有網址就照常設', () => {
     const { ctx } = gameCtx();
-    ctx.sprites = { imageUrl: (name) => `/sprites/${name}.png` };
+    ctx.sprites = { imageUrl: (/** @type {any} */ name) => `/sprites/${name}.png` };
     open(ctx);
     find($('sheet-body'), 'ev1208-next').click();
     expect(find($('sheet-body'), 'ev1208-icon').src).toMatch(/^\/sprites\/def-/);

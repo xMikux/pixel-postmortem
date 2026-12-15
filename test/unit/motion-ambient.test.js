@@ -1,3 +1,4 @@
+// @ts-check
 // 不等長 dt 下，檢查氣氛與角色粒子的畫布狀態、形狀、生命週期與可重現性。
 import { describe, expect, it } from 'vitest';
 import { actorPose, ambientLayers, burst, createMotionState, drawAmbient, drawBurst } from '../../public/js/engine/motion.js';
@@ -207,18 +208,18 @@ describe('備用氣氛粒子', () => {
     for (const [i, frame] of frameStates.entries()) {
       const camera = CAMERAS[i % CAMERAS.length];
       // 已開始畫的粒子會把拖尾與光暈畫完，再檢查預算。
-      const extra = camera.phone ? 0 : Math.max(...ambientLayers(MOTION_CFG, frame.type).map((layer) => (layer.trail ?? 0) + Number(Boolean(layer.glow))));
+      const extra = camera.phone ? 0 : Math.max(...(ambientLayers(MOTION_CFG, frame.type) ?? []).map((layer) => (layer.trail ?? 0) + Number(Boolean(layer.glow))));
       expect(frame.underDraws + frame.overDraws, `frame ${i}`).toBeLessThanOrEqual(camera.budget + extra);
       expect(frame.actorMem.slice(0, 2)).toEqual([frame.pose.face, frame.pose.moving]);
-      expect(frame.remaining.every(([, , , at, life]) => frame.now - at < life)).toBe(true);
+      expect(frame.remaining.every((/** @type {number[]} */ [, , , at, life]) => frame.now - at < life)).toBe(true);
       expect(frame.paints.length).toBeGreaterThanOrEqual(frame.underDraws + frame.overDraws);
     }
-    expect(frameStates[250].spawned.some(([kind]) => kind === 'impact')).toBe(true);
-    expect(frameStates.at(-1).remaining.some(([kind]) => kind === 'impact')).toBe(false);
+    expect(frameStates[250].spawned.some((/** @type {string[]} */ [kind]) => kind === 'impact')).toBe(true);
+    expect(frameStates[frameStates.length - 1].remaining.some((/** @type {string[]} */ [kind]) => kind === 'impact')).toBe(false);
     const paints = frameStates.flatMap(({ paints }) => paints);
     expect(new Set(paints.map(([method]) => method))).toEqual(new Set(['fillRect', 'fill', 'stroke']));
     for (const [method, geometry, color, ...style] of paints) {
-      const nums = method === 'fillRect' ? geometry : geometry.flatMap((part) => part.slice(1));
+      const nums = method === 'fillRect' ? geometry : geometry.flatMap((/** @type {number[]} */ part) => part.slice(1));
       expect(nums.every(Number.isFinite)).toBe(true);
       expect(color).toMatch(/^#[0-9a-f]{3,6}$/i);
       expect(style.at(-1)).toBeGreaterThanOrEqual(0);

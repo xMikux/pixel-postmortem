@@ -1,3 +1,4 @@
+// @ts-check
 // 走路碰撞的回歸記錄：world.js 的熱路徑（segmentClear、stepWithCollision、canStand、moveToward）改寫前先把結果記下來，
 // 改完之後要逐位元相同。每個真的場景、用它自己的擋路範圍，記下：
 // - 點地面走路時每一幀的位置、arrived、stuck（不同的 dt，含 0 與奇怪的值；點的目標含走不到的、物件腳下的、家具後面的），
@@ -5,7 +6,6 @@
 // - 隨機兩點之間 segmentClear 的結果、隨機位置與方向的 stepWithCollision、格子點上的 canStand／inWalk／clampToWalk，
 // - 走到一半擋路範圍換掉（新的陣列）或原地改掉再 clearPathCache 的情況。
 // 數字用 Float64Array 的位元算 SHA-256（-0 與 0 也分得出來），每個場景一個雜湊。
-// 這個檔沒有 `// @ts-check`：新檔要加進 tsconfig.strict.json，不在這次可以改的範圍。
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
@@ -85,7 +85,7 @@ function footCenter(obj) {
 function clickTargets(scene, rng, from) {
   const box = bbox(scene, 40);
   const objs = scene.objects.filter(isInteractable);
-  const solid = scene.objects.filter((o) => blockers({ objects: [o] }).length);
+  const solid = scene.objects.filter((/** @type {any} */ o) => blockers({ objects: [o] }).length);
   /** @type {[number, number][]} */
   const out = [];
   for (let i = 0; i < 4; i++) out.push(floorTarget(randomPoint(rng, box), scene));
@@ -101,7 +101,11 @@ function clickTargets(scene, rng, from) {
   return out;
 }
 
-/** 走路：從 start 依序點每個目標，每幀 moveToward，記位置與 arrived／stuck。 @param {Recorder} rec */
+/**
+ * 走路：從 start 依序點每個目標，每幀 moveToward，記位置與 arrived／stuck。
+ * @param {Recorder} rec @param {any} scene @param {ReturnType<typeof blockers>} blocks
+ * @param {[number, number]} start @param {[number, number][]} targets @param {number} step
+ */
 function recordWalk(rec, scene, blocks, start, targets, step) {
   let pos = /** @type {[number, number]} */ ([start[0], start[1]]);
   for (const target of targets) {
@@ -305,6 +309,7 @@ function recordScene(id) {
 }
 
 /** 改寫 world.js 之前記下的雜湊（commit 6ded616）。 */
+/** @type {Record<string, string>} */
 const EXPECTED = {
   lobby: '126570:92dfef72fae7e8c16f694fe6',
   services: '128775:4b549915cf1d8f6c9bd33c8e',

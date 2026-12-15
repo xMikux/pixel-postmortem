@@ -1,3 +1,4 @@
+// @ts-check
 // 水晶球（製作紀錄面板）：面板載不到時退回「整理中」的卡，之後一定做觸控防護；
 // 退回的卡或觸控防護本身出錯時記到主控台，不留下沒人接的 rejection。
 import { afterEach, describe, expect, it, vi } from 'vitest';

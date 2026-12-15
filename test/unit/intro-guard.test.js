@@ -1,3 +1,4 @@
+// @ts-check
 // 開場出錯時不能留下全螢幕的 #intro 遮罩：建元素、拿畫布、開始音樂、加監聽、移焦點，任何一步丟錯都要拆掉這一層、交還給遊戲。
 // 另有看門狗：tick 沒在跑（分頁藏起來、requestAnimationFrame 停了）時，時間到了照樣收掉。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +46,7 @@ beforeEach(async () => {
       node.getContext = () => {
         if (dom.fail.getContext) throw new Error('getContext boom');
         const { g } = fakeCanvas({ canvas: node, measure: (text) => [...text].length * 7 });
-        g.getImageData = (_x, _y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+        g.getImageData = (/** @type {any} */ _x, /** @type {any} */ _y, /** @type {any} */ w, /** @type {any} */ h) => ({ data: new Uint8ClampedArray(w * h * 4) });
         return g;
       };
     }
@@ -54,13 +55,13 @@ beforeEach(async () => {
   vi.stubGlobal('document', doc);
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal('innerHeight', 800);
-  vi.stubGlobal('requestAnimationFrame', (fn) => { dom.frame = fn; return 1; });
+  vi.stubGlobal('requestAnimationFrame', (/** @type {any} */ fn) => { dom.frame = fn; return 1; });
   vi.stubGlobal('cancelAnimationFrame', () => { dom.frame = null; });
-  vi.stubGlobal('addEventListener', (type, fn) => {
+  vi.stubGlobal('addEventListener', (/** @type {any} */ type, /** @type {any} */ fn) => {
     if (dom.fail.listen) throw new Error('listen boom');
     (dom.listeners[type] ??= []).push(fn);
   });
-  vi.stubGlobal('removeEventListener', (type, fn) => { dom.listeners[type] = (dom.listeners[type] ?? []).filter((f) => f !== fn); });
+  vi.stubGlobal('removeEventListener', (/** @type {any} */ type, /** @type {any} */ fn) => { dom.listeners[type] = (dom.listeners[type] ?? []).filter((f) => f !== fn); });
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   vi.resetModules();
   ({ musicCues } = await import('../../public/js/game/features/music.js'));
@@ -77,7 +78,7 @@ afterEach(() => {
 });
 
 /** 這一層還在 body 上嗎。 */
-const overlay = () => dom.body.children.find((c) => c.dataset.mode);
+const overlay = () => dom.body.children.find((/** @type {any} */ c) => c.dataset.mode);
 const windowListeners = () => Object.fromEntries(Object.entries(dom.listeners).map(([k, v]) => [k, v.length]));
 
 /** 開一場完整版，回傳它的 Promise 有沒有結束（交還給遊戲）。 */

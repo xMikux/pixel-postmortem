@@ -1,3 +1,4 @@
+// @ts-check
 // 拿不到 2D context（getContext 回傳 null，例如記憶體不夠）時不丟錯：那一層不畫，遊戲照常。
 // 背景特效的合成畫布在每一幀的熱路徑上，context 只問一次。
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,8 @@ afterEach(() => {
 });
 
 /** 假 document：每張畫布的 getContext 都回傳 context（可以是 null），記下建了幾張、問了幾次。 */
-function stubCanvases(context) {
+function stubCanvases(/** @type {any} */ context) {
+  /** @type {any[]} */
   const made = [];
   const getContext = vi.fn(() => context);
   vi.stubGlobal('document', {
@@ -25,15 +27,16 @@ function stubCanvases(context) {
 
 /** 記下呼叫的假 2D context（什麼都接受）。 */
 function recordingContext() {
+  /** @type {any[]} */
   const calls = [];
-  return new Proxy({ calls }, {
+  return new Proxy(/** @type {Record<string | symbol, any>} */ ({ calls }), {
     get(target, key) {
       if (key in target) return target[key];
-      if (key === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(255) });
-      if (key === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+      if (key === 'getImageData') return (/** @type {any} */ x, /** @type {any} */ y, /** @type {any} */ w, /** @type {any} */ h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(255) });
+      if (key === 'createImageData') return (/** @type {any} */ w, /** @type {any} */ h) => ({ data: new Uint8ClampedArray(w * h * 4) });
       if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
-      if (key === 'measureText') return (text) => ({ width: text.length * 6 });
-      return (...args) => { calls.push([key, ...args]); };
+      if (key === 'measureText') return (/** @type {any} */ text) => ({ width: text.length * 6 });
+      return (/** @type {any[]} */ ...args) => { calls.push([key, ...args]); };
     },
     set() { return true; },
   });
@@ -42,7 +45,9 @@ function recordingContext() {
 const output = () => /** @type {any} */ (recordingContext());
 
 describe('背景特效的合成畫布', () => {
+  /** @type {any} */
   const pulse = { kind: 'pulse', rect: [0, 0, 16, 1], select: { hue: [0, 360], minSaturation: 0, minValue: 0 }, alpha: 0.12, periodMs: 3200 };
+  /** @type {any} */
   const bg = { img: {}, sx: 0, sy: 0, sw: 16, sh: 1 };
   const frame = { now: 1600, reduced: false, replay: null, view: { whole: true } };
 
@@ -67,6 +72,7 @@ describe('背景特效的合成畫布', () => {
 });
 
 describe('祭典點燈的夜色', () => {
+  /** @type {any} */
   const bg = { img: {}, sx: 0, sy: 0, sw: 640, sh: 360 };
   const lit = { night: 1, waveR: 200, lamps: [1, 1, 1], lift: 0, flash: 0, glow: 1 };
 

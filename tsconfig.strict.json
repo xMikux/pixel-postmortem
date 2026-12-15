@@ -159,6 +159,18 @@
     "test/unit/game-loop-hidden.test.js",
     "test/unit/registry-dispatch.test.js",
     "test/unit/sprites-staged.test.js",
-    "test/unit/scene-sprites.test.js"
+    "test/unit/scene-sprites.test.js",
+    "test/unit/motion-ambient.test.js",
+    "test/unit/fx-hotpath.test.js",
+    "test/unit/load-errors.test.js",
+    "test/unit/save-warnings.test.js",
+    "test/unit/context-guards.test.js",
+    "test/unit/intro-guard.test.js",
+    "test/unit/event1208-close.test.js",
+    "test/unit/festival-night-cache.test.js",
+    "test/unit/music-rerender.test.js",
+    "test/unit/devroom-highlight-cache.test.js",
+    "test/unit/leave-timers.test.js",
+    "test/unit/devroom-stats-clock.test.js"
   ]
 }

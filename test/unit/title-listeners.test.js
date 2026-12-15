@@ -1,3 +1,4 @@
+// @ts-check
 // 標題畫面的監聽只在標題畫面掛著：
 // - 進了遊戲：Esc 關面板的 window 監聽拆掉，回饋入口的到期計時器、visibilitychange 監聽停掉；
 // - 回到標題（show）再掛回來，掛一次就好；來回很多次也不會越積越多；
@@ -13,7 +14,7 @@ import { fakeDocument } from '../helpers/dom-tree.js';
 
 const page = parse(readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8'));
 
-/** 從實際入口頁取出元素與屬性，交給假的 DOM。 */
+/** 從實際入口頁取出元素與屬性，交給假的 DOM。 @param {any} source @param {any} parent */
 function mount(source, parent) {
   for (const node of source.childNodes.filter(defaultTreeAdapter.isElementNode)) {
     const element = document.createElement(node.tagName);
@@ -36,13 +37,13 @@ async function setup(onEnter) {
   const doc = fakeDocument();
   const docListeners = new Set();
   Object.assign(doc, {
-    addEventListener: (_type, fn) => docListeners.add(fn),
-    removeEventListener: (_type, fn) => docListeners.delete(fn),
+    addEventListener: (/** @type {string} */ _type, /** @type {unknown} */ fn) => docListeners.add(fn),
+    removeEventListener: (/** @type {string} */ _type, /** @type {unknown} */ fn) => docListeners.delete(fn),
   });
   vi.stubGlobal('document', doc);
   const keydown = new Set();
-  vi.stubGlobal('addEventListener', (type, fn) => { if (type === 'keydown') keydown.add(fn); });
-  vi.stubGlobal('removeEventListener', (type, fn) => { if (type === 'keydown') keydown.delete(fn); });
+  vi.stubGlobal('addEventListener', (/** @type {string} */ type, /** @type {unknown} */ fn) => { if (type === 'keydown') keydown.add(fn); });
+  vi.stubGlobal('removeEventListener', (/** @type {string} */ type, /** @type {unknown} */ fn) => { if (type === 'keydown') keydown.delete(fn); });
   mount(page, doc.body);
   Object.assign(doc, { documentElement: doc.querySelector('html'), querySelectorAll: doc.body.querySelectorAll });
   const i18n = createI18n(dicts, 'zh-TW');

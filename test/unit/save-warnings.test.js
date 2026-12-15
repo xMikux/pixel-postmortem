@@ -1,7 +1,8 @@
+// @ts-check
 // 存檔讀寫出錯不再靜默：主存檔寫不進去（容量滿）、主存檔讀不懂、本機備份寫不進去，各在主控台警告一次。
 // 回傳值照舊是同步的（寫入當下就知道成敗），不加畫面上的提示（#save-warning 本來就有）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { memoryStorage } from '../helpers/storage.js';
+import { memoryStorage as fakeStorage } from '../helpers/storage.js';
 import { content } from '../helpers/content.js';
 
 /** 每個測試重新載入，警告過的紀錄才會清空。 */
@@ -12,7 +13,10 @@ async function load() {
   return { save, ach };
 }
 
-/** setItem 一律丟 QuotaExceededError 的 storage（讀照常）。 */
+/** 假的 storage 當成 Storage 傳進程式（只用到 getItem／setItem／removeItem）。 @param {Record<string, string>} [initial] */
+const memoryStorage = (initial) => /** @type {Storage} */ (/** @type {unknown} */ (fakeStorage(initial)));
+
+/** setItem 一律丟 QuotaExceededError 的 storage（讀照常）。 @param {Record<string, string>} [initial] */
 function fullStorage(initial = {}) {
   const storage = memoryStorage(initial);
   storage.setItem = () => { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); };

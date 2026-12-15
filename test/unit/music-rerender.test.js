@@ -1,3 +1,4 @@
+// @ts-check
 // 音樂模組在每次換場景（onRenderText）時重填的字：
 // - 「關於」的素材來源：語言與素材清單都沒變就不重畫（以前每換一次場景都整塊重建，含切句子）；
 // - 設定面板的音量段落：面板關掉、段落不在畫面上之後不再更新，也不留著參照。
@@ -7,16 +8,17 @@ import { createMusicFeature } from '../../public/js/game/features/music.js';
 import { content, dicts } from '../helpers/content.js';
 import { fakeDocument } from '../helpers/dom-tree.js';
 
-/** @param {string} lang */
+/** 假的功能 ctx（只放音樂模組用到的欄位）。 @param {string} lang @returns {any} */
 function musicCtx(lang) {
   const i18n = createI18n(dicts, lang);
+  /** @type {Record<string, any>} */
   let ext = {};
   return {
     content, t: i18n.t, i18n,
     game: { cards: [], replay: null, inspected: new Set(), sceneId: 'lobby' },
     sheet: { kind: null },
-    featureData: (id) => ext[id],
-    setFeatureData: (id, value) => { ext = { ...ext, [id]: value }; },
+    featureData: (/** @type {any} */ id) => ext[id],
+    setFeatureData: (/** @type {any} */ id, /** @type {any} */ value) => { ext = { ...ext, [id]: value }; },
     track() {},
   };
 }
@@ -46,7 +48,7 @@ describe('「關於」的素材來源：語言沒變就不重畫', () => {
     expect(before.length).toBeGreaterThan(5);
     feature.onRenderText(ctx);
     feature.onRenderText({ ...ctx });
-    expect(box.children.every((c, i) => c === before[i])).toBe(true);
+    expect(box.children.every((/** @type {any} */ c, /** @type {any} */ i) => c === before[i])).toBe(true);
     expect(box.children).toHaveLength(before.length);
     feature.onRenderText(english);
     expect(box.children[0]).not.toBe(before[0]);
@@ -69,6 +71,7 @@ describe('設定面板關掉之後，不再更新它的音量段落', () => {
   it('開著時跟著換語言；關掉之後不碰舊的那一份；再打開的新那一份照常', () => {
     const { doc, feature, ctx, english } = setup();
     const open = () => {
+      /** @type {any} */
       const panel = { sections: [], footer: [], focus: null };
       feature.settings(ctx, panel);
       doc.body.append(panel.footer[0]); // 面板開著：段落在畫面上

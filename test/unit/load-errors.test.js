@@ -1,17 +1,32 @@
+// @ts-check
 // 載入失敗的記錄：圖與合圖載不到時合成一則警告（不一個檔一則），沒有網址的 <img> 不設 src（空字串會讓瀏覽器再抓一次頁面）。
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadSprites } from '../../public/js/engine/sprites.js';
 
-/** 假的 Image：網址在 broken 裡就 onerror，不然 onload。 */
+/**
+ * 假的 Image：網址在 broken 裡就 onerror，不然 onload。
+ * @param {Set<string>} broken
+ */
 function stubImages(broken) {
+  /** @type {string[]} */
   const requested = [];
   vi.stubGlobal('Image', class {
-    constructor() { this.width = 16; this.height = 16; this.naturalWidth = 16; this.naturalHeight = 16; }
+    constructor() {
+      this.width = 16; this.height = 16; this.naturalWidth = 16; this.naturalHeight = 16;
+      /** @type {string} */
+      this._src = '';
+      /** @type {(() => void) | undefined} */
+      this.onerror = undefined;
+      /** @type {(() => void) | undefined} */
+      this.onload = undefined;
+    }
+    /** @param {string} value */
     set src(value) {
       this._src = value;
       requested.push(value);
       queueMicrotask(() => (broken.has(value) ? this.onerror?.() : this.onload?.()));
     }
+    /** @returns {string} */
     get src() { return this._src; }
   });
   vi.stubGlobal('document', {
@@ -79,6 +94,7 @@ describe('沒有網址的圖不設 src', () => {
 describe('開發者房間的小圖（roomImage）', () => {
   /** 假的 Image：記下每一張，測試自己決定 onload 或 onerror。 */
   function stubRoomImages() {
+    /** @type {any[]} */
     const made = [];
     vi.stubGlobal('Image', class {
       constructor() { this.complete = false; this.naturalWidth = 0; made.push(this); }

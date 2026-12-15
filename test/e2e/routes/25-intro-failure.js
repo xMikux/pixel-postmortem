@@ -1,3 +1,4 @@
+// @ts-check
 // 冒煙路線：開場動畫建到一半出錯（畫布拿不到 context、「跳過」鈕不能移焦點），全螢幕的 #intro 遮罩不能留下，遊戲要能操作。
 import { check, enter, gameState, openGame, waitPlayable, waitState } from '../harness.js';
 
@@ -24,7 +25,7 @@ export default {
   /** @param {{ browser: import('playwright-core').Browser, url: string }} env */
   async run({ browser, url }) {
     for (const [name, inject] of Object.entries(CASES)) {
-      const { page, context, errors } = await openGame(browser, url, { setup: (ctx) => ctx.addInitScript(inject) });
+      const { page, context, errors } = await openGame(browser, url, { setup: async (ctx) => { await ctx.addInitScript(inject); } });
       try {
         await enter(page, { fresh: true });
         await waitPlayable(page);

@@ -1,3 +1,4 @@
+// @ts-check
 // 離開場景、回標題時，還沒跑的計時器不留下來：
 // - 防守房間蓋滿之後 0.3 秒才跳的「準備好了」橫幅；
 // - 彩蛋右上角提示的收起計時器；
@@ -23,23 +24,24 @@ afterEach(() => {
 describe('防守房間：蓋滿之後的「準備好了」橫幅', () => {
   /** 假的 ctx：只放 defense 模組用得到的東西。 */
   function defenseCtx() {
+    /** @type {any[]} */
     const log = [];
     const ctx = baseCtx({ save: { v: 1, ext: {} }, sceneId: 'defend' });
     const { game } = ctx;
-    Object.assign(game, { visual: { particles: [] }, doorOpen: (obj) => doorOpen(content, game.cards, obj.door) });
+    Object.assign(game, { visual: { particles: [] }, doorOpen: (/** @type {any} */ obj) => doorOpen(content, game.cards, obj.door) });
     Object.assign(ctx, {
       keepStorage: null,
       t: spacedKeyText,
       reduced: () => true,
       refreshObjects: () => { ctx.visible = defenseFeature.objects(ctx, [...game.scene.objects]); },
       showToast: () => {},
-      showBanner: (text) => log.push(text),
+      showBanner: (/** @type {any} */ text) => log.push(text),
       markInspected: () => {},
     });
     ctx.refreshObjects();
     return { ctx, log };
   }
-  const fill = (ctx) => {
+  const fill = (/** @type {any} */ ctx) => {
     for (const m of content.defense.measures.slice(0, content.defense.limit)) toggle(ctx, m.id ?? m);
   };
 
@@ -68,7 +70,7 @@ describe('防守房間：蓋滿之後的「準備好了」橫幅', () => {
 describe('彩蛋：右上角提示', () => {
   it('找到彩蛋的提示開著時回標題：收起來、計時器清掉', () => {
     const toast = { hidden: true, textContent: '' };
-    vi.stubGlobal('document', { getElementById: (id) => (id === 'egg-toast' ? toast : null), querySelector: () => null });
+    vi.stubGlobal('document', { getElementById: (/** @type {any} */ id) => (id === 'egg-toast' ? toast : null), querySelector: () => null });
     vi.stubGlobal('performance', { now: () => 1000 });
     const ctx = baseCtx({ save: { ext: {} }, sceneId: 'interlude' });
     ctx.game = { sceneId: 'interlude', scene: content.scenes.interlude, inspected: new Set(), player: { pos: [0, 0] }, visual: { actions: new Map() } };
@@ -76,17 +78,17 @@ describe('彩蛋：右上角提示', () => {
       sheet: { isOpen: false, showPanel: () => {} },
       sprites: null,
       persist: () => true,
-      say: (_lines, _speaker, then) => then?.(),
+      say: (/** @type {any} */ _lines, /** @type {any} */ _speaker, /** @type {any} */ then) => then?.(),
       features: { get: () => null },
       keepStorage: null,
     });
     eggs.onStart(ctx);
     const cat = sceneEggObjects(content, 'interlude').find((o) => o.eggId === 'cat');
-    expect(eggs.onInteract(ctx, cat)).toBe(true);
+    expect(eggs.onInteract(ctx, /** @type {any} */ (cat))).toBe(true);
     expect(toast.hidden).toBe(false);
     const before = vi.getTimerCount();
     expect(before).toBeGreaterThan(0);
-    eggs.onStop(ctx);
+    /** @type {any} */ (eggs).onStop(ctx);
     expect(toast.hidden).toBe(true);
     expect(vi.getTimerCount()).toBe(before - 1);
   });
@@ -96,10 +98,10 @@ describe('HUD：回標題時收起提示條與橫幅', () => {
   useFakePage();
 
   it('提示條、橫幅都開著：clearHudMessages 收起來，計時器清掉；之後照常可以再顯示', () => {
-    add($('app'), 'div', 'toast').hidden = true;
-    add($('app'), 'div', 'banner').hidden = true;
-    vi.stubGlobal('addEventListener', new FakeElement().addEventListener);
-    const hud = createHud(/** @type {any} */ ({ t: (k) => k, canvas: $('game') }));
+    /** @type {any} */ (add($('app'), 'div', 'toast')).hidden = true;
+    /** @type {any} */ (add($('app'), 'div', 'banner')).hidden = true;
+    vi.stubGlobal('addEventListener', /** @type {any} */ (new FakeElement()).addEventListener);
+    const hud = createHud(/** @type {any} */ ({ t: (/** @type {any} */ k) => k, canvas: $('game') }));
     hud.showToast('hi');
     hud.showBanner('ready', false, 2400);
     expect([$('toast').hidden, $('banner').hidden]).toEqual([false, false]);
@@ -117,14 +119,15 @@ describe('HUD：回標題時收起提示條與橫幅', () => {
 describe('背景光效分批準備：換場景時上一個沒做完的不做了', () => {
   /** 會記下讀了多少像素的假畫布。 */
   function canvases() {
+    /** @type {any[]} */
     const reads = [];
     const source = {
       drawImage() {},
-      getImageData: (_x, _y, w, h) => {
+      getImageData: (/** @type {any} */ _x, /** @type {any} */ _y, /** @type {any} */ w, /** @type {any} */ h) => {
         reads.push([w, h]);
         return { data: new Uint8ClampedArray(w * h * 4).fill(200) };
       },
-      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      createImageData: (/** @type {any} */ w, /** @type {any} */ h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
       putImageData() {},
     };
     vi.stubGlobal('document', { createElement: () => ({ getContext: () => source, width: 0, height: 0 }), hidden: false });

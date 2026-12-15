@@ -1,3 +1,4 @@
+// @ts-check
 // 氣氛粒子熱路徑（D 包）的回歸：模擬狀態與畫出來的結果要跟改動前逐位元相同。
 // 雜湊是在改動前（commit 376d564）的程式上記下來的。改了 ambient.js、schedule.js、draw.js 之後，
 // 每一顆粒子的每個欄位（含 -0 與 NaN）、亂數用了幾次、每一筆畫上去的方塊與線段（連同當時的顏色、透明度、混合方式）都要一模一樣。
@@ -61,7 +62,7 @@ const dtAt = (i) => (i % 97 === 13 ? 0 : i % 61 === 7 ? 0.1 : i % 43 === 5 ? 1 /
 function snapshotState(e) {
   const st = e.state;
   return {
-    layers: st.layers.map((L) => ({ parts: L.parts.map((p) => Object.entries(p)), fw: L.fw })),
+    layers: st.layers.map((L) => ({ parts: L.parts.map((/** @type {object} */ p) => Object.entries(p)), fw: L.fw })),
     bursts: st.bursts.map((b) => Object.entries(b)),
     gathers: st.gathers, impulses: st.impulses, rewind: st.rewind, now: st.now,
   };
@@ -79,6 +80,7 @@ function effectCanvas(width) {
   /** @type {typeof state[]} */
   const stack = [];
   /** @type {number[][]} */
+  /** @type {(string | number)[][]} */
   let pathPts = [];
   const methods = {
     save() { stack.push({ ...state }); },
@@ -152,6 +154,7 @@ function scenario(type, level) {
 }
 
 /** 每一種氣氛（少、標準兩級）的狀態與畫面合起來一個雜湊，在改動前的程式上記的。 */
+/** @type {Record<string, string>} */
 const EXPECTED = {
   'bits': '002babe05fa04edc943202253e68154f750e15ecaf191bca2d493ae90d126d13',
   'confetti': '8d957da63a69d4c9af38d9f3cd84075cacfbaf6b2de5fde72518c5f19b5ef8fe',

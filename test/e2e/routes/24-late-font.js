@@ -1,3 +1,4 @@
+// @ts-check
 // 冒煙路線：遊戲字型（Cubic_11-game.woff2）在進場、用系統字量過之後才放行。
 // - 標題畫面不等它：字型還沒到，按鈕就已經有字、可以按。
 // - 進遊戲最多等 2 秒：逾時印一次警告，照樣進場、可以操作。
@@ -12,7 +13,9 @@ export default {
   /** @param {{ browser: import('playwright-core').Browser, url: string }} env */
   async run({ browser, url }) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'zh-TW', reducedMotion: 'reduce' });
-    const { promise: fontHeld, resolve: releaseFont } = Promise.withResolvers();
+    /** @type {() => void} */
+    let releaseFont = () => {};
+    const fontHeld = new Promise((resolve) => { releaseFont = () => resolve(undefined); });
     try {
       await blockAnalytics(context);
       let fontRequested = false;

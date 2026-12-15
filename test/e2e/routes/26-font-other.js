@@ -1,3 +1,4 @@
+// @ts-check
 // 冒煙路線：打開地圖面板（還沒解開的房間前面有 🔒）不會下載 Cubic_11-other.woff2（324 KB）。
 // 🔒、▶、✓ 這類符號兩段字型都沒有，tokens.css 把它們從 Cubic_11-other 的範圍扣掉，直接用系統字。
 import { check, enter, noErrors, openGame, skipIntro, waitPlayable, waitState } from '../harness.js';
