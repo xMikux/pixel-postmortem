@@ -45,7 +45,8 @@ beforeAll(async () => {
   temporary = mkdtempSync(join(tmpdir(), 'pixel-postmortem-build-test-'));
   dist = join(temporary, 'dist');
   await buildSite(dist);
-});
+// 壓縮圖檔會跟同時執行的測試與建置搶 CPU，這個 hook 獨立留較長的時間。
+}, 60_000);
 afterAll(() => {
   if (temporary) rmSync(temporary, { recursive: true, force: true });
 });
