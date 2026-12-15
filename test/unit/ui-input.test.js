@@ -6,9 +6,60 @@ import { bindInput } from '../../public/js/engine/input.js';
 import { createDialogBox } from '../../public/js/ui/dialog.js';
 import { createHud } from '../../public/js/ui/hud.js';
 import joystickSettings from '../../public/js/game/features/joystick-settings.js';
-import { $, fakeDoc, FakeElement, useFakePage } from '../helpers/ui-page.js';
+import { createGame } from '../../public/js/game.js';
+import { createSaveStore, emptySave, SAVE_KEY } from '../../public/js/game/save.js';
+import { createSheet } from '../../public/js/ui/sheet.js';
+import { fakeCanvas } from '../helpers/fake-canvas.js';
+import { memoryStorage } from '../helpers/storage.js';
+import { $, add, fakeDoc, FakeElement, useFakePage, zh } from '../helpers/ui-page.js';
 
 useFakePage();
+
+it('createGame 從存檔開始、畫一幀、用 HUD 開關背包，再回標題', async () => {
+  for (const id of ['scene-name', 'tip', 'hud-tag', 'hud-quit', 'toast', 'banner']) add($('app'), 'span', id);
+  const canvas = $('game');
+  const log = [];
+  canvas.context = fakeCanvas({ canvas, log }).g;
+  const events = new FakeElement();
+  vi.stubGlobal('addEventListener', events.addEventListener);
+  vi.stubGlobal('innerWidth', 1280);
+  vi.stubGlobal('innerHeight', 800);
+  const frames = new Map();
+  let frameId = 0;
+  vi.stubGlobal('requestAnimationFrame', (fn) => { frames.set(++frameId, fn); return frameId; });
+  vi.stubGlobal('cancelAnimationFrame', (id) => frames.delete(id));
+  const save = { ...emptySave('zh-TW'), scene: 'lobby', pos: [320, 308], inspected: ['lobby/__enter'] };
+  const storage = memoryStorage();
+  const i18n = zh();
+  const sheet = createSheet(i18n, content);
+  const onStop = vi.fn();
+  const game = createGame({ content, i18n, sheet, store: createSaveStore(storage, save), features: [{ id: 'probe', onStop }] });
+  game.onMenu = vi.fn();
+  await game.ready(null, save);
+  game.start(null, save);
+  try {
+    expect(game.snapshot()).toMatchObject({ running: true, scene: 'lobby', pos: [320, 308], dialog: false });
+    expect(fakeDoc.activeElement).toBe(canvas);
+    expect(JSON.parse(storage.getItem(SAVE_KEY))).toMatchObject({ scene: 'lobby', pos: [320, 308] });
+    expect(frames.size).toBe(1);
+    const [[id, draw]] = frames;
+    frames.delete(id);
+    draw(performance.now() + 16);
+    expect(log.some(([method]) => method === 'fillRect')).toBe(true);
+    expect(frames.size).toBe(1);
+    $('bag-btn').click();
+    expect(game.snapshot().sheet).toBe('bag');
+    expect($('sheet-title').textContent).toBe(i18n.t('ui.bag'));
+    events.emit('keydown', { code: 'Escape' });
+    expect(sheet.isOpen).toBe(false);
+  } finally {
+    game.ctx.quitToMenu();
+  }
+  expect(game.snapshot().running).toBe(false);
+  expect(frames.size).toBe(0);
+  expect(onStop).toHaveBeenCalledOnce();
+  expect(game.onMenu).toHaveBeenCalledOnce();
+});
 
 function mobileInput(lang = 'zh-TW') {
   const i18n = createI18n(dicts, lang);

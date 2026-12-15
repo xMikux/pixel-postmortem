@@ -95,8 +95,8 @@ describe('自製音檔與設定', () => {
     await engine.play('clear');
     await flush();
     expect(fake.log.fetched).toContain(originals('jingle-clear')[1]);
-    // 背景（第 3 個 gain：music、sfx、background、hold）被壓低
-    const background = ctx.gains[2];
+    // 經過背景音樂匯流排的曲子被壓低。
+    const background = ctx.buses.background;
     expect(background.gain.value).toBe(0.3);
     fake.log.started.at(-1).source.onended();
     expect(background.gain.value).toBe(1);
@@ -139,7 +139,7 @@ describe('播放器的片段（engine.cue／hold／release）', () => {
     const start = fake.log.started.at(-1);
     expect(start.loop).toBe(false);
     expect(start.offset).toBe(0.3);
-    const musicBus = fake.log.contexts[0].gains[0];
+    const musicBus = fake.log.contexts[0].buses.music;
     const gain = start.source.to[0];
     expect(gain.to[0]).toBe(musicBus);
     handle.stop(240);
@@ -178,7 +178,7 @@ describe('播放器的片段（engine.cue／hold／release）', () => {
     engine.unlock();
     engine.select('oboro');
     await flush();
-    const holdBus = fake.log.contexts[0].gains[3];
+    const holdBus = fake.log.contexts[0].buses.hold;
     engine.hold('travelmap', 300);
     expect(holdBus.gain.calls.at(-1)).toEqual(['ramp', 0]);
     engine.select('stageSelect');
@@ -333,7 +333,7 @@ describe('過場音樂（features/travelmap.js 的 createTravelMusic）', () => 
     }
     await flush();
     expect(fake.log.fetched.filter((f) => f.includes('travel-'))).toEqual([]);
-    const holdBus = fake.log.contexts[0].gains[3];
+    const holdBus = fake.log.contexts[0].buses.hold;
     expect(holdBus.gain.calls).toEqual([]);
   });
 });

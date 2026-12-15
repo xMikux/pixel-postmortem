@@ -1,6 +1,4 @@
 // 測試用：一段固定的單人動作腳本（走路、停下、待機、各種互動動作），逐幀記下 actorPose 的姿勢與小粒子。
-// pose(visual, m, step) 由呼叫端接到 actorPose；同一段腳本給新舊寫法跑，結果要一模一樣。
-import { createHash } from 'node:crypto';
 import { createMotionState } from '../../public/js/engine/motion.js';
 
 export const SPEED = 60;
@@ -34,7 +32,7 @@ function stepAt(i) {
   return { now, pos: /** @type {[number, number]} */ ([x, y]), moving, heading, act, object };
 }
 
-/** 跑完整段（450 幀，含 9 秒以上的待機），回傳每幀結果的 sha256 與幾個抽樣幀。 */
+/** 跑完整段（450 幀，含 9 秒以上的待機），回傳每幀的姿勢與粒子。 */
 export function runMotionScript(pose, m, reduced) {
   const visual = createMotionState();
   const frames = [];
@@ -48,6 +46,5 @@ export function runMotionScript(pose, m, reduced) {
     const p = { moving, face, offsetX, offsetY, lift, sx, sy, alpha, bubble, bubbleAge };
     frames.push({ i, p, particles: visual.particles.map((q) => [q.kind, q.x, q.y, q.at, q.lifetime, q.dx, q.dy]) });
   }
-  const hash = createHash('sha256').update(JSON.stringify(frames)).digest('hex');
-  return { hash, frames };
+  return frames;
 }

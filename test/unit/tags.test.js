@@ -1,8 +1,5 @@
 // 字牌（engine/render.js 的 measureTag、tagBox、paintTag、drawChip）：根因的台座編號、「可以避免」，
 // 防守的「已蓋」、牆的磚數牌，以及核心的標籤，共用同一份字型與量法，各自的定位照舊。
-// 固定的輸入（中英文、桌機 2 倍、手機、小數倍率、鏡頭貼左右邊）給假的畫布畫，以雜湊固定繪製呼叫
-// （防守的字牌在物件整個出了畫面時不畫，手機那兩組因此少了幾塊）。
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import causes from '../../public/js/game/features/causes.js';
@@ -10,9 +7,7 @@ import defense from '../../public/js/game/features/defense.js';
 import { drawChip, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from '../../public/js/engine/render.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
-import { canvasLog } from '../helpers/canvas-log.js';
-
-const sha = (/** @type {unknown} */ value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+import { canvasLog } from '../helpers/fake-canvas.js';
 
 describe('字牌', () => {
   it('載入遊戲字型、補載其他字和切換語言後，重查字典並重新量同一段字', async () => {
@@ -142,19 +137,23 @@ describe('字牌', () => {
     ]);
   });
 
-  it('核心標籤（tagBox＋paintTag）畫出來跟原本一樣', () => {
+  it('核心標籤的底框與文字置中，接受預設和自訂配色', () => {
     const { g, log } = canvasLog(800);
     for (const s of [1, 1.5, 2, 2.37, 3]) for (const text of ['門', 'Door', '可以避免的錯誤', '']) for (const cx of [10.3, 200.5, 333.7]) {
       const box = tagBox(g, text, cx, 50.6, Math.max(8, Math.round(7 * s)), s);
-      log.push(['box', box]);
+      log.length = 0;
       paintTag(g, text, box, s > 2 ? { bg: '#111', fg: '#eee' } : undefined);
+      expect(box.y).toBe(51);
+      expect(Math.abs(box.x + box.w / 2 - cx)).toBeLessThanOrEqual(0.5);
+      expect(log).toContainEqual(['fillRect', box.x, box.y, box.w, box.h]);
+      expect(log).toContainEqual(['fillText', text, Math.round(box.x + box.w / 2), Math.round(box.y + box.h / 2)]);
+      expect(g.textAlign).toBe('center');
+      expect(g.textBaseline).toBe('middle');
+      if (s > 2) expect(log).toContainEqual(['=', 'fillStyle', '#111']);
     }
-    expect(sha(log)).toBe('8d690d241f69c6ceb677de516eb85ec8db9437739bb001526bd19576a1fce9cf');
   });
 
-  it('根因與防守的字牌（含牆的磚數牌、手機貼邊）畫出來跟原本一樣', () => {
-    /** @type {Record<string, unknown>} */
-    const out = {};
+  it('根因台座的號碼與提示、防守字牌貼邊時裁切與夾住', () => {
     for (const lang of ['zh-TW', 'en']) {
       const { t } = createI18n(dicts, lang);
       for (const [w, viewW, camX] of [[1280, 640, 0], [390, 195, 0], [390, 195, 445], [999, 640, 3.3], [1500, 640, -7]]) {
@@ -171,11 +170,20 @@ describe('字牌', () => {
           { id: 'w3', unfinished: true, x: 300, y: 240, hp: 0, maxHp: 7 },
         ];
         defense.draw?.(/** @type {any} */ ({ visible: walls, t }), b.g, view);
-        out[`${lang} ${w}`] = { causes: a.log, defense: b.log };
+        const texts = (/** @type {any[][]} */ log) => log.filter(([method]) => method === 'fillText').map(([, text]) => text);
+        expect(texts(a.log).filter((text) => /^\d$/.test(text))).toEqual(['1', '2', '3', '4', '5']);
+        expect(texts(a.log)).toContain(t('causes.avoidTag'));
+        expect(a.log.filter(([method]) => method === 'ellipse')).toHaveLength(3);
+        const supports = w === 390 ? (camX === 0 ? [0, 2] : [1, 3]) : [0, 1, 2, 3, 4];
+        const tag = t('defense.builtTag');
+        const all = [tag, tag, ...walls.slice(2).map(({ hp, maxHp }) => t('defense.wall.progress', { n: hp, total: maxHp }))];
+        expect(texts(b.log)).toEqual(supports.map((i) => all[i]));
+        for (const [, , x] of b.log.filter(([method]) => method === 'fillText')) {
+          expect(x).toBeGreaterThan(0);
+          expect(x).toBeLessThan(w);
+        }
       }
     }
-    // 防守只設一次字型。手機的兩組（390 寬、鏡頭在 0 與 445）仍略過整個在畫面外的字牌。
-    expect(sha(out)).toBe('6c3031dde407989f48dfafe1a86d99c02159bfe95d7afb8ed97b498b6cd3a3cb');
   });
 
   it('根因與防守沿用引擎的字牌量法', () => {

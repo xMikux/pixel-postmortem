@@ -2,7 +2,7 @@
 // 測試用的假 2D context：沒列出的方法都當成空函式，屬性照設照讀。
 // 記下每個 fillText 的字、位置、當下的 globalAlpha 與順序；save／restore 只保存 globalAlpha。
 // 要數畫了幾次就用 count 列出方法名稱，次數放在 g.calls。
-// 跟 canvas-log.js 不同：那邊記下所有呼叫來比對新舊寫法，這裡只留斷言常用的字與次數。
+// 要查單一繪圖呼叫的參數時，可以另外傳入 log。
 
 /**
  * @typedef {{ text: string, x: number, y: number, alpha: number, order: number }} DrawnText
@@ -13,9 +13,11 @@
  *   width?: number, height?: number, font?: string,
  *   measure?: (text: string, font: string) => number,
  *   count?: string[],
+ *   log?: any[][],
+ *   canvas?: { width: number, height: number },
  * }} [o] measure 量字寬（預設每個字 10 px）；font 是一開始的字型
  */
-export function fakeCanvas({ width = 1280, height = 720, font = '10px sans-serif', measure = (text) => text.length * 10, count = [] } = {}) {
+export function fakeCanvas({ width = 1280, height = 720, font = '10px sans-serif', measure = (text) => text.length * 10, count = [], log, canvas = { width, height } } = {}) {
   /** @type {DrawnText[]} */
   const texts = [];
   const state = { globalAlpha: 1, calls: 0 };
@@ -25,7 +27,7 @@ export function fakeCanvas({ width = 1280, height = 720, font = '10px sans-serif
   const counted = new Set(count);
   /** @type {Record<string | symbol, any>} */
   const target = {
-    canvas: { width, height },
+    canvas,
     font,
     save() { stack.push(state.globalAlpha); },
     restore() { state.globalAlpha = stack.pop() ?? 1; },
@@ -41,20 +43,33 @@ export function fakeCanvas({ width = 1280, height = 720, font = '10px sans-serif
       if (key === 'globalAlpha') return state.globalAlpha;
       if (key === 'calls') return state.calls;
       const counts = typeof key === 'string' && counted.has(key);
-      if (key in obj) {
-        const value = obj[key];
-        if (!counts || typeof value !== 'function') return value;
-        return (/** @type {any[]} */ ...args) => { state.calls += 1; return value(...args); };
-      }
-      return counts ? () => { state.calls += 1; } : () => {};
+      const value = obj[key] ?? (() => {});
+      const records = log && key !== 'measureText';
+      if ((!counts && !records) || typeof value !== 'function') return value;
+      return (/** @type {any[]} */ ...args) => {
+        if (counts) state.calls += 1;
+        if (records) log.push([key, ...args]);
+        return value(...args);
+      };
     },
     set(obj, key, value) {
       if (key === 'globalAlpha') state.globalAlpha = value;
       else obj[key] = value;
+      log?.push(['=', key, value]);
       return true;
     },
   });
   return { g: /** @type {any} */ (g), texts };
+}
+
+/** 假畫布與繪圖記錄。固定字寬使用字級 × 0.6。 @param {number} width */
+export function canvasLog(width) {
+  const log = /** @type {any[][]} */ ([]);
+  const { g } = fakeCanvas({
+    width, height: 360, log,
+    measure: (text, font) => [...text].length * (Number.parseFloat(font) || 10) * 0.6 + 0.3,
+  });
+  return { g, log };
 }
 
 /** 嚴格版支援的方法：特效引擎與牆牌用到的那幾個。沒列的（strokeRect、拼錯的 fillRekt）一呼叫就拋錯。 */

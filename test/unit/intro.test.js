@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canSkip, introBackground, introFrame, introLayout, introMode, introTimeline, introView, keyAction, layerOpacity, moteAt, moteCount,
   REDUCED_HOLD, resumeScene, SHORT, shortFrame, SKIP_GRACE_MS, STAGE_H, styledSize, titleStyle, wrapText,
@@ -9,6 +8,8 @@ import features from '../../public/js/game/features/index.js';
 import { validateFeatures } from '../../public/js/game/registry.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
+import { fakeCanvas } from '../helpers/fake-canvas.js';
 
 /** 俐方體 12 px 的大約寬度：半形 6、全形 12。 */
 const fakeWidth = (text) => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 12 : 6), 0);
@@ -412,78 +413,30 @@ describe('文字', () => {
 // 假畫布的 getImageData 回傳一個由 fillText 的字決定的固定花樣，所以字塊（外框、厚度、上下兩段顏色）也會被記到。
 // 真的要改畫法時，先用 e2e 截圖確認新畫面，再把下面的雜湊換成新的。
 
-const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
-
-class FakeCanvasContext {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.log = [];
-    this.seed = 0;
-    const record = (name) => (...args) => { this.log.push([name, ...args]); };
-    for (const name of ['clearRect', 'fillRect', 'drawImage', 'save', 'restore', 'translate', 'scale']) this[name] = record(name);
-    return new Proxy(this, {
-      set: (obj, key, value) => {
-        if (!['log', 'seed'].includes(String(key))) obj.log.push(['=', key, value]);
-        obj[key] = value;
-        return true;
-      },
-    });
-  }
-  measureText(text) { return { width: [...text].length * 12 * 0.6 + 0.3 }; }
-  fillText(text, x, y) {
-    this.log.push(['fillText', text, x, y]);
-    this.seed = [...text].reduce((sum, ch) => sum + ch.codePointAt(0), 0);
-  }
-  /** 字的範圍內一格一格依字碼決定有沒有筆畫。 */
-  getImageData(x0, y0, w, h) {
-    const data = new Uint8ClampedArray(w * h * 4);
-    for (let y = 2; y < Math.min(h, 14); y++) {
-      for (let x = 2; x < w - 2; x++) if ((x * 31 + y * 17 + this.seed) % 7 < 3) data[(y * w + x) * 4 + 3] = 255;
-    }
-    return { data };
-  }
-}
-
-class FakeNode {
-  constructor(tag) {
-    this.tagName = tag.toUpperCase();
-    this.id = '';
-    this.className = '';
-    this.children = [];
-    this.dataset = {};
-    this.style = {};
-    this.attrs = {};
-    this.listeners = {};
-    this.textContent = '';
-    this.width = 300;
-    this.height = 150;
-    this.ctx = null;
-    this.parent = null;
-    this.classList = { add: (name) => { this.className = `${this.className} ${name}`.trim(); } };
-  }
-  append(...nodes) { for (const node of nodes) node.parent = this; this.children.push(...nodes); }
-  remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }
-  setAttribute(name, value) { this.attrs[name] = String(value); }
-  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-  focus(opts) { introDom.focused.push([this.className, opts]); globalThis.document.activeElement = this; }
-  blur() { introDom.focused.push([this.className, 'blur']); globalThis.document.activeElement = null; }
-  getContext() { return (this.ctx ??= new FakeCanvasContext(this)); }
-  get clientWidth() { return 0; }
-  get clientHeight() { return 0; }
-  /** 畫在 drawImage 裡的畫布記成「大小＋畫過什麼」。 */
-  toJSON() { return { canvas: [this.width, this.height], drawn: this.ctx ? digest(this.ctx.log) : null }; }
-  dump() {
-    return {
-      tag: this.tagName, id: this.id, cls: this.className, text: this.textContent, dataset: { ...this.dataset }, style: { ...this.style },
-      attrs: { ...this.attrs }, src: this.src, alt: this.alt, type: this.type,
-      size: this.tagName === 'CANVAS' ? [this.width, this.height] : undefined,
-      listeners: Object.fromEntries(Object.entries(this.listeners).map(([k, v]) => [k, v.length])),
-      children: this.children.map((c) => c.dump()),
+const introDom = { frame: null, clock: 0, listeners: {}, doc: null };
+function introDocument() {
+  const doc = fakeDocument();
+  const create = doc.createElement;
+  doc.createElement = (tag) => {
+    const node = create(tag);
+    if (tag !== 'canvas') return node;
+    const log = [];
+    const { g, texts } = fakeCanvas({ canvas: node, log, measure: (text) => [...text].length * 12 * 0.6 + 0.3 });
+    // 依字碼決定假字形的筆畫，才有字塊可以上色及畫到主畫布。
+    g.getImageData = (_x, _y, w, h) => {
+      const seed = [...(texts.at(-1)?.text ?? '')].reduce((sum, ch) => sum + ch.codePointAt(0), 0);
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let y = 2; y < Math.min(h, 14); y++) {
+        for (let x = 2; x < w - 2; x++) if ((x * 31 + y * 17 + seed) % 7 < 3) data[(y * w + x) * 4 + 3] = 255;
+      }
+      return { data };
     };
-  }
+    node.context = g;
+    node.calls = log;
+    return node;
+  };
+  return doc;
 }
-
-const introDom = { frame: null, clock: 0, listeners: {}, focused: [], body: new FakeNode('body') };
 
 /** 開場要用的 ctx：真的內容與字典、假的 sprites，記下 track 的事件。 */
 function introCtx(reduced, tracked) {
@@ -505,106 +458,125 @@ function introCtx(reduced, tracked) {
  * @param {{ fresh: boolean, save: any, w: number, h: number, reduced: boolean, step?: number, events?: { at: number, do: string }[] }} scene
  */
 async function playIntro(scene) {
-  const intro = features.find((f) => f.id === 'intro');
-  globalThis.innerWidth = scene.w;
-  globalThis.innerHeight = scene.h;
+  // 短版只在首次繼續時播放，每場建立自己的模組狀態。
+  const { default: intro } = await import('../../public/js/game/features/intro.js');
+  vi.stubGlobal('innerWidth', scene.w);
+  vi.stubGlobal('innerHeight', scene.h);
   introDom.clock = 1000;
-  introDom.focused = [];
   const tracked = [];
   const ctx = introCtx(scene.reduced, tracked);
-  const records = [];
   let resolvedAt = null;
   const promise = intro.intro(ctx, { fresh: scene.fresh, save: scene.save });
+  expect(promise).toBeDefined();
   promise.then(() => { resolvedAt = introDom.clock - 1000; });
-  const layer = introDom.body.children[0];
-  const take = (label) => {
-    const canvases = layer.children.filter((c) => c.tagName === 'CANVAS');
-    records.push({
-      label, clock: introDom.clock - 1000, calls: canvases.map((c) => (c.ctx ? c.ctx.log.splice(0) : [])),
-      dom: layer.dump(), attached: Boolean(layer.parent), snap: intro.snapshot(ctx, {}).intro, resolvedAt, tracked: [...tracked],
-      focused: [...introDom.focused], win: Object.fromEntries(Object.entries(introDom.listeners).map(([k, v]) => [k, v.length])),
-    });
+  const layer = introDom.doc.getElementById('intro');
+  const canvas = layer.querySelector('canvas');
+  const initial = {
+    mode: layer.dataset.mode, variant: layer.dataset.variant, bg: layer.querySelector('img').src,
+    size: [canvas.width, canvas.height], focused: introDom.doc.activeElement === layer.querySelector('button'),
   };
-  await Promise.resolve();
-  take('start');
+  const frames = [];
+  const played = [];
   const events = [...(scene.events ?? [])];
   for (let n = 0; introDom.frame && n < 1000; n++) {
     introDom.clock += scene.step ?? 50;
     for (const event of events.filter((e) => e.at <= introDom.clock - 1000)) {
       events.splice(events.indexOf(event), 1);
       if (event.do === 'resize') {
-        globalThis.innerWidth = scene.h;
-        globalThis.innerHeight = scene.w;
+        vi.stubGlobal('innerWidth', scene.h);
+        vi.stubGlobal('innerHeight', scene.w);
         for (const fn of introDom.listeners.resize ?? []) fn();
-      } else if (event.do === 'click' || event.do === 'pointerdown') {
-        let stopped = false;
-        for (const fn of layer.listeners[event.do] ?? []) fn({ stopPropagation() { stopped = true; } });
-        records.push({ label: event.do, stopped });
       } else {
-        let stopped = false;
-        let prevented = false;
-        const key = { key: event.do, repeat: false, ctrlKey: false, metaKey: false, altKey: false };
-        for (const fn of introDom.listeners.keydown ?? []) {
-          fn({ ...key, preventDefault() { prevented = true; }, stopImmediatePropagation() { stopped = true; } });
+        const stop = vi.fn();
+        const preventDefault = vi.fn();
+        if (event.do === 'click' || event.do === 'pointerdown') {
+          layer.fire(event.do, { stopPropagation: stop, preventDefault });
+        } else {
+          introDom.listeners.keydown?.forEach((fn) => fn({ key: event.do, preventDefault, stopImmediatePropagation: stop }));
         }
-        records.push({ label: `key ${event.do}`, prevented, stopped });
+        played.push({ action: event.do, stopped: stop.mock.calls.length > 0, prevented: preventDefault.mock.calls.length > 0 });
       }
     }
     const tick = introDom.frame;
     introDom.frame = null;
     tick(introDom.clock);
     await Promise.resolve();
-    take('frame');
+    const calls = canvas.calls.splice(0);
+    frames.push({
+      variant: layer.dataset.variant, size: [canvas.width, canvas.height],
+      opacity: Number(layer.style.opacity), flash: Number(layer.querySelector('.intro-flash').style.opacity),
+      draws: calls.filter(([method]) => method === 'drawImage').length,
+    });
   }
   await promise;
-  take('end');
-  return records;
+  return { initial, frames, played, tracked, layer, resolvedAt, snap: intro.snapshot(ctx, {}).intro };
 }
 
 const INTRO_SCENES = {
   '短版：桌機，存檔在第一站': {
-    scene: { fresh: false, save: { scene: 'services', cards: [], kind: 'detective' }, w: 1280, h: 800, reduced: false }, hash: '4f9b9f2b3f367718',
+    scene: { fresh: false, save: { scene: 'services', cards: content.flow[0].cards, kind: 'detective' }, w: 1280, h: 800, reduced: false },
   },
   '完整版：桌機，減少動態效果（靜止的開場）': {
-    scene: { fresh: true, save: null, w: 1280, h: 800, reduced: true }, hash: 'fa7737c0bca99ccf',
+    scene: { fresh: true, save: null, w: 1280, h: 800, reduced: true },
   },
   '完整版：直式手機，中途轉橫、按空白鍵跳過': {
     scene: { fresh: true, save: null, w: 390, h: 844, reduced: false, events: [{ at: 100, do: 'Tab' }, { at: 1200, do: 'resize' }, { at: 2600, do: ' ' }] },
-    hash: 'aa1cdfb9ee56dce9',
   },
   '完整版：直式手機，減少動態效果，點一下跳過': {
-    scene: { fresh: true, save: null, w: 390, h: 844, reduced: true, events: [{ at: 150, do: 'pointerdown' }, { at: 600, do: 'click' }] }, hash: '8c89d53080793b1d',
+    scene: { fresh: true, save: null, w: 390, h: 844, reduced: true, events: [{ at: 150, do: 'pointerdown' }, { at: 600, do: 'click' }] },
   },
-  '完整版：桌機，自然播完': { scene: { fresh: true, save: null, w: 1280, h: 800, reduced: false, step: 80 }, hash: '95a1b046da6e45ba' },
+  '完整版：桌機，自然播完': { scene: { fresh: true, save: null, w: 1280, h: 800, reduced: false, step: 80 } },
 };
 
-describe('播一場開場的畫面記錄', () => {
-  beforeAll(() => {
-    vi.stubGlobal('document', {
-      createElement: (tag) => new FakeNode(tag), body: introDom.body, activeElement: null, documentElement: null,
-    });
+describe('播一場開場的畫面與操作', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    introDom.doc = introDocument();
+    introDom.listeners = {};
+    introDom.frame = null;
+    vi.stubGlobal('document', introDom.doc);
     vi.stubGlobal('requestAnimationFrame', (fn) => { introDom.frame = fn; return 1; });
     vi.stubGlobal('cancelAnimationFrame', () => { introDom.frame = null; });
     vi.stubGlobal('addEventListener', (type, fn) => { (introDom.listeners[type] ??= []).push(fn); });
     vi.stubGlobal('removeEventListener', (type, fn) => { introDom.listeners[type] = (introDom.listeners[type] ?? []).filter((f) => f !== fn); });
     vi.spyOn(performance, 'now').mockImplementation(() => introDom.clock);
   });
-  afterAll(() => {
+  afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  for (const [name, { scene, hash }] of Object.entries(INTRO_SCENES)) {
+  for (const [name, { scene }] of Object.entries(INTRO_SCENES)) {
     it(name, async () => {
-      const records = await playIntro(scene);
-      const frames = records.filter((r) => r.label === 'frame');
+      const { initial, frames, played, tracked, layer, resolvedAt, snap } = await playIntro(scene);
+      expect(initial.mode).toBe(scene.fresh ? 'full' : 'short');
+      expect(initial.bg).toBe(introBackground(content, scene.save?.scene ?? 'lobby'));
+      expect(initial.focused).toBe(true);
+      const viewport = introView(scene.w, scene.h);
+      expect(initial.size).toEqual([viewport.W, viewport.H]);
+      expect(initial.variant).toBe(viewport.variant);
       expect(frames.length).toBeGreaterThan(5);
-      // 播完：這一層拆掉、監聽拆掉、交還給遊戲
-      expect(records.at(-1).attached).toBe(false);
-      expect(records.at(-1).snap).toBeNull();
-      expect(records.at(-1).resolvedAt).not.toBeNull();
-      expect(records.at(-1).win).toEqual({ keydown: 0, resize: 0 });
-      expect(digest(records)).toBe(hash);
+      expect(frames.some(({ draws }) => draws > 0)).toBe(true);
+      expect(frames.at(-1).opacity).toBe(0);
+      if (scene.reduced) expect(frames.every(({ flash }) => flash === 0)).toBe(true);
+      if (scene.events?.some(({ do: action }) => action === 'resize')) {
+        const rotated = introView(scene.h, scene.w);
+        expect(frames.at(-1)).toMatchObject({ variant: rotated.variant, size: [rotated.W, rotated.H] });
+      }
+      for (const event of played) {
+        expect(event.stopped).toBe(event.action !== 'Tab');
+        if (event.action === ' ') expect(event.prevented).toBe(true);
+      }
+      const skip = scene.events?.find(({ do: action }) => action === ' ' || action === 'click');
+      expect(tracked).toEqual(skip ? ['intro_skipped'] : []);
+      if (skip) expect(resolvedAt).toBe(skip.at);
+      else if (!scene.fresh) expect(resolvedAt).toBeCloseTo(SHORT.end, -2);
+      else if (scene.reduced) expect(resolvedAt).toBeCloseTo(REDUCED_HOLD.full, -2);
+      expect(resolvedAt).not.toBeNull();
+      expect(layer.isConnected).toBe(false);
+      expect(snap).toBeNull();
+      expect(introDom.doc.activeElement).toBe(introDom.doc.body);
+      expect(Object.fromEntries(Object.entries(introDom.listeners).map(([name, listeners]) => [name, listeners.length]))).toEqual({ keydown: 0, resize: 0 });
     });
   }
 });

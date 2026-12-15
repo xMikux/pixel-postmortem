@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { cleanExt, parseSave, serializeSave } from '../../public/js/game/save.js';
 import achievements, {
-  addUnlock, autoUnlocks, cleanUnlocked, KEEP_KEY, mergeUnlocked, openAchievements, readKeep, unlock,
+  addUnlock, autoUnlocks, cleanUnlocked, KEEP_KEY, mergeUnlocked, openAchievements, readKeep, resetToasts, unlock,
   unlockedOf, writeKeep,
 } from '../../public/js/game/features/achievements.js';
 import { lastBuilt, parseCombo, readDefense, wallsDone } from '../../public/js/game/defense-progress.js';
 import { content, dicts } from '../helpers/content.js';
 import { memoryStorage } from '../helpers/storage.js';
+
+afterEach(resetToasts);
 
 const ONCE_IDS = ['causes-october', 'causes-perfect', 'defend-first', 'fast-run', 'lobby-homework', 'mgmt-note', 'proddb-clean'];
 

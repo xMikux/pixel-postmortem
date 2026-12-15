@@ -3,43 +3,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
+import { fakeCanvas } from '../helpers/fake-canvas.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
 
-/** @type {{ body: FakeNode, listeners: Record<string, Function[]>, frame: Function | null, fail: Record<string, boolean> }} */
+/** @type {{ body: any, listeners: Record<string, Function[]>, frame: Function | null, fail: Record<string, boolean> }} */
 const dom = { body: /** @type {any} */ (null), listeners: {}, frame: null, fail: {} };
-
-class FakeNode {
-  constructor(tag) {
-    this.tagName = tag.toUpperCase();
-    this.className = '';
-    this.children = [];
-    this.dataset = {};
-    this.style = {};
-    this.listeners = {};
-    this.parent = null;
-    this.width = 300;
-    this.height = 150;
-    this.classList = { add: (name) => { this.className = `${this.className} ${name}`.trim(); } };
-  }
-  append(...nodes) { for (const node of nodes) node.parent = this; this.children.push(...nodes); }
-  remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }
-  setAttribute() {}
-  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-  focus() { if (dom.fail.focus) throw new Error('focus boom'); }
-  blur() {}
-  getContext() {
-    if (dom.fail.getContext) throw new Error('getContext boom');
-    const record = () => {};
-    return new Proxy({ canvas: this }, {
-      get: (target, key) => (key in target ? target[key]
-        : key === 'measureText' ? (text) => ({ width: [...text].length * 7 })
-          : key === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
-            : record),
-      set: () => true,
-    });
-  }
-  get clientWidth() { return 0; }
-  get clientHeight() { return 0; }
-}
 
 function introCtx() {
   const i18n = createI18n(dicts, 'zh-TW');
@@ -57,19 +25,33 @@ let musicCues;
 let clock = 1000;
 
 beforeEach(async () => {
-  dom.body = new FakeNode('body');
+  const doc = fakeDocument();
+  dom.body = doc.body;
   dom.listeners = {};
   dom.frame = null;
   dom.fail = {};
   clock = 1000;
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  vi.stubGlobal('document', {
-    createElement: (tag) => {
-      if (dom.fail.createElement && tag === 'button') throw new Error('createElement boom');
-      return new FakeNode(tag);
-    },
-    body: dom.body, activeElement: null, documentElement: null,
-  });
+  const create = doc.createElement;
+  doc.createElement = (tag) => {
+    if (dom.fail.createElement && tag === 'button') throw new Error('createElement boom');
+    const node = create(tag);
+    const focus = node.focus;
+    node.focus = () => {
+      if (dom.fail.focus) throw new Error('focus boom');
+      focus();
+    };
+    if (tag === 'canvas') {
+      node.getContext = () => {
+        if (dom.fail.getContext) throw new Error('getContext boom');
+        const { g } = fakeCanvas({ canvas: node, measure: (text) => [...text].length * 7 });
+        g.getImageData = (_x, _y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+        return g;
+      };
+    }
+    return node;
+  };
+  vi.stubGlobal('document', doc);
   vi.stubGlobal('innerWidth', 1280);
   vi.stubGlobal('innerHeight', 800);
   vi.stubGlobal('requestAnimationFrame', (fn) => { dom.frame = fn; return 1; });

@@ -1,6 +1,5 @@
 // @ts-check
-// 測試用的假 DOM，記得住「程式在元素上設定過的每一個屬性」：建元素、文字節點（用字串表示）、子節點、屬性值（attribute）、
-// class、data-*、事件監聽、焦點。dump() 把整棵樹轉成一行一個節點的文字，用來比對「同樣的輸入畫出同樣的 DOM」。
+// 共用的假 DOM：查詢節點、文字、屬性、事件和焦點。文字節點以字串表示。
 
 /** 元素自己的欄位（其餘屬性都放在 props）。 */
 class Raw {
@@ -20,29 +19,66 @@ class Raw {
     this.props = {};
     /** @type {any} */
     this.parentNode = null;
-    this.style = { setProperty() {} };
+    this.style = {
+      /** @param {string} name @param {string} value */
+      setProperty(name, value) { Object.assign(this, { [name]: value }); },
+    };
+  }
+
+  get textContent() { return this.childNodes.map(textOf).join(''); }
+  set textContent(value) {
+    for (const child of this.childNodes) if (typeof child !== 'string') child.raw.parentNode = null;
+    this.childNodes = value === '' ? [] : [String(value)];
   }
 }
 
 /** @typedef {ReturnType<typeof fakeDocument>} FakeDoc */
 
+const reflected = new Map([
+  ['src', 'src'], ['href', 'href'], ['type', 'type'], ['tabindex', 'tabIndex'], ['for', 'htmlFor'], ['id', 'id'], ['class', 'className'],
+]);
+
 /** @param {any} node @returns {string} */
 const textOf = (node) => (typeof node === 'string' ? node : node.childNodes.map(textOf).join(''));
 
-/** 很小的選擇器：`#id`、`.class`、`[attr="v"]`、`[data-x="v"]`、標籤名，可以接在一起（不支援子孫選擇）。 @param {any} node @param {string} sel */
+/** @param {any} node @param {string} name */
+function attr(node, name) {
+  if (name.startsWith('data-')) return node.dataset[name.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] ?? null;
+  return node.getAttribute(name);
+}
+
+/** 支援測試用到的標籤、id、class、屬性與偽類。 @param {any} node @param {string} sel */
 function matches(node, sel) {
   if (typeof node === 'string') return false;
-  if (sel === 'a[href]') return node.tagName === 'A' && node.getAttribute('href') !== null;
-  if (sel === 'button:not([disabled])') return node.tagName === 'BUTTON' && !node.disabled;
-  for (const [, kind, name, value] of sel.matchAll(/([#.]?)([\w-]+)(?:="([^"]*)"\])?/g)) {
-    if (kind === '#' && node.id !== name) return false;
-    if (kind === '.' && !String(node.className).split(' ').includes(name)) return false;
-    if (kind === '' && value !== undefined) {
-      const got = name.startsWith('data-') ? node.dataset[name.slice(5).replace(/-(\w)/g, (/** @type {string} */ _, /** @type {string} */ c) => c.toUpperCase())] : node.getAttribute(name);
-      if (got !== value) return false;
-    } else if (kind === '' && value === undefined && node.tagName !== name.toUpperCase()) return false;
-  }
-  return true;
+  if (sel === ':focus-visible') return node.raw.doc.activeElement === node && node.focusVisible;
+  if (sel.startsWith('[contenteditable')) return Boolean(node.isContentEditable);
+  const excluded = [...sel.matchAll(/:not\(\[([\w-]+)\]\)/g)].map((m) => m[1]);
+  const simple = sel.replace(/:not\([^)]*\)/g, '');
+  const tag = /^[\w-]+/.exec(simple)?.[0];
+  if (tag && node.tagName !== tag.toUpperCase()) return false;
+  const selectors = simple.slice(tag?.length ?? 0).matchAll(/([#.])([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g);
+  return excluded.every((name) => attr(node, name) === null)
+    && [...selectors].every(([, kind, token, name, value]) => {
+      if (kind === '#') return node.id === token;
+      if (kind === '.') return node.classList.contains(token);
+      const actual = attr(node, name);
+      return value === undefined ? actual !== null : actual === value;
+    });
+}
+
+/** @param {any} node @param {string} list */
+function matchesSelector(node, list) {
+  return list.split(',').some((selector) => {
+    const parts = selector.trim().split(/\s+(?![^[]*\])/).reverse();
+    if (!matches(node, parts[0])) return false;
+    let ancestor = node.parentNode;
+    for (const part of parts.slice(1)) {
+      while (ancestor && !matches(ancestor, part)) ancestor = ancestor.parentNode;
+      if (!ancestor) return false;
+      ancestor = ancestor.parentNode;
+    }
+    return true;
+  });
 }
 
 /** @param {any} root @returns {any[]} 子孫元素（深度優先，不含自己） */
@@ -62,13 +98,21 @@ export function fakeDocument() {
     /** @param {string} id */
     getElementById: (id) => descendants(doc.body).find((n) => n.id === id) ?? null,
     /** @param {string} sel */
-    querySelector: (sel) => descendants(doc.body).find((n) => matches(n, sel)) ?? null,
+    querySelector: (sel) => doc.body.querySelector(sel),
+    /** @param {string} sel */
+    querySelectorAll: (sel) => doc.body.querySelectorAll(sel),
+    visibilityState: 'visible',
     /** @type {Record<string, Function[]>} */
     listeners: {},
     /** @param {string} type @param {Function} fn */
     addEventListener(type, fn) { (doc.listeners[type] ??= []).push(fn); },
+    /** @param {string} type @param {Function} fn */
+    removeEventListener(type, fn) { doc.listeners[type] = (doc.listeners[type] ?? []).filter((listener) => listener !== fn); },
+    /** @param {string} type @param {object} [event] */
+    emit(type, event = {}) { for (const fn of doc.listeners[type] ?? []) fn(event); },
   };
   doc.body = makeElement('body', doc);
+  doc.activeElement = doc.body;
   return doc;
 }
 
@@ -105,6 +149,8 @@ function makeElement(tag, doc) {
   const api = {
     raw,
     classList,
+    attrs: raw.attrs,
+    listeners: raw.listeners,
     /** @param {any[]} nodes */
     append(...nodes) { raw.childNodes.push(...nodes.map((n) => adopt(n, self))); },
     /** @param {any[]} nodes */
@@ -140,7 +186,11 @@ function makeElement(tag, doc) {
     /** @param {string} k @param {unknown} v */
     setAttribute(k, v) { raw.attrs[k] = String(v); },
     /** @param {string} k */
-    getAttribute(k) { return raw.attrs[k] ?? (k === 'src' || k === 'href' ? raw.props[k] ?? null : null); },
+    getAttribute(k) {
+      if (k === 'hidden' || k === 'disabled') return raw.props[k] ? '' : raw.attrs[k] ?? null;
+      const prop = reflected.get(k);
+      return raw.attrs[k] ?? (prop && raw.props[prop] !== undefined ? String(raw.props[prop]) : null);
+    },
     /** @param {string} k */
     removeAttribute(k) { delete raw.attrs[k]; },
     /** @param {string} k */
@@ -159,7 +209,9 @@ function makeElement(tag, doc) {
     fire(type, event = {}) {
       for (const fn of raw.listeners[type] ?? []) fn({ type, target: self, currentTarget: self, preventDefault() {}, stopPropagation() {}, ...event });
     },
-    click() { if (!raw.props.disabled) api.fire('click'); },
+    /** @param {string} type @param {object} [event] */
+    emit(type, event) { api.fire(type, event); },
+    click() { if (!self.disabled) api.fire('click'); },
     focus() { doc.activeElement = self; },
     blur() { if (doc.activeElement === self) doc.activeElement = doc.body; },
     /** @param {any} node */
@@ -169,26 +221,36 @@ function makeElement(tag, doc) {
     },
     /** @param {string} sel */
     closest(sel) {
-      for (let n = self; n; n = n.parentNode) if (matches(n, sel)) return n;
+      for (let n = self; n; n = n.parentNode) if (matchesSelector(n, sel)) return n;
       return null;
     },
     /** @param {string} sel */
-    matches: (sel) => matches(self, sel),
+    matches: (sel) => matchesSelector(self, sel),
     /** @param {string} sel */
-    querySelector: (sel) => descendants(self).find((n) => matches(n, sel)) ?? null,
+    querySelector: (sel) => descendants(self).find((n) => matchesSelector(n, sel)) ?? null,
     /** @param {string} sel */
-    querySelectorAll: (sel) => descendants(self).filter((n) => sel.split(',').some((s) => matches(n, s.trim()))),
+    querySelectorAll: (sel) => descendants(self).filter((n) => matchesSelector(n, sel)),
     getClientRects: () => [{}],
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }),
+    getBoundingClientRect: () => self.rect ?? { left: 0, top: 0, width: 0, height: 0 },
+    /** @param {number} id */
+    setPointerCapture(id) { self.capture = id; },
+    /** @param {number} id */
+    hasPointerCapture(id) { return self.capture === id; },
+    releasePointerCapture() { self.capture = undefined; },
+    getContext: () => self.context ?? null,
   };
   self = new Proxy(raw, {
     get(target, key) {
+      if (key in target) return Reflect.get(target, key);
+      if (Object.hasOwn(target.props, key)) return target.props[/** @type {string} */ (key)];
       if (key in api) return /** @type {any} */ (api)[key];
       switch (key) {
-        case 'textContent': return textOf(self);
         case 'children': return target.childNodes.filter((c) => typeof c !== 'string');
-        case 'childNodes': case 'tagName': case 'dataset': case 'style': case 'parentNode': return target[key];
+        case 'firstElementChild': return self.children[0] ?? null;
+        case 'childElementCount': return self.children.length;
         case 'id': case 'className': return target.props[key] ?? '';
+        case 'hidden': case 'disabled': return Boolean(target.props[key] ?? target.attrs[key] !== undefined);
+        case 'scrollTop': return target.props[key] ?? 0;
         case 'isConnected': {
           let n = self;
           while (n.parentNode) n = n.parentNode;
@@ -198,34 +260,11 @@ function makeElement(tag, doc) {
       }
     },
     set(target, key, value) {
-      if (key === 'textContent') {
-        api.replaceChildren();
-        if (value !== '') target.childNodes = [String(value)];
-      } else target.props[/** @type {string} */ (key)] = value;
+      if (key in target) return Reflect.set(target, key, value);
+      target.props[/** @type {string} */ (key)] = value;
       return true;
     },
+    has(target, key) { return key in api || key in target || Object.hasOwn(target.props, key); },
   });
   return self;
 }
-
-/** JSON 字串，少見的空白（全形空白、不換行空白……）寫成 \\u 跳脫，快照裡看得出來。 @param {unknown} v */
-const show = (v) => (JSON.stringify(v) ?? 'undefined').replace(/[\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-
-/**
- * 整棵樹轉成一行一個節點的文字：標籤、設定過的屬性（照名字排）、attribute、data-*、事件監聽的數量，再往下是子節點；文字節點用 JSON 字串。
- * @param {any} node @returns {string[]}
- */
-export function dump(node, depth = 0) {
-  const pad = '  '.repeat(depth);
-  if (typeof node === 'string') return [`${pad}${show(node)}`];
-  const bits = [node.tagName.toLowerCase()];
-  const raw = node.raw;
-  for (const [k, v] of Object.entries(raw.props).sort(([a], [b]) => a.localeCompare(b))) bits.push(`${k}=${show(v)}`);
-  for (const [k, v] of Object.entries(raw.attrs).sort(([a], [b]) => a.localeCompare(b))) bits.push(`[${k}]=${show(v)}`);
-  for (const [k, v] of Object.entries(raw.dataset).sort(([a], [b]) => a.localeCompare(b))) bits.push(`data-${k}=${show(v)}`);
-  for (const [k, v] of Object.entries(raw.listeners).sort(([a], [b]) => a.localeCompare(b))) if (/** @type {any[]} */ (v).length) bits.push(`on${k}×${/** @type {any[]} */ (v).length}`);
-  return [`${pad}<${bits.join(' ')}>`, ...raw.childNodes.flatMap((/** @type {any} */ c) => dump(c, depth + 1))];
-}
-
-/** dump 的結果接成一個字串（快照用）。 @param {any} node */
-export const tree = (node) => dump(node).join('\n');

@@ -157,7 +157,7 @@ describe('找到彩蛋時的新道具列', async () => {
   const { unlockList } = await import('../../public/js/game/features/eggs.js');
   const items = content.eggs.items;
   const pick = (...ids) => ids.map((id) => items.find((it) => it.id === id));
-  const texts = (node) => [node._text, ...node.children.flatMap(texts)]; // 每個節點自己的字（不含子節點）
+  const texts = (node) => typeof node === 'string' ? [node] : node.childNodes.flatMap(texts); // 每個節點自己的字（不含子節點）
 
   for (const make of [zh, en]) {
     it(`兩樣：標題寫一次數量、每樣一格、只有自動舉起的那樣標「舉著」、說明只出現一次（${make().lang}）`, () => {

@@ -1,10 +1,5 @@
 // @ts-check
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  backgroundLevel, backgroundPhase, drawBackgroundEffects, matchesBackgroundPixel, prepareBackgroundEffects, prepareBackgroundEffectsSoon,
-} from '../../public/js/engine/background-effects.js';
-import { drawScene } from '../../public/js/engine/render.js';
-import { prepareArrival } from '../../public/js/game/travel.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sceneJson, changesBetween } from '../../public/js/tools/editor/model.js';
 import { content } from '../helpers/content.js';
 
@@ -29,6 +24,9 @@ function fakeCanvases(pixels = [91, 225, 251, 255, 10, 0, 22, 255]) {
   const putImageData = vi.fn();
   const source = {
     drawImage: vi.fn(),
+    clearRect: vi.fn(),
+    save() {},
+    restore() {},
     // 回傳要求的大小，內容重複 pixels 的樣式
     getImageData: vi.fn((/** @type {number} */ _x, /** @type {number} */ _y, /** @type {number} */ w, /** @type {number} */ h) => ({
       data: Uint8ClampedArray.from({ length: w * h * 4 }, (_, i) => pixels[i % pixels.length]),
@@ -38,7 +36,10 @@ function fakeCanvases(pixels = [91, 225, 251, 255, 10, 0, 22, 255]) {
     putImageData,
   };
   /** @type {() => object} */
-  const createCanvas = () => ({ getContext: () => source, width: 0, height: 0 });
+  const createCanvas = () => {
+    const canvas = { getContext: () => ({ ...source, canvas }), width: 0, height: 0 };
+    return canvas;
+  };
   const createElement = vi.fn(createCanvas);
   const documentMock = { createElement, hidden: false };
   vi.stubGlobal('document', documentMock);
@@ -61,6 +62,22 @@ function fakeCanvases(pixels = [91, 225, 251, 255, 10, 0, 22, 255]) {
   const drawingContext = /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (output));
   return { source, output: drawingContext, draws, createElement, documentMock };
 }
+
+// 合成畫布由模組保留，必須和每個測試新建的 document 一起重建。
+/** @type {typeof import('../../public/js/engine/background-effects.js')} */
+let effectsModule;
+/** @type {typeof import('../../public/js/engine/render.js').drawScene} */
+let drawScene;
+/** @type {typeof import('../../public/js/game/travel.js').prepareArrival} */
+let prepareArrival;
+beforeEach(async () => {
+  vi.resetModules();
+  [effectsModule, { drawScene }, { prepareArrival }] = await Promise.all([
+    import('../../public/js/engine/background-effects.js'),
+    import('../../public/js/engine/render.js'),
+    import('../../public/js/game/travel.js'),
+  ]);
+});
 
 const desktop = { now: 1600, reduced: false, replay: null, view: { whole: true } };
 afterEach(() => {
@@ -85,21 +102,21 @@ function sceneDrawer(output) {
 
 describe('背景像素遮罩', () => {
   it('篩選色相、飽和度和明度，支援跨 0 度的色相範圍', () => {
-    expect(matchesBackgroundPixel(91, 225, 251, select)).toBe(true);
-    expect(matchesBackgroundPixel(171, 89, 230, select)).toBe(false);
-    expect(matchesBackgroundPixel(245, 252, 252, select)).toBe(false);
-    expect(matchesBackgroundPixel(49, 95, 155, select)).toBe(false);
+    expect(effectsModule.matchesBackgroundPixel(91, 225, 251, select)).toBe(true);
+    expect(effectsModule.matchesBackgroundPixel(171, 89, 230, select)).toBe(false);
+    expect(effectsModule.matchesBackgroundPixel(245, 252, 252, select)).toBe(false);
+    expect(effectsModule.matchesBackgroundPixel(49, 95, 155, select)).toBe(false);
     /** @type {BackgroundPixelSelection} */
     const red = { ...select, hue: [345, 15] };
-    expect(matchesBackgroundPixel(255, 21, 44, red)).toBe(true);
-    expect(matchesBackgroundPixel(255, 44, 21, red)).toBe(true);
+    expect(effectsModule.matchesBackgroundPixel(255, 21, 44, red)).toBe(true);
+    expect(effectsModule.matchesBackgroundPixel(255, 44, 21, red)).toBe(true);
   });
 
   it('從來源影格讀像素一次，之後重用遮罩，保留選中的原色並還原繪圖狀態', () => {
     const { source, output, draws } = fakeCanvases();
     const effect = { ...pulse };
-    drawBackgroundEffects(output, [effect], bg, destination, desktop);
-    drawBackgroundEffects(output, [effect], { ...bg }, destination, { ...desktop, now: 2000 });
+    effectsModule.drawBackgroundEffects(output, [effect], bg, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [effect], { ...bg }, destination, { ...desktop, now: 2000 });
     expect(source.drawImage).toHaveBeenCalledExactlyOnceWith(bg.img, 11, 20, 2, 1, 0, 0, 2, 1);
     expect(source.getImageData).toHaveBeenCalledExactlyOnceWith(0, 0, 2, 1);
     expect([...source.putImageData.mock.calls[0][0].data]).toEqual([91, 225, 251, 255, 10, 0, 22, 0]);
@@ -113,19 +130,19 @@ describe('背景像素遮罩', () => {
 
 describe('背景動畫', () => {
   it('呼吸光依相位升降及回到起點，燈號有各自相位和長短不同的明暗段', () => {
-    expect(backgroundPhase(pulse, 3200)).toBe(0);
-    expect([0, 800, 1600, 2400, 3200].map((now) => backgroundLevel('pulse', backgroundPhase(pulse, now))))
+    expect(effectsModule.backgroundPhase(pulse, 3200)).toBe(0);
+    expect([0, 800, 1600, 2400, 3200].map((now) => effectsModule.backgroundLevel('pulse', effectsModule.backgroundPhase(pulse, now))))
       .toEqual([0, expect.closeTo(0.5), 1, expect.closeTo(0.5), 0]);
-    const levels = [0, 190, 490, 790, 1790, 1800].map((now) => backgroundLevel('blink', backgroundPhase(blink, now)));
+    const levels = [0, 190, 490, 790, 1790, 1800].map((now) => effectsModule.backgroundLevel('blink', effectsModule.backgroundPhase(blink, now)));
     expect(levels).toEqual([1, 0, 0.85, 0, 1, 1]);
-    expect(backgroundLevel('blink', backgroundPhase({ ...blink, phase: 0.65 }, 0))).toBe(0);
+    expect(effectsModule.backgroundLevel('blink', effectsModule.backgroundPhase({ ...blink, phase: 0.65 }, 0))).toBe(0);
   });
 
   it('流動光帶只重畫來源相同位置的整數條帶，方向會改變亮點位置', () => {
     const { output, draws } = fakeCanvases();
     const phase = { ...desktop, now: 800 };
-    drawBackgroundEffects(output, [{ ...flow }], bg, destination, phase);
-    drawBackgroundEffects(output, [{ ...flow, flow: { span: 2, direction: 'left' } }], bg, destination, phase);
+    effectsModule.drawBackgroundEffects(output, [{ ...flow }], bg, destination, phase);
+    effectsModule.drawBackgroundEffects(output, [{ ...flow, flow: { span: 2, direction: 'left' } }], bg, destination, phase);
     expect(draws.map(({ rect }) => rect[0])).toEqual([0, 1, 3, 11, 13, 15]);
     expect(draws.map(({ rect }) => rect[4])).toEqual([4, 6, 10, 26, 30, 34]);
   });
@@ -135,13 +152,13 @@ describe('背景動畫', () => {
     const overlay = { width: 16, height: 1, getContext: () => overlayContext };
     const overlayContext = { ...output, canvas: overlay, drawImage: vi.fn(), clearRect: vi.fn() };
     const effect = { ...pulse };
-    prepareBackgroundEffects([effect], bg, 'whole');
+    effectsModule.prepareBackgroundEffects([effect], bg, 'whole');
     createElement.mockReturnValueOnce(overlay);
     const box = /** @type {Rect} */ ([4, 8, 28, 2]);
-    drawBackgroundEffects(output, [effect], bg, box, desktop);
-    drawBackgroundEffects(output, [effect], bg, box, desktop);
-    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 }); // 呼吸光全暗，只清上一幀
-    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 });
+    effectsModule.drawBackgroundEffects(output, [effect], bg, box, desktop);
+    effectsModule.drawBackgroundEffects(output, [effect], bg, box, desktop);
+    effectsModule.drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 }); // 呼吸光全暗，只清上一幀
+    effectsModule.drawBackgroundEffects(output, [effect], bg, box, { ...desktop, now: 0 });
     expect(draws).toEqual(Array.from({ length: 2 }, () => ({
       img: overlay, rect: [0, 0, 16, 1, ...box], alpha: 1, blend: 'lighter',
     })));
@@ -149,7 +166,7 @@ describe('背景動畫', () => {
     expect(output.clip).toHaveBeenCalledTimes(2);
     expect(overlayContext.clearRect.mock.calls).toEqual([[1, 0, 2, 1], [1, 0, 2, 1]]);
     expect(overlayContext.drawImage.mock.calls[0].slice(1)).toEqual([0, 0, 2, 1, 1, 0, 2, 1]);
-    drawBackgroundEffects(output, [effect], bg, box, { ...desktop, replay: {} });
+    effectsModule.drawBackgroundEffects(output, [effect], bg, box, { ...desktop, replay: {} });
     expect(output.clip).toHaveBeenCalledTimes(2); // 重播保留整張合成，避免影響粒子反鋸齒
     expect(draws).toHaveLength(3);
     expect(source.getImageData).toHaveBeenCalledTimes(1);
@@ -159,24 +176,24 @@ describe('背景動畫', () => {
     fakeCanvases();
     const effects = [{ ...pulse }, { ...blink }];
     const filter = vi.spyOn(effects, 'filter');
-    expect(prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
-    expect(prepareBackgroundEffects(effects, { ...bg }, 'pulse')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, { ...bg }, 'pulse')).toBe(true);
     expect(filter).toHaveBeenCalledTimes(1);
-    expect(prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
-    expect(prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
-    expect(prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, bg, 'pulse')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, bg, 'whole')).toBe(true);
     expect(filter).toHaveBeenCalledTimes(2);
-    expect(prepareBackgroundEffects(effects, { ...bg, sx: 20 }, 'whole')).toBe(true);
+    expect(effectsModule.prepareBackgroundEffects(effects, { ...bg, sx: 20 }, 'whole')).toBe(true);
     expect(filter).toHaveBeenCalledTimes(3);
   });
 
   it('減少動態、特效關閉、分頁隱藏或無配置時不讀像素也不加亮', () => {
     const { output, draws, createElement, documentMock } = fakeCanvases();
-    drawBackgroundEffects(output, [pulse], bg, destination, { ...desktop, reduced: true });
-    drawBackgroundEffects(output, [pulse], bg, destination, { ...desktop, view: { whole: true, bgFxOff: true } });
-    drawBackgroundEffects(output, undefined, bg, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [pulse], bg, destination, { ...desktop, reduced: true });
+    effectsModule.drawBackgroundEffects(output, [pulse], bg, destination, { ...desktop, view: { whole: true, bgFxOff: true } });
+    effectsModule.drawBackgroundEffects(output, undefined, bg, destination, desktop);
     documentMock.hidden = true;
-    drawBackgroundEffects(output, [pulse], bg, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [pulse], bg, destination, desktop);
     expect(createElement).not.toHaveBeenCalled();
     expect(output.save).not.toHaveBeenCalled();
     expect(draws).toEqual([]);
@@ -185,8 +202,8 @@ describe('背景動畫', () => {
   it('手機與重播只預備呼吸遮罩，重播的亮度降到兩成', () => {
     const { output, draws, createElement, source } = fakeCanvases();
     const effects = [{ ...pulse }, blink, flow];
-    drawBackgroundEffects(output, effects, bg, destination, { ...desktop, view: { whole: false } });
-    drawBackgroundEffects(output, effects, bg, destination, { ...desktop, replay: {} });
+    effectsModule.drawBackgroundEffects(output, effects, bg, destination, { ...desktop, view: { whole: false } });
+    effectsModule.drawBackgroundEffects(output, effects, bg, destination, { ...desktop, replay: {} });
     expect(source.getImageData).toHaveBeenCalledExactlyOnceWith(0, 0, 2, 1);
     expect(createElement).toHaveBeenCalledTimes(2); // 共用讀回的暫存畫布＋呼吸光遮罩
     expect(draws.map(({ alpha }) => alpha)).toEqual([0.12, 0.024]);
@@ -235,15 +252,15 @@ describe('背景動畫', () => {
   it('來源畫格換了就重讀；讀不到像素時只畫原圖，也不再重試', () => {
     const { output, draws, source } = fakeCanvases();
     const effect = { ...pulse };
-    drawBackgroundEffects(output, [effect], bg, destination, desktop);
-    drawBackgroundEffects(output, [effect], { ...bg, sx: 12 }, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [effect], bg, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [effect], { ...bg, sx: 12 }, destination, desktop);
     expect(source.getImageData).toHaveBeenCalledTimes(2);
     expect(source.drawImage.mock.calls[1]).toEqual([bg.img, 13, 20, 2, 1, 0, 0, 2, 1]);
     const tainted = { ...pulse };
     source.getImageData.mockImplementation(() => { throw new Error('tainted'); });
     draws.length = 0;
-    drawBackgroundEffects(output, [tainted], { ...bg, img: /** @type {HTMLImageElement} */ ({}) }, destination, desktop);
-    drawBackgroundEffects(output, [tainted], { ...bg, img: /** @type {HTMLImageElement} */ ({}) }, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [tainted], { ...bg, img: /** @type {HTMLImageElement} */ ({}) }, destination, desktop);
+    effectsModule.drawBackgroundEffects(output, [tainted], { ...bg, img: /** @type {HTMLImageElement} */ ({}) }, destination, desktop);
     expect(draws).toEqual([]);
   });
 
@@ -255,7 +272,7 @@ describe('背景動畫', () => {
       vi.spyOn(performance, 'now').mockImplementation(() => (clock += 3));
       const effects = structuredClone(content.scenes.platformdb.bgFx);
       const frame = { ...bg, sx: 0, sy: 0, sw: 640, sh: 360 };
-      prepareBackgroundEffectsSoon(effects, frame, 'whole');
+      effectsModule.prepareBackgroundEffectsSoon(effects, frame, 'whole');
       expect(source.getImageData).not.toHaveBeenCalled(); // 不在呼叫當下做
       await vi.advanceTimersByTimeAsync(0);
       expect(source.getImageData).toHaveBeenCalledTimes(1);
@@ -263,14 +280,14 @@ describe('背景動畫', () => {
       await vi.runAllTimersAsync();
       expect(createElement.mock.calls.length).toBeGreaterThan(firstSlice);
       expect(vi.getTimerCount()).toBe(0);
-      expect(prepareBackgroundEffects(effects, frame, 'whole', 0)).toBe(true);
+      expect(effectsModule.prepareBackgroundEffects(effects, frame, 'whole', 0)).toBe(true);
 
-      drawBackgroundEffects(output, effects, frame, destination, { ...desktop, reduced: true });
+      effectsModule.drawBackgroundEffects(output, effects, frame, destination, { ...desktop, reduced: true });
       const later = structuredClone(effects);
-      prepareBackgroundEffectsSoon(later, frame, 'whole');
+      effectsModule.prepareBackgroundEffectsSoon(later, frame, 'whole');
       await vi.runAllTimersAsync();
       expect(source.getImageData).toHaveBeenCalledTimes(1);
-      drawBackgroundEffects(output, effects, frame, destination, desktop);
+      effectsModule.drawBackgroundEffects(output, effects, frame, destination, desktop);
     } finally {
       vi.useRealTimers();
     }

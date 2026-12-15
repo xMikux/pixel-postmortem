@@ -13,21 +13,13 @@ import { inWalk } from '../../public/js/engine/world.js';
 import { LABEL_OFFSET_Y, tagBox } from '../../public/js/engine/render.js';
 import { content, dicts } from '../helpers/content.js';
 import { baseCtx } from '../helpers/fake-ctx.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
 import { fixtureText } from '../helpers/save-progress.js';
 
 const scene = content.scenes.sanctum;
 const obj = scene.objects.find((o) => o.id === LETTER);
 const READ_FLAG = `sanctum/${LETTER}`;
 const HINT_FLAG = `sanctum/${HINT}`;
-
-/** 很小的假 DOM：信紙只用到 createElement、append、className、textContent、dateTime。 */
-function fakeDocument() {
-  const node = (tag) => ({
-    tag, className: '', textContent: '', dateTime: '', children: [],
-    append(...kids) { this.children.push(...kids); },
-  });
-  return { createElement: node };
-}
 
 function fakeCtx({ inspected = [], lang = 'zh-TW', replaying = false, sceneId = 'sanctum' } = {}) {
   const ctx = Object.assign(baseCtx({ save: { inspected }, sceneId }), {
@@ -43,9 +35,6 @@ function fakeCtx({ inspected = [], lang = 'zh-TW', replaying = false, sceneId = 
   });
   return ctx;
 }
-
-/** 節點樹裡的文字（字串子節點也算）。 */
-const textOf = (n) => typeof n === 'string' ? n : `${n.textContent}${(n.children ?? []).map(textOf).join('')}`;
 
 let savedDocument;
 beforeEach(() => {
@@ -173,22 +162,22 @@ describe('信紙與字典', () => {
 
   it('繁中：每段一個 <p>，日期與署名同一行（全形空格），日期用 <time datetime>', () => {
     const [paper] = letterNodes(/** @type {any} */ (fakeCtx({ inspected: [FINALE_FLAG] })));
-    expect(paper.tag).toBe('article');
+    expect(paper.tagName).toBe('ARTICLE');
     expect(paper.className).toBe('letter-paper');
     const paras = paper.children.slice(0, -1);
-    expect(paras.map((p) => p.tag)).toEqual(PARAGRAPHS.map(() => 'p'));
+    expect(paras.map((p) => p.tagName)).toEqual(PARAGRAPHS.map(() => 'P'));
     expect(paras[0].textContent.startsWith('首先，謝謝你玩這個遊戲！')).toBe(true);
     const sign = paper.children.at(-1);
     expect(sign.className).toBe('letter-sign');
-    expect(sign.children[0].tag).toBe('time');
+    expect(sign.children[0].tagName).toBe('TIME');
     expect(sign.children[0].dateTime).toBe(LETTER_DATE);
-    expect(textOf(sign)).toBe('2026/12/12　Max 筆');
+    expect(sign.textContent).toBe('2026/12/12　Max 筆');
   });
 
   it('英文：日期和名字各一行', () => {
     const [paper] = letterNodes(/** @type {any} */ (fakeCtx({ inspected: [FINALE_FLAG], lang: 'en' })));
     const sign = paper.children.at(-1);
-    expect(sign.children.map((n) => typeof n === 'string' ? n : n.tag)).toEqual(['time', 'br', 'Max']);
+    expect(sign.childNodes.map((n) => typeof n === 'string' ? n : n.tagName)).toEqual(['TIME', 'BR', 'Max']);
     expect(sign.children[0].textContent).toBe('December 12, 2026');
   });
 

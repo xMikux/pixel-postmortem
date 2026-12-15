@@ -1,7 +1,7 @@
 // 統計看板面板的時間由呼叫的人傳入（預設 Date.now）：測試直接給假的時鐘，不用改全域的時間。
 // 也檢查開關很多次之後，監聽與計時器不會越積越多。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clock, openStats, stopStats } from '../../public/js/game/features/devroom/stats.js';
+import { clock, openStats, STATS_FETCH_HOOK, stopStats } from '../../public/js/game/features/devroom/stats.js';
 import { fakeDocument } from '../helpers/dom-tree.js';
 
 /** @type {any} */
@@ -84,4 +84,37 @@ describe('統計看板：注入的時鐘', () => {
     expect(windowListeners.size).toBe(0);
     expect(docListeners.size).toBe(0);
   });
+});
+
+it('讀取出錯時顯示重試，點按後更新資料，關閉後取消排程', async () => {
+  vi.useFakeTimers();
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, pageviews: 42, visitors: 20, events: [] })));
+  vi.stubGlobal(STATS_FETCH_HOOK, fetch);
+  const ctx = fakeCtx();
+  try {
+    openStats(ctx, { id: 'devroom/stats' }, () => Date.now());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ctx.markInspected).toHaveBeenCalledExactlyOnceWith('devroom/stats');
+    const status = doc.body.querySelector('[role="status"]');
+    const retry = doc.body.querySelector('.dr-stats-action');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.classList.contains('is-error')).toBe(true);
+    expect(retry.hidden).toBe(false);
+    expect(retry.textContent).toBe('devroom.stats.retry');
+    retry.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(status.classList.contains('is-error')).toBe(false);
+    expect(retry.hidden).toBe(true);
+    expect(doc.body.querySelector('.dr-stats-totals').textContent).toContain('42');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    ctx.sheet.close();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(doc.body.querySelector('[role="status"]')).toBeNull();
+  } finally {
+    ctx.sheet.close();
+    vi.useRealTimers();
+  }
 });

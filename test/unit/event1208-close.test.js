@@ -210,6 +210,50 @@ describe('12/8 紀錄面板：開關很多次，window 上的監聽不會變多'
   });
 });
 
+it('鍵盤和橫向滑動翻頁，直向捲動留在原頁，彩蛋可展開再收起', () => {
+  const { ctx, sheet } = gameCtx({ seen: [] });
+  open(ctx);
+  const wrap = $('sheet-body').querySelector('.ev1208');
+  const page = () => feature.snapshot(ctx, {})[EVENT_ID].page;
+  const key = (code, options = {}) => {
+    const preventDefault = vi.fn();
+    windowListeners.get('keydown')[0]({ code, preventDefault, ...options });
+    return preventDefault;
+  };
+  const swipe = (x, y) => {
+    wrap.fire('touchstart', { touches: [{ clientX: 200, clientY: 200 }] });
+    wrap.fire('touchend', { changedTouches: [{ clientX: x, clientY: y }] });
+  };
+  try {
+    expect(wrap.querySelector('.ev1208-prev').disabled).toBe(true);
+    expect(key('ArrowRight', { altKey: true })).not.toHaveBeenCalled();
+    expect(page()).toBe('photo');
+    expect(key('ArrowRight')).toHaveBeenCalledOnce();
+    expect(page()).toBe('numbers');
+    swipe(175, 100);
+    expect(page()).toBe('numbers');
+    swipe(100, 200);
+    expect(page()).toBe('players');
+    expect(key('PageDown')).toHaveBeenCalledOnce();
+    expect(page()).toBe('eggs');
+    const toggle = () => wrap.querySelector('.ev1208-reveal');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    toggle().click();
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(fakeDoc.activeElement).toBe(toggle());
+    toggle().click();
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    key('End');
+    expect(page()).toBe('crowd');
+    expect($('sheet-close').hidden).toBe(true);
+    key('Home');
+    expect(page()).toBe('photo');
+    expect($('sheet-close').hidden).toBe(false);
+  } finally {
+    sheet.close();
+  }
+});
+
 describe('小圖沒有網址時不設 src', () => {
   it('sprites 還沒載好：img 沒有 src（空字串會讓瀏覽器再抓一次目前的頁面）', () => {
     const { ctx } = gameCtx();

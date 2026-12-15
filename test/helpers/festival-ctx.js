@@ -4,6 +4,7 @@ import { drawScene } from '../../public/js/engine/render.js';
 import festival from '../../public/js/game/features/festival.js';
 import plaza from '../../public/js/game/features/plaza.js';
 import { content } from './content.js';
+import { fakeDocument } from './dom-tree.js';
 import { baseCtx } from './fake-ctx.js';
 import { fakeCanvas } from './fake-canvas.js';
 import { memoryStorage } from './storage.js';
@@ -16,15 +17,6 @@ export const LATE = ['stall-goldfish', 'stall-shoot', 'stall-omikuji', 'taiko', 
   'festival-chest', 'festival-cloud', 'festival-wrench', 'ema', 'monument'];
 export const KEEP = ['festival-admin', 'door-sanctum', 'door-defend'];
 export const PILLARS = sanctum.objects.filter((obj) => obj.zt);
-
-/** 很小的假 DOM（plaza 的面板只用到 createElement、append、className、textContent）。 */
-function fakeDocument() {
-  const node = (tag) => ({
-    tag, className: '', textContent: '', children: [], href: '', target: '', rel: '',
-    append(...kids) { this.children.push(...kids); },
-  });
-  return { createElement: node };
-}
 
 /** plaza、festival、event1208 用得到的假 ctx。 */
 export function fakeCtx({ inspected = [], ext = {}, reduced = false, sceneId = 'plaza' } = {}) {

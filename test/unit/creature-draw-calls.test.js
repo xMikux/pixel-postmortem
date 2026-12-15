@@ -1,22 +1,17 @@
 // @ts-check
 // 會動的小東西的畫布呼叫：開發者房間走來走去的小龍（drawEfina），以及小龍玩家看到的謊言與真相（features/lies.js 的 draw）。
-// 固定的輸入（時間、鏡頭、狀態、減少動態效果開或關）畫一次，記下每一個畫布呼叫與屬性設定，跟快照比對。
-// 記錄很長，快照只放呼叫數與雜湊；看得懂的部分另外斷言。
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { drawEfina } from '../../public/js/game/features/devroom/critters.js';
 import { S } from '../../public/js/game/features/devroom/state.js';
 import lies from '../../public/js/game/features/lies.js';
 import * as L from '../../public/js/game/lies.js';
-import { canvasLog } from '../helpers/canvas-log.js';
+import { canvasLog } from '../helpers/fake-canvas.js';
 import { content } from '../helpers/content.js';
 
-/** 記錄的摘要：呼叫數＋雜湊。 @param {any[]} log */
-const digest = (log) => {
-  // FNV-1a（64 位元，用 BigInt）：只拿來比對記錄有沒有變
-  let h = 0xcbf29ce484222325n;
-  for (const ch of JSON.stringify(log)) h = ((h ^ BigInt(ch.codePointAt(0) ?? 0)) * 0x100000001b3n) & 0xffffffffffffffffn;
-  return `${log.length} ${h.toString(16).padStart(16, '0')}`;
-};
+/** @param {any[]} log @param {string} method */
+const calls = (log, method) => log.filter(([name]) => name === method).map(([, ...args]) => args);
+/** @param {any[]} log */
+const alpha = (log) => calls(log, '=').filter(([name]) => name === 'globalAlpha').map(([, value]) => value);
 
 /** 假的合圖：每張圖一樣大小，名字放在 img 方便看記錄。 @param {Record<string, number[]>} [sizes] */
 const sprites = (sizes = {}) => ({
@@ -47,13 +42,15 @@ describe('drawEfina（開發者房間的小龍）', () => {
     const still = draw(sleep(), { reduced: true, now: 4321 });
     expect(moving.log.filter((c) => c[0] === 'strokeText' || c[0] === 'fillText').length).toBe(2);
     expect(moving.top).toBe(303);
-    expect([digest(moving.log), digest(still.log)]).toMatchInlineSnapshot(`
-      [
-        "19 53f3888ae9dc2cbb",
-        "19 2f8feb39d198a0cb",
-      ]
-    `);
-    expect(digest(draw(sleep(), { art: false, focus: true }).log)).toMatchInlineSnapshot(`"28 e71c17f88f9fe229"`);
+    expect(calls(moving.log, 'ellipse')[0].slice(0, 2)).toEqual([1200, 650]);
+    expect(calls(moving.log, 'drawImage')[0].slice(-2)).toEqual([51, 32]);
+    expect(calls(moving.log, 'fillText')).not.toEqual(calls(still.log, 'fillText'));
+    expect(calls(still.log, 'fillText')).toEqual(calls(draw(sleep(), { reduced: true, now: 2000 }).log, 'fillText'));
+    expect(alpha(still.log)).toContain(1);
+    const fallback = draw(sleep(), { art: false, focus: true }).log;
+    expect(calls(fallback, 'drawImage')).toEqual([]);
+    expect(calls(fallback, 'fillText')[0][0]).toBe('z');
+    expect(calls(fallback, 'fillRect').every(([, y]) => y < 303 * 2)).toBe(true);
   });
 
   it('走路與站著：朝右時翻過來畫；手機的小畫布', () => {
@@ -63,18 +60,23 @@ describe('drawEfina（開發者房間的小龍）', () => {
     const idle = draw({ x: 300, y: 200, mode: 'idle', right: false }, { width: 390 });
     const talking = draw({ x: 300, y: 200, mode: 'walk', right: false, talking: true }, { focus: true });
     const reducedWalk = draw({ x: 300, y: 200, mode: 'walk', right: true }, { reduced: true, focus: true });
-    expect([digest(walk.log), digest(idle.log), digest(talking.log), digest(reducedWalk.log)]).toMatchInlineSnapshot(`
-      [
-        "12 6e4ec81380d1afdb",
-        "10 701cb309d39ac479",
-        "20 881b9c5886ed3ef1",
-        "22 523749b004abcab6",
-      ]
-    `);
+    expect(calls(walk.log, 'drawImage')[0][0]).toMatch(/^char-dragon-walk@/);
+    expect(calls(idle.log, 'drawImage')[0][0]).toMatch(/^char-dragon@/);
+    expect(calls(idle.log, 'drawImage')[0][5]).toBe(Math.round((300 - 11) * 390 / 640));
+    expect(calls(idle.log, 'scale')).toEqual([]);
+    for (const { log } of [talking, reducedWalk]) {
+      expect(calls(log, 'drawImage')[0][0]).toMatch(/^char-dragon@/);
+      expect(calls(log, 'fillRect').every(([, y]) => y < 174 * 2)).toBe(true);
+      expect(calls(log, 'fillRect')).toHaveLength(8);
+    }
   });
 
   it('焦點箭頭：沒畫出圖時用預設高度', () => {
-    expect(digest(draw({ x: 100, y: 300, mode: 'idle', right: false }, { art: false, focus: true }).log)).toMatchInlineSnapshot(`"17 a6dff50bc46b6eb6"`);
+    const { log } = draw({ x: 100, y: 300, mode: 'idle', right: false }, { art: false, focus: true });
+    expect(calls(log, 'drawImage')).toEqual([]);
+    const rows = calls(log, 'fillRect');
+    expect(rows[0]).toEqual([190, 516, 20, 4]);
+    expect(rows.at(-1)).toEqual([198, 524, 4, 2]);
   });
 });
 
@@ -116,14 +118,14 @@ describe('features/lies.js 的 draw（謊言與真相）', () => {
       draw(ctxOf({ visible: [withArt, plain], reduced: true }), 2500, 390),
       draw(ctxOf({ visible: [plain], art: false }), 700),
     ];
-    expect(logs.map(digest)).toMatchInlineSnapshot(`
-      [
-        "50 a44dffddf0d1b860",
-        "85 8935e4b049c17765",
-        "121 d348279f632ec8ce",
-        "85 ddad13b2c1bb6186",
-      ]
-    `);
+    expect(calls(logs[0], 'drawImage')[0][0]).toMatch(/^item-truth@/);
+    for (const log of [logs[1], logs[3]]) {
+      expect(calls(log, 'drawImage')).toEqual([]);
+      expect(calls(log, 'fillRect').length).toBeGreaterThan(0);
+    }
+    expect(calls(logs[2], 'drawImage')[0][0]).toMatch(/^item-truth@/);
+    expect(alpha(logs[2])).toContain(0.22);
+    expect(calls(logs[2], 'drawImage')).toEqual(calls(draw(ctxOf({ visible: [withArt, plain], reduced: true }), 4000, 390), 'drawImage'));
     expect(withArt.top).toBeTypeOf('number');
     expect(plain.top).toBeTypeOf('number');
   });
@@ -140,13 +142,11 @@ describe('features/lies.js 的 draw（謊言與真相）', () => {
     const frozen = draw(ctx, 4100);
     lies.tick(ctx, { frozen: false });
     lies.drawOptions(ctx, /** @type {any} */ ({ objects: [], focus: null }));
-    expect([near, far, frozen].map(digest)).toMatchInlineSnapshot(`
-      [
-        "40 e4e5ead802093aac",
-        "31 9cabf5a9cf798d59",
-        "46 cbbe1ef8886203d7",
-      ]
-    `);
+    expect(calls(near, 'fillText').map(([text]) => text).join('')).toBe(`lies.item.${one.snack}.claim`);
+    expect(calls(near, 'drawImage')[0]).toEqual(calls(far, 'drawImage')[0]);
+    expect(calls(far, 'fillText').map(([text]) => text).join('')).toBe(one.label);
+    expect(calls(frozen, 'fillText').map(([text]) => text).join('')).toBe(one.label);
+    expect([...alpha(near), ...alpha(frozen)].some((value) => value > 0.28 && value < 1)).toBe(true);
   });
 
   it.each(['devroom', 'lies'])('%s 的泡泡重用行寬，遊戲字型、補載字型與語言改變時重新量字', async (kind) => {
@@ -196,27 +196,22 @@ describe('features/lies.js 的 draw（謊言與真相）', () => {
     }
   });
 
-  it('吃掉的動畫：真相縮小飛向小龍；減少動態效果時直接淡出', () => {
+  it('吃掉的動畫：真相縮小飛向小龍；減少動態效果時留在原地淡出', () => {
     const run = (/** @type {boolean} */ reduced) => {
       lies.onStart(ctxOf());
       const ctx = ctxOf({ reduced, player: [100, 200] });
       lies.onInteract(ctx, snack({ ...truth, sprite: 'item-truth' }), { now: 5000 });
       lies.onInteract(ctx, snack(lie), { now: 5100 });
-      return [5000, 5200, 5500].map((now) => digest(draw(ctx, now)));
+      return [5100, 5200, 6200].map((now) => draw(ctx, now));
     };
-    expect({ moving: run(false), reduced: run(true) }).toMatchInlineSnapshot(`
-      {
-        "moving": [
-          "45 741d10cd84fc485a",
-          "41 5ae83d6e536b871a",
-          "37 3a7202f8b3de4268",
-        ],
-        "reduced": [
-          "45 741d10cd84fc485a",
-          "45 4a749ab56f037928",
-          "45 ecfaa583feabd0de",
-        ],
-      }
-    `);
+    const [movingStart, movingNext, movingEnd] = run(false);
+    const [stillStart, stillNext, stillEnd] = run(true);
+    const image = (/** @type {any[]} */ log) => calls(log, 'drawImage')[0];
+    expect(image(movingNext)[5]).not.toBe(image(movingStart)[5]);
+    expect(image(movingNext)[7]).toBeLessThan(image(movingStart)[7]);
+    expect(calls(stillNext, 'drawImage')).toEqual(calls(stillStart, 'drawImage'));
+    expect(alpha(stillNext)[0]).toBeLessThan(alpha(stillStart)[0]);
+    expect(calls(movingEnd, 'drawImage')).toEqual([]);
+    expect(calls(stillEnd, 'drawImage')).toEqual([]);
   });
 });

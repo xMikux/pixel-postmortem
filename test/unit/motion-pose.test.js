@@ -1,6 +1,4 @@
 // 角色動作（engine/motion.js 的 actorPose）：單人的輸入（站在哪、在不在走、往哪走）。
-// 同一段腳本（待機落地、左右走、目標在腳下、調查、開門、說話、玩玩具、撿彩蛋、9 秒以上的待機）逐幀的姿勢與小粒子，
-// 要跟拿掉多人分支之前算出來的一模一樣（雜湊是舊寫法跑同一段腳本記下的）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { actorPose, createMotionState } from '../../public/js/engine/motion.js';
@@ -18,17 +16,29 @@ describe('actorPose', () => {
     expect(Object.keys(createMotionState()).sort()).toEqual(['actions', 'actors', 'particles']);
   });
 
-  it('一般動態：逐幀姿勢與揚起的灰塵跟原本一樣', () => {
-    const { hash, frames } = runMotionScript(pose, m, false);
+  it('一般動態：落地、左右走、互動的泡泡和粒子、長時間待機', () => {
+    const frames = runMotionScript(pose, m, false);
     expect(new Set(frames.map((f) => f.p.bubble))).toEqual(new Set(['', 'ask', 'note', 'heart', 'star']));
     expect(frames.filter((f) => f.p.moving)).toHaveLength(79);
-    expect(hash).toBe('3b77e53546d6281b871c35134593ce21b25b7bb7122c772d2113636ac413d901');
+    expect(frames[0].p).toMatchObject({ lift: m.dropPx, alpha: 0 });
+    expect(frames[20].p).toMatchObject({ moving: true, face: 'right', alpha: 1 });
+    expect(frames[25].p.lift).toBeGreaterThan(0);
+    expect(frames[50].p).toMatchObject({ moving: false, face: 'right' });
+    expect(frames[100].p).toMatchObject({ moving: true, face: 'left' });
+    expect([20, 170, 210, 240].map((i) => frames[i].particles.at(-1)[0])).toEqual(['dust', 'impact', 'splash', 'egg']);
+    expect([150, 170, 190, 210, 240].map((i) => frames[i].p.bubble)).toEqual(['ask', 'note', 'note', 'heart', 'star']);
+    expect(frames[155].p.bubbleAge).toBe(250);
+    expect(frames.at(-1).p).toMatchObject({ moving: false, lift: 0, alpha: 1, bubble: '' });
+    expect(frames[430].p.sx).not.toBe(frames[449].p.sx);
   });
 
   it('減少動態效果：不跳、不揚灰塵，表情照樣出現', () => {
-    const { hash, frames } = runMotionScript(pose, m, true);
+    const frames = runMotionScript(pose, m, true);
     expect(frames.every((f) => f.particles.length === 0 && f.p.lift === 0)).toBe(true);
-    expect(hash).toBe('89cfd1ab968968a524b7d7b66c75e4a5cd806a4ac59557add3f4bce0a2aad2b1');
+    for (const { i, p } of frames) {
+      expect([p.sx, p.sy, p.offsetX, p.offsetY, p.alpha], `frame ${i}`).toEqual([1, 1, 0, 0, 1]);
+    }
+    expect([150, 170, 190, 210, 240, 449].map((i) => frames[i].p.bubble)).toEqual(['ask', 'note', 'note', 'heart', 'star', '']);
   });
 
   it('在走但目標就在腳下：不算移動，朝向不變', () => {

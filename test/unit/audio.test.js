@@ -251,7 +251,7 @@ describe('播放器（假的 Web Audio）', () => {
     const { engine, log } = make();
     engine.unlock();
     await flush();
-    const [musicBus, sfxBus] = log.contexts[0].gains;
+    const { music: musicBus, sfx: sfxBus } = log.contexts[0].buses;
     expect(musicBus.gain.value).toBe(0.25);
     expect(sfxBus.gain.value).toBe(0.25);
     engine.setSettings({ music: 0.8, sfx: 0.1, musicMuted: true, sfxMuted: false });

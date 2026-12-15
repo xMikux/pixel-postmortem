@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import replay from '../../public/js/game/features/replay.js';
 import { HIT_COOLDOWN_MS } from '../../public/js/game/replay.js';
 import { baseCtx } from '../helpers/fake-ctx.js';
-import { $, add, en, FakeElement, fakeDoc, useFakePage, zh } from '../helpers/ui-page.js';
+import { $, add, en, fakeDoc, useFakePage, zh } from '../helpers/ui-page.js';
 
 useFakePage();
 afterEach(() => { vi.useRealTimers(); });
@@ -162,7 +162,7 @@ describe('重播 HUD', () => {
     const { ctx, start } = setup();
     start();
     replay.drawOverlay(ctx, null, { now: 50 });
-    const writes = vi.spyOn(FakeElement.prototype, 'textContent', 'set');
+    const writes = vi.spyOn(Object.getPrototypeOf($('game')), 'textContent', 'set');
     try {
       for (let now = 66; now < 550; now += 16) replay.drawOverlay(ctx, null, { now });
       expect(writes).not.toHaveBeenCalled();
@@ -181,7 +181,7 @@ describe('重播 HUD', () => {
     const draw = () => replay.drawOverlay(ctx, null, { now: 0 });
     const format = vi.spyOn(Number.prototype, 'toLocaleString');
     const translate = vi.spyOn(ctx, 't');
-    const writes = vi.spyOn(FakeElement.prototype, 'textContent', 'set');
+    const writes = vi.spyOn(Object.getPrototypeOf($('game')), 'textContent', 'set');
     try {
       state.progress = 0.5;
       draw();

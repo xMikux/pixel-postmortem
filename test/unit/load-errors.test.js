@@ -67,8 +67,8 @@ describe('loadSprites：載不到的圖', () => {
 
 describe('沒有網址的圖不設 src', () => {
   it('開發者房間的 img()：網址是空字串就不設 src', async () => {
-    const { FakeElement } = await import('../helpers/fake-dom.js');
-    vi.stubGlobal('document', { createElement: (tag) => new FakeElement(tag) });
+    const { fakeDocument } = await import('../helpers/dom-tree.js');
+    vi.stubGlobal('document', fakeDocument());
     const { img } = await import('../../public/js/game/features/devroom/ui.js');
     const none = img('', '', 'dr-critter');
     expect('src' in none).toBe(false);

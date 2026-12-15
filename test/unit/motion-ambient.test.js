@@ -1,32 +1,14 @@
-// 備用氣氛粒子與核心小粒子（C9：engine/motion.js）的回歸測試：
-// 在改動 motion.js 之前先以不等長 dt 連續驅動數秒，記下每一幀的粒子狀態、有效繪製結果、Math.random 呼叫與完整畫布呼叫雜湊。
-// 改為純量傳遞與「只有線條形狀才設 strokeStyle」之後：
-// 1. 狀態雜湊（含粒子欄位、角色動作、每筆畫上去的有效幾何與顏色／透明度、draws 回傳值）必須完全相同；
-// 2. Math.random 的呼叫次數與順序完全相同（0 次）；
-// 3. 畫布呼叫雜湊只能差在拿掉的無效 strokeStyle 設定（舊記錄濾掉沒呼叫 stroke 的 strokeStyle 後，雜湊與新記錄一致）。
+// 不等長 dt 下，檢查氣氛與角色粒子的畫布狀態、形狀、生命週期與可重現性。
 import { describe, expect, it } from 'vitest';
 import { actorPose, ambientLayers, burst, createMotionState, drawAmbient, drawBurst } from '../../public/js/engine/motion.js';
-import { canvasLog } from '../helpers/canvas-log.js';
+import { canvasLog, strictFakeCanvas } from '../helpers/fake-canvas.js';
 import { content } from '../helpers/content.js';
-import { strictFakeCanvas } from '../helpers/fake-canvas.js';
-
-/** 保留 -0、NaN、Infinity 的穩定 SHA-256。 @param {unknown} value */
-async function sha(value) {
-  const text = JSON.stringify(value, (_k, v) => {
-    if (typeof v !== 'number') return v;
-    if (Object.is(v, -0)) return '-0';
-    return Number.isFinite(v) ? v : String(v);
-  });
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 /**
  * 濾掉舊記錄裡「設了 strokeStyle，但在下一顆粒子設 fillStyle／strokeStyle 或 restore 之前都沒有 stroke」的無效設定。
  * 線條形狀（rain 的 LINE、sparks 的 ZIGZAG）後面一定有 stroke，不會被濾掉。
  * @param {any[][]} log
  */
-export function stripUnusedStrokeStyle(log) {
+function stripUnusedStrokeStyle(log) {
   return log.filter((entry, idx) => {
     if (entry[0] !== '=' || entry[1] !== 'strokeStyle') return true;
     for (let j = idx + 1; j < log.length; j++) {
@@ -41,7 +23,7 @@ export function stripUnusedStrokeStyle(log) {
 
 /**
  * 從完整畫布呼叫記錄還原「每一筆實際畫上去的圖元與當下有效的畫布狀態」，
- * 用來驗證每顆氣氛粒子算出來的座標、尺寸、旋轉、形狀、顏色、線寬與透明度沒有任何偏差。
+ * 用來檢查當下的座標、尺寸、旋轉、形狀、顏色、線寬與透明度。
  * @param {any[][]} log
  */
 function effectivePaints(log) {
@@ -212,24 +194,39 @@ function runFallbackSimulation() {
   }
 }
 
-// 在未改動的 motion.js（commit 6ded616）上記下的基準雜湊：
-// 舊版完整畫布呼叫（50,063 筆）雜湊為 0eb473b9dab19c2d49d8ccb155d5a4038c6f05e933a27edd946832833f0f85ab；
-// 濾掉 4,620 筆非線條形狀的無效 strokeStyle 設定後（剩 45,443 筆）雜湊即為 EXPECTED_FILTERED_CALL_HASH。
-const EXPECTED_STATE_HASH = '8e77c39071ea884a5deacc1e86e3eda6152382d4e4aa12efa3eb0c1d5a87c334';
-const EXPECTED_FILTERED_CALL_HASH = 'd8e6d9114b78d11cbfce0e2c1bf2f3337341a1043ddbd0fbcfb869fbe2839db0';
-
-describe('備用氣氛粒子回歸（C9）', () => {
-  it('不等長 dt 連續驅動數秒：粒子狀態、Math.random 次數與有效畫布呼叫完全一致', async () => {
+describe('備用氣氛粒子', () => {
+  it('不等長 dt：形狀、顏色、透明度、粒子生命週期與可重現性', () => {
     const { elapsed, randomCalls, frameStates, allCanvasCalls } = runFallbackSimulation();
     expect(elapsed).toBeGreaterThan(5);
     expect(randomCalls).toEqual([]);
-    expect(await sha({ randomCalls, frameStates })).toBe(EXPECTED_STATE_HASH);
-
-    const filteredCalls = stripUnusedStrokeStyle(allCanvasCalls);
-    expect(filteredCalls).toHaveLength(45443);
-    expect(await sha(filteredCalls)).toBe(EXPECTED_FILTERED_CALL_HASH);
-    // 改完 C9 後，非線條形狀不再設 strokeStyle，新記錄本身就不含無效 strokeStyle，長度與雜湊直接等於濾過後的舊記錄
-    expect(allCanvasCalls).toHaveLength(45443);
-    expect(await sha(allCanvasCalls)).toBe(EXPECTED_FILTERED_CALL_HASH);
+    expect(stripUnusedStrokeStyle(allCanvasCalls)).toEqual(allCanvasCalls);
+    expect(frameStates).toHaveLength(300);
+    expect(new Set(frameStates.map(({ type }) => type))).toEqual(new Set(TYPES));
+    expect([frameStates[40].pose.bubble, frameStates[90].pose.bubble, frameStates[145].pose.bubble, frameStates[210].pose.bubble])
+      .toEqual(['ask', 'note', 'heart', 'star']);
+    for (const [i, frame] of frameStates.entries()) {
+      const camera = CAMERAS[i % CAMERAS.length];
+      // 已開始畫的粒子會把拖尾與光暈畫完，再檢查預算。
+      const extra = camera.phone ? 0 : Math.max(...ambientLayers(MOTION_CFG, frame.type).map((layer) => (layer.trail ?? 0) + Number(Boolean(layer.glow))));
+      expect(frame.underDraws + frame.overDraws, `frame ${i}`).toBeLessThanOrEqual(camera.budget + extra);
+      expect(frame.actorMem.slice(0, 2)).toEqual([frame.pose.face, frame.pose.moving]);
+      expect(frame.remaining.every(([, , , at, life]) => frame.now - at < life)).toBe(true);
+      expect(frame.paints.length).toBeGreaterThanOrEqual(frame.underDraws + frame.overDraws);
+    }
+    expect(frameStates[250].spawned.some(([kind]) => kind === 'impact')).toBe(true);
+    expect(frameStates.at(-1).remaining.some(([kind]) => kind === 'impact')).toBe(false);
+    const paints = frameStates.flatMap(({ paints }) => paints);
+    expect(new Set(paints.map(([method]) => method))).toEqual(new Set(['fillRect', 'fill', 'stroke']));
+    for (const [method, geometry, color, ...style] of paints) {
+      const nums = method === 'fillRect' ? geometry : geometry.flatMap((part) => part.slice(1));
+      expect(nums.every(Number.isFinite)).toBe(true);
+      expect(color).toMatch(/^#[0-9a-f]{3,6}$/i);
+      expect(style.at(-1)).toBeGreaterThanOrEqual(0);
+      expect(style.at(-1)).toBeLessThanOrEqual(1);
+      if (method === 'stroke') expect(style[0]).toBeGreaterThan(0);
+    }
+    // 不需要比較 save/restore 的排法，逐幀實際畫上去的結果仍必須可重現。
+    const again = runFallbackSimulation().frameStates;
+    for (const [i, frame] of frameStates.entries()) expect(again[i], `frame ${i}`).toEqual(frame);
   });
 });

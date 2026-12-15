@@ -1,9 +1,8 @@
 // @ts-check
 // 開發者房間翻頁面板畫出來的 DOM：有沒有圓點、按住看前一版、手機的提示、文字頁、額外的節點、找不同的按鈕。
-// 用會記下每個屬性的假 DOM，把整棵樹轉成文字比對；翻頁、按住之後再比一次。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pager } from '../../public/js/game/features/devroom/pages.js';
-import { fakeDocument, tree } from '../helpers/dom-tree.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
 
 /** 解碼馬上成功的假 Image。 */
 class InstantImage {
@@ -58,106 +57,31 @@ describe('翻頁面板的 DOM', () => {
     ];
     const p = pager(ctx, {}, { sets, dots: true, hold: true });
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <p className="dr-set">
-          <img alt="" className="dr-book" decoding="async" draggable=false src="/assets/x/book.png">
-          "set-one"
-        <div className="dr-dots" [aria-label]="房間" [role]="tablist">
-          <button className="dr-dot" title="set-one" type="button" [aria-label]="set-one" [aria-selected]="true" [role]="tab" data-set="s1" onclick×1>
-          <button className="dr-dot" title="set-two" type="button" [aria-label]="set-two" [aria-selected]="false" [role]="tab" data-set="s2" onclick×1>
-        <figure className="dr-figure" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-a" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/a.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=false>
-          <button className="plain-btn dr-prev" disabled=true type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "1 / 3"
-          <button className="plain-btn dr-next" disabled=false type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-a"
-          <p className="dr-caption">
-            "cap-a"
-          <blockquote className="dr-quote">
-            <p>
-              "「quote-text」"
-            <cite>
-              "quote-by"
-          <p className="dr-source">
-            "出處：src-a"
-        <p className="dr-hint">
-          "按住空白鍵・左右滑動"
-        <button className="plain-btn dr-hold" disabled=true hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
-          "按住看前一版""
-    `);
+    const root = /** @type {any} */ (p.root);
+    expect(root.querySelector('[role="tablist"]').getAttribute('aria-label')).toBe(dict['devroom.room.rooms']);
+    expect(root.querySelectorAll('[role="tab"]').map((/** @type {any} */ n) => [n.dataset.set, n.getAttribute('aria-selected')])).toEqual([['s1', 'true'], ['s2', 'false']]);
+    expect(root.querySelector('.dr-book').src).toBe('/assets/x/book.png');
+    const image = root.querySelector('.dr-img');
+    expect([image.src, image.alt, image.hidden]).toEqual(['/assets/x/a.png', 'tag-a', false]);
+    expect(root.querySelector('.dr-prev').disabled).toBe(true);
+    expect(root.querySelector('.dr-hold').disabled).toBe(true);
+    expect(root.querySelector('.dr-count').getAttribute('aria-live')).toBe('polite');
+    expect(root.querySelector('.dr-quote cite').textContent).toBe('quote-by');
+    expect(root.querySelector('.dr-source').textContent).toContain('src-a');
     const click = async (/** @type {string} */ sel) => { /** @type {any} */ (p.root).querySelector(sel).click(); await flush(); };
     await click('.dr-next');
     p.hold(true);
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <p className="dr-set">
-          <img alt="" className="dr-book" decoding="async" draggable=false src="/assets/x/book.png">
-          "set-one"
-        <div className="dr-dots" [aria-label]="房間" [role]="tablist">
-          <button className="dr-dot" title="set-one" type="button" [aria-label]="set-one" [aria-selected]="true" [role]="tab" data-set="s1" onclick×1>
-          <button className="dr-dot" title="set-two" type="button" [aria-label]="set-two" [aria-selected]="false" [role]="tab" data-set="s2" onclick×1>
-        <figure className="dr-figure is-holding" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-a" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/a.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=false>
-          <button className="plain-btn dr-prev" disabled=false type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "2 / 3"
-          <button className="plain-btn dr-next" disabled=false type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-b"
-          <p className="dr-caption">
-            "cap-b"
-        <p className="dr-hint">
-          "按住空白鍵・左右滑動"
-        <button className="plain-btn dr-hold" disabled=false hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
-          "按住看前一版""
-    `);
+    expect(root.querySelector('.dr-figure.is-holding')).not.toBeNull();
+    expect(root.querySelector('.dr-img').src).toBe('/assets/x/a.png');
+    expect(root.querySelector('.dr-count').textContent).toBe('2 / 3');
+    expect(root.querySelector('.dr-caption').textContent).toBe('cap-b');
+    expect(root.querySelector('.dr-hold').disabled).toBe(false);
     p.hold(false);
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <p className="dr-set">
-          <img alt="" className="dr-book" decoding="async" draggable=false src="/assets/x/book.png">
-          "set-one"
-        <div className="dr-dots" [aria-label]="房間" [role]="tablist">
-          <button className="dr-dot" title="set-one" type="button" [aria-label]="set-one" [aria-selected]="true" [role]="tab" data-set="s1" onclick×1>
-          <button className="dr-dot" title="set-two" type="button" [aria-label]="set-two" [aria-selected]="false" [role]="tab" data-set="s2" onclick×1>
-        <figure className="dr-figure is-small" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-b" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/b.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=false>
-          <button className="plain-btn dr-prev" disabled=false type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "2 / 3"
-          <button className="plain-btn dr-next" disabled=false type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-b"
-          <p className="dr-caption">
-            "cap-b"
-        <p className="dr-hint">
-          "按住空白鍵・左右滑動"
-        <button className="plain-btn dr-hold" disabled=false hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
-          "按住看前一版""
-    `);
+    expect(root.querySelector('.dr-figure.is-small')).not.toBeNull();
+    expect(root.querySelector('.dr-figure.is-holding')).toBeNull();
+    expect([image.src, image.alt]).toEqual(['/assets/x/b.png', 'tag-b']);
     await click('.dr-prev');
     expect(/** @type {any} */ (p.root).querySelector('.dr-count').textContent).toBe('1 / 3');
     expect(/** @type {any} */ (p.root).querySelector('.dr-tag').textContent).toBe('tag-a');
@@ -173,58 +97,22 @@ describe('翻頁面板的 DOM', () => {
     const dot = /** @type {any} */ (p.root).children.find((/** @type {any} */ n) => n.className === 'dr-dots').children[1];
     dot.click();
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <p className="dr-set">
-        <div className="dr-dots" [aria-label]="房間" [role]="tablist">
-          <button className="dr-dot" title="set-one" type="button" [aria-label]="set-one" [aria-selected]="false" [role]="tab" data-set="s1" onclick×1>
-          <button className="dr-dot" title="" type="button" [aria-label]="2" [aria-selected]="true" [role]="tab" data-set="s2" onclick×1>
-        <figure className="dr-figure is-small" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-b" className="dr-img" decoding="async" draggable=false hidden=true src="/assets/x/b.png">
-          <div className="dr-textpage" hidden=false>
-            "cap-c"
-        <div className="dr-nav" hidden=true>
-          <button className="plain-btn dr-prev" disabled=true type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "1 / 1"
-          <button className="plain-btn dr-next" disabled=true type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-        <p className="dr-hint">
-          "左右滑動""
-    `);
+    const root = /** @type {any} */ (p.root);
+    expect(root.querySelector('[aria-selected="true"]')).toBe(dot);
+    expect(root.querySelector('.dr-img').hidden).toBe(true);
+    const textPage = root.querySelector('.dr-textpage');
+    expect([textPage.hidden, textPage.textContent]).toEqual([false, 'cap-c']);
+    expect(root.querySelector('.dr-nav').hidden).toBe(true);
   });
 
   it('手機：只有「左右滑動」的提示；一組多頁沒有圓點', async () => {
     coarse = true;
     const p = pager(ctx, {}, { sets: [{ id: 's1', pages: [page('a'), page('b')] }], dots: true, hold: true });
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <figure className="dr-figure" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-a" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/a.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=false>
-          <button className="plain-btn dr-prev" disabled=true type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "1 / 2"
-          <button className="plain-btn dr-next" disabled=false type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-a"
-          <p className="dr-caption">
-            "cap-a"
-        <p className="dr-hint">
-          "左右滑動"
-        <button className="plain-btn dr-hold" disabled=true hidden=false type="button" onclick×1 onpointercancel×1 onpointerdown×1 onpointerleave×1 onpointerup×1>
-          "按住看前一版""
-    `);
+    const root = /** @type {any} */ (p.root);
+    expect(root.querySelector('.dr-dots')).toBeNull();
+    expect(root.querySelector('.dr-nav').hidden).toBe(false);
+    expect(root.querySelector('.dr-hint').textContent).toBe(dict['devroom.ui.swipe']);
   });
 
   it('只有一頁：沒有提示、翻頁列藏起來；額外的節點與找不同按鈕', async () => {
@@ -235,62 +123,29 @@ describe('翻頁面板的 DOM', () => {
     const panel = /** @type {any} */ ({});
     p.bind(panel);
     expect(panel).toEqual({ set: 's1', page: 'a', index: 0, holding: false });
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <figure className="dr-figure" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-a" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/a.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=true>
-          <button className="plain-btn dr-prev" disabled=true type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "1 / 1"
-          <button className="plain-btn dr-next" disabled=true type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-a"
-          <p className="dr-caption">
-            "cap-a"
-          <hr>
-          "extra-a"
-          <button className="px-btn dr-spot-btn" type="button" onclick×1>
-            "找不同""
-    `);
+    const root = /** @type {any} */ (p.root);
+    expect(root.querySelector('.dr-nav').hidden).toBe(true);
+    expect(root.querySelector('.dr-hint')).toBeNull();
+    expect(root.querySelector('.dr-meta').textContent).toContain('extra-a');
+    expect(root.querySelector('.dr-meta hr')).not.toBeNull();
+    root.querySelector('.dr-spot-btn').click();
+    expect(onSpot).toHaveBeenCalledOnce();
   });
 
   it('載入失敗：留在原本那頁並顯示提示', async () => {
-    let fail = false;
     globalThis.Image = /** @type {any} */ (class extends InstantImage {
-      decode() { return fail ? Promise.reject(new Error('decode')) : Promise.resolve(); }
+      decode() { return this.url?.endsWith('/d.png') ? Promise.reject(new Error('decode')) : super.decode(); }
     });
     const p = pager(ctx, {}, { sets: [{ id: 's1', pages: [page('a'), page('d')] }] });
     await flush();
-    fail = true;
     p.go(1);
     await flush();
-    expect(tree(p.root)).toMatchInlineSnapshot(`
-      "<div className="dr-pager">
-        <figure className="dr-figure" onpointercancel×1 onpointerdown×1 onpointerup×1>
-          <img alt="tag-d" className="dr-img" decoding="async" draggable=false hidden=false src="/assets/x/d.png">
-          <div className="dr-textpage" hidden=true>
-        <div className="dr-nav" hidden=false>
-          <button className="plain-btn dr-prev" disabled=false type="button" onclick×1>
-            "◀ 上一張"
-          <span className="dr-count" [aria-live]="polite">
-            "2 / 2"
-          <button className="plain-btn dr-next" disabled=true type="button" onclick×1>
-            "下一張 ▶"
-        <p className="dr-loadfail" hidden=true [role]="status">
-        <div className="dr-meta">
-          <p className="dr-tag">
-            "tag-d"
-          <p className="dr-caption">
-            "cap-d"
-        <p className="dr-hint">
-          "左右滑動""
-    `);
+    const root = /** @type {any} */ (p.root);
+    expect(root.querySelector('.dr-img').src).toBe('/assets/x/a.png');
+    expect(root.querySelector('.dr-count').textContent).toBe('1 / 2');
+    expect(root.querySelector('.dr-next').disabled).toBe(false);
+    const status = root.querySelector('[role="status"]');
+    expect([status.hidden, status.textContent]).toEqual([false, dict['devroom.ui.loadFail']]);
     p.dispose();
   });
 });

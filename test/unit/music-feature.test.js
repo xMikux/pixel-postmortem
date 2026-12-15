@@ -6,7 +6,7 @@ import { createI18n } from '../../public/js/engine/i18n.js';
 import { content, dicts } from '../helpers/content.js';
 import { createFakeAudio, flush } from '../helpers/fake-audio.js';
 import { baseCtx } from '../helpers/fake-ctx.js';
-import { FakeElement } from '../helpers/fake-dom.js';
+import { fakeDocument } from '../helpers/dom-tree.js';
 import { memoryStorage } from '../helpers/storage.js';
 
 /** 假的 ctx：存檔用真的 save store（記憶體版），其他只放模組會讀的東西。 */
@@ -371,11 +371,11 @@ describe('「關於」的音樂來源', () => {
 describe('音樂模組：設定面板的音量段落（settings 掛鉤）', () => {
   const withDoc = () => {
     const fake = createFakeAudio();
-    const doc = { createElement: (tag) => new FakeElement(tag), addEventListener() {}, removeEventListener() {}, getElementById: () => null, querySelector: () => null, visibilityState: 'visible' };
+    const doc = fakeDocument();
     const feature = createMusicFeature({ ...fake.env, document: doc });
     const world = fakeCtx();
     feature.init(world.ctx);
-    return { ...world, feature };
+    return { ...world, feature, doc };
   };
 
   it('音量那一段放在 footer（不是 sections）：標題字、音樂與音效兩列', () => {
@@ -395,22 +395,22 @@ describe('音樂模組：設定面板的音量段落（settings 掛鉤）', () =
     const { feature, ctx } = withDoc();
     const panel = { sections: [], footer: [], focus: null };
     feature.settings(ctx, panel);
-    const slider = panel.footer[0].find((n) => n.id === 'music-vol-music');
+    const slider = panel.footer[0].querySelector('#music-vol-music');
     slider.value = '25';
     slider.fire('input');
     expect(ctx.featureData('music')).toMatchObject({ music: 0.25 });
     expect(slider.value).toBe('25');
-    const mute = panel.footer[0].find((n) => n.className.includes('music-mute'));
+    const mute = panel.footer[0].querySelector('.music-mute');
     mute.fire('click');
     expect(ctx.featureData('music')).toMatchObject({ musicMuted: true });
     expect(mute.attrs['aria-pressed']).toBe('true');
   });
 
   it('換語言重填字時，開著的音量段落跟著換', () => {
-    const { feature, ctx } = withDoc();
+    const { feature, ctx, doc } = withDoc();
     const panel = { sections: [], footer: [], focus: null };
     feature.settings(ctx, panel);
-    panel.footer[0].isConnected = true; // 設定面板開著：音量段落在畫面上
+    doc.body.append(panel.footer[0]);
     const en = createI18n(dicts, 'en');
     feature.onRenderText({ ...ctx, t: en.t, i18n: en });
     expect(panel.footer[0].textContent).toContain(en.t('music.settings'));

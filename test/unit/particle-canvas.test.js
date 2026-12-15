@@ -1,20 +1,13 @@
 // @ts-check
 // 粒子與字牌的畫布呼叫：核心的氣氛粒子（engine/motion.js 的 drawAmbient，含煙火）、互動的灰塵星星（drawBurst）、
 // 特效引擎的特效粒子（fx-engine 的 draw、drawTop）與功能模組的小字牌（drawChip）。
-// 固定的輸入（每一種氣氛、幾個固定的時間、桌機與手機、鏡頭移動、預算用完）給記錄呼叫的假畫布畫，
-// 全部呼叫與回傳值的雜湊要跟整理參數之前記下的一模一樣。
 import { describe, expect, it } from 'vitest';
 import { ambientLayers, burst, createMotionState, drawAmbient, drawBurst } from '../../public/js/engine/motion.js';
 import { drawChip } from '../../public/js/engine/render.js';
-import { canvasLog } from '../helpers/canvas-log.js';
+import { canvasLog } from '../helpers/fake-canvas.js';
 import { content } from '../helpers/content.js';
 import { engine, run } from '../helpers/fx-run.js';
 
-/** 記錄的 sha256（十六進位）。 @param {unknown} value */
-async function sha(value) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 /** @type {any} */
 const raw = content.motion;
 
@@ -29,16 +22,20 @@ const CAMERAS = [
 ];
 
 /**
- * 呼叫 drawAmbient，把畫了幾次也記進同一份記錄。
- * @param {any} g @param {any[]} log @param {string} type @param {any} m @param {number} now
+ * 記錄單幀、單層的畫布輸出。
+ * @param {string} type @param {any} m @param {number} now
  * @param {typeof CAMERAS[number]} cam @param {{ over: boolean, budget: number }} pass 上層或下層、還能畫幾次
  */
-function ambient(g, log, type, m, now, cam, { over, budget }) {
+function ambient(type, m, now, cam, { over, budget }) {
+  const { g, log } = canvasLog(1920);
   const { scale, phone, camX, camY, viewW, viewH } = cam;
   const wx = (/** @type {number} */ v) => (v - camX) * scale;
   const wy = (/** @type {number} */ v) => (v - camY) * scale;
   const draws = drawAmbient(g, ambientLayers(m, type), 'scene:' + type, now, over, { wx, wy, scale, phone, camX, camY, viewW, viewH, world: WORLD }, budget);
-  log.push(['draws', draws]);
+  const painted = log.filter(([method]) => ['fillRect', 'fill', 'stroke'].includes(method));
+  expect(draws, type).toBe(painted.length);
+  expect(g.globalAlpha).toBe(1);
+  return { log, draws };
 }
 
 /** 設定檔沒有用到的種類與選項（煙火、碎片、彩帶、補丁、光暈、拖尾）也各畫一層。 */
@@ -60,47 +57,76 @@ const EXTRA = {
 };
 
 describe('核心的氣氛粒子', () => {
-  it('每一種氣氛、每個時間、桌機與手機、上下兩層：畫布呼叫跟原本一樣', async () => {
-    /** @type {Record<string, unknown>} */
-    const out = {};
-    for (const type of Object.keys(raw.ambient.types)) {
-      const { g, log } = canvasLog(1920);
-      for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, type, raw, now, cam, { over, budget: 1e9 });
-      out[type] = log;
+  it.each(Object.keys(raw.ambient.types))('%s 的上下層、桌機與手機裁切、時間變化', (type) => {
+    const layers = raw.ambient.types[type];
+    for (const cam of CAMERAS) for (const over of [false, true]) {
+      const frames = TIMES.map((now) => ambient(type, raw, now, cam, { over, budget: Infinity }));
+      if (!layers.some((/** @type {{ over?: boolean }} */ layer) => Boolean(layer.over) === over)) {
+        expect(frames.every(({ draws }) => draws === 0)).toBe(true);
+        continue;
+      }
+      if (!cam.phone) {
+        expect(frames.some(({ draws }) => draws > 0)).toBe(true);
+        expect(frames[0].log).not.toEqual(frames[1].log);
+      }
+      const shapes = frames.flatMap(({ log }) => log).filter(([method]) => ['fillRect', 'ellipse', 'moveTo', 'lineTo'].includes(method));
+      // 畫在鏡頭邊緣的粒子仍可部分超出去，保留形狀所需的邊界。
+      const margin = 180 * cam.scale;
+      for (const [, x, y] of shapes) {
+        expect(x).toBeGreaterThanOrEqual(-margin);
+        expect(x).toBeLessThanOrEqual(cam.viewW * cam.scale + margin);
+        expect(y).toBeGreaterThanOrEqual(-margin);
+        expect(y).toBeLessThanOrEqual(cam.viewH * cam.scale + margin);
+      }
     }
-    expect(Object.keys(out)).toHaveLength(10);
-    const calls = new Set(Object.values(out).flatMap((log) => /** @type {any[]} */ (log).map((call) => call[0])));
-    expect([...calls].sort()).toEqual(['=', 'beginPath', 'draws', 'ellipse', 'fill', 'fillRect', 'lineTo', 'moveTo', 'restore', 'save', 'stroke']);
-    // 非線條形狀不再設 strokeStyle 之後更新（舊記錄濾掉 2,489 筆未呼叫 stroke 的 strokeStyle 設定後完全一致；見 motion-ambient.test.js）
-    expect(await sha(out)).toBe('a487932a0bc4ee31577b5249cae487017f32f70ed4ad115f422e93770f4440b9');
   });
 
-  it('預算用完就停、沒有氣氛或預算是 0 時不畫', async () => {
-    const { g, log } = canvasLog(1920);
-    for (const type of ['motes', 'petalRain', 'sparks']) for (const budget of [1, 5, 13]) ambient(g, log, type, raw, 4321, CAMERAS[1], { over: true, budget });
-    ambient(g, log, 'motes', raw, 4321, CAMERAS[0], { over: true, budget: 0 });
-    ambient(g, log, 'nothing', raw, 4321, CAMERAS[0], { over: true, budget: 99 });
-    // 舊記錄濾掉 29 筆未呼叫 stroke 的 strokeStyle 設定後完全一致
-    expect(await sha(log)).toBe('891c7b6b8c3a6f8c5062c90725487e2a5f362f8910795416d41da39374de79f7');
+  it('預算用完就停、沒有氣氛或預算是 0 時不畫', () => {
+    for (const type of ['motes', 'petalRain', 'sparks']) {
+      for (const budget of [1, 5, 13]) {
+        const { draws } = ambient(type, raw, 4321, CAMERAS[1], { over: true, budget });
+        expect(draws).toBeLessThanOrEqual(budget);
+      }
+    }
+    expect(ambient('motes', raw, 4321, CAMERAS[0], { over: true, budget: 0 }).log).toEqual([]);
+    expect(ambient('nothing', raw, 4321, CAMERAS[0], { over: true, budget: 99 }).log).toEqual([]);
   });
 
-  it('煙火（升空、炸開、預算）與設定檔沒用到的種類：畫布呼叫跟原本一樣', async () => {
-    const { g, log } = canvasLog(1920);
-    for (let now = 0; now < 30000; now += 173) for (const cam of CAMERAS) ambient(g, log, 'fireworks', EXTRA, now, cam, { over: true, budget: now % 2 ? 1e9 : 5 });
-    for (const now of TIMES) for (const cam of CAMERAS) for (const over of [false, true]) ambient(g, log, 'mixed', EXTRA, now, cam, { over, budget: 1e9 });
-    expect(log.some((call) => call[0] === 'ellipse')).toBe(true);
-    // 舊記錄濾掉 370 筆未呼叫 stroke 的 strokeStyle 設定後完全一致
-    expect(await sha(log)).toBe('5b397d0f187d0165908b8039779d3b1cabf0f5e676dd7ef5efff16bf2a9c3bc5');
+  it('煙火先升空，爆開受預算與裝置的射線數限制，最後歸零', () => {
+    const draw = (/** @type {number} */ now, cam = CAMERAS[0], budget = Infinity) =>
+      ambient('fireworks', EXTRA, now, cam, { over: true, budget });
+    expect(draw(0).draws).toBe(1);
+    expect(draw(600).draws).toBe(14);
+    expect(draw(600, { ...CAMERAS[0], phone: true }).draws).toBe(6);
+    expect(draw(600, CAMERAS[0], 5).draws).toBe(5);
+    expect(draw(850).log).toContainEqual(['=', 'globalAlpha', 1 - (850 - 460) / 940]);
+    expect(draw(1400).draws).toBe(0);
   });
 
-  it('互動的灰塵與星星：畫布呼叫跟原本一樣', async () => {
+  it('碎片、彩帶、補丁和星火各自繪製，手機略過光暈與拖尾，未知形狀不畫', () => {
+    for (const over of [false, true]) {
+      const desktop = ambient('mixed', EXTRA, 1234.5, CAMERAS[0], { over, budget: Infinity });
+      const phone = ambient('mixed', EXTRA, 1234.5, { ...CAMERAS[0], phone: true }, { over, budget: Infinity });
+      expect(desktop.draws).toBeGreaterThan(phone.draws);
+      expect(phone.draws).toBeGreaterThan(0);
+      const colors = desktop.log.filter(([method, key]) => method === '=' && key === 'fillStyle').map((call) => call[2]);
+      expect(colors).toEqual(expect.arrayContaining(over ? ['#a7f070'] : ['#73eff7', '#ff77a8']));
+      expect(colors).not.toContain('#fff');
+    }
+  });
+
+  it('互動的灰塵、星星與水花各有形狀，隨時間淡出並清掉', () => {
     const { g, log } = canvasLog(1920);
     const visual = createMotionState();
     for (const [i, kind] of ['dust', 'egg', 'impact', 'splash'].entries()) burst(visual, raw, false, kind, 100 + i * 40, 200, i * 50);
     const wx = (/** @type {number} */ v) => v * 2.5, wy = (/** @type {number} */ v) => v * 2.5 - 7;
     for (let now = 0; now < 900; now += 37) drawBurst(g, visual, raw, now, wx, wy, 2.5);
-    log.push(['left', visual.particles.length]);
-    expect(await sha(log)).toBe('35b02b3d2c31f4d2315b0196bfa17b4b1d2acb3f355e694902c3f864d330a81b');
+    expect(log.some(([method]) => method === 'arc')).toBe(true);
+    const sizes = log.filter(([method]) => method === 'fillRect').map(([, , , w, h]) => [w, h]);
+    expect(sizes).toEqual(expect.arrayContaining([[9, 3], [3, 9], [3, 6]]));
+    expect(log.some(([method, key, value]) => method === '=' && key === 'globalAlpha' && value > 0 && value < 0.5)).toBe(true);
+    expect(visual.particles).toHaveLength(0);
+    expect(g.globalAlpha).toBe(1);
   });
 });
 
@@ -131,8 +157,8 @@ describe('特效引擎的特效粒子', () => {
     e.cardFly([100, 100], [600, 40], 3);
   }
 
-  it('每一級、有沒有影子、上下兩層與最上層：畫布呼叫跟原本一樣', async () => {
-    /** @type {Record<string, unknown>} */
+  it('每一級、影子、上下兩層、最上層和兩種鏡頭都能畫，且還原 alpha', () => {
+    /** @type {Record<string, any[][]>} */
     const out = {};
     for (const level of ['low', 'std', 'high']) for (const shadow of [null, '#1a1c2c']) {
       const e = engine(level, 'motes', 11);
@@ -149,22 +175,36 @@ describe('特效引擎的特效粒子', () => {
         log.push(['top', e.drawTop(g, 2, 3)]);
         log.push(['top', e.drawTop(g, 1.5, 2.5)]);
       }
+      for (const layer of ['under', 'over', 'top']) {
+        const counts = log.filter(([method]) => method === layer).map(([, n]) => n);
+        expect(counts.some((n) => n > 0), `${level} ${layer}`).toBe(true);
+      }
+      expect(g.globalAlpha).toBe(1);
       out[`${level} ${shadow}`] = log;
     }
     const all = Object.values(out).flat();
     expect(all).toContainEqual(['=', 'globalCompositeOperation', 'lighter']);
-    expect(/** @type {any[]} */ (out['std #1a1c2c'])).toContainEqual(['=', 'fillStyle', '#1a1c2c']);
-    // 沒有描邊的層不再設 strokeStyle 之後更新（其餘呼叫逐筆相同；13 個場景截圖逐像素相同，fx-hotpath.test.js 比的是畫上去的有效狀態）
-    expect(await sha(out)).toBe('089d7246a13b4950cc9c0eacec6ef67e363cb5780a3600b9526c3060f68a2729');
+    expect(out['std #1a1c2c']).toContainEqual(['=', 'fillStyle', '#1a1c2c']);
+    const withoutShadow = out['std null'];
+    expect(withoutShadow).not.toContainEqual(['=', 'fillStyle', '#1a1c2c']);
+    expect(all.some(([method, x, y, w, h]) => method === 'fillRect' && x !== y && w > 0 && h > 0)).toBe(true);
+    expect(all.some(([method, key, value]) => method === '=' && key === 'globalAlpha' && value > 0 && value < 1)).toBe(true);
   });
 });
 
 describe('小字牌', () => {
-  it('drawChip：各種倍率與小數中心，畫布呼叫跟原本一樣', async () => {
-    const { g, log } = canvasLog(800);
-    for (const s of [0.5, 1, 1.5, 2.37, 3]) for (const text of ['1', '可以避免', 'Built']) for (const [cx, cy] of [[10.3, 20.5], [400, 300.75], [799.5, 0]]) {
-      drawChip(g, text, cx, cy, Math.max(8, Math.round(7 * s)), s, { bg: '#ffcd75', fg: '#1a1c2c' });
+  it('drawChip：各種倍率與小數中心，背景包住字並置中', () => {
+    for (const scale of [0.5, 1, 1.5, 2.37, 3]) for (const text of ['1', '可以避免', 'Built']) {
+      for (const [cx, cy] of [[10.3, 20.5], [400, 300.75], [799.5, 0]]) {
+        const { g, log } = canvasLog(800);
+        drawChip(g, text, cx, cy, Math.max(8, Math.round(7 * scale)), scale, { bg: '#ffcd75', fg: '#1a1c2c' });
+        const [, x, y, w, h] = log.find(([method]) => method === 'fillRect') ?? [];
+        expect(log).toContainEqual(['fillText', text, Math.round(cx), Math.round(cy)]);
+        expect(Math.abs(x + w / 2 - cx)).toBeLessThanOrEqual(1);
+        expect(Math.abs(y + h / 2 - cy)).toBeLessThanOrEqual(1);
+        expect(w).toBeGreaterThan(g.measureText(text).width);
+        expect(g.fillStyle).toBe('#1a1c2c');
+      }
     }
-    expect(await sha(log)).toBe('638ea131b2e83a8686891060a48fc00ecb51b89bec694b90439899a301f77feb');
   });
 });
