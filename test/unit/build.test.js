@@ -101,7 +101,7 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     }
     const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
     const atlases = new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []));
-    expect(atlases.size).toBe(7);
+    expect(atlases.size).toBe(8);
     for (const atlas of atlases) {
       expect(atlas).toMatch(/^atlas\/hashed\//);
       verifyHash(`assets/${atlas}`);
@@ -248,16 +248,19 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
 
   it('合圖轉成無損 WebP（比較小、而且沒有半透明像素時），解出來跟原圖逐像素相同', async () => {
     const atlases = readdirSync(join(source, 'assets/atlas')).filter((file) => file.endsWith('.json')).sort();
-    expect(atlases).toHaveLength(7);
+    expect(atlases).toHaveLength(8);
     const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
     const hashedJson = new Map([...new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []))]
       .map((path) => [path.replace(/^atlas\/hashed\/(.+)-[0-9a-f]{12}\.json$/, '$1'), path]));
+    expect(manifest.parcel.atlas).toBe(hashedJson.get('parcel'));
     for (const file of atlases) {
       const name = file.replace(/\.json$/, '');
       const { meta } = JSON.parse(read(dist, `assets/${hashedJson.get(name)}`));
       const original = readFileSync(join(source, 'assets/atlas', JSON.parse(read(source, `assets/atlas/${file}`)).meta.image));
       const bytes = readFileSync(join(dist, 'assets/atlas/hashed', meta.image));
       expect(meta.image, name).toMatch(new RegExp(`^${name}-[0-9a-f]{12}\\.(webp|png)$`));
+      if (name === 'props') expect(meta.image).toMatch(/\.webp$/);
+      if (name === 'parcel') expect(meta.image).toMatch(/\.png$/);
       if (meta.image.endsWith('.webp')) expect(bytes.length, name).toBeLessThan(original.length);
       else expect(bytes.equals(original), name).toBe(true);
       expect(meta.image.endsWith('.png'), name).toBe(await hasSemiTransparency(original));

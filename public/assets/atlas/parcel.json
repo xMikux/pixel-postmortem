@@ -1,0 +1,23 @@
+{
+ "frames": {
+  "parcel#0": {"frame": {"x": 202, "y": 0, "w": 42, "h": 44}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 11, "y": 18, "w": 42, "h": 44}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 62}},
+  "parcel#1": {"frame": {"x": 157, "y": 0, "w": 44, "h": 46}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 10, "y": 17, "w": 44, "h": 46}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 63}},
+  "parcel#2": {"frame": {"x": 108, "y": 0, "w": 48, "h": 49}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 8, "y": 15, "w": 48, "h": 49}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 64}},
+  "parcel#3": {"frame": {"x": 55, "y": 0, "w": 52, "h": 51}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 6, "y": 13, "w": 52, "h": 51}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 64}},
+  "parcel#4": {"frame": {"x": 0, "y": 0, "w": 54, "h": 52}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 5, "y": 12, "w": 54, "h": 52}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 64}},
+  "parcel#5": {"frame": {"x": 55, "y": 0, "w": 52, "h": 51}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 6, "y": 13, "w": 52, "h": 51}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 64}},
+  "parcel#6": {"frame": {"x": 108, "y": 0, "w": 48, "h": 49}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 8, "y": 15, "w": 48, "h": 49}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 64}},
+  "parcel#7": {"frame": {"x": 157, "y": 0, "w": 44, "h": 46}, "rotated": false, "trimmed": true, "spriteSourceSize": {"x": 10, "y": 17, "w": 44, "h": 46}, "sourceSize": {"w": 64, "h": 64}, "pivot": {"x": 0.5, "y": 1}, "duration": 167, "foot": {"x": 32, "y": 63}}
+ },
+ "meta": {
+  "app": "pixel-postmortem scripts/art-pack.py",
+  "version": "1",
+  "image": "parcel.png",
+  "format": "RGBA8888",
+  "size": {"w": 244, "h": 52},
+  "scale": "1",
+  "frameTags": [
+   {"name": "parcel", "from": 0, "to": 7, "direction": "forward", "fps": 6}
+  ]
+ }
+}

@@ -51,9 +51,9 @@ describe('spritePlan：每個場景要哪些圖', () => {
   const plan = spritePlan(content, sprites);
   const sourcesOf = (/** @type {string[]} */ names) => names.map(sourceOf).sort();
 
-  it('每個場景都要的：道具、物品、帽子、獎品、角色、介面這幾張合圖；沒有房間背景，也沒有開發者房間的合圖', () => {
+  it('每個場景都要的：道具、物品、帽子、獎品、角色、介面、包裹這幾張合圖；沒有房間背景，也沒有開發者房間的合圖', () => {
     expect(sourcesOf(plan.common)).toEqual([
-      'atlas/characters.json', 'atlas/hats.json', 'atlas/items.json', 'atlas/prizes.json', 'atlas/props.json', 'atlas/ui.json',
+      'atlas/characters.json', 'atlas/hats.json', 'atlas/items.json', 'atlas/parcel.json', 'atlas/prizes.json', 'atlas/props.json', 'atlas/ui.json',
     ]);
   });
 

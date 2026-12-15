@@ -744,7 +744,7 @@
     "frame": "notice-board"
   },
   "parcel": {
-    "atlas": "atlas/props.json",
+    "atlas": "atlas/parcel.json",
     "frame": "parcel",
     "frames": 8,
     "fps": 6

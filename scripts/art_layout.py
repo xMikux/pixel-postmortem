@@ -4,6 +4,7 @@ manifest 的鍵（例如 char-dragon、dr-jukebox）不改名；這裡只決定�
 
     sprites/characters/  角色（char-*）、謊言小生物（lie-*）、攻擊者、影子          → 合圖 atlas/characters
     props/               場景裡的物件、擺設、門、寶箱、防守房間的怪…（其他沒分到的）  → 合圖 atlas/props
+                         parcel 單獨打包成 atlas/parcel，保留半透明像素
     items/               物品圖示（item-*）、紀錄碎片                              → 合圖 atlas/items
     hats/                彩蛋道具（舉在頭上，hat-*）                               → 合圖 atlas/hats
     prizes/              攤位與扭蛋的獎品（prize-*、gacha-*）                       → 合圖 atlas/prizes
@@ -56,6 +57,8 @@ def atlas_of(key, file=None):
     """這個鍵打包進哪一張合圖（atlas/<名字>.png／.json）；不打包回傳 None。"""
     if key in STANDALONE or key.startswith('room-') or key in PHOTOS:
         return None
+    if key == 'parcel':
+        return 'parcel'
     if key.startswith('dr-'):
         return 'devroom'
     folder = (file or file_of(key)).rsplit('/', 1)[0]
