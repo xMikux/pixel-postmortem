@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createReplay, HIT_COOLDOWN_MS, replayAct, replayTick, revealOne, seededRng } from '../../public/js/game/replay.js';
-import { AVOID_DY, FOCUS_ARROW_SPAN, NUMBER_DY } from '../../public/js/game/features/causes.js';
+import { AVOID_DY, NUMBER_DY } from '../../public/js/game/features/causes.js';
 import defenseFeature, { buildWall, WALL_PLATE_BOTTOM_DY, wallRatio } from '../../public/js/game/features/defense.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
@@ -12,6 +12,8 @@ import { baseCtx, spacedKeyText } from '../helpers/fake-ctx.js';
 import { decodePng } from '../helpers/png.js';
 
 const def = (room) => content.scenes[room].replay;
+// 48 px 台座上方的箭頭範圍，含上下晃動與像素取整。
+const FOCUS_ARROW_SPAN = [-61, -51];
 const inRect = ([x, y], [rx, ry, rw, rh]) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
 
 /**

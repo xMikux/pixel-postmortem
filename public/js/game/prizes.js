@@ -113,15 +113,6 @@ export function cleanPrizes(raw) {
 }
 
 /**
- * 存檔裡拿過的獎品：{ 獎池: id[] }。舊存檔用 toy.collect 記的讀檔時已經由 save.js 的轉換步驟（v1 → v2）換好了。
- * @param {any} _content 沒用到（留著讓呼叫的地方不用改） @param {any} raw 存檔的 ext.stalls（{ collected, prizes }）
- * @returns {Record<string, string[]>}
- */
-export function savedPrizes(_content, raw) {
-  return cleanPrizes(raw?.prizes);
-}
-
-/**
  * 拿到時的提示：「撈到了黑出目金！（2 / 9）」，怪東西再接一句。
  * got 裡有 {quip} 的獎池（抽籤）把那句話放進 got 裡。
  * @param {Translate} t @param {string} pool @param {Prize} item @param {{ n: number, total: number }} count

@@ -21,7 +21,7 @@ import { createSaveWatch, unlock } from './achievements.js';
 import { foundIds, loadState as loadEggs } from '../eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
 import { comboKey, EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
-import { poolItems, savedPrizes } from '../prizes.js';
+import { cleanPrizes, poolItems } from '../prizes.js';
 
 export const FEATS_ID = 'feats';
 const CHECK_MS = 1000;
@@ -101,12 +101,6 @@ export function featProgress(content, raw, id) {
 /** 有進度可以顯示的成就 id。 */
 export const PROGRESS_IDS = /** @type {const} */ (['countdown', 'cluster-tour', 'services-all']);
 
-/** 收集了幾種（ext.stalls.collected 的一組）。 @param {any} stalls @param {string} key */
-export function collectedCount(stalls, key) {
-  const list = stalls?.collected?.[key];
-  return Array.isArray(list) ? new Set(list.filter((n) => Number.isInteger(n) && n >= 0)).size : 0;
-}
-
 /** 影響與根因：flow 裡這幾間房間給的證據卡。 @param {Content} content @param {string[]} rooms */
 export function roomCards(content, rooms) {
   return new Set((content.flow ?? []).filter((/** @type {any} */ e) => rooms.includes(e.room)).flatMap((/** @type {any} */ e) => e.cards ?? []));
@@ -117,14 +111,14 @@ export function roomCards(content, rooms) {
 /** @param {Content} content @param {Parameters<typeof savedUnlocks>[1]} s @param {Record<string, any>} ext @param {FeatsConfig} cfg @param {string[]} out */
 function addCollectibleUnlocks(content, s, ext, cfg, out) {
   const feats = loadFeats(ext.feats);
-  // 收集：{ prize: 獎池 } 是獎池的全部種類（扭蛋、抽籤，種數從 content.prizes 算）；{ key, total } 是舊的 toy.collect
-  const prizes = savedPrizes(content, ext.stalls);
-  for (const [id, c] of Object.entries(cfg.collect ?? {})) {
-    const rule = /** @type {any} */ (c);
-    if (typeof rule.prize === 'string') {
-      const all = poolItems(content.prizes?.[rule.prize]).map((it) => it.id);
-      if (all.length && all.every((x) => (prizes[rule.prize] ?? []).includes(x))) out.push(id);
-    } else if (collectedCount(ext.stalls, rule.key) >= rule.total) out.push(id);
+  // 收齊獎池的全部品項（扭蛋、抽籤）。
+  const prizes = cleanPrizes(ext.stalls?.prizes);
+  for (const [id, rule] of Object.entries(cfg.collect ?? {})) {
+    const prize = rule?.prize;
+    if (typeof prize !== 'string') continue;
+    const all = poolItems(content.prizes?.[prize]);
+    const have = prizes[prize] ?? [];
+    if (all.length && all.every((item) => have.includes(item.id))) out.push(id);
   }
   // 彩蛋：路由快取的兩個、後巷八個、平台資料庫的叉子
   const eggs = foundIds(content, loadEggs(ext.eggs), s.inspected);

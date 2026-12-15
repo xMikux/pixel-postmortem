@@ -1,7 +1,7 @@
 // 扭蛋 8 種（舉在頭上）、抽籤 10 種（只出提示），都放進收集；成就條件與說明改成「全部種類」。
 import { describe, expect, it, vi } from 'vitest';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
-import { drawPrize, pickWeighted, poolItems, prizePools, prizeToast, recordPrize, savedPrizes } from '../../public/js/game/prizes.js';
+import { cleanPrizes, drawPrize, pickWeighted, poolItems, prizePools, prizeToast, recordPrize } from '../../public/js/game/prizes.js';
 import stalls, { setPrizeRandom, toyOutcome } from '../../public/js/game/features/stalls.js';
 import { collectionProgress, registerAll } from '../../public/js/game/features/collection.js';
 import { progressOf, unlockedOf } from '../../public/js/game/features/achievements.js';
@@ -213,10 +213,11 @@ describe('掛鉤：轉扭蛋、抽籤', () => {
 });
 
 describe('收集與成就', () => {
-  it('savedPrizes：舊的第幾句換成 id，跟新的合併、不重複（換算在 save.js 的轉換步驟）', () => {
-    expect(savedPrizes(content, extFromV1({ stalls: { collected: { gacha: [1, 3, 99], omikuji: [1, 2, 3] }, prizes: { gacha: ['oldcert', 'golden'] } } }).stalls))
+  it('舊的第幾句換成 id，跟新的合併、不重複（換算在 save.js 的轉換步驟）', () => {
+    const ext = extFromV1({ stalls: { collected: { gacha: [1, 3, 99], omikuji: [1, 2, 3] }, prizes: { gacha: ['oldcert', 'golden'] } } });
+    expect(cleanPrizes(ext.stalls.prizes))
       .toEqual({ gacha: ['oldcert', 'golden'], omikuji: ['chukichi', 'shokichi', 'suekichi'] });
-    expect(savedPrizes(content, undefined)).toEqual({});
+    expect(cleanPrizes(undefined)).toEqual({});
     expect(recordPrize(['padlock'], 'padlock', gacha)).toMatchObject({ fresh: false, n: 1, total: 8 });
   });
 

@@ -46,8 +46,6 @@ function lampTiming(i) {
   return { at: PAPER.from + Math.floor((i - STONE_COUNT) / 2) * PAPER.gap, fade: PAPER.fade };
 }
 
-export const LANTERN_COUNT = LANTERNS.length;
-
 /**
  * glow：光暈與最後一亮的強度倍率；lift：每個物件的透明度再往 1 拉多少（快轉時用）。
  * @typedef {{ night: number, waveR: number | null, lamps: number[], halos: { i: number, p: number }[],

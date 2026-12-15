@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import feats, {
-  clusterTips, collectedCount, countdownProgress, featProgress, homeworkDone, loadFeats, newRun, observeRun, PROGRESS_IDS,
+  clusterTips, countdownProgress, featProgress, homeworkDone, loadFeats, newRun, observeRun, PROGRESS_IDS,
   recordBest, roomCards, savedUnlocks, serviceIds, union, wonUnlocks,
 } from '../../public/js/game/features/feats.js';
 import { tryPlace } from '../../public/js/game/features/causes.js';
@@ -175,11 +175,6 @@ describe('純函式', () => {
     const limits = content.feats.countdown;
     expect(countdownProgress(limits, {})).toEqual({ n: 0, total: 6 });
     expect(countdownProgress(limits, { services: 70000, cache: 65001, mgmt: 10 })).toEqual({ n: 2, total: 6 });
-  });
-
-  it('collectedCount 只算不重複的正整數', () => {
-    expect(collectedCount({ collected: { gacha: [0, 1, 1, -1, 'x'] } }, 'gacha')).toBe(2);
-    expect(collectedCount(undefined, 'gacha')).toBe(0);
   });
 });
 

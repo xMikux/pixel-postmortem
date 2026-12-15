@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { collectionProgress, devroomVisited } from '../../public/js/game/features/collection.js';
 import { savedUnlocks } from '../../public/js/game/features/feats.js';
 import { mapGroups } from '../../public/js/ui/panels.js';
-import { savedPrizes } from '../../public/js/game/prizes.js';
+import { cleanPrizes } from '../../public/js/game/prizes.js';
 import { DRAGON_KIND } from '../../public/js/game/progress.js';
 import { visitedStations } from '../../public/js/game/travelmap.js';
 
@@ -45,7 +45,7 @@ export function progressSummary(content, save) {
     achievements: ext.achievements ?? null,
     collection: Object.fromEntries(rows.map((r) => [r.id, `${r.n}/${r.total}`])),
     devroomVisited: devroomVisited(ctx),
-    prizes: savedPrizes(content, ext.stalls),
+    prizes: cleanPrizes(ext.stalls?.prizes),
     feats: savedUnlocks(content, { inspected: new Set(save.inspected), cards: save.cards, ext }).sort(),
     map: mapOf(mapGroups(content, save.cards, undefined, save.inspected)),
     mapHere: mapOf(mapGroups(content, save.cards, save.scene ?? undefined, save.inspected)),

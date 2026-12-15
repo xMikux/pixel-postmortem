@@ -2,7 +2,7 @@
 // 減少動態是一條 0.9 秒的淡入。也檢查相鄰兩幀的變化不大（不會一幀換整張圖）。
 import { describe, expect, it } from 'vitest';
 import {
-  fastFrame, LANTERN_COUNT, LIGHTUP_MS, LIGHTUP_REDUCED_MS, lightupFrame, objectAlpha, SKIP_ARM_MS, SKIP_FAST_MS, stallAlpha, WAVE,
+  fastFrame, LIGHTUP_MS, LIGHTUP_REDUCED_MS, lightupFrame, objectAlpha, SKIP_ARM_MS, SKIP_FAST_MS, stallAlpha, WAVE,
 } from '../../public/js/game/features/festival-light.js';
 import { content } from '../helpers/content.js';
 
@@ -17,13 +17,13 @@ describe('點燈的時間軸（一般）', () => {
     expect(LIGHTUP_REDUCED_MS).toBe(900);
     expect(SKIP_ARM_MS).toBe(500);
     expect(SKIP_FAST_MS).toBe(400);
-    expect(LANTERN_COUNT).toBe(22);
   });
 
   it('還沒開始：整張夜色，沒有燈、沒有光圈', () => {
     const frame = lightupFrame(-1, false);
     expect(frame.night).toBe(1);
     expect(frame.waveR).toBeNull();
+    expect(frame.lamps).toHaveLength(22);
     expect(frame.lamps.every((a) => a === 0)).toBe(true);
     expect(frame.halos).toEqual([]);
     expect(frame.pulse).toBe(0);

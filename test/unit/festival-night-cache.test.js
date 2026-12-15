@@ -2,7 +2,7 @@
 // 之後再用到時重新做，做出來的畫面呼叫跟第一次一樣。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  drawFestivalNight, festivalNight, LANTERN_COUNT, lightupFrame, NIGHT_RELEASE_MS, releaseFestivalNight,
+  drawFestivalNight, festivalNight, lightupFrame, NIGHT_RELEASE_MS, releaseFestivalNight,
 } from '../../public/js/game/features/festival-light.js';
 
 /** 記下每一個呼叫的假 2D context（漸層也記）。 @param {any[]} log */
@@ -68,7 +68,7 @@ describe('點燈的夜色快取', () => {
     drawAt(0);
     const layers = festivalNight(bg);
     const count = made.length;
-    expect(count).toBe(LANTERN_COUNT + 3); // 夜色、挖洞、光暈、每盞燈
+    expect(count).toBe(lightupFrame(0, false).lamps.length + 3); // 夜色、挖洞、光暈、每盞燈
     for (let at = 16; at < 3600; at += 16) {
       vi.advanceTimersByTime(16);
       drawAt(at);

@@ -21,8 +21,6 @@ const FLAG_REVEALED = 'causes/revealed';
 export const NUMBER_DY = -18;
 /** 「可以避免」：箭頭再上面。 */
 export const AVOID_DY = -67;
-/** 面對台子時的箭頭佔的範圍（給測試對照）。 */
-export const FOCUS_ARROW_SPAN = /** @type {const} */ ([-61, -51]);
 
 // ── 規則（純函式，測試直接呼叫）──
 
