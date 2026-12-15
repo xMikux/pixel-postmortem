@@ -1,4 +1,5 @@
 // 小龍吃謊言：內容、規則、掛鉤。
+import { createActions } from '../../public/js/game/actions.js';
 import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { readFileSync } from 'node:fs';
@@ -220,10 +221,10 @@ describe('規則（js/lies.js）', () => {
 /** 假的 ctx：暱稱、場景、存檔。 */
 function fakeCtx({ name = 'Efina', sceneId = 'cache', replaying = false, ext = {} } = {}) {
   let save = { kind: 'robot', name, ext };
-  return {
+  const ctx = {
     content,
     keepStorage: null,
-    game: { sceneId, player: { pos: [0, 0] } },
+    game: { sceneId, player: { pos: [0, 0] }, inspected: new Set() },
     t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}`,
     getSave: () => save,
     featureData: (id) => save.ext?.[id],
@@ -235,6 +236,7 @@ function fakeCtx({ name = 'Efina', sceneId = 'cache', replaying = false, ext = {
     showToast: vi.fn(),
     visible: [],
   };
+  return Object.assign(ctx, { markInspected: createActions(/** @type {any} */ (ctx)).markInspected });
 }
 
 describe('掛鉤（假的 ctx）', () => {
@@ -401,7 +403,8 @@ describe('紀錄頁沒去過的場景寫「？？？」', () => {
     const dragonCtx = make('Efina', 'cache');
     lies.onEnterScene(dragonCtx, { sceneId: 'cache' });
     expect(dragonCtx.game.inspected.has(L.seenFlag('cache'))).toBe(true);
-    expect(dragonCtx.persist).toHaveBeenCalled();
+    lies.onEnterScene(dragonCtx, { sceneId: 'cache' });
+    expect(dragonCtx.persist).toHaveBeenCalledTimes(1);
     const lobbyCtx = make('Efina', 'lobby');
     lies.onEnterScene(lobbyCtx, { sceneId: 'lobby' });
     expect(lobbyCtx.game.inspected.size).toBe(0);

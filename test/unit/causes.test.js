@@ -1,3 +1,4 @@
+import { createActions } from '../../public/js/game/actions.js';
 import { describe, expect, it } from 'vitest';
 import causesFeature, {
   allLit, cardFits, causeOf, cleanPlaced, litCount, pickableCards, placeCard, tryPlace,
@@ -160,10 +161,10 @@ function fakeCtx(cards = [...CHAPTER_CARDS]) {
       then?.(fresh);
     },
     afterRoomCards: (fresh) => log.push(`after ${fresh.join(',')}`),
-    markInspected: () => {},
     dialog: { open: false },
     sheet: { isOpen: false },
   });
+  ctx.markInspected = createActions(ctx).markInspected;
   ctx.refreshObjects();
   return { ctx, log, save: ctx.getSave };
 }

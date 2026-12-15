@@ -418,10 +418,7 @@ export function openSpot(ctx, exhibit, setIndex) {
     const result = R.spotProgress(found, hit, spot);
     found = result.found;
     store(ctx, { spot: found });
-    if (result.done && !ctx.game.inspected.has(R.SPOT_FLAG)) {
-      ctx.game.inspected.add(R.SPOT_FLAG);
-      ctx.persist();
-    }
+    if (result.done && !ctx.game.inspected.has(R.SPOT_FLAG)) ctx.markInspected('spot', R.SCENE);
     if (result.done) unlock(ctx, ACH.spot);
     renderStatus(!hit ? t(spot.miss) : '');
   };

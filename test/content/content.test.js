@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { textKeys, validateContent } from '../../public/js/game/content.js';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { enterDoor } from '../../public/js/engine/world.js';
 import { DRAGON_KIND, KINDS } from '../../public/js/game/progress.js';
-
-import { content, dicts, readJson } from '../helpers/content.js';
+import { content, dicts, readJson, textKeys, validateContent } from '../helpers/content.js';
 
 const zh = dicts['zh-TW'];
 const en = dicts.en;

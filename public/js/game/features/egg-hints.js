@@ -3,6 +3,7 @@
 /** @import { Content, Ctx, DrawView, Scene, SceneObject } from '../../../../types/ctx' */
 import { eggPulse, runnerAt, runnerLane } from '../../engine/motion.js';
 import { dist } from '../../engine/geom.js';
+import { viewProjector } from '../../engine/render-layout.js';
 
 /**
  * 沒找到的彩蛋這一幀要畫閃光的第幾毫秒（null＝不畫）。
@@ -54,9 +55,7 @@ export function runnerHit(runner, point, radius) {
 export function drawEggHints(ctx, g, view, have, runner) {
   const { content, sprites } = ctx;
   if (!content.eggs) return;
-  const s = g.canvas.width / view.viewW;
-  const wx = (/** @type {number} */ x) => (x - view.camX) * s;
-  const wy = (/** @type {number} */ y) => (y - view.camY) * s;
+  const { s, x: wx, y: wy } = viewProjector(g, view);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.imageSmoothingEnabled = false;
   const pos = ctx.game.player.pos;

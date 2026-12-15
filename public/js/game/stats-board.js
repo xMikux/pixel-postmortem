@@ -3,6 +3,7 @@
 // 這裡不碰 DOM：面板在 features/devroom/stats.js。
 // - 只讀一個固定網址；只留瀏覽、訪客與遊戲自己送的事件（allowlist），其他事件名稱一律略過、不顯示。
 // - 正式外連只在正式網站的 origin、而且不是測試網址時才開；其他環境用示範資料或注入的讀取函式。
+import { clamp, isObject } from '../engine/util.js';
 import { trackingDisabled } from './query.js';
 
 /**
@@ -52,11 +53,6 @@ export function liveAllowed(location, webdriver) {
   return !trackingDisabled(location.search);
 }
 
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** 非負的安全整數（0 也算；字串、浮點數、超過安全整數都不算）。 @param {unknown} value @returns {value is number} */
 export function isCount(value) {
   return Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
@@ -73,7 +69,7 @@ const own = (record, key) => (Object.hasOwn(record, key) ? record[key] : undefin
  * @returns {StatsData | null}
  */
 export function parseStats(raw, known) {
-  if (!isRecord(raw) || own(raw, 'ok') !== true) return null;
+  if (!isObject(raw) || own(raw, 'ok') !== true) return null;
   const pageviews = own(raw, 'pageviews');
   const visitors = own(raw, 'visitors');
   const events = own(raw, 'events');
@@ -82,7 +78,7 @@ export function parseStats(raw, known) {
   /** @type {Map<string, number>} */
   const totals = new Map();
   for (const row of events) {
-    if (!isRecord(row)) continue;
+    if (!isObject(row)) continue;
     const name = own(row, 'name');
     const total = own(row, 'total');
     if (typeof name !== 'string' || name.length > LIMITS.name || !NAME.test(name)) continue;
@@ -298,7 +294,7 @@ export function createStatsFeed({
       timer = null;
       if (now() < at) schedule(at);
       else void request(false);
-    }, Math.min(MAX_TIMER_MS, Math.max(0, at - now())));
+    }, clamp(at - now(), 0, MAX_TIMER_MS));
   }
 
   /** 被限流：把要等到什麼時候記進共用冷卻（有 Retry-After 照它，沒有就退避）。 @param {Extract<LoadResult, { ok: false }>} result */

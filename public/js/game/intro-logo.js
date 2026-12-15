@@ -3,8 +3,10 @@
 // 字先用俐方體 12 px 畫成 0/1 的遮罩，再放大成硬邊像素，加外框、往下的厚度、上下兩段顏色。
 // 這個檔會碰 canvas，只在瀏覽器裡用；排版與時間在 intro.js。
 
+import { PIXEL_FONT_STACK } from '../engine/render-tags.js';
+
 const FONT_PX = 12;
-const FONT = `${FONT_PX}px "Cubic 11", ui-monospace, monospace`;
+const FONT = `${FONT_PX}px ${PIXEL_FONT_STACK}`;
 
 /** Sweetie 16（跟 tokens.css 同一組，讀得到 CSS 變數就用變數）。 */
 export function logoPalette() {

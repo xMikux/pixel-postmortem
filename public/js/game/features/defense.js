@@ -10,6 +10,7 @@ import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
 import { measureTag, viewProjector } from '../../engine/render.js';
+import { blitSprite } from '../../engine/render-layout.js';
 import { COLORS } from '../../engine/palette.js';
 import { roomSolved } from '../progress.js';
 import { unlock } from './achievements.js';
@@ -456,8 +457,7 @@ function showResult(ctx, result, triedCount, then) {
 function reveal(ctx, result, then) {
   const t = ctx.t;
   const first = !ctx.game.inspected.has(FLAG_REVEALED);
-  ctx.game.inspected.add(FLAG_REVEALED);
-  ctx.persist();
+  ctx.markInspected('revealed', SCENE);
   const panel = () => {
     const done = el('ul', 'rv-list');
     for (const i of [1, 2, 3]) {
@@ -705,8 +705,7 @@ export default defineFeature({
     g.globalAlpha = 0.85;
     g.imageSmoothingEnabled = false;
     if (fr) {
-      g.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(p.x(f.x - fr.sw / 2)), Math.round(p.y(f.y - fr.sh - hop)),
-        Math.round(fr.sw * p.s), Math.round(fr.sh * p.s));
+      blitSprite(g, fr, p, f.x, { top: f.y - fr.sh - hop });
     } else {
       g.fillStyle = '#566c86';
       g.fillRect(Math.round(p.x(f.x - 10)), Math.round(p.y(f.y - 24)), Math.round(20 * p.s), Math.round(24 * p.s));

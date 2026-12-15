@@ -1,11 +1,13 @@
 // @ts-check
 // 開發者小房間：房間裡會動的角色。走來走去的小龍（不是小龍的玩家才看得到）與第一次進門的導覽、四隻謊言小生物。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
+import { blitSprite, viewProjector } from '../../../engine/render-layout.js';
+import { PIXEL_FONT_STACK } from '../../../engine/render-tags.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock, unlockedOf } from '../achievements.js';
 import * as R from '../../devroom.js';
-import { bubble, viewport } from './draw.js';
-import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, FONT, GUIDE_MS, isDragon, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
+import { bubble } from './draw.js';
+import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, GUIDE_MS, isDragon, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
 import { dragonSay } from './ui.js';
 
 // ── 房間裡走來走去的小龍（不是小龍的玩家才看得到） ──
@@ -57,20 +59,20 @@ export function talkEfina(ctx, obj) {
 
 // ── 走來走去的小龍 ──
 
-/** 一個世界座標換成畫布座標的投影（viewport 的回傳值）。 @typedef {ReturnType<typeof viewport>} Projection */
+/** 一個世界座標換成畫布座標的投影（viewProjector 的回傳值）。 @typedef {ReturnType<typeof viewProjector>} Projection */
 
 /**
  * 睡在窩裡：壓扁、慢慢呼吸的圖，加上往上飄的 z。減少動態效果時不呼吸，z 停在半空。
  * @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} o
  * @param {Projection & { now: number, reduced: boolean }} at
  */
-function drawSleeping(ctx, g, o, { s, wx, wy, now, reduced }) {
+function drawSleeping(ctx, g, o, { s, x: wx, y: wy, now, reduced }) {
   const frame = ctx.sprites?.frame?.('char-dragon', 0);
   if (frame) {
     const breathe = reduced ? 0 : Math.sin(now / 700) * 0.04;
     const w = frame.sw * 1.15 * s;
     const h = frame.sh * (0.62 + breathe) * s;
-    g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(o.x) - w / 2), Math.round(wy(o.y) - h), Math.round(w), Math.round(h));
+    blitSprite(g, frame, null, wx(o.x), wy(o.y), w, h);
   }
   g.save();
   g.textAlign = 'left';
@@ -80,7 +82,7 @@ function drawSleeping(ctx, g, o, { s, wx, wy, now, reduced }) {
   g.lineWidth = Math.max(2, s);
   const p = reduced ? 0.5 : (now / 1800) % 1;
   g.globalAlpha = reduced ? 1 : Math.sin(p * Math.PI);
-  g.font = `${Math.round(Math.max((8 + p * 4) * s, 10))}px ${FONT}`;
+  g.font = `${Math.round(Math.max((8 + p * 4) * s, 10))}px ${PIXEL_FONT_STACK}`;
   g.strokeText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
   g.fillText('z', wx(o.x + 8 + p * 8), wy(o.y - 18 - p * 14));
   g.restore();
@@ -88,7 +90,7 @@ function drawSleeping(ctx, g, o, { s, wx, wy, now, reduced }) {
 }
 
 /** 頭上的焦點小箭頭（金色，外面一圈墨色）。 @param {CanvasRenderingContext2D} g @param {SceneObject} o @param {Projection & { u: number }} at */
-function drawFocusArrow(g, o, { wx, wy, u }) {
+function drawFocusArrow(g, o, { x: wx, y: wy, u }) {
   const ax = Math.round(wx(o.x));
   const y0 = Math.round(wy((o.top ?? o.y - 32) - 3)) - 6 * u;
   g.fillStyle = COLORS.ink;
@@ -101,7 +103,8 @@ function drawFocusArrow(g, o, { wx, wy, u }) {
 export function drawEfina(ctx, g, view) {
   const o = S.efina;
   if (!o) return;
-  const { s, wx, wy } = viewport(view, g);
+  const projection = viewProjector(g, view);
+  const { s, x: wx, y: wy } = projection;
   const reduced = ctx.reduced();
   const u = Math.max(1, Math.round(s));
   g.save();
@@ -112,7 +115,7 @@ export function drawEfina(ctx, g, view) {
   g.fill();
   g.restore();
   if (o.mode === 'sleep') {
-    drawSleeping(ctx, g, o, { s, wx, wy, now: view.now, reduced });
+    drawSleeping(ctx, g, o, { ...projection, now: view.now, reduced });
   } else {
     const walking = o.mode === 'walk' && !o.talking && !reduced;
     const frame = ctx.sprites?.frame?.(walking ? 'char-dragon-walk' : 'char-dragon', view.now);
@@ -131,7 +134,7 @@ export function drawEfina(ctx, g, view) {
       o.top = o.y - frame.sh;
     }
   }
-  if (S.efinaFocus === o) drawFocusArrow(g, o, { s, wx, wy, u });
+  if (S.efinaFocus === o) drawFocusArrow(g, o, { ...projection, u });
 }
 
 // ── 小龍的導覽 ──
@@ -156,8 +159,7 @@ export function guideTick(ctx, at, pos) {
   if (!S.efina || isDragon(ctx) || ctx.game.inspected.has(R.LIES_HINT)) return;
   const near = (S.lies ?? []).some((/** @type {SceneObject} */ o) => Math.hypot(o.x - pos[0], o.y - pos[1]) <= R.LIES_HINT_RADIUS);
   if (!near) return;
-  ctx.game.inspected.add(R.LIES_HINT);
-  ctx.persist?.();
+  ctx.markInspected('lies-hint', R.SCENE);
   ctx.say([t('devroom.efina.liesHint')], speaker);
 }
 
@@ -244,8 +246,9 @@ export function shinePixels(key, frame) {
   return out;
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {any} obj @param {ReturnType<typeof viewport>} projection @param {number} t @param {boolean} reduced */
-function drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced) {
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {any} obj @param {ReturnType<typeof viewProjector>} projection @param {number} t @param {boolean} reduced */
+function drawLieBody(ctx, g, obj, projection, t, reduced) {
+  const { s, x: wx, y: wy } = projection;
   const frame = ctx.sprites?.frame?.(obj.sprite, 0);
   if (!frame) return;
   const bob = reduced ? 0 : Math.sin(t / 520 + obj.phase) * 2 + 2;
@@ -259,17 +262,18 @@ function drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced) {
   g.ellipse(wx(obj.x), wy(obj.y), (8 - bob * 0.6) * s, 2.5 * s, 0, 0, Math.PI * 2);
   g.fill();
   g.restore();
-  const left = Math.round(wx(x - frame.sw / 2));
-  const top = Math.round(wy(obj.y - frame.sh - bob - 2));
-  g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, left, top, Math.round(frame.sw * s), Math.round(frame.sh * s));
+  const bodyTop = obj.y - frame.sh - bob - 2;
+  blitSprite(g, frame, projection, x, { top: bodyTop });
   // 眨眼：每隻錯開，每 3.4 秒一次、0.16 秒
   const blink = ((t + obj.phase * 900) % 3400) < 160;
   if (blink) {
+    const left = Math.round(wx(x - frame.sw / 2));
+    const top = Math.round(wy(bodyTop));
     g.fillStyle = BODY_INK;
     const u = s;
     for (const [px, py] of shinePixels(obj.sprite, frame)) g.fillRect(Math.floor(left + px * u), Math.floor(top + py * u), Math.ceil(u), Math.ceil(u));
   }
-  obj.top = obj.y - frame.sh - bob - 2;
+  obj.top = bodyTop;
   // 被點到：哭得更兇，兩邊各掉幾滴眼淚（減少動態效果時不畫）
   if (!reduced && t < obj.shakeUntil + 700) {
     const since = t - (obj.shakeUntil - SHAKE_MS);
@@ -287,8 +291,9 @@ function drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced) {
   }
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewport>} projection @param {number} t @param {boolean} reduced */
-function drawEatenLies(ctx, g, { s, wx, wy }, t, reduced) {
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewProjector>} projection @param {number} t @param {boolean} reduced */
+function drawEatenLies(ctx, g, projection, t, reduced) {
+  const { s, x: wx, y: wy } = projection;
   // 吃掉：縮成一顆發光小糖，再散成小星星；減少動態效果時直接淡出
   S.eating = S.eating.filter((e) => t - e.at < EAT_MS);
   for (const e of S.eating) {
@@ -300,7 +305,7 @@ function drawEatenLies(ctx, g, { s, wx, wy }, t, reduced) {
     if (reduced) {
       if (frame) {
         g.globalAlpha = Math.max(0, 1 - p * 1.6);
-        g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(e.x - 16)), Math.round(wy(e.y - 34)), Math.round(32 * s), Math.round(32 * s));
+        blitSprite(g, frame, projection, e.x, { top: e.y - 34 }, 32, 32);
       }
     } else if (p < 0.45) {
       const k = 1 - p / 0.45 * 0.85;
@@ -336,11 +341,12 @@ function drawEatenLies(ctx, g, { s, wx, wy }, t, reduced) {
 
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 export function drawLies(ctx, g, view) {
-  const { s, wx, wy } = viewport(view, g);
+  const projection = viewProjector(g, view);
+  const { s, x: wx, y: wy } = projection;
   const t = view.now;
   const reduced = ctx.reduced();
   const lies = S.lies ?? [];
-  for (const obj of lies) drawLieBody(ctx, g, obj, { s, wx, wy }, t, reduced);
+  for (const obj of lies) drawLieBody(ctx, g, obj, projection, t, reduced);
   // 焦點：頭上一個小箭頭＋名字（核心的箭頭畫在腳邊，會蓋到身體）
   const focus = S.lieFocus;
   if (focus && lies.includes(focus)) {
@@ -360,5 +366,5 @@ export function drawLies(ctx, g, view) {
       : [{ text: ctx.t(obj.def.lie) }];
     bubble(g, lines, wx(obj.x), wy((obj.top ?? obj.y - 34) - 2), s, { maxW: obj.bubble.truth ? 170 : 140 });
   }
-  drawEatenLies(ctx, g, { s, wx, wy }, t, reduced);
+  drawEatenLies(ctx, g, projection, t, reduced);
 }

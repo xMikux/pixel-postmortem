@@ -6,6 +6,7 @@
 // - 圖鑑的數字與分組（bookCount、bookGroups）：一般玩家不算只有小龍拿得到的那一格。
 // 發現流程在 features/eggs.js，圖鑑的畫面在 features/egg-book.js；別的功能要讀彩蛋統計直接 import 這裡。
 /** @import { Content } from '../../../types/ctx' */
+import { isObject } from '../engine/util.js';
 import { inspectKey } from './save.js';
 
 /** 存檔 ext 裡的欄位名稱，也是功能模組的 id。 */
@@ -62,7 +63,7 @@ export function sceneEggObjects(content, sceneId) {
  * @returns {{ found: string[], hat: string | null, title: boolean }}
  */
 export function loadState(raw) {
-  const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const data = isObject(raw) ? raw : {};
   return {
     found: Array.isArray(data.found) ? [...new Set(data.found.filter((/** @type {unknown} */ id) => typeof id === 'string'))] : [],
     hat: typeof data.hat === 'string' ? data.hat : null,

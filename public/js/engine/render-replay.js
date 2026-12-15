@@ -4,6 +4,7 @@
 /** @import { SceneObject } from '../../../types/ctx' */
 /** @import { Frame } from './render.js' */
 import { PIXEL_FONT_STACK } from './render-tags.js';
+import { blitSprite } from './render-layout.js';
 import { COLORS } from './palette.js';
 
 /** 掃描正在進行嗎（偵測器亮、管理員出現、畫掃描區）。 @param {any} replay */
@@ -52,17 +53,20 @@ export function lookOf(obj, now = 0, meta = null) {
 }
 
 /**
- * 原版的掃描預告：紅色斜線填滿。
+ * 掃描預告的斜線，可加上底色。
  * @param {CanvasRenderingContext2D} ctx @param {number} x @param {number} y @param {number} w @param {number} h @param {number} stripePx
+ * @param {{ stroke: string, fill?: string }} colors
  */
-function fillRedHatch(ctx, x, y, w, h, stripePx) {
+export function drawScanHatch(ctx, x, y, w, h, stripePx, { stroke, fill }) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-  ctx.fillStyle = 'rgba(177, 62, 83, 0.45)';
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = 'rgba(177, 62, 83, 0.35)';
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.strokeStyle = stroke;
   ctx.lineWidth = stripePx;
   const step = stripePx * 2;
   ctx.beginPath();
@@ -99,7 +103,7 @@ export function drawScanZones(f) {
     if (scan) {
       ctx.save();
       ctx.globalAlpha = reduced || Math.floor(now / 250) % 2 === 0 ? 1 : 0.72;
-      fillRedHatch(ctx, rx, ry, rw, rh, Math.max(2, Math.round(4 * s)));
+      drawScanHatch(ctx, rx, ry, rw, rh, Math.max(2, Math.round(4 * s)), { stroke: 'rgba(177, 62, 83, 0.35)', fill: 'rgba(177, 62, 83, 0.45)' });
       const borderW = Math.max(1, Math.round(1.5 * s));
       ctx.strokeStyle = COLORS.red;
       ctx.lineWidth = borderW;
@@ -144,11 +148,10 @@ export function drawDownloadZone(f) {
  * @param {Frame} f @param {{ y: number, tie: number, draw: () => void }[]} entities 加進這裡
  */
 export function pushReplayActors(f, entities) {
-  const { ctx, rdef, scanOn, now, s, wx, wy, sprites } = f;
+  const { ctx, rdef, scanOn, now, projection, sprites } = f;
   /** 以 (x, y) 為腳底畫一張圖。 @param {{ img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number }} fr @param {number} x @param {number} y */
   const standing = (fr, x, y) => () => {
-    ctx.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(wx(x - fr.sw / 2)), Math.round(wy(y - fr.sh)),
-      Math.round(fr.sw * s), Math.round(fr.sh * s));
+    blitSprite(ctx, fr, projection, x, y);
   };
   for (const [sx, sy] of rdef?.sensors ?? []) {
     const fr = sprites?.frame?.(scanOn ? 'detector' : 'detector-off', now) ?? null;
@@ -168,29 +171,32 @@ export function drawScanNumbers(f, scanNumbers) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (const { seconds, font, x, y } of scanNumbers) {
-    const text = String(seconds);
-    ctx.font = `${font}px ${PIXEL_FONT_STACK}`;
-    const width = Math.ceil(ctx.measureText(text).width + 12 * s);
-    const height = font + Math.round(4 * s);
-    ctx.fillStyle = 'rgba(26, 28, 44, 0.85)';
-    ctx.fillRect(x - Math.floor(width / 2), y - Math.floor(height / 2), width, height);
-    ctx.fillStyle = COLORS.paper;
-    ctx.fillText(text, x, y);
-  }
+  for (const { seconds, font, x, y } of scanNumbers) drawScanCount(ctx, String(seconds), font, x, y, s);
   ctx.restore();
+}
+
+/** 畫置中的掃描倒數字牌。呼叫端先設定文字對齊。
+ * @param {CanvasRenderingContext2D} ctx @param {string} text @param {number} font
+ * @param {number} x @param {number} y @param {number} s */
+export function drawScanCount(ctx, text, font, x, y, s) {
+  ctx.font = `${font}px ${PIXEL_FONT_STACK}`;
+  const width = Math.ceil(ctx.measureText(text).width + 12 * s);
+  const height = font + Math.round(4 * s);
+  ctx.fillStyle = 'rgba(26, 28, 44, 0.85)';
+  ctx.fillRect(x - Math.floor(width / 2), y - Math.floor(height / 2), width, height);
+  ctx.fillStyle = COLORS.paper;
+  ctx.fillText(text, x, y);
 }
 
 /** 5. 重播的提示目標頭上閃星星。 @param {Frame} f @param {Map<string, number>} tops 物件的圖頂（世界 y） */
 export function drawHintTwinkle(f, tops) {
-  const { ctx, replay, objects, sprites, now, s, wx, wy } = f;
+  const { ctx, replay, objects, sprites, now, projection } = f;
   const hinted = replay?.hint ? objects.find((obj) => obj.id === replay.hint) : null;
   if (!hinted || hinted.cleared) return;
   const tw = sprites?.frame?.('twinkle', now);
   const top = tops.get(hinted.id) ?? hinted.y - 20;
   if (!tw) return;
   for (const [dx, dy] of [[-12, 2], [12, -2]]) {
-    ctx.drawImage(tw.img, tw.sx, tw.sy, tw.sw, tw.sh, Math.round(wx(hinted.x + dx - tw.sw / 2)),
-      Math.round(wy(top + dy - 12)), Math.round(tw.sw * s), Math.round(tw.sh * s));
+    blitSprite(ctx, tw, projection, hinted.x + dx, { top: top + dy - 12 });
   }
 }

@@ -8,7 +8,8 @@
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { COLORS } from '../../engine/palette.js';
-import { overlayInsets } from '../../engine/render.js';
+import { overlayInsets, viewProjector } from '../../engine/render-layout.js';
+import { measureTag, paintTag } from '../../engine/render-tags.js';
 
 /** 偵測器圖（detector-off，33 × 41）裡鏡頭亮點的位置：相對於圖的左上角（亮點 2 × 2 的左上格）。 */
 export const LENS = { x: 10, y: 16, w: 2, h: 2, iris: [8, 16, 5, 5], irisColor: '#5f5d4b', glintColor: '#958e7d' };
@@ -23,7 +24,6 @@ export const EDGE_HOLD_MS = 700;
 /** 字牌底邊在物件圖上緣之上幾個世界像素（讓開 render.js 的進度條：條高 4、離圖 2；和選到時的金色箭頭：到圖上緣之上約 12）。 */
 const CHIP_GAP = 12;
 
-const PIXEL_FONT = '"Cubic 11", ui-monospace, monospace';
 /** 提示條的半透明底（ink 加透明度）。 */
 const SHADE = 'rgba(26, 28, 44, 0.85)';
 
@@ -102,26 +102,12 @@ function resetRun(/** @type {any} */ rp) {
   st.edge = { onAt: null, offAt: null, last: rp?.state?.progress ?? 0 };
 }
 
-/** 畫布像素：每個世界像素幾個畫布像素。 @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function canvasScale(g, view) {
-  return g.canvas.width / view.viewW;
-}
-
 /** @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} bottom @param {number} font @param {number} s @param {{ bg: string, fg: string }} style @returns {number} 字牌上緣 */
 function chip(g, text, cx, bottom, font, s, style) {
-  g.font = `${font}px ${PIXEL_FONT}`;
-  const padX = Math.max(2, Math.round(2 * s));
-  const padY = Math.max(1, Math.round(1.5 * s));
-  const w = Math.ceil(g.measureText(text).width + padX * 2);
-  const h = Math.ceil(font + padY * 2);
+  const { w, h } = measureTag(g, text, font, s);
   const x = Math.round(cx - w / 2);
   const y = Math.round(bottom - h);
-  g.fillStyle = style.bg;
-  g.fillRect(x, y, w, h);
-  g.fillStyle = style.fg;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, Math.round(x + w / 2), Math.round(y + h / 2));
+  paintTag(g, text, { x, y, w, h }, style);
   return y;
 }
 
@@ -130,15 +116,16 @@ function drawChips(ctx, g, view) {
   // 只在重播中、而且這場有 tags 時呼叫（見 drawOverlay）
   const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay);
   const tags = /** @type {NonNullable<typeof rp.state.def.tags>} */ (rp.state.def.tags);
-  const s = canvasScale(g, view);
+  const p = viewProjector(g, view);
+  const { s } = p;
   const font = Math.max(8, Math.round(7 * s));
   for (const obj of rp.state.objects) {
     const list = chipsFor(obj, tags);
     if (!list.length) continue;
     const fr = ctx.sprites?.frame?.(/** @type {string} */ (obj.sprite), 0);
     const top = obj.y - (fr ? fr.sh : 20) * (ctx.content.world.spriteScale ?? 1);
-    let bottom = Math.round((top - CHIP_GAP - view.camY) * s);
-    const cx = Math.round((obj.x - view.camX) * s);
+    let bottom = Math.round(p.y(top - CHIP_GAP));
+    const cx = Math.round(p.x(obj.x));
     for (const item of [...list].reverse()) {
       const style = item.tone === 'yes' ? { bg: COLORS.lime, fg: COLORS.ink } : { bg: SHADE, fg: COLORS.mist };
       bottom = chip(g, ctx.t(item.key), cx, bottom, font, s, style) - Math.max(1, Math.round(s));
@@ -150,7 +137,8 @@ function drawChips(ctx, g, view) {
 function drawGlances(ctx, g, view) {
   const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay); // 只在重播中呼叫
   const sensors = rp.state.def.sensors ?? [];
-  const s = canvasScale(g, view);
+  const p = viewProjector(g, view);
+  const { s } = p;
   const pos = ctx.game.player.pos;
   const fr = ctx.sprites?.frame?.('detector-off', 0);
   const sw = fr ? fr.sw : 33;
@@ -161,8 +149,8 @@ function drawGlances(ctx, g, view) {
     const progress = view.reduced ? 1 : Math.min(1, (view.now - at) / GLANCE_MS);
     const [dx, dy] = glanceOffset([sx, sy], pos, progress);
     // 跟 render.js 畫偵測器同一個左上角（四捨五入到畫布像素）
-    const left = Math.round((sx - sw / 2 - view.camX) * s);
-    const top = Math.round((sy - sh - view.camY) * s);
+    const left = Math.round(p.x(sx - sw / 2));
+    const top = Math.round(p.y(sy - sh));
     const px = (/** @type {number} */ n) => Math.round(n * s);
     const [ix, iy, iw, ih] = LENS.iris;
     g.fillStyle = LENS.irisColor;
@@ -177,7 +165,7 @@ function drawEdge(ctx, g, view) {
   const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay); // 只在重播中、有 edgeNote 的那場呼叫
   const alpha = edgeAlpha(st.edge, view.now, Boolean(view.reduced));
   if (alpha <= 0) return;
-  const s = canvasScale(g, view);
+  const { s } = viewProjector(g, view);
   const insetBottom = overlayInsets(view).bottom; // 寬螢幕時下方動作列疊在場景上
   const font = Math.max(8, Math.round(7 * s));
   const text = ctx.t(/** @type {string} */ (rp.state.def.edgeNote));

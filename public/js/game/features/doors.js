@@ -6,6 +6,7 @@
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { objectHeight } from '../../engine/render.js';
+import { viewProjector } from '../../engine/render-layout.js';
 
 /** 閃光的長度（毫秒）。 */
 export const REVEAL_MS = 1200;
@@ -112,9 +113,9 @@ export default defineFeature({
     if (!reveal || reveal.at === null || ctx.replaying()) return;
     const frame = revealFrame(view.now - reveal.at);
     if (!frame) return;
-    const s = g.canvas.width / view.viewW;
-    const cx = (reveal.x - view.camX) * s;
-    const cy = (reveal.y - (reveal.dy ?? (reveal.mark === 'mat' ? 6 : 11)) - view.camY) * s;
+    const { s, x, y } = viewProjector(g, view);
+    const cx = x(reveal.x);
+    const cy = y(reveal.y - (reveal.dy ?? (reveal.mark === 'mat' ? 6 : 11)));
     const color = TINTS[reveal.tint ?? ''] ?? TINTS.gold;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);

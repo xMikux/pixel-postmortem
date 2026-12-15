@@ -11,6 +11,8 @@
 /** @import { Ctx, DrawView, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { inRect } from '../../engine/geom.js';
+import { viewProjector } from '../../engine/render-layout.js';
+import { drawScanCount, drawScanHatch } from '../../engine/render-replay.js';
 
 export const FLAG = 'lobbyscan/done';
 
@@ -99,32 +101,11 @@ function shouldDraw(ctx, now) {
 
 /** 畫地板的區域：世界座標換成畫布像素。 @param {CanvasRenderingContext2D} g @param {DrawView} view @param {number[]} rect */
 function pxRect(g, view, rect) {
-  const s = g.canvas.width / view.viewW;
+  const { s, x: wx, y: wy } = viewProjector(g, view);
   const [zx, zy, zw, zh] = rect;
-  const x = Math.round((zx - view.camX) * s);
-  const y = Math.round((zy - view.camY) * s);
-  return { s, x, y, w: Math.round((zx + zw - view.camX) * s) - x, h: Math.round((zy + zh - view.camY) * s) - y };
-}
-
-/**
- * 斜線填滿（跟 render.js 預告掃描的畫法一樣，原版是紅色斜線）。
- * @param {CanvasRenderingContext2D} g @param {number} x @param {number} y @param {number} w @param {number} h
- * @param {number} stripe 斜線的粗細（px） @param {string} stroke 顏色
- */
-function hatch(g, x, y, w, h, stripe, stroke) {
-  g.save();
-  g.beginPath();
-  g.rect(x, y, w, h);
-  g.clip();
-  g.strokeStyle = stroke;
-  g.lineWidth = stripe;
-  g.beginPath();
-  for (let offset = -h; offset < w + h; offset += stripe * 2) {
-    g.moveTo(x + offset, y);
-    g.lineTo(x + offset + h, y + h);
-  }
-  g.stroke();
-  g.restore();
+  const x = Math.round(wx(zx));
+  const y = Math.round(wy(zy));
+  return { s, x, y, w: Math.round(wx(zx + zw)) - x, h: Math.round(wy(zy + zh)) - y };
 }
 
 /**
@@ -147,7 +128,7 @@ function drawFloor(ctx, g, view) {
       g.globalAlpha = Math.floor(view.now / 250) % 2 === 0 ? 1 : 0.72;
       g.fillStyle = 'rgba(177, 62, 83, 0.45)';
       g.fillRect(x, y, w, h);
-      hatch(g, x, y, w, h, Math.max(2, Math.round(4 * s)), 'rgba(177, 62, 83, 0.35)');
+      drawScanHatch(g, x, y, w, h, Math.max(2, Math.round(4 * s)), { stroke: 'rgba(177, 62, 83, 0.35)' });
       g.globalAlpha = 1;
     }
     const border = Math.max(1, Math.round(1.5 * s));
@@ -156,7 +137,7 @@ function drawFloor(ctx, g, view) {
     g.strokeRect(x + border / 2, y + border / 2, w - border, h - border);
   } else if (st.scan.phase === 'idle' && !isDone(ctx)) {
     // 還沒掃過：淡淡的警示線，平常幾乎看不出來
-    hatch(g, x, y, w, h, Math.max(1, Math.round(2 * s)), 'rgba(177, 62, 83, 0.07)');
+    drawScanHatch(g, x, y, w, h, Math.max(1, Math.round(2 * s)), { stroke: 'rgba(177, 62, 83, 0.07)' });
     g.strokeStyle = 'rgba(148, 176, 194, 0.2)';
     g.lineWidth = line;
     g.strokeRect(x + line / 2, y + line / 2, w - line, h - line);
@@ -244,17 +225,11 @@ export default defineFeature({
     const font = Math.round(Math.min(18, Math.max(10, h * 0.3)) * s);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.font = `${font}px "Cubic 11", ui-monospace, monospace`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const tw = Math.ceil(g.measureText(text).width + 12 * s);
-    const th = font + Math.round(4 * s);
     const cx = Math.round(x + w / 2);
     const cy = Math.round(y + h / 2);
-    g.fillStyle = 'rgba(26, 28, 44, 0.85)';
-    g.fillRect(cx - Math.floor(tw / 2), cy - Math.floor(th / 2), tw, th);
-    g.fillStyle = '#f4f4f4';
-    g.fillText(text, cx, cy);
+    drawScanCount(g, text, font, cx, cy, s);
     g.restore();
   },
 

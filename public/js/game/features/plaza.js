@@ -8,6 +8,8 @@ import { inspectKey } from '../save.js';
 import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
 import { COLORS } from '../../engine/palette.js';
+import { viewProjector } from '../../engine/render-layout.js';
+import { measureTag } from '../../engine/render-tags.js';
 import { keepStorage, keepWrite, readKeep, unlock } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, lastBuilt } from '../defense-progress.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
@@ -492,9 +494,7 @@ function touchMonument(ctx, obj) {
  * @param {CanvasRenderingContext2D} g @param {DrawView} view @param {boolean} still
  */
 function drawLanterns(g, view, still) {
-  const s = g.canvas.width / view.viewW;
-  const wx = (/** @type {number} */ x) => (x - view.camX) * s;
-  const wy = (/** @type {number} */ y) => (y - view.camY) * s;
+  const { s, x: wx, y: wy } = viewProjector(g, view);
   const now = still ? 0 : view.now;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -547,9 +547,7 @@ function drawLanterns(g, view, still) {
 
 /** 紀念碑座上的數字。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 function drawMarks(ctx, g, view) {
-  const s = g.canvas.width / view.viewW;
-  const wx = (/** @type {number} */ x) => (x - view.camX) * s;
-  const wy = (/** @type {number} */ y) => (y - view.camY) * s;
+  const { s, x: wx, y: wy } = viewProjector(g, view);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   for (const obj of ctx.visible) {
@@ -557,14 +555,14 @@ function drawMarks(ctx, g, view) {
       const text = formatCount(stoneCount(cfg(ctx).stoneStart ?? 0, stoneClicks(ctx)));
       const px = Math.max(8, Math.round(8 * s));
       g.globalAlpha = 1;
-      g.font = `${px}px "Cubic 11", ui-monospace, monospace`;
+      const { textW } = measureTag(g, text, px, s);
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      const w = g.measureText(text).width + 4 * s;
+      const w = textW + 4 * s;
       const y = wy(obj.y - 16); // 數字刻在紀念碑的碑座上（圖 48×64，碑座正面在腳底上方 10–22 px）
       g.fillStyle = 'rgba(26, 28, 44, 0.85)';
       g.fillRect(Math.round(wx(obj.x) - w / 2), Math.round(y - px / 2 - s), Math.round(w), Math.round(px + 2 * s));
-      g.fillStyle = '#ffcd75';
+      g.fillStyle = COLORS.gold;
       g.fillText(text, Math.round(wx(obj.x)), Math.round(y));
     }
   }

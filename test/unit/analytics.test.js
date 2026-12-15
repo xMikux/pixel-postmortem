@@ -101,6 +101,7 @@ function setup(url = HOST, { webdriver = false, pixelPerfect = false, save = emp
     replaying: () => Boolean(ctx.game.replay),
     say: vi.fn(), clearFloats: vi.fn(), addFloat: vi.fn(), refreshObjects: vi.fn(),
   }));
+  ctx.markInspected = createActions(ctx).markInspected;
   analytics.init?.(ctx);
   return {
     ctx, browser, Element, saEvent,

@@ -28,7 +28,6 @@ export const ABOUT_BTN = 'btn-devroom';
 
 /** 小房間裡才用的暗色（筆記本內頁的字色），不在共用調色盤裡。 */
 export const BODY_INK = '#26232e';
-export const FONT = '"Cubic 11", ui-monospace, monospace';
 
 // ── 執行中的狀態（不存檔） ──
 export const S = {
@@ -100,5 +99,4 @@ export const stored = (ctx) => R.cleanRoomData(ctx.featureData(ID));
 export const store = (ctx, patch) => ctx.setFeatureData(ID, { ...stored(ctx), ...patch });
 export const now = () => performance.now();
 
-/** @param {[number, number]} a @param {[number, number]} b */
-export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export { dist } from '../../../engine/geom.js';

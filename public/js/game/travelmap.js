@@ -3,6 +3,7 @@
 // 畫面與接線在 features/travelmap.js。從 zeabur-rpg 的 public/js/travel.js 搬來，改成單人：
 // 路線是「大廳 → flow → 尾聲站點」，走的是玩家自己的角色，隨時可以跳過。
 /** @import { Content } from '../../../types/ctx' */
+import { clamp } from '../engine/util.js';
 import { flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from './progress.js';
 
 /** 「去過這一站」的旗標，放在 game.inspected（存檔的 inspected）。 */
@@ -179,8 +180,6 @@ export function continueKey(event) {
 
 /** @param {number} t 0..1 */
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-/** @param {number} value */
-const clamp01 = (value) => Math.max(0, Math.min(1, value));
 
 /**
  * 某一刻的畫面狀態。
@@ -190,15 +189,15 @@ const clamp01 = (value) => Math.max(0, Math.min(1, value));
  */
 export function travelFrame(timeline, elapsed) {
   // 靜止的地圖卡：角色從頭到尾都站在目的地
-  const p = timeline.still ? 1 : easeInOut(clamp01((elapsed - timeline.walkFrom) / timeline.walkMs));
-  const fadeIn = timeline.fadeMs > 0 ? clamp01(elapsed / timeline.fadeMs) : 1;
-  const fadeOut = timeline.fadeMs > 0 ? clamp01((timeline.total - elapsed) / timeline.fadeMs) : 1;
+  const p = timeline.still ? 1 : easeInOut(clamp((elapsed - timeline.walkFrom) / timeline.walkMs));
+  const fadeIn = timeline.fadeMs > 0 ? clamp(elapsed / timeline.fadeMs) : 1;
+  const fadeOut = timeline.fadeMs > 0 ? clamp((timeline.total - elapsed) / timeline.fadeMs) : 1;
   return {
     p,
     arrived: elapsed >= timeline.arriveAt,
     since: elapsed - timeline.arriveAt,
     alpha: Math.min(fadeIn, fadeOut),
-    progress: clamp01(elapsed / timeline.holdUntil),
+    progress: clamp(elapsed / timeline.holdUntil),
     done: elapsed >= timeline.total,
   };
 }
@@ -413,10 +412,10 @@ export function walkerAt(track, fromIndex, toIndex, p) {
 export function mapCamera(focus, map, view) {
   const top = view.top ?? 0;
   const freeH = Math.max(1, view.h - top - (view.bottom ?? 0));
-  const camX = map.w <= view.w ? (map.w - view.w) / 2 : Math.max(0, Math.min(focus[0] - view.w / 2, map.w - view.w));
+  const camX = map.w <= view.w ? (map.w - view.w) / 2 : clamp(focus[0] - view.w / 2, 0, map.w - view.w);
   const camY = map.h <= freeH
     ? (map.h - freeH) / 2 - top
-    : Math.max(0, Math.min(focus[1] - freeH / 2, map.h - freeH)) - top;
+    : clamp(focus[1] - freeH / 2, 0, map.h - freeH) - top;
   return { camX, camY };
 }
 

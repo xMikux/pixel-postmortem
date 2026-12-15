@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
-import { validateContent } from '../../public/js/game/content.js';
 import plaza, {
   addTime, cleanRun, createPlaza, fakeNow, finishRun, formatCount, formatDuration, isFastRun, isLanternTime, pillarsSeen,
   runFor, runIsFast, splitDuration, stoneCount, stoneMark,
 } from '../../public/js/game/features/plaza.js';
 import { KEEP_KEY } from '../../public/js/game/features/achievements.js';
-import { content, dicts } from '../helpers/content.js';
+import { content, dicts, validateContent } from '../helpers/content.js';
 import { DENY, DENY_CREDITS } from '../helpers/privacy.js';
 import { memoryStorage } from '../helpers/storage.js';
 import { baseCtx } from '../helpers/fake-ctx.js';

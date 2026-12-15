@@ -12,7 +12,7 @@ import { dist } from './geom.js';
 import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
 import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
-import { clampSpan, overlayInsets, rectsOverlap } from './render-layout.js';
+import { blitSprite, clampSpan, overlayInsets, rectsOverlap, viewProjector } from './render-layout.js';
 import { layoutHeadTags, LABEL_OFFSET_Y, paintHeadTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 
 // 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
@@ -164,7 +164,7 @@ export function doorLabelShown(obj, pos, focusId) {
  *   content: Game['content'], scene: Game['scene'], player: Game['player'], world: Game['content']['world'],
  *   spriteScale: number, now: number, s: number, camX: number, camY: number, viewW: number, viewH: number,
  *   reduced: boolean, objects: SceneObject[], replay: any, rdef: any, scanOn: boolean, motion: any,
- *   wx: (x: number) => number, wy: (y: number) => number,
+ *   wx: (x: number) => number, wy: (y: number) => number, projection: ReturnType<typeof viewProjector>,
  *   fxLayer: DrawView['fxLayer'] | null, ambient: { phone: boolean, budget: number, draws: number },
  * }} Frame
  */
@@ -209,6 +209,7 @@ function frameFor(ctx, game, sprites, view) {
   const { now, scale, camX, camY, viewW, viewH } = view;
   const dpr = ctx.canvas.width / (viewW * scale) || 1;
   const s = scale * dpr;
+  const projection = viewProjector(ctx, view, s);
   const replay = view.replay ?? null;
   const motion = motionFor(content);
   // 氣氛粒子：寬螢幕畫整個場景的顆數，手機只畫鏡頭裡的幾顆
@@ -220,8 +221,7 @@ function frameFor(ctx, game, sprites, view) {
     objects: view.objects ?? scene.objects,
     rdef: replay?.def ?? null,
     scanOn: scanning(replay),
-    wx: (x) => (x - camX) * s,
-    wy: (y) => (y - camY) * s,
+    wx: projection.x, wy: projection.y, projection,
     // 特效模組（features/fx.js）給了 view.fxLayer，就由它畫氣氛粒子與灰塵，核心這兩段不畫
     fxLayer: typeof view.fxLayer === 'function' ? view.fxLayer : null,
     ambient: { phone, budget: phone ? motion?.ambient?.phoneDraws ?? 12 : Infinity, draws: 0 },
@@ -396,7 +396,7 @@ function objectBar(obj, topY, clicks) {
  * @param {Frame} f @param {Display} item
  */
 function drawObject(f, { obj, ring, alpha, fr, w, h, topY }) {
-  const { ctx, s, wx, wy } = f;
+  const { ctx, s, wx, wy, projection } = f;
   if (ring) {
     drawDoorRing(f, obj);
   } else if (fr) {
@@ -404,8 +404,7 @@ function drawObject(f, { obj, ring, alpha, fr, w, h, topY }) {
       ctx.save();
       ctx.globalAlpha = alpha;
     }
-    ctx.drawImage(obj.gray ? grayImage(fr.img) : fr.img, fr.sx, fr.sy, fr.sw, fr.sh, // gray：灰階
-      Math.round(wx(obj.x - w / 2)), Math.round(wy(topY)), Math.round(w * s), Math.round(h * s));
+    blitSprite(ctx, obj.gray ? { ...fr, img: grayImage(fr.img) } : fr, projection, obj.x, obj.y, w, h);
     if (alpha !== 1) ctx.restore();
   } else {
     ctx.fillStyle = COLORS.steel;
@@ -474,7 +473,7 @@ function drawEntity(f, entity) {
 
 /** 角色的影子與圖（朝向跟圖相反時左右翻）。 @param {Frame} f @param {Hero} hero @param {any} charFr */
 function drawHeroSprite(f, { px, py, pose, cw, ch, charTop }, charFr) {
-  const { ctx, view, motion, reduced, content, s, wx, wy } = f;
+  const { ctx, view, motion, reduced, content, s, wx, wy, projection } = f;
   const flipX = pose.face !== (content.motion?.faces ?? 'left');
   const alpha = pose.alpha * (view.playerAlpha ?? 1);
   const shadow = motion && !reduced;
@@ -497,8 +496,7 @@ function drawHeroSprite(f, { px, py, pose, cw, ch, charTop }, charFr) {
       ctx.scale(-1, 1);
       ctx.drawImage(charFr.img, charFr.sx, charFr.sy, charFr.sw, charFr.sh, Math.round(-destW / 2), destY, destW, destH);
     } else {
-      ctx.drawImage(charFr.img, charFr.sx, charFr.sy, charFr.sw, charFr.sh,
-        Math.round(wx(px + pose.offsetX - cw * pose.sx / 2)), destY, destW, destH);
+      blitSprite(ctx, charFr, projection, px + pose.offsetX, py + pose.offsetY - pose.lift, cw * pose.sx, ch * pose.sy);
     }
   } else {
     ctx.fillStyle = COLORS.lime;
@@ -517,8 +515,8 @@ function drawHat(f, { px, pose, headY, hatHeight }, hatFr) {
     ctx.save();
     ctx.globalAlpha = alpha;
   }
-  ctx.drawImage(hatFr.img, hatFr.sx, hatFr.sy, hatFr.sw, hatFr.sh, Math.round(wx(px + pose.offsetX) - w / 2),
-    Math.round(wy(headY - hatHeight - bob)), Math.round(w), Math.round(hatFr.sh * spriteScale * s));
+  const top = wy(headY - hatHeight - bob);
+  blitSprite(ctx, hatFr, null, wx(px + pose.offsetX), { top }, w, hatFr.sh * spriteScale * s);
   if (alpha !== 1) ctx.restore();
 }
 

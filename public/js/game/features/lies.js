@@ -7,8 +7,8 @@
 /** @import { BagData, Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
-import { textRevision } from '../../engine/i18n.js';
 import { COLORS } from '../../engine/palette.js';
+import { blitSprite, paintBubbleBox, viewProjector, wrapBubbleLine } from '../../engine/render-layout.js';
 import { PIXEL_FONT_STACK } from '../../engine/render-tags.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { emoteFrame } from '../../engine/motion.js';
@@ -72,12 +72,6 @@ function catchUpUnlock(ctx) {
 
 // ── 畫圖 ──
 
-/** @param {DrawView} view @param {CanvasRenderingContext2D} g */
-function viewport(view, g) {
-  const s = g.canvas.width / view.viewW;
-  return { s, wx: (/** @type {number} */ x) => (x - view.camX) * s, wy: (/** @type {number} */ y) => (y - view.camY) * s };
-}
-
 /**
  * 一格一格畫的圓（世界像素的格子，半徑 r）。
  * @param {CanvasRenderingContext2D} g @param {number} cx @param {number} cy @param {number} r @param {number} u 一格幾個畫布像素
@@ -107,7 +101,7 @@ function drawTruth(g, cx, cy, u, { now, phase, reduced, scale = 1, img = null })
     // 有圖（truth.png）：以 (cx, cy) 為中心畫圖，吃掉時跟著縮小
     const w = Math.round(img.sw * u * scale);
     const h = Math.round(img.sh * u * scale);
-    g.drawImage(img.img, img.sx, img.sy, img.sw, img.sh, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
+    blitSprite(g, img, null, cx, { top: cy - h / 2 }, w, h);
   } else {
     drawTruthBall(g, cx, cy, u, r, scale);
   }
@@ -137,59 +131,17 @@ function drawTruthBall(g, cx, cy, u, r, scale) {
   g.fillRect(Math.round(cx - 3 * u * scale), Math.round(cy - 3 * u * scale), 2 * u, 2 * u);
 }
 
-/** @type {WeakMap<CanvasRenderingContext2D, { revision: number, layouts: Map<string, { rows: string[], width: number }> }>} */
-const bubbleMeasures = new WeakMap();
-
-/** @param {CanvasRenderingContext2D} g @param {string} text @param {string} font @param {number} maxW */
-function measureBubble(g, text, font, maxW) {
-  let cache = bubbleMeasures.get(g);
-  if (cache?.revision !== textRevision) {
-    cache = { revision: textRevision, layouts: new Map() };
-    bubbleMeasures.set(g, cache);
-  }
-  const key = `${font}|${maxW}|${text}`;
-  const hit = cache.layouts.get(key);
-  if (hit) return hit;
-  const words = /[\u3000-鿿]/.test(text) ? [...text] : text.split(/(?<=\s)/);
-  /** @type {string[]} */
-  const rows = [];
-  let row = '';
-  for (const w of words) {
-    if (row && g.measureText(row + w).width > maxW) {
-      rows.push(row.trimEnd());
-      row = w.trimStart();
-    } else row += w;
-  }
-  if (row) rows.push(row.trimEnd());
-  const layout = { rows, width: Math.max(...rows.map((r) => g.measureText(r).width)) };
-  if (cache.layouts.size >= 256) cache.layouts.clear();
-  cache.layouts.set(key, layout);
-  return layout;
-}
-
 /** 小字牌（自動換行）。tail＝下面有小尖角。 @param {CanvasRenderingContext2D} g @param {string} text @param {number} cx @param {number} bottom @param {number} s @param {{ maxW?: number, tail?: boolean, bg?: string, fg?: string, px?: number }} [opts] */
 function bubble(g, text, cx, bottom, s, { maxW = 150, tail = true, bg = COLORS.paper, fg = COLORS.ink, px = 9 } = {}) {
   const size = Math.round(Math.max(px * s, 10));
   const font = `${size}px ${PIXEL_FONT_STACK}`;
   g.font = font;
-  const { rows, width } = measureBubble(g, text, font, maxW * s);
+  const { rows, width } = wrapBubbleLine(g, text, font, maxW * s);
   const pad = Math.round(4 * s);
   const gap = Math.round(2 * s);
   const height = rows.length * (size + gap) - gap + pad * 2;
-  const w = Math.ceil(width + pad * 2);
-  const left = Math.round(Math.max(2, Math.min(g.canvas.width - w - 2, cx - w / 2)));
-  const top = Math.round(bottom - height - (tail ? 4 * s : 0));
-  const u = Math.max(1, Math.round(s));
-  g.fillStyle = COLORS.ink;
-  g.fillRect(left - u, top - u, w + u * 2, height + u * 2);
-  g.fillStyle = bg;
-  g.fillRect(left, top, w, height);
-  if (tail) {
-    g.fillStyle = COLORS.ink;
-    for (let i = 0; i < 4; i++) g.fillRect(Math.round(cx - (4 - i) * u), top + height + i * u, (4 - i) * 2 * u, u);
-    g.fillStyle = bg;
-    for (let i = 0; i < 3; i++) g.fillRect(Math.round(cx - (3 - i) * u), top + height + i * u, (3 - i) * 2 * u, u);
-  }
+  const w = Math.ceil((rows.length ? width : -Infinity) + pad * 2);
+  const { left, top } = paintBubbleBox(g, cx, bottom, s, { w, h: height }, tail ? 4 : 0, bg);
   g.textAlign = 'center';
   g.textBaseline = 'top';
   g.fillStyle = fg;
@@ -216,8 +168,9 @@ function drawTruthSnack(ctx, g, obj, { wx, wy, u }, { now, phase, reduced, bob }
   }
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} obj @param {ReturnType<typeof viewport> & { u: number }} projection @param {number} now @param {boolean} reduced */
-function drawSnack(ctx, g, obj, { s, wx, wy, u }, now, reduced) {
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject} obj @param {ReturnType<typeof viewProjector> & { u: number }} projection @param {number} now @param {boolean} reduced */
+function drawSnack(ctx, g, obj, projection, now, reduced) {
+  const { s, x: wx, y: wy, u } = projection;
   const phase = L.phaseOf(obj.id);
   const bob = L.bobOffset(now, phase, reduced);
   // 地上的影子：飄起來時變小
@@ -236,10 +189,9 @@ function drawSnack(ctx, g, obj, { s, wx, wy, u }, now, reduced) {
   if (!frame) return;
   const cry = L.sobbing(now, phase, reduced);
   const sway = cry ? Math.sin(now / 40) * 0.8 : 0;
-  const left = Math.round(wx(obj.x + sway - frame.sw / 2));
-  const top = Math.round(wy(obj.y - frame.sh - bob - 2));
-  g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, left, top, Math.round(frame.sw * s), Math.round(frame.sh * s));
-  obj.top = obj.y - frame.sh - bob - 2;
+  const top = obj.y - frame.sh - bob - 2;
+  blitSprite(g, frame, projection, obj.x + sway, { top });
+  obj.top = top;
   if (cry) {
     // 哭哭：兩邊掉眼淚，頭上冒一個表情
     const since = (now + phase * 1000) % 4600;
@@ -260,8 +212,8 @@ function drawSnack(ctx, g, obj, { s, wx, wy, u }, now, reduced) {
   }
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewport> & { u: number }} projection @param {number} now @param {boolean} reduced @param {Ctx['game']['player']['pos'] | undefined} player */
-function drawEatenSnacks(ctx, g, { s, wx, wy, u }, now, reduced, player) {
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {ReturnType<typeof viewProjector> & { u: number }} projection @param {number} now @param {boolean} reduced @param {Ctx['game']['player']['pos'] | undefined} player */
+function drawEatenSnacks(ctx, g, { s, x: wx, y: wy, u }, now, reduced, player) {
   // 吃掉：縮小、飛向小龍；減少動態效果時直接淡出
   S.eating = S.eating.filter((e) => now - e.at < EAT_MS);
   for (const e of S.eating) {
@@ -287,9 +239,9 @@ function drawEatenSnacks(ctx, g, { s, wx, wy, u }, now, reduced, player) {
 }
 
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {SceneObject[]} snacks
- * @param {ReturnType<typeof viewport> & {u: number}} projection
+ * @param {ReturnType<typeof viewProjector> & {u: number}} projection
  * @param {Ctx['game']['player']['pos'] | undefined} player @param {number} nearPx */
-function drawSnackFocus(ctx, g, snacks, { s, wx, wy, u }, player, nearPx) {
+function drawSnackFocus(ctx, g, snacks, { s, x: wx, y: wy, u }, player, nearPx) {
   // 焦點：頭上的小箭頭＋名字
   const focus = S.focus;
   if (focus && snacks.includes(focus)) {
@@ -306,14 +258,16 @@ function drawSnackFocus(ctx, g, snacks, { s, wx, wy, u }, player, nearPx) {
 
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 function drawSnacks(ctx, g, view) {
-  const { s, wx, wy } = viewport(view, g);
+  const projection = viewProjector(g, view);
+  const { s, x: wx, y: wy } = projection;
   const u = Math.max(1, Math.round(s));
   const now = view.now;
   const reduced = Boolean(ctx.reduced?.());
   const snacks = (ctx.visible ?? []).filter((/** @type {SceneObject} */ o) => o.snack);
   const player = ctx.game?.player?.pos;
   const nearPx = ctx.content.lies?.nearPx ?? 60;
-  for (const obj of snacks) drawSnack(ctx, g, obj, { s, wx, wy, u }, now, reduced);
+  const drawProjection = { ...projection, u };
+  for (const obj of snacks) drawSnack(ctx, g, obj, drawProjection, now, reduced);
   // 靠近的謊言哭著說它那句話（對話中不說）
   if (player && !S.frozen) {
     for (const obj of snacks) {
@@ -322,8 +276,8 @@ function drawSnacks(ctx, g, view) {
       bubble(g, ctx.t(`lies.item.${obj.snack}.claim`), wx(obj.x), wy((obj.top ?? obj.y - 34) - 2), s, { maxW: 140, px: 7.5 });
     }
   }
-  drawSnackFocus(ctx, g, snacks, { s, wx, wy, u }, player, nearPx);
-  drawEatenSnacks(ctx, g, { s, wx, wy, u }, now, reduced, player);
+  drawSnackFocus(ctx, g, snacks, drawProjection, player, nearPx);
+  drawEatenSnacks(ctx, g, drawProjection, now, reduced, player);
 }
 
 // ── 背包的「吃過的謊言」頁 ──
@@ -382,8 +336,7 @@ export default defineFeature({
     if (!ctx.content.lies || !isDragon(ctx) || !items(ctx).some((/** @type {any} */ it) => it.scene === sceneId)) return;
     const flag = L.seenFlag(sceneId);
     if (ctx.game.inspected.has(flag)) return;
-    ctx.game.inspected.add(flag);
-    ctx.persist?.();
+    ctx.markInspected(L.seenId(sceneId), 'lies');
   },
 
   /** 小龍玩家：這個場景還沒吃掉的謊言與真相（重播中不出現）。 @param {Ctx} ctx @param {SceneObject[]} list */

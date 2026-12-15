@@ -233,8 +233,7 @@ function finish(ctx) {
     if (!roomSolved(content, game.cards, SCENE)) grant();
     return;
   }
-  game.inspected.add(FLAG_REVEALED);
-  ctx.persist();
+  ctx.markInspected('revealed', SCENE);
   ctx.say([t('causes.allLit1'), t('causes.allLit2')], t('scene.causes.name'), () => {
     ctx.refreshObjects();
     ctx.say([t('causes.avoid1'), t('causes.avoid2')], t('scene.causes.name'), grant);

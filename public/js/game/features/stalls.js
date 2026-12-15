@@ -10,6 +10,7 @@
 // 規則是純函式（下面 export 的），掛鉤只做接線。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
+import { blitSprite, viewProjector } from '../../engine/render-layout.js';
 import { cleanPrizes, drawPrize, poolItems, prizeToast, recordPrize } from '../prizes.js';
 
 const DATA_ID = 'stalls';
@@ -158,15 +159,14 @@ function headOf(ctx) {
 }
 
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {NonNullable<Ctx['sprites']>} sprites
- * @param {{ s: number, wx: (x: number) => number, wy: (y: number) => number }} projection */
-function drawCrateLid(ctx, g, view, sprites, { s, wx, wy }) {
+ * @param {ReturnType<typeof viewProjector>} projection */
+function drawCrateLid(ctx, g, view, sprites, projection) {
   if (st.anim) {
     const fr = sprites.oneShot?.(st.anim.sprite, st.anim.at, view.now) ?? null;
     // 角色站在箱子前面時不畫（這一層蓋在角色上面），只留冒字與表情
     if (!fr || view.reduced) st.anim = null;
     else if (ctx.game.player.pos[1] <= st.anim.y) {
-      g.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(wx(st.anim.x - fr.sw / 2)), Math.round(wy(st.anim.y - fr.sh)),
-        Math.round(fr.sw * s), Math.round(fr.sh * s));
+      blitSprite(g, fr, projection, st.anim.x, st.anim.y);
     }
   }
 }
@@ -220,12 +220,11 @@ export default defineFeature({
   draw(ctx, g, view) {
     const sprites = ctx.sprites;
     if (!sprites || (!st.fly && !st.anim)) return;
-    const s = g.canvas.width / view.viewW;
-    const wx = (/** @type {number} */ x) => (x - view.camX) * s;
-    const wy = (/** @type {number} */ y) => (y - view.camY) * s;
+    const projection = viewProjector(g, view);
+    const { s, x: wx, y: wy } = projection;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    drawCrateLid(ctx, g, view, sprites, { s, wx, wy });
+    drawCrateLid(ctx, g, view, sprites, projection);
     if (st.fly) {
       const t = (view.now - st.fly.at) / flyMs(ctx);
       const p = view.reduced ? null : flyPoint(st.fly.from, headOf(ctx), t, ctx.content?.motion?.jumpPx ?? 10);
@@ -236,7 +235,8 @@ export default defineFeature({
       }
       const w = fr.sw * s * p.scale;
       const h = fr.sh * s * p.scale;
-      g.drawImage(fr.img, fr.sx, fr.sy, fr.sw, fr.sh, Math.round(wx(p.x) - w / 2), Math.round(wy(p.y) - h / 2), Math.round(w), Math.round(h));
+      const cy = wy(p.y);
+      blitSprite(g, fr, null, wx(p.x), { top: cy - h / 2 }, w, h);
     }
   },
 

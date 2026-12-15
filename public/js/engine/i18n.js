@@ -3,6 +3,7 @@
 // 缺字時退回繁中，繁中也沒有就顯示鍵名（方便找出漏掉的字）。
 // 鍵名取自 JSON 裡的欄位路徑，例如 rooms/cache/zh-TW.json 裡的 scene.cache.name。
 import { decodeText } from './text-codec.js';
+import { isObject } from './util.js';
 
 export const DEFAULT_LANG = 'zh-TW';
 export const LANGS = /** @type {const} */ (['zh-TW', 'en']);
@@ -129,7 +130,7 @@ export function mergeDicts(parts) {
     for (const [key, raw] of Object.entries(from ?? {})) {
       const value = typeof raw === 'string' ? decodeText(raw) : raw;
       const here = path ? `${path}.${key}` : key;
-      const isObj = Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+      const isObj = isObject(value);
       if (!Object.hasOwn(into, key)) {
         into[key] = isObj ? merge({}, value, here, ns) : value;
       } else if (isObj && into[key] && typeof into[key] === 'object') {

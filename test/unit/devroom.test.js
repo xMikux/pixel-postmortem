@@ -1,5 +1,6 @@
 // 開發者小房間：純函式（js/devroom.js）、場景、成就、謊言小生物、木箱、暗門、走來走去的小龍，
 // 以及 features/devroom.js 的掛鉤（假的 ctx）。
+import { createActions } from '../../public/js/game/actions.js';
 import { describe, expect, it, vi } from 'vitest';
 import * as R from '../../public/js/game/devroom.js';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
@@ -247,10 +248,9 @@ describe('features/devroom.js 的掛鉤（假的 ctx）', () => {
       say: vi.fn(),
       travel: vi.fn(),
       refreshObjects: vi.fn(),
-      markInspected: vi.fn(),
       reduced: () => true,
     };
-    return ctx;
+    return Object.assign(ctx, { markInspected: vi.fn(createActions(/** @type {any} */ (ctx)).markInspected) });
   }
   /** 小房間與後台門兩個模組經過掛載點呼叫，跟遊戲一樣：哪個場景由誰處理是模組的 scenes 宣告決定的。 */
   function mounted(ctx) {

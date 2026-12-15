@@ -195,8 +195,7 @@ export default defineFeature({
     catchUpUnlocks(ctx, ctx.game.inspected);
     // 進過小房間：之後成就面板才提小房間
     if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
-      ctx.game.inspected.add(R.ENTERED);
-      ctx.persist?.();
+      ctx.markInspected('entered', R.SCENE);
       ctx.track?.('devroom_entered');
       // 第一次進門：小龍說一句導覽，告訴玩家房間的三塊
       S.guideAt = now();

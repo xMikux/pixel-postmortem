@@ -3,6 +3,8 @@
 // 時間與亂數一律從外面傳進來，這裡不碰 DOM、不讀時鐘。
 /** @import { Content, SaveData } from '../../../types/ctx' */
 import { inRectInclusive, seededRng } from '../engine/geom.js';
+import { clamp, isObject } from '../engine/util.js';
+import { clampToWalk } from '../engine/world.js';
 import { DRAGON_KIND, playerKind } from './progress.js';
 
 /** @typedef {[number, number]} Vec */
@@ -118,7 +120,7 @@ export function enterFromAbout(save, entry) {
 /** 夾在 0..n-1。 @param {number} index @param {number} n */
 export function clampIndex(index, n) {
   if (n <= 0) return 0;
-  return Math.max(0, Math.min(n - 1, Math.round(index)));
+  return clamp(Math.round(index), 0, n - 1);
 }
 
 /** 左右切換：到頭就停住（不繞回）。 @param {number} index @param {number} delta @param {number} n */
@@ -359,9 +361,9 @@ export function eatLie(eaten, id, items) {
 
 /** 存檔裡的 ext.devroom 整理過：只留認得的欄位與型別。 @param {any} raw */
 export function cleanRoomData(raw) {
-  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const obj = isObject(raw) ? raw : {};
   const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? [...new Set(v.filter((s) => typeof s === 'string'))] : []);
-  const crate = obj.crate && typeof obj.crate === 'object' && !Array.isArray(obj.crate) ? obj.crate : {};
+  const crate = isObject(obj.crate) ? obj.crate : {};
   return {
     eaten: strings(obj.eaten), drawn: strings(obj.drawn), spot: strings(obj.spot),
     crate: { order: strings(crate.order), seen: strings(crate.seen) },
@@ -398,19 +400,6 @@ export function inAny(pt, rects) {
   return rects.some((r) => inRectInclusive(pt, r));
 }
 
-/** 夾回最近的長方形。 @param {Vec} pt @param {Rect[]} rects @returns {Vec} */
-export function clampToRects(pt, rects) {
-  if (!rects.length || inAny(pt, rects)) return [pt[0], pt[1]];
-  let best = /** @type {Vec} */ ([pt[0], pt[1]]);
-  let bestD = Infinity;
-  for (const [x, y, w, h] of rects) {
-    const c = /** @type {Vec} */ ([Math.max(x, Math.min(x + w, pt[0])), Math.max(y, Math.min(y + h, pt[1]))]);
-    const d = Math.hypot(c[0] - pt[0], c[1] - pt[1]);
-    if (d < bestD) { best = c; bestD = d; }
-  }
-  return best;
-}
-
 /**
  * 朝目標走一步（不超過 maxStep）。
  * @param {Vec} pos @param {Vec} target @param {number} maxStep @returns {{ pos: Vec, arrived: boolean }}
@@ -432,7 +421,7 @@ export function fleeTarget(pos, from, dist, rects) {
   let dy = pos[1] - from[1];
   const d = Math.hypot(dx, dy);
   if (d < 0.5) { dx = 1; dy = 0; } else { dx /= d; dy /= d; }
-  return clampToRects([pos[0] + dx * dist, pos[1] + dy * dist], rects);
+  return clampToWalk([pos[0] + dx * dist, pos[1] + dy * dist], { walk: rects });
 }
 
 /**
@@ -634,7 +623,6 @@ const CRATE_JUMP = 12;
  */
 export function crateTimeline(t, reduced) {
   const M = CRATE_MS;
-  const clamp01 = (/** @type {number} */ v) => Math.max(0, Math.min(1, v));
   /** @type {{ phase: string, frame: number, lift: number, glow: number, char: { dx: number, dy: number, inside: boolean, walking: boolean, back: boolean } | null, bubble: boolean, done: boolean }} */
   const out = { phase: 'open', frame: 0, lift: 0, glow: 0, char: null, bubble: false, done: false };
   if (reduced) {
@@ -649,9 +637,9 @@ export function crateTimeline(t, reduced) {
     const p = (t - M.hop) / (M.close - M.hop);
     out.frame = p < 0.4 ? 4 : Math.max(0, 4 - Math.floor(((p - 0.4) / 0.6) * 5));
   }
-  if (t >= M.frames && t < M.hop) out.lift = Math.round(CRATE_LIFT * clamp01((t - M.frames) / (M.lift - M.frames)));
-  else if (t >= M.hop) out.lift = Math.round(CRATE_LIFT * (1 - clamp01((t - M.hop) / ((M.close - M.hop) * 0.4))));
-  out.glow = t < M.frames ? t / M.frames * 0.5 : t < M.hop ? 0.5 + 0.5 * clamp01((t - M.frames) / (M.lift - M.frames)) : Math.max(0, 1 - (t - M.hop) / (M.close - M.hop));
+  if (t >= M.frames && t < M.hop) out.lift = Math.round(CRATE_LIFT * clamp((t - M.frames) / (M.lift - M.frames)));
+  else if (t >= M.hop) out.lift = Math.round(CRATE_LIFT * (1 - clamp((t - M.hop) / ((M.close - M.hop) * 0.4))));
+  out.glow = t < M.frames ? t / M.frames * 0.5 : t < M.hop ? 0.5 + 0.5 * clamp((t - M.frames) / (M.lift - M.frames)) : Math.max(0, 1 - (t - M.hop) / (M.close - M.hop));
   // 角色
   /** @param {number} p */
   const arc = (p) => CRATE_MOUTH * (1 - p) - CRATE_JUMP * 4 * p * (1 - p);

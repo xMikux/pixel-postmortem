@@ -4,6 +4,7 @@
 // - 真相（kind: "truth"）：事件真正的教訓，吃起來苦，但會說出那個真相。
 // 吃掉的記在存檔 ext.dragon.eaten（id 陣列）。
 /** @import { SceneObject } from '../../../types/ctx' */
+import { isObject } from '../engine/util.js';
 
 /**
  * 存檔裡 ext.dragon 的資料。型別不對的欄位用預設值，不丟掉整份；其他欄位原樣保留。
@@ -11,7 +12,7 @@
  * @returns {{ eaten: string[] } & Record<string, any>}
  */
 export function loadDragonData(raw) {
-  const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const data = isObject(raw) ? raw : {};
   const eaten = Array.isArray(data.eaten) ? [...new Set(data.eaten.filter((/** @type {any} */ id) => typeof id === 'string'))] : [];
   return { ...data, eaten };
 }
@@ -124,7 +125,9 @@ export function sobbing(now, phase, reduced) {
 }
 
 /** 小龍到過有謊言的場景時記在 game.inspected 的旗標（地圖路線外的祭典廣場也記得到）。 @param {string} sceneId */
-export const seenFlag = (sceneId) => `lies/seen/${sceneId}`;
+export const seenId = (sceneId) => `seen/${sceneId}`;
+/** @param {string} sceneId */
+export const seenFlag = (sceneId) => `lies/${seenId(sceneId)}`;
 
 /**
  * 去過的場景（紀錄頁沒去過的場景寫「？？？」）：地圖上去過的站、自己的旗標、現在這一間、吃過的謊言所在的場景。

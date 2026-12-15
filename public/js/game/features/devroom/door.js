@@ -8,17 +8,14 @@ import { COLORS } from '../../../engine/palette.js';
 import { festivalLit } from '../../festival-state.js';
 import * as R from '../../devroom.js';
 import { renderAbout } from './about.js';
-import { viewport } from './draw.js';
+import { blitSprite, viewProjector } from '../../../engine/render-layout.js';
 import { dist, doorState, HINT_MS, HL_RADIUS, LANTERN_FLICKER_MS, now, REVEAL_MS, room, S, UNLOCK_CHECK_MS } from './state.js';
 
 /** 調查燈籠旁的石板：石板是鬆的，一踩，旁邊的木板滑開露出門。 @param {Ctx} ctx @param {SceneObject} obj */
 export function pushLantern(ctx, obj) {
   const t = ctx.t;
   ctx.say([t('devroom.door.loose'), t('devroom.door.push')], t(/** @type {string} */ (obj.focusLabel)), () => {
-    if (!ctx.game.inspected.has(R.DOOR_FOUND)) {
-      ctx.game.inspected.add(R.DOOR_FOUND);
-      ctx.persist();
-    }
+    if (!ctx.game.inspected.has(R.DOOR_FOUND)) ctx.markInspected('door-found', R.SCENE);
     S.revealAt = now();
     S.door = doorState(ctx);
     ctx.refreshObjects();
@@ -29,7 +26,8 @@ export function pushLantern(ctx, obj) {
 
 /** 祭典廣場：謝幕之後還沒找到門，左邊那座石燈籠的火光偶爾晃一下（減少動態效果時一直微微亮著）；找到的那一刻門慢慢浮出來、揚起一點灰。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
 export function drawPlazaDoor(ctx, g, view) {
-  const { s, wx, wy } = viewport(view, g);
+  const projection = viewProjector(g, view);
+  const { s, x: wx, y: wy } = projection;
   const reduced = ctx.reduced();
   if (S.door === 'clue') {
     const [fx, fy] = R.LANTERN.flame;
@@ -58,7 +56,7 @@ export function drawPlazaDoor(ctx, g, view) {
   if (frame) {
     g.save();
     g.globalAlpha = p;
-    g.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(wx(x - frame.sw / 2)), Math.round(wy(y - frame.sh)), Math.round(frame.sw * s), Math.round(frame.sh * s));
+    blitSprite(g, frame, projection, x, y);
     g.restore();
   }
   g.save();
@@ -116,8 +114,7 @@ export default defineFeature({
     const state = doorState(ctx);
     if (S.door !== null && state !== S.door) ctx.refreshObjects();
     if (state === 'clue' && !ctx.game.inspected.has(R.DOOR_HINT) && !ctx.dialog.open && !ctx.sheet.isOpen && at - S.plazaAt > HINT_MS) {
-      ctx.game.inspected.add(R.DOOR_HINT);
-      ctx.persist();
+      ctx.markInspected('door-hint', R.SCENE);
       ctx.showToast(ctx.t('devroom.door.hint'));
     }
   },

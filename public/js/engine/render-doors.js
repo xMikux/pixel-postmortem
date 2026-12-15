@@ -2,6 +2,7 @@
 // 門的像素箭頭與地墊。
 /** @import { SceneObject } from '../../../types/ctx' */
 import { COLORS } from './palette.js';
+import { blitSprite } from './render-layout.js';
 
 export const DOOR_MAT_W = 28;
 export const DOOR_MAT_H = 12;
@@ -118,7 +119,7 @@ export function drawDoorMark(ctx, obj, { wx, wy, s, now, reduced, locked, near, 
     const h = pad.sh * spriteScale;
     ctx.save();
     ctx.globalAlpha = locked ? 0.6 : 1;
-    ctx.drawImage(pad.img, pad.sx, pad.sy, pad.sw, pad.sh, Math.round(wx(obj.x - w / 2)), Math.round(wy(obj.y - h)), Math.round(w * s), Math.round(h * s));
+    blitSprite(ctx, pad, { s, x: wx, y: wy }, obj.x, obj.y, w, h);
     ctx.globalAlpha = locked ? 0.6 : 1;
     // 圖本身已經有顏色（青色的傳送台、黃黑的格柵…），箭頭用白色＋深色外框才看得清楚
     paintArrow(ctx, obj.dir, wx(obj.x), wy(obj.y - h / 2), u, locked ? COLORS.steel : COLORS.paper, COLORS.ink);

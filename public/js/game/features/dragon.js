@@ -29,8 +29,7 @@ export default defineFeature({
   /** 第一次以龍的身分進來：給一張專屬卡（回傳 true，核心就不播場景的進場對話）。 @param {Ctx} ctx */
   onReady(ctx) {
     if (!isDragon(ctx) || ctx.game.inspected.has(ARRIVED)) return false;
-    ctx.game.inspected.add(ARRIVED);
-    ctx.persist();
+    ctx.markInspected('arrived', 'dragon');
     ctx.track?.('egg_found', { id: 'dragon' });
     ctx.sheet.showEgg(dragonData(ctx).card);
     return true;
