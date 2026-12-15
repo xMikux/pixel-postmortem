@@ -1,5 +1,5 @@
 // @ts-check
-// 存檔寫入與輪詢（最佳化清單 A 包）：寫得少，但存檔內容、回傳值、跨分頁的安全都跟原本一樣。
+// 存檔寫入與輪詢：寫得少，但存檔內容、回傳值、跨分頁的安全都跟原本一樣。
 // - createSaveStore：內容沒變就不 setItem，條件是「跟上一次自己寫的一樣，而且 storage 裡現在還是那一串」；每次 set 只讀一次 storage。
 // - 寫進 storage 的字串跟原本的算法（serializeSave：整份 ext 再 cleanExt 一次）逐字相同；cleanExt 改用 fitExt 之後結果不變。
 // - 成就備份（pixel-postmortem-keep）放在記憶體：重複讀不碰 storage；自己寫、別的分頁寫（storage 事件）都會更新。

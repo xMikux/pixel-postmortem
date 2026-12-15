@@ -1,5 +1,5 @@
 // @ts-check
-// game.js 的存檔段（最佳化清單 A4、A7）：
+// game.js 的存檔段：
 // - 開始遊戲、回標題：各模組在 onStart／onStop 寫的資料跟流程最後的 persist 合成一筆 setItem，
 //   記憶體裡的存檔每一步都跟原本一樣，所以最後寫進去的字串逐字相同。
 // - 合併只在這兩個流程裡；平常的 setFeatureData 照樣馬上寫、回傳寫入結果。

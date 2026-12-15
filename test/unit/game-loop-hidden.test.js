@@ -1,5 +1,5 @@
 // @ts-check
-// game.js 的遊戲迴圈（最佳化清單 B1-a、B4）：
+// game.js 的遊戲迴圈：
 // - 分頁在背景時不排 requestAnimationFrame，回到前景再排；回來的第一幀 dt 不含在背景的時間。
 // - 切前景／背景、開始、回標題、連錯停下怎麼交錯，都不會同時有兩條 rAF 鏈。
 // - 頭上名牌的名字與角色只在暱稱、角色、語言變了才重算，但改了之後下一幀就是新的。
@@ -125,7 +125,7 @@ function setup({ lang = 'zh-TW', start = true, save: patch = {} } = {}) {
   return { game, i18n, onMenu, onFatal, step, views };
 }
 
-describe('分頁在背景時停掉迴圈（B1-a）', () => {
+describe('分頁在背景時停掉迴圈', () => {
   it('切到背景：取消排好的那一幀，之後不再排；回到前景排一幀，第一幀的 dt 不含背景的時間', () => {
     const { step } = setup();
     expect(step(1016)).toBe(1);
@@ -257,7 +257,7 @@ describe('分頁在背景時停掉迴圈（B1-a）', () => {
   });
 });
 
-describe('頭上名牌的名字與角色（B4）', () => {
+describe('頭上名牌的名字與角色', () => {
   it('drawOptions 拿到的 t 就是 i18n.t（不再每幀包一層）', () => {
     const { i18n, step, views } = setup();
     step(1016);
