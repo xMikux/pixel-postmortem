@@ -271,7 +271,7 @@ describe('「關於」的捷徑：三種狀態', () => {
     const save = { v: 1, lang: 'zh-TW', scene: 'lobby', pos: [10, 10], inspected: [], kind: 'robot', name: '', cards: [], ext: {}, ...saveExtra };
     const ctx = {
       content, game: { sceneId: null, inspected: new Set(save.inspected) }, keepStorage: null,
-      getSave: () => save, setSave: (next) => Object.assign(save, next), featureData: (id) => save.ext?.[id], setFeatureData: () => {},
+      getSave: () => save, persist: (_ext, entry) => Object.assign(save, entry), featureData: (id) => save.ext?.[id], setFeatureData: () => {},
       t: zh.t, replaying: () => false,
     };
     return { doc, ctx, save, clicked };

@@ -1,7 +1,7 @@
 // @ts-check
 // 開發者房間翻頁面板畫出來的 DOM：有沒有圓點、按住看前一版、手機的提示、文字頁、額外的節點、找不同的按鈕。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pager } from '../../public/js/game/features/devroom/pages.js';
+import { openSpot, pager } from '../../public/js/game/features/devroom/pages.js';
 import { fakeDocument } from '../helpers/dom-tree.js';
 
 /** 解碼馬上成功的假 Image。 */
@@ -48,6 +48,32 @@ afterEach(() => {
 });
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
+
+it('找不同點錯照樣顯示提示，完成時只存一次答案、旗標與成就', () => {
+  const spot = {
+    before: 'a', after: 'c', size: [640, 360], title: 'spot', prompt: 'prompt', miss: 'miss', done: 'done',
+    spots: [{ id: 'change', label: 'change', rect: [10, 10, 20, 20] }],
+  };
+  const spotCtx = {
+    ...ctx, keepStorage: null, featureData: () => undefined,
+    content: { devroom: { ...ctx.content.devroom, spot }, achievements: [{ id: 'devroom-spot', title: 'spot-title' }] },
+    game: { inspected: new Set() }, sheet: { showPanel: vi.fn() },
+    persist: vi.fn(() => true),
+  };
+  openSpot(spotCtx, { sets: [{ pages: [page('a'), page('c')] }] }, 0);
+  const [root] = spotCtx.sheet.showPanel.mock.calls[0][0].nodes;
+  const box = root.querySelector('.dr-spot-box');
+  box.querySelector('img').rect = { left: 0, top: 0, width: 640, height: 360 };
+  box.emit('click', { clientX: 60, clientY: 30 });
+  expect(root.querySelector('.dr-spot-status').textContent).toContain('miss');
+  expect(spotCtx.persist).not.toHaveBeenCalled();
+  box.emit('click', { clientX: 15, clientY: 15 });
+  expect(spotCtx.game.inspected).toContain('devroom/spot');
+  expect(spotCtx.persist).toHaveBeenCalledExactlyOnceWith({
+    devroom: expect.objectContaining({ spot: ['change'] }),
+    achievements: { 'devroom-spot': expect.any(Number) },
+  });
+});
 
 describe('翻頁面板的 DOM', () => {
   it('兩組、有圓點、可以按住：第一次畫、翻頁、按住、放開', async () => {

@@ -7,9 +7,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptySave } from '../../public/js/game/save.js';
 
+const { getContext } = vi.hoisted(() => ({ getContext: vi.fn(() => /** @type {object | null} */ ({})) }));
+
 vi.mock('../../public/js/engine/dom.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
-  $: (/** @type {string} */ id) => (id === 'game' ? { getContext: () => ({}), focus: () => {} } : {}),
+  $: (/** @type {string} */ id) => (id === 'game' ? { getContext, focus: () => {} } : {}),
   ensureStylesheets: () => null,
   reduced: () => false,
 }));
@@ -80,6 +82,17 @@ function setup({ scene = 'attic', code = async () => {}, content: lateContent = 
   });
   return { game, content, save: () => save, shell, whole, load, loadContent, log };
 }
+
+it('主畫布沒有 2D context 時，顯示錯誤且不啟動遊戲', () => {
+  getContext.mockReturnValueOnce(null);
+  const { game, save, log } = setup();
+  game.onFatal = vi.fn();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  game.start(null, save());
+  expect(game.onFatal).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('Canvas 2D') }));
+  expect(game.ctx.running).toBe(false);
+  expect(log).toEqual([]);
+});
 
 describe('createGame 的 lazy：進場景前才載的程式與內容', () => {
   it('存檔停在那個場景：ready() 等那一包；到了之後清單裡是完整的模組，開始遊戲時跑的是它的掛鉤、讀得到完整的內容', async () => {

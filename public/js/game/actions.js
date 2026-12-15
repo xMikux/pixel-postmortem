@@ -21,7 +21,9 @@ export function createActions(ctx) {
 
   /** 記下「調查過」並存檔。 @param {string} objId @param {string} [sceneId] */
   function markInspected(objId, sceneId = game.sceneId) {
-    game.inspected.add(inspectKey(sceneId, objId));
+    const key = inspectKey(sceneId, objId);
+    if (game.inspected.has(key)) return;
+    game.inspected.add(key);
     ctx.persist();
   }
 
@@ -112,10 +114,11 @@ export function createActions(ctx) {
 
   /**
    * 玩一下小玩具：頭上冒一句字（浮字約 1.4 秒）、角色冒表情、物件冒小特效。冷卻中（1.5 秒）不理，回傳 null。
-   * features/stalls.js 的攤位也呼叫它，再自己加上拿到的東西。
-   * @param {SceneObject} obj @param {number} [now] @returns {{ index: number, text: string } | null}
+   * 攤位選擇自己存檔時，調查旗標會跟獎品一起存。
+   * @param {SceneObject} obj @param {number} [now] @param {boolean} [saveInspection]
+   * @returns {{ index: number, text: string, newInspection?: boolean } | null}
    */
-  function playToy(obj, now = performance.now()) {
+  function playToy(obj, now = performance.now(), saveInspection = true) {
     if (!obj || !isToy(obj) || !toyReady(obj.toyAt ?? -Infinity, now)) return null;
     obj.toyAt = now;
     const lines = /** @type {string[]} */ (obj.lines); // isToy 確認過有台詞
@@ -126,8 +129,14 @@ export function createActions(ctx) {
     game.player.actObj = { ...obj, toy: spec };
     game.visual.actions.set('player', { id: 'player', action: 'toy', at: now, object: obj.id });
     ctx.addFloat(obj.x, obj.y, text);
-    markInspected(obj.id);
-    return { index, text };
+    if (saveInspection) {
+      markInspected(obj.id);
+      return { index, text };
+    }
+    const key = inspectKey(game.sceneId, obj.id);
+    const newInspection = !game.inspected.has(key);
+    game.inspected.add(key);
+    return { index, text, newInspection };
   }
 
   return { say, markInspected, grantCards, afterRoomCards, interact, playToy };

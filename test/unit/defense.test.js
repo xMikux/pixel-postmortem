@@ -186,6 +186,10 @@ function fakeCtx(contentOverride = content) {
   Object.assign(ctx, {
     keepStorage: null,
     t: spacedKeyText,
+    persist: (ext) => {
+      ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext } });
+      return true;
+    },
     reduced: () => true,
     refreshObjects: () => { ctx.visible = defenseFeature.objects(ctx, [...game.scene.objects]); },
     addFloat: (x, y, text) => log.push(`float ${text}`),
@@ -243,6 +247,7 @@ describe('換你防守（接上遊戲）', () => {
       }
     }
     expect(taps).toEqual({ 'wall-98': 6, 'wall-83': 7, 'wall-147': 4 });
+    expect(save().ext.achievements.walls).toEqual(expect.any(Number));
     const said = log.filter(Array.isArray);
     expect(said.map((s) => s[1])).toEqual(['defense.wall.done98', 'defense.wall.done83', 'defense.wall.done147']);
     expect(said.at(-1)[2]).toBe('defense.wall.allDone');

@@ -238,13 +238,19 @@ export function bindInput(ctx) {
   addEventListener('keyup', (event) => held.delete(event.code));
   addEventListener('blur', () => { held.clear(); joystick.reset(); });
   addEventListener('resize', () => { joystick.reset(); ctx.resize(); });
+  // 關閉分頁時兩個事件都可能到，先到的負責存檔。
+  let savedOnHide = false;
   function hidePage() {
     joystick.reset();
-    if (ctx.running) ctx.persist();
+    if (!ctx.running || savedOnHide) return;
+    savedOnHide = true;
+    ctx.persist();
   }
   addEventListener('pagehide', hidePage);
+  addEventListener('pageshow', () => { savedOnHide = false; });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') hidePage();
+    else savedOnHide = false;
   });
   return joystick.sample;
 }

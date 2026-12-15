@@ -150,7 +150,11 @@ function fakeCtx(cards = [...CHAPTER_CARDS]) {
   Object.assign(ctx, {
     t: spacedKeyText,
     reduced: () => true,
-    persist: () => log.push('persist'),
+    persist: (ext) => {
+      ctx.setSave({ ...ctx.getSave(), ext: { ...ctx.getSave().ext, ...ext }, inspected: [...game.inspected] });
+      log.push('persist');
+      return true;
+    },
     refreshObjects: () => { ctx.visible = causesFeature.objects(ctx, [...game.scene.objects]); },
     addFloat: () => {},
     showToast: (text) => log.push(`toast ${text}`),
@@ -208,6 +212,8 @@ describe('影響與根因（接上遊戲）', () => {
     expect(ctx.game.doorOpen(exit)).toBe(false);
     for (const [n, id] of Object.entries(SOLUTION)) tryPlace(ctx, Number(n), id);
     expect(allLit(data, save().ext.causes.placed)).toBe(true);
+    expect(save().inspected).toContain('causes/revealed');
+    expect(log.filter((entry) => entry === 'persist')).toHaveLength(1);
     const lines = log.filter(Array.isArray).flat();
     expect(lines).toContain('causes.allLit1');
     expect(lines).toContain('causes.avoid1');

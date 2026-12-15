@@ -2,9 +2,9 @@
 // 開發者小房間：可以左右翻的圖頁面板（畫架、捲軸、地上的痕跡、羊皮紙、致敬牌）、找不同、相框翻面。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el, stopKeys } from '../../../engine/dom.js';
-import { unlock } from '../achievements.js';
+import { persistWithUnlocks, unlock } from '../achievements.js';
 import * as R from '../../devroom.js';
-import { ACH, isDragon, room, S, store, stored } from './state.js';
+import { ACH, ID, isDragon, room, S, store, stored } from './state.js';
 import { button, decodedImage, fmtDate, forgetImage, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
 
 /** 等新圖超過這麼久才把舊圖調暗、超過這麼久就放棄（毫秒）。 */
@@ -417,9 +417,12 @@ export function openSpot(ctx, exhibit, setIndex) {
   const tap = (hit) => {
     const result = R.spotProgress(found, hit, spot);
     found = result.found;
-    store(ctx, { spot: found });
-    if (result.done && !ctx.game.inspected.has(R.SPOT_FLAG)) ctx.markInspected('spot', R.SCENE);
-    if (result.done) unlock(ctx, ACH.spot);
+    const newFlag = result.done && !ctx.game.inspected.has(R.SPOT_FLAG);
+    if (newFlag) ctx.game.inspected.add(R.SPOT_FLAG);
+    if (result.done && (result.fresh || newFlag)) {
+      persistWithUnlocks(ctx, { [ID]: { ...stored(ctx), spot: found } }, [ACH.spot]);
+    } else if (result.fresh) store(ctx, { spot: found });
+    else if (result.done) unlock(ctx, ACH.spot); // 舊存檔可能只有旗標，還沒解開成就
     renderStatus(!hit ? t(spot.miss) : '');
   };
 

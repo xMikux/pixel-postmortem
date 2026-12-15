@@ -24,14 +24,13 @@ export function renderAbout(ctx) {
 
 /**
  * 從標題直接進小房間：把存檔的位置改到房間門口、記下「找到後台門」（之後回祭典廣場，門自己就在，不用再找石板），然後按「繼續」。
- * 這裡直接用 ctx.setSave 寫整份存檔，不走 ctx.persist／setFeatureData：人在標題畫面、遊戲沒在跑，
- * persist 會拿遊戲上一次停留的場景與位置蓋掉這裡要改的；要改的也不是模組自己的 ext。
- * @param {Ctx} ctx
+ * 把入口存檔交給 persist，讓繼續遊戲時從指定的位置開始。
+ * @param {Ctx & { persist: (ext?: Record<string, unknown>, entry?: ReturnType<Ctx['getSave']>) => boolean }} ctx
  */
 export function enterFromTitle(ctx) {
   if (!finale(ctx)) return;
   const scene = ctx.content.scenes[R.SCENE];
-  ctx.setSave(R.enterFromAbout(ctx.getSave(), /** @type {[number, number]} */ (scene.entry))); // devroom.json 有寫 entry
+  ctx.persist(undefined, R.enterFromAbout(ctx.getSave(), /** @type {[number, number]} */ (scene.entry))); // devroom.json 有寫 entry
   ctx.game?.inspected?.add?.(R.DOOR_FOUND);
   $('btn-about-back')?.click();
   $('btn-continue')?.click();

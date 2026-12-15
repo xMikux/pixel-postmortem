@@ -2,9 +2,9 @@
 // 開發者小房間：衣櫃（製作者自己做的 128 px 造型，小龍玩家可以換上）。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
-import { unlock } from '../achievements.js';
+import { persistWithUnlocks } from '../achievements.js';
 import { rejectDetail } from './crate.js';
-import { ACH, isDragon, room, S, store, stored } from './state.js';
+import { ACH, ID, isDragon, room, S, store, stored } from './state.js';
 import { button, fmtDate, imageUrl, img, kids, openPanel, sourceLine } from './ui.js';
 
 /** 衣櫃：製作者自己在 PixelLab 做的造型，轉一圈＋跑步；小龍玩家可以換上。 @param {Ctx} ctx @param {any} extra */
@@ -66,11 +66,11 @@ export function openWardrobe(ctx, extra) {
   if (dragon) {
     wear = button('', () => {
       const on = !stored(ctx).dressed;
-      store(ctx, { dressed: on });
+      if (on) persistWithUnlocks(ctx, { [ID]: { ...stored(ctx), dressed: true } }, [extra.achievement ?? ACH.dress]);
+      else store(ctx, { dressed: false });
       ctx.track?.('outfit_changed', { id: on ? extra.id : 'default' });
       status.textContent = t(on ? extra.worn : extra.unworn);
       paint();
-      if (on) unlock(ctx, extra.achievement ?? ACH.dress);
     }, 'px-btn dr-ward-wear');
   }
   const paint = () => {

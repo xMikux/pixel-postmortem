@@ -202,6 +202,8 @@ describe('features/stalls.js 的掛鉤', () => {
     const fish = byId(plaza, 'stall-goldfish');
     ctx.playToy.mockReturnValueOnce({ index: 0, text: 'x' });
     expect(stalls.onInteract(ctx, fish, { now: 1000 })).toBe(true);
+    expect(ctx.playToy).toHaveBeenCalledWith(fish, 1000, false);
+    expect(ctx.persist).toHaveBeenCalledExactlyOnceWith({ stalls: { collected: {}, prizes: { goldfish: [content.prizes.goldfish.items[0].id] } } });
     const later = stalls.drawOptions(ctx, { now: 1000 + 1000 });
     expect(later.hat).toEqual({ sprite: 'item-goldfish-red', sink: -1, held: true });
     expect(stalls.drawOptions(ctx, { now: 1000 + 1000 + HOLD_MS }).hat).toBeUndefined();

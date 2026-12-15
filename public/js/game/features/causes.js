@@ -111,11 +111,6 @@ function state(ctx) {
   return cleanPlaced(ctx.content.causes, ctx.featureData('causes')?.placed, ctx.game.cards);
 }
 
-/** @param {Ctx} ctx @param {Record<string, string>} placed */
-function saveState(ctx, placed) {
-  ctx.setFeatureData('causes', { placed, wrong: ctx.featureData('causes')?.wrong ?? 0 }); // wrong：放錯幾次（成就 causes-perfect）
-}
-
 /** @param {Ctx} ctx @param {number} n */
 const causeTitle = (ctx, n) => ctx.t(`scene.causes.cause${n}.title`);
 /** @param {Ctx} ctx @param {string} id */
@@ -200,7 +195,13 @@ export function tryPlace(ctx, n, cardId) {
   const res = placeCard(data, before, n, cardId);
   const label = t(`scene.causes.cause${n}.label`);
   if (res.result === 'right') {
-    saveState(ctx, res.placed);
+    const complete = allLit(data, res.placed);
+    const first = complete && !game.inspected.has(FLAG_REVEALED);
+    const progress = { placed: res.placed, wrong: ctx.featureData('causes')?.wrong ?? 0 };
+    if (first) {
+      game.inspected.add(FLAG_REVEALED);
+      ctx.persist({ causes: progress });
+    } else ctx.setFeatureData('causes', progress);
     ctx.refreshObjects();
     const obj = ctx.visible.find((/** @type {SceneObject} */ o) => o.pedestal === n);
     if (obj) {
@@ -208,7 +209,7 @@ export function tryPlace(ctx, n, cardId) {
       ctx.addFloat(obj.x, obj.y, '✓', COLORS.lime);
     }
     ctx.showToast(t('causes.right', { n }));
-    if (allLit(data, res.placed)) finish(ctx);
+    if (complete) finish(ctx, first);
     return;
   }
   if (res.result === 'used') {
@@ -223,13 +224,13 @@ export function tryPlace(ctx, n, cardId) {
   ctx.say(lines, label);
 }
 
-/** 五座都亮了：8c-1、8c-2 的話 → 根因卡 → 門開。看過一次就不再播（卡沒拿到的話補給）。 @param {Ctx} ctx */
-function finish(ctx) {
+/** 五座都亮了：8c-1、8c-2 的話 → 根因卡 → 門開。看過一次就不再播（卡沒拿到的話補給）。 @param {Ctx} ctx @param {boolean} [first] */
+function finish(ctx, first = !ctx.game.inspected.has(FLAG_REVEALED)) {
   const { content, game } = ctx;
   const t = ctx.t;
   const ids = content.flow.find((/** @type {any} */ e) => e.room === SCENE)?.cards ?? [];
   const grant = () => ctx.grantCards(ids, (/** @type {string[]} */ fresh) => ctx.afterRoomCards(fresh));
-  if (game.inspected.has(FLAG_REVEALED)) {
+  if (!first) {
     if (!roomSolved(content, game.cards, SCENE)) grant();
     return;
   }

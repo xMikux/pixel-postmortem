@@ -98,7 +98,7 @@ export function createPlayerLabel(t, lang) {
  */
 export function createGame({ content, i18n, sheet, store, features: featureList, lazy }) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('game'));
-  const g2d = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  const g2d = canvas.getContext('2d');
   const world = content.world;
   const t = i18n.t;
   const features = createRegistry(featureList);
@@ -228,9 +228,12 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
    * 存檔：目前的場景、位置、旗標、證據卡，再讓功能模組補上（onSave），寫一次。
    * ext：同一個動作改到的功能模組資料（{ 模組 id: 值 }，undefined 表示刪掉），跟遊戲進度併成同一次寫入；
    * onSave 看到的已經是改好的資料。只改設定、不用存進度時用 setFeatureData。
+   * entry：標題捷徑準備好的存檔，寫入指定的場景與位置，不採用上一局的執行狀態。
    * @param {Record<string, unknown>} [ext]
+   * @param {import('./game/save.js').SaveData} [entry]
    */
-  function persist(ext) {
+  function persist(ext, entry) {
+    if (entry) return setSave(entry);
     const save = ctx.getSave();
     const saved = ctx.setSave(features.pipe('onSave', {
       ...save,
@@ -334,6 +337,12 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
 
   /** @param {Sprites | null} loadedSprites 圖載不到時是 null（畫面照樣跑） @param {import('./game/save.js').SaveData} save */
   function start(loadedSprites, save) {
+    if (!g2d) {
+      const error = new Error('[game] Canvas 2D context unavailable');
+      console.error(error);
+      api.onFatal(error);
+      return;
+    }
     ctx.sprites = loadedSprites;
     // 各模組開始時寫的資料（成就併回、音量、計時）跟最後這一次存檔合成一筆
     mergeWrites(() => {
@@ -405,7 +414,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   function frame(now) {
     frameId = null;
     if (!ctx.running) return;
-    if (runFrame(now)) scheduleFrame();
+    if (runFrame?.(now)) scheduleFrame();
   }
 
   /**
@@ -423,8 +432,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     api.onFatal(error);
   }
 
-  /** 一幀：更新、存位置、畫畫面、對話框、底下的按鈕。功能模組的掛鉤各自有 registry.js 的防護，這裡包的是核心的步驟。 @param {number} now */
-  function drawFrame(now) {
+  /** 一幀：更新、存位置、畫畫面、對話框、底下的按鈕。功能模組的掛鉤各自有 registry.js 的防護，這裡包的是核心的步驟。 @param {CanvasRenderingContext2D} g @param {number} now */
+  function drawFrame(g, now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     update(now, dt);
@@ -440,13 +449,13 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       reduced: reduced(), objects: ctx.visible, replay: null, floats: ctx.floats,
       kind: label.kind, playerAlpha: 1, name: label.name, murmur: '',
     });
-    drawScene(g2d, game, ctx.sprites, view);
-    features.emit('draw', g2d, view);
+    drawScene(g, game, ctx.sprites, view);
+    features.emit('draw', g, view);
     ctx.dialog.render(now);
     ctx.updateDock();
-    features.emit('drawOverlay', g2d, view);
+    features.emit('drawOverlay', g, view);
   }
-  const runFrame = guardFrame(drawFrame, stopOnError);
+  const runFrame = g2d && guardFrame((now) => drawFrame(g2d, now), stopOnError);
 
   const sampleJoystick = bindInput(ctx);
   const update = createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty: () => { positionDirty = canRetry(); } });

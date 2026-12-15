@@ -115,27 +115,21 @@ export function setPrizeRandom(fn) {
 }
 
 /**
- * 把攤位的資料跟遊戲進度（位置、旗標）寫成同一筆存檔。ctx 沒有 persist（測試的假 ctx）時只寫模組資料。
- * @param {Ctx} ctx
- */
-function saveStalls(ctx) {
-  if (typeof ctx.persist === 'function') ctx.persist({ [DATA_ID]: stallsData(st.state) });
-  else ctx.setFeatureData(DATA_ID, stallsData(st.state));
-}
-
-/**
  * 從獎池抽一個、記進存檔、出提示。回傳抽到的品項（獎池是空的就是 null）。
- * @param {Ctx} ctx @param {SceneObject} obj @param {string} pool @param {number} index
+ * @param {Ctx} ctx @param {SceneObject} obj @param {string} pool @param {number} index @param {boolean} newInspection
  */
-function givePrize(ctx, obj, pool, index) {
+function givePrize(ctx, obj, pool, index, newInspection) {
   const items = poolItems(ctx.content?.prizes?.[pool]);
   const item = drawPrize(items, index, obj.toy, st.random);
-  if (!item) return null;
+  if (!item) {
+    if (newInspection) ctx.persist();
+    return null;
+  }
   const result = recordPrize(st.state.prizes[pool], item.id, items);
   if (result.fresh) {
     st.state.prizes = { ...st.state.prizes, [pool]: result.list };
-    saveStalls(ctx);
-  }
+    ctx.persist({ [DATA_ID]: stallsData(st.state) });
+  } else if (newInspection) ctx.persist();
   if (typeof ctx.t === 'function') {
     let text = prizeToast(ctx.t, pool, item, result);
     if (result.complete) text = ctx.t('prizes.withQuip', { got: text, quip: ctx.t(`prizes.${pool}.all`, { total: result.total }) });
@@ -190,16 +184,18 @@ export default defineFeature({
     st.anim = null;
   },
 
-  /** @param {Ctx} ctx @param {SceneObject} obj @param {{ now: number }} info */
+  /** @param {Ctx & { playToy: (obj: SceneObject, now: number, saveInspection: boolean) => { index: number, newInspection?: boolean } | null }} ctx
+   * @param {SceneObject} obj @param {{ now: number }} info */
   onInteract(ctx, obj, { now }) {
     if (ctx.replaying?.() || !isStallToy(obj) || typeof ctx.playToy !== 'function') return false;
-    const played = ctx.playToy(obj, now);
+    const played = ctx.playToy(obj, now, false);
     if (!played) return true; // 冷卻中：不理，也不要讓核心開對話框
     const out = toyOutcome(obj, played.index);
     if (!out.prize && typeof obj.toy === 'object' && obj.toy.prize === 'gacha') {
       ctx.track?.('gacha_resolved', { result: 'jammed' });
     }
-    const item = out.prize ? givePrize(ctx, obj, out.prize, played.index)?.sprite ?? null : out.item;
+    if (!out.prize && played.newInspection) ctx.persist();
+    const item = out.prize ? givePrize(ctx, obj, out.prize, played.index, Boolean(played.newInspection))?.sprite ?? null : out.item;
     if (item) {
       const land = now + flyMs(ctx);
       st.fly = { sprite: item, from: [obj.x, obj.y - 10], at: now };

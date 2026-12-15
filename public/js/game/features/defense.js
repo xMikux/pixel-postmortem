@@ -13,7 +13,7 @@ import { measureTag, viewProjector } from '../../engine/render.js';
 import { blitSprite } from '../../engine/render-layout.js';
 import { COLORS } from '../../engine/palette.js';
 import { roomSolved } from '../progress.js';
-import { unlock } from './achievements.js';
+import { persistWithUnlocks } from './achievements.js';
 import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
 import { fitsExt } from '../save.js';
 
@@ -304,15 +304,16 @@ const saveFailed = (ctx) => ctx.showToast(ctx.t('ui.saveFailed'));
  * 改幾個欄位寫回存檔（只寫 ext.defend）。
  * 寫回時會保留舊欄位與看不懂的欄位（writeDefense），合併後可能超過一個模組的上限（save.js 的 EXT_MAX_CHARS）；
  * 這時什麼都不改（記憶體與存檔都還是上一次完整的資料）、提示存檔失敗，回傳 false，玩家可以再試一次。
- * @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch
+ * @param {Ctx} ctx @param {Partial<ReturnType<typeof load>>} patch @param {string[]} [unlocks]
  */
-function save(ctx, patch) {
+function save(ctx, patch, unlocks = []) {
   const next = withPatch(ctx, patch);
   if (!fitsExt(next)) {
     saveFailed(ctx);
     return false;
   }
-  ctx.setFeatureData(EXT_ID, next);
+  if (unlocks.length) persistWithUnlocks(ctx, { [EXT_ID]: next }, unlocks);
+  else ctx.setFeatureData(EXT_ID, next);
   return true;
 }
 
@@ -400,15 +401,13 @@ function endRun(ctx) {
   // 試過的組合跟遊戲進度一起寫一次。存不下就不記這一次（存檔留著上一次的），提示失敗，再跑一次可以重試
   const next = withPatch(ctx, { tried: rec.tried, achievement: before.achievement || rec.complete });
   const fits = fitsExt(next);
-  ctx.persist(fits ? { [EXT_ID]: next } : undefined);
-  if (!fits) saveFailed(ctx);
-  const achieved = fits && rec.complete && !before.achievement;
+  if (fits) persistWithUnlocks(ctx, { [EXT_ID]: next }, rec.complete && !before.achievement ? ['all-combos'] : []);
+  else {
+    ctx.persist();
+    saveFailed(ctx);
+  }
   showResult(ctx, result, fits ? rec.tried.length : before.tried.length, () => {
-    const next = () => {
-      if (achieved) unlock(ctx, 'all-combos'); // 成就系統（features/achievements.js）跳提示、記下來
-    };
-    if (!ctx.game.inspected.has(FLAG_REVEALED) || !roomSolved(ctx.content, ctx.game.cards, SCENE)) reveal(ctx, result, next);
-    else next();
+    if (!ctx.game.inspected.has(FLAG_REVEALED) || !roomSolved(ctx.content, ctx.game.cards, SCENE)) reveal(ctx, result);
   });
 }
 
@@ -453,8 +452,8 @@ function showResult(ctx, result, triedCount, then) {
   });
 }
 
-/** 揭曉（9d-1、9d-2）→ 事後才做／一直缺的 → flow 的卡 → 門開。 @param {Ctx} ctx @param {any} result @param {() => void} then */
-function reveal(ctx, result, then) {
+/** 揭曉（9d-1、9d-2）→ 事後才做／一直缺的 → flow 的卡 → 門開。 @param {Ctx} ctx @param {any} result */
+function reveal(ctx, result) {
   const t = ctx.t;
   const first = !ctx.game.inspected.has(FLAG_REVEALED);
   ctx.markInspected('revealed', SCENE);
@@ -471,7 +470,6 @@ function reveal(ctx, result, then) {
       const ids = ctx.content.flow.find((/** @type {any} */ e) => e.room === SCENE)?.cards ?? [];
       ctx.grantCards(ids, (/** @type {string[]} */ fresh) => {
         if (fresh.length) ctx.showToast(t('defense.reveal.doorOpen'));
-        then();
       });
     };
     ctx.sheet.showPanel({
@@ -503,15 +501,15 @@ export function buildWall(ctx, obj) {
   const next = addBricks(data, id, now);
   /** @type {Record<string, number>} */
   const walls = { ...state.walls, [id]: next };
-  if (!save(ctx, { walls })) return;
+  const all = data.walls.every((w) => walls[w.id] >= w.total);
+  if (!save(ctx, { walls }, all ? ['walls'] : [])) return;
   ctx.addFloat(obj.x, obj.y - 10, t('defense.wall.add', { n: next - now }), COLORS.gold);
   if (ctx.content.motion) burst(ctx.game.visual, ctx.content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 12, performance.now());
   ctx.refreshObjects();
   if (next >= wall.total) {
     const lines = [t(`defense.wall.done${wall.start}`)];
-    const all = data.walls.every((w) => walls[w.id] >= w.total);
     if (all) lines.push(t('defense.wall.allDone'));
-    ctx.say(lines, t(/** @type {string} */ (obj.label)), all ? () => unlock(ctx, 'walls') : null);
+    ctx.say(lines, t(/** @type {string} */ (obj.label)));
   }
 }
 

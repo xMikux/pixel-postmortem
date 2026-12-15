@@ -4,7 +4,7 @@
 // - 新遊戲（主線計時在跑）：開始、走路 60 秒、站著 60 秒、調查、再調查一次、切到背景、回標題、改暱稱、繼續。
 // - 玩到一半的存檔（不計時）：繼續、扭蛋、調音量、站著、回標題。
 // 檢查兩件事：
-// 1. 每個檢查點的主存檔與成就備份，跟 test/fixtures/save-budget.json 逐字相同。那份是改存檔寫入之前（commit 6ded616）錄的；
+// 1. 主存檔與成就備份跟 test/fixtures/save-budget.json 逐字比對。重複調查沿用前一次存檔；其他檢查點照原樣比對。
 //    檢查點都緊接在玩家的動作之後（同一個同步流程裡讀），不會讀到定時寫入寫到一半的狀態。
 // 2. 每一段的 getItem／setItem 次數不超過 BUDGET（改之前的次數記在 fixture 的 counts，只當對照）。
 // 重錄：`SAVE_BUDGET_RECORD=1 npm run e2e -- save-budget`（只有存檔格式或劇本真的要改時才重錄）。
@@ -30,17 +30,18 @@ const BUDGET = {
   'new:walk-to-terminal': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 },
   'new:inspect': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'new:after-inspect': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
-  'new:inspect-again': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
-  'new:hide': { saveGet: 2, saveSet: 1, keepGet: 0, keepSet: 0 }, // visibilitychange 與 pagehide 各存一次，第二次內容沒變不寫
+  'new:inspect-again': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
+  'new:hide': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // visibilitychange 與 pagehide 合用一次存檔
   'new:before-quit': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
   'new:quit': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'new:nickname': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 暱稱每打一個字存一次（兩個字）
   'new:continue': { saveGet: 1, saveSet: 0, keepGet: 0, keepSet: 0 }, // 內容沒變：不寫
+  'new:hide-again': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:boot': { saveGet: 1, saveSet: 1, keepGet: 1, keepSet: 0 }, // 寫的那一次是測試自己放進去的存檔
   'mid:start': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:walk-to-gacha': { saveGet: 3, saveSet: 3, keepGet: 0, keepSet: 0 },
   'mid:gacha-1': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
-  'mid:gacha-2': { saveGet: 2, saveSet: 1, keepGet: 0, keepSet: 0 }, // 抽到獎品：獎品與進度同一筆；緊接著的「調查過」內容沒變不寫
+  'mid:gacha-2': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // 抽到獎品：獎品與進度同一筆
   'mid:open-settings': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
   'mid:volume': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 音量每調一格存一次（兩格）
   'mid:stand-10s': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
@@ -182,6 +183,14 @@ async function newGame(browser, url) {
     await enterGame(d);
     await s.mark('continue');
     await s.tally('continue');
+    // 再切到背景也要存一次，這次先發 visibilitychange。
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      globalThis.dispatchEvent(new Event('pagehide'));
+    });
+    await s.tally('hide-again');
+    check(s.counts['new:hide-again'].saveGet === 1, '再次切到背景，檢查主存檔一次');
     noErrors(s.errors);
     return s;
   } finally {
@@ -265,7 +274,9 @@ export default {
     for (const [i, now] of checkpoints.entries()) {
       const was = recorded.checkpoints[i];
       check(now.name === was.name, `檢查點順序一樣（${now.name} / ${was.name}）`);
-      check(now.save !== null && now.save === was.save, `${now.name}：主存檔逐字相同\n  現在：${now.save}\n  原本：${was.save}`);
+      // 重複調查不再提早存主線計時，下一次正常寫入時再比對原本的存檔。
+      const expectedSave = now.name === 'new:inspect-again' ? recorded.checkpoints[i - 1].save : was.save;
+      check(now.save !== null && now.save === expectedSave, `${now.name}：主存檔逐字相同\n  現在：${now.save}\n  預期：${expectedSave}`);
       check(now.keep === was.keep, `${now.name}：成就備份逐字相同\n  現在：${now.keep}\n  原本：${was.keep}`);
     }
     if (process.env.SAVE_BUDGET_PRINT) console.log(JSON.stringify(counts, null, 2));
