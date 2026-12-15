@@ -1,3 +1,14 @@
+# 安全標頭：每一頁都套。行內腳本只有 index.html 的 sa_event 排隊小腳本，用 sha256 放行（改了它要一起改這裡，
+# test/unit/security-headers.test.js 會比對）；分析腳本與事件回傳在 simpleanalyticscdn.com，開發者房間的統計看板讀 simpleanalytics.com。
+# img-src data:：sprites.js 用 toDataURL 做的圖示；media-src data:：iOS 靜音開關的音訊暖機。不允許被別的網頁嵌入。
+# 不加 upgrade-insecure-requests：wrangler dev 也讀這個檔，用區網 IP 的 HTTP 連手機測試會壞。
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-+7EeBeFbb9JZR0z8MOIYbhitrUWF8QpzXij+kFk1wGY=' https://scripts.simpleanalyticscdn.com; style-src 'self'; img-src 'self' data: https://queue.simpleanalyticscdn.com; media-src 'self' data:; font-src 'self'; connect-src 'self' https://queue.simpleanalyticscdn.com https://simpleanalytics.com; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()
+  X-Frame-Options: DENY
+
 /audio/hashed/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -34,6 +45,9 @@
 
 /hosted-cloudflare-pages.svg
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/404.css
+  Cache-Control: public, max-age=0, must-revalidate
 
 /simple-analytics-badge.svg
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400

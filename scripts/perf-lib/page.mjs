@@ -7,7 +7,7 @@
 // - 假時鐘（截圖用）：Playwright 的 clock 換掉 Date、performance.now、setTimeout、setInterval、requestAnimationFrame；
 //   開機完成後暫停，之後所有時間都由 runFor 一段一段推進，所以同樣的步驟每次都停在同一幀。
 /** @import { Browser, BrowserContext, Page } from 'playwright-core' */
-import { openGame } from '../../test/e2e/harness.js';
+import { openGame, statePredicate } from '../../test/e2e/harness.js';
 
 /** 固定的環境：桌機 1280×800、像素比 1、台北時區、沒有減少動態。 */
 export const CONTEXT = /** @type {const} */ ({
@@ -53,8 +53,7 @@ const readState = (page) => page.evaluate(() => {
  * @returns {Promise<boolean>}
  */
 function check(page, predicate, arg) {
-  const expression = `(() => { const state = globalThis.pixelRpg?.state; return Boolean(state) && Boolean((${predicate})(state, ${JSON.stringify(arg ?? null)})); })()`;
-  return page.evaluate(expression);
+  return page.evaluate(statePredicate(predicate), arg ?? null);
 }
 
 /**
@@ -81,8 +80,8 @@ export function createDriver(page, context, fake) {
     fake,
     async until(predicate, arg, timeout = 15_000) {
       if (!fake) {
-        await page.waitForFunction(`(() => { const state = globalThis.pixelRpg?.state; return Boolean(state) && Boolean((${predicate})(state, ${JSON.stringify(arg ?? null)})); })()`,
-          null, { timeout, polling: 100 });
+        // 傳函式不傳字串：字串會在頁面裡用 eval 執行，被 CSP 擋下來。
+        await page.waitForFunction(statePredicate(predicate), arg ?? null, { timeout, polling: 100 });
         return;
       }
       for (let t = 0; t <= timeout; t += STEP) {

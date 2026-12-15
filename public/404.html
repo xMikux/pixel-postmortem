@@ -7,49 +7,8 @@
   <meta name="robots" content="noindex">
   <title>404 · Pixel Postmortem</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-  <!-- 不存在的網址。建置版的樣式表檔名有雜湊，這頁自己帶樣式；配色同 css/tokens.css（Sweetie 16），字型是俐方體 11 號。 -->
-  <style>
-    @font-face { font-family: "Cubic 11"; src: url("/fonts/Cubic_11-game.woff2") format("woff2"); font-display: swap; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: #1a1c2c; color: #f4f4f4; }
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
-      font-family: "Cubic 11", ui-monospace, monospace;
-      line-height: 1.5;
-      -webkit-font-smoothing: none;
-    }
-    main {
-      width: min(100%, 460px);
-      display: grid;
-      gap: 18px;
-      padding: 24px 20px;
-      background: #1a1c2c;
-      box-shadow: 0 0 0 3px #f4f4f4, 0 0 0 6px #1a1c2c, 0 0 0 9px #566c86;
-      text-align: center;
-    }
-    .code { margin: 0; color: #ffcd75; font-size: 48px; line-height: 1; text-shadow: 0 3px 0 #29366f; }
-    h1 { margin: 0; color: #ffcd75; font-size: 22px; font-weight: normal; }
-    p { margin: 0; font-size: 16px; }
-    .en { color: #94b0c2; }
-    .en h1 { color: #94b0c2; font-size: 18px; }
-    section { display: grid; gap: 6px; }
-    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding: 0 16px;
-      background: #ffcd75;
-      color: #1a1c2c;
-      box-shadow: 0 4px 0 #b9893f;
-      text-decoration: none;
-    }
-    a.plain { background: #333c57; color: #f4f4f4; box-shadow: none; }
-    a:focus-visible { outline: 2px solid #ffcd75; outline-offset: 3px; }
-  </style>
+  <!-- 不存在的網址。樣式在 /404.css（不寫行內樣式，CSP 才不必開 'unsafe-inline'）。 -->
+  <link rel="stylesheet" href="/404.css">
 </head>
 <body>
   <main>

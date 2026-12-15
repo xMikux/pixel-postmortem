@@ -281,6 +281,14 @@ export function gameState(page) {
 }
 
 /**
+ * 把 `predicate(state, arg)` 包成在頁面裡讀 `pixelRpg.state` 再呼叫它的函式（參數是 arg）。
+ * @param {Function} predicate @returns {(arg: unknown) => boolean}
+ */
+export function statePredicate(predicate) {
+  return /** @type {(arg: unknown) => boolean} */ (new Function('arg', `const state = globalThis.pixelRpg?.state; return Boolean(state) && Boolean((${predicate})(state, arg));`));
+}
+
+/**
  * 等到 `predicate(pixelRpg.state, arg)` 為真。predicate 會被轉成字串送進頁面執行，
  * 所以只能用參數與 state，不能用外面的變數；要用的值放 arg（會 JSON 序列化）。
  * @template A
@@ -290,8 +298,8 @@ export function gameState(page) {
  * @param {{ timeout?: number, polling?: number | 'raf' }} [o]
  */
 export async function waitState(page, predicate, arg, { timeout = 15_000, polling = 'raf' } = {}) {
-  const expression = `(() => { const state = globalThis.pixelRpg?.state; return Boolean(state) && Boolean((${predicate})(state, ${JSON.stringify(arg ?? null)})); })()`;
-  await page.waitForFunction(expression, null, { timeout, polling });
+  // 傳函式不傳字串：字串會在頁面裡用 eval 執行，CSP 沒開 'unsafe-eval' 會擋下來；函式由 Playwright 從外面呼叫，不受 CSP 影響。
+  await page.waitForFunction(statePredicate(predicate), arg ?? null, { timeout, polling });
 }
 
 /** 可以操作：遊戲在跑、開場與過場結束、沒有對話框與面板。 @param {import('playwright-core').Page} page */

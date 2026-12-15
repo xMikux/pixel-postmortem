@@ -1,4 +1,4 @@
-/* 設計代幣：遊戲頁（index.html）用的 :root 變數；404.html 自帶樣式，配色照這裡。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
+/* 設計代幣：遊戲頁（index.html）用的 :root 變數；404 頁用自己的 /404.css，配色照這裡。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
 /* 俐方體分兩段（scripts/game-font.sh 產生，unicode-range 也由它寫入）：
    同一個字族的 @font-face 由後往前比對，先宣告 Cubic_11-other.woff2 涵蓋非可列印 ASCII 的範圍，
    再宣告 Cubic_11-game.woff2 的精確範圍；後宣告者優先，開機只下載遊戲用字，畫面上出現其他字（例如暱稱）才下載 Cubic_11-other.woff2。

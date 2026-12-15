@@ -87,9 +87,9 @@ describe('俐方體分兩段', () => {
     for (const ch of used) expect(covers(gameRange, code(ch)), ch).toBe(true);
   });
 
-  it('頁面不再直接載完整字型：tokens.css 與 404.html 只指到分段字型', () => {
+  it('頁面不再直接載完整字型：tokens.css 與 404 頁的樣式只指到分段字型', () => {
     expect(tokens).not.toContain('/fonts/Cubic_11.woff2');
-    const notFound = readFileSync(pub('404.html'), 'utf8');
+    const notFound = readFileSync(pub('404.css'), 'utf8');
     expect(notFound).toContain('src: url("/fonts/Cubic_11-game.woff2")');
     expect(notFound).not.toContain('/fonts/Cubic_11.woff2');
   });

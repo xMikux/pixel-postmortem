@@ -16,6 +16,7 @@ import { chunkSetHash } from '../../scripts/js-chunks.mjs';
 import { buildVersion } from '../../scripts/build-version.mjs';
 import { hasSemiTransparency, samePixels } from '../../scripts/webp.mjs';
 import { hashedAsset } from '../../public/js/engine/assets.js';
+import { cspOf, inlineScriptHashes } from '../helpers/csp.js';
 
 const source = fileURLToPath(new URL('../../public/', import.meta.url));
 
@@ -115,13 +116,13 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     for (const path of ['/audio/hashed/*', '/assets/atlas/hashed/*']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=31536000, immutable`);
     }
-    for (const path of ['/index.html', '/content/*', '/assets/manifest.json']) {
+    for (const path of ['/index.html', '/content/*', '/assets/manifest.json', '/404.css']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=0, must-revalidate`);
     }
     for (const path of ['/hosted-cloudflare-pages.svg', '/simple-analytics-badge.svg', '/favicon-32.png', '/apple-touch-icon.png']) {
       expect(headers).toContain(`${path}\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400`);
     }
-    expect(headers).not.toContain('Content-Security-Policy');
+    expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: /m);
     expect(existsSync(join(dist, 'audio/ccby/peritune-oboro2-loop.mp3'))).toBe(false);
     expect(existsSync(join(dist, 'assets/atlas/props.png'))).toBe(false);
   });
@@ -272,7 +273,7 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
 describe('發行版建置：字型、快取規則與內容合成檔', () => {
   it('CSS、HTML 與 credits.json 的字型子集改成雜湊檔名，不重複留在 fonts/', () => {
     const css = readdirSync(join(dist, 'css')).map((file) => read(dist, `css/${file}`)).join('\n');
-    const pages = ['index.html', 'en/index.html', '404.html'].map((page) => read(dist, page));
+    const pages = ['index.html', 'en/index.html', '404.html', '404.css'].map((page) => read(dist, page));
     const fonts = new Set([css, ...pages].flatMap((text) => [...text.matchAll(/\/fonts\/[\w./-]+\.woff2/g)].map((m) => m[0])));
     expect([...fonts].map((url) => url.replace(/-[0-9a-f]{12}\.woff2$/, '')).sort())
       .toEqual(['/fonts/hashed/Cubic_11-game', '/fonts/hashed/Cubic_11-other', '/fonts/hashed/Cubic_11-title']);
@@ -281,7 +282,7 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
       expect(url).toContain(`-${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.woff2`);
       expect(bytes.equals(readFileSync(join(source, url.replace(/\/hashed\/(.+)-[0-9a-f]{12}/, '/$1')))), url).toBe(true);
     }
-    expect(pages[2]).toMatch(/src: url\("\/fonts\/hashed\/Cubic_11-game-[0-9a-f]{12}\.woff2"\)/);
+    expect(pages[3]).toMatch(/src: url\("\/fonts\/hashed\/Cubic_11-game-[0-9a-f]{12}\.woff2"\)/);
     for (const file of ['Cubic_11.woff2', 'Cubic_11-LICENSE.txt']) expect(existsSync(join(dist, 'fonts', file)), file).toBe(true);
     for (const file of ['Cubic_11-game.woff2', 'Cubic_11-other.woff2', 'Cubic_11-title.woff2']) {
       expect(existsSync(join(dist, 'fonts', file)), file).toBe(false);
@@ -291,6 +292,16 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     expect(creditFonts).toContain('/fonts/Cubic_11.woff2');
     for (const url of fonts) expect(creditFonts).toContain(url);
     for (const file of creditFonts) expect(existsSync(join(dist, file)), file).toBe(true);
+  });
+
+  it('_headers 的安全標頭照帶，CSP 放行的雜湊跟兩個入口頁的行內腳本一致；404 頁沒有行內樣式', () => {
+    const allowed = cspOf(read(dist, '_headers')).get('script-src')?.filter((source) => source.startsWith("'sha256-")) ?? [];
+    for (const page of ['index.html', 'en/index.html']) {
+      const hashes = inlineScriptHashes(read(dist, page)).map((hash) => `'sha256-${hash}'`);
+      expect(hashes.length, page).toBeGreaterThan(0);
+      expect([...hashes].sort(), page).toEqual([...allowed].sort());
+    }
+    expect(read(dist, '404.html')).not.toMatch(/<style\b|\sstyle=/i);
   });
 
   it('_headers 的 immutable 規則只套到帶正確雜湊的檔', () => {

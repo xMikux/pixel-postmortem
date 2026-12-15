@@ -110,6 +110,8 @@ const ROOM_IMAGES = 'devroom/';
 const CORE_STYLESHEET = /\n[ \t]*<link rel="stylesheet" href="\/(css\/[^"]+\.css)">/g;
 /** 合起來的那一張（寫出來時檔名帶內容雜湊）。 */
 const CORE_CSS = 'css/core.css';
+/** 404 頁與它的樣式表：檔名不變，只把字型換成帶雜湊的網址。 */
+const NOT_FOUND_PAGE = ['404.html', '404.css'];
 
 /**
  * 單張圖轉無損 WebP（較小時）、改名成內容雜湊，放到 assets/hashed/ 底下。
@@ -385,7 +387,6 @@ export async function buildSite(out = join(root, 'dist')) {
     const images = await hashImages(sourceFiles, writeHashed);
     const { audioPaths, manifestPath, manifest } = await hashMedia(sourceFiles, writeHashed, write, images);
     const { paths: fontPaths, replace: updateFontPaths } = fontHasher(writeHashed);
-    const notFoundHtml = updateFontPaths(readFileSync(join(source, '404.html'), 'utf8'));
     const { cssPaths, html: sourceHtml } = await hashStyles(sourceFiles, writeHashed, (text) => updateFontPaths(updateImagePaths(text, images)));
     const htmlWithFonts = updateFontPaths(sourceHtml);
     /** @type {Map<string, Record<string, any>>} */
@@ -403,7 +404,7 @@ export async function buildSite(out = join(root, 'dist')) {
         // dist/js、dist/css 只有帶雜湊的檔，才加一年 immutable；開發時的 public/js、public/css 是固定檔名，不能快取一年。
         const rules = ['/js/*', '/css/*'].map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join('\n');
         write(file, `${readFileSync(join(source, file), 'utf8').trimEnd()}\n\n${rules}`);
-      } else if (file === '404.html') write(file, notFoundHtml);
+      } else if (NOT_FOUND_PAGE.includes(file)) write(file, updateFontPaths(readFileSync(join(source, file), 'utf8')));
       else write(file);
     }
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
