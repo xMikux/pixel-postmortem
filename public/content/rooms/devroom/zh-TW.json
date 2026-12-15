@@ -1659,7 +1659,10 @@
       "other": "其他模型",
       "gpt62sol": "GPT-6.2 Sol（Codex）",
       "gpt63astra": "GPT-6.3 Astra（Codex）",
-      "gemini4neon": "Gemini 4 Neon（Antigravity）"
+      "gpt6luna": "GPT-6 Luna（Codex）",
+      "gpt62astra": "GPT-6.2 Astra（Codex）",
+      "gemini4neon": "Gemini 4 Neon（Antigravity）",
+      "gemini4carbon": "Gemini 4 Carbon（Antigravity）"
     },
     "agent": {
       "codex": "Codex",
