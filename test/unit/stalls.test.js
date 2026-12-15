@@ -4,7 +4,7 @@ import { content, dicts, readJson, spriteSize } from '../helpers/content.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { createActions } from '../../public/js/game/actions.js';
 import { isToy, nextToyLine, toyRandom, toyReady, toySpec, TOY_COOLDOWN_MS } from '../../public/js/game/toys.js';
-import stalls, { collectLine, flyPoint, heldNow, isStallToy, loadStalls, setPrizeRandom, toyOutcome, HOLD_MS } from '../../public/js/game/features/stalls.js';
+import stalls, { flyPoint, heldNow, isStallToy, loadStalls, setPrizeRandom, toyOutcome, HOLD_MS } from '../../public/js/game/features/stalls.js';
 import { heightOf } from '../helpers/spacing.js';
 import features from '../../public/js/game/features/index.js';
 import { sortFeatures } from '../../public/js/game/registry.js';
@@ -148,14 +148,6 @@ describe('features/stalls.js 的規則', () => {
     expect(isStallToy(byId(lobby, 'guide'))).toBe(false);
   });
 
-  it('收集：重複的不算，第五種剛好收齊', () => {
-    expect(collectLine([], 2, 5)).toEqual({ list: [2], fresh: true, complete: false });
-    expect(collectLine([2], 2, 5)).toEqual({ list: [2], fresh: false, complete: false });
-    expect(collectLine([0, 1, 3, 4], 2, 5)).toEqual({ list: [0, 1, 2, 3, 4], fresh: true, complete: true });
-    expect(collectLine([0, 1, 2, 3, 4], 2, 5).complete).toBe(false);
-    expect(collectLine(['x', 9, 1], 0, 5).list).toEqual([0, 1]);
-  });
-
   it('頭上的東西：飛到之前、過期之後都沒有', () => {
     const hold = { sprite: 'item-goldfish', from: 100, until: 100 + HOLD_MS, sink: -1, held: true };
     expect(heldNow(hold, 99)).toBeNull();
@@ -225,20 +217,6 @@ describe('features/stalls.js 的掛鉤', () => {
     ctx.playToy.mockReturnValueOnce({ index: 0, text: 'x' });
     stalls.onInteract(ctx, byId(plaza, 'festival-vending'), { now: 0 });
     expect(stalls.drawOptions(ctx, { now: 10 }).hat).toEqual({ sprite: 'hat-can', sink: 2, held: false });
-  });
-
-  it('toy.collect（抽到第幾句；改用獎池前的抽籤）：五種都抽到時提示一次，存在 ext.stalls', () => {
-    const { ctx, toasts, stored } = fakeCtx();
-    stalls.onStart(ctx);
-    const omikuji = { id: 'box', x: 0, y: 0, lines: ['a', 'b', 'c', 'd', 'e'], toy: { collect: 'omikuji' } };
-    for (const index of [0, 1, 1, 2, 3, 4, 4]) {
-      ctx.playToy.mockReturnValueOnce({ index, text: 'x' });
-      stalls.onInteract(ctx, omikuji, { now: index });
-    }
-    expect(stored().ext.stalls).toEqual({ collected: { omikuji: [0, 1, 2, 3, 4] } });
-    expect(toasts).toEqual(['stalls.omikuji.all']);
-    stalls.onStart(ctx);
-    expect(stalls.snapshot(ctx, {}).stalls.collected).toEqual({ omikuji: [0, 1, 2, 3, 4] });
   });
 
   it('重播中不接手', () => {

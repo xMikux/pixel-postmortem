@@ -24,12 +24,12 @@ export function renderScreen(content, start, lang = 'zh-TW') {
   vi.stubGlobal('removeEventListener', () => {});
   try {
     expect(openMakingPanel(ctx, { start })).toBe(true);
-    const page = panel.nodes[0].children.find((c) => c.className === 'dm-page');
+    const page = panel.nodes[0].children.find((c) => c.className === 'slide-page');
     const text = page.textContent;
     const classes = new Set();
     const walk = (n) => { if (typeof n === 'string') return; n.className.split(' ').forEach((c) => c && classes.add(c)); n.children.forEach(walk); };
     walk(page);
-    panel.onClose(); // 面板收掉，下一次從頭開始
+    panel.onRemoved(); // 面板收掉，下一次從頭開始
     return { text, keys, classes };
   } finally {
     globalThis.document = savedDoc;

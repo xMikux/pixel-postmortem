@@ -9,28 +9,37 @@
 
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
+import { switchSection } from '../../ui/panel-controls.js';
 import { coarse } from '../../engine/dom.js';
 import { layoutFor } from '../../engine/render.js';
 
 const ID = 'display';
 const hasDom = () => typeof document !== 'undefined';
 
-/** 存檔裡的值 → 設定。看不懂的一律當「填滿」。 @param {any} raw */
+/** 存檔裡的值 → 設定。看不懂的一律當「填滿」。 @param {any} raw
+ * @internal test
+ */
 export function parseDisplaySetting(raw) {
   return { pixelPerfect: Boolean(raw && typeof raw === 'object' && raw.pixelPerfect === true) };
 }
 
-/** 設定 → 存檔裡的值；預設（填滿）不存。 @param {boolean} pixelPerfect */
+/** 設定 → 存檔裡的值；預設（填滿）不存。 @param {boolean} pixelPerfect
+ * @internal test
+ */
 export function serializeDisplaySetting(pixelPerfect) {
   return pixelPerfect ? { pixelPerfect: true } : undefined;
 }
 
-/** 目前是不是像素完美（讀存檔）。 @param {Ctx} ctx */
+/** 目前是不是像素完美（讀存檔）。 @param {Ctx} ctx
+ * @internal test
+ */
 export function pixelPerfectOf(ctx) {
   return parseDisplaySetting(ctx.featureData?.(ID)).pixelPerfect;
 }
 
-/** 切換像素完美：存檔、立刻重算畫面。 @param {Ctx} ctx @param {boolean} on */
+/** 切換像素完美：存檔、立刻重算畫面。 @param {Ctx} ctx @param {boolean} on
+ * @internal test
+ */
 export function setPixelPerfect(ctx, on) {
   const previous = Boolean(ctx.pixelPerfect);
   ctx.pixelPerfect = Boolean(on);
@@ -45,6 +54,7 @@ export function setPixelPerfect(ctx, on) {
  *   會、但像素完美開著時現在是鏡頭模式（筆電）→ display.note.camera：關掉就能看到整個場景。
  *   其他 → 不加。
  * @param {{ on: boolean, fillWhole: boolean, nowWhole: boolean }} s @returns {string} i18n 鍵或空字串
+ * @internal test
  */
 export function extraNoteKey({ on, fillWhole, nowWhole }) {
   if (!fillWhole) return 'display.note.small';
@@ -52,7 +62,9 @@ export function extraNoteKey({ on, fillWhole, nowWhole }) {
   return '';
 }
 
-/** 填滿模式在現在的視窗會不會整個場景（跟 hud.js 的 resize 用同一套參數）。 @param {Ctx} ctx */
+/** 填滿模式在現在的視窗會不會整個場景（跟 hud.js 的 resize 用同一套參數）。 @param {Ctx} ctx
+ * @internal test
+ */
 export function fillWholeNow(ctx) {
   if (!ctx.world || typeof globalThis.innerWidth !== 'number') return Boolean(ctx.layout?.whole);
   return layoutFor(globalThis.innerWidth, globalThis.innerHeight, ctx.world, { pixelPerfect: false, touch: coarse() }).whole;
@@ -63,48 +75,17 @@ export function fillWholeNow(ctx) {
  * @param {Ctx} ctx
  */
 function displaySection(ctx) {
-  const t = ctx.t;
-  const box = document.createElement('section');
-  box.className = 'menu-section menu-display';
-  const heading = document.createElement('p');
-  heading.className = 'menu-heading';
-  heading.id = 'menu-display-label';
-  heading.textContent = t('display.label');
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'fx-btn display-switch';
-  btn.setAttribute('role', 'switch');
-  btn.setAttribute('aria-labelledby', `${heading.id} display-switch-name`);
-  btn.style.display = 'flex';
-  btn.style.justifyContent = 'space-between';
-  btn.style.alignItems = 'center';
-  btn.style.textAlign = 'start';
-  btn.style.gap = '12px';
-  btn.style.paddingInline = '12px';
-  const name = document.createElement('span');
-  name.id = 'display-switch-name';
-  name.textContent = t('display.pixelPerfect');
-  const state = document.createElement('span');
-  state.setAttribute('aria-hidden', 'true');
-  btn.append(name, state);
-  const note = document.createElement('p');
-  note.className = 'menu-note';
-  note.setAttribute('aria-live', 'polite');
-  const render = () => {
-    const on = Boolean(ctx.pixelPerfect);
-    btn.setAttribute('aria-checked', String(on));
-    state.textContent = t(on ? 'display.on' : 'display.off');
-    // 看填滿模式會不會整個場景，不看現在的 layout（筆電開著像素完美時，現在的 layout 是鏡頭模式）
-    const extra = extraNoteKey({ on, fillWhole: fillWholeNow(ctx), nowWhole: Boolean(ctx.layout?.whole) });
-    note.textContent = t(on ? 'display.note.on' : 'display.note.fill') + (extra ? ` ${t(extra)}` : '');
-  };
-  btn.addEventListener('click', () => {
-    setPixelPerfect(ctx, !ctx.pixelPerfect);
-    render();
+  return switchSection(ctx, {
+    label: 'display.label',
+    displayName: 'display.pixelPerfect',
+    enabled: () => Boolean(ctx.pixelPerfect),
+    setEnabled: (on) => setPixelPerfect(ctx, on),
+    note(on) {
+      // 看填滿模式會不會整個場景，不看現在的 layout（筆電開著像素完美時，現在的 layout 是鏡頭模式）
+      const extra = extraNoteKey({ on, fillWhole: fillWholeNow(ctx), nowWhole: Boolean(ctx.layout?.whole) });
+      return ctx.t(on ? 'display.note.on' : 'display.note.fill') + (extra ? ` ${ctx.t(extra)}` : '');
+    },
   });
-  box.append(heading, btn, note);
-  render();
-  return box;
 }
 
 /** 換螢幕（devicePixelRatio 變了）也要重算：填滿的倍率跟 dpr 有關。 @param {Ctx} ctx */

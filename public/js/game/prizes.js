@@ -28,7 +28,6 @@ export function poolItems(def) {
     out.push({
       id: it.id, ...(typeof it.sprite === 'string' ? { sprite: it.sprite } : {}), weight,
       ...(it.quip ? { quip: true } : {}), ...(it.jackpot ? { jackpot: true } : {}),
-      ...(Number.isInteger(it.legacy) && it.legacy >= 0 ? { legacy: it.legacy } : {}),
     });
   }
   return out;
@@ -58,6 +57,7 @@ export function prizePools(content) {
  * @template {{ weight: number }} T
  * @param {T[]} items @param {() => number} random 0 ≤ r < 1
  * @returns {T | null}
+ * @internal test
  */
 export function pickWeighted(items, random = Math.random) {
   if (!items.length) return null;

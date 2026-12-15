@@ -9,25 +9,34 @@
 import { assetUrl } from '../../engine/assets.js';
 /** 圖檔的資料夾（網址）。 */
 const ICON_DIR = '/assets/ach';
-/** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。 */
+/** 沒有自己的圖、或還是 ？？？ 的成就用的問號圖。
+ * @internal test
+ */
 export const LOCKED_ICON = 'locked';
 
-/** 等級；不認得的當一般。 @param {any} a */
+/** 等級；不認得的當一般。 @param {any} a
+ * @internal test
+ */
 export function tierOf(a) {
   return a?.tier === 'hard' || a?.tier === 'legendary' ? a.tier : 'normal';
 }
 
-/** 圖的名字：條目的 icon，沒寫就是 locked（之後新增、還沒畫圖的成就不會壞）。 @param {any} a */
+/** 圖的名字：條目的 icon，沒寫就是 locked（之後新增、還沒畫圖的成就不會壞）。 @param {any} a
+ * @internal test
+ */
 export function iconName(a) {
   return typeof a?.icon === 'string' && /^[a-z0-9-]+$/.test(a.icon) ? a.icon : LOCKED_ICON;
 }
 
-/** @param {string} name */
+/** @param {string} name
+ * @internal test
+ */
 export const iconUrl = (name) => assetUrl(`${ICON_DIR}/${name}.png`);
 
 /**
  * 框的底色主題：小龍專屬 → dragon；收集進度類 → collect；其他照面板的分組（prologue、ch1、interlude、ch2、review、epilogue、cross）。
  * @param {any} a @param {string} [group]
+ * @internal test
  */
 export function iconTheme(a, group) {
   if (a?.dragon) return 'dragon';
@@ -43,6 +52,7 @@ export function iconTheme(a, group) {
  * @param {any} a 條目
  * @param {{ got: boolean, reveal?: boolean, group?: string, big?: boolean }} opts
  * @returns {{ src: string, fallback: string, tier: string, theme: string, classes: string[] }}
+ * @internal test
  */
 export function iconSpec(a, { got, reveal = false, group, big = false }) {
   const tier = tierOf(a);
@@ -95,7 +105,9 @@ export function platinumDue(list, unlocked) {
   return plat.filter((a) => !(a.id in unlocked)).map((a) => a.id);
 }
 
-/** 白金之外還差幾個（給面板的進度）。 @param {any[]} list @param {Record<string, number>} unlocked */
+/** 白金之外還差幾個（給面板的進度）。 @param {any[]} list @param {Record<string, number>} unlocked
+ * @internal test
+ */
 export function platinumProgress(list, unlocked) {
   const others = list.filter((a) => a && !a.platinum);
   return { n: others.filter((a) => a.id in unlocked).length, total: others.length };
@@ -103,6 +115,7 @@ export function platinumProgress(list, unlocked) {
 
 // ── 解鎖的提示（帶方形圖） ──
 
+/** @internal test */
 export const TOAST_ID = 'ach-toast';
 const TOAST_MS = 3400;
 /** 白金的慶祝（彩紙）只放這麼久。 */
@@ -118,6 +131,7 @@ let partyTimer;
  * 一個一個照由上到下的順序檢查，所以疊了兩層也挪得開。
  * @typedef {{ left: number, top: number, right: number, bottom: number }} Box
  * @param {Box} self @param {Box[]} others @param {number} [gap]
+ * @internal test
  */
 export function shiftBelow(self, others, gap = 8) {
   let shift = 0;

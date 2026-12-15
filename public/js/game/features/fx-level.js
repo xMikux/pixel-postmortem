@@ -3,7 +3,9 @@
 // 而且不管選哪一級都沒有畫面閃光與震動。
 // 接線在 fx.js，粒子在 fx-engine.js，數值在 content/shared/data/fx.json 的 fx.auto。
 
-/** 由弱到強。 */
+/** 由弱到強。
+ * @internal test
+ */
 export const FX_LEVELS = /** @type {const} */ (['off', 'low', 'std', 'high']);
 /** 選單上的選項：自動（依裝置）加四個等級。 */
 export const FX_CHOICES = /** @type {const} */ (['auto', ...FX_LEVELS]);
@@ -11,7 +13,9 @@ export const FX_CHOICES = /** @type {const} */ (['auto', ...FX_LEVELS]);
 /** @typedef {'off' | 'low' | 'std' | 'high'} FxLevel */
 /** @typedef {'auto' | FxLevel} FxChoice */
 
-/** @param {unknown} value @returns {value is FxLevel} */
+/** @param {unknown} value @returns {value is FxLevel}
+ * @internal test
+ */
 export function isFxLevel(value) {
   return typeof value === 'string' && /** @type {readonly string[]} */ (FX_LEVELS).includes(value);
 }
@@ -21,12 +25,16 @@ export function isFxChoice(value) {
   return value === 'auto' || isFxLevel(value);
 }
 
-/** 兩個等級取比較弱的那個。 @param {FxLevel} a @param {FxLevel} b @returns {FxLevel} */
+/** 兩個等級取比較弱的那個。 @param {FxLevel} a @param {FxLevel} b @returns {FxLevel}
+ * @internal test
+ */
 export function weaker(a, b) {
   return FX_LEVELS.indexOf(a) <= FX_LEVELS.indexOf(b) ? a : b;
 }
 
-/** 降一級，最低降到 floor。 @param {FxLevel} level @param {FxLevel} [floor] @returns {FxLevel} */
+/** 降一級，最低降到 floor。 @param {FxLevel} level @param {FxLevel} [floor] @returns {FxLevel}
+ * @internal test
+ */
 export function stepDown(level, floor = 'low') {
   const at = FX_LEVELS.indexOf(level);
   const min = FX_LEVELS.indexOf(floor);

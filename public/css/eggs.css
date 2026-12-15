@@ -4,9 +4,6 @@
 .egg-count { color: var(--gold); font-size: 16px; }
 .egg-new { color: var(--lime); }
 
-.egg-group { display: grid; gap: 6px; }
-.egg-group .map-chapter { margin: 6px 0 0; }
-.egg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .egg-cell { padding: 8px 10px; background: var(--slate); box-shadow: inset 3px 0 0 var(--steel); display: grid; gap: 4px; align-content: start; color: var(--mist); min-height: 40px; }
 .egg-cell strong { font-weight: normal; font-size: 14px; }
 .egg-cell span { font-size: 12px; line-height: 1.5; color: var(--paper); }
@@ -57,13 +54,8 @@
 
 /* 圖鑑的格子點開看內文；只有小龍拿得到的那一格摺起來 */
 .egg-tap { color: var(--mist); font-size: 13px; }
-.egg-detail > summary { cursor: pointer; list-style: none; }
-.egg-detail > summary::-webkit-details-marker { display: none; }
-.egg-detail > summary strong::before { content: "▸ "; color: var(--steel); }
-.egg-detail[open] > summary strong::before { content: "▾ "; }
-.egg-detail > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gold); }
-.egg-detail .egg-body { display: block; margin-top: 4px; }
-.egg-cell.is-found:has(.egg-detail[open]) { grid-column: 1 / -1; background: var(--navy); }
+.egg-cell .book-detail > summary strong::before { content: "▸ "; color: var(--steel); }
+.egg-cell .book-detail[open] > summary strong::before { content: "▾ "; }
 .egg-special { display: grid; gap: 6px; padding: 8px 10px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--navy); }
 .egg-special > summary { cursor: pointer; color: var(--mist); font-size: 15px; padding: 2px 4px; }
 .egg-special > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }

@@ -7,10 +7,13 @@
 import { defineFeature } from '../registry.js';
 import { assetUrl } from '../../engine/assets.js';
 import { el, stopKeys } from '../../engine/dom.js';
+import { openSlidePanel, slideIndex } from '../../ui/panel-controls.js';
 import { unlock } from './achievements.js';
 import { eggList, eggText, foundIds, loadState } from '../eggs.js';
 
+/** @internal test */
 export const EVENT_ID = 'event1208';
+/** @internal test */
 export const ACHIEVEMENT = 'record-1208';
 /** 面板的分頁，照順序。 */
 export const PAGES = /** @type {const} */ (['photo', 'numbers', 'players', 'eggs', 'scenes', 'crowd']);
@@ -19,33 +22,42 @@ const RANK_ROWS = 10;
 /** 紀念碑（含計數石）：第一次說完話之後提示「紀錄在繪馬架上」。 */
 /** @type {Set<string | undefined>} */
 const HINT_FROM = new Set(['monument']); // 計數石併進紀念碑
-const SWIPE_PX = 56;
 
 // ── 純函式 ──
 
-/** 千分位逗號（兩種語言都用）。 @param {number} n */
+/** 千分位逗號（兩種語言都用）。 @param {number} n
+ * @internal test
+ */
 export function formatCount(n) {
   return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-/** 場景的彩蛋發現率：找到的人次 ÷（彩蛋數 × 紀錄筆數）。 @param {{ eggs: number, finds: number }} scene @param {number} records */
+/** 場景的彩蛋發現率：找到的人次 ÷（彩蛋數 × 紀錄筆數）。 @param {{ eggs: number, finds: number }} scene @param {number} records
+ * @internal test
+ */
 export function sceneRate(scene, records) {
   const slots = scene.eggs * records;
   return slots > 0 ? scene.finds / slots : 0;
 }
 
-/** 0.386 → "39%"；不到 10% 的留一位小數（0.059 → "5.9%"）。 @param {number} rate */
+/** 0.386 → "39%"；不到 10% 的留一位小數（0.059 → "5.9%"）。 @param {number} rate
+ * @internal test
+ */
 export function formatPercent(rate) {
   const pct = (Number.isFinite(rate) ? rate : 0) * 100;
   return `${pct < 10 ? Math.round(pct * 10) / 10 : Math.round(pct)}%`;
 }
 
-/** 分布的每一組：{ from, to, n }。 @param {{ size: number, counts: number[] }} bins */
+/** 分布的每一組：{ from, to, n }。 @param {{ size: number, counts: number[] }} bins
+ * @internal test
+ */
 export function binRows(bins) {
   return bins.counts.map((n, i) => ({ from: i * bins.size, to: (i + 1) * bins.size - 1, n }));
 }
 
-/** 42 位旅人平均找到幾個（全場合計扣掉主持人的）。 @param {any} event */
+/** 42 位旅人平均找到幾個（全場合計扣掉主持人的）。 @param {any} event
+ * @internal test
+ */
 export function averageEggs(event) {
   return (event.eggsFound - (event.host?.eggs ?? 0)) / event.travelers;
 }
@@ -54,6 +66,7 @@ export function averageEggs(event) {
  * 彩蛋排行：最多人找到的前 n 個、最少人找到的前 n 個（從最少的開始）。同數照資料檔的順序。
  * @template {{ n: number }} T @param {T[]} eggs @param {number} [n]
  * @returns {{ most: T[], least: T[] }}
+ * @internal test
  */
 export function rankEggs(eggs, n = RANK_ROWS) {
   const sorted = eggs.map((egg, i) => ({ egg, i })).sort((a, b) => b.egg.n - a.egg.n || a.i - b.i).map((x) => x.egg);
@@ -67,6 +80,7 @@ export function rankEggs(eggs, n = RANK_ROWS) {
  * - hidden：還沒找到，不寫名字，只寫它現在在哪個場景（或哪一組，例如小龍）
  * @param {Content} content @param {{ id?: string, gone?: string }} entry @param {Set<string>} found
  * @returns {{ type: 'gone' | 'found' | 'hidden' | 'unknown', key: string }}
+ * @internal test
  */
 export function eggLabel(content, entry, found) {
   if (entry.gone) return { type: 'gone', key: `${EVENT_ID}.gone.${entry.gone}` };
@@ -77,15 +91,19 @@ export function eggLabel(content, entry, found) {
   return { type: 'hidden', key: content.scenes?.[egg.scene]?.name ?? `eggs.sceneName.${egg.scene}` };
 }
 
-/** 合照要試的檔名：目前語言的排前面，其他語言的當備用。 @param {{ files?: Record<string, string> }} photo @param {string} lang */
+/** 合照要試的檔名：目前語言的排前面，其他語言的當備用。 @param {{ files?: Record<string, string> }} photo @param {string} lang
+ * @internal test
+ */
 export function photoFiles(photo, lang) {
   const files = photo?.files ?? {};
   return [...new Set([files[lang], ...Object.values(files)].filter((f) => typeof f === 'string' && f !== ''))];
 }
 
-/** 翻頁：不超出頭尾。 @param {number} index @param {number} delta @param {number} [total] */
+/** 翻頁：不超出頭尾。 @param {number} index @param {number} delta @param {number} [total]
+ * @internal test
+ */
 export function flip(index, delta, total = PAGES.length) {
-  return Math.min(total - 1, Math.max(0, index + delta));
+  return slideIndex(index + delta, total);
 }
 
 /** 存檔裡看過的分頁（只留認得的、照 PAGES 的順序）。 @param {unknown} raw @returns {string[]} */
@@ -94,12 +112,16 @@ export function cleanSeen(raw) {
   return PAGES.filter((id) => list.includes(id));
 }
 
-/** 再看一頁。 @param {string[]} seen @param {string} page */
+/** 再看一頁。 @param {string[]} seen @param {string} page
+ * @internal test
+ */
 export function addSeen(seen, page) {
   return PAGES.filter((id) => id === page || seen.includes(id));
 }
 
-/** 每一頁都看過了。 @param {string[]} seen */
+/** 每一頁都看過了。 @param {string[]} seen
+ * @internal test
+ */
 export function allSeen(seen) {
   return PAGES.every((id) => seen.includes(id));
 }
@@ -135,6 +157,7 @@ function validateTotals(event, problems) {
  * 資料檔自己對不對得起來（測試用；開遊戲時有問題也會印在 console）。回傳問題清單，空的＝沒問題。
  * @param {any} event @param {Content} content
  * @returns {string[]}
+ * @internal test
  */
 export function checkEvent(event, content) {
   /** @type {string[]} */
@@ -443,8 +466,8 @@ const RENDER = /** @type {Record<string, (ctx: any, ui: any) => Node[]>} */ ({
 
 // ── 模組狀態 ──
 
-/** 面板開著時的狀態（給 snapshot 與鍵盤用）。 @type {{ index: number, go: (delta: number) => void } | null} */
-let panel = null;
+/** @type {number | null} */
+let pageIndex = null;
 /** 紀念碑、計數石的對話：0＝沒事，1＝剛調查、等對話打開，2＝對話開著、等它關掉。 */
 let hintStage = 0;
 let hintTicks = 0;
@@ -458,113 +481,31 @@ const viewed = (ctx) => allSeen(seenOf(ctx));
 
 /** 打開展示面板。 @param {Ctx} ctx @param {number} [startAt] 從第幾頁開始 */
 function openRecord(ctx, startAt = 0) {
-  const t = ctx.t;
   if (!eventOf(ctx)) return false;
-  let index = flip(startAt, 0);
-  const wrap = el('div', 'ev1208');
-  wrap.dataset.page = PAGES[index];
-  const head = el('h3', 'ev1208-title');
-  const page = el('div', 'ev1208-page');
-  const nav = el('nav', 'ev1208-nav');
-  nav.setAttribute('aria-label', t('event1208.nav.label'));
-  const prev = el('button', 'plain-btn ev1208-prev', t('event1208.nav.prev'));
-  const next = el('button', 'px-btn ev1208-next');
-  prev.type = 'button';
-  next.type = 'button';
-  const where = el('div', 'ev1208-where');
-  const dots = el('span', 'ev1208-dots');
-  dots.setAttribute('aria-hidden', 'true');
-  for (const id of PAGES) {
-    const dot = el('i');
-    dot.dataset.page = id;
-    dots.append(dot);
-  }
-  const count = el('span', 'ev1208-count');
-  count.setAttribute('aria-live', 'polite');
-  where.append(dots, count, el('span', 'ev1208-keys', t('event1208.nav.keys')));
-  nav.append(prev, where, next);
-  wrap.append(head, page, nav);
-
-  const ui = {
-    reveal: false,
-    toggleReveal: () => {
-      ui.reveal = !ui.reveal;
-      page.replaceChildren(...RENDER[PAGES[index]](ctx, ui));
-      /** @type {HTMLElement | null} */ (page.querySelector('.ev1208-reveal'))?.focus();
+  const ui = { reveal: false, toggleReveal: () => {} };
+  openSlidePanel(ctx, {
+    kind: EVENT_ID, className: 'ev1208', pageKey: 'page', prefix: EVENT_ID,
+    pages: PAGES, start: startAt, keyboard,
+    renderPage(id, body) {
+      ui.toggleReveal = () => {
+        ui.reveal = !ui.reveal;
+        body.replaceChildren(...RENDER[id](ctx, ui));
+        /** @type {HTMLElement | null} */ (body.querySelector('.ev1208-reveal'))?.focus();
+      };
+      return RENDER[id](ctx, ui);
     },
-  };
-  const render = () => {
-    const id = PAGES[index];
-    wrap.dataset.page = id;
-    head.textContent = t(`event1208.page.${id}`);
-    page.replaceChildren(...RENDER[id](ctx, ui));
-    prev.disabled = index === 0;
-    next.textContent = t(index === PAGES.length - 1 ? 'event1208.nav.done' : 'event1208.nav.next');
-    ctx.sheet.setBodyExit?.(index === PAGES.length - 1); // 最後一頁的「完成」就是出口，右上 ✕ 讓位
-    count.textContent = t('event1208.nav.pageOf', { n: index + 1, total: PAGES.length });
-    [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
-    const scroller = wrap.closest('#sheet-body');
-    if (scroller) scroller.scrollTop = 0;
-    const seen = seenOf(ctx);
-    if (!seen.includes(id)) ctx.setFeatureData?.(EVENT_ID, { ...ctx.featureData?.(EVENT_ID), seen: addSeen(seen, id) });
-    if (panel) panel.index = index;
-  };
-  const go = (/** @type {number} */ delta) => {
-    const to = flip(index, delta);
-    if (to === index) return;
-    index = to;
-    render();
-  };
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => {
-    if (index === PAGES.length - 1) ctx.sheet.dismiss();
-    else go(1);
+    onPage(id, index) {
+      const seen = seenOf(ctx);
+      if (!seen.includes(id)) ctx.setFeatureData?.(EVENT_ID, { ...ctx.featureData?.(EVENT_ID), seen: addSeen(seen, id) });
+      pageIndex = index;
+    },
+    onDetached() { pageIndex = null; },
+    // 所有離開面板的方式都要存檔並檢查成就。
+    onRemoved() {
+      ctx.persist?.();
+      if (viewed(ctx)) unlock(ctx, ACHIEVEMENT);
+    },
   });
-
-  // 觸控：左右滑翻頁（直的捲動不算）
-  /** @type {{ x: number, y: number } | null} */
-  let touch = null;
-  wrap.addEventListener('touchstart', (event) => {
-    const p = event.touches.length === 1 ? event.touches[0] : null;
-    touch = p ? { x: p.clientX, y: p.clientY } : null;
-  }, { passive: true });
-  wrap.addEventListener('touchend', (event) => {
-    const p = event.changedTouches[0];
-    if (!touch || !p) return;
-    const dx = p.clientX - touch.x;
-    const dy = p.clientY - touch.y;
-    touch = null;
-    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
-  }, { passive: true });
-
-  // 面板不管怎麼離開（Esc、✕、最後一頁的「完成」、sheet.close() 直接收掉、被別的面板取代）都只叫一次：
-  // 看過的分頁存檔、每頁都看過就解開成就。寫在 onClose 的話，sheet.close() 與被取代時會跳過。
-  const removed = () => {
-    stopKeys(keyboard);
-    panel = null;
-    ctx.persist?.();
-    if (viewed(ctx)) unlock(ctx, ACHIEVEMENT);
-  };
-  ctx.sheet.showPanel({ kind: EVENT_ID, title: t('event1208.title'), nodes: [wrap], className: 'ev1208-body', onRemoved: removed });
-  panel = { index, go };
-  render();
-  next.focus();
-
-  // 鍵盤：左右鍵（或 A／D、PageUp／PageDown、Home／End）翻頁；Esc 由核心關面板
-  stopKeys(keyboard);
-  keyboard.keys = (event) => {
-    if (ctx.sheet.kind !== EVENT_ID) {
-      stopKeys(keyboard);
-      panel = null;
-      return;
-    }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const delta = { ArrowRight: 1, KeyD: 1, PageDown: 1, ArrowLeft: -1, KeyA: -1, PageUp: -1, Home: -PAGES.length, End: PAGES.length }[event.code];
-    if (!delta) return;
-    event.preventDefault();
-    go(delta);
-  };
-  addEventListener('keydown', keyboard.keys);
   return true;
 }
 
@@ -581,7 +522,7 @@ export default defineFeature({
   /** @param {Ctx} ctx */
   onStart(ctx) {
     hintStage = 0;
-    panel = null;
+    pageIndex = null;
     stopKeys(keyboard);
     if (viewed(ctx)) unlock(ctx, ACHIEVEMENT); // 每頁都看過但面板不是正常關掉的（例如直接回標題），這裡補上
   },
@@ -624,7 +565,7 @@ export default defineFeature({
   snapshot(ctx, snap) {
     return {
       ...snap,
-      [EVENT_ID]: { open: ctx.sheet?.kind === EVENT_ID && Boolean(panel), page: panel ? PAGES[panel.index] : null, seen: seenOf(ctx), viewed: viewed(ctx) },
+      [EVENT_ID]: { open: ctx.sheet?.kind === EVENT_ID && pageIndex !== null, page: pageIndex === null ? null : PAGES[pageIndex], seen: seenOf(ctx), viewed: viewed(ctx) },
     };
   },
 });

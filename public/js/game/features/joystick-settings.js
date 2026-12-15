@@ -1,45 +1,28 @@
 // @ts-check
 /** @import { Ctx } from '../../../../types/ctx' */
-import { coarse, el } from '../../engine/dom.js';
+import { coarse } from '../../engine/dom.js';
+import { saveDisabledSwitch, switchSection } from '../../ui/panel-controls.js';
 import { defineFeature } from '../registry.js';
 
 const ID = 'joystick';
 
 /** @param {Ctx} ctx */
 function savePreference(ctx) {
-  const disabled = ctx.joystickEnabled === false;
-  if ((ctx.featureData(ID)?.enabled === false) !== disabled) {
-    ctx.setFeatureData(ID, disabled ? { enabled: false } : undefined);
-  }
+  saveDisabledSwitch(ctx, ID, ctx.joystickEnabled === false);
 }
 
 /** @param {Ctx} ctx */
 function settingsSection(ctx) {
-  const box = el('section', 'menu-section');
-  const label = ctx.t('ui.virtualJoystick');
-  const heading = el('p', 'menu-heading', label);
-  const button = el('button', 'fx-btn');
-  button.type = 'button';
-  button.setAttribute('role', 'switch');
-  button.setAttribute('aria-label', label);
-  const note = el('p', 'menu-note', ctx.t('ui.virtualJoystickNote'));
-  note.id = 'joystick-settings-note';
-  button.setAttribute('aria-describedby', note.id);
-
-  function render() {
-    const on = ctx.joystickEnabled !== false;
-    button.setAttribute('aria-checked', String(on));
-    button.textContent = ctx.t(on ? 'display.on' : 'display.off');
-  }
-
-  button.addEventListener('click', () => {
-    ctx.joystickEnabled = ctx.joystickEnabled === false;
-    savePreference(ctx);
-    render();
+  return switchSection(ctx, {
+    label: 'ui.virtualJoystick',
+    enabled: () => ctx.joystickEnabled !== false,
+    setEnabled(on) {
+      ctx.joystickEnabled = on;
+      savePreference(ctx);
+    },
+    note: () => ctx.t('ui.virtualJoystickNote'),
+    noteId: 'joystick-settings-note',
   });
-  box.append(heading, button, note);
-  render();
-  return box;
 }
 
 export default defineFeature({

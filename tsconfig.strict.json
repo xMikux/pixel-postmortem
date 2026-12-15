@@ -134,6 +134,7 @@
     "public/js/ui/console-note.js",
     "public/js/ui/dialog.js",
     "public/js/ui/hud.js",
+    "public/js/ui/panel-controls.js",
     "public/js/ui/panels.js",
     "public/js/ui/sheet-views.js",
     "public/js/ui/sheet.js",

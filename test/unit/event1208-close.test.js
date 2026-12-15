@@ -116,6 +116,20 @@ describe('12/8 紀錄面板：每一種關法都存檔、解鎖剛好一次', ()
     expect(counts).toEqual({ persist: 1, unlock: 1 });
   });
 
+  it('遊戲迴圈停下時由面板接手 Esc', () => {
+    const { ctx, sheet, counts } = gameCtx();
+    open(ctx);
+    const [keydown] = windowListeners.get('keydown');
+    keydown({ code: 'Escape' });
+    expect(sheet.kind).toBe(EVENT_ID);
+    ctx.running = false;
+    keydown({ code: 'Escape', altKey: true });
+    expect(sheet.kind).toBe(EVENT_ID);
+    keydown({ code: 'Escape' });
+    expect(sheet.isOpen).toBe(false);
+    expectClosedOnce(ctx, counts);
+  });
+
   it('回標題（game.js 的 quitToMenu：onStop、存檔、停迴圈，最後 sheet.close() 直接收掉）', () => {
     const { ctx, sheet, counts } = gameCtx();
     open(ctx);

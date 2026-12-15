@@ -1,7 +1,7 @@
 // @ts-check
 // 功能模組：收集進度。
 // - collectionProgress(content, save, { dragon })：純函式，從內容檔與存檔算出每一類收集的 { id, n, total, rooms }。
-//   數字全部從資料算（證據卡＝flow 的卡、彩蛋＝圖鑑扣掉小龍格、道具、小玩具的 toy.collect、攤位獎品的 toy.prize、繪馬架頁數、木箱卡池、紙簍），不寫死。
+//   數字全部從資料算（證據卡＝flow 的卡、彩蛋＝圖鑑扣掉小龍格、道具、攤位獎品的 toy.prize、繪馬架頁數、木箱卡池、紙簍），不寫死。
 // - 收藏家 collect-all：一般的每一類都收齊就解開（完全看存檔，可以事後補發）。
 // - 龍龍愛好者 dragon-devotee：只看小龍專屬的五件事（小龍格的旗標＋四個小龍成就已解開），不包含收藏家。
 // - 給成就面板登記進度（achievements.js 的 registerProgress）：自己的兩個、既有的幾個，以及 feats.js 的 featProgress。
@@ -10,17 +10,16 @@
 // 字在 i18n 的 collection.*，樣式在 css/collection.css（進遊戲前載好：index.html 的標記 data-when="game"）。
 /** @import { Content, Ctx, SaveData, SceneObject } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
+import { bookCellContent } from '../../ui/panel-controls.js';
 import { el } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
-import { DRAGON_KIND, playerKind } from '../progress.js';
 import {
   createSaveWatch, keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
 } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, unlockedItems } from '../eggs.js';
 import { openBook, registerBookHeader, registerBookPage, spriteUrl } from './egg-book.js';
-import { loadStalls } from './stalls.js';
-import { prizePools, savedPrizes } from '../prizes.js';
+import { cleanPrizes, prizePools } from '../prizes.js';
 import { cleanSeen, PAGES } from './event1208.js';
 import { loadDragonData } from '../lies.js';
 import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../devroom.js';
@@ -28,13 +27,18 @@ import { featProgress, PROGRESS_IDS } from './feats.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
 
 const COLLECTION_ID = 'collection';
+/** @internal test */
 export const COLLECT_ALL = 'collect-all';
 const DEVOTEE = 'dragon-devotee';
 const CHECK_MS = 1000;
-/** 不是房間的「在哪裡」（面板顯示 collection.where.*）。 */
+/** 不是房間的「在哪裡」（面板顯示 collection.where.*）。
+ * @internal test
+ */
 export const WHERE = /** @type {const} */ ({ roaming: '*roaming', anywhere: '*anywhere' });
 
-/** 小龍專屬的五件事：哪一類、用哪個成就（或旗標）判斷做完了。 */
+/** 小龍專屬的五件事：哪一類、用哪個成就（或旗標）判斷做完了。
+ * @internal test
+ */
 export const DEVOTEE_STEPS = /** @type {const} */ ([
   { id: 'dragon-card', flag: 'dragon/arrived' },
   { id: 'dragon-snacks', ach: 'dragon-snacks' },
@@ -46,7 +50,9 @@ export const DEVOTEE_STEPS = /** @type {const} */ ([
 // ── 純函式 ──
 
 
-/** 房間照 content.scenes 的順序排、去掉重複（不是房間的 * 開頭排最後）。 @param {Content} content @param {Iterable<string | null | undefined>} list */
+/** 房間照 content.scenes 的順序排、去掉重複（不是房間的 * 開頭排最後）。 @param {Content} content @param {Iterable<string | null | undefined>} list
+ * @internal test
+ */
 export function orderRooms(content, list) {
   const order = Object.keys(content.scenes ?? {});
   const set = new Set([...list].filter((r) => typeof r === 'string'));
@@ -64,20 +70,6 @@ function readSave(save) {
   const inspected = s.inspected instanceof Set ? s.inspected : new Set(Array.isArray(s.inspected) ? s.inspected : []);
   const cards = new Set(Array.isArray(s.cards) ? s.cards : s.cards instanceof Set ? [...s.cards] : []);
   return { inspected, cards, ext: /** @type {Record<string, any>} */ (isObject(s.ext) ? s.ext : {}) };
-}
-
-/** 小玩具會收集的（toy.collect）：{ key, scene, total }，照場景順序。 @param {Content} content */
-export function toyCollections(content) {
-  /** @type {{ key: string, scene: string, total: number }[]} */
-  const out = [];
-  for (const [scene, def] of Object.entries(content.scenes ?? {})) {
-    for (const obj of /** @type {any} */ (def)?.objects ?? []) {
-      const key = obj?.toy?.collect;
-      if (typeof key !== 'string' || out.some((c) => c.key === key)) continue;
-      out.push({ key, scene, total: Array.isArray(obj.lines) ? obj.lines.length : 0 });
-    }
-  }
-  return out;
 }
 
 /** 某個欄位標記的物件在哪個場景（例如繪馬架 record: "event1208"）。 @param {Content} content @param {string} field @param {string} value */
@@ -156,6 +148,7 @@ function fillUnlockedRows(out, unlocked) {
  * @param {{ inspected?: Iterable<string> | Set<string>, cards?: string[], ext?: Record<string, any> }} save
  * @param {{ dragon?: boolean, unlocked?: Record<string, number> }} [opts] unlocked 不給就讀 save.ext.achievements
  * @returns {{ id: string, n: number, total: number, rooms: string[], dragon?: boolean, secret?: string }[]}
+ * @internal test
  */
 export function collectionProgress(content, save, opts = {}) {
   const { inspected, cards, ext } = readSave(save);
@@ -177,15 +170,8 @@ export function collectionProgress(content, save, opts = {}) {
   const only = dragonOnlyIds(content);
   addEggProgress(content, inspected, ext, only, add);
 
-  // 小玩具抽到的（扭蛋、抽籤…）
-  const stalls = loadStalls(ext.stalls);
-  for (const c of toyCollections(content)) {
-    const got = new Set((stalls.collected[c.key] ?? []).filter((i) => i < c.total));
-    add(c.key, Array.from({ length: c.total }, (_, i) => ({ have: got.has(i), room: c.scene })));
-  }
-
   // 攤位的獎品（扭蛋、撈金魚、射擊攤、抽籤）：獎池裡每一種拿過沒有（舊存檔的 toy.collect 也算）
-  const prizes = savedPrizes(content, ext.stalls);
+  const prizes = cleanPrizes(ext.stalls?.prizes);
   for (const pool of prizePools(content)) {
     const got = new Set(prizes[pool.key] ?? []);
     add(pool.key, pool.items.map((it) => ({ have: got.has(it.id), room: pool.scene })));
@@ -214,18 +200,23 @@ export function collectionProgress(content, save, opts = {}) {
  * 收藏家的判斷（collectedAll）不經過這裡，照樣要收齊。
  * @template {{ secret?: string }} T @param {T[]} rows @param {boolean} visited
  * @returns {T[]}
+ * @internal test
  */
 export function visibleRows(rows, visited) {
   return visited ? rows : rows.filter((r) => r.secret !== DEVROOM);
 }
 
-/** 一般的每一類都收齊了沒（收藏家）。 @param {{ n: number, total: number, dragon?: boolean }[]} rows */
+/** 一般的每一類都收齊了沒（收藏家）。 @param {{ n: number, total: number, dragon?: boolean }[]} rows
+ * @internal test
+ */
 export function collectedAll(rows) {
   const general = rows.filter((r) => !r.dragon);
   return general.length > 0 && general.every((r) => r.total > 0 && r.n >= r.total);
 }
 
-/** 合計（收藏家的進度）。 @param {{ n: number, total: number, dragon?: boolean }[]} rows */
+/** 合計（收藏家的進度）。 @param {{ n: number, total: number, dragon?: boolean }[]} rows
+ * @internal test
+ */
 export function collectionTotal(rows) {
   const general = rows.filter((r) => !r.dragon);
   return { n: general.reduce((s, r) => s + Math.min(r.n, r.total), 0), total: general.reduce((s, r) => s + r.total, 0) };
@@ -234,13 +225,16 @@ export function collectionTotal(rows) {
 /**
  * 龍龍愛好者的五件事：每件 { id, done }。小龍格看旗標，其他看成就已解開。
  * @param {Iterable<string>} inspected @param {Record<string, number>} unlocked
+ * @internal test
  */
 export function devoteeSteps(inspected, unlocked) {
   const flags = new Set(inspected);
   return DEVOTEE_STEPS.map((step) => ({ id: step.id, done: 'flag' in step ? flags.has(step.flag) : step.ach in unlocked }));
 }
 
-/** @param {Iterable<string>} inspected @param {Record<string, number>} unlocked */
+/** @param {Iterable<string>} inspected @param {Record<string, number>} unlocked
+ * @internal test
+ */
 export function devoteeDone(inspected, unlocked) {
   return devoteeSteps(inspected, unlocked).every((s) => s.done);
 }
@@ -248,6 +242,7 @@ export function devoteeDone(inspected, unlocked) {
 /**
  * 看存檔就該解開的（收藏家、龍龍愛好者）。
  * @param {Content} content @param {Partial<SaveData>} save @param {Record<string, number>} unlocked
+ * @internal test
  */
 export function collectionUnlocks(content, save, unlocked) {
   const { inspected } = readSave(save);
@@ -268,13 +263,12 @@ function liveSave(ctx) {
   return { ...save, inspected: [...(ctx.game.inspected ?? save.inspected ?? [])], cards: [...(ctx.game.cards ?? save.cards ?? [])] };
 }
 
-/** 玩家進過開發者的小房間了沒（看當下的調查旗標）。 @param {Ctx} ctx */
+/** 玩家進過開發者的小房間了沒（看當下的調查旗標）。 @param {Ctx} ctx
+ * @internal test
+ */
 export function devroomVisited(ctx) {
   return roomVisited(liveSave(ctx).inspected ?? []);
 }
-
-/** 現在是不是小龍。 @param {Ctx} ctx */
-export const isDragon = (ctx) => playerKind(ctx.getSave?.() ?? {}) === DRAGON_KIND;
 
 /** @param {Ctx} ctx */
 function rowsOf(ctx, dragon = false) {
@@ -294,7 +288,9 @@ function whereName(ctx, room) {
   return scene ? ctx.t(scene.name) : room;
 }
 
-/** 祭典獎品（扭蛋、撈金魚、射擊攤、抽籤）合成一類時的 id。 */
+/** 祭典獎品（扭蛋、撈金魚、射擊攤、抽籤）合成一類時的 id。
+ * @internal test
+ */
 export const PRIZES = 'prizes';
 
 /**
@@ -302,6 +298,7 @@ export const PRIZES = 'prizes';
  * 只是顯示：收藏家照樣看每一類（collectedAll 不經過這裡），合計不變。
  * @template {{ id: string, n: number, total: number, rooms: string[] }} T
  * @param {Content} content @param {T[]} rows @returns {(T | { id: string, n: number, total: number, rooms: string[] })[]}
+ * @internal test
  */
 export function mergePrizeRows(content, rows) {
   const keys = new Set(prizePools(content).map((p) => p.key));
@@ -346,6 +343,7 @@ function collectionRow(ctx, row) {
  * 成就面板最上面的「收集」縮成一行：「收集 n / N」＋進度條＋「打開圖鑑」。
  * 每一類的進度搬到圖鑑最上面（collectionSummary）。遊戲沒在跑（標題畫面）時沒有按鈕。
  * @param {Ctx} ctx
+ * @internal test
  */
 export function collectionSection(ctx) {
   const t = ctx.t;
@@ -372,6 +370,7 @@ export function collectionSection(ctx) {
  * 圖鑑最上面的收集進度：摺起來的一行「收集進度 n / N」，打開是每一類（祭典獎品合成一行）。
  * 從成就面板的「打開圖鑑」過來時一打開就展開。
  * @param {Ctx} ctx @param {{ open?: boolean }} [opts]
+ * @internal test
  */
 export function collectionSummary(ctx, opts = {}) {
   const t = ctx.t;
@@ -398,24 +397,14 @@ function prizeCell(ctx, poolKey, item, mine) {
   const t = ctx.t;
   const li = el('li', `prize-cell${mine ? ' is-found' : ''}${item.sprite ? '' : ' no-art'}`);
   li.dataset.prize = item.id;
-  const img = () => {
-    const node = el('img');
-    node.src = spriteUrl(ctx, /** @type {string} */ (item.sprite));
-    node.alt = '';
-    return node;
-  };
-  const name = mine ? t(`prizes.${poolKey}.${item.id}.name`) : t('eggs.unknown');
-  if (mine && item.quip) {
-    const box = el('details', 'prize-detail');
-    const summary = el('summary');
-    if (item.sprite) summary.append(img());
-    summary.append(el('strong', '', name));
-    box.append(summary, el('span', 'prize-quip', t(`prizes.${poolKey}.${item.id}.quip`)));
-    li.append(box);
-  } else {
-    if (item.sprite) li.append(img());
-    li.append(el('strong', '', name));
+  const img = item.sprite ? el('img') : null;
+  if (img && item.sprite) {
+    img.src = spriteUrl(ctx, item.sprite);
+    img.alt = '';
   }
+  const name = mine ? t(`prizes.${poolKey}.${item.id}.name`) : t('eggs.unknown');
+  const description = mine && item.quip ? t(`prizes.${poolKey}.${item.id}.quip`) : null;
+  li.append(...bookCellContent(name, description, img));
   return li;
 }
 
@@ -423,11 +412,12 @@ function prizeCell(ctx, poolKey, item, mine) {
  * 圖鑑的「祭典獎品」頁：扭蛋、撈金魚、射擊攤、抽籤四段，照場景順序。
  * 拿過的：圖＋名字，點開看那一句；沒拿過的：剪影＋ ？？？。抽籤沒有圖，只有名字。
  * @param {Ctx} ctx @param {HTMLElement} body
+ * @internal test
  */
 export function renderPrizes(ctx, body) {
   const t = ctx.t;
   const save = liveSave(ctx);
-  const have = savedPrizes(ctx.content, save.ext?.stalls);
+  const have = cleanPrizes(save.ext?.stalls?.prizes);
   body.append(el('p', 'sheet-note', t('collection.prizes.note')));
   const pools = prizePools(ctx.content);
   if (pools.some((pool) => pool.scene === PLAZA) && !festivalLit(new Set(save.inspected))) {
@@ -447,7 +437,9 @@ export function renderPrizes(ctx, body) {
   }
 }
 
-/** 登記成就的進度顯示（成就面板沒解開時顯示 n / total）、面板最上面的一行收集，以及圖鑑的收集進度與「祭典獎品」頁。 */
+/** 登記成就的進度顯示（成就面板沒解開時顯示 n / total）、面板最上面的一行收集，以及圖鑑的收集進度與「祭典獎品」頁。
+ * @internal test
+ */
 export function registerAll() {
   registerSection(collectionSection);
   registerBookHeader((c, o) => collectionSummary(c, o));

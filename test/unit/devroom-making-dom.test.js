@@ -34,15 +34,15 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
       sheet: { showPanel: (/** @type {any} */ opts) => { panel = opts; }, dismiss() {}, kind: 'devroom-making' },
     });
     expect(openMakingPanel(ctx, { start: 2 })).toBe(true);
-    const page = panel.nodes[0].children.find((/** @type {any} */ c) => c.className === 'dm-page');
+    const page = panel.nodes[0].children.find((/** @type {any} */ c) => c.className === 'slide-page');
     const text = tree(page);
-    panel.onClose();
+    panel.onRemoved();
     return text;
   };
 
   it('有費用、有 PixelLab 實付、有價格來源、有改版紀錄', () => {
     expect(screen({ making: content.making, devroom: { making: content.devroom.making } })).toMatchInlineSnapshot(`
-      "<div className="dm-page">
+      "<div className="slide-page">
         <div className="dm-models-head" [aria-hidden]="true">
           <span>
           <span>
@@ -152,7 +152,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
 
   it('英文、沒有費用', () => {
     expect(screen({ making: content.making, devroom: { making: { ...content.devroom.making, showCost: false } } }, 'en')).toMatchInlineSnapshot(`
-      "<div className="dm-page">
+      "<div className="slide-page">
         <div className="dm-models-head is-nocost" [aria-hidden]="true">
           <span>
           <span>
@@ -216,7 +216,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
   it('只有總費用：沒有實付、沒有價格來源、沒有改版紀錄', () => {
     const making = { ...content.making, costUsd: { all: 10 }, pricing: undefined };
     expect(screen({ making, devroom: { making: { showCost: true } } })).toMatchInlineSnapshot(`
-      "<div className="dm-page">
+      "<div className="slide-page">
         <div className="dm-models-head" [aria-hidden]="true">
           <span>
           <span>
@@ -303,7 +303,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
 
   it('什麼都沒有：只有一句說明', () => {
     expect(screen({ making: { version: 1 }, devroom: { making: {} } })).toMatchInlineSnapshot(`
-      "<div className="dm-page">
+      "<div className="slide-page">
         <p className="sheet-note">
           "水晶球裡一片霧，還看不到數字。""
     `);

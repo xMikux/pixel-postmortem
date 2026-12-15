@@ -11,12 +11,14 @@
 // 字在 i18n 的 making 命名空間（making.panel.*）與 devroom 命名空間（devroom.making.*）。
 // 上半部是純函式（測試在 test/devroom-making.test.js），下半部是畫面。
 /** @import { Ctx } from '../../../../types/ctx' */
-import { el, stopKeys } from '../../engine/dom.js';
+import { el } from '../../engine/dom.js';
+import { openSlidePanel } from '../../ui/panel-controls.js';
 
 const PANEL_ID = 'devroom-making';
-/** 三屏，照順序。 */
+/** 三屏，照順序。
+ * @internal test
+ */
 export const SCREENS = /** @type {const} */ (['numbers', 'versions', 'models']);
-const SWIPE_PX = 56;
 /** 依模型的橫條顏色（CSS class）。 */
 const AGENT_TONE = /** @type {Record<string, string>} */ ({ claude: 'gold', codex: 'cyan', gemini: 'lime' });
 /** 價格來源的連結文字（i18n key）。 */
@@ -37,7 +39,9 @@ function sig(x, digits) {
   return String(Number(x.toFixed(decimals)));
 }
 
-/** 千分位逗號。 @param {number} n */
+/** 千分位逗號。 @param {number} n
+ * @internal test
+ */
 export function groupDigits(n) {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -46,6 +50,7 @@ export function groupDigits(n) {
  * 大數字：繁中用萬、億（2066174345 → "20.7 億"），英文用 K、M、B（→ "2.07B"）。三位有效數字。
  * 一萬（英文一千）以下照寫、加千分位。不是數字就回傳 "—"。
  * @param {unknown} value @param {string} [lang]
+ * @internal test
  */
 export function formatBig(value, lang = 'zh-TW') {
   const n = num(value);
@@ -62,7 +67,9 @@ export function formatBig(value, lang = 'zh-TW') {
   return `${sign}${groupDigits(a)}`;
 }
 
-/** 小時數：36 → "36"、73.6 → "73.6"（最多一位小數）。不是數字回傳 "—"。 @param {unknown} value */
+/** 小時數：36 → "36"、73.6 → "73.6"（最多一位小數）。不是數字回傳 "—"。 @param {unknown} value
+ * @internal test
+ */
 export function formatHours(value) {
   const n = num(value);
   return n === null ? '—' : String(Math.round(n * 10) / 10);
@@ -74,6 +81,7 @@ const USD = 'US$';
  * 美元，一律寫 US$（只寫 $ 容易被看成新台幣）：100 以上取整數加千分位（"US$1,077"），以下兩位小數（"US$7.77"）；
  * 0 寫成 "< US$0.01"（統計時四捨五入後是 0，實際不是 0）。不是數字回傳 "—"。
  * @param {unknown} value
+ * @internal test
  */
 export function formatUsd(value) {
   const n = num(value);
@@ -99,6 +107,7 @@ function splitStamp(text, lang) {
  * 里程碑的起訖：同一天寫 "12/6 16:15–16:38"，跨天寫 "12/5 22:04 – 12/6 16:14"；英文月份用縮寫（"Dec 6, 16:15–16:38"）。
  * 缺一邊就只寫有的那邊；兩邊都沒有回傳 ""。
  * @param {unknown} start @param {unknown} end @param {string} [lang]
+ * @internal test
  */
 export function formatRange(start, end, lang = 'zh-TW') {
   const a = splitStamp(start, lang);
@@ -111,7 +120,9 @@ export function formatRange(start, end, lang = 'zh-TW') {
   return a ? join(a) : b ? join(b) : '';
 }
 
-/** 0–1 之間的比例（給橫條的長度）。分母是 0 或不是數字就回傳 0。 @param {unknown} value @param {number} peak */
+/** 0–1 之間的比例（給橫條的長度）。分母是 0 或不是數字就回傳 0。 @param {unknown} value @param {number} peak
+ * @internal test
+ */
 export function ratio(value, peak) {
   const n = num(value);
   if (n === null || !(peak > 0)) return 0;
@@ -137,7 +148,9 @@ function makerTime(m) {
   };
 }
 
-/** 「兩個版本」那一頁的順序：先多人版（12/8 上台），再單人版。 */
+/** 「兩個版本」那一頁的順序：先多人版（12/8 上台），再單人版。
+ * @internal test
+ */
 export const VERSION_IDS = /** @type {const} */ (['staged', 'public']);
 
 /**
@@ -269,6 +282,7 @@ function makingCost(m) {
  * 把 making.json（`content.making`）與 devroom.json 的補充（`content.devroom.making`）整理成三屏要的資料。
  * 缺欄位時給 null 或空陣列，不丟錯。
  * @param {any} making @param {any} [extra] devroom.json 的 making
+ * @internal test
  */
 export function buildMaking(making, extra) {
   const m = making && typeof making === 'object' ? making : {};
@@ -340,6 +354,7 @@ const langOf = (ctx) => ctx.i18n?.lang ?? 'zh-TW';
  * 沒有製作者投入的資料就只有 Agent 時數。
  * @param {ReturnType<typeof buildMaking>} data
  * @returns {{ id: string, label: string, value: number | null, unit: string, op: '' | '+' | '=' }[]}
+ * @internal test
  */
 export function bigNumbers(data) {
   const t = data.totals;
@@ -447,6 +462,7 @@ function screenVersions(ctx, data) {
  * 一個版本時間框的幾行：Agent 時數、製作者投入（推算；有線下時數就帶著）、合計；沒有製作者投入就只有 Agent 一行。
  * @param {ReturnType<typeof buildMaking>['versionTimes'][number]} time
  * @returns {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number, offlineHours?: number }[]}
+ * @internal test
  */
 export function versionTimeLines(time) {
   const lines = /** @type {{ kind: 'agent' | 'user' | 'total', labelKey: string, hours: number, offlineHours?: number }[]} */ ([
@@ -463,6 +479,7 @@ export function versionTimeLines(time) {
  * 費用區塊的幾行：沒有 PixelLab 實付時只有一行總計（AI 對話的預估）；有的話三行：AI 對話（預估）、PixelLab（實付）、合計（預估＋實付）。
  * @param {NonNullable<ReturnType<typeof buildMaking>['cost']>} cost
  * @returns {{ kind: 'estimate' | 'actual' | 'total', labelKey: string, usd: number | null, calls: number | null, checked?: string | null }[]}
+ * @internal test
  */
 export function costLines(cost) {
   if (!cost.art) return [{ kind: 'total', labelKey: 'making.field.costAllAgents', usd: cost.all, calls: null }];
@@ -561,14 +578,16 @@ const RENDER = /** @type {Record<string, (ctx: any, data: ReturnType<typeof buil
   numbers: screenNumbers, versions: screenVersions, models: screenModels,
 });
 
-/** 面板開著時的狀態。 @type {{ index: number, go: (delta: number) => void } | null} */
-let panel = null;
+/** @type {number | null} */
+let pageIndex = null;
 /** 面板開著時掛在 window 的鍵盤監聽（拆掉用 stopKeys(keyboard)）。 @type {{ keys: ((event: KeyboardEvent) => void) | null }} */
 const keyboard = { keys: null };
 
-/** 給小房間的 snapshot 與自動化測試：面板沒開是 null。 */
+/** 面板沒開是 null。
+ * @internal test
+ */
 export function makingPanelState() {
-  return panel ? { open: true, screen: SCREENS[panel.index], index: panel.index } : null;
+  return pageIndex === null ? null : { open: true, screen: SCREENS[pageIndex], index: pageIndex };
 }
 
 /**
@@ -581,105 +600,15 @@ export function openMakingPanel(ctx, opts = {}) {
   const making = ctx.content?.making;
   if (!making || !ctx.sheet) return false;
   const data = buildMaking(making, ctx.content?.devroom?.making);
-  const last = SCREENS.length - 1;
-  let index = Math.max(0, Math.min(last, Math.floor(opts.start ?? 0)));
-
-  const wrap = el('div', 'dm');
-  if (ctx.reduced?.()) wrap.classList.add('is-still');
-  const head = el('h3', 'dm-title');
-  const page = el('div', 'dm-page');
-  const nav = el('nav', 'dm-nav');
-  nav.setAttribute('aria-label', t('making.panel.nav.label'));
-  const prev = el('button', 'plain-btn dm-prev', t('making.panel.nav.prev'));
-  const next = el('button', 'px-btn dm-next');
-  prev.type = 'button';
-  next.type = 'button';
-  const where = el('div', 'dm-where');
-  const dots = el('span', 'dm-dots');
-  dots.setAttribute('aria-hidden', 'true');
-  for (const id of SCREENS) {
-    const dot = el('i');
-    dot.dataset.screen = id;
-    dots.append(dot);
-  }
-  const count = el('span', 'dm-count');
-  count.setAttribute('aria-live', 'polite');
-  where.append(dots, count, el('span', 'dm-keys', t('making.panel.nav.keys')));
-  const stamp = el('span', 'dm-updated', data.updated ? t('making.updated', { date: data.updated }) : '');
-  nav.append(prev, where, next, stamp);
-  wrap.append(head, page, nav);
-
-  const render = () => {
-    const id = SCREENS[index];
-    wrap.dataset.screen = id;
-    head.textContent = t(`making.panel.screen.${id}`);
-    page.replaceChildren(...RENDER[id](ctx, data));
-    prev.disabled = index === 0;
-    next.textContent = t(index === last ? 'making.panel.nav.done' : 'making.panel.nav.next');
-    ctx.sheet.setBodyExit?.(index === last); // 最後一頁的「完成」就是出口，右上 ✕ 讓位
-    count.textContent = t('making.panel.nav.pageOf', { n: index + 1, total: SCREENS.length });
-    [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
-    const scroller = wrap.closest('#sheet-body');
-    if (scroller) scroller.scrollTop = 0;
-    if (panel) panel.index = index;
-  };
-  const go = (/** @type {number} */ delta) => {
-    const to = Math.max(0, Math.min(last, index + delta));
-    if (to === index) return;
-    index = to;
-    render();
-  };
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => {
-    if (index === last) ctx.sheet.dismiss();
-    else go(1);
+  openSlidePanel(ctx, {
+    kind: PANEL_ID, className: 'dm', pageKey: 'screen', prefix: 'making.panel', titleKey: 'making.title',
+    pages: SCREENS, start: Math.floor(opts.start ?? 0), keyboard,
+    still: ctx.reduced?.(),
+    footer: el('span', 'dm-updated', data.updated ? t('making.updated', { date: data.updated }) : ''),
+    renderPage: (id) => RENDER[id](ctx, data),
+    onPage(_id, index) { pageIndex = index; },
+    onDetached() { pageIndex = null; },
+    onClose: opts.onClose,
   });
-
-  // 觸控：左右滑翻頁（直的捲動不算）
-  /** @type {{ x: number, y: number } | null} */
-  let touch = null;
-  wrap.addEventListener('touchstart', (event) => {
-    const p = event.touches.length === 1 ? event.touches[0] : null;
-    touch = p ? { x: p.clientX, y: p.clientY } : null;
-  }, { passive: true });
-  wrap.addEventListener('touchend', (event) => {
-    const p = event.changedTouches[0];
-    if (!touch || !p) return;
-    const dx = p.clientX - touch.x;
-    const dy = p.clientY - touch.y;
-    touch = null;
-    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
-  }, { passive: true });
-
-  const closed = () => {
-    stopKeys(keyboard);
-    panel = null;
-    opts.onClose?.();
-  };
-  ctx.sheet.showPanel({ kind: PANEL_ID, title: t('making.title'), nodes: [wrap], className: 'dm-body', onClose: closed });
-  panel = { index, go };
-  render();
-  next.focus();
-
-  // 鍵盤：←→（或 A／D、PageUp／PageDown、Home／End）翻頁；Esc 平常由核心（input.js）關面板，
-  // 遊戲迴圈還沒跑時（例如直接呼叫）核心不處理，這裡補上
-  stopKeys(keyboard);
-  keyboard.keys = (event) => {
-    if (ctx.sheet.kind !== PANEL_ID) {
-      stopKeys(keyboard);
-      panel = null;
-      return;
-    }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.code === 'Escape') {
-      if (!ctx.running) ctx.sheet.dismiss();
-      return;
-    }
-    const delta = { ArrowRight: 1, KeyD: 1, PageDown: 1, ArrowLeft: -1, KeyA: -1, PageUp: -1, Home: -SCREENS.length, End: SCREENS.length }[event.code];
-    if (!delta) return;
-    event.preventDefault();
-    go(delta);
-  };
-  addEventListener('keydown', keyboard.keys);
   return true;
 }

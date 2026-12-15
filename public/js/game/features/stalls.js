@@ -7,14 +7,15 @@
 //                扭蛋（8 種，「卡住了」那句不在 toy.win 裡）、抽籤（10 種，品項沒有 sprite，只出提示）也改用獎池
 //   toy.hat      頭上頂一個東西 HOLD_MS（販賣機的罐子 hat-can），跟 features/eggs.js 的罐子一樣
 //   toy.anim     物件自己播一次動畫（大廳補給箱的 chest-peek）
-//   toy.collect  收集抽到的是第幾句，存在 ext.stalls.collected，全部抽過提示一次（扭蛋、抽籤改用獎池之後場景裡沒有用到；舊存檔的扭蛋、抽籤由 prizes.js 的 savedPrizes 換算）
 // 規則是純函式（下面 export 的），掛鉤只做接線。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { cleanPrizes, drawPrize, poolItems, prizeToast, recordPrize, savedPrizes } from '../prizes.js';
+import { cleanPrizes, drawPrize, poolItems, prizeToast, recordPrize } from '../prizes.js';
 
 const DATA_ID = 'stalls';
-/** 拿到的東西舉多久（原版 toys.hatMs）。 */
+/** 拿到的東西舉多久（原版 toys.hatMs）。
+ * @internal test
+ */
 export const HOLD_MS = 60000;
 /** 東西從攤位飛到頭上要多久（沒有 motion.jumpMs 時用）。 */
 const FLY_MS = 420;
@@ -23,7 +24,8 @@ const FLY_MS = 420;
  * 這次玩出來的結果：要給什麼、要播什麼。
  * @param {SceneObject} obj 場景物件（有 toy）
  * @param {number} index 這次說的是第幾句
- * @returns {{ item: string | null, prize: string | null, hat: string | null, anim: string | null, collect: string | null }}
+ * @returns {{ item: string | null, prize: string | null, hat: string | null, anim: string | null }}
+ * @internal test
  */
 export function toyOutcome(obj, index) {
   const toy = obj?.toy && typeof obj.toy === 'object' ? obj.toy : {};
@@ -33,35 +35,23 @@ export function toyOutcome(obj, index) {
     prize: typeof toy.prize === 'string' && won ? toy.prize : null,
     hat: typeof toy.hat === 'string' ? toy.hat : null,
     anim: typeof toy.anim === 'string' ? toy.anim : null,
-    collect: typeof toy.collect === 'string' ? toy.collect : null,
   };
 }
 
-/** 這個物件歸不歸這個模組管（有任何一個多出來的欄位）。 @param {SceneObject} obj */
+/** 這個物件歸不歸這個模組管（有任何一個多出來的欄位）。 @param {SceneObject} obj
+ * @internal test
+ */
 export function isStallToy(obj) {
   if (!obj?.toy || typeof obj.toy !== 'object' || obj.eggId || obj.door) return false;
   const toy = /** @type {Record<string, unknown>} */ (obj.toy);
-  return ['item', 'prize', 'hat', 'anim', 'collect'].some((key) => typeof toy[key] === 'string');
-}
-
-/**
- * 收集：把這次抽到的加進清單。
- * @param {number[]} list 已經抽過的
- * @param {number} index 這次的
- * @param {number} total 一共幾種
- * @returns {{ list: number[], fresh: boolean, complete: boolean }} complete＝這一次剛好收齊
- */
-export function collectLine(list, index, total) {
-  const have = Array.isArray(list) ? list.filter((n) => Number.isInteger(n) && n >= 0 && n < total) : [];
-  if (have.includes(index)) return { list: have, fresh: false, complete: false };
-  const next = [...have, index].sort((a, b) => a - b);
-  return { list: next, fresh: true, complete: next.length === total && total > 0 };
+  return ['item', 'prize', 'hat', 'anim'].some((key) => typeof toy[key] === 'string');
 }
 
 /**
  * 現在頭上舉著什麼（還沒飛到、過期都是 null）。
  * @param {{ sprite: string, from: number, until: number, sink: number, held: boolean } | null} hold
  * @param {number} now
+ * @internal test
  */
 export function heldNow(hold, now) {
   if (!hold || now < hold.from || now >= hold.until) return null;
@@ -71,6 +61,7 @@ export function heldNow(hold, now) {
 /**
  * 飛到頭上的路線：直線加一個拋物線，越飛越小。t 在 0..1 以外回傳 null。
  * @param {[number, number]} from @param {[number, number]} to @param {number} t @param {number} arc 拋物線最高多高
+ * @internal test
  */
 export function flyPoint(from, to, t, arc) {
   if (!(t >= 0 && t < 1)) return null;
@@ -81,7 +72,9 @@ export function flyPoint(from, to, t, arc) {
   };
 }
 
-/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組）。壞掉的欄位用預設值。 @param {any} data */
+/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組）。壞掉的欄位用預設值。 @param {any} data
+ * @internal test
+ */
 export function loadStalls(data) {
   /** @type {Record<string, number[]>} */
   const collected = {};
@@ -92,7 +85,9 @@ export function loadStalls(data) {
   return { collected, prizes: cleanPrizes(data?.prizes) };
 }
 
-/** 要寫進存檔的 ext.stalls（沒拿過獎品就不寫 prizes，舊存檔的樣子不變）。 @param {{ collected: Record<string, number[]>, prizes: Record<string, string[]> }} state */
+/** 要寫進存檔的 ext.stalls（沒拿過獎品就不寫 prizes，舊存檔的樣子不變）。 @param {{ collected: Record<string, number[]>, prizes: Record<string, string[]> }} state
+ * @internal test
+ */
 export function stallsData(state) {
   return Object.keys(state.prizes).length ? { collected: state.collected, prizes: state.prizes } : { collected: state.collected };
 }
@@ -111,7 +106,9 @@ const st = {
   last: null,
 };
 
-/** 測試用：換掉抽獎品的亂數（不給就換回 Math.random）。 @param {() => number} [fn] */
+/** 測試用：換掉抽獎品的亂數（不給就換回 Math.random）。 @param {() => number} [fn]
+ * @internal test
+ */
 export function setPrizeRandom(fn) {
   st.random = typeof fn === 'function' ? fn : Math.random;
 }
@@ -160,16 +157,6 @@ function headOf(ctx) {
   return /** @type {[number, number]} */ ([x, y - 34 * (ctx.content?.world?.spriteScale ?? 1)]);
 }
 
-/** @param {Ctx} ctx @param {SceneObject} obj @param {string} key @param {number} index */
-function recordToyCollection(ctx, obj, key, index) {
-  const result = collectLine(st.state.collected[key] ?? [], index, /** @type {string[]} */ (obj.lines).length);
-  if (result.fresh) {
-    st.state.collected = { ...st.state.collected, [key]: result.list };
-    saveStalls(ctx);
-  }
-  if (result.complete) ctx.showToast?.(ctx.t(`stalls.${key}.all`));
-}
-
 /** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {NonNullable<Ctx['sprites']>} sprites
  * @param {{ s: number, wx: (x: number) => number, wy: (y: number) => number }} projection */
 function drawCrateLid(ctx, g, view, sprites, { s, wx, wy }) {
@@ -190,9 +177,7 @@ export default defineFeature({
 
   /** @param {Ctx} ctx */
   onStart(ctx) {
-    const raw = ctx.featureData(DATA_ID);
-    st.state = loadStalls(raw);
-    st.state.prizes = savedPrizes(ctx.content, raw); // 舊存檔的扭蛋、抽籤（toy.collect）算成拿過
+    st.state = loadStalls(ctx.featureData(DATA_ID));
     st.hold = null;
     st.fly = null;
     st.anim = null;
@@ -222,7 +207,6 @@ export default defineFeature({
     }
     if (out.hat) st.hold = { sprite: out.hat, from: now, until: now + HOLD_MS, sink: 2, held: false };
     if (out.anim) st.anim = { sprite: out.anim, x: obj.x, y: obj.y, at: now };
-    if (out.collect) recordToyCollection(ctx, obj, out.collect, played.index);
     return true;
   },
 

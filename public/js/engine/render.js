@@ -16,7 +16,7 @@ import { clampSpan, overlayInsets, rectsOverlap } from './render-layout.js';
 import { layoutHeadTags, LABEL_OFFSET_Y, paintHeadTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 
 // 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
-export { CHEST_LOOK, lookOf, scanning } from './render-replay.js';
+export { CHEST_LOOK, lookOf } from './render-replay.js';
 // 字牌與版面拆到 render-tags.js、render-layout.js；原本從 render.js 匯入的名字照舊可以從這裡匯入
 export { drawChip, ensurePixelFont, LABEL_OFFSET_Y, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 export {

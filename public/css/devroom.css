@@ -42,7 +42,7 @@
   content: "◀◀"; position: absolute; top: 6px; left: 6px; padding: 2px 6px;
   background: var(--gold); color: var(--ink); font-size: 12px;
 }
-.dr-textpage { padding: 18px 16px; color: var(--paper); font-size: 16px; line-height: 1.7; background: #e8dcc0; color: #3b2a1a; min-height: 8em; white-space: pre-line; }
+.dr-textpage { padding: 18px 16px; font-size: 16px; line-height: 1.7; background: #e8dcc0; color: #3b2a1a; min-height: 8em; white-space: pre-line; }
 .dr-textpage[hidden], .dr-img[hidden] { display: none; }
 
 .dr-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
@@ -83,9 +83,7 @@
 
 /* ── 木箱：落選卡 ── */
 .dr .dr-peek { color: var(--lime); font-size: 14px; }
-.dr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .dr-reject { padding: 10px 12px; background: var(--slate); box-shadow: inset 4px 0 0 var(--steel); display: grid; gap: 6px; align-content: start; }
-.dr-reject.is-peek { box-shadow: inset 4px 0 0 var(--lime), 0 0 0 2px var(--lime); }
 .dr-reject-pics { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: var(--ink); padding: 6px; }
 .dr-reject-img { max-width: 100%; height: auto; image-rendering: pixelated; }
 .dr-reject-img.is-tiny { width: 64px; height: 64px; }
@@ -160,7 +158,6 @@
   .sheet-panel:has(.dr) #sheet-body { flex: 1; }
   .dr-figure { margin-inline: -4px; }
   .dr-critters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .dr-cards { grid-template-columns: minmax(0, 1fr); }
   .dr-codex { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 360px) {

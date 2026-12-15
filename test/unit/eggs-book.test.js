@@ -6,10 +6,10 @@ import { lookup } from '../../public/js/engine/i18n.js';
 import { inspectKey } from '../../public/js/game/save.js';
 import eggs, { rewardNodes } from '../../public/js/game/features/eggs.js';
 import { bookCount, bookGroups, dragonOnlyIds, eggList, sceneEggObjects } from '../../public/js/game/eggs.js';
-import { bookPageIds } from '../../public/js/game/features/egg-book.js';
+import { openBook } from '../../public/js/game/features/egg-book.js';
 import {
   collectedAll, collectionProgress, collectionSection, collectionSummary, collectionTotal, collectionUnlocks, COLLECT_ALL,
-  cratePool, mergePrizeRows, PRIZES, registerAll, renderPrizes, toyCollections,
+  cratePool, mergePrizeRows, PRIZES, registerAll, renderPrizes,
 } from '../../public/js/game/features/collection.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
 import { prizePools } from '../../public/js/game/prizes.js';
@@ -75,13 +75,12 @@ function fullSave() {
     else if (e.flag) inspected.push(e.flag);
     else found.push(e.id);
   }
-  const collected = Object.fromEntries(toyCollections(content).map((c) => [c.key, Array.from({ length: c.total }, (_, i) => i)]));
   return {
     inspected,
     cards: content.flow.flatMap((e) => e.cards),
     ext: {
       eggs: { found },
-      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) },
+      stalls: { prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) },
       event1208: { seen: [...PAGES] },
       devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) },
     },
@@ -215,7 +214,11 @@ describe('背包＝證據卡、圖鑑＝所有收集、成就面板一行', () =
 
   it('圖鑑的分頁：彩蛋、道具、祭典獎品', () => {
     registerAll();
-    expect(bookPageIds()).toEqual(['book', 'items', PRIZES]);
+    const { ctx, panels } = fakeCtx();
+    eggs.onStart(ctx);
+    openBook(ctx);
+    const tabs = panels[0].nodes.find((node) => node.attrs.role === 'tablist');
+    expect(tabs.children.map((tab) => tab.dataset.page)).toEqual(['book', 'items', PRIZES]);
   });
 
   it('祭典獎品合成一行：扭蛋、撈金魚、射擊攤、抽籤；合計不變', () => {

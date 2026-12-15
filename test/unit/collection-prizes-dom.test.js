@@ -49,20 +49,20 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：公網大廳"
           <ul className="prize-grid">
             <li className="prize-cell is-found" data-prize="padlock">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/gacha-padlock.png">
                   <strong>
                     "鎖頭吊飾"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "附贈強密碼一組，長到吊飾上刻不下。"
             <li className="prize-cell is-found" data-prize="oldcert">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/gacha-oldcert.png">
                   <strong>
                     "過期的憑證"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "去年就過期了……瀏覽器已經在尖叫。"
             <li className="prize-cell" data-prize="mfa">
               <img alt="" src="/sprites/gacha-mfa.png">
@@ -137,12 +137,12 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：祭典廣場"
           <ul className="prize-grid">
             <li className="prize-cell is-found" data-prize="dragon">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/prize-dragon.png">
                   <strong>
                     "小龍娃娃"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "大獎！老闆依依不捨地遞過來。"
             <li className="prize-cell is-found" data-prize="cat">
               <img alt="" src="/sprites/prize-cat.png">
@@ -171,11 +171,11 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：祭典廣場"
           <ul className="prize-grid">
             <li className="prize-cell is-found no-art" data-prize="daikichi">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <strong>
                     "大吉"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "今天不會點到釣魚信。"
             <li className="prize-cell no-art" data-prize="kichi">
               <strong>
@@ -219,20 +219,20 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：公網大廳"
           <ul className="prize-grid">
             <li className="prize-cell is-found" data-prize="padlock">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/gacha-padlock.png">
                   <strong>
                     "鎖頭吊飾"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "附贈強密碼一組，長到吊飾上刻不下。"
             <li className="prize-cell is-found" data-prize="oldcert">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/gacha-oldcert.png">
                   <strong>
                     "過期的憑證"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "去年就過期了……瀏覽器已經在尖叫。"
             <li className="prize-cell" data-prize="mfa">
               <img alt="" src="/sprites/gacha-mfa.png">
@@ -307,12 +307,12 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：祭典廣場"
           <ul className="prize-grid">
             <li className="prize-cell is-found" data-prize="dragon">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <img alt="" src="/sprites/prize-dragon.png">
                   <strong>
                     "小龍娃娃"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "大獎！老闆依依不捨地遞過來。"
             <li className="prize-cell is-found" data-prize="cat">
               <img alt="" src="/sprites/prize-cat.png">
@@ -341,11 +341,11 @@ describe('圖鑑的祭典獎品頁', () => {
             "地點：祭典廣場"
           <ul className="prize-grid">
             <li className="prize-cell is-found no-art" data-prize="daikichi">
-              <details className="prize-detail">
+              <details className="book-detail">
                 <summary>
                   <strong>
                     "大吉"
-                <span className="prize-quip">
+                <span className="book-detail-text">
                   "今天不會點到釣魚信。"
             <li className="prize-cell no-art" data-prize="kichi">
               <strong>

@@ -1,6 +1,6 @@
 // 程式分 engine／game／ui 三層，import 的方向有規定。
 // - engine/  畫面、輸入、尋路、世界、音訊、幾何、縮放、字典（不知道這是什麼遊戲）：只能 import engine/
-// - game/    規則、進度、存檔、內容載入、功能模組（game/features/）：可以 import engine/、game/；不 import ui/
+// - game/    規則、進度、存檔、內容載入、功能模組（game/features/）：可以 import engine/、game/；功能模組可以共用 ui/panel-controls.js
 // - ui/      面板、對話框、清單、HUD、標題畫面：可以 import engine/、game/、ui/；不 import game/features/
 // - public/js 根目錄只有 main.js（開機）與 game.js（組裝）：它們把三層接起來，不被三層 import
 // - game/features/ 只被 main.js（載入 features/index.js）與自己人 import
@@ -39,8 +39,8 @@ const edges = files.flatMap((file) => specifiers(readFileSync(resolve(JS, file),
   .map((spec) => ({ from: file, to: relative(JS, resolve(JS, file, '..', spec)).split(sep).join('/') }))
   .filter((e) => !e.to.startsWith('..'))); // 指到 public/js 外面的（types/ 的型別定義）不算
 
-/** 找出違規的 import，格式 `來源 → 目標`。 @param {(from: string, to: string) => boolean} bad */
-const violations = (bad) => edges.filter((e) => bad(layerOf(e.from), layerOf(e.to))).map((e) => `${e.from} → ${e.to}`);
+/** 找出違規的 import，格式 `來源 → 目標`。 @param {(from: string, to: string, path: string) => boolean} bad */
+const violations = (bad) => edges.filter((e) => bad(layerOf(e.from), layerOf(e.to), e.to)).map((e) => `${e.from} → ${e.to}`);
 
 describe('三層 import 的方向', () => {
   it('抓得到 import，每個檔都在某一層，根目錄只有 main.js 與 game.js', () => {
@@ -59,8 +59,11 @@ describe('三層 import 的方向', () => {
     expect(violations((from, to) => from === 'engine' && to !== 'engine')).toEqual([]);
   });
 
-  it('game（含 game/features/）不 import ui，也不 import 根目錄的 main.js、game.js', () => {
-    expect(violations((from, to) => (from === 'game' || from === 'features') && (to === 'ui' || to === 'root'))).toEqual([]);
+  it('game 與功能模組只共用指定的面板元件，不 import 根目錄', () => {
+    expect(violations((from, to, path) => {
+      if (from === 'features' && path === 'ui/panel-controls.js') return false;
+      return (from === 'game' || from === 'features') && (to === 'ui' || to === 'root');
+    })).toEqual([]);
   });
 
   it('game 的規則檔不 import 功能模組（game/features/）', () => {

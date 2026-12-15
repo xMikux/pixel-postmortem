@@ -569,3 +569,80 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
 .dr-about-btn[hidden] { display: none; }
 /* 謝幕前的「???」看得出按不了 */
 .dr-about-btn:disabled { color: var(--steel); background: var(--ink); cursor: default; letter-spacing: 4px; }
+
+/* 分頁展示面板 */
+:is(.ev1208, .dm) {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-height: var(--slide-height);
+  min-width: 0;
+}
+.slide-title { margin: 0; color: var(--paper); font-size: 18px; font-weight: normal; line-height: 1.3; }
+.slide-page { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.slide-page p { margin: 0; }
+
+/* ── 翻頁列：黏在面板底部 ── */
+.slide-nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--slide-nav-row-gap, 10px) 10px;
+  padding: 8px 2px 2px;
+  background: var(--ink);
+  box-shadow: 0 -2px 0 var(--slate);
+}
+.slide-nav .px-btn { min-height: 44px; min-width: 96px; padding: 0 16px; font-size: 17px; margin-bottom: 4px; }
+.slide-nav .plain-btn { min-width: 84px; }
+.slide-nav .plain-btn:disabled { color: var(--steel); background: var(--ink); }
+.slide-where { display: grid; justify-items: center; gap: 4px; color: var(--mist); font-size: 13px; min-width: 0; }
+.slide-dots { display: flex; gap: 5px; }
+.slide-dots i { width: 10px; height: 10px; background: var(--slate); box-shadow: inset 0 0 0 2px var(--steel); }
+.slide-dots i.is-on { background: var(--gold); box-shadow: none; }
+.slide-count { color: var(--paper); }
+.slide-keys { font-size: 12px; }
+@media (hover: none), (max-width: 560px) {
+  .slide-keys { display: none; } /* 觸控裝置沒有鍵盤提示；滑動與按鈕就夠了 */
+}
+
+@media (max-width: 560px) {
+  .slide-nav .px-btn { min-width: 84px; padding: 0 12px; }
+  .slide-nav .plain-btn { min-width: 76px; padding: 0 10px; }
+}
+@media (max-height: 480px) {
+  :is(.ev1208, .dm) { gap: 6px; }
+  .slide-nav { padding-top: 4px; }
+  .slide-nav .px-btn, .slide-nav .plain-btn { min-height: 40px; }
+  .slide-where { display: flex; justify-content: center; align-items: center; gap: 10px; }
+}
+
+/* 像素完美開關 */
+.fx-btn.display-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  gap: 12px;
+  padding-inline: 12px;
+}
+
+/* 圖鑑共用的摺疊格 */
+:is(.egg-group, .prize-group) { display: grid; gap: 6px; }
+:is(.egg-group, .prize-group) .map-chapter { margin: 6px 0 0; }
+:is(.egg-grid, .prize-grid) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--book-cell-width), 1fr));
+  gap: 6px;
+}
+.egg-grid { --book-cell-width: 150px; }
+.prize-grid { --book-cell-width: 104px; }
+.book-detail > summary { cursor: pointer; list-style: none; }
+.book-detail > summary::-webkit-details-marker { display: none; }
+.book-detail > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gold); }
+.book-detail-text { display: block; margin-top: 4px; color: var(--paper); font-size: 12px; line-height: 1.5; }
+:is(.egg-cell.is-found, .prize-cell):has(.book-detail[open]) { grid-column: 1 / -1; background: var(--navy); }

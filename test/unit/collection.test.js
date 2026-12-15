@@ -6,7 +6,7 @@ import {
 } from '../../public/js/game/features/achievements.js';
 import collection, {
   collectedAll, collectionProgress, collectionTotal, collectionUnlocks, cratePool, devoteeDone, devoteeSteps, DEVOTEE_STEPS,
-  orderRooms, registerAll, toyCollections, WHERE,
+  orderRooms, registerAll, WHERE,
 } from '../../public/js/game/features/collection.js';
 import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
@@ -29,13 +29,12 @@ function fullSave() {
     else if (e.flag) inspected.push(e.flag);
     else found.push(e.id);
   }
-  const collected = Object.fromEntries(toyCollections(content).map((c) => [c.key, Array.from({ length: c.total }, (_, i) => i)]));
   return {
     inspected,
     cards: content.flow.flatMap((e) => e.cards),
     ext: {
       eggs: { found },
-      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
+      stalls: { prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
       event1208: { seen: [...PAGES] },
       devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) },
     },

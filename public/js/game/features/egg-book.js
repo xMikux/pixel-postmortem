@@ -5,6 +5,7 @@
 // - 道具頁：通用與場景限定兩組，點一下舉起來／收起來（存進 ext.eggs.hat）。
 // 規則在 ../eggs.js，這一局的狀態在 egg-state.js；發現彩蛋的流程在 eggs.js。
 /** @import { Ctx } from '../../../../types/ctx' */
+import { bookCellContent } from '../../ui/panel-controls.js';
 import { el } from '../../engine/dom.js';
 import { roomUnlocked } from '../progress.js';
 import { bareTitle, bookCount, bookGroups, eggCounts, eggsOf, itemMissing, toggleHat, wornItem } from '../eggs.js';
@@ -18,19 +19,10 @@ export function spriteUrl(ctx, sprite) {
 /** 一格彩蛋：找到的可以點開看內文（原本面板上的說明）；沒找到的只有 ？？？。 @param {Ctx} ctx @param {any} entry */
 function eggCell(ctx, entry) {
   const { t } = ctx;
-  if (!entry.found) {
-    const li = el('li', 'egg-cell');
-    li.dataset.egg = entry.id;
-    li.append(el('strong', undefined, t('eggs.unknown')));
-    return li;
-  }
-  const li = el('li', 'egg-cell is-found');
+  const li = el('li', entry.found ? 'egg-cell is-found' : 'egg-cell');
   li.dataset.egg = entry.id;
-  const box = el('details', 'egg-detail');
-  const summary = el('summary');
-  summary.append(el('strong', undefined, bareTitle(t(entry.title))));
-  box.append(summary, el('span', 'egg-body', t(entry.body)));
-  li.append(box);
+  const name = entry.found ? bareTitle(t(entry.title)) : t('eggs.unknown');
+  li.append(...bookCellContent(name, entry.found ? t(entry.body) : null));
   return li;
 }
 
@@ -163,11 +155,6 @@ export function registerBookPage(page) {
 /** 圖鑑最上面（分頁列之上）多一塊，例如收集進度。opts.open：一打開就展開。 @param {(ctx: any, opts: { open: boolean }) => Node | null | undefined} fn */
 export function registerBookHeader(fn) {
   if (typeof fn === 'function' && !headers.includes(fn)) headers.push(fn);
-}
-
-/** 圖鑑全部的分頁 id（照順序）。 */
-export function bookPageIds() {
-  return ['book', 'items', ...extraPages.map((p) => p.id)];
 }
 
 /**

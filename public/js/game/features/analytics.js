@@ -2,7 +2,7 @@
 /** @import { Content, Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { DRAGON_KIND, KINDS, playerKind, roomSolved } from '../progress.js';
-import { el } from '../../engine/dom.js';
+import { saveDisabledSwitch, switchSection } from '../../ui/panel-controls.js';
 import { KEY_DIRS } from '../../engine/input.js';
 import { unlockedOf } from './achievements.js';
 import { foundIds, loadState } from '../eggs.js';
@@ -17,7 +17,9 @@ const ID = 'analytics';
 /** @type {WeakSet<Ctx>} */
 const optedOut = new WeakSet();
 
-/** @param {Pick<Location, 'hostname' | 'protocol' | 'search'>} location @param {boolean} webdriver @param {boolean} [enabled] */
+/** @param {Pick<Location, 'hostname' | 'protocol' | 'search'>} location @param {boolean} webdriver @param {boolean} [enabled]
+ * @internal test
+ */
 export function trackingAllowed(location, webdriver, enabled = true) {
   const { hostname, protocol, search } = location;
   if (!enabled || webdriver || (protocol !== 'https:' && protocol !== 'http:')) return false;
@@ -28,37 +30,22 @@ export function trackingAllowed(location, webdriver, enabled = true) {
 
 /** @param {Ctx} ctx */
 function savePreference(ctx) {
-  const disabled = optedOut.has(ctx);
-  if ((ctx.featureData(ID)?.enabled === false) !== disabled) {
-    ctx.setFeatureData(ID, disabled ? { enabled: false } : undefined);
-  }
+  saveDisabledSwitch(ctx, ID, optedOut.has(ctx));
 }
 
 /** @param {Ctx} ctx */
 function settingsSection(ctx) {
-  const section = el('section', 'menu-section');
-  const heading = el('p', 'menu-heading', ctx.t('analytics.label'));
-  const button = el('button', 'fx-btn');
-  button.type = 'button';
-  button.setAttribute('role', 'switch');
-  button.setAttribute('aria-label', ctx.t('analytics.label'));
-  button.setAttribute('aria-describedby', 'analytics-note');
-  const note = el('p', 'menu-note', ctx.t('analytics.note'));
-  note.id = 'analytics-note';
-  function render() {
-    const on = !optedOut.has(ctx);
-    button.setAttribute('aria-checked', String(on));
-    button.textContent = ctx.t(on ? 'display.on' : 'display.off');
-  }
-  button.addEventListener('click', () => {
-    if (optedOut.has(ctx)) optedOut.delete(ctx);
-    else optedOut.add(ctx);
-    savePreference(ctx);
-    render();
+  return switchSection(ctx, {
+    label: 'analytics.label',
+    enabled: () => !optedOut.has(ctx),
+    setEnabled(on) {
+      if (on) optedOut.delete(ctx);
+      else optedOut.add(ctx);
+      savePreference(ctx);
+    },
+    note: () => ctx.t('analytics.note'),
+    noteId: 'analytics-note',
   });
-  section.append(heading, button, note);
-  render();
-  return section;
 }
 
 /** @param {Content} content */

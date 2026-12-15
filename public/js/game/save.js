@@ -7,11 +7,16 @@ import { clampToWalk } from '../engine/world.js';
 import { isObject } from '../engine/util.js';
 import { cleanName, DEFAULT_KIND, isKind } from './progress.js';
 
+/** @internal test */
 export const SAVE_KEY = 'pixel-postmortem-save';
-/** 現在的存檔版本（存在存檔的 `v` 欄位）。改存檔格式時加一，並在 MIGRATIONS 最後面加一個轉換步驟。 */
+/** 現在的存檔版本（存在存檔的 `v` 欄位）。改存檔格式時加一，並在 MIGRATIONS 最後面加一個轉換步驟。
+ * @internal test
+ */
 export const SAVE_VERSION = 4;
 
-/** 每個功能模組在 ext 裡最多存多少字（JSON）。 */
+/** 每個功能模組在 ext 裡最多存多少字（JSON）。
+ * @internal test
+ */
 export const EXT_MAX_CHARS = 4000;
 const EXT_ID = /^[a-z][a-z0-9-]{0,31}$/;
 
@@ -144,6 +149,7 @@ function v3to4(data) {
  * 再在 `test/fixtures/saves/` 放一份新版本的範例存檔（`test/unit/save-migrate.test.js` 會檢查每一版都有範例）。
  * 每一步拿到的是 JSON.parse 出來、還沒檢查過的物件，欄位可能缺、可能是壞的；只轉自己知道的，其他照原樣傳下去。
  * @type {readonly ((data: Record<string, any>, content: any) => Record<string, any>)[]}
+ * @internal test
  */
 export const MIGRATIONS = Object.freeze([v1to2, v2to3, v3to4]);
 
@@ -152,6 +158,7 @@ export const MIGRATIONS = Object.freeze([v1to2, v2to3, v3to4]);
  * 回傳 `{ data }`（已經是最新版）、`{ newer: true }`（比這個程式新的版本：讀不懂，也不要蓋掉），或 null（不是存檔、版本號壞掉）。
  * @param {unknown} data @param {{ prizes?: Record<string, any> }} content
  * @returns {{ data: Record<string, any>, newer?: undefined } | { data?: undefined, newer: true } | null}
+ * @internal test
  */
 export function migrateSave(data, content) {
   if (!isObject(data)) return null;
@@ -195,6 +202,7 @@ export function warnSaveOnce(kind, error) {
  * @param {{ scenes: Record<string, any>, cards?: Record<string, any>, prizes?: Record<string, any> }} content
  * @param {string} [fallbackLang] 存檔缺少有效語言時使用。
  * @returns {{ save: SaveData | null, newer: boolean }}
+ * @internal test
  */
 export function decodeSave(raw, content, fallbackLang = DEFAULT_LANG) {
   if (typeof raw !== 'string' || raw === '') return { save: null, newer: false };
@@ -224,6 +232,7 @@ export function decodeSave(raw, content, fallbackLang = DEFAULT_LANG) {
  * @param {string | null | undefined} raw
  * @param {{ scenes: Record<string, any>, cards?: Record<string, any>, prizes?: Record<string, any> }} content
  * @returns {SaveData | null}
+ * @internal test
  */
 export function parseSave(raw, content) {
   return decodeSave(raw, content).save;
@@ -259,6 +268,7 @@ function cleanSave(data, content, fallbackLang) {
  * 整理 ext：只留 id 格式對、轉得成 JSON、不超過 EXT_MAX_CHARS 的；一個都不剩回傳 undefined。
  * @param {unknown} raw
  * @returns {Record<string, any> | undefined}
+ * @internal test
  */
 export function cleanExt(raw) {
   return fitExt(raw, undefined).ext;
@@ -283,7 +293,9 @@ function serializeWith(save, ext) {
   });
 }
 
-/** @param {SaveData} save @returns {string} */
+/** @param {SaveData} save @returns {string}
+ * @internal test
+ */
 export function serializeSave(save) {
   return serializeWith(save, cleanExt(save.ext));
 }
@@ -307,6 +319,7 @@ export function readSave(storage, content, fallbackLang) {
  * @param {Storage | null | undefined} storage
  * @param {{ scenes: Record<string, any> }} content
  * @returns {SaveData | null}
+ * @internal test
  */
 export function loadSave(storage, content) {
   return readSave(storage, content).save;
@@ -316,6 +329,7 @@ export function loadSave(storage, content) {
  * @param {Storage | null | undefined} storage
  * @param {SaveData} save
  * @returns {boolean} 有沒有寫成功
+ * @internal test
  */
 export function writeSave(storage, save) {
   try {
@@ -396,6 +410,7 @@ export function fitsExt(value) {
  * over 是這次存不下的模組 id（previous 也沒有時就只能省略）；有的話這次寫入算失敗，呼叫的一方可以重試。
  * @param {unknown} ext @param {Record<string, any> | undefined} previous
  * @returns {{ ext: Record<string, any> | undefined, over: string[] }}
+ * @internal test
  */
 export function fitExt(ext, previous) {
   /** @type {Record<string, any>} */

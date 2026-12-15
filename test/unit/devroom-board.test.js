@@ -8,7 +8,7 @@ import { stackFloatY, FLOAT_GAP } from '../../public/js/ui/hud.js';
 import { FLOAT_MS, FLOAT_RISE } from '../../public/js/engine/render.js';
 import { achievementCounts, customClue, progressOf, visibleAchievements } from '../../public/js/game/features/achievements.js';
 import {
-  collectedAll, collectionProgress, collectionTotal, cratePool, registerAll, toyCollections, visibleRows,
+  collectedAll, collectionProgress, collectionTotal, cratePool, registerAll, visibleRows,
 } from '../../public/js/game/features/collection.js';
 import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
@@ -49,13 +49,12 @@ function fullSave({ devroom = true } = {}) {
     else if (e.flag) inspected.push(e.flag);
     else found.push(e.id);
   }
-  const collected = Object.fromEntries(toyCollections(content).map((c) => [c.key, Array.from({ length: c.total }, (_, i) => i)]));
   return {
     inspected,
     cards: content.flow.flatMap((e) => e.cards),
     ext: {
       eggs: { found },
-      stalls: { collected, prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
+      stalls: { prizes: Object.fromEntries(prizePools(content).map((p) => [p.key, p.items.map((i) => i.id)])) }, // 攤位獎品
       event1208: { seen: [...PAGES] },
       ...(devroom ? { devroom: { crate: { order: cratePool(content), seen: cratePool(content) }, drawn: content.devroom.papers.map((p) => p.id) } } : {}),
     },
