@@ -22,7 +22,7 @@
     "test/e2e/routes/21-entry-focus.js",
     "test/e2e/routes/22-scan-hud.js",
     "test/unit/a11y-focus.test.js", "test/unit/source-link.test.js", "test/content/en-wording.test.js", "test/unit/travelmap-draw.test.js",
-    "test/e2e/routes/27-staged-assets.js", "test/e2e/routes/28-lazy-styles.js",
+    "test/e2e/routes/27-staged-assets.js", "test/e2e/routes/28-lazy-styles.js", "test/e2e/routes/29-lazy-devroom.js",
     "test/unit/stylesheets.test.js",
     "test/unit/float-colors.test.js", "test/unit/title-enter-error.test.js", "test/unit/travel-guard.test.js",
     "test/helpers/boot-content.js", "test/unit/js-chunks.test.js", "test/unit/lazy-content.test.js", "test/unit/lazy-features.test.js",

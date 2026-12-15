@@ -61,7 +61,7 @@ npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 | 攤位與獎品 | `stalls.test.js`、`prizes.test.js`、`gacha-omikuji.test.js`、`lobbyscan.test.js`、`doors.test.js` |
 | 祭典廣場與後段房間 | `plaza.test.js`、`festival.test.js`、`festival-plaza.test.js`（紀念碑與第一次謝幕）、`festival-light.test.js`（點燈的時間軸）、`festival-render.test.js`（名牌的顯示與繪製順序）、`festival-sfx.test.js`（點燈音效）、`festival-skip.test.js`（略過點燈動畫）、`festival-welcome.test.js`（點燈後的歡迎詞）、`event1208.test.js`、`plaza-layout.test.js`、`festival-state.test.js`、`causes.test.js`、`defense.test.js`、`sanctum.test.js`、`letter.test.js`（神域的信、謝幕與離場條件）、`rooms.test.js`、`plaza-wrench.test.js`（地上的扳手）、`afterword.test.js`（彩蛋全找齊後管理員換一句；彩蛋、成就、收集的總數） |
 | 開發者的小房間 | `devroom*.test.js`、`dr6.test.js`、`creature-draw-calls.test.js`（小龍與謊言、真相的畫布呼叫記錄）、`devroom-data.test.js`★、`lies.test.js`、`stats-board.test.js`（即時統計看板：回應驗證、定時讀取、限流冷卻、面板離開就停）、`stats-board-cooldown.test.js`（看板的限流冷卻與等待文案）、`stats-board-names.test.js`（看板事件的顯示名稱與文案） |
-| 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔）、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
+| 建置與其他 | `build.test.js`、`assets.test.js`（單張圖的雜湊網址、無損 WebP 逐像素相同）、`title-font.test.js`★（標題字與標題字型子集）、`game-font.test.js`★（分段字型沒有缺字）、`content-bundle.test.js`（發行版的內容合成檔、進場景前才載的那幾包）、`js-chunks.test.js`（程式分包後的檔名與入口）、`lazy-content.test.js`（開機時的內容跟完整的內容，房間以外算出來一樣）、`lazy-features.test.js`（主程式 import 不到晚載的模組、薄殼換成完整的模組）、`scene-chunks.test.js`（那一包的兩半、載不到與重試）、`game-lazy.test.js`（存檔停在那種場景時的開機）、`analytics-lazy.test.js`、`build-version.test.js`、`analytics.test.js`、`rn1.test.js`（遊戲名稱、第一次開的語言）、`title-entry.test.js`（開始／繼續只進一次）、`source-link.test.js`（「關於」與標題畫面的原始碼連結）、`console-note.test.js`（主控台的招呼與 `pixelRpg`） |
 
 ### 瀏覽器走查
 
@@ -75,6 +75,7 @@ npm run e2e -- --dist  # 先建置，再對 dist/ 跑
 - 路線放 `test/e2e/routes/NN-名稱.js`，用真的滑鼠與鍵盤玩，最後檢查存檔欄位與頁面有沒有錯誤。截圖預設放 `test/e2e/out/`（不進版本控制）。
 - Simple Analytics 的網域一律攔下，不連到外面；開發者房間的統計看板在正式網站以外不會自己連線（用示範資料），`stats-board` 路線注入讀取函式，再對看板的網址回 `test/fixtures/simple-analytics.json` 或失敗。
 - 每條路線都順便看「要用時才載的樣式表有沒有趕在畫面出現之前載好」（`harness.js` 的 `watchStyles`）：畫面上看得到的元素符合某張還沒載好的樣式表的規則，就當成頁面錯誤。新的面板用到晚載的樣式表卻沒有先等，路線會失敗。
+- 進場景前才載的程式與內容由 `lazy-devroom` 路線看：從大廳開始不下載小房間那一包、存檔停在小房間的冷啟動、那一包很慢（留在原地顯示載入中）、載不到（顯示載入失敗，再試一次就進得去）。它用的網址開發版與發行版不同，路線裡兩種都認。
 - 比較慢，所以不併進 `npm test`。
 
 ### 效能量測與截圖比對
@@ -93,7 +94,7 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 - `shots` 用假時鐘（Playwright 的 `clock`）與固定種子的 `Math.random`，同一份程式每次截出來逐像素相同。每個場景存每一張看得到的畫布的原始像素（`<場景>.<畫布>.png`）與整頁（`<場景>.page.png`）。比對不同時寫差異圖到 `<資料夾B>-diff/`；`--tolerance N` 容許每個通道差 N（預設 0）。
 - 畫布呼叫記錄的雜湊變了，就在改動前後各 `capture` 一次再 `compare`，附上「全部相同」的結果。
 - 幀時間會隨機器負載整體漂移（同一份程式隔一小時差到 18%），要比幀時間就在改動前後連著各跑一次；配置量、GC、rAF 與讀寫次數可以直接跟 `baseline.json` 比。
-- `node scripts/first-load.mjs` 量第一次開（沒有快取）到「開始」可以按之前下載了幾個請求、多少位元組，再量標題靜下來、按下去進到遊戲時的累計；預設先建置再量 `dist/`，`--dev` 量 `public/`，`--json <檔>` 存數字。改了開機要載的東西就前後各跑一次。
+- `node scripts/first-load.mjs` 量第一次開（沒有快取）到「開始」可以按之前下載了幾個請求、多少位元組，再量標題靜下來、按下去進到遊戲時的累計；預設先建置再量 `dist/`，`--dev` 量 `public/`，`--json <檔>` 存數字。量 `dist/` 時另外列出 `js/` 與 `bundle/` 每個檔多大、是第一次造訪就下載還是進場景前才載。改了開機要載的東西就前後各跑一次。
 - 兩個指令都只讀 `public/`，不改遊戲；特效等級寫死在存檔裡（不用自動），燈籠時間用網址的 `?now=` 或假時鐘。
 
 ## 檔案在哪裡
@@ -114,7 +115,7 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 | `public/assets/`、`public/fonts/` | 美術成品（合圖在 `assets/atlas/`，鍵登記在 `assets/manifest.json`）與字型 |
 | `public/audio/cc0/`、`public/audio/ccby/`、`public/audio/original/` | 可以散布的音樂與音效。`original/` 是用 `scripts/chiptune.mjs` 自己合成的；來源與授權在 `public/content/shared/credits.json`，`public/audio/CREDITS.md` 記轉檔做法 |
 | `types/` | 型別定義（不部署） |
-| `scripts/` | 建置（`build.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`）、效能量測與截圖比對（`perf.mjs`、`shots.mjs`，共用的在 `perf-lib/`）、第一次開要下載多少（`first-load.mjs`） |
+| `scripts/` | 建置（`build.mjs`、`js-chunks.mjs`、`build-version.mjs`）、字型（`game-font.sh`、`title-font.sh`、`font-chars.mjs`）、美術後製（`art-*.py`）、音檔（`audio-optimize.py`、`chiptune.mjs`）、分享圖（`og-image.mjs`）、效能量測與截圖比對（`perf.mjs`、`shots.mjs`，共用的在 `perf-lib/`）、第一次開要下載多少（`first-load.mjs`） |
 | `test/` | `unit/`、`content/`、`e2e/`、`helpers/`、`fixtures/`；`perf/` 放效能基準（`baseline.json`）與說明 |
 | `report/` | 書面報告的 Typst 原始檔。跟遊戲無關，遊戲與建置都不讀它。用 `typst compile report/pixel-postmortem-report.typ` 編譯，首次編譯需要連網下載套件，使用的是 macOS 內建字型 |
 
@@ -152,25 +153,37 @@ npm run shots -- compare /tmp/shots-before /tmp/shots-after   # 逐像素比對�
 | 按「開始」／「繼續」 | 等上面那些到齊（`game.ready`）與完整字型，才換到遊戲畫面 |
 | 到了一個場景、閒下來 | 主線下一間的圖與樣式表 |
 | 換場景（`game/travel.js` 的 `travel`） | 等目的地的圖與樣式表到齊才開始過場；等超過 0.4 秒顯示「載入中」，最多等 12 秒 |
+| 要進開發者的小房間 | 先等它的程式與內容（見下面「進場景前才載的程式與內容」），再等它的圖與樣式表。存檔停在小房間就在開機那一段等；看得到後台門、或主線下一間是它，閒下來時先載 |
 
 - **圖**（`engine/sprites.js`）：`openSprites` 只讀圖檔清單，`sprites.load(鍵)` 才下載那些鍵所在的合圖或單張圖；合圖的格子第一次用到才切。同步的讀法（`frame`、`imageUrl`…）都照舊，圖還沒到就當作沒有圖、順便在背景開始載。哪個場景要哪些圖由 `game/travel.js` 的 `spritePlan` 從內容檔算（只有一個場景提到的合圖、單張圖算那個場景的，其他的進遊戲就載），內容檔加了新圖不用另外登記。
 - **樣式表**（`engine/dom.js`）：`index.html` 裡寫成 `<link>` 的是一開始就要的；其他的寫成 `<meta name="stylesheet" content="/css/….css" data-when="…">`，標出它在層疊裡的位置與什麼時候要載好：`game`（進遊戲前）、`travel`（換場景前）、`scene:<場景 id>`（進那個場景前，可以寫好幾個）。`ensureStylesheet` 把 `<link>` 接在自己的標記後面，回傳的 Promise 載好才完成；`ensureStylesheets(時機)` 載標了那些時機的，都載好了回傳 `null`。
 - 新增一張樣式表：在 `index.html` 加一個標記（位置就是層疊順序）、寫上時機，不用改程式。面板跟著某個場景走，就標 `scene:<場景>`，換場景時會先等；在別的畫面也開得了的面板（例如標題上的「成就」）用 `whenStyled(時機, 顯示)`，樣式表到了才顯示。標題畫面就看得到的東西要放在一開始就載的那五張裡。
 - **載不到**：圖由 `sprites` 合成一則警告，那張先不畫，之後每 5 秒被用到時再試一次，下次進場景也會再試；樣式表在主控台說一次、拿掉壞掉的 `<link>`，下次要用時重新載。兩種都不擋遊戲，也不用重新整理。
-- 自動化要等東西載完：`pixelRpg.state.loading` 是 `true` 表示還有圖或樣式表在載（`shots`、`perf` 等它變 `false` 才讓假時鐘往前走）。
+- 自動化要等東西載完：`pixelRpg.state.loading` 是 `true` 表示還有圖、樣式表或進場景前才載的程式與內容在載（`shots`、`perf` 等它變 `false` 才讓假時鐘往前走）。
+
+### 進場景前才載的程式與內容
+
+開發者的小房間謝幕之後才進得去，它的程式與內容不放在第一次下載裡。做法分兩半，進場景前同時開始載、都到了才算好（`game/scene-chunks.js`），等的地方就是上面那個「進場景前等到齊」（`loadSceneAssets`），沒有另一條載入的路：
+
+- **內容**（`game/content-bundle.js` 的 `LAZY_CONTENT`）：列出那一包有哪些檔，以及每個檔在開機時留下哪些欄位——只留房間以外也會讀的（收集進度、匿名統計認得的 id、後台門、標題「關於」的捷徑、地圖上的房間名字）。開機時 `content.devroom` 與字典就只有這些；進房間前載完整的檔，`mergeLazyContent` 就地併進 `content` 與字典（`engine/i18n.js` 的 `extendDict`，字典與量字快取跟著失效）。場景檔 `scene.json` 整個留在開機那一份。發行版的核心合成檔在建置時裁好，完整的另外打成 `bundle/devroom-<雜湊>.json`；開發版讀的是原本的檔，開機時由 `coreFetcher` 裁成一樣的內容，所以兩邊開機後的狀態相同。
+- **程式**（`game/features/index.js` 的 `lazyFeatures`）：功能清單裡 `devroom` 的位置先放薄殼 `features/devroom/shell.js`，只做人不在房間也要做的事（「關於」的捷徑、開始遊戲時補發成就、小龍的換裝、`pixelRpg.state` 的 `devroom` 欄位）；`import('./devroom.js')` 載到之後用 `registry.replace` 換成完整的模組，位置與呼叫順序不變。
+- **什麼時候載**：換場景到小房間前（`travel`）；存檔停在小房間時進遊戲前（`game.ready`，標題閒置時就先載；「關於」的捷徑也走這條）；閒下來時，看得到通往它的門（`preloadDoorScenes`）或主線下一間是它。
+- **載不到**：原因在主控台說一次。換場景時留在原地、提示條顯示載入失敗，再走一次門會重載；開機時留在標題、顯示載入失敗，再按一次會重載。已經到的那一半不重載。發行版的內容合成檔載不到會先退回一個一個讀。
+- **要讓別的模組晚載**：它的掛鉤要嘛只在自己的場景跑（宣告 `scenes`），要嘛每個場景都要跑的那幾個放進薄殼、結果跟整個模組在的時候一樣；別的模組不能 import 它；它存在存檔裡的資料薄殼不能改。薄殼與留在主程式的檔不能 import 晚載的檔（`lazy-features.test.js` 會檢查），房間以外讀的內容欄位要列在 `LAZY_CONTENT`（`lazy-content.test.js` 會拿開機時的內容跟完整的比）。
 
 ## 建置與部署
 
 ```sh
-npm run build     # 產生 dist/：esbuild 打包單一 JS、壓縮 CSS／HTML／JSON、拿掉註解、成就文字編碼
+npm run build     # 產生 dist/：esbuild 打包 JS（主程式一個檔，進場景前才載的各一個檔）、壓縮 CSS／HTML／JSON、拿掉註解、成就文字編碼
 npm run preview   # 先建置，再在本機 8788 埠提供 dist/
 ```
 
 - 程式、樣式、音檔、合圖、單張圖、字型與內容合成檔在 `dist/` 都改成帶內容雜湊的檔名；`_headers` 裡列的目錄（音檔、合圖、單張圖、字型、內容合成檔）是一年 `immutable`，這些目錄裡只放帶雜湊的檔；建置時再替 `dist/_headers` 加上 `js/`、`css/` 同樣的規則（開發時 `public/js`、`public/css` 是固定檔名，不加）。`build.test.js` 會重算雜湊比對；`index.html`、`content/`、`assets/manifest.json` 每次都向伺服器確認。
+- 程式用 esbuild 的 `splitting` 分包（`scripts/build.mjs`、`scripts/js-chunks.mjs`）：`js/main-<雜湊>.js` 是入口頁唯一載的程式檔，開機要的全在裡面；程式裡用 `import()` 載的模組各自一個檔（`js/devroom-<雜湊>.js`、`js/devroom-making-<雜湊>.js`），呼叫時才下載。晚載的檔從主程式 import 共用的東西；建置時讓每個晚載的入口都先 import 主入口，共用的模組才不會被另外抽成一個開機就要多抓的檔。這幾個檔互相引用成一圈（主程式裡有晚載那包的網址），所以檔名的雜湊整組共用一個，照全部的內容算：任何一個檔變了，整組都換名字。
 - 開機少幾個請求：圖檔清單在建置時直接放進程式（`__MANIFEST__`，開發版照樣讀 `assets/manifest.json`；`dist/` 裡那個檔留給測試與工具查，遊戲不讀）；標題用的兩張合圖（資料檔與圖）在兩個入口 HTML 用 `<link rel="preload">` 跟內容合成檔一起提早下載；一開始就要的五張樣式表合成一張 `css/core-<雜湊>.css`，其他的各自一張、要用時才載（見「載入的順序」）。
 - 單張圖（`public/assets/` 底下合圖以外的 PNG）與合圖（`assets/atlas/`）在建置時用 sharp 轉成無損 WebP，單張圖放到 `assets/hashed/`、合圖放到 `assets/atlas/hashed/`，並逐像素比對、解回來跟原圖不同就建置失敗；轉完沒有變小的留 PNG。轉好的檔完全相同的單張圖只輸出一份（照路徑排序的第一張），其他路徑都指到它。sharp 是 Apache-2.0，內含的 libvips 是 LGPL-3.0，只在建置時用，不隨網站散布。`public/` 裡的原圖不動。
-- 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
-- `content/` 底下的 JSON 在建置時另外合成一個檔 `bundle/content-<雜湊>.json`，開機只下載這一個（`js/game/content-bundle.js`），兩個入口 HTML 也用 `<link rel="preload" as="fetch" crossorigin>` 提早下載它；個別的檔照樣放在 `content/`，合成檔載不到時退回去讀。開發版沒有合成檔，一個一個讀。
+- 程式裡組圖片網址時包一層 `assetUrl()`（`js/engine/assets.js`）：開發版照原樣，發行版換成雜湊檔名。小房間面板裡展示的大圖（`assets/devroom/` 底下）只有小房間的程式會查，它們的對照表不放主程式，跟著小房間那一包（`features/devroom/ui.js` 的 `imageUrl`）；房間背景跟其中幾張是同一個檔，被指到的那幾筆主程式也留一份。CSS、`index.html` 與 `manifest.json` 裡的 `/assets/….png` 由建置自動換掉。`og-image*.png`、`favicon-32.png`、`apple-touch-icon.png` 放在根目錄，外部會直接抓固定網址，不改名。
+- `content/` 底下的 JSON 在建置時另外合成 `bundle/content-<雜湊>.json`，開機只下載這一個（`js/game/content-bundle.js`），兩個入口 HTML 也用 `<link rel="preload" as="fetch" crossorigin>` 提早下載它；個別的檔照樣放在 `content/`，合成檔載不到時退回去讀。開發版沒有合成檔，一個一個讀。進場景前才載的內容（目前是開發者的小房間）在這個檔裡只留房間以外要的欄位，完整的另外打成 `bundle/devroom-<雜湊>.json`，進房間前才抓、入口頁不預載。
 - 俐方體分成兩段：`fonts/Cubic_11-game.woff2` 是遊戲畫面用得到的字（內容檔、字典、HTML、CSS 與程式裡的字串，開機就下載），`fonts/Cubic_11-other.woff2` 是其他的字（暱稱打了遊戲沒用過的字才下載）。兩段都從 Cubic 11 衍生，同樣 SIL OFL 1.1。`css/tokens.css` 用 `unicode-range` 分開兩段，範圍由 `sh scripts/game-font.sh` 跟字型一起產生（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。完整的 `fonts/Cubic_11.woff2` 照樣放著，頁面不直接載入。
 - 標題畫面的 h1 直接寫在 `index.html`，用只含標題字元的小字型 `fonts/Cubic_11-title.woff2`（從 Cubic 11 衍生，同樣 SIL OFL 1.1）。改了 `game.title` 就要同時改 h1，並執行 `sh scripts/title-font.sh` 重產這個字型（需要 Python 3；fonttools 裝在暫存的 venv，做完就刪）。`title-font.test.js` 會檢查。
 
