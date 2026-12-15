@@ -1,4 +1,4 @@
-// `npm run e2e`：開一個伺服器與一個 headless Chrome，把 routes/ 底下的冒煙路線一條一條跑。
+// `npm run e2e`：用 headless Chrome 跑 routes/，另用已安裝的 WebKit 跑 webkit-smoke。
 //   npm run e2e                 全部
 //   npm run e2e -- --dist       建置後測試 dist/
 //   npm run e2e -- plaza lobby  只跑名字含這些字的路線
@@ -7,7 +7,9 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ROOT, startBrowser, startServer, watchStyles } from './harness.js';
+import {
+  ROOT, check, enter, noErrors, openGame, skipIntro, startBrowser, startServer, startWebKit, waitPlayable, waitScene, watchStyles,
+} from './harness.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(ROOT, process.env.E2E_OUT ?? 'test/e2e/out');
@@ -15,8 +17,27 @@ const args = process.argv.slice(2);
 const filters = args.filter((arg) => arg !== '--dist');
 
 const files = readdirSync(path.join(here, 'routes')).filter((f) => f.endsWith('.js')).sort();
-/** @type {{ name: string, run: (env: { browser: import('playwright-core').Browser, url: string, outDir: string }) => Promise<void> }[]} */
-const routes = [];
+/** @type {{ name: string, webkit?: boolean, run: (env: { browser: import('playwright-core').Browser, url: string, outDir: string }) => Promise<void> }[]} */
+const routes = [{
+  name: 'webkit-smoke',
+  webkit: true,
+  async run({ browser, url }) {
+    const { page, context, errors } = await openGame(browser, url);
+    try {
+      check(await page.locator('#btn-start').isVisible(), 'WebKit 顯示標題和開始按鈕');
+      await enter(page, { fresh: true });
+      await skipIntro(page);
+      await waitPlayable(page);
+      await waitScene(page, 'lobby');
+      await page.locator('#bag-btn').click();
+      await page.waitForSelector('#sheet:not([hidden]) [role="dialog"]');
+      check((await page.locator('#sheet-title').textContent())?.trim(), 'WebKit 顯示背包面板標題');
+      noErrors(errors);
+    } finally {
+      await context.close();
+    }
+  },
+}];
 for (const file of files) {
   const mod = await import(pathToFileURL(path.join(here, 'routes', file)).href);
   routes.push(mod.default);
@@ -30,15 +51,27 @@ if (!selected.length) {
 // 每條路線都順便看：要用時才載的樣式表有沒有趕在畫面出現之前載好（harness.js 的 watchStyles）
 watchStyles();
 let failed = 0;
+let skipped = 0;
 const server = await startServer(args.includes('--dist') ? 'preview' : 'dev');
 let chrome;
 try {
-  chrome = await startBrowser();
-  console.log(`伺服器 ${server.url}（PID ${server.pid ?? '外部'}）、Chrome PID ${chrome.pid}（靜音）、截圖 ${path.relative(ROOT, outDir)}/`);
+  if (selected.some((route) => !route.webkit)) chrome = await startBrowser();
+  console.log(`伺服器 ${server.url}（PID ${server.pid ?? '外部'}）${chrome ? `、Chrome PID ${chrome.pid}（靜音）` : ''}、截圖 ${path.relative(ROOT, outDir)}/`);
   for (const route of selected) {
     const t0 = Date.now();
     try {
-      await route.run({ browser: chrome.browser, url: server.url, outDir });
+      const webkit = route.webkit ? await startWebKit() : null;
+      const browser = route.webkit ? webkit : chrome?.browser;
+      if (!browser) {
+        skipped++;
+        console.log(`  – ${route.name}（略過：未安裝 Playwright WebKit，請執行 npx playwright-core install webkit）`);
+        continue;
+      }
+      try {
+        await route.run({ browser, url: server.url, outDir });
+      } finally {
+        await webkit?.close();
+      }
       console.log(`  ✓ ${route.name}（${((Date.now() - t0) / 1000).toFixed(1)} 秒）`);
     } catch (error) {
       failed++;
@@ -49,5 +82,7 @@ try {
   await chrome?.stop();
   await server.stop();
 }
-console.log(failed ? `${failed} 條路線失敗` : `${selected.length} 條路線全部通過`);
+const passed = selected.length - failed - skipped;
+console.log(skipped ? `${passed} 條路線通過、${failed} 條失敗、${skipped} 條略過`
+  : failed ? `${failed} 條路線失敗` : `${passed} 條路線全部通過`);
 process.exit(failed ? 1 : 0);

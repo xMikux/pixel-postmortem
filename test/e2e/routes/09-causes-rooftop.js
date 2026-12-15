@@ -1,6 +1,7 @@
 // @ts-check
 // 從平台資料庫到屋頂，放完五張證據後，確認根因卡與樓梯間的門。
 import assert from 'node:assert/strict';
+import { SPRITE_WAIT_MS } from '../../../public/js/game/travel.js';
 import {
   allCards, check, clickObject, closeSheet, enter, investigateObject, makeSave, noErrors, openGame, readSaveData, shot, waitDialogue, waitPlayable, waitScene,
 } from '../harness.js';
@@ -12,6 +13,9 @@ const objects = content.scenes.causes.objects;
 const stairwell = objects.find((obj) => obj.door?.to === 'defend');
 const answers = ['ev-norotate', 'ev-rootkey', 'ev-platformdb', 'ev-aug-alarm', 'ev-report'];
 assert.ok(source && stairwell);
+
+// 冷啟動時屋頂和樓梯間的圖與樣式會在點門後才載完，之後才開始過場並寫存檔。
+const travelTimeout = SPRITE_WAIT_MS + 5_000;
 
 /** @typedef {import('../../../types/ctx').Snapshot & { objects: { door?: { to: string, open: boolean } }[] }} RouteState */
 /** @typedef {{ pixelRpg: { state: RouteState } }} DebugWindow */
@@ -30,7 +34,7 @@ export default {
       await enter(page);
       await waitPlayable(page);
       await clickObject(page, source.id);
-      await waitScene(page, 'causes');
+      await waitScene(page, 'causes', travelTimeout);
       await waitDialogue(page);
       await shot(page, outDir, 'causes-01-rooftop');
       const doorOpen = () => page.evaluate(() => {
@@ -54,7 +58,7 @@ export default {
       check(await doorOpen(), '拿到根因卡後，鐵門打開');
       await shot(page, outDir, 'causes-02-door-open');
       await clickObject(page, stairwell.id);
-      await waitScene(page, 'defend');
+      await waitScene(page, 'defend', travelTimeout);
       noErrors(errors);
     } finally {
       await context.close();

@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { SAVE_VERSION } from '../../public/js/game/save.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -134,6 +134,11 @@ export async function startBrowser() {
   }
   if (!browser) { await stop(); throw new Error('Chrome 20 秒內沒有準備好'); }
   return { browser, pid, stop };
+}
+
+/** 已安裝才跑，讓只有 Chrome 的環境也能跑完整套走查。 */
+export function startWebKit() {
+  return existsSync(webkit.executablePath()) ? webkit.launch() : null;
 }
 
 /**
