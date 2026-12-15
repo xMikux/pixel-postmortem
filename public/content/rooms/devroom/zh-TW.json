@@ -1620,7 +1620,8 @@
     },
     "phase": {
       "staged": "多人版（12/8 上台）",
-      "public": "單人版（現在這個）"
+      "public": "單人版（現在這個）",
+      "optimization": "上線後的效能與載入優化"
     },
     "milestone": {
       "design": "構想與設計規格",

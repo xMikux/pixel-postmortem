@@ -297,7 +297,7 @@ describe('製作者投入：兩個階段都算，兩個版本各自的時間＝A
 
   it('資料：每階段的製作者投入（含線下時數），合計是相加；單人版的時間跟階段資料對得上', () => {
     expect(maker.estimated).toBe(true);
-    expect(maker.phases.map((p) => p.id)).toEqual(making.phases.map((p) => p.id));
+    expect(maker.phases.map((p) => p.id)).toEqual(['staged', 'public']);
     for (const p of maker.phases) {
       expect(p.hours, p.id).toBeGreaterThan(0);
       expect(p.offlineHours, p.id).toBeGreaterThanOrEqual(0);
@@ -307,7 +307,10 @@ describe('製作者投入：兩個階段都算，兩個版本各自的時間＝A
     // 多人版另含線下的演練與測試（沒有對話紀錄）；單人版沒有
     expect(makerOf('staged').offlineHours).toBeGreaterThan(0);
     // Agent 時數就是 public 階段的 agentHours；製作者投入就是 public 階段的製作者投入
-    expect(pub.agentHours).toBe(making.phases.find((p) => p.id === 'public').agentHours);
+    expect(pub.agentHours).toBe(
+      making.phases.find((p) => p.id === 'public').agentHours
+      + making.phases.find((p) => p.id === 'optimization').agentHours,
+    );
     expect(pub.makerHours).toBe(makerOf('public').hours);
     expect(pub.makerEstimated).toBe(true);
     expect(pub.totalHours).toBe(Math.round((pub.agentHours + pub.makerHours) * 10) / 10);

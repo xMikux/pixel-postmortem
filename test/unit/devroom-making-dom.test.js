@@ -40,10 +40,10 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
 
   it('有費用、有 PixelLab 實付、有價格來源、有改版紀錄', () => {
     const page = screen({ making: content.making, devroom: { making: content.devroom.making } });
-    expect(page.querySelectorAll('.dm-models li')).toHaveLength(7);
+    expect(page.querySelectorAll('.dm-models li')).toHaveLength(9);
     expect(page.querySelector('.dm-cost-row.is-estimate strong').textContent).toMatch(/^US\$/);
     expect(page.querySelector('.dm-cost-row.is-actual strong').textContent).toBe('US$12.60');
-    expect(page.querySelector('.dm-cost-total strong').textContent).toBe('US$2,182');
+    expect(page.querySelector('.dm-cost-total strong').textContent).toBe('US$2,507');
     const sources = page.querySelectorAll('.dm-sources a');
     expect(sources.map((/** @type {any} */ a) => a.textContent)).toEqual(['Anthropic', 'OpenAI', 'Google']);
     for (const a of sources) expect([a.target, a.rel]).toEqual(['_blank', 'noopener noreferrer']);

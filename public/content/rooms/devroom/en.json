@@ -1620,7 +1620,8 @@
     },
     "phase": {
       "staged": "Multiplayer version (on stage, Dec 8)",
-      "public": "Single-player version (this one)"
+      "public": "Single-player version (this one)",
+      "optimization": "Performance and loading optimization after launch"
     },
     "milestone": {
       "design": "Concept and design spec",

@@ -29,8 +29,8 @@ describe('兩個版本的叫法：多人版（12/8 上台）、單人版', () =>
   });
 
   it('水晶球「兩個版本」的名字', () => {
-    expect(dicts['zh-TW'].making.phase).toEqual({ staged: '多人版（12/8 上台）', public: '單人版（現在這個）' });
-    expect(dicts.en.making.phase).toEqual({ staged: 'Multiplayer version (on stage, Dec 8)', public: 'Single-player version (this one)' });
+    expect(dicts['zh-TW'].making.phase).toEqual({ staged: '多人版（12/8 上台）', public: '單人版（現在這個）', optimization: '上線後的效能與載入優化' });
+    expect(dicts.en.making.phase).toEqual({ staged: 'Multiplayer version (on stage, Dec 8)', public: 'Single-player version (this one)', optimization: 'Performance and loading optimization after launch' });
   });
 });
 
