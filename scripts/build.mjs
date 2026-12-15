@@ -7,7 +7,9 @@ import { build, transform } from 'esbuild';
 import { LANGS } from '../public/js/engine/i18n.js';
 import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
+import { coreContent, LAZY_CONTENT } from '../public/js/game/content-bundle.js';
 import { buildVersion } from './build-version.mjs';
+import { importMain, lazyEntries, nameChunks, splitAssets } from './js-chunks.mjs';
 import { englishPage } from './og-page.mjs';
 import { canvasImage, smallerImage } from './webp.mjs';
 import { hashedAsset } from '../public/js/engine/assets.js';
@@ -102,6 +104,8 @@ function minifyHtml(html) {
 
 /** 程式直接讀的單張圖：public/assets/ 底下除了合圖以外的 PNG。 */
 const IMAGE = /^assets\/(?!atlas\/).+\.png$/;
+/** 只有開發者的小房間會查的單張圖（面板裡展示的大圖，devroom.json 的 assetBase 底下）：對照表裡這個資料夾的跟著小房間那一包走。 */
+const ROOM_IMAGES = 'devroom/';
 /** 入口頁裡直接用 <link> 載的樣式表（連同前面的換行與縮排）；第 1 組是 public/ 底下的路徑。 */
 const CORE_STYLESHEET = /\n[ \t]*<link rel="stylesheet" href="\/(css\/[^"]+\.css)">/g;
 /** 合起來的那一張（寫出來時檔名帶內容雜湊）。 */
@@ -137,6 +141,18 @@ async function hashImages(sourceFiles, writeHashed) {
     if (hashedAsset(table, `/${file}`) !== written) throw new Error(`圖片路徑對不上：${file}`);
   });
   return table;
+}
+
+/**
+ * 單張圖的對照表放進程式：小房間展示圖的那些只放進小房間那一包（__ASSETS_DEVROOM__，features/devroom/ui.js 查），
+ * 其他的在主程式（__ASSETS__，engine/assets.js 查）。CSS、HTML 與圖檔清單在建置時就換好了，用的是整張表。
+ * 小房間那份給的是 JSON 字串（用的地方自己 JSON.parse）：esbuild 會把值是物件的常數提出來、所有入口共用，
+ * 分包之後就落在主程式；字串才會留在用到它的那個檔裡。
+ * @param {Record<string, string>} images hashImages 的對照表
+ */
+function assetDefines(images) {
+  const { core, late } = splitAssets(images, ROOM_IMAGES);
+  return { __ASSETS__: JSON.stringify(core), __ASSETS_DEVROOM__: JSON.stringify(JSON.stringify(late)) };
 }
 
 /**
@@ -263,6 +279,86 @@ async function hashStyles(sourceFiles, writeHashed, updatePaths) {
   return { cssPaths, html };
 }
 
+/**
+ * 內容合成檔（鍵是相對於 content/ 的路徑），檔名帶內容雜湊、永久快取；個別的檔留著，合成檔載不到時退回去讀。
+ * - 核心（bundle/content-*.json）：開機要讀的全部。進場景前才載的檔（LAZY_CONTENT）在這裡只留房間以外也會讀的欄位。
+ * - 進場景前才載的（bundle/<包名>-*.json）：那幾個檔完整的內容，進那個場景前才抓。
+ * @param {Map<string, Record<string, any>>} content 檔案路徑（content/…）→ 內容
+ * @param {RegExp} phrasePattern
+ * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
+ * @returns {{ contentPath: string, contentChunks: Record<string, string> }} 核心合成檔的網址；包名 → 那一包的網址
+ */
+function bundleContent(content, phrasePattern, writeHashed) {
+  const core = Object.fromEntries([...content].map(([file, data]) => {
+    const path = file.slice('content/'.length);
+    return [path, coreContent(path, data)];
+  }));
+  const contentPath = writeHashed('bundle/content.json', stringifyContent(core, phrasePattern));
+  /** @type {Record<string, string>} */
+  const contentChunks = {};
+  for (const [name, files] of Object.entries(LAZY_CONTENT)) {
+    const chunk = Object.fromEntries(Object.keys(files).map((path) => {
+      const data = content.get(`content/${path}`);
+      if (!data) throw new Error(`晚載的內容檔不存在：${name} ${path}`);
+      return [path, data];
+    }));
+    contentChunks[name] = writeHashed(`bundle/${name}.json`, stringifyContent(chunk, phrasePattern));
+  }
+  return { contentPath, contentChunks };
+}
+
+/**
+ * 程式打包：主入口一個檔，用 import() 載的模組各自一個檔、呼叫時才下載（功能清單的 lazyFeatures、小房間的製作幕後）。
+ * 包兩次：第一次找出哪些模組是 import() 晚載的，第二次讓它們都 import 主入口（為什麼：見 js-chunks.mjs 的 importMain）。
+ * @param {Record<string, string>} define 建置時放進程式的常數
+ * @param {(text: string) => string} updateCssPaths 執行中才載的樣式表換成帶雜湊的網址（和 HTML 用同一份路徑對照）
+ * @param {(file: string, contents: string) => void} write 寫到輸出資料夾（檔都寫在 js/ 底下）
+ * @returns {Promise<{ script: string, preloads: string[] }>} 入口頁要載的那個檔、要一起預載的檔（檔名，不含資料夾）
+ */
+async function bundleScripts(define, updateCssPaths, write) {
+  const mainPath = join(source, entry);
+  /** @param {Set<string>} lazy 開頭要補「import 主入口」的模組 */
+  const run = (lazy) => build({
+    absWorkingDir: source,
+    entryPoints: [entry],
+    bundle: true,
+    minify: true,
+    define,
+    format: 'esm',
+    splitting: true,
+    outdir: join(source, 'js'),
+    entryNames: '[name]-[hash]',
+    chunkNames: '[name]-[hash]',
+    metafile: true,
+    sourcemap: false,
+    write: false,
+    plugins: [{
+      name: 'source',
+      setup(builder) {
+        builder.onLoad({ filter: /\.js$/ }, ({ path }) => {
+          const text = updateCssPaths(readFileSync(path, 'utf8'));
+          return { contents: lazy.has(path) ? importMain(text, mainPath) : text, loader: 'js' };
+        });
+      },
+    }],
+  });
+  const { outputFiles, metafile } = await run(lazyEntries((await run(new Set())).metafile, source));
+  const { files, script, preloads } = nameChunks(outputFiles, metafile, { dir: source, entry });
+  for (const { name, text } of files) write(`js/${name}`, text);
+  return { script, preloads };
+}
+
+/**
+ * 入口頁的主程式 <script> 換成打包好的那個檔；它靜態 import 的檔（平常沒有，見 js-chunks.mjs 的 nameChunks）在前面加 modulepreload。
+ * @param {string} html @param {{ script: string, preloads: string[] }} chunks
+ */
+function linkScripts(html, { script, preloads }) {
+  const tag = `<script type="module" src="/${entry}"></script>`;
+  if (!html.includes(tag)) throw new Error('index.html 找不到主程式的 <script>');
+  const links = preloads.map((name) => `<link rel="modulepreload" href="/js/${name}">\n  `).join('');
+  return html.replace(tag, `${links}<script type="module" src="/js/${script}"></script>`);
+}
+
 /** @param {string} out */
 export async function buildSite(out = join(root, 'dist')) {
   const sourceFiles = filesIn(source);
@@ -313,9 +409,7 @@ export async function buildSite(out = join(root, 'dist')) {
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
     const phrasePattern = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
     for (const [file, data] of content) write(file, stringifyContent(data, phrasePattern));
-    // 開機要讀的內容檔合成一個（鍵是相對於 content/ 的路徑），永久快取；個別的檔留著，合成檔載不到時退回去讀。
-    const bundle = Object.fromEntries([...content].map(([file, data]) => [file.slice('content/'.length), data]));
-    const contentPath = writeHashed('bundle/content.json', stringifyContent(bundle, phrasePattern));
+    const { contentPath, contentChunks } = bundleContent(content, phrasePattern, writeHashed);
 
     /** @param {string} text */
     const updateCssPaths = (text) => text.replace(/(['"])(\/css\/[^'"\n]+\.css)\1/g, (match, quote, url) => {
@@ -323,30 +417,12 @@ export async function buildSite(out = join(root, 'dist')) {
       return hashed ? `${quote}${hashed}${quote}` : match;
     });
 
-    const { outputFiles } = await build({
-      absWorkingDir: source,
-      entryPoints: [entry],
-      bundle: true,
-      minify: true,
-      // 圖檔清單直接放進程式，開機少一個請求；dist/assets/manifest.json 照樣寫出來給測試與工具查，遊戲不讀它。
-      define: {
-        __BUILD__: JSON.stringify(version), __ASSETS__: JSON.stringify(images), __CONTENT__: JSON.stringify(contentPath),
-        __MANIFEST__: JSON.stringify(manifest),
-      },
-      format: 'esm',
-      splitting: false, // esbuild 把動態 import 裝進同一包，仍會等到呼叫時才初始化模組。
-      sourcemap: false,
-      write: false,
-      plugins: [{
-        name: 'hashed-stylesheets',
-        setup(builder) {
-          // 有些樣式由功能模組在執行中載入，和 HTML 使用同一份路徑對照。
-          builder.onLoad({ filter: /\.js$/ }, ({ path }) => ({ contents: updateCssPaths(readFileSync(path, 'utf8')), loader: 'js' }));
-        },
-      }],
-    });
-    const jsPath = writeHashed(entry, outputFiles[0].contents);
-    const linkedHtml = updateImagePaths(updateCssPaths(htmlWithFonts), images).replace(`src="/${entry}"`, `src="${jsPath}"`);
+    // 圖檔清單直接放進程式，開機少一個請求；dist/assets/manifest.json 照樣寫出來給測試與工具查，遊戲不讀它。
+    const chunks = await bundleScripts({
+      __BUILD__: JSON.stringify(version), ...assetDefines(images), __CONTENT__: JSON.stringify(contentPath),
+      __CONTENT_CHUNKS__: JSON.stringify(contentChunks), __MANIFEST__: JSON.stringify(manifest),
+    }, updateCssPaths, write);
+    const linkedHtml = linkScripts(updateImagePaths(updateCssPaths(htmlWithFonts), images), chunks);
     // 內容合成檔在 HTML 就開始下載，緊跟在標題字型 preload 之後；crossorigin 讓預載的請求模式跟 contentFetcher 的 fetch 一致，才會被重用。
     const titlePreload = /<link rel="preload" href="\/fonts\/hashed\/Cubic_11-title-[^"]+" as="font" type="font\/woff2" crossorigin>/;
     if (!titlePreload.test(linkedHtml)) throw new Error('index.html 找不到標題字型 preload');

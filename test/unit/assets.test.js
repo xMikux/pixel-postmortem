@@ -1,9 +1,10 @@
 // @ts-check
-// 單張圖的發行版網址（engine/assets.js）與建置時的無損 WebP（scripts/webp.mjs）。
+// 單張圖的發行版網址（engine/assets.js）、對照表怎麼分給主程式與晚載的那一包（scripts/js-chunks.mjs）、建置時的無損 WebP（scripts/webp.mjs）。
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { assetUrl, hashedAsset } from '../../public/js/engine/assets.js';
 import { canvasImage, hasSemiTransparency, losslessWebp, pickSmaller, samePixels } from '../../scripts/webp.mjs';
+import { splitAssets } from '../../scripts/js-chunks.mjs';
 
 describe('assetUrl', () => {
   const map = { 'rooms/room-lobby.png': '0123456789ab', 'devroom/books/book-1.png': 'ba9876543210.png' };
@@ -27,6 +28,49 @@ describe('assetUrl', () => {
     expect(hashedAsset(map, '/assets/rooms/room-cache.png')).toBe('/assets/rooms/room-cache.png');
     expect(hashedAsset(map, '/og-image.png')).toBe('/og-image.png');
     expect(hashedAsset(map, '')).toBe('');
+  });
+});
+
+describe('對照表分成主程式的與跟著晚載那一包的（splitAssets）', () => {
+  const table = {
+    'ach/first.png': '111111111111',
+    'devroom/books/book-1.png': 'ba9876543210.png',
+    'devroom/lobby-v3.png': '0123456789ab',
+    'devroom/same-as-icon.png': '=ach/first.png',
+    'rooms/room-lobby.png': '=devroom/lobby-v3.png',
+    'ui/ui-frame.png': '222222222222.png',
+  };
+  const { core, late } = splitAssets(table, 'devroom/');
+
+  it('資料夾底下的跟著晚載那一包，其他的留在主程式；「=另一張」指到另一份時，被指到的那一筆兩邊都留', () => {
+    expect(core).toEqual({
+      'ach/first.png': '111111111111',
+      'rooms/room-lobby.png': '=devroom/lobby-v3.png',
+      'devroom/lobby-v3.png': '0123456789ab',
+      'ui/ui-frame.png': '222222222222.png',
+    });
+    expect(late).toEqual({
+      'devroom/books/book-1.png': 'ba9876543210.png',
+      'devroom/lobby-v3.png': '0123456789ab',
+      'devroom/same-as-icon.png': '=ach/first.png',
+      'ach/first.png': '111111111111',
+    });
+  });
+
+  it('兩份各自查出來的網址跟查整張表一樣', () => {
+    for (const path of Object.keys(table)) {
+      const own = path.startsWith('devroom/') ? late : core;
+      expect(hashedAsset(own, `/assets/${path}`), path).toBe(hashedAsset(table, `/assets/${path}`));
+      expect(hashedAsset(own, `/assets/${path}`), path).toMatch(/^\/assets\/hashed\//);
+    }
+  });
+
+  it('一路指過去的每一筆都帶著；資料夾底下沒有圖時晚載那份是空的，原本的表不動', () => {
+    const chain = { 'rooms/a.png': '=devroom/b.png', 'devroom/b.png': '=devroom/c.png', 'devroom/c.png': '333333333333' };
+    expect(splitAssets(chain, 'devroom/').core).toEqual(chain);
+    expect(hashedAsset(splitAssets(chain, 'devroom/').core, '/assets/rooms/a.png')).toBe('/assets/hashed/devroom/c-333333333333.webp');
+    expect(splitAssets(table, 'none/')).toEqual({ core: table, late: {} });
+    expect(Object.keys(table)).toHaveLength(6);
   });
 });
 

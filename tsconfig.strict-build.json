@@ -2,7 +2,7 @@
   "extends": "./tsconfig.strict.json",
   "compilerOptions": { "types": ["node"] },
   "include": [
-    "scripts/build.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/font-chars.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
+    "scripts/build.mjs", "scripts/js-chunks.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/font-chars.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
     "scripts/perf.mjs", "scripts/shots.mjs", "scripts/perf-lib/page.mjs", "scripts/perf-lib/scenes.mjs", "scripts/perf-lib/probe.mjs",
     "scripts/perf-lib/stats.mjs", "scripts/perf-lib/heap.mjs", "scripts/perf-lib/image-diff.mjs", "scripts/first-load.mjs",
     "test/unit/background-effects.test.js",
@@ -25,7 +25,7 @@
     "test/e2e/routes/27-staged-assets.js", "test/e2e/routes/28-lazy-styles.js",
     "test/unit/stylesheets.test.js",
     "test/unit/float-colors.test.js", "test/unit/title-enter-error.test.js", "test/unit/travel-guard.test.js",
-    "test/helpers/boot-content.js", "test/unit/lazy-content.test.js", "test/unit/lazy-features.test.js",
+    "test/helpers/boot-content.js", "test/unit/js-chunks.test.js", "test/unit/lazy-content.test.js", "test/unit/lazy-features.test.js",
     "test/unit/scene-chunks.test.js", "test/unit/game-lazy.test.js", "test/unit/analytics-lazy.test.js"
   ]
 }

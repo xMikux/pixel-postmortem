@@ -10,7 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LANGS, loadDicts, lookup } from '../../public/js/engine/i18n.js';
 import { decodeText, encodeText } from '../../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../../public/js/game/content.js';
+import { coreContent, LAZY_CONTENT } from '../../public/js/game/content-bundle.js';
 import { buildSite } from '../../scripts/build.mjs';
+import { chunkSetHash } from '../../scripts/js-chunks.mjs';
 import { buildVersion } from '../../scripts/build-version.mjs';
 import { hasSemiTransparency, samePixels } from '../../scripts/webp.mjs';
 import { hashedAsset } from '../../public/js/engine/assets.js';
@@ -48,10 +50,27 @@ afterAll(() => {
   if (temporary) rmSync(temporary, { recursive: true, force: true });
 });
 
+/** dist/js 底下的檔名。 */
+const jsNames = () => readdirSync(join(dist, 'js')).sort();
+/** 入口頁載的那個程式檔（開機就要的全在裡面）。 */
+const mainJs = () => /** @type {string} */ (jsNames().find((file) => file.startsWith('main-')));
+/** 程式檔裡單張圖的對照表（engine/assets.js 的格式）；沒有就是 null。 @param {string} js @returns {Record<string, string> | null} */
+const assetTable = (js) => JSON.parse(js.match(/\{"(?:ach|devroom|photos|rooms|ui)\/[^}]*\}/)?.[0] ?? 'null');
+/** 檔名去掉雜湊：main-0123456789ab.js → main.js */
+const unhashed = (/** @type {string} */ file) => file.replace(/-[0-9a-f]{12}\.js$/, '.js');
+/** dist/js 整組共用的雜湊，照檔案內容重算（互相引用的檔名先換成不含雜湊的）。 */
+function jsSetHash() {
+  const names = jsNames();
+  return chunkSetHash(names.map((file) => ({
+    name: unhashed(file),
+    text: names.reduce((text, other) => text.replaceAll(other, unhashed(other)), read(dist, `js/${file}`)),
+  })));
+}
+
 describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
   it('版本資料（commit、短雜湊）放進 JS bundle，不再產生 version.json', () => {
     const { commit, short } = buildVersion(fileURLToPath(new URL('../../', import.meta.url)));
-    const [js] = readdirSync(join(dist, 'js'));
+    const js = mainJs();
     const bundle = read(dist, `js/${js}`);
     expect(bundle).toContain(JSON.stringify(commit));
     expect(bundle).toContain(JSON.stringify(short));
@@ -108,7 +127,7 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
 
   it('圖檔清單放進 JS bundle（開機不另外下載）；兩個入口頁預載標題要的兩張合圖', () => {
     const manifest = JSON.parse(read(dist, 'assets/manifest.json'));
-    const [js] = readdirSync(join(dist, 'js'));
+    const js = mainJs();
     const bundle = read(dist, `js/${js}`);
     const atlases = new Set(Object.values(manifest).flatMap((entry) => /** @type {{ atlas?: string }} */ (entry).atlas ?? []));
     for (const atlas of atlases) expect(bundle, atlas).toContain(atlas);
@@ -175,12 +194,15 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     const images = readdirSync(join(source, 'assets'), { recursive: true }).map(String)
       .filter((file) => file.endsWith('.png') && !file.startsWith('atlas/')).sort();
     expect(images.length).toBeGreaterThan(200);
-    const [js] = readdirSync(join(dist, 'js'));
-    const bundle = read(dist, `js/${js}`);
-    const table = JSON.parse(/** @type {string} */ (bundle.match(/\{"(?:ach|devroom|photos|rooms|ui)\/[^}]*\}/)?.[0]));
+    // 對照表分兩份：小房間展示圖的跟著小房間那一包程式，其他的在主程式。合起來每張圖一筆，各自查得出自己的圖。
+    const core = /** @type {Record<string, string>} */ (assetTable(read(dist, `js/${mainJs()}`)));
+    const room = /** @type {Record<string, string>} */ (assetTable(read(dist, `js/${mainJs().replace('main-', 'devroom-')}`)));
+    const table = { ...core, ...room };
+    const inRoom = (/** @type {string} */ file) => file.startsWith('devroom/');
     expect(Object.keys(table).sort()).toEqual(images);
+    expect(Object.keys(room).filter(inRoom).length).toBeGreaterThan(150);
     for (const file of images) {
-      const url = hashedAsset(table, `/assets/${file}`);
+      const url = hashedAsset(inRoom(file) ? room : core, `/assets/${file}`);
       expect(url).toMatch(/^\/assets\/hashed\/.+-[0-9a-f]{12}\.(webp|png)$/);
       const bytes = readFileSync(join(dist, url));
       expect(url).toContain(`-${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}.`);
@@ -208,9 +230,10 @@ describe('發行版建置：版本、音檔與圖的雜湊檔名', () => {
     }
     expect(css).toContain(`url(${hashedAsset(table, '/assets/ui/ui-frame.png')})`);
 
-    // 內容相同的圖只輸出一份：大廳背景跟小房間的 lobby-v3 共用同一個檔。
-    expect(table['rooms/room-lobby.png']).toBe('=devroom/lobby-v3.png');
-    expect(hashedAsset(table, '/assets/rooms/room-lobby.png')).toBe(hashedAsset(table, '/assets/devroom/lobby-v3.png'));
+    // 內容相同的圖只輸出一份：大廳背景跟小房間的 lobby-v3 共用同一個檔。主程式的那份只留被這樣指到的幾筆小房間的圖。
+    expect(core['rooms/room-lobby.png']).toBe('=devroom/lobby-v3.png');
+    expect(hashedAsset(core, '/assets/rooms/room-lobby.png')).toBe(hashedAsset(room, '/assets/devroom/lobby-v3.png'));
+    expect(Object.keys(core).filter(inRoom).map((file) => `=${file}`).sort()).toEqual(Object.values(core).filter((entry) => entry.startsWith('=devroom/')).sort());
     const urls = new Set(images.map((file) => hashedAsset(table, `/assets/${file}`)));
     const written = readdirSync(join(dist, 'assets/hashed'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
     expect(written.length).toBe(urls.size);
@@ -278,7 +301,9 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
       for (const file of matched) {
         const name = /^(.+)-([0-9a-f]{12})\.[a-z0-9]+$/.exec(file);
         expect(name, file).not.toBeNull();
-        expect(createHash('sha256').update(readFileSync(join(dist, file))).digest('hex').slice(0, 12), file).toBe(name?.[2]);
+        // 程式檔互相引用成一圈，整組共用一個雜湊（scripts/js-chunks.mjs）；其他的檔各自是自己內容的雜湊。
+        const hash = prefix === '/js/' ? jsSetHash() : createHash('sha256').update(readFileSync(join(dist, file))).digest('hex').slice(0, 12);
+        expect(hash, file).toBe(name?.[2]);
       }
     }
     // 沒有規則重疊，不會被 Pages 把標頭合併。
@@ -288,18 +313,26 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     }
   });
 
-  it('內容檔合成一個帶雜湊的檔，跟個別的檔內容一樣；JS 裡是它的網址', () => {
-    const [bundleFile, ...rest] = readdirSync(join(dist, 'bundle'));
-    expect(rest).toEqual([]);
-    expect(bundleFile).toMatch(/^content-[0-9a-f]{12}\.json$/);
+  it('開機要的內容合成一個帶雜湊的檔：晚載的檔只留核心要的欄位，其他的跟個別的檔一樣；JS 裡是它的網址', () => {
+    const bundleFiles = readdirSync(join(dist, 'bundle')).sort();
+    expect(bundleFiles).toEqual([expect.stringMatching(/^content-[0-9a-f]{12}\.json$/), expect.stringMatching(/^devroom-[0-9a-f]{12}\.json$/)]);
+    const [bundleFile] = bundleFiles;
     const text = read(dist, `bundle/${bundleFile}`);
     expect(bundleFile).toContain(createHash('sha256').update(text).digest('hex').slice(0, 12));
     const bundle = JSON.parse(text);
     const files = readdirSync(join(dist, 'content'), { recursive: true }).map(String).filter((file) => file.endsWith('.json')).sort();
     expect(Object.keys(bundle).sort()).toEqual(files);
-    for (const file of files) expect(bundle[file], file).toEqual(JSON.parse(read(dist, `content/${file}`)));
+    const lazy = Object.values(LAZY_CONTENT).flatMap((chunk) => Object.keys(chunk));
+    for (const file of files) {
+      const whole = JSON.parse(read(dist, `content/${file}`));
+      expect(bundle[file], file).toEqual(coreContent(file, whole));
+      if (lazy.includes(file)) expect(JSON.stringify(bundle[file]).length, file).toBeLessThan(JSON.stringify(whole).length / 4);
+      else expect(bundle[file], file).toEqual(whole);
+    }
     expect(Object.keys(bundle)).toEqual(expect.arrayContaining(['index.json', 'shared/i18n/zh-TW/core.json', 'rooms/lobby/scene.json', 'shared/credits.json']));
-    const [js] = readdirSync(join(dist, 'js'));
+    // 小房間的場景檔整個留在核心（存檔在不在這一間、地圖、圖的分批載入都要看它）。
+    expect(bundle['rooms/devroom/scene.json']).toEqual(JSON.parse(read(dist, 'content/rooms/devroom/scene.json')));
+    const js = mainJs();
     expect(read(dist, `js/${js}`)).toContain(JSON.stringify(`/bundle/${bundleFile}`));
     // 兩個入口 HTML 預載合成檔，且緊跟在標題字型 preload 之後：網址跟 JS 裡的一致，crossorigin 跟 fetch 的模式相符。
     for (const page of ['index.html', 'en/index.html']) {
@@ -321,6 +354,19 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
       expect(read(dir, page), `${dir}/${page}`).toMatch(/<img class="title-bg"[^>]*fetchpriority="high"/);
     }
     // 成就的字一樣編碼過，合成檔裡也看不到明文。
+    expect(text).not.toContain('謝幕');
+  });
+
+  it('進小房間前才載的內容另外打一包：完整的檔、帶雜湊；網址在 JS 裡，入口頁不預載', () => {
+    const [, chunkFile] = readdirSync(join(dist, 'bundle')).sort();
+    const text = read(dist, `bundle/${chunkFile}`);
+    expect(chunkFile).toContain(createHash('sha256').update(text).digest('hex').slice(0, 12));
+    const chunk = JSON.parse(text);
+    expect(Object.keys(chunk).sort()).toEqual(Object.keys(LAZY_CONTENT.devroom).sort());
+    for (const file of Object.keys(chunk)) expect(chunk[file], file).toEqual(JSON.parse(read(dist, `content/${file}`)));
+    expect(read(dist, `js/${mainJs()}`)).toContain(JSON.stringify(`/bundle/${chunkFile}`));
+    for (const page of ['index.html', 'en/index.html']) expect(read(dist, page), page).not.toContain(chunkFile);
+    // 成就的字在這一包裡也看不到明文。
     expect(text).not.toContain('謝幕');
   });
 });
@@ -421,7 +467,7 @@ describe('發行版建置：入口頁面、統計與徽章', () => {
     expect(robots).toBe(read(source, 'robots.txt'));
     expect(robots).toContain('# There is no /admin here. That was the whole lesson.');
     expect(robots).not.toMatch(/^Disallow/m);
-    const [js] = readdirSync(join(dist, 'js'));
+    const js = mainJs();
     const bundle = read(dist, `js/${js}`);
     expect(bundle).toContain('rootKey');
     expect(bundle).toContain('It was never supposed to be anywhere you could read it.');
@@ -485,28 +531,66 @@ describe('發行版建置：字典編碼與省略的開發資料', () => {
     expect(leaks).toEqual([]);
   });
 
-  it('HTML 引用單一帶雜湊的 JS 與帶雜湊的 CSS，輸出省略一般註解及開發資料', () => {
+  it('HTML 只引用主程式一個帶雜湊的 JS 與帶雜湊的 CSS，輸出省略一般註解及開發資料', () => {
     const html = read(dist, 'index.html');
-    const jsFiles = readdirSync(join(dist, 'js'));
+    const jsFiles = jsNames();
     const cssFiles = readdirSync(join(dist, 'css'));
     const linter = new Linter();
-    expect(jsFiles).toEqual([expect.stringMatching(/^main-[a-f0-9]{12}\.js$/)]);
-    expect(html).toContain(`src="/js/${jsFiles[0]}"`);
-    expect(read(dist, 'en/index.html')).toContain(`src="/js/${jsFiles[0]}"`);
+    const main = mainJs();
+    expect(main).toMatch(/^main-[a-f0-9]{12}\.js$/);
+    for (const page of [html, read(dist, 'en/index.html')]) {
+      expect(page.match(/<script type="module"[^>]*>/g)).toEqual([`<script type="module" src="/js/${main}">`]);
+      expect(page).not.toContain('modulepreload');
+      for (const file of jsFiles.filter((file) => file !== main)) expect(page, file).not.toContain(file);
+    }
     expect(html).not.toContain('<!--');
-    const js = read(dist, `js/${jsFiles[0]}`);
-    expect(js).not.toContain('/__lb1/');
-    expect(linter.verify(js, { languageOptions: { sourceType: 'module' } })).toEqual([]);
-    const comments = linter.getSourceCode()?.getAllComments() ?? [];
-    expect(comments.filter(({ value }) => !/^!|@license\b|@preserve\b/.test(value))).toEqual([]);
+    const scripts = jsFiles.map((file) => read(dist, `js/${file}`));
+    for (const [i, js] of scripts.entries()) {
+      expect(js, jsFiles[i]).not.toContain('/__lb1/');
+      expect(linter.verify(js, { languageOptions: { sourceType: 'module' } }), jsFiles[i]).toEqual([]);
+      const comments = linter.getSourceCode()?.getAllComments() ?? [];
+      expect(comments.filter(({ value }) => !/^!|@license\b|@preserve\b/.test(value)), jsFiles[i]).toEqual([]);
+    }
     for (const file of cssFiles) {
       expect(file).toMatch(/-[a-f0-9]{12}\.css$/);
-      expect(html.includes(`/css/${file}`) || js.includes(`/css/${file}`), file).toBe(true);
+      expect(html.includes(`/css/${file}`) || scripts.some((js) => js.includes(`/css/${file}`)), file).toBe(true);
       expect(read(dist, `css/${file}`)).not.toContain('/*');
     }
     expect(existsSync(join(dist, 'content/schema'))).toBe(false);
     expect(existsSync(join(dist, 'audio/CREDITS.md'))).toBe(false);
     expect(readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.map'))).toEqual([]);
+  });
+
+  it('程式分成主程式與進場景才載的幾包：主程式不靜態 import 別的檔，晚載的只從主程式拿共用的東西', () => {
+    const jsFiles = jsNames();
+    const hash = jsSetHash();
+    // 整組共用一個雜湊（檔名互相引用成一圈），照內容重算得出同一個。
+    expect(jsFiles).toEqual([`devroom-${hash}.js`, `devroom-making-${hash}.js`, `main-${hash}.js`]);
+    const [devroom, making, main] = jsFiles.map((file) => read(dist, `js/${file}`));
+    /** @param {string} js */
+    const staticImports = (js) => [...js.matchAll(/(?:\bfrom|\bimport)\s*"(\.\/[^"]+)"/g)].map((match) => match[1]);
+    /** @param {string} js */
+    const dynamicImports = (js) => [...js.matchAll(/\bimport\("(\.\/[^"]+)"\)/g)].map((match) => match[1]);
+    // 開機只抓主程式一個檔：它沒有靜態 import，小房間那包要進房間才 import()。
+    expect(staticImports(main)).toEqual([]);
+    expect(dynamicImports(main)).toEqual([`./devroom-${hash}.js`]);
+    expect(staticImports(devroom)).toEqual([`./main-${hash}.js`]);
+    expect(dynamicImports(devroom)).toEqual([`./devroom-making-${hash}.js`]);
+    expect(staticImports(making)).toEqual([`./main-${hash}.js`]);
+    expect(dynamicImports(making)).toEqual([]);
+    // 房間裡才用的程式不在主程式：留言本翻頁、數字牌、圖鑑的樣式類別只出現在小房間那一包，製作幕後連名字都不在主程式。
+    for (const marker of ['dr-pager', 'dr-stats-row', 'dr-codex']) {
+      expect(devroom, marker).toContain(marker);
+      expect(main, marker).not.toContain(marker);
+    }
+    expect(making).toContain('"devroom-making"');
+    expect(main).not.toContain('devroom-making');
+    // 單張圖的對照表：小房間展示圖的那份只在小房間那一包（主程式裡沒有那些檔名），製作幕後那一包沒有對照表。
+    expect(Object.keys(assetTable(devroom) ?? {})).toContain('devroom/books/book-1.png');
+    expect(main).not.toContain('devroom/books/book-1.png');
+    expect(assetTable(making)).toBeNull();
+    // 小房間那包至少 40 KB 不在開機的下載裡。
+    expect(devroom.length).toBeGreaterThan(40_000);
   });
 
   it('發行版省略場景編輯器、介面文字與樣式', () => {
