@@ -3,7 +3,7 @@
 // - 只有小龍玩家（暱稱 Efina）看得到：一路上的幾個場景冒出謊言小生物（lie-*.png，飄浮、偶爾哭哭）和幾顆發亮的真相。
 // - 謊言＝事件裡被證明是錯的說法或假設；吃下去甜甜的，再說出後來被推翻的事實。真相吃下去很苦，但會說出那個真相。
 // - 吃掉的存在 ext.dragon.eaten；背包多一頁「吃過的謊言」；全部吃完解開成就 dragon-snacks。
-// 規則（純函式）在 js/lies.js，內容在 content/shared/data/lies.json，字在 i18n 的 lies 命名空間。位置由這裡注入，不改場景檔。
+// 規則（純函式）在 game/lies.js，內容在 content/shared/data/lies.json，字在 i18n 的 lies 命名空間。位置由這裡注入，不改場景檔。
 /** @import { BagData, Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';

@@ -1,4 +1,4 @@
-/* 設計代幣：三個頁面共用。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
+/* 設計代幣：遊戲頁（index.html）用的 :root 變數；404.html 自帶樣式，配色照這裡。配色是 Sweetie 16，字型是俐方體 11 號（OFL，檔案在 /fonts）。 */
 /* 俐方體分兩段（scripts/game-font.sh 產生，unicode-range 也由它寫入）：
    同一個字族的 @font-face 由後往前比對，先宣告 Cubic_11-other.woff2 涵蓋非可列印 ASCII 的範圍，
    再宣告 Cubic_11-game.woff2 的精確範圍；後宣告者優先，開機只下載遊戲用字，畫面上出現其他字（例如暱稱）才下載 Cubic_11-other.woff2。
@@ -32,7 +32,7 @@
   --gold: #ffcd75;    /* 找到、進度、主要按鈕 */
   --gold-dark: #b9893f;
   --lime: #a7f070;    /* 安全、自己、血量 */
-  --cyan: #73eff7;    /* 課程工具名稱、補充說明 */
+  --cyan: #73eff7;    /* 連結、工具名稱、補充說明 */
   --navy: #29366f;    /* 強調的面（亮起的卡片、頭像底） */
   --red: #b13e53;     /* 只用在偵測：掃描、警告 */
   --red-dark: #7d2a3c;

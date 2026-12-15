@@ -2,7 +2,7 @@
 // 畫場景。從 zeabur-rpg 的 public/js/draw.js 與 phone.js 拆出單人用得到的部分：
 // 背景 → 氣氛粒子（下層）→ 掃描區 → 目標框 → 物件、偵測器、管理員與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
 // → 血條 → 標籤 → 掃描倒數 → 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
-// 拿掉了魔法陣、別的玩家、帽子。
+// 拿掉了魔法陣與別的玩家；原本畫帽子的位置改畫舉在頭上的道具（view.hat，見 drawHat）。
 // drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
 // 字牌的量法與畫法在 render-tags.js，縮放、鏡頭與座標換算在 render-layout.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */

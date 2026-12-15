@@ -1,4 +1,4 @@
-/* 特效模組（js/features/fx.js）自己的樣式：設定面板裡「特效」的五個按鈕（panels.js 畫的，標題與遊戲中共用），與疊在面板上面的粒子畫布。 */
+/* 特效模組（js/game/features/fx.js）自己的樣式：設定面板裡「特效」的五個按鈕（panels.js 畫的，標題與遊戲中共用），與疊在面板上面的粒子畫布。 */
 .fx-choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .fx-btn {
   min-height: 44px;

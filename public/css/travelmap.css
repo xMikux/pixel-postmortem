@@ -1,4 +1,4 @@
-/* 走地圖過場（js/features/travelmap.js）。蓋住整個遊戲畫面（含上下兩條列），在面板（.sheet）之下。
+/* 走地圖過場（js/game/features/travelmap.js）。蓋住整個遊戲畫面（含上下兩條列），在面板（.sheet）之下。
    --u：一個地圖像素佔幾個 CSS px（手機 2px、1920×1080 是 3px）；--n 是同一個數字、沒有單位。由程式設定。 */
 #travelmap {
   --u: 2px;

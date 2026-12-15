@@ -376,7 +376,7 @@ runpy.run_path(os.path.join(ROOT, 'scripts', 'raw3-build.py'))['build'](manifest
 # 計數石：第二版（第一版像綠色史萊姆）。裁掉透明邊，底部就是石頭的底，畫的時候站在地上。
 RAW3 = os.path.join(ROOT, 'art', 'raw3')
 save(trim(load('count-stone-v2', RAW3)), 'count-stone')
-# 零信任柱子：三根共用這一張，中間那圈紅色帶由 features/plaza.js 依 data/plaza.json 的 color 換色。
+# 零信任柱子：三根共用這一張，中間那圈紅色帶由 features/plaza.js 依 content/rooms/plaza/plaza.json 的 color 換色。
 save(trim(load('pillar', RAW3)), 'pillar')
 
 # ── 網站圖示：紀錄碎片，最近鄰放大成 32×32（favicon）與 180×180（apple-touch-icon）──

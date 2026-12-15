@@ -1,6 +1,6 @@
 // @ts-check
 // 共用的調色盤：Sweetie 16 裡遊戲用到的那幾個色，跟 css/tokens.css 的 :root 變數是同一套
-// （test/shared-utils.test.js 會比對兩邊的值）。畫 Canvas 時用 COLORS.xxx，不要在模組裡再寫一份或寫死色碼。
+// （test/unit/shared-utils.test.js 會比對兩邊的值）。畫 Canvas 時用 COLORS.xxx，不要在模組裡再寫一份或寫死色碼。
 // 只有某個模組用的特殊色（半透明的底、某個場景的暗色）留在那個模組，不要加進來。
 
 /** @satisfies {Record<string, `#${string}`>} */
@@ -13,7 +13,7 @@ export const COLORS = {
   gold: '#ffcd75',     // 找到、進度、主要按鈕
   goldDark: '#b9893f',
   lime: '#a7f070',     // 安全、自己、血量
-  cyan: '#73eff7',     // 課程工具名稱、補充說明
+  cyan: '#73eff7',     // 連結、工具名稱、補充說明
   navy: '#29366f',     // 強調的面
   red: '#b13e53',      // 只用在偵測：掃描、警告
   redDark: '#7d2a3c',

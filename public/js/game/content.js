@@ -7,7 +7,7 @@ import { LANGS, lookup } from '../engine/i18n.js';
 const INDEX_ONLY = new Set(['data', 'rooms', 'i18n', 'credits', '$schema']);
 
 /**
- * 拿掉內容檔第一行的 `"$schema"`（指向 content/schema/ 的 JSON Schema，只給編輯器與 `test/schema.test.js` 看）。
+ * 拿掉內容檔第一行的 `"$schema"`（指向 content/schema/ 的 JSON Schema，只給編輯器與 `test/content/schema.test.js` 看）。
  * @template T @param {T} file @returns {T}
  */
 export function withoutSchema(file) {

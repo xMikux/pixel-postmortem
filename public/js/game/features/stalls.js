@@ -2,7 +2,7 @@
 // 大廳與祭典廣場的小玩具裡，會「給你東西」的那幾個（原版 show.json 的 toys）。
 // 冒字、表情、小特效是核心 actions.js 的 playToy 做的；這裡只加上 toy 物件多出來的欄位：
 //   toy.item     撈到東西：從攤位飛到頭上，之後舉著 HOLD_MS。toy.win 列出哪幾句才算撈到，沒寫就每次都有
-//   toy.prize    跟 toy.item 一樣飛到頭上，但從獎池（content.prizes.<名稱>，js/prizes.js）照權重抽一個（撈金魚、射擊攤）。
+//   toy.prize    跟 toy.item 一樣飛到頭上，但從獎池（content.prizes.<名稱>，game/prizes.js）照權重抽一個（撈金魚、射擊攤）。
 //                toy.win 一樣決定哪幾句才算拿到；toy.jackpot 列出大獎的那幾句（只抽 jackpot 的品項）。拿過的存在 ext.stalls.prizes
 //                扭蛋（8 種，「卡住了」那句不在 toy.win 裡）、抽籤（10 種，品項沒有 sprite，只出提示）也改用獎池
 //   toy.hat      頭上頂一個東西 HOLD_MS（販賣機的罐子 hat-can），跟 features/eggs.js 的罐子一樣

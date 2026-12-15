@@ -139,7 +139,7 @@ export type HookKind = 'emit' | 'claim' | 'pipe' | 'takeover';
 /** 掛鉤除了 ctx 以外的參數。 */
 export type HookArgs<K extends HookName> = Hooks[K] extends (ctx: Ctx, ...args: infer A) => any ? A : never;
 
-/** 依呼叫方式分的掛鉤名字（跟 `registry.js` 的 HOOKS 一致；`test/features.test.js` 之外由 tsc 檢查）。 */
+/** 依呼叫方式分的掛鉤名字（跟 `registry.js` 的 HOOKS 一致；`test/unit/features.test.js` 之外由 tsc 檢查）。 */
 export type EmitHook = 'init' | 'onStart' | 'onReady' | 'onStop' | 'onEnterScene' | 'onLeaveScene' | 'onRenderText'
   | 'onCards' | 'freezes' | 'tick' | 'draw' | 'drawOverlay';
 export type ClaimHook = 'onInteract' | 'leaveScene';

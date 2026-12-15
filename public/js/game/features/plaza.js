@@ -58,7 +58,7 @@ export function stoneCount(start, clicks) {
 }
 
 /**
- * 點到第 clicks 下時要不要說一句（plaza.json 的 stoneMarks：鍵是第幾下，值是字典鍵）；沒有就回傳 null。
+ * 點到第 clicks 下時要不要說一句（content/rooms/plaza/plaza.json 的 stoneMarks：鍵是第幾下，值是字典鍵）；沒有就回傳 null。
  * @param {Record<string, string> | undefined} marks @param {number} clicks
  */
 export function stoneMark(marks, clicks) {
@@ -178,7 +178,7 @@ const pillarCanvases = new Map();
 const patchedSprites = new WeakSet();
 
 /**
- * 第一次進神域時，依 plaza.json 的 color 把三根柱子各做一張離屏 canvas，
+ * 第一次進神域時，依 content/rooms/plaza/plaza.json 的 color 把三根柱子各做一張離屏 canvas，
  * 再讓圖庫的 frame() 認得 `pillar@<id>` 這幾個名字（其他名字照舊）。成功回傳 true。
  * @param {Ctx} ctx
  */

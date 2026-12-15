@@ -1,6 +1,6 @@
 // @ts-check
 // 點擊移動用的簡單尋路：把可走範圍切成小格子，物件腳下碰到的格子不能走，跑 A*（八個方向、不切角）。
-// 都是純函式，不碰畫面；world.js 的 moveToward 用它繞過擋路的物件。測試在 test/pathfind.test.js。
+// 都是純函式，不碰畫面；world.js 的 moveToward 用它繞過擋路的物件。測試在 test/unit/pathfind.test.js。
 import { inRectInclusive } from './geom.js';
 
 /** @typedef {import('./geom.js').Vec} Vec */

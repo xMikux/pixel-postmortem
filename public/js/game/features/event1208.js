@@ -2,7 +2,7 @@
 // 功能模組：12 月 8 日那一場的紀錄。祭典廣場的繪馬架（場景物件帶 "record": "event1208"）→ 一個分頁的展示面板：
 // 合照、數字卡、每人找到幾個彩蛋與匿名前 10 名、彩蛋排行、場景發現率、最多人點的東西與角色。
 // 數字在 content/rooms/plaza/event1208.json（只有統計與匿名編號，沒有暱稱），字在 i18n 的 event1208 命名空間。
-// 規則是純函式（上半部），掛鉤只做接線；測試在 test/event1208.test.js。
+// 規則是純函式（上半部），掛鉤只做接線；測試在 test/unit/event1208.test.js。
 /** @import { Content, Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { assetUrl } from '../../engine/assets.js';

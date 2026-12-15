@@ -1,6 +1,6 @@
-/* 開場動畫（js/features/intro.js）：蓋住整個視窗的一層。
+/* 開場動畫（js/game/features/intro.js）：蓋住整個視窗的一層。
    底下是跟標題畫面同一張調暗的大廳，上面一層暗幕、一張整數倍放大的像素畫布、一層白色閃光。
-   畫布的大小與倍率由 js/intro.js 的 introView 算（橫式、直式各一套），這裡只管疊放。 */
+   畫布的大小與倍率由 js/game/intro.js 的 introView 算（橫式、直式各一套），這裡只管疊放。 */
 #intro {
   position: fixed;
   inset: 0;

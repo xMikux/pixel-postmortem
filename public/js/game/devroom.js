@@ -1,5 +1,5 @@
 // @ts-check
-// 開發者小房間的規則（純函式，features/devroom.js 用；測試在 test/devroom.test.js）。
+// 開發者小房間的規則（純函式，features/devroom.js 用；測試在 test/unit/devroom.test.js）。
 // 時間與亂數一律從外面傳進來，這裡不碰 DOM、不讀時鐘。
 /** @import { Content, SaveData } from '../../../types/ctx' */
 import { inRectInclusive, seededRng } from '../engine/geom.js';
