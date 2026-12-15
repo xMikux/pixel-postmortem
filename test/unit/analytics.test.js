@@ -325,6 +325,9 @@ describe('匿名事件的頁面生命週期', () => {
     page.hide();
     expect(unlock(ctx, 'finale')).toBe(false);
     expect(events('achievement_unlocked')).toEqual([{ id: 'finale', ach: '<25%' }]);
+    expect(events('platinum_unlocked')).toEqual([]);
+    ctx.track?.('achievement_unlocked', { id: 'platinum', ach: 1 });
+    expect(events('platinum_unlocked')).toEqual([{}]);
     expect(events('finale_reached')).toEqual([{ time: '10m-<17m', ach: '<25%', eggs: '<25%' }]);
     expect(events('play_summarized')).toEqual([{ inputs: '1-9', distance: '1k-<3k', rooms: '2-3', end: first }]);
   });

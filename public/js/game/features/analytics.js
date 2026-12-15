@@ -267,8 +267,9 @@ function attach(ctx, browser, config) {
       const first = !roomSolved(content, ctx.game.cards, room);
       const fails = first ? loadFeats(ctx.featureData(FEATS_ID)).lost[room] ?? 0 : undefined;
       emit(event, { room, fails });
-    } else if (emit(event, fields) && event === 'achievement_unlocked' && fields.id === 'finale') {
-      finale(fields.ach);
+    } else if (emit(event, fields) && event === 'achievement_unlocked') {
+      if (fields.id === 'finale') finale(fields.ach);
+      if (fields.id === 'platinum') emit('platinum_unlocked');
     }
   };
 

@@ -1564,6 +1564,7 @@
         "replay_failed": "Replay failed (time ran out or caught)",
         "replay_won": "Replay cleared",
         "achievement_unlocked": "Achievement unlocked",
+        "platinum_unlocked": "All achievements unlocked",
         "egg_found": "New Easter egg found",
         "finale_reached": "Reached the finale",
         "play_summarized": "Play summary (at the finale or when the tab is hidden)",

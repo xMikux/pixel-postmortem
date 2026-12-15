@@ -14,7 +14,7 @@ describe('事件的顯示名稱', () => {
   const names = (lang) => dicts[lang].devroom.stats.event;
 
   it('開發者房間字典的事件名稱，跟 analytics.json 的事件清單完全一樣（新增事件沒補名稱會失敗）', () => {
-    expect(known).toHaveLength(25);
+    expect(known).toHaveLength(26);
     expect(Object.keys(names('zh-TW')).sort()).toEqual([...known].sort());
     expect(Object.keys(names('en')).sort()).toEqual([...known].sort());
     for (const name of known) {

@@ -8,6 +8,7 @@
       "replay_failed": {"room": "replayRoom", "reason": ["timeout", "caught"]},
       "replay_won": {"room": "replayRoom", "fails": "fails?"},
       "achievement_unlocked": {"id": "achievement", "ach": "achievements"},
+      "platinum_unlocked": {},
       "egg_found": {"id": "egg"},
       "finale_reached": {"time": "duration", "ach": "achievements", "eggs": "eggs"},
       "play_summarized": {"inputs": "inputs", "distance": "distance", "rooms": "rooms", "end": ["finale", "hidden"]},

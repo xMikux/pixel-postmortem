@@ -1564,6 +1564,7 @@
         "replay_failed": "重播失敗（時間到或被抓到）",
         "replay_won": "重播過關",
         "achievement_unlocked": "解開成就",
+        "platinum_unlocked": "解開全成就",
         "egg_found": "找到新的彩蛋",
         "finale_reached": "走到謝幕",
         "play_summarized": "一段遊玩的摘要（謝幕或切走分頁時）",
