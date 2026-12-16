@@ -38,17 +38,17 @@ export function emptySave(lang = DEFAULT_LANG, who = {}) {
   };
 }
 
-/** 新局第一筆就要保留裝置偏好，不能等開場播完。只帶列出的欄位，不帶進度。 @param {SaveData} save */
-export function devicePreferences({ ext }) {
-  const fields = {
-    analytics: ['enabled'], joystick: ['enabled'], display: ['pixelPerfect'],
-    music: ['music', 'sfx', 'musicMuted', 'sfxMuted'], fx: ['level', 'auto'],
-  };
+/**
+ * 「從頭開始」的第一筆存檔就要帶著裝置偏好（音量、特效等級、畫面縮放…），不能等開場播完。只帶偏好，不帶進度。
+ * 哪些欄位算偏好由功能模組自己宣告（`preferences`：它在 `ext[id]` 裡的欄位名稱），新增設定的模組宣告了就會保留，這裡不用改。
+ * @param {SaveData} save @param {readonly { id: string, preferences?: readonly string[] }[]} features 功能模組（registry 的 `list`）
+ */
+export function devicePreferences({ ext }, features) {
   /** @type {Record<string, unknown>} */
   const preferences = {};
-  for (const [id, keys] of Object.entries(fields)) {
+  for (const { id, preferences: keys } of features) {
     const data = ext?.[id];
-    if (!isObject(data)) continue;
+    if (!keys?.length || !isObject(data)) continue;
     const settings = Object.entries(data).filter(([key]) => keys.includes(key));
     if (settings.length) preferences[id] = Object.fromEntries(settings);
   }

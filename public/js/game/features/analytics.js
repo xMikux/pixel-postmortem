@@ -325,6 +325,7 @@ const pages = new WeakMap();
 
 export default defineFeature({
   id: ID,
+  preferences: ['enabled'], // 要不要送使用統計；其他欄位是這一局的累計
   order: { after: ['display'] },
   init(ctx) {
     if (ctx.featureData(ID)?.enabled === false) optedOut.add(ctx);

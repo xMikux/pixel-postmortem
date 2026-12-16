@@ -103,6 +103,7 @@ function watchDpr(ctx) {
 
 export default defineFeature({
   id: ID,
+  preferences: ['pixelPerfect'],
 
   /**
    * 設定面板的第二段（特效之後）：畫面縮放的開關。

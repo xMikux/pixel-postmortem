@@ -147,6 +147,7 @@
     "public/js/game/content-bundle.js",
     "test/unit/frame.test.js",
     "test/unit/busy-lock.test.js",
+    "test/unit/save-preferences.test.js",
     "test/unit/movement.test.js",
     "test/unit/particle-canvas.test.js",
     "test/helpers/dom-tree.js",

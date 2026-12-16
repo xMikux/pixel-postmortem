@@ -193,7 +193,7 @@ async function boot() {
       if (save.scene) game.ctx.track?.('game_reset');
       store.set({
         ...emptySave(i18n.lang, { kind: save.kind, name: save.name }),
-        ext: devicePreferences(save),
+        ext: devicePreferences(save, game.ctx.features.list),
         scene: content.start.scene,
         pos: /** @type {[number, number]} */ ([...content.start.at]),
       });

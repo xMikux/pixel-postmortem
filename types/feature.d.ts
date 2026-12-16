@@ -181,6 +181,12 @@ export interface Feature extends Partial<Hooks> {
   order?: FeatureOrder;
   /** 只在某些場景呼叫（見 FeatureScenes） */
   scenes?: FeatureScenes;
+  /**
+   * 裝置偏好：這個模組存在 `ext[id]` 裡、「從頭開始」時要保留的欄位名稱（音量、特效等級這類設定，不是進度）。
+   * 核心的 `save.js`（`devicePreferences`）從所有模組收集；沒列的欄位重新開始時會清掉。
+   * 進場景前才載的模組要宣告在薄殼上（重新開始時整個模組可能還沒載到）。
+   */
+  preferences?: readonly string[];
 }
 
 /** 每個掛鉤的呼叫方式。`registry.js` 的 HOOKS 用 `@satisfies` 對它，兩邊不一致 tsc 會報。 */

@@ -27,6 +27,7 @@ function settingsSection(ctx) {
 
 export default defineFeature({
   id: ID,
+  preferences: ['enabled'],
   init(ctx) { ctx.joystickEnabled = ctx.featureData(ID)?.enabled !== false; },
   onStart(ctx) { savePreference(ctx); }, // 「從頭開始」清除進度時保留本機偏好。
   settings(ctx, panel) {

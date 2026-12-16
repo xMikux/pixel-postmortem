@@ -51,7 +51,7 @@ export const SCENE_HOOKS = Object.freeze(/** @type {SceneHook[]} */ ([
 ]));
 
 /** 模組物件上不是掛鉤的欄位（宣告）。 */
-const DECLARATIONS = new Set(['id', 'order', 'first', 'last', 'scenes']);
+const DECLARATIONS = new Set(['id', 'order', 'first', 'last', 'scenes', 'preferences']);
 
 /** @param {unknown} value @returns {value is string[]} */
 function isIdList(value) {
@@ -74,8 +74,15 @@ function validateOrder(name, feature, problems) {
   }
 }
 
+/** @param {string} name @param {any} feature @param {string[]} problems */
+function validatePreferences(name, feature, problems) {
+  if ('preferences' in feature && !(isIdList(feature.preferences) && feature.preferences.length)) {
+    problems.push(`${name}: preferences 要是欄位名稱的陣列, 不能是空的`);
+  }
+}
+
 /**
- * 宣告欄位（order、first、last、scenes）的形狀不對時回傳問題。
+ * 宣告欄位（order、first、last、scenes、preferences）的形狀不對時回傳問題。
  * @param {string} name @param {any} feature @returns {string[]}
  */
 function declarationProblems(name, feature) {
@@ -85,6 +92,7 @@ function declarationProblems(name, feature) {
   }
   if (feature.first === true && feature.last === true) problems.push(`${name}: first 和 last 不能同時設`);
   validateOrder(name, feature, problems);
+  validatePreferences(name, feature, problems);
   if ('scenes' in feature) {
     const scenes = feature.scenes;
     if (Array.isArray(scenes)) {
@@ -115,7 +123,7 @@ export function defineFeature(feature) {
 
 /**
  * 檢查模組清單，回傳問題（空陣列表示沒問題）：要有 id（小寫英數與 -）、id 不重複、
- * 只能有 HOOKS 裡的掛鉤（拼錯的名字會被抓到）、掛鉤要是函式；order、first、last、scenes 的形狀要對。
+ * 只能有 HOOKS 裡的掛鉤（拼錯的名字會被抓到）、掛鉤要是函式；order、first、last、scenes、preferences 的形狀要對。
  * 順序的矛盾與循環由 sortFeatures 檢查。
  * @param {any[]} list 還沒檢查過的清單（故意是 any：就是要檢查它長什麼樣子）
  * @returns {string[]}

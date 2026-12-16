@@ -124,6 +124,7 @@ export function createFxFeature() {
 
   const hooks = defineFeature({
     id: ID,
+    preferences: ['level', 'auto'],
     first: true, // 只看不接手，要排在會接手調查的模組之前
 
     /** @param {Ctx} ctx */

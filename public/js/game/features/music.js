@@ -176,6 +176,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
 
   return defineFeature({
     id: ID,
+    preferences: ['music', 'sfx', 'musicMuted', 'sfxMuted'],
 
     /** 讀音量設定、建立播放器、綁互動解鎖與按鈕音效、畫音量面板。 @param {Ctx} ctx */
     init(ctx) {
