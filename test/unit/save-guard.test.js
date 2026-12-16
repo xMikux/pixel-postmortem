@@ -33,6 +33,7 @@ function openTab(storage) {
     setSave: store.set,
     saveWritable: () => store.writable(),
     featureData: (/** @type {string} */ id) => store.get().ext?.[id],
+    playTime: () => 0,
     setFeatureData: (/** @type {string} */ id, /** @type {unknown} */ value) => store.set({ ...store.get(), ext: { ...store.get().ext, [id]: value } }),
     persist: (/** @type {Record<string, unknown> | undefined} */ ext) => store.set({ ...store.get(), ...(ext ? { ext: { ...store.get().ext, ...ext } } : {}) }),
     markInspected: (/** @type {string} */ id) => ctx.game.inspected.add(`plaza/${id}`),

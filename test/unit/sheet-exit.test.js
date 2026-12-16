@@ -210,7 +210,7 @@ function realCtx(extra = {}) {
     content, t: zh.t, sheet, replaying: () => false, persist() {},
     game: { inspected: new Set(), cards: Object.keys(content.cards), sceneId: 'sanctum' },
     markInspected: (id, scene = ctx.game.sceneId) => ctx.game.inspected.add(`${scene}/${id}`),
-    featureData: (id) => store[id], setFeatureData: (id, v) => { store[id] = v; },
+    featureData: (id) => store[id], setFeatureData: (id, v) => { store[id] = v; }, playTime: () => 0,
     getSave: () => ({ lang: 'zh-TW', inspected: [], cards: [], ext: store }),
     keepStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     showToast() {}, showBanner() {}, addFloat() {}, say(lines, speaker, then) { then?.(); },
@@ -286,5 +286,38 @@ describe('面板離開時的 onRemoved', () => {
     sheet.close();
     sheet.close();
     expect(calls).toEqual(['esc:gone', 'button:gone', 'close:gone', 'replaced:gone', 'replaced-by-panel:gone', 'last:gone']);
+  });
+});
+
+describe('面板有變時的 onChange（遊戲迴圈在面板開著時停著，靠它知道要再畫一幀）', () => {
+  it('打開、換成另一個、關掉（Esc、按鈕、close()）各叫一次；沒開著時 close() 不叫', () => {
+    const sheet = createSheet(zh, content);
+    /** @type {(string | null)[]} */
+    const seen = [];
+    sheet.onChange = () => seen.push(sheet.kind);
+    sheet.close();
+    expect(seen).toEqual([]);
+    sheet.showPanel({ kind: 'a', title: 'a', nodes: [], buttons: [{ label: 'ok' }] });
+    sheet.showMap({ groups: [], onPick: () => {} });
+    sheet.dismiss();
+    sheet.showPanel({ kind: 'b', title: 'b', nodes: [], buttons: [{ label: 'ok', onClick: () => seen.push('clicked') }] });
+    $('sheet-foot').children[0].click();
+    sheet.showBag({ cards: [], dragon: null });
+    sheet.close();
+    sheet.close();
+    // 按鈕：先關面板（叫 onChange）再做按鈕的事
+    expect(seen).toEqual(['a', 'map', null, 'b', null, 'clicked', 'bag', null]);
+  });
+
+  it('證據卡一張接一張：每換一張叫一次，收完最後一張關掉再叫一次', () => {
+    const sheet = createSheet(zh, content);
+    /** @type {(string | null)[]} */
+    const seen = [];
+    sheet.onChange = () => seen.push(sheet.kind);
+    const ids = Object.keys(content.cards).slice(0, 2);
+    sheet.showCards(ids, () => seen.push('then'));
+    sheet.dismiss();
+    sheet.dismiss();
+    expect(seen).toEqual(['card', 'card', null, 'then']);
   });
 });

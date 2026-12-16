@@ -11,6 +11,7 @@ import { $, reduced, stylesheetsPending } from './engine/dom.js';
 import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
 import { createUpdate } from './game/frame.js';
+import { createFrameLoop } from './game/loop.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel, forgetSpritePlans, loadSceneAssets, preloadDoorScenes, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
@@ -21,6 +22,11 @@ import { playerName } from './ui/title.js';
 import { textRevision } from './engine/i18n.js';
 
 const POSITION_SAVE_MS = 1500;
+/**
+ * 面板開著時，存檔寫入之後至少再跑這麼久才把迴圈停下來：每秒看一次存檔的檢查（成就、收集、特技，最長 1 秒）都輪得到一次，
+ * 面板裡做的事（蓋防線、換道具）解開的成就照樣在面板還開著時解開。
+ */
+export const PANEL_SETTLE_MS = 1200;
 /** 遊戲迴圈連續出錯幾次就停下來（偶發的錯照樣排下一幀，畫面不會因為一次出錯就永久凍結）。 */
 export const MAX_FRAME_ERRORS = 3;
 
@@ -52,11 +58,6 @@ export function guardFrame(step, onFatal, maxErrors = MAX_FRAME_ERRORS) {
       return false;
     }
   };
-}
-
-/** 分頁在背景（看不到）嗎。沒有 document（單元測試的 node 環境）就當作看得到。 */
-function pageHidden() {
-  return globalThis.document?.visibilityState === 'hidden';
 }
 
 /**
@@ -112,10 +113,11 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     register: (feature) => features.replace(feature),
   });
   const playerLabel = createPlayerLabel(t, () => i18n.lang);
-  /** @type {number | null} */
-  let frameId = null;
-  let lastFrame = 0;
+  // 排下一幀、分頁在背景或面板開著時停下來、停了多久：game/loop.js
+  const loop = createFrameLoop({ running: () => ctx.running, frame: (now) => Boolean(runFrame?.(now)), idle: panelIdle });
   let lastSavedAt = 0;
+  /** 上一次有東西寫存檔的時間（面板開著時，迴圈停下來之前要等 PANEL_SETTLE_MS）。迴圈自己定時存的不算。 */
+  let changedAt = -Infinity;
   // positionDirty：走動過、位置還沒存。
   // retryWrite：上一次寫入（任何一種：persist、setFeatureData、合併寫入）沒有寫進去，要照 POSITION_SAVE_MS 的間隔重寫。
   let positionDirty = false, retryWrite = false;
@@ -163,6 +165,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     afterDialog: /** @type {(() => void) | null} */ (null),
     getSave: store.get,
     setSave,
+    playTime: () => loop.playTime(),
+    redraw: () => loop.wake(),
     saveWritable: () => store.writable?.() ?? true,
     replaying: () => Boolean(game.replay),
     setScene,
@@ -192,6 +196,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   // renderSaveNotice 只給公開 API（標題畫面用），不併進 ctx
   const { renderSaveNotice, ...panels } = createPanels(ctx, changeLanguage);
   Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
+  sheet.onChange = loop.wake; // 面板開著時迴圈停著：面板換一個、關掉就再畫（畫面大小變了由 hud.js 的 resize 叫 ctx.redraw）
   features.setContext(ctx);
 
   /** 把玩家放到某一點，停下走路。 @param {[number, number]} pos */
@@ -277,7 +282,9 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     staged = false;
     const saved = store.set(save);
     retryWrite = !saved && canRetry();
-    if (!saved) lastSavedAt = performance.now();
+    changedAt = performance.now();
+    if (!saved) lastSavedAt = changedAt;
+    loop.wake();
     return saved;
   }
 
@@ -310,16 +317,20 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   /**
    * 馬上寫進存檔（只寫 ext，不動遊戲進度）。回傳 store.set 的結果（false：這次沒有完整寫進去，例如資料存不下）。
    * 例外：開始遊戲與回標題的流程裡（mergeWrites）先只放進記憶體，跟流程最後的 persist 合成一筆；這時回傳的是資料存不存得下。
-   * @param {string} id @param {unknown} value 要能轉成 JSON；undefined 表示刪掉
+   * routine：定時存的那一筆（主線計時），沒有新的事發生，面板開著時迴圈不用為它再跑一段 PANEL_SETTLE_MS。
+   * @param {string} id @param {unknown} value 要能轉成 JSON；undefined 表示刪掉 @param {boolean} [routine]
    */
-  function setFeatureData(id, value) {
+  function setFeatureData(id, value, routine = false) {
     const save = ctx.getSave();
     const next = { ...save, ext: withFeatureData(save.ext, { [id]: value }) };
     if (merging && store.stage) {
       staged = true; // 合併中：先只放進記憶體，由這個流程後面的 persist 一起寫
       return store.stage(next);
     }
-    return ctx.setSave(next);
+    const at = changedAt;
+    const saved = ctx.setSave(next);
+    if (routine) changedAt = at;
+    return saved;
   }
 
   /**
@@ -367,9 +378,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     ctx.resize();
     if (!ctx.running) {
       ctx.running = true;
-      lastFrame = performance.now();
-      pausedMs = 0;
-      scheduleFrame();
+      loop.start();
     }
     if (!sheet.isOpen) canvas.focus({ preventScroll: true });
     // 功能模組有東西要先給玩家看（例如小龍的專屬卡），就不播場景的進場對話
@@ -386,50 +395,33 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       persist();
     });
     ctx.running = false;
-    if (frameId !== null) cancelAnimationFrame(frameId);
-    frameId = null;
+    loop.stop();
     sheet.close();
     ctx.held.clear();
     api.onMenu();
   }
 
   // ── 每一幀 ──
-  /** 排下一幀：遊戲在跑、還沒排過，而且分頁看得到（在背景時不排，回到前景再排）。 */
-  function scheduleFrame() {
-    if (ctx.running && frameId === null && !pageHidden()) frameId = requestAnimationFrame(frame);
+  /**
+   * 這一幀畫完可以停了嗎：面板開著，沒有寫不進去、等著重試的存檔，上一次寫存檔之後過了 PANEL_SETTLE_MS，
+   * 也沒有模組說還有東西在動（animates：證據卡面板與面板上面的星星）。
+   * 要停下來時，走過還沒存的位置趁現在存；沒寫進去就照常跑，隔 POSITION_SAVE_MS 重試。
+   * @param {number} now
+   */
+  function panelIdle(now) {
+    if (!sheet.isOpen || retryWrite || now - changedAt <= PANEL_SETTLE_MS || features.emit('animates')) return false;
+    return !positionDirty || savePosition() || !retryWrite;
   }
-
-  /** 這一次切到背景的時間。 */
-  let hiddenAt = 0;
-  /** 還沒交給 tick 的背景時間（毫秒）：下一幀交給功能模組（重播的倒數要扣掉它）。 */
-  let pausedMs = 0;
 
   /**
-   * 分頁切到背景就停掉迴圈，回到前景再排。回來時把 lastFrame 往後挪，第一幀的 dt 只扣掉在背景的那段時間
-   * （切背景前那一幀之後、切背景之前的時間照樣算），所以背景時間不算進速通計時（以前靠 dt 夾在 0.05 秒）。
-   * 在背景的時間也記下來，下一幀當成 tick 的 paused 交給功能模組（重播用絕對時間算倒數，要自己扣掉）。
-   * 背景時的存檔照舊由 engine/input.js 的 visibilitychange／pagehide 負責。
+   * 迴圈自己存的那一筆（走過的位置，或重試上一次沒寫進去的）：存的是早就有的狀態，
+   * 不算「有東西變了」，面板開著時不用為它再跑一段 PANEL_SETTLE_MS。
    */
-  function onVisibility() {
-    if (pageHidden()) {
-      hiddenAt = performance.now();
-      if (frameId !== null) cancelAnimationFrame(frameId);
-      frameId = null;
-    } else if (ctx.running && frameId === null) {
-      // 在背景時才開始的話（lastFrame 比 hiddenAt 晚），前面沒有要接著算的時間
-      const now = performance.now();
-      pausedMs += Math.max(0, now - Math.max(hiddenAt, lastFrame));
-      lastFrame = now - Math.max(0, hiddenAt - lastFrame);
-      scheduleFrame();
-    }
-  }
-  globalThis.document?.addEventListener?.('visibilitychange', onVisibility);
-
-  /** @param {number} now */
-  function frame(now) {
-    frameId = null;
-    if (!ctx.running) return;
-    if (runFrame?.(now)) scheduleFrame();
+  function savePosition() {
+    const at = changedAt;
+    const saved = persist();
+    changedAt = at;
+    return saved;
   }
 
   /**
@@ -454,12 +446,9 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
 
   /** 一幀：更新、存位置、畫畫面、對話框、底下的按鈕。功能模組的掛鉤各自有 registry.js 的防護，這裡包的是核心的步驟。 @param {CanvasRenderingContext2D} g @param {number} now */
   function drawFrame(g, now) {
-    const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
-    lastFrame = now;
-    const paused = pausedMs;
-    pausedMs = 0;
-    update(now, dt, paused);
-    if ((positionDirty || retryWrite) && now - lastSavedAt > POSITION_SAVE_MS) persist();
+    const dt = loop.advance(now);
+    update(now, dt, loop.paused);
+    if ((positionDirty || retryWrite) && now - lastSavedAt > POSITION_SAVE_MS) savePosition();
     const layout = ctx.layout;
     // 跟 ctx.view() 同一個鏡頭，只是不另外展開成一個 layout 的副本
     const cam = cameraFor(ctx.cameraTarget ?? game.player.pos, layout, ctx.world);

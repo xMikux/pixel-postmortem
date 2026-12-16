@@ -256,6 +256,8 @@ function list(items, ordered = false) {
 
 /** @type {Run} */
 let run = { ms: 0, untimed: true };
+/** 計時已經算到遊戲時間（ctx.playTime）的哪裡。 */
+let runAt = 0;
 let lastRunSave = 0;
 let lit = false;
 let litToastShown = false;
@@ -314,9 +316,22 @@ const stoneClicks = (ctx) => {
 /** @param {Ctx} ctx */
 const builtNames = (ctx) => (lastBuilt(ctx.content.defense, ctx.featureData(DEFENSE_EXT)) ?? []).map((id) => ctx.t(`plaza.measure.${id}`));
 
-/** @param {Ctx} ctx */
-function saveRun(ctx) {
-  ctx.setFeatureData(PLAZA, { ...ctx.featureData(PLAZA), run: { ...run } }); // run 每一幀原地累加，存檔裡放的是這一刻的一份
+/**
+ * 把計時算到現在的遊戲時間（ctx.playTime）：面板開著、迴圈停著的時間也算，分頁在背景的不算。謝幕之後不再加。
+ * 原地累加（規則同 addTime），不每一幀配一個新物件；存檔時才複製。
+ * @param {Ctx} ctx
+ */
+function syncRun(ctx) {
+  const at = ctx.playTime();
+  if (!(at > runAt)) return;
+  if (!run.done && !run.untimed) run.ms += at - runAt;
+  runAt = at;
+}
+
+/** @param {Ctx} ctx @param {boolean} [routine] 定時存的那一筆（沒有新的事發生） */
+function saveRun(ctx, routine = false) {
+  syncRun(ctx);
+  ctx.setFeatureData(PLAZA, { ...ctx.featureData(PLAZA), run: { ...run } }, routine); // 存檔裡放的是這一刻的一份
   lastRunSave = performance.now();
 }
 
@@ -415,6 +430,7 @@ function showCredits(ctx) {
   const t = ctx.t;
   const first = !finaleDone(ctx);
   if (!run.done) {
+    syncRun(ctx); // 停表之前算到現在（謝幕前的面板開著的時間也算）
     run = finishRun(run);
     saveRun(ctx);
   }
@@ -602,6 +618,7 @@ return defineFeature({
   /** 讀計時；開始遊戲那一刻也算「打開」。 @param {Ctx} ctx */
   onStart(ctx) {
     run = runFor(ctx.getSave(), ctx.content);
+    runAt = ctx.playTime();
     evidence = undefined;
     stoneCache = null;
     revealAt = null;
@@ -610,20 +627,20 @@ return defineFeature({
     saveRun(ctx);
   },
 
-  /** 主線計時：遊戲在跑的時間都算（對話、看卡也算），謝幕停表。 @param {Ctx} ctx @param {{ now: number, dt: number, frozen?: boolean }} info */
-  tick(ctx, { now, dt, frozen }) {
+  /** 主線計時：遊戲在跑的時間都算（對話、看卡、面板開著也算；分頁在背景不算），謝幕停表。 @param {Ctx} ctx @param {{ now: number, dt: number, frozen?: boolean }} info */
+  tick(ctx, { now, frozen }) {
     if (!frozen && ctx.game.sceneId === PLAZA) enterShrineStep(ctx);
     if (revealAt !== null && (now - revealAt >= GATHER_MS + RISE_MS || ctx.reduced())) {
       revealStone(ctx);
     }
+    syncRun(ctx);
     if (run.done || run.untimed) return;
-    const ms = dt * 1000;
-    if (Number.isFinite(ms) && ms > 0) run.ms += ms; // 原地累加（規則同 addTime），不每一幀配一個新物件；存檔時才複製
-    if (now - lastRunSave > RUN_SAVE_MS) saveRun(ctx);
+    if (now - lastRunSave > RUN_SAVE_MS) saveRun(ctx, true);
   },
 
   /** 每次存檔都帶上目前的計時；這一筆已經有計時了，定時的那一次從這裡重新算起，不重複寫。 @param {Ctx} ctx @param {SaveData} data */
   onSave(ctx, data) {
+    syncRun(ctx);
     lastRunSave = performance.now();
     return { ...data, ext: { ...data.ext, [PLAZA]: { ...data.ext?.[PLAZA], run: { ...run } } } };
   },
@@ -707,6 +724,7 @@ return defineFeature({
 
   /** 自動化測試用。 @param {Ctx} ctx @param {Snapshot} snap @param {number} [now] */
   snapshot(ctx, snap, now = performance.now()) {
+    syncRun(ctx); // 面板開著、迴圈停著時也看得到現在的時間
     return {
       ...snap,
       plaza: {

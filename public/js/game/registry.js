@@ -21,6 +21,7 @@ export const HOOKS = /** @type {const} @satisfies {HookKinds} */ ({
   onRenderText: 'emit',
   onCards: 'emit',
   freezes: 'emit',
+  animates: 'emit',
   tick: 'emit',
   drawFloor: 'emit',
   draw: 'emit',
@@ -47,7 +48,7 @@ const ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
  * @type {readonly SceneHook[]}
  */
 export const SCENE_HOOKS = Object.freeze(/** @type {SceneHook[]} */ ([
-  'onEnterScene', 'onLeaveScene', 'leaveScene', 'onInteract', 'freezes', 'tick', 'objects', 'enterDialogue', 'drawOptions', 'drawFloor', 'draw', 'drawOverlay',
+  'onEnterScene', 'onLeaveScene', 'leaveScene', 'onInteract', 'freezes', 'animates', 'tick', 'objects', 'enterDialogue', 'drawOptions', 'drawFloor', 'draw', 'drawOverlay',
 ]));
 
 /** 模組物件上不是掛鉤的欄位（宣告）。 */

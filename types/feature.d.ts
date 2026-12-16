@@ -36,7 +36,7 @@ export interface TickInfo {
   distance?: number;
   /** 這一幀玩家不能動（對話、面板、過場、`freezes`） */
   frozen: boolean;
-  /** 毫秒：上一幀之後分頁在背景的時間（迴圈停著，`now` 卻往前跳了這麼多）。沒有就是 0。 */
+  /** 毫秒：上一幀之後迴圈停著的時間（分頁在背景，或面板開著而停下來；`now` 卻往前跳了這麼多）。沒有就是 0。 */
   paused?: number;
 }
 
@@ -80,7 +80,7 @@ export interface SettingsPanel {
 /** `pixelRpg.state`（`game.js` 的 snapshot）：自動化測試用的唯讀狀態，模組可以加自己的欄位。 */
 export type Snapshot = Record<string, any>;
 
-/** 有回傳 true 才算數的掛鉤（emit 的 onReady／freezes、claim 的 onInteract）；不想表示就不回傳。 */
+/** 有回傳 true 才算數的掛鉤（emit 的 onReady／freezes／animates、claim 的 onInteract）；不想表示就不回傳。 */
 type Flag = boolean | void;
 
 /** 所有掛鉤。第一個參數一律是 ctx；全部選填。 */
@@ -103,6 +103,8 @@ export interface Hooks {
   onCards(ctx: Ctx, info: { fresh: string[] }): void;
   /** emit：每一幀；回傳 true＝這一幀玩家不能動。 */
   freezes(ctx: Ctx): Flag;
+  /** emit：面板開著的每一幀畫完之後；回傳 true＝我還有東西在動（例如面板上面的星星），迴圈先不要停。 */
+  animates(ctx: Ctx): Flag;
   /** emit：每一幀，玩家移動之後。 */
   tick(ctx: Ctx, info: TickInfo): void;
   /** emit：每一幀 `drawScene` 畫完背景之後，氣氛粒子、物件與角色之前（畫在地板上、被物件蓋住的東西）。 */
@@ -145,7 +147,7 @@ export type HookArgs<K extends HookName> = Hooks[K] extends (ctx: Ctx, ...args: 
 
 /** 依呼叫方式分的掛鉤名字（跟 `registry.js` 的 HOOKS 一致；`test/unit/features.test.js` 之外由 tsc 檢查）。 */
 export type EmitHook = 'init' | 'onStart' | 'onReady' | 'onStop' | 'onEnterScene' | 'onLeaveScene' | 'onRenderText'
-  | 'onCards' | 'freezes' | 'tick' | 'drawFloor' | 'draw' | 'drawOverlay';
+  | 'onCards' | 'freezes' | 'animates' | 'tick' | 'drawFloor' | 'draw' | 'drawOverlay';
 export type ClaimHook = 'onInteract' | 'leaveScene';
 export type PipeHook = 'objects' | 'enterDialogue' | 'drawOptions' | 'bag' | 'menu' | 'settings' | 'snapshot' | 'onSave';
 export type TakeoverHook = 'intro' | 'transition';
@@ -156,7 +158,7 @@ export type PipeValue<K extends PipeHook> = HookArgs<K>[0];
 export type PipeRest<K extends PipeHook> = HookArgs<K> extends [any, ...infer R] ? R : never;
 
 /** 可以用 `scenes` 限定場景的掛鉤（跟 `registry.js` 的 SCENE_HOOKS 一致）。 */
-export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'leaveScene' | 'onInteract' | 'freezes' | 'tick' | 'objects' | 'drawOptions'
+export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'leaveScene' | 'onInteract' | 'freezes' | 'animates' | 'tick' | 'objects' | 'drawOptions'
   | 'enterDialogue' | 'drawFloor' | 'draw' | 'drawOverlay';
 
 /** 呼叫順序的宣告：排在哪些模組後面、前面（模組 id；清單裡沒有的不管）。 */

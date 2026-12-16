@@ -142,6 +142,7 @@ export function createSheet(i18n, content) {
     root.hidden = false;
     body.scrollTop = 0;
     removed(); // 上一個面板被這個取代了
+    api.onChange?.();
   }
 
   /**
@@ -175,6 +176,7 @@ export function createSheet(i18n, content) {
     if (back?.isConnected) back.focus?.();
     else if (root.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
     removed();
+    api.onChange?.();
   }
 
   /** 第一顆底下的按鈕：記下來當預設動作，並給它焦點。 @param {HTMLButtonElement} btn */
@@ -186,6 +188,8 @@ export function createSheet(i18n, content) {
   const api = {
     get isOpen() { return kind !== null; },
     get kind() { return kind; },
+    /** 面板打開、換成另一個、關掉之後各叫一次（遊戲迴圈用：面板開著時它停著，有變就再畫一幀）。 @type {(() => void) | null} */
+    onChange: null,
 
     /** 直接觸碰畫布而開啟的面板，留一小段時間給玩家看見畫面已換。 */
     guardOpeningTouch() {

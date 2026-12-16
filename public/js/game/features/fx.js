@@ -255,6 +255,17 @@ export function createFxFeature() {
     },
 
     /**
+     * 面板開著時迴圈先不要停：證據卡面板（每換一張就在四周冒星星）、面板上面還有星星或還沒清掉，
+     * 畫面還在閃或震（停在一半會把半透明的閃光或移開的畫布留在面板後面）。
+     * @param {Ctx} ctx
+     */
+    animates(ctx) {
+      const state = S.engine?.state;
+      if (!state) return false;
+      return ctx.sheet.kind === 'card' || state.tops.length > 0 || S.topDirty || state.flashes.length > 0 || Boolean(state.shake) || S.shaking;
+    },
+
+    /**
      * 設定面板的第一段（這個模組 first，所以排在最前面）；打開時鍵盤焦點放在現在選的那顆。
      * @param {Ctx} ctx @param {import('../../../../types/feature').SettingsPanel} panel
      */

@@ -152,6 +152,13 @@ export interface CtxCore {
   dialog: DialogBox;
   getSave(): SaveData;
   setSave(save: SaveData): boolean;
+  /**
+   * 遊戲時間（毫秒）：遊戲在跑、分頁看得到的時間加總；面板開著（迴圈停著）的時間也算，分頁在背景的不算。
+   * 迴圈在跑時只在每一幀往前走，迴圈停著時照實際時間走。主線計時用
+   */
+  playTime(): number;
+  /** 面板開著、迴圈停著時再畫一幀（畫面大小變了、面板後面的東西變了）；迴圈在跑時什麼都不做。測試用的假 ctx 可以沒有 */
+  redraw?(): void;
   /** 現在可以寫 storage 嗎（主存檔的即時版本守門；別的分頁寫了新版本就是 false）。寫成就備份之前問 */
   saveWritable?(): boolean;
   /** 是不是重播中 */
@@ -169,8 +176,11 @@ export interface CtxCore {
   markTitleReady?(): void;
   /** 模組自己的存檔資料（`save.ext[id]`）；沒有資料時是 undefined */
   featureData(id: string): any;
-  /** 值要能轉成 JSON；undefined 表示刪掉。回傳 false：這次沒有完整寫進存檔（例如資料存不下，見 save.js 的 fitExt） */
-  setFeatureData(id: string, value: any): boolean;
+  /**
+   * 值要能轉成 JSON；undefined 表示刪掉。回傳 false：這次沒有完整寫進存檔（例如資料存不下，見 save.js 的 fitExt）。
+   * routine：定時存的那一筆（沒有新的事發生）；面板開著時迴圈不用為它多跑一段
+   */
+  setFeatureData(id: string, value: any, routine?: boolean): boolean;
   /** 虛擬搖桿的本機設定，未設定時預設開啟。 */
   joystickEnabled?: boolean;
   /** 設定面板的「像素完美」開著沒有（`features/display.js` 設） */

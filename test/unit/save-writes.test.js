@@ -249,7 +249,7 @@ function tab(storage, save = { ...BASE, ext: {} }) {
     t: (/** @type {string} */ key) => key,
     game: { sceneId: save.scene ?? 'lobby', scene: content.scenes[save.scene ?? 'lobby'], inspected: new Set(save.inspected), cards: [...save.cards], player: { pos: [100, 200] }, replay: null },
     visible: [], replaying: () => false, reduced: () => true,
-    getSave: store.get, setSave: store.set, saveWritable: () => store.writable(),
+    getSave: store.get, setSave: store.set, saveWritable: () => store.writable(), playTime: () => 0,
     featureData: (/** @type {string} */ id) => store.get().ext?.[id],
     setFeatureData: (/** @type {string} */ id, /** @type {unknown} */ value) => store.set({ ...store.get(), ext: { ...store.get().ext, [id]: value } }),
     persist: (/** @type {Record<string, unknown> | undefined} */ ext) => store.set({ ...store.get(), ...(ext ? { ext: { ...store.get().ext, ...ext } } : {}) }),
@@ -413,6 +413,7 @@ describe('主線計時：原地累加、存檔時才複製', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => clock);
     const { storage, take } = countingStorage();
     const { ctx, store } = tab(storage, { ...emptySave('zh-TW'), scene: 'lobby', ext: {} });
+    ctx.playTime = () => clock;
     plaza.onStart?.(ctx);
     expect(store.get().ext?.plaza).toEqual({ run: { ms: 0 } });
     take(SAVE_KEY);

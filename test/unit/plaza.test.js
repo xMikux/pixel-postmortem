@@ -78,12 +78,49 @@ describe('主線計時與 17 分鐘', () => {
 
   it('掛鉤：tick 累積時間、onSave 帶上計時、謝幕前不停', () => {
     const ctx = fakeCtx({ save: { scene: 'lobby' } });
+    let played = 9000; // 上一局留下的遊戲時間不算進這一局
+    ctx.playTime = () => played;
     plaza.onStart(ctx);
-    plaza.tick(ctx, { now: 0, dt: 0.5 });
-    plaza.tick(ctx, { now: 16, dt: 0.25 });
+    played += 500;
+    plaza.tick(ctx, { now: 0, dt: 0.05 });
+    played += 250;
+    plaza.tick(ctx, { now: 16, dt: 0.05 });
     const saved = plaza.onSave(ctx, { ...ctx.getSave(), ext: { music: { muted: true } } });
     expect(saved.ext.plaza.run).toEqual({ ms: 750 });
     expect(saved.ext.music).toEqual({ muted: true });
+  });
+
+  it('計時照遊戲時間（ctx.playTime）走，不看 dt：面板開著、迴圈停著時存檔也帶到現在；時間倒退不扣', () => {
+    const ctx = fakeCtx({ save: { scene: 'lobby' } });
+    let played = 0;
+    ctx.playTime = () => played;
+    plaza.onStart(ctx);
+    played = 16;
+    plaza.tick(ctx, { now: 16, dt: 0.016 });
+    played = 60_016; // 面板開了一分鐘，中間沒有 tick
+    expect(plaza.onSave(ctx, ctx.getSave()).ext.plaza.run).toEqual({ ms: 60_016 });
+    played = 60_010;
+    plaza.tick(ctx, { now: 60_032, dt: 0.016 });
+    expect(plaza.onSave(ctx, ctx.getSave()).ext.plaza.run).toEqual({ ms: 60_016 });
+    played = 60_032;
+    plaza.tick(ctx, { now: 60_032, dt: 0.016 });
+    expect(plaza.onSave(ctx, ctx.getSave()).ext.plaza.run).toEqual({ ms: 60_032 });
+  });
+
+  it('不計時的主線、謝幕之後：遊戲時間照走，計時不動', () => {
+    const untimed = fakeCtx({ save: { scene: 'platformdb', cards: ['ev-nextchat'] } });
+    let played = 0;
+    untimed.playTime = () => played;
+    plaza.onStart(untimed);
+    played = 5000;
+    plaza.tick(untimed, { now: 5000, dt: 0.016 });
+    expect(plaza.onSave(untimed, untimed.getSave()).ext.plaza.run).toEqual({ ms: 0, untimed: true });
+    const done = fakeCtx({ save: { scene: 'lobby', ext: { plaza: { run: { ms: 1234, done: true } } } } });
+    done.playTime = () => played;
+    plaza.onStart(done);
+    played = 9000;
+    plaza.tick(done, { now: 9000, dt: 0.016 });
+    expect(plaza.onSave(done, done.getSave()).ext.plaza.run).toEqual({ ms: 1234, done: true });
   });
 });
 

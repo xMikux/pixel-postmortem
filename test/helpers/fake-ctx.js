@@ -31,6 +31,8 @@ export function baseCtx({ save = {}, sceneId = 'lobby', content = realContent } 
     replaying: () => false,
     reduced: () => false,
     getSave: () => current,
+    /** 遊戲時間：測試要時間往前走就自己換掉 */
+    playTime: () => 0,
     /** @param {Record<string, any>} next */
     setSave: (next) => { current = next; },
     /** @param {string} id */

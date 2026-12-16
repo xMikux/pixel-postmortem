@@ -108,6 +108,7 @@ export function createHud(ctx) {
     app.style.setProperty('--k', layout.whole ? String(layout.scale / 2) : '1');
     app.classList.toggle('is-whole', layout.whole);
     app.classList.toggle('is-compact', Boolean(layout.compact)); // 手機橫放：兩條列併成一條（game.css）
+    ctx.redraw?.(); // 面板開著、迴圈停著時：照新的大小再畫一幀
   }
 
   /**
