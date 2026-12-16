@@ -9,6 +9,8 @@
 // - 閒置時：主線的下一間是它，或場景裡看得到通往它的門。
 // 載不到（或等太久）：原因印一次，load() 的結果是 false，呼叫端不進那個場景（留在原地或留在標題，顯示載入失敗）。
 // 已經到的那一半留著，下一次 load() 只重載沒到的那一半；瀏覽器沒有網路時每一次嘗試都會重新發請求。
+// 等太久由這裡自己管（limit）：時間到就中止那一次內容的 fetch、放掉那一次的工作，下一次 load() 發新的請求；
+// 每一次載入有序號，被放掉的那一次晚到的結果（內容、程式）都不算數。
 /** @import { Feature } from '../../../types/feature' */
 
 /**
@@ -16,15 +18,20 @@
  * @typedef {ReturnType<typeof createSceneChunks>} SceneChunks
  */
 
+/** 一包最多等多久（毫秒），跟進場景前等圖的上限（travel.js 的 SPRITE_WAIT_MS）一樣。 */
+export const CHUNK_WAIT_MS = 12_000;
+
 /**
  * @param {readonly LazyFeature[]} lazy
  * @param {{
- *   loadContent: (id: string) => Promise<unknown>,
+ *   loadContent: (id: string, signal?: AbortSignal) => Promise<unknown>,
  *   register: (feature: Feature) => void,
  *   onError?: (id: string, error: unknown) => void,
- * }} o loadContent：載這一包的內容並併好（reject 表示沒載到）；register：把載到的模組換上去
+ *   limit?: number,
+ * }} o loadContent：載這一包的內容並併好（reject 表示沒載到；signal 中止時要放棄 fetch）；register：把載到的模組換上去；
+ *   limit：一次載入最多等多久
  */
-export function createSceneChunks(lazy, { loadContent, register, onError = (id, error) => console.error(`chunk ${id}: 載不到`, error) }) {
+export function createSceneChunks(lazy, { loadContent, register, onError = (id, error) => console.error(`chunk ${id}: 載不到`, error), limit = CHUNK_WAIT_MS }) {
   const chunks = lazy.map((def) => ({
     def,
     /** 內容併好了 */
@@ -35,17 +42,34 @@ export function createSceneChunks(lazy, { loadContent, register, onError = (id, 
     done: false,
     /** @type {Promise<boolean> | null} 正在載的那一次 */
     loading: null,
+    /** 第幾次載入；逾時放掉的那一次晚到的結果，序號對不上就不算數 */
+    seq: 0,
   }));
   /** @type {Map<string, typeof chunks[number]>} 場景 id → 它要的那一包 */
   const byScene = new Map(chunks.flatMap((chunk) => chunk.def.scenes.map((scene) => /** @type {const} */ ([scene, chunk]))));
 
-  /** 載還沒到的那一半（或兩半）。回傳的 Promise 不會 reject。 @param {typeof chunks[number]} chunk @returns {Promise<boolean>} */
+  /**
+   * 載還沒到的那一半（或兩半），最多等 limit 毫秒。回傳的 Promise 不會 reject。
+   * @param {typeof chunks[number]} chunk @returns {Promise<boolean>}
+   */
   function run(chunk) {
     const { id, load } = chunk.def;
-    const content = chunk.content ? null : loadContent(id).then(() => { chunk.content = true; });
-    // 動態 import 同步丟錯（不該發生）也要走同一條失敗的路
-    const code = chunk.feature ? null : Promise.resolve().then(load).then((mod) => { chunk.feature = mod.default; });
-    return Promise.all([content, code]).then(() => {
+    const seq = ++chunk.seq;
+    const current = () => chunk.seq === seq;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const content = chunk.content ? null : loadContent(id, controller?.signal).then(() => { if (current()) chunk.content = true; });
+    // 動態 import 同步丟錯（不該發生）也要走同一條失敗的路；import 沒辦法中止，晚到的模組照序號忽略
+    const code = chunk.feature ? null : Promise.resolve().then(load).then((mod) => { if (current()) chunk.feature = mod.default; });
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timer;
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        chunk.seq += 1; // 放掉這一次：之後到的都不算
+        controller?.abort();
+        reject(new Error(`等了 ${limit} 毫秒還沒載到`));
+      }, limit);
+    });
+    return Promise.race([Promise.all([content, code]), deadline]).then(() => {
       register(/** @type {Feature} */ (chunk.feature));
       chunk.done = true;
       return true;
@@ -53,6 +77,7 @@ export function createSceneChunks(lazy, { loadContent, register, onError = (id, 
       onError(id, error);
       return false;
     }).finally(() => {
+      clearTimeout(timer);
       chunk.loading = null;
     });
   }

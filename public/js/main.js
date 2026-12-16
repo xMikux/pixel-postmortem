@@ -121,24 +121,27 @@ async function boot() {
   const loadedChunks = new Set();
   /** @type {Map<string, ReturnType<typeof loadLazyContent>>} */
   const chunkLoads = new Map();
-  /** @param {string} id @param {Lang} lang */
-  function sceneFiles(id, lang) {
+  /**
+   * 一包內容（同一包、同一個語言只載一次）。載不到或被中止就從快取拿掉，下一次重新發請求。
+   * @param {string} id @param {Lang} lang @param {AbortSignal} [signal] 場景包逾時（scene-chunks.js）時中止
+   */
+  function sceneFiles(id, lang, signal) {
     const key = `${id}/${lang}`;
     let files = chunkLoads.get(key);
     if (!files) {
-      files = loadLazyContent(id, CONTENT_BASE, { lang }).catch((error) => {
-        chunkLoads.delete(key);
+      const loading = loadLazyContent(id, CONTENT_BASE, { lang, signal }).catch((error) => {
+        if (chunkLoads.get(key) === loading) chunkLoads.delete(key);
         throw error;
       });
-      chunkLoads.set(key, files);
+      chunkLoads.set(key, files = loading);
     }
     return files;
   }
 
-  /** @param {string} id */
-  async function loadSceneContent(id) {
+  /** @param {string} id @param {AbortSignal} [signal] */
+  async function loadSceneContent(id, signal) {
     if (!coreUrls) {
-      mergeLazyContent(await loadLazyContent(id, CONTENT_BASE), content, dicts);
+      mergeLazyContent(await loadLazyContent(id, CONTENT_BASE, { signal }), content, dicts);
       return;
     }
     let current;
@@ -146,8 +149,9 @@ async function boot() {
     // 閒置預載可能跟切換同時發生。交給場景前，要有當下那個語言的字。
     do {
       current = i18n.lang;
-      files = await sceneFiles(id, current);
+      files = await sceneFiles(id, current, signal);
     } while (current !== i18n.lang);
+    signal?.throwIfAborted();
     mergeLazyContent(files, content, dicts);
     loadedChunks.add(id);
   }

@@ -46,7 +46,7 @@ describe('createSceneChunks', () => {
     expect(loading).toBeInstanceOf(Promise);
     await Promise.resolve();
     // 同時開始：內容還沒到，程式的 import 已經發出去
-    expect(loadContent).toHaveBeenCalledWith('room');
+    expect(loadContent).toHaveBeenCalledWith('room', expect.any(AbortSignal));
     expect(load).toHaveBeenCalledTimes(1);
     expect(chunks.loading()).toBe(true);
     expect(chunks.waiting('room')).toBe(true);

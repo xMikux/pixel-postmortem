@@ -94,8 +94,8 @@ export function createPlayerLabel(t, lang) {
  *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean,
  *     hasStorage?: boolean, stage?: (save: import('./game/save.js').SaveData) => boolean },
  *   features: Feature[], changeLanguage?: Parameters<typeof createPanels>[1],
- *   lazy?: { features: readonly import('./game/scene-chunks.js').LazyFeature[], loadContent: (id: string) => Promise<unknown> } }} opts
- *   lazy：進特定場景前才載的程式（features/index.js 的 lazyFeatures）與載它那一包內容的函式（載到就併進 content 與字典）
+ *   lazy?: { features: readonly import('./game/scene-chunks.js').LazyFeature[], loadContent: (id: string, signal?: AbortSignal) => Promise<unknown> } }} opts
+ *   lazy：進特定場景前才載的程式（features/index.js 的 lazyFeatures）與載它那一包內容的函式（載到就併進 content 與字典；signal 中止時放棄）
  */
 export function createGame({ content, i18n, sheet, store, features: featureList, lazy, changeLanguage }) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('game'));
@@ -105,8 +105,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   const features = createRegistry(featureList);
   // 進場景前才載的程式與內容：內容併進來之後「每個場景要哪些圖」要重算；程式到了換掉清單裡的薄殼
   const chunks = createSceneChunks(lazy?.features ?? [], {
-    loadContent: async (id) => {
-      await lazy?.loadContent(id);
+    loadContent: async (id, signal) => {
+      await lazy?.loadContent(id, signal);
       forgetSpritePlans();
     },
     register: (feature) => features.replace(feature),

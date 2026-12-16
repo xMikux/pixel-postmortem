@@ -100,7 +100,7 @@ describe('createGame 的 lazy：進場景前才載的程式與內容', () => {
     expect(game.ctx.features.get('attic')).not.toBe(whole);
     await game.ready(null, save());
     expect(load).toHaveBeenCalledTimes(1);
-    expect(loadContent).toHaveBeenCalledWith('attic');
+    expect(loadContent).toHaveBeenCalledWith('attic', expect.any(AbortSignal));
     expect(game.ctx.features.get('attic')).toBe(whole);
     game.start(null, save());
     expect(log).toEqual(['whole onStart']);

@@ -150,12 +150,16 @@ export function coreFetcher(base, fetcher) {
  * 載一包晚載的內容（完整的檔）。發行版讀那一包的合成檔，載不到就退回一個一個讀（跟核心合成檔同一套）；開發版一個一個讀。
  * 任何一個檔載不到就 reject，什麼都不併（呼叫端下次再試）。
  * @param {string} name LAZY_CONTENT 的包名 @param {string} base content 資料夾的網址
- * @param {{ lang?: Lang, fetcher?: typeof fetch, url?: string | null, warn?: (message: string) => void }} [o]
+ * signal：中止時所有還沒回來的請求（合成檔與個別檔）一起放棄，結果是 reject。
+ * @param {{ lang?: Lang, fetcher?: typeof fetch, url?: string | null, warn?: (message: string) => void, signal?: AbortSignal }} [o]
  * @returns {Promise<Record<string, unknown>>} 相對於 content/ 的路徑 → 檔案內容
  */
-export async function loadLazyContent(name, base, { lang, fetcher = fetch, url = lang ? chunkUrls?.[name]?.[lang] ?? null : null, warn } = {}) {
+export async function loadLazyContent(name, base, { lang, fetcher = fetch, url = lang ? chunkUrls?.[name]?.[lang] ?? null : null, warn, signal } = {}) {
   const paths = Object.keys(LAZY_CONTENT[name] ?? {}).filter((path) => !lang || belongsToLanguage(path, lang));
-  const get = await contentFetcher(base, fetcher, url, warn);
+  /** @type {typeof fetch} */
+  const abortable = signal ? (input, init) => fetcher(input, { ...init, signal }) : fetcher;
+  const get = await contentFetcher(base, abortable, url, warn);
+  signal?.throwIfAborted();
   const files = await Promise.all(paths.map((path) => fetchJson(`${base}${path}`, get)));
   return Object.fromEntries(paths.map((path, i) => [path, files[i]]));
 }
