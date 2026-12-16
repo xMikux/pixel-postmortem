@@ -141,7 +141,7 @@ export const PILLAR_SPRITE = 'pillar';
 /** @param {string} id */
 export const pillarSprite = (id) => `${PILLAR_SPRITE}@${id}`;
 
-/** '#3b5dc9' → [59, 93, 201]；格式不對回傳 null。 @param {unknown} hex @returns {[number, number, number] | null} */
+/** '#102030' → [16, 32, 48]；格式不對回傳 null。 @param {unknown} hex @returns {[number, number, number] | null} */
 export function parseHex(hex) {
   const m = typeof hex === 'string' ? /^#([0-9a-f]{6})$/i.exec(hex.trim()) : null;
   if (!m) return null;

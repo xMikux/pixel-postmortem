@@ -360,7 +360,7 @@ export function drawLies(ctx, g, view) {
   for (const obj of lies) {
     if (!obj.bubble || t > obj.bubble.until) continue;
     const lines = obj.bubble.truth
-      ? [{ text: ctx.t(room(ctx).lies.sob) }, { text: obj.bubble.truth, small: true, color: '#3b5dc9' }]
+      ? [{ text: ctx.t(room(ctx).lies.sob) }, { text: obj.bubble.truth, small: true, color: COLORS.blue }]
       : [{ text: ctx.t(obj.def.lie) }];
     bubble(g, lines, wx(obj.x), wy((obj.top ?? obj.y - 34) - 2), s, { maxW: obj.bubble.truth ? 170 : 140 });
   }

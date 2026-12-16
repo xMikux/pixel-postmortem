@@ -557,7 +557,7 @@ function drawWallPlate(ctx, g, p, obj, px) {
   const by = Math.round(y0 + (h - barH) / 2);
   g.fillStyle = COLORS.ink;
   g.fillRect(bx, by, barW, barH);
-  g.fillStyle = obj.cleared ? '#38b764' : COLORS.lime;
+  g.fillStyle = obj.cleared ? COLORS.green : COLORS.lime;
   g.fillRect(bx + u, by + u, Math.round((barW - 2 * u) * wallRatio(/** @type {number} */ (obj.hp), /** @type {number} */ (obj.maxHp))), barH - 2 * u);
   g.restore();
 }
