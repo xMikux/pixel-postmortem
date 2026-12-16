@@ -95,7 +95,7 @@ export function openOrb(ctx, exhibit, fromCanvasTouch = false) {
     className: 'dr-orb', panel: { kind: 'making', exhibit: exhibit.id, pending: true },
   });
   S.panel = { kind: 'making', exhibit: exhibit.id, loading: true };
-  import('../devroom-making.js').then((mod) => {
+  import('./devroom-making.js').then((mod) => {
     if (typeof mod.openMakingPanel !== 'function') return fallback();
     S.panel = { kind: 'making', exhibit: exhibit.id };
     const ok = mod.openMakingPanel(ctx, { onClose: () => { S.panel = null; checkAll(ctx); } });

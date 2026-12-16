@@ -1,8 +1,8 @@
-// 水晶球製作紀錄面板的測試用假 DOM：只做 features/devroom-making.js 畫三屏用得到的部分，
+// 水晶球製作紀錄面板的測試用假 DOM：只做 features/devroom/devroom-making.js 畫三屏用得到的部分，
 // 讓測試看「畫出來的字與 class」，不用去讀原始碼。
 import { expect, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
-import { openMakingPanel } from '../../public/js/game/features/devroom-making.js';
+import { openMakingPanel } from '../../public/js/game/features/devroom/devroom-making.js';
 import { dicts } from './content.js';
 import { fakeElementDocument } from './fake-dom.js';
 

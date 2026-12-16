@@ -1,7 +1,7 @@
 // 統計看板的限流冷卻邊界：超過計時器上限的 Retry-After 分段排、429 先記冷卻再看面板與分頁、
 // 在背景打開又碰到冷卻、等待時間跨日的寫法。只用假的讀取函式與本機 Response，不連線。
 import { describe, expect, it, vi } from 'vitest';
-import { createCooldown, createStatsFeed, loadStats, MAX_TIMER_MS, TIMING } from '../../public/js/game/stats-board.js';
+import { createCooldown, createStatsFeed, loadStats, MAX_TIMER_MS, TIMING } from '../../public/js/game/features/devroom/stats-board.js';
 import { untilText } from '../../public/js/game/features/devroom/stats.js';
 import { readJson } from '../helpers/content.js';
 import { deferredLoader, fakeClock, flush, good } from '../helpers/stats-clock.js';

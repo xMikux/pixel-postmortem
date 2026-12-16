@@ -33,7 +33,7 @@ const usual = () => fakeBuild({
     imports: [['chunk-BBBBBBBB.js', 'import-statement'], ['devroom-making-DDDDDDDD.js', 'dynamic-import']],
   },
   'devroom-making-DDDDDDDD.js': {
-    text: 'import{a}from"./chunk-BBBBBBBB.js";export var open=a;', entryPoint: 'js/game/features/devroom-making.js',
+    text: 'import{a}from"./chunk-BBBBBBBB.js";export var open=a;', entryPoint: 'js/game/features/devroom/devroom-making.js',
     imports: [['chunk-BBBBBBBB.js', 'import-statement']],
   },
 });
@@ -53,10 +53,10 @@ describe('lazyEntries：哪些模組是 import() 晚載的', () => {
             { path: 'https://example.test/x.js', kind: 'dynamic-import', external: true },
           ],
         },
-        'js/game/features/devroom/pages.js': { bytes: 1, imports: [{ path: 'js/game/features/devroom-making.js', kind: 'dynamic-import' }] },
+        'js/game/features/devroom/exhibits.js': { bytes: 1, imports: [{ path: 'js/game/features/devroom/devroom-making.js', kind: 'dynamic-import' }] },
       },
     };
-    expect([...lazyEntries(metafile, DIR)].sort()).toEqual([`${DIR}/js/game/features/devroom-making.js`, `${DIR}/js/game/features/devroom.js`]);
+    expect([...lazyEntries(metafile, DIR)].sort()).toEqual([`${DIR}/js/game/features/devroom.js`, `${DIR}/js/game/features/devroom/devroom-making.js`]);
   });
 
   it('importMain：開頭補一行 import 主入口，原本的內容不動', () => {

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "MakingData",
-  "description": "`rooms/devroom/making.json`：製作紀錄的統計（`features/devroom-making.js`）。",
+  "description": "`rooms/devroom/making.json`：製作紀錄的統計（`features/devroom/devroom-making.js`）。",
   "type": "object",
   "additionalProperties": false,
   "required": ["making"],

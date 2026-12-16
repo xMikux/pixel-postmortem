@@ -107,7 +107,7 @@ describe('樣式表', () => {
   });
 
   it.each([
-    ['dm', 'css/devroom-making.css', 'js/game/features/devroom-making.js'],
+    ['dm', 'css/devroom-making.css', 'js/game/features/devroom/devroom-making.js'],
     ['ev1208', 'css/event1208.css', 'js/game/features/event1208.js'],
   ])('翻頁面板 %s：樣式表用的 class 就是 openSlidePanel 開出來的那個', (name, cssFile, jsFile) => {
     expect(read(jsFile)).toContain(`className: '${name}'`);

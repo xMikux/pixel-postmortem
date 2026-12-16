@@ -13,7 +13,7 @@
 // - 衣櫃（製作者自己做的 128 px 造型）、草稿本、突出來的書、施工藍圖。
 // - 小龍的角落（窩、亮晶晶、糖果罐；小龍玩家在窩上停 3 秒會打盹）；不是小龍的玩家會看到小龍在房間裡走來走去。
 // - 四隻謊言小生物：在地板上飄；一般玩家點了冒出謊話、哭著飄開，再點一次看到真相；小龍玩家點了就吃掉。
-// 規則（純函式）在 game/devroom.js；水晶球的製作紀錄面板在 devroom-making.js，用動態 import 載入。
+// 規則（純函式）在 game/devroom.js；水晶球的製作紀錄面板在 devroom/devroom-making.js，用動態 import 載入。
 // 存檔：看過的展示物件記在 game.inspected（devroom/<id>）；吃掉的謊言、抽過的紙團、找到的不同、木箱的順序與出來過的、
 // 換上的衣服記在 ext.devroom。
 //
@@ -32,7 +32,7 @@
 // - draw.js       畫圖的小工具（viewport、字牌）、法陣、打盹、半透明的前排物件
 // - highlights.js 走近時描邊／發光
 // - about.js      標題「關於」裡的捷徑
-// - stats.js      統計螢幕：即時統計看板的面板（讀取、驗證與排程在 js/game/stats-board.js）
+// - stats.js      統計螢幕：即時統計看板的面板（讀取、驗證與排程在 devroom/stats-board.js）
 // - stats-art.js  統計螢幕的圖（程式一格一格畫的離屏 canvas，不在合圖裡）
 export { default } from './devroom/room.js';
 export { default as door } from './devroom/door.js';

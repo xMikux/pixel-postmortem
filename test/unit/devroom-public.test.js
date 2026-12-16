@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import * as R from '../../public/js/game/devroom.js';
 import { nearestInteractable, pickObject } from '../../public/js/engine/world.js';
-import { bigNumbers, buildMaking } from '../../public/js/game/features/devroom-making.js';
+import { bigNumbers, buildMaking } from '../../public/js/game/features/devroom/devroom-making.js';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';
 import { createRegistry } from '../../public/js/game/registry.js';
 import { content, dicts, readJson, spriteSize } from '../helpers/content.js';

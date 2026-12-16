@@ -1657,7 +1657,7 @@ export interface LobbyscanData {
   };
 }
 /**
- * `rooms/devroom/making.json`：製作紀錄的統計（`features/devroom-making.js`）。
+ * `rooms/devroom/making.json`：製作紀錄的統計（`features/devroom/devroom-making.js`）。
  *
  * This interface was referenced by `ContentFiles`'s JSON-Schema
  * via the `definition` "MakingData".

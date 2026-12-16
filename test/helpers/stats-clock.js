@@ -1,6 +1,6 @@
 // 統計看板測試用：假的時鐘與計時器、手動回應的讀取函式。
 import { vi } from 'vitest';
-import { MAX_TIMER_MS } from '../../public/js/game/stats-board.js';
+import { MAX_TIMER_MS } from '../../public/js/game/features/devroom/stats-board.js';
 
 /** 假的時鐘與計時器：tick(ms) 往前走、到時間的計時器照順序跑。超過 setTimeout 上限的延遲直接丟錯（瀏覽器會提早觸發）。 */
 export function fakeClock() {

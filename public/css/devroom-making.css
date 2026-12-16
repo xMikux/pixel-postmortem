@@ -1,4 +1,4 @@
-/* 開發者小房間的水晶球：製作紀錄面板（features/devroom-making.js）。
+/* 開發者小房間的水晶球：製作紀錄面板（features/devroom/devroom-making.js）。
    面板本身是 sheet.js 的 showPanel，這裡只管裡面的三屏。翻頁列的樣子在 game.css。
    配色用 tokens.css 的變數；長條一格一格的，不用圓角與漸層模糊。
    數字從霧裡浮出來（.dm-rise）；系統「減少動態效果」或 ctx.reduced() 時（.dm.is-still）直接顯示。

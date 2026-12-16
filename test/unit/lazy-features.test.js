@@ -66,8 +66,8 @@ describe('主程式與晚載的那一包各有哪些模組', () => {
     const folder = 'game/features/devroom/';
     const wanted = ['room', 'crate', 'critters', 'draw', 'exhibits', 'highlights', 'jukebox', 'pages', 'stats', 'stats-art', 'timeline', 'ui', 'wardrobe']
       .map((name) => `${folder}${name}.js`);
-    expect(roomSide).toEqual(expect.arrayContaining([lazyEntry, 'game/stats-board.js', ...wanted]));
-    for (const file of [lazyEntry, 'game/features/devroom-making.js', 'game/stats-board.js', ...wanted]) expect(entry.has(file), file).toBe(false);
+    expect(roomSide).toEqual(expect.arrayContaining([lazyEntry, 'game/features/devroom/stats-board.js', ...wanted]));
+    for (const file of [lazyEntry, 'game/features/devroom/devroom-making.js', 'game/features/devroom/stats-board.js', ...wanted]) expect(entry.has(file), file).toBe(false);
   });
 
   it('小房間留在主程式的只有薄殼、共用的狀態、「關於」的捷徑、後台門與規則', () => {
@@ -80,7 +80,7 @@ describe('主程式與晚載的那一包各有哪些模組', () => {
     expect(fromEntry).toEqual([lazyEntry]);
     expect(parse('game/features/index.js').dynamics).toEqual([lazyEntry]);
     const fromRoom = [...new Set(roomSide.flatMap((file) => parse(file).dynamics))];
-    expect(fromRoom).toEqual(['game/features/devroom-making.js']);
+    expect(fromRoom).toEqual(['game/features/devroom/devroom-making.js']);
   });
 
   it('主程式的模組寫死的小房間的字，都在開機時的字典裡', async () => {

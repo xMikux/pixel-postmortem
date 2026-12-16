@@ -3,8 +3,8 @@
 // 這裡不碰 DOM：面板在 features/devroom/stats.js。
 // - 只讀一個固定網址；只留瀏覽、訪客與遊戲自己送的事件（allowlist），其他事件名稱一律略過、不顯示。
 // - 正式外連只在正式網站的 origin、而且不是測試網址時才開；其他環境用示範資料或注入的讀取函式。
-import { clamp, isObject } from '../engine/util.js';
-import { trackingDisabled } from './query.js';
+import { clamp, isObject } from '../../../engine/util.js';
+import { trackingDisabled } from '../../query.js';
 
 /**
  * 固定的公開統計網址（近 30 天，含今天；end=today 才包含今天）。

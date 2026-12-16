@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTO_EVENTS, createCooldown, createStatsFeed, FETCH_INIT, isCount, LIMITS, liveAllowed, loadStats, parseStats, readLimited, retryAfterMs,
   sampleStats, SITE_ORIGIN, STATS_URL, TIMING,
-} from '../../public/js/game/stats-board.js';
+} from '../../public/js/game/features/devroom/stats-board.js';
 import { STATS_FETCH_HOOK, statsLoader } from '../../public/js/game/features/devroom/stats.js';
 import { readJson } from '../helpers/content.js';
 

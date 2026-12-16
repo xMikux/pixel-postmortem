@@ -1,6 +1,6 @@
 // @ts-check
 // 開發者小房間：即時統計看板（後牆下面那台舊螢幕）。打開面板才讀 Simple Analytics 的公開統計，開著時每分鐘重新讀取。
-// 讀取、驗證與排程在 js/game/stats-board.js；這裡只管面板的畫面與什麼時候停。
+// 讀取、驗證與排程在 features/devroom/stats-board.js；這裡只管面板的畫面與什麼時候停。
 // - 只讀公開的總數、不送遊玩事件，所以設定裡關掉匿名統計也照樣讀。
 // - 面板關掉、被別的面板取代、sheet.close() 直接收掉（sheet 的 onRemoved）、離開房間、回標題：停計時與在途請求。
 // - pagehide、分頁隱藏：暫停，回來照原本排定的時間繼續。
@@ -9,15 +9,15 @@
 // 不算展示物件、不算收集，也不送 analytics 事件。回應的原始資料不寫進存檔或 snapshot。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
-import { createCooldown, createStatsFeed, liveAllowed, loadStats, sampleStats } from '../../stats-board.js';
+import { createCooldown, createStatsFeed, liveAllowed, loadStats, sampleStats } from './stats-board.js';
 import { ID, S } from './state.js';
 import { button, openPanel } from './ui.js';
 
 /** e2e 注入讀取函式的全域名稱（只在正式網站以外才看）。 */
 export const STATS_FETCH_HOOK = '__pixelPostmortemStatsFetch';
 
-/** @typedef {import('../../stats-board.js').FeedState} FeedState */
-/** @typedef {import('../../stats-board.js').StatsRow} StatsRow */
+/** @typedef {import('./stats-board.js').FeedState} FeedState */
+/** @typedef {import('./stats-board.js').StatsRow} StatsRow */
 
 /** 這次打開的看板（同一時間只有一個）。 @type {{ stop: () => void, alive: () => boolean } | null} */
 let current = null;
@@ -39,7 +39,7 @@ export function statsTick() {
 /**
  * 要用哪一種讀取：正式網站用瀏覽器的 fetch；其他環境用注入的讀取函式，沒有就是示範資料。
  * @param {readonly string[]} known
- * @returns {{ source: 'live' | 'injected' | 'sample', load: (signal: AbortSignal) => Promise<import('../../stats-board.js').LoadResult> }}
+ * @returns {{ source: 'live' | 'injected' | 'sample', load: (signal: AbortSignal) => Promise<import('./stats-board.js').LoadResult> }}
  */
 export function statsLoader(known) {
   const where = globalThis.location;

@@ -8,7 +8,7 @@ const fake = vi.hoisted(() => ({
   /** @type {() => void} */ openPanel: () => {},
 }));
 
-vi.mock('../../public/js/game/features/devroom-making.js', () => ({ openMakingPanel: () => fake.openMakingPanel() }));
+vi.mock('../../public/js/game/features/devroom/devroom-making.js', () => ({ openMakingPanel: () => fake.openMakingPanel() }));
 vi.mock('../../public/js/game/features/devroom/ui.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   openPanel: () => fake.openPanel(),

@@ -10,7 +10,7 @@ import {
   advanceDialogue, check, enter, gameState, investigateObject, makeSave, noErrors, openGame, ROOT, shot, skipIntro, waitDialogue, waitState,
 } from '../harness.js';
 import { lookup } from '../../../public/js/engine/i18n.js';
-import { STATS_URL, TIMING } from '../../../public/js/game/stats-board.js';
+import { STATS_URL, TIMING } from '../../../public/js/game/features/devroom/stats-board.js';
 import { STATS_FETCH_HOOK } from '../../../public/js/game/features/devroom/stats.js';
 import { dicts } from '../../helpers/content.js';
 

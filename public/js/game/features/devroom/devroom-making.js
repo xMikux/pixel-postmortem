@@ -10,9 +10,9 @@
 // 數字一律從 content.making（rooms/devroom/making.json，事先統計好的）讀；謝幕數字的改版與「要不要公開美元」在 content.devroom.making。
 // 字在 i18n 的 making 命名空間（making.panel.*）與 devroom 命名空間（devroom.making.*）。
 // 上半部是純函式（測試在 test/unit/devroom-making.test.js），下半部是畫面。
-/** @import { Ctx } from '../../../../types/ctx' */
-import { el } from '../../engine/dom.js';
-import { openSlidePanel } from '../../ui/panel-controls.js';
+/** @import { Ctx } from '../../../../../types/ctx' */
+import { el } from '../../../engine/dom.js';
+import { openSlidePanel } from '../../../ui/panel-controls.js';
 
 const PANEL_ID = 'devroom-making';
 /** 三屏，照順序。

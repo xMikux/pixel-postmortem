@@ -2,7 +2,7 @@
 // 水晶球製作紀錄的第三屏（devroom-making.js：模型、費用、價格來源、改版）畫出來的 DOM。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
-import { openMakingPanel } from '../../public/js/game/features/devroom-making.js';
+import { openMakingPanel } from '../../public/js/game/features/devroom/devroom-making.js';
 import { content, dicts } from '../helpers/content.js';
 import { fakeDocument } from '../helpers/dom-tree.js';
 

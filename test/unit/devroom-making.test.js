@@ -1,9 +1,9 @@
-// 水晶球的製作紀錄面板（features/devroom-making.js）：格式化、三屏的資料、金額說明、缺欄位。
+// 水晶球的製作紀錄面板（features/devroom/devroom-making.js）：格式化、三屏的資料、金額說明、缺欄位。
 import { describe, expect, it } from 'vitest';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import {
   SCREENS, VERSION_IDS, bigNumbers, buildMaking, costLines, versionTimeLines, formatBig, formatHours, formatRange, formatUsd, groupDigits, makingPanelState, openMakingPanel, ratio,
-} from '../../public/js/game/features/devroom-making.js';
+} from '../../public/js/game/features/devroom/devroom-making.js';
 import features from '../../public/js/game/features/index.js';
 import { content, dicts } from '../helpers/content.js';
 import { renderScreen } from '../helpers/making-dom.js';
