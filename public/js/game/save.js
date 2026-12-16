@@ -328,10 +328,15 @@ export function readSave(storage, content, fallbackLang) {
  */
 export function readSaveSnapshot(storage) {
   /** @type {unknown} */ let data;
+  /** @type {string | null | undefined} 讀到的字串；讀不到（getItem 丟錯）是 undefined */
+  let raw;
   try {
-    data = parseSaveData(storage?.getItem(SAVE_KEY));
+    raw = storage ? storage.getItem(SAVE_KEY) : null;
   } catch { /* 儲存空間讀不到 */ }
+  data = parseSaveData(raw);
   return {
+    /** 開機時 storage 裡的字串（createSaveStore 的 synced 用來分辨之後是不是別人寫的）。讀不到是 undefined。 */
+    raw,
     lang: versionedSave(data) && data.v <= SAVE_VERSION && isLang(data.lang) ? data.lang : undefined,
     /** @param {Parameters<typeof decodeSave>[1]} content @param {string} [fallbackLang] */
     decode(content, fallbackLang = DEFAULT_LANG) {
@@ -461,6 +466,65 @@ export function fitExt(ext, previous) {
   return { ext: Object.keys(out).length ? out : undefined, over };
 }
 
+/** @typedef {readonly { id: string, preferences?: readonly string[] }[]} PreferenceOwners 宣告了偏好欄位的功能模組（registry 的 list） */
+
+/**
+ * 存檔裡的「設定」：語言、角色、暱稱，加上功能模組宣告的偏好欄位（devicePreferences）。鍵 → JSON 字串，方便逐欄比較。
+ * @param {SaveData} save @param {PreferenceOwners} features @returns {Map<string, string | undefined>}
+ */
+function settingsOf(save, features) {
+  /** @type {Map<string, string | undefined>} */
+  const out = new Map([['lang', save.lang], ['kind', save.kind], ['name', save.name]].map(([k, v]) => [k, JSON.stringify(v)]));
+  for (const { id, preferences: keys = [] } of features) {
+    const data = save.ext?.[id];
+    for (const key of keys) out.set(`ext.${id}.${key}`, isObject(data) ? extText(data[key]) : undefined);
+  }
+  return out;
+}
+
+/**
+ * 存檔裡的「進度」（設定以外的全部），轉成一個字串比較：位置照寫進 storage 的精度，旗標與卡片不看順序。
+ * @param {SaveData} save @param {PreferenceOwners} features
+ */
+function progressOf(save, features) {
+  /** @type {Record<string, any>} */
+  const ext = { ...cleanExt(save.ext) };
+  for (const { id, preferences: keys = [] } of features) {
+    if (!isObject(ext[id]) || !keys.length) continue;
+    ext[id] = Object.fromEntries(Object.entries(ext[id]).filter(([key]) => !keys.includes(key)));
+  }
+  const pos = save.pos ? save.pos.map((n) => Math.round(n * 10) / 10) : null;
+  return JSON.stringify([save.scene, pos, [...save.inspected].sort(), [...save.cards].sort(), ext]);
+}
+
+/**
+ * 把設定（settingsOf 的格式）套到一份存檔上，回傳新的一份（不改原本的）。
+ * @param {SaveData} save @param {Map<string, string | undefined>} settings @returns {SaveData}
+ */
+function withSettings(save, settings) {
+  /** @type {Record<string, any>} */
+  const ext = { ...save.ext };
+  /** @type {Record<string, any>} */
+  const out = { ...save };
+  for (const [key, text] of settings) {
+    const value = text === undefined ? undefined : JSON.parse(text);
+    if (!key.startsWith('ext.')) {
+      out[key] = value;
+      continue;
+    }
+    const [, id, field] = /** @type {RegExpExecArray} */ (/^ext\.([^.]+)\.(.+)$/.exec(key));
+    const data = isObject(ext[id]) ? { ...ext[id] } : {};
+    if (value === undefined) delete data[field];
+    else data[field] = value;
+    if (Object.keys(data).length) ext[id] = data;
+    else delete ext[id];
+  }
+  const fields = /** @type {SaveData} */ (out);
+  if (Object.keys(ext).length) fields.ext = ext;
+  else delete fields.ext;
+  return fields;
+}
+
 /**
  * 目前的存檔放在記憶體，set 時同時寫進 storage。標題畫面與遊戲共用一個。
  * readOnly：storage 裡是比這個程式新的版本。這時只改記憶體、不寫回去，免得蓋掉新版的進度。
@@ -475,14 +539,32 @@ export function fitExt(ext, previous) {
  * 每一種情況記憶體都照樣更新，遊戲照常可以玩。
  * 內容沒變就不呼叫 setItem：要寫的字串跟上一次自己寫的一樣，而且守門剛讀到的 storage 裡也還是那一串
  * （別的分頁刪掉或蓋掉存檔之後，storage 裡不是那一串了，照樣寫回去）。回傳值照「寫進去了」算。
+ *
+ * 別的分頁寫過（有 content 才看）：synced 記著這一頁上一次跟 storage 對齊時的字串與存檔（開機讀到的，或自己寫進去的）。
+ * 寫入前 storage 裡不是那一串，就解碼現在的存檔，跟 synced 比：
+ * - 設定（語言、角色、暱稱、features 宣告的偏好）逐欄合併：這一頁改過的欄位用這一頁的，沒改的用 storage 裡的；
+ *   記憶體也換成合併後的設定，之後再寫不會把別人的設定改回去。
+ * - 進度（設定以外的全部）別人改過：這一頁轉成 stale（之後不會變回來），進度一律保留 storage 裡的，只寫合併後的設定，
+ *   並呼叫 onWriteChange 讓畫面提示重新整理。記憶體裡的進度不動，遊戲照常能玩。set 回傳 true（跟唯讀一樣，不用重試）。
+ * synced.raw 是 undefined（開機時讀不到）時，storage 裡第一次讀到的存檔一律當成別人寫的：有進度就保留，不會被空白的開機狀態蓋掉。
  * @param {Storage | null | undefined} storage
  * @param {SaveData} initial
- * @param {{ readOnly?: boolean, onReadOnly?: () => void, onWriteChange?: () => void }} [opts]
+ * @param {{ readOnly?: boolean, onReadOnly?: () => void, onWriteChange?: () => void,
+ *   content?: Parameters<typeof decodeSave>[1], features?: PreferenceOwners,
+ *   synced?: { raw: string | null | undefined, save: SaveData | null } }} [opts]
  */
-export function createSaveStore(storage, initial, { readOnly = false, onReadOnly, onWriteChange } = {}) {
+export function createSaveStore(storage, initial, { readOnly = false, onReadOnly, onWriteChange, content, features = [], synced: start } = {}) {
   let save = initial;
   let locked = readOnly;
   let writeFailed = false;
+  /** 別的分頁改了進度：這一頁的進度不再寫進 storage。 */
+  let stale = false;
+  /**
+   * 上一次跟 storage 對齊時的字串與存檔。自己寫進去之後 save 先空著，要比較時才解碼那一串
+   * （跟解碼別人寫的走同一條路，位置夾回、卡片過濾這些整理才會一樣，不會誤判成別人改過）。
+   * @type {{ raw: string | null | undefined, save?: SaveData | null }}
+   */
+  let synced = start ?? { raw: undefined, save: initial };
   /** @type {string | null} 上一次自己寫進 storage 的字串 */
   let written = null;
   /**
@@ -517,6 +599,8 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
     /** 唯讀（storage 裡是比這個程式新的版本）。 */
     get readOnly() { return locked; },
     get writeFailed() { return writeFailed; },
+    /** 別的分頁更新了進度（或開機時讀不到的存檔後來讀到了）：這一頁只寫設定，要重新整理才會接著存進度。 */
+    get stale() { return stale; },
     /** 有沒有 storage 可以寫。沒有的話（無痕、被擋掉）每一次 set 都是 false，重試也沒有用。 */
     get hasStorage() { return Boolean(storage); },
     get: () => save,
@@ -554,12 +638,14 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
     if (state === 'newer') return true;
     if (state === 'unknown' || !storage) return false;
     try {
-      const fit = fitExt(save.ext, base);
-      const text = serializeWith(save, fit.ext);
+      const target = content ? reconcile(raw) : save;
+      const fit = fitExt(target.ext, base);
+      const text = serializeWith(target, fit.ext);
       if (text !== written || raw !== written) {
         storage.setItem(SAVE_KEY, text);
         written = text;
       }
+      synced = { raw: text };
       stored = fit.ext;
       if (fit.over.length) console.warn(`[save] 存不下，保留上一次的資料：${fit.over.join(', ')}`);
       return fit.over.length === 0;
@@ -567,6 +653,35 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
       warnSaveOnce('write', error);
       return false;
     }
+  }
+
+  /**
+   * 寫入前跟 storage 現在的存檔對一次（見 createSaveStore 的說明）。回傳要寫進 storage 的那一份；記憶體（save）也在這裡換成合併後的設定。
+   * @param {string | null | undefined} raw 守門剛讀到的字串
+   * @returns {SaveData}
+   */
+  function reconcile(raw) {
+    if (!stale && raw === synced.raw) return save;
+    const decode = (/** @type {string | null | undefined} */ text) => decodeSave(text, /** @type {Parameters<typeof decodeSave>[1]} */ (content), save.lang).save;
+    const base = synced.save === undefined ? (synced.save = decode(synced.raw)) : synced.save;
+    const other = raw === synced.raw ? base : decode(raw);
+    // storage 裡沒有存檔或讀不懂：沒有別人的進度要保留，照常寫（壞掉的資料本來就會在下一次存檔時蓋掉）
+    if (!other) return save;
+    const synchronized = base ?? emptySave(save.lang);
+    const before = settingsOf(synchronized, features);
+    const mine = settingsOf(save, features);
+    const theirs = settingsOf(other, features);
+    /** @type {Map<string, string | undefined>} */
+    const merged = new Map();
+    for (const key of new Set([...before.keys(), ...mine.keys(), ...theirs.keys()])) {
+      merged.set(key, mine.get(key) !== before.get(key) ? mine.get(key) : theirs.get(key));
+    }
+    if (!stale && progressOf(other, features) !== progressOf(synchronized, features)) {
+      stale = true;
+      onWriteChange?.();
+    }
+    save = withSettings(save, merged);
+    return stale ? withSettings(other, merged) : save;
   }
 }
 

@@ -101,8 +101,10 @@ async function boot() {
   /** @type {ReturnType<typeof createTitle> | undefined} */
   let titleView;
   const refreshNotice = () => titleView?.renderNotice();
+  // synced：開機讀到的那一份。之後 storage 裡換成別人寫的（另一個分頁），寫入前先合併，不整份蓋掉。
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, {
     readOnly: newer, onReadOnly: refreshNotice, onWriteChange: refreshNotice,
+    content, features, synced: { raw: saveSnapshot.raw, save: saved },
   });
 
   /** @type {Map<Lang, Pick<Content, 'credits' | 'sources'> & { dict: Record<string, any> }>} */

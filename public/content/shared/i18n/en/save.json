@@ -2,6 +2,7 @@
   "$schema": "../../../schema/i18n.schema.json",
   "save": {
     "tabOnly": "Save failed. Your latest progress is only in this tab.",
-    "newer": "Your save on this device is from a newer version of the game, and this page can't read it. To keep it safe, progress you make now won't be saved. Reload the page to get the newer version."
+    "newer": "Your save on this device is from a newer version of the game, and this page can't read it. To keep it safe, progress you make now won't be saved. Reload the page to get the newer version.",
+    "otherTab": "Another tab updated your progress. Please reload. To keep it safe, progress in this tab won't be saved; settings still are."
   }
 }

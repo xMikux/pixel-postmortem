@@ -103,12 +103,13 @@ function renderVersion(t) {
 
 /**
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
- *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean, writeFailed?: boolean },
+ *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean, writeFailed?: boolean, stale?: boolean },
  *   game: { renderText: () => void, renderSaveNotice: (key: string) => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
  *   onEnter: (fresh: boolean) => void, notice?: string,
  *   changeLanguage?: (lang: keyof typeof LANG_NAMES) => Promise<void> }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
- * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer，
+ * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer；
+ * store.stale（別的分頁更新了進度）時顯示 save.otherTab，
  * 每次 render 都重讀；store 剛轉成唯讀時由 main.js 呼叫 renderNotice。
  */
 export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', changeLanguage }) {
@@ -228,9 +229,9 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     game.renderText();
   }
 
-  /** 存檔唯讀（比較新的版本）優先；寫入恢復時連同選單一起還原。 */
+  /** 存檔唯讀（比較新的版本）優先，再來是別的分頁更新了進度；寫入恢復時連同選單一起還原。 */
   function renderNotice() {
-    const key = store.readOnly ? 'save.newer' : store.writeFailed ? 'save.tabOnly' : '';
+    const key = store.readOnly ? 'save.newer' : store.stale ? 'save.otherTab' : store.writeFailed ? 'save.tabOnly' : '';
     game.renderSaveNotice(key);
     $('loading').textContent = key || notice ? i18n.t(key || notice) : '';
   }
