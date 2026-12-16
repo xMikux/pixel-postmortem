@@ -11,6 +11,7 @@ import { ACH, cratePool, now, room, S, store, stored } from './state.js';
 // 卡池搬到 state.js（pixelRpg.state 在房間以外也要算木箱的進度），這裡照舊匯出。
 export { cratePool } from './state.js';
 import { checkAll, fmtDate, imageUrl, img, kids, openPanel, quoteBlock, roomImage, sourceLine } from './ui.js';
+import { drawGlow, glowSprite } from '../../../engine/glow-sprite.js';
 
 /** 一張落選卡的詳細內容。 @param {Ctx} ctx @param {any} reject */
 export function rejectDetail(ctx, reject) {
@@ -215,11 +216,7 @@ export function drawCrate(ctx, g, view) {
     g.save();
     g.globalCompositeOperation = 'lighter';
     const r = 22 * s;
-    const grad = g.createRadialGradient(wx(ax), wy(mouthY), 0, wx(ax), wy(mouthY), r);
-    grad.addColorStop(0, `rgba(255, 205, 117, ${0.7 * tl.glow})`);
-    grad.addColorStop(1, 'rgba(255, 205, 117, 0)');
-    g.fillStyle = grad;
-    g.fillRect(wx(ax) - r, wy(mouthY) - r, r * 2, r * 2);
+    drawGlow(g, glowSprite('rgb(255, 205, 117)', 'rgba(255, 205, 117, 0)'), wx(ax), wy(mouthY), r, 0.7 * tl.glow);
     g.restore();
   }
   if (tl.char?.inside) {

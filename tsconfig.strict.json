@@ -15,6 +15,7 @@
     "public/js/engine/background-effects.js",
     "public/js/engine/dom.js",
     "public/js/engine/geom.js",
+    "public/js/engine/glow-sprite.js",
     "public/js/engine/i18n.js",
     "public/js/engine/input.js",
     "public/js/engine/joystick.js",

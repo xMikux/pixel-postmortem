@@ -3,6 +3,7 @@
 /** @import { SceneObject } from '../../../types/ctx' */
 import { COLORS } from './palette.js';
 import { blitSprite } from './render-layout.js';
+import { drawGlow, glowSprite } from './glow-sprite.js';
 
 export const DOOR_MAT_W = 28;
 export const DOOR_MAT_H = 12;
@@ -46,12 +47,7 @@ function drawGlowingMat(ctx, obj, { wx, wy, s, now, reduced, locked, u, tint }) 
   ctx.save();
   if (!locked) {
     // 地上一圈淡淡的光（地墊比背景亮一點，遠遠就看得到）
-    const glow = ctx.createRadialGradient(x0 + w / 2, y0 + h / 2, 0, x0 + w / 2, y0 + h / 2, w * 0.8);
-    glow.addColorStop(0, tint);
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.globalAlpha = 0.18 + 0.14 * pulse;
-    ctx.fillStyle = glow;
-    ctx.fillRect(x0 - w * 0.3, y0 - h * 0.6, w * 1.6, h * 2.2);
+    drawGlow(ctx, glowSprite(tint), x0 + w / 2, y0 + h / 2, w * 0.8, 0.18 + 0.14 * pulse, [w * 0.8, h * 1.1]);
   }
   ctx.globalAlpha = locked ? 0.55 : 0.85;
   ctx.fillStyle = COLORS.ink;

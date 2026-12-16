@@ -5,6 +5,10 @@ import { COLORS } from '../../../engine/palette.js';
 import * as R from '../../devroom.js';
 import { viewport } from './draw.js';
 import { dist, HL_RADIUS, S } from './state.js';
+import { drawGlow, glowSprite } from '../../../engine/glow-sprite.js';
+
+/** 柔光的中心濃度是 0.38、七成半徑處是 0.16（一起照 pulse 縮放）。 */
+const HL_MID = `rgba(255, 205, 117, ${0.16 / 0.38})`;
 
 /** S.hl 裡背景像素的鍵。 */
 const BG_KEY = '§bg';
@@ -179,12 +183,8 @@ function drawNearHighlight(ctx, g, obj, { s, wx, wy }, pulse) {
     g.globalCompositeOperation = 'lighter';
     g.translate(cx, cy);
     g.scale(1, h / Math.max(w, h) || 1);
-    const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
-    grad.addColorStop(0, `rgba(255, 205, 117, ${0.38 * pulse})`);
-    grad.addColorStop(0.7, `rgba(255, 205, 117, ${0.16 * pulse})`);
-    grad.addColorStop(1, 'rgba(255, 205, 117, 0)');
-    g.fillStyle = grad;
-    g.fillRect(-r, -r, r * 2, r * 2);
+    const sprite = glowSprite('rgb(255, 205, 117)', 'rgba(255, 205, 117, 0)', HL_MID);
+    drawGlow(g, sprite, 0, 0, r, 0.38 * pulse);
   }
 }
 

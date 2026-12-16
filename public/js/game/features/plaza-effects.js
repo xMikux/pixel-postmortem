@@ -1,6 +1,7 @@
 // @ts-check
 /** @import { DrawView, SceneObject } from '../../../../types/ctx' */
 import { COLORS } from '../../engine/palette.js';
+import { drawGlow, glowSprite } from '../../engine/glow-sprite.js';
 
 export const GATHER_MS = 1300;
 export const RISE_MS = 800;
@@ -18,11 +19,7 @@ export function pillarBreath(now, reduced) {
 
 /** @param {CanvasRenderingContext2D} g @param {number} x @param {number} y @param {number} size @param {string} color */
 function glow(g, x, y, size, color) {
-  const gradient = g.createRadialGradient(x, y, 0, x, y, size);
-  gradient.addColorStop(0, color);
-  gradient.addColorStop(1, 'transparent');
-  g.fillStyle = gradient;
-  g.fillRect(x - size, y - size, size * 2, size * 2);
+  drawGlow(g, glowSprite(color), x, y, size, 1);
 }
 
 /** @param {CanvasRenderingContext2D} g @param {number} x @param {number} y @param {number} size */

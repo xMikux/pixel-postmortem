@@ -10,6 +10,7 @@ import * as R from '../../devroom.js';
 import { renderAbout } from './about.js';
 import { blitSprite, viewProjector } from '../../../engine/render-layout.js';
 import { dist, doorState, HINT_MS, HL_RADIUS, LANTERN_FLICKER_MS, now, REVEAL_MS, room, S, UNLOCK_CHECK_MS } from './state.js';
+import { drawGlow, glowSprite } from '../../../engine/glow-sprite.js';
 
 /** 調查燈籠旁的石板：石板是鬆的，一踩，旁邊的木板滑開露出門。 @param {Ctx} ctx @param {SceneObject} obj */
 export function pushLantern(ctx, obj) {
@@ -39,11 +40,7 @@ export function drawPlazaDoor(ctx, g, view) {
       g.save();
       g.globalCompositeOperation = 'lighter';
       const r = (10 + 6 * flare) * s;
-      const grad = g.createRadialGradient(wx(fx), wy(fy), 0, wx(fx), wy(fy), r);
-      grad.addColorStop(0, `rgba(255, 205, 117, ${0.9 * a})`);
-      grad.addColorStop(1, 'rgba(255, 205, 117, 0)');
-      g.fillStyle = grad;
-      g.fillRect(wx(fx) - r, wy(fy) - r, r * 2, r * 2);
+      drawGlow(g, glowSprite('rgb(255, 205, 117)', 'rgba(255, 205, 117, 0)'), wx(fx), wy(fy), r, 0.9 * a);
       g.restore();
     }
     return;

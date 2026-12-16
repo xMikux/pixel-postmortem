@@ -14,6 +14,7 @@ import { keepStorage, keepWrite, readKeep, unlock } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, lastBuilt } from '../defense-progress.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
 import { FINALE, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
+import { drawGlow, glowSprite } from '../../engine/glow-sprite.js';
 
 export { pillarBreath } from './plaza-effects.js';
 
@@ -514,11 +515,7 @@ function drawLanterns(g, view, still) {
   /** @param {number} x @param {number} y @param {number} w @param {number} h @param {string} body @param {number} alpha */
   const lantern = (x, y, w, h, body, alpha) => {
     g.globalAlpha = alpha;
-    const glow = g.createRadialGradient(wx(x), wy(y), 0, wx(x), wy(y), 18 * s);
-    glow.addColorStop(0, 'rgba(255, 190, 90, 0.45)');
-    glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
-    g.fillStyle = glow;
-    g.fillRect(wx(x - 18), wy(y - 18), 36 * s, 36 * s);
+    drawGlow(g, glowSprite('rgb(255, 190, 90)', 'rgba(255, 190, 90, 0)'), wx(x), wy(y), 18 * s, 0.45);
     g.fillStyle = body;
     g.fillRect(Math.round(wx(x - w / 2)), Math.round(wy(y - h / 2)), Math.round(w * s), Math.round(h * s));
     g.fillStyle = '#ffcd75';

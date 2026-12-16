@@ -7,6 +7,7 @@
 import { defineFeature } from '../registry.js';
 import { objectHeight } from '../../engine/render.js';
 import { viewProjector } from '../../engine/render-layout.js';
+import { drawGlow, glowSprite } from '../../engine/glow-sprite.js';
 
 /** 閃光的長度（毫秒）。 */
 export const REVEAL_MS = 1200;
@@ -119,12 +120,7 @@ export default defineFeature({
     const color = TINTS[reveal.tint ?? ''] ?? TINTS.gold;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, 26 * s);
-    glow.addColorStop(0, color);
-    glow.addColorStop(1, 'rgba(255, 205, 117, 0)');
-    g.globalAlpha = 0.55 * frame.glow;
-    g.fillStyle = glow;
-    g.fillRect(cx - 26 * s, cy - 26 * s, 52 * s, 52 * s);
+    drawGlow(g, glowSprite(color, 'rgba(255, 205, 117, 0)'), cx, cy, 26 * s, 0.55 * frame.glow);
     g.strokeStyle = color;
     g.lineWidth = Math.max(1, Math.round(s));
     for (const ring of frame.rings) {
