@@ -3,11 +3,11 @@
 // 進入點：讀內容與字典 → 標題畫面 → （開場動畫掛鉤）→ 遊戲。
 // 三層：engine/（畫面、輸入、尋路、世界、音訊、幾何；不知道這是什麼遊戲）、game/（規則、進度、存檔、內容載入、功能模組 game/features/）、ui/（面板、對話框、HUD）。
 // 遊戲本體在 game.js（把三層接起來）；目錄、指令與開發流程見 repo 根目錄的 DEVELOPMENT.md。
-import { createI18n, DEFAULT_LANG, guessLang, loadDicts } from './engine/i18n.js';
+import { createI18n, DEFAULT_LANG, guessLang, LANGS, loadDicts } from './engine/i18n.js';
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
-import { contentFetcher, coreFetcher, loadLazyContent, mergeLazyContent } from './game/content-bundle.js';
+import { contentFetcher, coreFetcher, coreUrls, loadLazyContent, mergeLazyContent } from './game/content-bundle.js';
 import { openSprites } from './engine/sprites.js';
-import { browserStorage, createSaveStore, devicePreferences, emptySave, readSave } from './game/save.js';
+import { browserStorage, createSaveStore, devicePreferences, emptySave, readSaveSnapshot } from './game/save.js';
 import { ensurePixelFont, waitPixelFont } from './engine/render-tags.js';
 import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
@@ -17,6 +17,39 @@ import { $ } from './engine/dom.js';
 import features, { lazyFeatures } from './game/features/index.js';
 
 const CONTENT_BASE = '/content/';
+
+/** @typedef {typeof LANGS[number]} Lang */
+/** @typedef {import('../../types/content-runtime').Content} Content */
+
+/** @param {Lang} lang @param {boolean} required */
+async function coreFor(lang, required = false) {
+  return coreFetcher(CONTENT_BASE, await contentFetcher(CONTENT_BASE, fetch, coreUrls?.[lang], undefined, { required }));
+}
+
+/** @param {Lang} wanted
+ * @returns {Promise<{ index: import('../../types/content').ContentIndex, content: Content, dicts: Record<string, any>, lang: Lang }>}
+ */
+async function bootContent(wanted) {
+  const get = await coreFor(wanted);
+  const index = await fetchJson(`${CONTENT_BASE}index.json`, get);
+  /** @param {Lang} lang */
+  const paths = (lang) => dictionaryPaths(index, lang);
+  const [content, dicts] = await Promise.all([
+    assembleContent(index, CONTENT_BASE, get),
+    loadDicts(CONTENT_BASE, get, paths, undefined, { languages: coreUrls ? [wanted] : LANGS }),
+  ]);
+  let ready = coreLangs(dicts);
+  if (coreUrls && !ready.length) {
+    // 發行版只有在選定的核心字典無法開機時，才嘗試另一種語言。
+    const other = wanted === DEFAULT_LANG ? 'en' : DEFAULT_LANG;
+    const fallback = await coreFor(other);
+    Object.assign(dicts, await loadDicts(CONTENT_BASE, fallback, paths, undefined, { languages: [other] }));
+    ready = coreLangs(dicts);
+    if (ready.length) return { index, content: await assembleContent(index, CONTENT_BASE, fallback), dicts: { [other]: dicts[other] }, lang: other };
+  }
+  if (!ready.length) throw new Error('i18n: core dictionary missing in every language (shared/i18n/<lang>/core.json)');
+  return { index, content, dicts: Object.fromEntries(ready.map((lang) => [lang, dicts[lang]])), lang: ready.includes(wanted) ? wanted : ready[0] };
+}
 
 /**
  * 開機失敗（內容檔或兩個語言的核心字典都載不到，或之後的步驟出錯）：顯示可以重新整理的訊息。
@@ -56,33 +89,13 @@ async function boot() {
   // 標題要的圖也是一開機就開始下載，不等內容檔。
   const spritesPromise = loadTitleSprites();
   const storage = browserStorage();
-  /** @type {Awaited<ReturnType<typeof assembleContent>>} */
-  let content;
-  /** @type {Awaited<ReturnType<typeof loadDicts>>} */
-  let dicts;
-  try {
-    // 發行版的內容檔合成一個檔，一次下載；開發版一個一個讀（content-bundle.js）。
-    // 進場景前才載的那幾個檔（開發者的小房間）開機時只拿核心要的欄位，完整的等進房間前再載。
-    const fetcher = coreFetcher(CONTENT_BASE, await contentFetcher(CONTENT_BASE));
-    const index = await fetchJson(`${CONTENT_BASE}index.json`, fetcher);
-    [content, dicts] = await Promise.all([
-      assembleContent(index, CONTENT_BASE, fetcher),
-      loadDicts(CONTENT_BASE, fetcher, (lang) => dictionaryPaths(index, lang)),
-    ]);
-    // 核心字典（標題畫面的字）兩個語言都缺就停下來；只缺一個就用另一個語言開（缺的檔 loadDicts 已經印過）
-    const ready = coreLangs(dicts);
-    if (!ready.length) throw new Error('i18n: core dictionary missing in every language (shared/i18n/<lang>/core.json)');
-    dicts = Object.fromEntries(ready.map((lang) => [lang, dicts[lang]]));
-  } catch (error) {
-    console.error(error);
-    showBootError();
-    return;
-  }
-  // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示
+  const saveSnapshot = readSaveSnapshot(storage);
   const englishEntry = location.pathname === '/en/' || location.pathname === '/en';
-  const { save: saved, newer } = readSave(storage, content, englishEntry ? 'en' : DEFAULT_LANG);
-  const wanted = saved?.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
-  const i18n = createI18n(dicts, dicts[wanted] ? wanted : Object.keys(dicts)[0]);
+  const wanted = saveSnapshot.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
+  const { index, content, dicts, lang } = await bootContent(wanted);
+  // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示。
+  const { save: saved, newer } = saveSnapshot.decode(content, wanted);
+  const i18n = createI18n(dicts, lang);
   // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示。
   // 標題、遊戲與選單共用主存檔狀態，只有狀態改變時才刷新提示。
   /** @type {ReturnType<typeof createTitle> | undefined} */
@@ -92,6 +105,75 @@ async function boot() {
     readOnly: newer, onReadOnly: refreshNotice, onWriteChange: refreshNotice,
   });
 
+  /** @type {Map<Lang, Pick<Content, 'credits' | 'sources'> & { dict: Record<string, any> }>} */
+  const languages = new Map([[lang, { credits: content.credits, sources: content.sources, dict: dicts[lang] }]]);
+  /** @type {Set<string>} */
+  const loadedChunks = new Set();
+  /** @type {Map<string, ReturnType<typeof loadLazyContent>>} */
+  const chunkLoads = new Map();
+  /** @param {string} id @param {Lang} lang */
+  function sceneFiles(id, lang) {
+    const key = `${id}/${lang}`;
+    let files = chunkLoads.get(key);
+    if (!files) {
+      files = loadLazyContent(id, CONTENT_BASE, { lang }).catch((error) => {
+        chunkLoads.delete(key);
+        throw error;
+      });
+      chunkLoads.set(key, files);
+    }
+    return files;
+  }
+
+  /** @param {string} id */
+  async function loadSceneContent(id) {
+    if (!coreUrls) {
+      mergeLazyContent(await loadLazyContent(id, CONTENT_BASE), content, dicts);
+      return;
+    }
+    let current;
+    let files;
+    // 閒置預載可能跟切換同時發生。交給場景前，要有當下那個語言的字。
+    do {
+      current = i18n.lang;
+      files = await sceneFiles(id, current);
+    } while (current !== i18n.lang);
+    mergeLazyContent(files, content, dicts);
+    loadedChunks.add(id);
+  }
+
+  /** @param {Lang} next @param {() => boolean} [active] 選語言的面板還在嗎 */
+  async function changeLanguage(next, active = () => true) {
+    if (next === i18n.lang || !active()) return;
+    if (coreUrls) {
+      let data = languages.get(next);
+      if (!data) {
+        const get = await coreFor(next, true);
+        const [loaded, credits, cards] = await Promise.all([
+          loadDicts(CONTENT_BASE, get, (lang) => dictionaryPaths(index, lang), undefined, { languages: [next], requireAll: true }),
+          index.credits ? fetchJson(`${CONTENT_BASE}${index.credits}.json`, get) : undefined,
+          fetchJson(`${CONTENT_BASE}shared/data/cards.json`, get),
+        ]);
+        if (!coreLangs(loaded).includes(next)) throw new Error(`i18n ${next}: core dictionary missing`);
+        data = { credits, sources: cards.sources, dict: loaded[next] };
+        languages.set(next, data);
+      }
+      // Set 的迭代會順便處理等候時才完成預載的房間。
+      const chunks = [];
+      for (const id of loadedChunks) chunks.push(await sceneFiles(id, next));
+      if (!active()) return;
+      dicts[next] = data.dict;
+      for (const files of chunks) mergeLazyContent(files, null, dicts);
+      content.credits = data.credits;
+      content.sources = data.sources;
+    } else if (!dicts[next]) {
+      throw new Error(`i18n ${next}: core dictionary missing`);
+    }
+    i18n.setLang(next);
+    store.set({ ...store.get(), lang: i18n.lang });
+    titleView?.render();
+  }
+
   $('loading').textContent = i18n.t('ui.loading');
   void spritesPromise.then((sprites) => {
     const icon = sprites?.imageUrl('icon-evidence');
@@ -100,12 +182,8 @@ async function boot() {
 
   const sheet = createSheet(i18n, content);
   const game = createGame({
-    content, i18n, sheet, store, features,
-    lazy: {
-      features: lazyFeatures,
-      // 那一包的內容載到就併進 content 與字典（遊戲各處、標題畫面拿的都是同一份）
-      loadContent: async (id) => mergeLazyContent(await loadLazyContent(id, CONTENT_BASE), content, dicts),
-    },
+    content, i18n, sheet, store, features, changeLanguage,
+    lazy: { features: lazyFeatures, loadContent: loadSceneContent },
   });
 
   /** @param {boolean} fresh 從頭開始 */
@@ -140,7 +218,7 @@ async function boot() {
     game.start(sprites, store.get());
   }
 
-  const title = createTitle({ i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame });
+  const title = createTitle({ i18n, dicts, store, game, sprites: spritesPromise, onEnter: enterGame, changeLanguage });
   titleView = title;
   game.onMenu = () => title.show();
   // 遊戲迴圈連續出錯停下來（game.js）：回到標題畫面，在開機訊息的位置顯示錯誤與重新整理鈕。
@@ -175,7 +253,7 @@ if (new URL(import.meta.url).pathname === '/js/main.js' && new URLSearchParams(l
     $('loading').textContent = '⚠';
   });
 } else {
-  // 讀內容那段自己會接住；之後的步驟（字典、字型、建遊戲與標題）出錯也不能卡在「…」。
+  // 讀內容、建遊戲或建標題出錯時，都不能卡在「…」。
   boot().catch((error) => {
     console.error(error);
     showBootError();

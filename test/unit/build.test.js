@@ -328,29 +328,50 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     }
   });
 
-  it('開機要的內容合成一個帶雜湊的檔：晚載的檔只留核心要的欄位，其他的跟個別的檔一樣；JS 裡是它的網址', () => {
+  it('各語言有自己的核心合成檔、雜湊與入口預載，共用資料保留在兩份檔裡', () => {
     const bundleFiles = readdirSync(join(dist, 'bundle')).sort();
-    expect(bundleFiles).toEqual([expect.stringMatching(/^content-[0-9a-f]{12}\.json$/), expect.stringMatching(/^devroom-[0-9a-f]{12}\.json$/)]);
-    const [bundleFile] = bundleFiles;
-    const text = read(dist, `bundle/${bundleFile}`);
-    expect(bundleFile).toContain(createHash('sha256').update(text).digest('hex').slice(0, 12));
-    const bundle = JSON.parse(text);
+    expect(bundleFiles).toEqual(['content-en', 'content-zh-TW', 'devroom-en', 'devroom-zh-TW']
+      .map((name) => expect.stringMatching(new RegExp(`^${name}-[0-9a-f]{12}\\.json$`))));
     const files = readdirSync(join(dist, 'content'), { recursive: true }).map(String).filter((file) => file.endsWith('.json')).sort();
-    expect(Object.keys(bundle).sort()).toEqual(files);
     const lazy = Object.values(LAZY_CONTENT).flatMap((chunk) => Object.keys(chunk));
-    for (const file of files) {
-      const whole = JSON.parse(read(dist, `content/${file}`));
-      expect(bundle[file], file).toEqual(coreContent(file, whole));
-      if (lazy.includes(file)) expect(JSON.stringify(bundle[file]).length, file).toBeLessThan(JSON.stringify(whole).length / 4);
-      else expect(bundle[file], file).toEqual(whole);
-    }
-    expect(Object.keys(bundle)).toEqual(expect.arrayContaining(['index.json', 'shared/i18n/zh-TW/core.json', 'rooms/lobby/scene.json', 'shared/credits.json']));
-    // 小房間的場景檔整個留在核心（存檔在不在這一間、地圖、圖的分批載入都要看它）。
-    expect(bundle['rooms/devroom/scene.json']).toEqual(JSON.parse(read(dist, 'content/rooms/devroom/scene.json')));
-    const js = mainJs();
-    expect(read(dist, `js/${js}`)).toContain(JSON.stringify(`/bundle/${bundleFile}`));
+    const js = read(dist, `js/${mainJs()}`);
+    const index = JSON.parse(read(dist, 'content/index.json'));
     // 兩個入口 HTML 預載合成檔，且緊跟在標題字型 preload 之後：網址跟 JS 裡的一致，crossorigin 跟 fetch 的模式相符。
-    for (const page of ['index.html', 'en/index.html']) {
+    for (const lang of LANGS) {
+      const page = lang === 'en' ? 'en/index.html' : 'index.html';
+      const other = lang === 'en' ? 'zh-TW' : 'en';
+      const bundleFile = bundleFiles.find((name) => name.startsWith(`content-${lang}-`)) ?? '';
+      const text = read(dist, `bundle/${bundleFile}`);
+      expect(bundleFile).toBe(`content-${lang}-${createHash('sha256').update(text).digest('hex').slice(0, 12)}.json`);
+      expect(text).not.toContain('謝幕'); // 成就的字一樣編碼過
+      const bundle = JSON.parse(text);
+      const otherFiles = new Set(dictionaryPaths(index, other));
+      const expectedFiles = files.filter((file) => !otherFiles.has(file));
+      expect(Object.keys(bundle).sort()).toEqual(expectedFiles);
+      expect(Object.keys(bundle)).toEqual(expect.arrayContaining(dictionaryPaths(index, lang)));
+      for (const file of expectedFiles) {
+        const whole = JSON.parse(read(dist, `content/${file}`));
+        if (file === 'shared/credits.json') {
+          expect(bundle[file].feedback.forms).toEqual({ [lang]: whole.feedback.forms[lang] });
+          expect(bundle[file].items).toEqual(whole.items.map((/** @type {Record<string, any>} */ item) => ({
+            ...item, ...Object.fromEntries(Object.entries(item).filter(([, value]) => value && typeof value === 'object' && lang in value)
+              .map(([key, value]) => [key, value[lang]])),
+          })));
+        } else if (file === 'shared/data/cards.json') {
+          expect(bundle[file].cards).toEqual(whole.cards);
+          expect(bundle[file].sources.aug).toEqual({
+            name: whole.sources.aug.name,
+            url: (lang === 'en' ? whole.sources.aug.en : whole.sources.aug).url,
+            archive: (lang === 'en' ? whole.sources.aug.en : whole.sources.aug).archive,
+          });
+          expect(Object.values(bundle[file].sources).every((source) => !Object.hasOwn(/** @type {object} */ (source), 'en'))).toBe(true);
+        } else {
+          expect(bundle[file], file).toEqual(coreContent(file, whole));
+          if (lazy.includes(file)) expect(JSON.stringify(bundle[file]).length, file).toBeLessThan(JSON.stringify(whole).length / 4);
+        }
+      }
+      expect(bundle['rooms/devroom/scene.json']).toEqual(JSON.parse(read(dist, 'content/rooms/devroom/scene.json')));
+      expect(js).toContain(JSON.stringify(`/bundle/${bundleFile}`));
       const html = read(dist, page);
       expect(html.match(/<link rel="preload" href="\/bundle\/[^"]+" as="fetch" crossorigin(?:="")?>/g), page)
         .toEqual([expect.stringContaining(`href="/bundle/${bundleFile}" as="fetch" crossorigin`)]);
@@ -368,21 +389,22 @@ describe('發行版建置：字型、快取規則與內容合成檔', () => {
     for (const [dir, page] of [[source, 'index.html'], [dist, 'index.html'], [dist, 'en/index.html']]) {
       expect(read(dir, page), `${dir}/${page}`).toMatch(/<img class="title-bg"[^>]*fetchpriority="high"/);
     }
-    // 成就的字一樣編碼過，合成檔裡也看不到明文。
-    expect(text).not.toContain('謝幕');
   });
 
-  it('進小房間前才載的內容另外打一包：完整的檔、帶雜湊；網址在 JS 裡，入口頁不預載', () => {
-    const [, chunkFile] = readdirSync(join(dist, 'bundle')).sort();
-    const text = read(dist, `bundle/${chunkFile}`);
-    expect(chunkFile).toContain(createHash('sha256').update(text).digest('hex').slice(0, 12));
-    const chunk = JSON.parse(text);
-    expect(Object.keys(chunk).sort()).toEqual(Object.keys(LAZY_CONTENT.devroom).sort());
-    for (const file of Object.keys(chunk)) expect(chunk[file], file).toEqual(JSON.parse(read(dist, `content/${file}`)));
-    expect(read(dist, `js/${mainJs()}`)).toContain(JSON.stringify(`/bundle/${chunkFile}`));
-    for (const page of ['index.html', 'en/index.html']) expect(read(dist, page), page).not.toContain(chunkFile);
-    // 成就的字在這一包裡也看不到明文。
-    expect(text).not.toContain('謝幕');
+  it('進小房間前只載當前語言的完整內容：帶雜湊、網址在 JS 裡、入口頁不預載', () => {
+    for (const lang of LANGS) {
+      const other = lang === 'en' ? 'zh-TW' : 'en';
+      const chunkFile = readdirSync(join(dist, 'bundle')).find((file) => file.startsWith(`devroom-${lang}-`)) ?? '';
+      const text = read(dist, `bundle/${chunkFile}`);
+      expect(chunkFile).toBe(`devroom-${lang}-${createHash('sha256').update(text).digest('hex').slice(0, 12)}.json`);
+      const chunk = JSON.parse(text);
+      expect(Object.keys(chunk).sort()).toEqual(Object.keys(LAZY_CONTENT.devroom).filter((path) => !path.endsWith(`/${other}.json`)).sort());
+      expect(chunk[`rooms/devroom/${lang}.json`]).toBeDefined();
+      for (const file of Object.keys(chunk)) expect(chunk[file], file).toEqual(JSON.parse(read(dist, `content/${file}`)));
+      expect(read(dist, `js/${mainJs()}`)).toContain(JSON.stringify(`/bundle/${chunkFile}`));
+      for (const page of ['index.html', 'en/index.html']) expect(read(dist, page), page).not.toContain(chunkFile);
+      expect(text).not.toContain('謝幕');
+    }
   });
 });
 

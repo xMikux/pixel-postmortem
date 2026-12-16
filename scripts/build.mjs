@@ -7,7 +7,7 @@ import { build, transform } from 'esbuild';
 import { LANGS } from '../public/js/engine/i18n.js';
 import { encodeText } from '../public/js/engine/text-codec.js';
 import { dictionaryPaths } from '../public/js/game/content.js';
-import { coreContent, LAZY_CONTENT } from '../public/js/game/content-bundle.js';
+import { belongsToLanguage, coreContent, LAZY_CONTENT } from '../public/js/game/content-bundle.js';
 import { buildVersion } from './build-version.mjs';
 import { importMain, lazyEntries, nameChunks, splitAssets } from './js-chunks.mjs';
 import { englishPage } from './og-page.mjs';
@@ -283,30 +283,59 @@ async function hashStyles(sourceFiles, writeHashed, updatePaths) {
 
 /**
  * 內容合成檔（鍵是相對於 content/ 的路徑），檔名帶內容雜湊、永久快取；個別的檔留著，合成檔載不到時退回去讀。
- * - 核心（bundle/content-*.json）：開機要讀的全部。進場景前才載的檔（LAZY_CONTENT）在這裡只留房間以外也會讀的欄位。
- * - 進場景前才載的（bundle/<包名>-*.json）：那幾個檔完整的內容，進那個場景前才抓。
+ * - 核心（bundle/content-<語言>-*.json）：當前語言的字典加共用資料。晚載的檔只留房間以外也會讀的欄位。
+ * - 進場景前才載的（bundle/<包名>-<語言>-*.json）：那一包的完整共用資料與當前語言的字典。
  * @param {Map<string, Record<string, any>>} content 檔案路徑（content/…）→ 內容
  * @param {RegExp} phrasePattern
  * @param {(file: string, contents: string | Uint8Array) => string} writeHashed
- * @returns {{ contentPath: string, contentChunks: Record<string, string> }} 核心合成檔的網址；包名 → 那一包的網址
  */
 function bundleContent(content, phrasePattern, writeHashed) {
-  const core = Object.fromEntries([...content].map(([file, data]) => {
-    const path = file.slice('content/'.length);
-    return [path, coreContent(path, data)];
+  const files = [...content].map(([file, data]) => /** @type {const} */ ([file.slice('content/'.length), data]));
+  const contentPaths = Object.fromEntries(LANGS.map((lang) => {
+    const core = Object.fromEntries(files.filter(([path]) => belongsToLanguage(path, lang))
+      .map(([path, data]) => [path, coreContent(path, localizeData(path, data, lang))]));
+    return [lang, writeHashed(`bundle/content-${lang}.json`, stringifyContent(core, phrasePattern))];
   }));
-  const contentPath = writeHashed('bundle/content.json', stringifyContent(core, phrasePattern));
-  /** @type {Record<string, string>} */
-  const contentChunks = {};
-  for (const [name, files] of Object.entries(LAZY_CONTENT)) {
-    const chunk = Object.fromEntries(Object.keys(files).map((path) => {
+  const contentChunks = Object.fromEntries(Object.entries(LAZY_CONTENT).map(([name, paths]) => {
+    const files = Object.keys(paths).map((path) => {
       const data = content.get(`content/${path}`);
       if (!data) throw new Error(`晚載的內容檔不存在：${name} ${path}`);
-      return [path, data];
-    }));
-    contentChunks[name] = writeHashed(`bundle/${name}.json`, stringifyContent(chunk, phrasePattern));
+      return /** @type {const} */ ([path, data]);
+    });
+    return [name, Object.fromEntries(LANGS.map((lang) => {
+      const chunk = Object.fromEntries(files.filter(([path]) => belongsToLanguage(path, lang)));
+      return [lang, writeHashed(`bundle/${name}-${lang}.json`, stringifyContent(chunk, phrasePattern))];
+    }))];
+  }));
+  return { contentPaths, contentChunks };
+}
+
+/** 素材說明、回饋表單、證據來源的連結有語言版本。個別 JSON 仍保留原格式，開發版與退回逐檔讀取時使用。
+ * @param {string} path @param {Record<string, any>} data @param {typeof LANGS[number]} lang
+ */
+function localizeData(path, data, lang) {
+  if (path === 'shared/credits.json') {
+    const { feedback, items } = data;
+    return {
+      ...data,
+      ...(feedback && { feedback: { ...feedback, forms: { [lang]: feedback.forms[lang] } } }),
+      items: items.map((/** @type {Record<string, any>} */ item) => {
+        const localized = { ...item };
+        for (const key of ['title', 'note', 'changes']) {
+          const value = item[key];
+          if (value && typeof value === 'object') localized[key] = value[lang] ?? value['zh-TW'];
+        }
+        return localized;
+      }),
+    };
   }
-  return { contentPath, contentChunks };
+  if (path === 'shared/data/cards.json') {
+    const sources = Object.fromEntries(Object.entries(data.sources).map(([id, { en, ...source }]) => [
+      id, lang === 'en' && en ? { name: source.name, ...en } : source,
+    ]));
+    return { ...data, sources };
+  }
+  return data;
 }
 
 /**
@@ -410,7 +439,7 @@ export async function buildSite(out = join(root, 'dist')) {
     const phrases = encodeAchievements(content).sort((a, b) => b.length - a.length);
     const phrasePattern = new RegExp(`(${phrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
     for (const [file, data] of content) write(file, stringifyContent(data, phrasePattern));
-    const { contentPath, contentChunks } = bundleContent(content, phrasePattern, writeHashed);
+    const { contentPaths, contentChunks } = bundleContent(content, phrasePattern, writeHashed);
 
     /** @param {string} text */
     const updateCssPaths = (text) => text.replace(/(['"])(\/css\/[^'"\n]+\.css)\1/g, (match, quote, url) => {
@@ -420,7 +449,7 @@ export async function buildSite(out = join(root, 'dist')) {
 
     // 圖檔清單直接放進程式，開機少一個請求；dist/assets/manifest.json 照樣寫出來給測試與工具查，遊戲不讀它。
     const chunks = await bundleScripts({
-      __BUILD__: JSON.stringify(version), ...assetDefines(images), __CONTENT__: JSON.stringify(contentPath),
+      __BUILD__: JSON.stringify(version), ...assetDefines(images), __CONTENT__: JSON.stringify(contentPaths),
       __CONTENT_CHUNKS__: JSON.stringify(contentChunks), __MANIFEST__: JSON.stringify(manifest),
     }, updateCssPaths, write);
     const linkedHtml = linkScripts(updateImagePaths(updateCssPaths(htmlWithFonts), images), chunks);
@@ -430,9 +459,10 @@ export async function buildSite(out = join(root, 'dist')) {
     // 標題要的合圖（資料檔與圖）也一起預載：圖的請求不帶 crossorigin，跟 sprites.js 用 Image 載的方式一致。
     const atlasPreloads = titleAtlases(manifest, stage).map(({ json, image }) => (
       `\n  <link rel="preload" href="${json}" as="fetch" crossorigin>\n  <link rel="preload" href="${image}" as="image">`)).join('');
-    const preloadedHtml = linkedHtml.replace(titlePreload, `$&\n  <link rel="preload" href="${contentPath}" as="fetch" crossorigin>${atlasPreloads}`);
-    write('index.html', minifyHtml(preloadedHtml));
-    write('en/index.html', minifyHtml(englishPage(preloadedHtml)));
+    const preloadContent = (/** @type {typeof LANGS[number]} */ lang) => linkedHtml.replace(titlePreload,
+      `$&\n  <link rel="preload" href="${contentPaths[lang]}" as="fetch" crossorigin>${atlasPreloads}`);
+    write('index.html', minifyHtml(preloadContent('zh-TW')));
+    write('en/index.html', minifyHtml(englishPage(preloadContent('en'))));
     if (!existsSync(join(stage, 'LICENSE'))) copyFileSync(join(root, 'LICENSE'), join(stage, 'LICENSE'));
 
     const before = sizes(source, sourceFiles);

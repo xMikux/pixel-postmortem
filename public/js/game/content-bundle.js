@@ -1,16 +1,15 @@
 // @ts-check
 /* global __CONTENT__:readonly, __CONTENT_CHUNKS__:readonly */
-// 發行版把 content/ 底下的 JSON 合成帶內容雜湊的檔：開機要讀的合成一個（核心），建置時把它的網址放進 __CONTENT__；
-// 進某個場景前才載的另外各打一包（目前只有開發者的小房間），網址在 __CONTENT_CHUNKS__。
+// 發行版每種語言有一份帶雜湊的核心內容檔（__CONTENT__），進特定場景前才載的內容也依語言分包（__CONTENT_CHUNKS__）。
 // 開發版沒有合成檔，照舊一個一個讀；晚載的那幾個檔開機時一樣只留核心要的欄位（coreFetcher），兩邊開機後的內容相同。
 import { extendDict, LANGS } from '../engine/i18n.js';
 import { isObject } from '../engine/util.js';
 import { fetchJson, withoutSchema } from './content.js';
 
-/** @type {string | null} */
-const bundleUrl = typeof __CONTENT__ === 'undefined' ? null : __CONTENT__;
-/** @type {Readonly<Record<string, string>> | null} 包名 → 那一包的合成檔網址 */
+export const coreUrls = typeof __CONTENT__ === 'undefined' ? null : __CONTENT__;
 const chunkUrls = typeof __CONTENT_CHUNKS__ === 'undefined' ? null : __CONTENT_CHUNKS__;
+
+/** @typedef {typeof LANGS[number]} Lang */
 
 /**
  * 留在核心的欄位怎麼寫：true＝整個留；物件＝只留列出的欄位，各自再照它的規則；[規則]＝陣列的每一項都照規則。沒列的不留。
@@ -93,9 +92,10 @@ export function coreContent(path, data) {
  * @param {typeof fetch} [fetcher]
  * @param {string | null} [url] 合成檔的網址；沒有就直接回傳 fetcher
  * @param {(message: string) => void} [warn]
+ * @param {{ required?: boolean }} [options] 切換語言時要整份到齊，合成檔壞掉或少檔就丟錯。
  * @returns {Promise<typeof fetch>}
  */
-export async function contentFetcher(base, fetcher = fetch, url = bundleUrl, warn = (message) => console.warn(message)) {
+export async function contentFetcher(base, fetcher = fetch, url = null, warn = (message) => console.warn(message), { required = false } = {}) {
   if (!url) return fetcher;
   /** @type {unknown} */
   let files;
@@ -109,6 +109,7 @@ export async function contentFetcher(base, fetcher = fetch, url = bundleUrl, war
   }
   if (!reason && !isObject(files)) reason = `不是物件：${Array.isArray(files) ? 'array' : String(files)}`;
   if (reason) {
+    if (required) throw new Error(`content ${url}: ${reason}`);
     warn(`content: 內容合成檔載不到，改成一個一個讀（${url}：${reason}）`);
     return fetcher;
   }
@@ -119,7 +120,10 @@ export async function contentFetcher(base, fetcher = fetch, url = bundleUrl, war
     const path = href.startsWith(base) ? href.slice(base.length) : '';
     const data = path && Object.hasOwn(bundled, path) ? bundled[path] : undefined;
     // 值不是物件或陣列（例如 null）就當作合成檔沒有這個檔，改讀個別檔。
-    if (!data || typeof data !== 'object') return fetcher(input, init);
+    if (!data || typeof data !== 'object') {
+      if (required && path) throw new Error(`content ${url}: ${path} missing`);
+      return fetcher(input, init);
+    }
     return /** @type {Response} */ (/** @type {unknown} */ ({ ok: true, status: 200, json: async () => data }));
   };
   return get;
@@ -146,11 +150,11 @@ export function coreFetcher(base, fetcher) {
  * 載一包晚載的內容（完整的檔）。發行版讀那一包的合成檔，載不到就退回一個一個讀（跟核心合成檔同一套）；開發版一個一個讀。
  * 任何一個檔載不到就 reject，什麼都不併（呼叫端下次再試）。
  * @param {string} name LAZY_CONTENT 的包名 @param {string} base content 資料夾的網址
- * @param {{ fetcher?: typeof fetch, url?: string | null, warn?: (message: string) => void }} [o] url：那一包的合成檔網址（預設用建置時放進來的）
+ * @param {{ lang?: Lang, fetcher?: typeof fetch, url?: string | null, warn?: (message: string) => void }} [o]
  * @returns {Promise<Record<string, unknown>>} 相對於 content/ 的路徑 → 檔案內容
  */
-export async function loadLazyContent(name, base, { fetcher = fetch, url = chunkUrls?.[name] ?? null, warn } = {}) {
-  const paths = Object.keys(LAZY_CONTENT[name] ?? {});
+export async function loadLazyContent(name, base, { lang, fetcher = fetch, url = lang ? chunkUrls?.[name]?.[lang] ?? null : null, warn } = {}) {
+  const paths = Object.keys(LAZY_CONTENT[name] ?? {}).filter((path) => !lang || belongsToLanguage(path, lang));
   const get = await contentFetcher(base, fetcher, url, warn);
   const files = await Promise.all(paths.map((path) => fetchJson(`${base}${path}`, get)));
   return Object.fromEntries(paths.map((path, i) => [path, files[i]]));
@@ -160,13 +164,20 @@ export async function loadLazyContent(name, base, { fetcher = fetch, url = chunk
 const DICT_PATH = new RegExp(`^(?:rooms/[^/]+/(${LANGS.join('|')})|shared/i18n/(${LANGS.join('|')})/[^/]+)\\.json$`);
 const SCENE_PATH = /^rooms\/([^/]+)\/scene\.json$/;
 
+/** @param {string} path @param {Lang} lang */
+export function belongsToLanguage(path, lang) {
+  const dict = DICT_PATH.exec(path);
+  return !dict || (dict[1] ?? dict[2]) === lang;
+}
+
 /**
  * 把一包晚載的內容併進執行中的 content 與字典（就地改，遊戲各處拿的都是同一份）：
  * - 資料檔：每個頂層欄位換成完整的（核心裡只有 LAZY_CONTENT 留下的那幾個欄位，完整的包含它們）。
  * - 場景檔：放進 content.scenes。
  * - 字典檔：併進那個語言的字典（engine/i18n.js 的 extendDict，字典與量字快取跟著失效）；開機時沒載到的語言不補。
  * @param {Record<string, unknown>} files loadLazyContent 的結果
- * @param {Record<string, any>} content @param {Record<string, any>} dicts
+ * @param {Record<string, any> | null} content 切換語言時傳 null，只補字典。
+ * @param {Record<string, any>} dicts
  * @param {(message: string) => void} [warn]
  */
 export function mergeLazyContent(files, content, dicts, warn = (message) => console.warn(message)) {
@@ -176,8 +187,8 @@ export function mergeLazyContent(files, content, dicts, warn = (message) => cons
     const dict = DICT_PATH.exec(path);
     const scene = SCENE_PATH.exec(path);
     if (dict) (late[dict[1] ?? dict[2]] ??= []).push({ ns: path, dict: file });
-    else if (scene) content.scenes[scene[1]] = withoutSchema(file);
-    else Object.assign(content, withoutSchema(file));
+    else if (content && scene) content.scenes[scene[1]] = withoutSchema(file);
+    else if (content) Object.assign(content, withoutSchema(file));
   }
   for (const [lang, parts] of Object.entries(late)) {
     if (!dicts[lang]) continue;

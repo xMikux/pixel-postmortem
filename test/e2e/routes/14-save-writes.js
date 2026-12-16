@@ -210,6 +210,7 @@ async function newerTabRoute(browser, url) {
     check(JSON.stringify(await keys()) === JSON.stringify([newerMain, newerKeep]), '換角色之後兩個鍵都沒動');
     check(await notice() === NEWER_TEXT['zh-TW'], '換角色（第一次寫入時轉唯讀）之後，標題下方就顯示新版提示');
     await page.click('.lang-btn[data-lang="en"]');
+    await page.waitForSelector('html[lang="en"]');
     check(await notice() === NEWER_TEXT.en, '換語言之後提示跟著換成英文');
     await enterPlayable(page);
     await page.click('#menu-btn');

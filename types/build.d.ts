@@ -13,10 +13,10 @@ declare global {
   const __ASSETS__: Record<string, string>;
   /** 發行版小房間展示圖的對照表（features/devroom/ui.js），格式同 __ASSETS__，寫成 JSON 字串；只出現在進小房間前才載的那一包程式裡。 */
   const __ASSETS_DEVROOM__: string;
-  /** 發行版合成的內容檔網址（game/content-bundle.js）：開機要讀的 content/ 底下的 JSON，鍵是相對於 content/ 的路徑；進場景前才載的檔只留核心要的欄位。 */
-  const __CONTENT__: string;
-  /** 發行版進場景前才載的內容（game/content-bundle.js 的 LAZY_CONTENT）：包名 → 那一包的合成檔網址。 */
-  const __CONTENT_CHUNKS__: Record<string, string>;
+  /** 發行版核心內容檔的網址，依語言選擇（game/content-bundle.js）。 */
+  const __CONTENT__: Record<'zh-TW' | 'en', string>;
+  /** 發行版進場景前才載的內容（game/content-bundle.js 的 LAZY_CONTENT）：包名 → 語言 → 合成檔網址。 */
+  const __CONTENT_CHUNKS__: Record<string, Record<'zh-TW' | 'en', string>>;
   /** 發行版的圖檔清單（main.js）：assets/manifest.json 的內容，網址已經換成帶雜湊的；開發版沒有，照舊下載。 */
   const __MANIFEST__: Record<string, unknown>;
 }

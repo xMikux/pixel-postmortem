@@ -35,6 +35,7 @@ export default {
       await page.click('.menu-item[data-item="toTitle"]');
       check(await page.innerText('#loading') === message, '回標題仍提示');
       await page.click('.lang-btn[data-lang="en"]');
+      await page.waitForSelector('html[lang="en"]');
       check((await page.innerText('#loading')).includes('only in this tab'), '英文提示');
       await enter(page);
       await waitPlayable(page);

@@ -6,6 +6,7 @@
 /** @import { PanelsApi } from '../../../types/ui' */
 /** @import { MenuItem, SettingsPanel } from '../../../types/feature' */
 import { $, el } from '../engine/dom.js';
+import { LANG_NAMES, LANGS } from '../engine/i18n.js';
 import { spawnPoint } from '../engine/world.js';
 import { cardOrder, chapters, flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from '../game/progress.js';
 export { offFlowUnlocked } from '../game/progress.js';
@@ -54,8 +55,11 @@ export function roomVisited(inspected, room, here) {
   return room === here || new Set(inspected).has(`visited/${room}`);
 }
 
-/** @param {Ctx} ctx createGame 的 ctx @returns {PanelsApi & {renderSaveNotice: (key: string) => void}} */
-export function createPanels(ctx) {
+/** @param {Ctx} ctx createGame 的 ctx
+ * @param {(lang: typeof LANGS[number], active: () => boolean) => Promise<void>} [changeLanguage]
+ * @returns {PanelsApi & {renderSaveNotice: (key: string) => void}}
+ */
+export function createPanels(ctx, changeLanguage) {
   const { content, game, sheet } = ctx;
   const t = ctx.t;
 
@@ -129,21 +133,57 @@ export function createPanels(ctx) {
     items[0].focus();
   }
 
-  /** @param {{ fromTitle?: boolean }} [opts] fromTitle：從標題畫面打開（遊戲還沒在跑），底下沒有「回選單」，右上的 ✕ 是唯一出口 */
-  function openSettings({ fromTitle = false } = {}) {
+  /** @param {{ fromTitle?: boolean }} [opts] fromTitle：從標題畫面打開（遊戲還沒在跑），底下沒有「回選單」，右上的 ✕ 是唯一出口
+   * @param {typeof LANGS[number]} [focusLang]
+   */
+  function openSettings({ fromTitle = false } = {}, focusLang) {
     if (!ctx.running && !fromTitle) return;
     ctx.held.clear();
     /** @type {SettingsPanel} */
     const panel = ctx.features.pipe('settings', { sections: [], footer: [], focus: null });
     const nodes = [...panel.sections, ...panel.footer];
+    let active = true;
+    let focus = panel.focus;
+    if (!fromTitle && changeLanguage) {
+      const group = el('fieldset', 'settings-language');
+      const status = el('p', 'sheet-note');
+      status.setAttribute('role', 'status');
+      status.hidden = true;
+      const buttons = LANGS.map((lang) => {
+        const button = el('button', 'lang-btn', LANG_NAMES[lang]);
+        button.type = 'button';
+        button.dataset.lang = lang;
+        button.setAttribute('aria-pressed', String(lang === ctx.i18n.lang));
+        if (lang === focusLang) focus = button;
+        button.addEventListener('click', () => {
+          if (lang === ctx.i18n.lang || group.disabled) return;
+          group.disabled = true;
+          status.hidden = false;
+          status.textContent = t('ui.loading');
+          void changeLanguage(lang, () => active).then(() => {
+            if (active) openSettings({}, lang);
+          }, (error) => {
+            console.warn(error);
+            if (!active) return;
+            status.textContent = t('ui.languageLoadFailed');
+            group.disabled = false;
+            button.focus();
+          });
+        });
+        return button;
+      });
+      group.append(el('legend', 'menu-heading', t('title.language')), ...buttons);
+      nodes.push(group, status);
+    }
     sheet.showPanel({
       kind: 'settings',
       title: t('ui.settings'),
       nodes,
       className: 'settings-panel',
       buttons: fromTitle ? [] : [{ label: t('ui.backToMenu'), onClick: openMenu, primary: false }],
+      onRemoved: () => { active = false; },
     });
-    panel.focus?.focus();
+    focus?.focus();
   }
 
   return { openMap, openBag, openMenu, openSettings, renderSaveNotice };

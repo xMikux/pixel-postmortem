@@ -92,11 +92,11 @@ export function createPlayerLabel(t, lang) {
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
  *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean,
  *     hasStorage?: boolean, stage?: (save: import('./game/save.js').SaveData) => boolean },
- *   features: Feature[],
+ *   features: Feature[], changeLanguage?: Parameters<typeof createPanels>[1],
  *   lazy?: { features: readonly import('./game/scene-chunks.js').LazyFeature[], loadContent: (id: string) => Promise<unknown> } }} opts
  *   lazy：進特定場景前才載的程式（features/index.js 的 lazyFeatures）與載它那一包內容的函式（載到就併進 content 與字典）
  */
-export function createGame({ content, i18n, sheet, store, features: featureList, lazy }) {
+export function createGame({ content, i18n, sheet, store, features: featureList, lazy, changeLanguage }) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('game'));
   const g2d = canvas.getContext('2d');
   const world = content.world;
@@ -186,7 +186,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       next?.();
     },
   });
-  const panels = createPanels(ctx);
+  const panels = createPanels(ctx, changeLanguage);
   Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
   features.setContext(ctx);
 

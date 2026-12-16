@@ -70,6 +70,7 @@
   "ui": {
     "loading": "Loading…",
     "loadFailed": "Couldn't load the game. Please refresh the page.",
+    "languageLoadFailed": "Couldn't load that language. Please try again.",
     "gameStopped": "Something went wrong and the game stopped. Please reload the page.",
     "reload": "Reload",
     "saveFailed": "Could not save your progress. Please try again.",

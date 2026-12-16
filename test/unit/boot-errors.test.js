@@ -23,6 +23,7 @@ vi.mock('../../public/js/engine/render-tags.js', () => ({
   waitPixelFont: vi.fn(() => fake.fontWait),
 }));
 vi.mock('../../public/js/game/content-bundle.js', () => ({
+  coreUrls: null,
   contentFetcher: async () => async () => ({}),
   coreFetcher: (/** @type {string} */ _base, /** @type {unknown} */ fetcher) => fetcher,
   loadLazyContent: async () => ({}),
@@ -42,7 +43,6 @@ vi.mock('../../public/js/engine/sprites.js', () => ({ openSprites: async () => (
 vi.mock('../../public/js/game/save.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   browserStorage: () => null,
-  readSave: () => ({ save: null, newer: false }),
   createSaveStore: (/** @type {unknown} */ _storage, /** @type {any} */ save) => ({ get: () => save, set: () => true }),
 }));
 vi.mock('../../public/js/ui/sheet.js', () => ({ createSheet: () => ({}) }));

@@ -1,6 +1,6 @@
 // @ts-check
 // 冒煙路線：核心字典（shared/i18n/<語言>/core.json）載不到。
-// - 兩個語言都載不到：標題畫面不出現鍵名，顯示可以重新整理的訊息（中英都有）；主控台只有一則缺檔警告、一則開機錯誤。
+// - 兩個語言都載不到：標題畫面顯示可重新整理的訊息；字典載入器每次嘗試各印一則缺檔警告，開機錯誤只印一次。
 // - 只有繁中載不到：改用英文開，按鈕不是鍵名。
 import { blockAnalytics, check, shot } from '../harness.js';
 
@@ -15,7 +15,7 @@ async function open(browser, url, langs, outDir, name) {
     const broken = new RegExp(`/shared/i18n/(${langs.join('|')})/core\\.json(\\?|$)`);
     await context.route(broken, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
     // 發行版先讀合成的內容檔，它載不到才一個一個讀：一起擋掉，才會走到個別字典檔。
-    await context.route(/\/bundle\/content-[0-9a-f]+\.json(\?|$)/, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
+    await context.route(/\/bundle\/content-(?:zh-TW|en)-[0-9a-f]+\.json(\?|$)/, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
     const page = await context.newPage();
     /** @type {{ type: string, text: string }[]} */
     const logs = [];
@@ -52,8 +52,9 @@ export default {
     check(!both.start && both.retry && /重新整理/.test(both.loading) && /reload/i.test(both.loading),
       `兩個語言的 core.json 都載不到要顯示重新整理：${JSON.stringify(both)}`);
     const warns = both.own.filter((l) => l.type === 'warning' && l.text.includes('字典檔載不到'));
-    check(warns.length === 1 && warns[0].text.includes('zh-TW shared/i18n/zh-TW/core.json（HTTP 503）')
-      && warns[0].text.includes('en shared/i18n/en/core.json（HTTP 503）'), `缺檔警告只印一則、列出路徑與原因：${JSON.stringify(both.own)}`);
+    const dist = both.own.some((l) => l.text.includes('內容合成檔載不到'));
+    check(warns.length === (dist ? 2 : 1) && warns.some((l) => l.text.includes('zh-TW shared/i18n/zh-TW/core.json（HTTP 503）'))
+      && warns.some((l) => l.text.includes('en shared/i18n/en/core.json（HTTP 503）')), `每次嘗試的缺檔警告列出路徑與原因：${JSON.stringify(both.own)}`);
     check(both.own.filter((l) => l.type === 'error').length === 1 && both.pageErrors.length === 0, `開機錯誤只印一則：${JSON.stringify(both)}`);
 
     const zhMissing = await open(browser, url, ['zh-TW'], outDir, 'dict-fallback-zh');

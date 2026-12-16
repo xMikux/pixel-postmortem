@@ -3,7 +3,7 @@
 // 「設定」打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋音量），標題上不另外放音量與特效。
 /** @import { Translate } from '../../../types/ctx' */
 import { $, el } from '../engine/dom.js';
-import { DEFAULT_LANG } from '../engine/i18n.js';
+import { isLang, LANG_NAMES } from '../engine/i18n.js';
 import { buildInfo } from '../game/build-info.js';
 import { renderFeedbackLink } from '../game/feedback-link.js';
 import { clearHudMessages } from './hud.js';
@@ -105,12 +105,13 @@ function renderVersion(t) {
  * @param {{ i18n: ReturnType<typeof import('../engine/i18n.js').createI18n>, dicts: Record<string, any>,
  *   store: { get: () => import('../game/save.js').SaveData, set: (save: import('../game/save.js').SaveData) => void, readOnly?: boolean, writeFailed?: boolean },
  *   game: { renderText: () => void, renderSaveNotice: (key: string) => void, ctx?: any }, sprites: Promise<import('../../../types/ctx').Sprites | null>,
- *   onEnter: (fresh: boolean) => void, notice?: string }} opts
+ *   onEnter: (fresh: boolean) => void, notice?: string,
+ *   changeLanguage?: (lang: keyof typeof LANG_NAMES) => Promise<void> }} opts
  * notice：標題畫面下方要一直顯示的提示（i18n 鍵）。
  * store.readOnly（存檔來自比較新的版本；開機之後才被別的分頁升級也算）時一律顯示 save.newer，
  * 每次 render 都重讀；store 剛轉成唯讀時由 main.js 呼叫 renderNotice。
  */
-export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '' }) {
+export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice = '', changeLanguage }) {
   // ── 選角色 ──
   const grid = $('kind-grid');
   /** @type {import('../../../types/ctx').Sprites | null} */ let loaded = null;
@@ -184,6 +185,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   }
 
   // ── 標題畫面 ──
+  const languageButtons = document.querySelectorAll('#title .lang-btn');
   /** @type {(() => void) | undefined} */
   let stopFeedback;
   function render() {
@@ -196,9 +198,9 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $('title-tentative').textContent = tentative;
     $('title-tentative').hidden = !tentative; // 空字串就不佔高度
     $('title-lang-label').textContent = t('title.language');
-    for (const btn of document.querySelectorAll('.lang-btn')) {
+    for (const btn of languageButtons) {
       const lang = /** @type {HTMLElement} */ (btn).dataset.lang ?? '';
-      btn.textContent = dicts[lang]?.meta?.name ?? lang;
+      btn.textContent = dicts[lang]?.meta?.name ?? (isLang(lang) ? LANG_NAMES[lang] : lang);
       btn.setAttribute('aria-pressed', String(lang === i18n.lang));
     }
     $('nickname-label').textContent = t('title.nickname');
@@ -233,11 +235,28 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $('loading').textContent = key || notice ? i18n.t(key || notice) : '';
   }
 
-  for (const btn of document.querySelectorAll('.lang-btn')) {
+  let switchingLanguage = false;
+  for (const btn of languageButtons) {
     btn.addEventListener('click', () => {
-      i18n.setLang(/** @type {HTMLElement} */ (btn).dataset.lang ?? DEFAULT_LANG);
-      store.set({ ...store.get(), lang: i18n.lang });
-      render();
+      const lang = /** @type {HTMLElement} */ (btn).dataset.lang;
+      if (!isLang(lang) || lang === i18n.lang || switchingLanguage) return;
+      if (!changeLanguage) {
+        i18n.setLang(lang);
+        store.set({ ...store.get(), lang: i18n.lang });
+        render();
+        return;
+      }
+      switchingLanguage = true;
+      setBusy(true);
+      $('loading').textContent = i18n.t('ui.loading');
+      void changeLanguage(lang).catch((error) => {
+        console.warn(error);
+        $('loading').textContent = i18n.t('ui.languageLoadFailed');
+      }).finally(() => {
+        switchingLanguage = false;
+        setBusy(false);
+        /** @type {HTMLElement} */ (btn).focus();
+      });
     });
   }
   $('btn-about').addEventListener('click', () => {

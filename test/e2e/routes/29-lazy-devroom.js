@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 /** 小房間那一包的程式：開發版是功能模組的入口檔，發行版是帶雜湊的那一個檔（製作幕後是另一個檔，不算）。 @param {string} pathname */
 const isCode = (pathname) => pathname === '/js/game/features/devroom.js' || /^\/js\/devroom-[0-9a-f]{12}\.js$/.test(pathname);
 /** 發行版那一包的內容合成檔（開發版沒有，內容檔一個一個讀）。 @param {string} pathname */
-const isContentBundle = (pathname) => /^\/bundle\/devroom-[0-9a-f]{12}\.json$/.test(pathname);
+const isContentBundle = (pathname) => /^\/bundle\/devroom-(?:zh-TW|en)-[0-9a-f]{12}\.json$/.test(pathname);
 /** 小房間各自的內容檔（開發版開機就會讀一次來留核心要的欄位；發行版只有合成檔載不到時才讀）。 @param {string} pathname */
 const isContentFile = (pathname) => /^\/content\/rooms\/devroom\/(?:devroom|making|zh-TW|en)\.json$/.test(pathname);
 
@@ -129,9 +129,16 @@ async function coldDevroom({ browser, url, dist }) {
     await advanceDialogue(page);
     // 面板裡展示的大圖：發行版雜湊檔名的對照表跟著這一包程式晚載，要查得到、圖真的載得出來
     await waitPlayable(page);
+    await page.click('#menu-btn');
+    await page.click('.menu-item[data-item="settings"]');
+    await page.click('#sheet .lang-btn[data-lang="en"]');
+    await page.waitForSelector('#sheet .lang-btn[data-lang="en"][aria-pressed="true"]');
+    if (dist) check(seen.bundle === 2 && seen.files === 0, '換語言載入房間的新語言合成檔');
+    await closeSheet(page);
     await investigateObject(page, 'easel');
     await advanceDialogue(page); // 展示品先說一句才開面板
     await waitState(page, (s) => s.sheet === 'devroom', null, { timeout: 12_000 });
+    check((await page.locator('#sheet-title').textContent()) === lookup(dicts.en, 'devroom.exhibit.easel.name'), '展品標題使用晚載的英文');
     const picture = await page.waitForFunction(() => {
       const img = /** @type {HTMLImageElement | null} */ (document.querySelector('#sheet-body img'));
       return img?.complete && img.naturalWidth > 0 ? new URL(img.src).pathname : null;
@@ -286,7 +293,7 @@ async function bundleFallback({ browser, url }) {
     await enter(page);
     await skipIntro(page);
     await insideDevroom(page);
-    check(seen.bundle >= 1 && seen.files >= 4, `合成檔載不到要改讀個別的檔（合成檔 ${seen.bundle} 次、個別檔 ${seen.files} 次）`);
+    check(seen.bundle >= 1 && seen.files === 3, `合成檔載不到要讀共用資料與該語言的字典（合成檔 ${seen.bundle} 次、個別檔 ${seen.files} 次）`);
     noErrors(errors.filter((e) => !/503|Failed to load resource/.test(e)));
   } finally {
     await context.close();

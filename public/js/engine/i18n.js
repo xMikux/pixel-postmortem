@@ -7,6 +7,7 @@ import { isObject } from './util.js';
 
 export const DEFAULT_LANG = 'zh-TW';
 export const LANGS = /** @type {const} */ (['zh-TW', 'en']);
+export const LANG_NAMES = { 'zh-TW': '繁體中文', en: 'English' };
 
 /** @param {unknown} lang @returns {lang is 'zh-TW' | 'en'} */
 export function isLang(lang) {
@@ -175,7 +176,7 @@ export function extendDict(dict, parts) {
 }
 
 /**
- * 載入所有語言的字典。
+ * 載入指定語言的字典（預設全部）。
  * - 有提供 pathsFor：依序讀取該語言的相對路徑，再用 mergeDicts 合併（遊戲用這個）。
  *   某個檔載不到就略過（那些字退回繁中）；一個語言一個檔都沒載到，就當作沒有這個語言。
  * - pathsFor 是命名空間清單時，讀取 `${base}${lang}/${ns}.json`。
@@ -186,8 +187,9 @@ export function extendDict(dict, parts) {
  * @param {typeof fetch} [fetcher]
  * @param {((lang: typeof LANGS[number]) => string[]) | string[]} [pathsFor] 語言對應的字典路徑或命名空間清單
  * @param {(message: string) => void} [warn] 命名空間衝突、有檔載不到時呼叫
+ * @param {{ languages?: readonly (typeof LANGS[number])[], requireAll?: boolean }} [options]
  */
-export async function loadDicts(base, fetcher = fetch, pathsFor, warn = (message) => console.warn(message)) {
+export async function loadDicts(base, fetcher = fetch, pathsFor, warn = (message) => console.warn(message), { languages = LANGS, requireAll = false } = {}) {
   /** @type {Record<string, any>} */
   const dicts = {};
   /** @type {string[]} */
@@ -207,13 +209,15 @@ export async function loadDicts(base, fetcher = fetch, pathsFor, warn = (message
       return undefined;
     }
     try {
-      return await res.json();
+      const data = await res.json();
+      if (requireAll && !isObject(data)) throw new Error('expected a dictionary object');
+      return data;
     } catch (error) {
       missing.push(`${lang} ${path}（${describeError('JSON', error)}）`);
       return undefined;
     }
   }
-  await Promise.all(LANGS.map(async (lang) => {
+  await Promise.all(languages.map(async (lang) => {
     if (!pathsFor) {
       const dict = await get(lang, `${lang}.json`);
       if (dict) dicts[lang] = dict;
@@ -229,7 +233,11 @@ export async function loadDicts(base, fetcher = fetch, pathsFor, warn = (message
     if (conflicts.length) warn(`i18n ${lang} 鍵名重複（後面的檔蓋過前面的）：${conflicts.join('、')}`);
     dicts[lang] = dict;
   }));
-  if (missing.length) warn(`i18n 有 ${missing.length} 個字典檔載不到（缺的字退回繁中或顯示鍵名）：${missing.sort().join('、')}`);
+  if (missing.length) {
+    const details = missing.sort().join('、');
+    if (requireAll) throw new Error(`i18n 有 ${missing.length} 個字典檔載不到：${details}`);
+    warn(`i18n 有 ${missing.length} 個字典檔載不到（缺的字退回繁中或顯示鍵名）：${details}`);
+  }
   return dicts;
 }
 

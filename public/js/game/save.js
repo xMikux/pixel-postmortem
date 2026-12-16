@@ -161,9 +161,8 @@ export const MIGRATIONS = Object.freeze([v1to2, v2to3, v3to4]);
  * @internal test
  */
 export function migrateSave(data, content) {
-  if (!isObject(data)) return null;
-  let out = /** @type {Record<string, any>} */ (data);
-  if (!Number.isInteger(out.v) || out.v < 1) return null;
+  if (!versionedSave(data)) return null;
+  let out = data;
   if (out.v > SAVE_VERSION) return { newer: true };
   while (out.v < SAVE_VERSION) {
     const step = MIGRATIONS[out.v - 1];
@@ -172,6 +171,11 @@ export function migrateSave(data, content) {
     out = next;
   }
   return { data: out };
+}
+
+/** @param {unknown} data @returns {data is Record<string, any>} */
+function versionedSave(data) {
+  return isObject(data) && typeof data.v === 'number' && Number.isInteger(data.v) && data.v >= 1;
 }
 
 /** 存檔讀寫出錯時的主控台訊息（每種一則）。 */
@@ -205,17 +209,25 @@ export function warnSaveOnce(kind, error) {
  * @internal test
  */
 export function decodeSave(raw, content, fallbackLang = DEFAULT_LANG) {
-  if (typeof raw !== 'string' || raw === '') return { save: null, newer: false };
-  let parsed;
+  return decodeSaveData(parseSaveData(raw), content, fallbackLang);
+}
+
+/** @param {string | null | undefined} raw @returns {unknown} */
+function parseSaveData(raw) {
+  if (typeof raw !== 'string' || raw === '') return null;
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch (error) {
     warnSaveOnce('parse', error);
-    return { save: null, newer: false };
+    return null;
   }
+}
+
+/** @param {unknown} data @param {Parameters<typeof decodeSave>[1]} content @param {string} fallbackLang */
+function decodeSaveData(data, content, fallbackLang) {
   let result;
   try {
-    result = migrateSave(parsed, content);
+    result = migrateSave(data, content);
   } catch (error) {
     warnSaveOnce('parse', error);
     result = null;
@@ -308,11 +320,28 @@ export function serializeSave(save) {
  * @returns {{ save: SaveData | null, newer: boolean }}
  */
 export function readSave(storage, content, fallbackLang) {
+  return readSaveSnapshot(storage).decode(content, fallbackLang);
+}
+
+/** 開機先讀存檔裡的語言以選內容檔。內容到齊後，用同一份存檔做版本轉換和欄位檢查。
+ * @param {Storage | null | undefined} storage
+ */
+export function readSaveSnapshot(storage) {
+  /** @type {unknown} */ let data;
   try {
-    return decodeSave(storage?.getItem(SAVE_KEY), content, fallbackLang);
-  } catch {
-    return { save: null, newer: false };
-  }
+    data = parseSaveData(storage?.getItem(SAVE_KEY));
+  } catch { /* 儲存空間讀不到 */ }
+  return {
+    lang: versionedSave(data) && data.v <= SAVE_VERSION && isLang(data.lang) ? data.lang : undefined,
+    /** @param {Parameters<typeof decodeSave>[1]} content @param {string} [fallbackLang] */
+    decode(content, fallbackLang = DEFAULT_LANG) {
+      try {
+        return decodeSaveData(data, content, fallbackLang);
+      } catch {
+        return { save: null, newer: false };
+      }
+    },
+  };
 }
 
 /**
