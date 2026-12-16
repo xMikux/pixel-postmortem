@@ -1,6 +1,6 @@
 // @ts-check
 // 功能模組「開場動畫」：接 intro 掛鉤。標題按「開始」→ 完整版；「繼續」→ 這次開網頁第一次播短版，之後不播。
-// 規則（播哪一版、時間表、版面）在 ../intro.js，像素字的畫法在 ../intro-logo.js；這裡只做接線：
+// 規則（播哪一版、時間表、版面）在 intro/rules.js，像素字的畫法在 intro/logo.js；這裡只做接線：
 // 建一層蓋住整個視窗的畫面、每一幀照規則畫、處理跳過，播完把自己拆掉。
 /** @import { Ctx, SaveData } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
@@ -9,8 +9,8 @@ import { playerKind, roomUnlocked } from '../progress.js';
 import {
   canSkip, introBackground, introFrame, introLayout, introMode, introTimeline, introView, keyAction, layerOpacity, moteAt, moteCount,
   REDUCED_HOLD, resumeScene, SHORT, shortFrame, SKIP_FADE_MS, SMALL_STYLE, START_STYLE, wrapText,
-} from '../intro.js';
-import { drawSweep, letterPieces, linePiece, lineSize, logoPalette, textWidth } from '../intro-logo.js';
+} from './intro/rules.js';
+import { drawSweep, letterPieces, linePiece, lineSize, logoPalette, textWidth } from './intro/logo.js';
 import { musicCues } from './music.js';
 
 /** 背景完全暗下來時，暗幕的不透明度（底下是調暗過的場景背景：從頭開始是大廳，「繼續」是存檔所在的場景）。 */

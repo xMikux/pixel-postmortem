@@ -98,7 +98,7 @@ describe('祭典點燈的夜色', () => {
 describe('開場 logo 的字塊', () => {
   it('拿不到 context：字塊是空白的，不丟錯', async () => {
     stubCanvases(null);
-    const { letterPieces, linePiece, lineSize, logoPalette } = await import('../../public/js/game/intro-logo.js');
+    const { letterPieces, linePiece, lineSize, logoPalette } = await import('../../public/js/game/features/intro/logo.js');
     const style = { zoom: 2, outline: 1, depth: 2 };
     expect(() => lineSize('PIXEL')).not.toThrow();
     expect(() => linePiece('PIXEL', style, ['#fff', '#000'], logoPalette())).not.toThrow();

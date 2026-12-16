@@ -8,7 +8,7 @@
 // 祭典廣場點燈做了 A、B、C 三個候選，選定 A（含最後一亮的短音）；B、C 落選，放開發者小房間（只留整段，檔名 reject-lantern-*）。
 // 授權：這支程式是程式碼（MIT）；它產生的音檔跟自製美術一樣 All rights reserved（見 ASSETS-LICENSE.md）。
 //
-// 開場的時間點對齊 introTimeline([5,10])（public/js/game/intro.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
+// 開場的時間點對齊 introTimeline([5,10])（public/js/game/features/intro/rules.js，PIXEL／POSTMORTEM）：改那邊的時間表或標題字數要回來一起改。
 //   字掉落 450..1641（第一行 61ms、第二行 83ms 一個），落地 894、1841
 //   標籤 1951、副標 2101、影子 2241（800ms）、角色 2841（600ms）、CASE OPEN 3541、淡出 4641..5041
 // 過場的時間點照 travelTimeline（public/js/game/travelmap.js、content/shared/data/travelmap.json）：

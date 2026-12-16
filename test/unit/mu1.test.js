@@ -7,7 +7,7 @@ import { createMusicFeature, musicCues } from '../../public/js/game/features/mus
 import { INTRO_CUES, startMusic } from '../../public/js/game/features/intro.js';
 import travelmap, { createTravelMusic, LOOP_FADE_MS, TRAVEL_CUES } from '../../public/js/game/features/travelmap.js';
 import { travelTimeline, stillTimeline, travelConfig, seenKey } from '../../public/js/game/travelmap.js';
-import { SHORT } from '../../public/js/game/intro.js';
+import { SHORT } from '../../public/js/game/features/intro/rules.js';
 import { content } from '../helpers/content.js';
 import { createFakeAudio, fakeCues, flush } from '../helpers/fake-audio.js';
 
@@ -239,7 +239,7 @@ describe('開場音樂（features/intro.js 的 startMusic）', () => {
   });
 
   it('跳過或被中斷：音樂在 SKIP_FADE_MS 內淡出，場景音樂馬上放開（只放一次）', async () => {
-    const { SKIP_FADE_MS } = await import('../../public/js/game/intro.js');
+    const { SKIP_FADE_MS } = await import('../../public/js/game/features/intro/rules.js');
     const cues = fakeCues();
     const music = startMusic('full', performance.now(), 4641, cues);
     music.cut();

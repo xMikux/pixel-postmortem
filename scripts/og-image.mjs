@@ -30,8 +30,8 @@ try {
   ` }));
   await page.goto(`${server.url}${preview}?mute=1`);
   const covers = await page.evaluate(async () => {
-    const { letterPieces, linePiece, lineSize, logoPalette } = /** @type {typeof import('../public/js/game/intro-logo.js')} */ (
-      await import(`${location.origin}/js/game/intro-logo.js`));
+    const { letterPieces, linePiece, lineSize, logoPalette } = /** @type {typeof import('../public/js/game/features/intro/logo.js')} */ (
+      await import(`${location.origin}/js/game/features/intro/logo.js`));
     const { loadSprites } = /** @type {typeof import('../public/js/engine/sprites.js')} */ (
       await import(`${location.origin}/js/engine/sprites.js`));
     const [zh, en, intro] = await Promise.all([

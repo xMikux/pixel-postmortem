@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canSkip, introBackground, introFrame, introLayout, introMode, introTimeline, introView, keyAction, layerOpacity, moteAt, moteCount,
   REDUCED_HOLD, resumeScene, SHORT, shortFrame, SKIP_GRACE_MS, STAGE_H, styledSize, titleStyle, wrapText,
-} from '../../public/js/game/intro.js';
+} from '../../public/js/game/features/intro/rules.js';
 import features from '../../public/js/game/features/index.js';
 import { validateFeatures } from '../../public/js/game/registry.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
@@ -409,7 +409,7 @@ describe('文字', () => {
 
 // ── 播一場開場的畫面記錄 ──
 // 用假的 DOM 與假的畫布把開場一幀一幀播完，記下每一幀的畫布呼叫、這一層的 DOM 與 snapshot，算成雜湊。
-// 改寫 features/intro.js 或 intro-logo.js 的內部結構時，這些雜湊要完全不變。
+// 改寫 features/intro.js 或 features/intro/ 底下 的內部結構時，這些雜湊要完全不變。
 // 假畫布的 getImageData 回傳一個由 fillText 的字決定的固定花樣，所以字塊（外框、厚度、上下兩段顏色）也會被記到。
 // 真的要改畫法時，先用 e2e 截圖確認新畫面，再把下面的雜湊換成新的。
 

@@ -1,11 +1,11 @@
 // @ts-check
 // 開場動畫的規則（純函式，不碰 DOM）：播哪一版、時間表、每一格要畫什麼、版面怎麼排、能不能跳過。
 // 從 zeabur-rpg 的 public/js/intro.js 搬來改的：原版只有大螢幕 1920×1080 一種版面、由主持人的步驟觸發；
-// 這裡改成單人版，橫式與直式各有一套構圖，時間從外面傳進來。畫圖在 intro-logo.js，接線在 features/intro.js。
+// 這裡改成單人版，橫式與直式各有一套構圖，時間從外面傳進來。畫圖在 logo.js，接線在 features/intro.js。
 
-/** @import { Content } from '../../../types/ctx' */
-import { assetUrl } from '../engine/assets.js';
-import { clamp } from '../engine/util.js';
+/** @import { Content } from '../../../../../types/ctx' */
+import { assetUrl } from '../../../engine/assets.js';
+import { clamp } from '../../../engine/util.js';
 /** 往上移 n 個像素（n 是 0 時回傳 0，不是 -0）。 @param {number} n */
 const up = (n) => (n > 0 ? -n : 0);
 
