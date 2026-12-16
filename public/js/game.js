@@ -1,7 +1,7 @@
 // @ts-check
 // 遊戲本體：建立共用的 ctx（狀態＋服務），把 HUD、動作、面板、換場景、輸入與功能模組接起來，跑遊戲迴圈。
 // 每個掛鉤的呼叫方式在 `game/registry.js` 的 HOOKS，參數與呼叫時機在 `types/feature.d.ts` 的 Hooks。
-/** @import { Content, Ctx, Feature, Game, ReplayRun, SceneObject, Sprites, Translate } from '../../types/ctx' */
+/** @import { Content, Ctx, DrawView, Feature, Game, ReplayRun, SceneObject, Sprites, Translate } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
 import { blockers } from './engine/world.js';
@@ -14,7 +14,7 @@ import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel, forgetSpritePlans, loadSceneAssets, preloadDoorScenes, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
-import { createBusyLock } from './game/busy.js';
+import { installBusyLock } from './game/busy.js';
 import { createRegistry } from './game/registry.js';
 import { createSceneChunks } from './game/scene-chunks.js';
 import { playerName } from './ui/title.js';
@@ -145,17 +145,15 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     doorOpen: (/** @type {SceneObject} */ obj) => doorOpen(content, game.cards, obj.door),
   };
 
-  const busyLock = createBusyLock();
   /**
    * 功能模組與各個檔案共用的 ctx：狀態放在屬性上，服務是函式。完整清單見 types/ctx.d.ts。
    * 先放 createGame 自己的部分，對話框、hud、actions、panels、travel 下面再併進來，所以這裡用型別轉換。
+   * busy（唯讀）與 acquireBusy 由 installBusyLock 裝上：過場、重播結算、點燈各拿一把鎖，全部放開 busy 才是 false。
    */
-  const ctx = /** @type {Ctx} */ ({
+  const ctx = installBusyLock(/** @type {Ctx} */ ({
     content, i18n, t, sheet, canvas, world, game, features, chunks, reduced,
     sprites: /** @type {Sprites | null} */ (null),
     running: false,
-    get busy() { return busyLock.busy; }, // 過場、重播結算、點燈各拿一把鎖，全部放開才是 false
-    acquireBusy: busyLock.acquire,
     held: /** @type {Set<string>} */ (new Set()),
     focus: /** @type {SceneObject | null} */ (null),
     visible: /** @type {SceneObject[]} */ ([]), // 這個場景（與重播）看得到的物件
@@ -173,7 +171,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     quitToMenu,
     featureData,
     setFeatureData,
-  });
+  }));
 
   ctx.dialog = createDialogBox({
     root: $('dialogue'),
@@ -435,6 +433,11 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     api.onFatal(error);
   }
 
+  /** 地板：drawScene 畫完背景、還沒畫粒子與物件時，輪到功能模組的 drawFloor 掛鉤。 @param {CanvasRenderingContext2D} g @param {DrawView} view */
+  function drawFloor(g, view) {
+    features.emit('drawFloor', g, view);
+  }
+
   /** 一幀：更新、存位置、畫畫面、對話框、底下的按鈕。功能模組的掛鉤各自有 registry.js 的防護，這裡包的是核心的步驟。 @param {CanvasRenderingContext2D} g @param {number} now */
   function drawFrame(g, now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
@@ -447,7 +450,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     const label = playerLabel(ctx.getSave());
     const view = features.pipe('drawOptions', {
       now, scale: layout.scale, camX: cam.camX, camY: cam.camY, viewW: layout.viewW, viewH: layout.viewH,
-      whole: layout.whole, t,
+      whole: layout.whole, t, floorLayer: drawFloor,
       focus: ctx.dialog.open || sheet.isOpen ? null : ctx.focus,
       reduced: reduced(), objects: ctx.visible, replay: null, floats: ctx.floats,
       kind: label.kind, playerAlpha: 1, name: label.name, murmur: '',

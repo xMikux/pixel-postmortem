@@ -134,6 +134,8 @@ export interface DrawView {
   bgFxOff?: boolean;
   /** 畫在背景上、角色與粒子下的場景專屬效果。 */
   backgroundLayer?: (g: CanvasRenderingContext2D, bg: NonNullable<ReturnType<Sprites['frame']>>, area: import('./content').Rect) => void;
+  /** 畫在背景上、氣氛粒子與物件下面：核心用它呼叫功能模組的 `drawFloor` 掛鉤。 */
+  floorLayer?: (g: CanvasRenderingContext2D, view: DrawView) => void;
   objects?: SceneObject[];
   /** 重播中的狀態（`features/replay.js` 填）。核心只看有沒有（重播中背景光效調暗），內容由 `layers` 的畫法自己讀 */
   replay?: any;

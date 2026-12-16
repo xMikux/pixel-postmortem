@@ -103,6 +103,8 @@ export interface Hooks {
   freezes(ctx: Ctx): Flag;
   /** emit：每一幀，玩家移動之後。 */
   tick(ctx: Ctx, info: TickInfo): void;
+  /** emit：每一幀 `drawScene` 畫完背景之後，氣氛粒子、物件與角色之前（畫在地板上、被物件蓋住的東西）。 */
+  drawFloor(ctx: Ctx, g: CanvasRenderingContext2D, view: DrawView): void;
   /** emit：每一幀 `drawScene` 之後、對話框之前。 */
   draw(ctx: Ctx, g: CanvasRenderingContext2D, view: DrawView): void;
   /** emit：每一幀最後（畫布最上層，或更新自己的 DOM HUD）。 */
@@ -141,7 +143,7 @@ export type HookArgs<K extends HookName> = Hooks[K] extends (ctx: Ctx, ...args: 
 
 /** 依呼叫方式分的掛鉤名字（跟 `registry.js` 的 HOOKS 一致；`test/unit/features.test.js` 之外由 tsc 檢查）。 */
 export type EmitHook = 'init' | 'onStart' | 'onReady' | 'onStop' | 'onEnterScene' | 'onLeaveScene' | 'onRenderText'
-  | 'onCards' | 'freezes' | 'tick' | 'draw' | 'drawOverlay';
+  | 'onCards' | 'freezes' | 'tick' | 'drawFloor' | 'draw' | 'drawOverlay';
 export type ClaimHook = 'onInteract' | 'leaveScene';
 export type PipeHook = 'objects' | 'enterDialogue' | 'drawOptions' | 'bag' | 'menu' | 'settings' | 'snapshot' | 'onSave';
 export type TakeoverHook = 'intro' | 'transition';
@@ -153,7 +155,7 @@ export type PipeRest<K extends PipeHook> = HookArgs<K> extends [any, ...infer R]
 
 /** 可以用 `scenes` 限定場景的掛鉤（跟 `registry.js` 的 SCENE_HOOKS 一致）。 */
 export type SceneHook = 'onEnterScene' | 'onLeaveScene' | 'leaveScene' | 'onInteract' | 'freezes' | 'tick' | 'objects' | 'drawOptions'
-  | 'enterDialogue' | 'draw' | 'drawOverlay';
+  | 'enterDialogue' | 'drawFloor' | 'draw' | 'drawOverlay';
 
 /** 呼叫順序的宣告：排在哪些模組後面、前面（模組 id；清單裡沒有的不管）。 */
 export interface FeatureOrder {

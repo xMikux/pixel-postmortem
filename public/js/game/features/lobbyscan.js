@@ -66,10 +66,6 @@ const st = {
   /** @type {ScanState} */ scan: initialScan(),
   /** 掃描發生的時間（畫閃光用），沒有就 null */
   firedAt: /** @type {number | null} */ (null),
-  /** 這一幀地板是不是已經由 fxLayer 的 under 畫過了（沒有 fx 模組時改在 draw 畫） */
-  floorDrawn: false,
-  /** 上一次畫的時間，給 fxLayer 的 under 用 */
-  now: 0,
 };
 
 /** @param {Ctx} ctx */
@@ -112,7 +108,7 @@ function pxRect(g, view, rect) {
  * 地板（物件與角色的下面）：平常幾乎看不到的淡線、倒數中的紅色斜線、剛掃完的閃光。
  * @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view
  */
-function drawFloor(ctx, g, view) {
+function paintFloor(ctx, g, view) {
   const c = cfg(ctx);
   if (!c) return;
   const reduced = ctx.reduced();
@@ -156,7 +152,6 @@ function drawFloor(ctx, g, view) {
 export default defineFeature({
   id: 'lobbyscan',
   scenes: ['lobby'],
-  order: { after: ['fx'] }, // drawOptions 要在 fx 之後
 
   onStart() {
     st.scan = initialScan();
@@ -197,28 +192,14 @@ export default defineFeature({
     }
   },
 
-  /** 地板畫在物件與角色下面：接在 fx 給的 fxLayer 上；沒有 fx 時改在 draw 畫。 @param {Ctx} ctx @param {DrawView} opts */
-  drawOptions(ctx, opts) {
-    st.floorDrawn = false;
-    if (typeof opts?.fxLayer !== 'function' || !shouldDraw(ctx, opts.now)) return undefined;
-    const prev = opts.fxLayer;
-    return {
-      ...opts,
-      fxLayer(/** @type {'under' | 'over'} */ pass, /** @type {CanvasRenderingContext2D} */ g, /** @type {any} */ view) {
-        if (pass === 'under') {
-          drawFloor(ctx, g, view);
-          st.floorDrawn = true;
-        }
-        return prev(pass, g, view);
-      },
-    };
+  /** 地板的淡線、斜線、閃光：畫在物件與角色下面。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
+  drawFloor(ctx, g, view) {
+    if (shouldDraw(ctx, view.now)) paintFloor(ctx, g, view);
   },
 
-  /** 沒走 fxLayer 時的地板，加上倒數的字（壓在物件上面才看得清楚）。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
+  /** 倒數的字（壓在物件上面才看得清楚）。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
   draw(ctx, g, view) {
-    if (!shouldDraw(ctx, view.now)) return;
-    if (!st.floorDrawn) drawFloor(ctx, g, view);
-    if (st.scan.phase !== 'counting') return;
+    if (st.scan.phase !== 'counting' || !shouldDraw(ctx, view.now)) return;
     const c = /** @type {NonNullable<ReturnType<typeof cfg>>} */ (cfg(ctx)); // active() 確認過有設定
     const { s, x, y, w, h } = pxRect(g, view, c.rect);
     const text = ctx.t('lobbyscan.count', { n: countdownSeconds(st.scan.left) });

@@ -34,7 +34,7 @@ const BEFORE = {
   drawOverlay: ['fx', 'replay', 'mobilehints'],
   onInteract: ['fx', 'feats', 'replay', 'event1208', 'plaza', 'eggs', 'causes', 'defense', 'devroom', 'lies', 'stalls'],
   objects: ['replay', 'dragon', 'plaza', 'eggs', 'causes', 'defense', 'devroom', 'lies', 'festival', 'doors'],
-  drawOptions: ['fx', 'replay', 'dragon', 'eggs', 'devroom', 'lies', 'stalls', 'lobbyscan'],
+  drawOptions: ['fx', 'replay', 'dragon', 'eggs', 'devroom', 'lies', 'stalls'], // lobbyscan 原本在最後包 fxLayer 畫地板，現在用 drawFloor 掛鉤
   bag: ['dragon', 'lies'],
   snapshot: ['fx', 'feats', 'replay', 'music', 'intro', 'travelmap', 'event1208', 'plaza', 'eggs', 'causes', 'defense', 'devroom', 'lies', 'stalls', 'lobbyscan', 'festival', 'pacing', 'doors'],
   onSave: ['replay', 'plaza'],
@@ -48,7 +48,6 @@ const RULES = [
   ['event1208', 'plaza'], // 紀念碑與計數石 event1208 只看不接手
   ['achievements', 'eggs'], // eggs 拿得到 unlock
   ['eggs', 'stalls'], // 頭上的東西蓋得過彩蛋的道具
-  ['fx', 'lobbyscan'], // lobbyscan 的 drawOptions 在 fx 之後
   ['replay', 'mobilehints'], // drawOverlay 抄 replay 剛寫好的目標
   ['plaza', 'festival'], // festival 看得到 plaza、devroom 給的物件
   ['devroom', 'festival'],
@@ -282,7 +281,7 @@ describe('拿掉的 sceneId 判斷改成 scenes 宣告：別的場景不呼叫�
     [causes, 'onEnterScene', 'causes'], [causes, 'onInteract', 'causes'], [causes, 'draw', 'causes'],
     [causes, 'objects', 'causes'], [causes, 'tick', 'causes'],
     [lobbyScan, 'onEnterScene', 'lobby'], [lobbyScan, 'onLeaveScene', 'lobby'], [lobbyScan, 'tick', 'lobby'],
-    [lobbyScan, 'drawOptions', 'lobby'], [lobbyScan, 'draw', 'lobby'], [mobilehints, 'tick', 'lobby'],
+    [lobbyScan, 'drawFloor', 'lobby'], [lobbyScan, 'draw', 'lobby'], [mobilehints, 'tick', 'lobby'],
     [defense, 'objects', 'defend'], [defense, 'onInteract', 'defend'], [defense, 'draw', 'defend'],
     [festival, 'objects', 'plaza'],
     // devroom 拆成小房間（devroom）與祭典廣場的後台門（devroom-door）兩個模組，各自只在自己的場景

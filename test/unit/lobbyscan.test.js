@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { content, dicts } from '../helpers/content.js';
 import feature, { FLAG, countdownSeconds, inRect, initialScan, sceneScan, stepScan } from '../../public/js/game/features/lobbyscan.js';
 import { canStand, blockers } from '../../public/js/engine/world.js';
+import { drawScene } from '../../public/js/engine/render.js';
+import { canvasLog } from '../helpers/fake-canvas.js';
 
 const CFG = content.lobbyscan;
 const RECT = CFG.rect;
@@ -174,33 +176,72 @@ describe('掛鉤：整個流程', () => {
     expect(ctx.log.banners.length).toBe(1);
   });
 
-  it('完成後保留閃光，閃光結束或讀到完成旗標後不再包 fxLayer', () => {
+  /** 記下畫了什麼的假畫布。 */
+  function fakeG() {
+    /** @type {string[]} */
+    const calls = [];
+    const note = (/** @type {string} */ name) => () => { calls.push(name); };
+    /** @type {any} */
+    const g = {
+      canvas: { width: 640 }, save() {}, restore() {}, setTransform() {}, beginPath() {}, rect() {}, clip() {},
+      moveTo() {}, lineTo() {}, stroke: note('stroke'), fillRect: note('fillRect'), strokeRect: note('strokeRect'),
+      fillText: note('fillText'), measureText: () => ({ width: 10 }),
+    };
+    return { g, calls };
+  }
+  const VIEW = { viewW: 640, camX: 0, camY: 0 };
+
+  it('完成後保留閃光，閃光結束或讀到完成旗標後地板不再畫', () => {
     const ctx = fakeCtx();
     ctx.game.player.pos = [...INSIDE];
     feature.tick(ctx, { now: 0, dt: 0, frozen: false });
     feature.tick(ctx, { now: CFG.countMs, dt: CFG.countMs / 1000, frozen: false });
-    const fxLayer = () => {};
-    expect(feature.drawOptions(ctx, { now: CFG.countMs, fxLayer })?.fxLayer).not.toBe(fxLayer);
-    expect(feature.drawOptions(ctx, { now: CFG.countMs + CFG.flashMs, fxLayer })).toBeUndefined();
+    const { g, calls } = fakeG();
+    feature.drawFloor(ctx, g, { ...VIEW, now: CFG.countMs });
+    expect(calls).toEqual(['fillRect']);
+    calls.length = 0;
+    feature.drawFloor(ctx, g, { ...VIEW, now: CFG.countMs + CFG.flashMs });
     feature.onLeaveScene(ctx);
     feature.onEnterScene(ctx);
-    expect(feature.drawOptions(ctx, { now: 0, fxLayer })).toBeUndefined();
+    feature.drawFloor(ctx, g, { ...VIEW, now: 0 });
+    expect(calls).toEqual([]);
   });
 
-  it('drawOptions：有 fxLayer 時包一層、under 先畫地板；沒有就不動', () => {
+  it('drawFloor 畫地板（還沒掃過是淡線與框），draw 只在倒數中畫字；不在大廳、重播中都不畫', () => {
     const ctx = fakeCtx();
-    expect(feature.drawOptions(ctx, {})).toBeUndefined();
-    const calls = [];
-    const wrapped = feature.drawOptions(ctx, { fxLayer: (/** @type {string} */ pass) => calls.push(pass) });
-    expect(typeof wrapped.fxLayer).toBe('function');
-    /** @type {any} */
-    const g = {
-      canvas: { width: 640 }, save() {}, restore() {}, setTransform() {}, beginPath() {}, rect() {}, clip() {},
-      moveTo() {}, lineTo() {}, stroke() {}, fillRect() {}, strokeRect() {},
+    const { g, calls } = fakeG();
+    feature.drawFloor(ctx, g, { ...VIEW, now: 0 });
+    expect(calls).toEqual(['stroke', 'strokeRect']);
+    calls.length = 0;
+    feature.draw(ctx, g, { ...VIEW, now: 0 });
+    expect(calls).toEqual([]);
+    ctx.game.player.pos = [...INSIDE];
+    feature.tick(ctx, { now: 0, dt: 0, frozen: false });
+    feature.draw(ctx, g, { ...VIEW, now: 0 });
+    expect(calls).toEqual(['fillRect', 'fillText']);
+    calls.length = 0;
+    ctx.replaying = () => true;
+    feature.drawFloor(ctx, g, { ...VIEW, now: 0 });
+    feature.draw(ctx, g, { ...VIEW, now: 0 });
+    expect(calls).toEqual([]);
+    expect(feature.drawOptions).toBeUndefined();
+  });
+
+  it('drawScene 在背景之後、物件與角色之前呼叫 view.floorLayer（核心用它發 drawFloor 掛鉤）', () => {
+    const { g, log } = canvasLog(640);
+    const frame = (/** @type {string} */ img) => ({ img, sx: 0, sy: 0, sw: 8, sh: 8 });
+    const sprites = { frame, charFrame: () => frame('hero') };
+    const game = { content: { world: content.world, player: content.player }, scene: { bg: 'bg' }, player: { pos: [90, 90] } };
+    const view = {
+      objects: [{ id: 'a', sprite: 'a', x: 200, y: 80 }], now: 0, scale: 1, camX: 0, camY: 0, viewW: 640, viewH: 360, whole: true,
+      t: (/** @type {string} */ key) => key,
+      floorLayer(/** @type {any} */ layerG, /** @type {any} */ layerView) {
+        expect(layerView).toBe(view);
+        layerG.drawImage('floor');
+      },
     };
-    wrapped.fxLayer('under', g, { viewW: 640, camX: 0, camY: 0, now: 0 });
-    wrapped.fxLayer('over', g, { viewW: 640, camX: 0, camY: 0, now: 0 });
-    expect(calls).toEqual(['under', 'over']);
+    drawScene(g, /** @type {any} */ (game), /** @type {any} */ (sprites), /** @type {any} */ (view));
+    expect(log.filter(([call]) => call === 'drawImage').map(([, img]) => img)).toEqual(['bg', 'floor', 'a', 'hero']);
   });
 });
 

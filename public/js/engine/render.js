@@ -1,6 +1,6 @@
 // @ts-check
 // 畫場景。從 zeabur-rpg 的 public/js/draw.js 與 phone.js 拆出單人用得到的部分：
-// 背景 → 氣氛粒子（下層）→ 地面標示（view.layers）→ 目標框 → 物件、view.layers 加的東西與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
+// 背景 → 地板（view.floorLayer）→ 氣氛粒子（下層）→ 地面標示（view.layers）→ 目標框 → 物件、view.layers 加的東西與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
 // → 血條 → 標籤 → 壓在標籤上的東西（view.layers）→ 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
 // 拿掉了魔法陣與別的玩家；原本畫帽子的位置改畫舉在頭上的道具（view.hat，見 drawHat）。
 // drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…）。
@@ -236,6 +236,7 @@ function frameFor(ctx, game, sprites, view) {
 export function drawScene(ctx, game, sprites, view, styleLabel) {
   const f = frameFor(ctx, game, sprites, view);
   drawBackground(f); //                              1. 背景
+  view.floorLayer?.(ctx, view); //                      地板（功能模組的 drawFloor 掛鉤）
   drawAmbientPass(f, 'under'); //                       氣氛粒子（下層）
   f.layers?.ground?.(f); //                           1b. 地面標示（重播的掃描區、下載區）
   drawMarker(f); //                                   2. 點地板的目標框
