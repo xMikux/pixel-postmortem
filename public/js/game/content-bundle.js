@@ -7,6 +7,8 @@ import { isObject } from '../engine/util.js';
 import { fetchJson, withoutSchema } from './content.js';
 
 export const coreUrls = typeof __CONTENT__ === 'undefined' ? null : __CONTENT__;
+/** 合成檔從發出請求到解析完本文最多等多久（毫秒）。連線或本文卡住時，時間到就中止、改成一個一個讀。 */
+export const BUNDLE_WAIT_MS = 8000;
 const chunkUrls = typeof __CONTENT_CHUNKS__ === 'undefined' ? null : __CONTENT_CHUNKS__;
 
 /** @typedef {typeof LANGS[number]} Lang */
@@ -88,24 +90,39 @@ export function coreContent(path, data) {
  * 讀內容檔用的 fetcher：base 底下、合成檔裡有的檔（值是物件或陣列）直接從合成檔拿；其他網址、值無效、或合成檔載不到時照常 fetch。
  * 拿到的是同一個物件（每個檔開機只讀一次），不再複製。
  * 合成檔載不到、JSON 壞掉或最外層不是物件（例如陣列）：交給 warn 一則原因，退回一個一個讀。
+ * 連線或本文卡住（不丟錯也沒有結果）也一樣：取得回應加上解析本文最多等 limit 毫秒，時間到就中止這個請求、退回一個一個讀。
  * @param {string} base content 資料夾的網址，例如 '/content/'
  * @param {typeof fetch} [fetcher]
  * @param {string | null} [url] 合成檔的網址；沒有就直接回傳 fetcher
  * @param {(message: string) => void} [warn]
- * @param {{ required?: boolean }} [options] 切換語言時要整份到齊，合成檔壞掉或少檔就丟錯。
+ * @param {{ required?: boolean, limit?: number }} [options] required：切換語言時要整份到齊，合成檔壞掉、少檔或逾時就丟錯。
  * @returns {Promise<typeof fetch>}
  */
-export async function contentFetcher(base, fetcher = fetch, url = null, warn = (message) => console.warn(message), { required = false } = {}) {
+export async function contentFetcher(base, fetcher = fetch, url = null, warn = (message) => console.warn(message), { required = false, limit = BUNDLE_WAIT_MS } = {}) {
   if (!url) return fetcher;
   /** @type {unknown} */
   let files;
   let reason = '';
-  try {
-    const res = await fetcher(url);
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      reject(new Error(`${limit} ms 內沒有載完`));
+    }, limit);
+  });
+  const fetched = (async () => {
+    const res = await (controller ? fetcher(url, { signal: controller.signal }) : fetcher(url));
     if (res.ok) files = await res.json();
     else reason = `HTTP ${res.status ?? '?'}`;
+  })();
+  try {
+    await Promise.race([fetched, expired]);
   } catch (error) {
     reason = error instanceof Error ? error.message : String(error);
+  } finally {
+    clearTimeout(timer);
   }
   if (!reason && !isObject(files)) reason = `不是物件：${Array.isArray(files) ? 'array' : String(files)}`;
   if (reason) {
@@ -147,6 +164,15 @@ export function coreFetcher(base, fetcher) {
 }
 
 /**
+ * 兩個中止訊號任一個中止就中止（合成檔自己的期限，加上場景包的期限）。瀏覽器沒有 AbortSignal.any 時只看外層那一個。
+ * @param {AbortSignal | null | undefined} inner @param {AbortSignal} outer
+ */
+function bothSignals(inner, outer) {
+  if (!inner) return outer;
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([inner, outer]) : outer;
+}
+
+/**
  * 載一包晚載的內容（完整的檔）。發行版讀那一包的合成檔，載不到就退回一個一個讀（跟核心合成檔同一套）；開發版一個一個讀。
  * 任何一個檔載不到就 reject，什麼都不併（呼叫端下次再試）。
  * @param {string} name LAZY_CONTENT 的包名 @param {string} base content 資料夾的網址
@@ -157,7 +183,7 @@ export function coreFetcher(base, fetcher) {
 export async function loadLazyContent(name, base, { lang, fetcher = fetch, url = lang ? chunkUrls?.[name]?.[lang] ?? null : null, warn, signal } = {}) {
   const paths = Object.keys(LAZY_CONTENT[name] ?? {}).filter((path) => !lang || belongsToLanguage(path, lang));
   /** @type {typeof fetch} */
-  const abortable = signal ? (input, init) => fetcher(input, { ...init, signal }) : fetcher;
+  const abortable = signal ? (input, init) => fetcher(input, { ...init, signal: bothSignals(init?.signal, signal) }) : fetcher;
   const get = await contentFetcher(base, abortable, url, warn);
   signal?.throwIfAborted();
   const files = await Promise.all(paths.map((path) => fetchJson(`${base}${path}`, get)));

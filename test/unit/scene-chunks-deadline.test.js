@@ -79,6 +79,8 @@ describe('loadLazyContent 的 signal', () => {
     await Promise.resolve();
     controller.abort();
     await expect(loading).rejects.toThrow();
-    expect(seen).toEqual([controller.signal]);
+    // 合成檔自己有期限的訊號，跟場景包的訊號合在一起：場景包中止時它也中止
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.aborted).toBe(true);
   });
 });

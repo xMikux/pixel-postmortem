@@ -17,6 +17,25 @@ import { $ } from './engine/dom.js';
 import features, { lazyFeatures } from './game/features/index.js';
 
 const CONTENT_BASE = '/content/';
+/**
+ * 開機讀內容（合成檔、index、內容檔、字典）最多等多久（毫秒）。合成檔自己有期限，逾時會改成一個一個讀；
+ * 一個一個讀也卡住時，到這裡就放棄，顯示開機失敗與重新整理鈕。
+ */
+const BOOT_CONTENT_MS = 20_000;
+
+/**
+ * 等 promise 最多 ms 毫秒，逾時 reject；結束時清掉計時器。
+ * @template T @param {Promise<T>} promise @param {number} ms @param {string} what
+ * @returns {Promise<T>}
+ */
+function within(promise, ms, what) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what}：${ms} ms 內沒有載完`)), ms);
+  });
+  return /** @type {Promise<T>} */ (Promise.race([promise, expired]).finally(() => clearTimeout(timer)));
+}
 
 /** @typedef {typeof LANGS[number]} Lang */
 /** @typedef {import('../../types/content-runtime').Content} Content */
@@ -102,7 +121,7 @@ async function boot() {
   const saveSnapshot = readSaveSnapshot(storage);
   const englishEntry = location.pathname === '/en/' || location.pathname === '/en';
   const wanted = saveSnapshot.lang ?? (englishEntry ? 'en' : guessLang(navigator.languages?.length ? navigator.languages : navigator.language));
-  const { index, content, dicts, lang } = await bootContent(wanted);
+  const { index, content, dicts, lang } = await within(bootContent(wanted), BOOT_CONTENT_MS, 'content');
   // 比這個程式新的版本（newer）：讀不懂，從頭玩但不寫回去，標題畫面提示。
   const { save: saved, newer } = saveSnapshot.decode(content, wanted);
   const i18n = createI18n(dicts, lang);
