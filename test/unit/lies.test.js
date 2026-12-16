@@ -305,6 +305,43 @@ describe('掛鉤（假的 ctx）', () => {
   });
 });
 
+describe('存檔：舊資料放在 ext.dragon', () => {
+  const old = () => ({ dragon: { eaten: ['cache-quiet'], keep: 1 } });
+
+  it('讀舊存檔、併寫時保留未知欄位，只用 persist 寫一次、不另開 ext.lies', () => {
+    const ctx = fakeCtx({ ext: old() });
+    const read = L.readDragonData(ctx);
+    expect(read).toEqual({ eaten: ['cache-quiet'], keep: 1 });
+    L.writeEaten(ctx, read, ['cache-quiet', 'x']);
+    expect(ctx.persist).toHaveBeenCalledTimes(1);
+    expect(ctx.getSave().ext).toEqual({ dragon: { eaten: ['cache-quiet', 'x'], keep: 1 } });
+  });
+
+  it('重複吃同一個：清單不重複', () => {
+    const ctx = fakeCtx({ ext: { dragon: { eaten: [] } } });
+    const [obj] = lies.objects(ctx, []);
+    lies.onInteract(ctx, obj, { now: 0 });
+    lies.onInteract(ctx, obj, { now: 1 });
+    expect(ctx.getSave().ext.dragon.eaten).toEqual(['cache-quiet']);
+  });
+
+  it.each([true, false])('寫入結果 %s 當下就回傳；沒寫進去時下次讀到的還是舊的', (ok) => {
+    const ctx = fakeCtx({ ext: old() });
+    if (!ok) ctx.persist.mockImplementation(() => false);
+    else ctx.persist.mockImplementation(() => true);
+    expect(L.writeEaten(ctx, L.readDragonData(ctx), ['cache-quiet', 'x'])).toBe(ok);
+    if (!ok) expect(L.readDragonData(ctx).eaten).toEqual(['cache-quiet']);
+  });
+
+  it('假物件沒有 persist 時走 setFeatureData，回傳它的結果', () => {
+    const ctx = fakeCtx({ ext: old() });
+    const setFeatureData = vi.fn(() => true);
+    Object.assign(ctx, { persist: undefined, setFeatureData });
+    expect(L.writeEaten(ctx, L.readDragonData(ctx), ['x'])).toBe(true);
+    expect(setFeatureData).toHaveBeenCalledWith('dragon', { eaten: ['x'], keep: 1 });
+  });
+});
+
 describe('謊言美食家：已吃清單完整就補發（最後一段對話沒關掉也算）', () => {
   const ach = data.achievement;
   const allIds = data.items.map((/** @type {any} */ i) => i.id);

@@ -3,8 +3,25 @@
 // - 謊言（kind: "lie"）：事件裡被證明是錯的說法或假設，吃起來甜。
 // - 真相（kind: "truth"）：事件真正的教訓，吃起來苦，但會說出那個真相。
 // 吃掉的記在存檔 ext.dragon.eaten（id 陣列）。
-/** @import { SceneObject } from '../../../types/ctx' */
+/** @import { Ctx, SceneObject } from '../../../types/ctx' */
 import { isObject } from '../engine/util.js';
+
+/** 存檔 ext 的鍵。跟功能 id（lies）不同，舊存檔用的就是這個，不能改。 */
+const SAVE_ID = 'dragon';
+
+/** @param {Ctx} ctx */
+export const readDragonData = (ctx) => loadDragonData(ctx.featureData(SAVE_ID));
+
+/**
+ * 把新的 eaten 併進原本的資料寫回去，跟遊戲進度（位置、旗標）是同一筆存檔。
+ * ctx 沒有 persist（測試的假 ctx）時只寫模組資料。
+ * @param {Ctx} ctx @param {ReturnType<typeof loadDragonData>} data @param {string[]} eaten
+ * @returns 寫入有沒有成功（同步回傳）
+ */
+export function writeEaten(ctx, data, eaten) {
+  const next = { ...data, eaten };
+  return typeof ctx.persist === 'function' ? ctx.persist({ [SAVE_ID]: next }) : ctx.setFeatureData(SAVE_ID, next);
+}
 
 /**
  * 存檔裡 ext.dragon 的資料。型別不對的欄位用預設值，不丟掉整份；其他欄位原樣保留。

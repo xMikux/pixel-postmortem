@@ -16,7 +16,6 @@ import { unlock } from './achievements.js';
 import * as L from '../lies.js';
 import { visitedStations } from '../travelmap.js';
 
-const SAVE_ID = 'dragon';
 const EAT_MS = 620;
 
 // ── 執行中的狀態（不存檔） ──
@@ -33,21 +32,16 @@ const isDragon = (ctx) => playerKind(ctx.getSave()) === DRAGON_KIND;
 const items = (ctx) => ctx.content.lies?.items ?? [];
 
 /** @param {Ctx} ctx */
-const stored = (ctx) => L.loadDragonData(ctx.featureData(SAVE_ID));
-
-/** @param {Ctx} ctx */
 const itemOf = (ctx, /** @type {string | undefined} */ id) => items(ctx).find((item) => item.id === id);
 
 /** 吃掉一個：記進存檔、從場景拿掉、播吃掉的樣子、說話；全部吃完解開成就。 @param {Ctx} ctx @param {SceneObject} obj @param {number} at */
 function eatSnack(ctx, obj, at) {
   const item = itemOf(ctx, obj.snack);
   if (!item) return;
-  const data = stored(ctx);
+  const data = L.readDragonData(ctx);
   const before = L.eatenOfKind(items(ctx), data.eaten, /** @type {'lie' | 'truth'} */ (item.kind));
   const eaten = L.eat(data.eaten, item.id, items(ctx));
-  // 吃掉的清單跟遊戲進度（位置、旗標）寫成同一筆存檔；ctx 沒有 persist（測試的假 ctx）時只寫模組資料
-  if (typeof ctx.persist === 'function') ctx.persist({ [SAVE_ID]: { ...data, eaten } });
-  else ctx.setFeatureData(SAVE_ID, { ...data, eaten });
+  L.writeEaten(ctx, data, eaten);
   if (item.kind === 'lie' && !data.eaten.includes(item.id)) ctx.track?.('lie_eaten', { id: item.id });
   S.eating.push({ item, x: obj.x, y: obj.y, at });
   if (S.focus === obj) S.focus = null;
@@ -67,7 +61,7 @@ function eatSnack(ctx, obj, at) {
  */
 function catchUpUnlock(ctx) {
   const data = ctx.content.lies;
-  if (data?.achievement && L.allEaten(items(ctx), stored(ctx).eaten)) unlock(ctx, data.achievement);
+  if (data?.achievement && L.allEaten(items(ctx), L.readDragonData(ctx).eaten)) unlock(ctx, data.achievement);
 }
 
 // ── 畫圖 ──
@@ -286,7 +280,7 @@ function drawSnacks(ctx, g, view) {
 function renderRecord(ctx, body) {
   const { t, content } = ctx;
   const list = items(ctx);
-  const { eaten } = stored(ctx);
+  const { eaten } = L.readDragonData(ctx);
   body.append(el('p', 'sheet-note lies-count', t('lies.count', {
     n: eaten.length, total: list.length, lies: L.eatenOfKind(list, eaten, 'lie'), truths: L.eatenOfKind(list, eaten, 'truth'),
   })));
@@ -342,7 +336,7 @@ export default defineFeature({
   /** 小龍玩家：這個場景還沒吃掉的謊言與真相（重播中不出現）。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
     if (!ctx.content.lies || !isDragon(ctx) || ctx.replaying?.()) return list;
-    const here = L.snacksIn(items(ctx), ctx.game.sceneId, stored(ctx).eaten);
+    const here = L.snacksIn(items(ctx), ctx.game.sceneId, L.readDragonData(ctx).eaten);
     return here.length ? [...list, ...here.map(L.snackObject)] : list;
   },
 
@@ -401,7 +395,7 @@ export default defineFeature({
     return {
       ...snap,
       lies: {
-        eaten: stored(ctx).eaten,
+        eaten: L.readDragonData(ctx).eaten,
         total: items(ctx).length,
         here: isDragon(ctx) ? (ctx.visible ?? []).filter((o) => o.snack)
           .map((o) => ({ id: o.snack, kind: o.snackKind, x: o.x, y: o.y })) : [],
