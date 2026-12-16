@@ -7,7 +7,8 @@ import { drawGlow, glowSprite } from './glow-sprite.js';
 
 export const DOOR_MAT_W = 28;
 export const DOOR_MAT_H = 12;
-const DOOR_TINTS = /** @type {Record<string, string>} */ ({ gold: '#ffcd75', cyan: '#73eff7', lime: '#a7f070', rose: '#ef7d57' });
+/** 門的標記可以選的顏色（場景檔的 `tint`）；門出現時的閃光（features/doors.js）也用這一份。 */
+export const DOOR_TINTS = /** @type {Record<string, string>} */ ({ gold: COLORS.gold, cyan: COLORS.cyan, lime: COLORS.lime, rose: COLORS.orange });
 /** 7×4 的箭頭（朝上），其他方向由它轉出來。 */
 const ARROW_UP = ['...#...', '..###..', '.##.##.', '##...##'];
 

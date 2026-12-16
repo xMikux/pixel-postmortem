@@ -7,7 +7,7 @@
 // 只看不接手：不改物件、不接手調查，掛鉤只做接線；判斷寫成下面 export 的純函式。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { COLORS } from '../../engine/palette.js';
+import { COLORS, INK_SCRIM } from '../../engine/palette.js';
 import { overlayInsets, viewProjector } from '../../engine/render-layout.js';
 import { measureTag, paintTag } from '../../engine/render-tags.js';
 
@@ -25,7 +25,6 @@ export const EDGE_HOLD_MS = 700;
 const CHIP_GAP = 12;
 
 /** 提示條的半透明底（ink 加透明度）。 */
-const SHADE = 'rgba(26, 28, 44, 0.85)';
 
 /** @typedef {[number, number]} Vec */
 
@@ -127,7 +126,7 @@ function drawChips(ctx, g, view) {
     let bottom = Math.round(p.y(top - CHIP_GAP));
     const cx = Math.round(p.x(obj.x));
     for (const item of [...list].reverse()) {
-      const style = item.tone === 'yes' ? { bg: COLORS.lime, fg: COLORS.ink } : { bg: SHADE, fg: COLORS.mist };
+      const style = item.tone === 'yes' ? { bg: COLORS.lime, fg: COLORS.ink } : { bg: INK_SCRIM, fg: COLORS.mist };
       bottom = chip(g, ctx.t(item.key), cx, bottom, font, s, style) - Math.max(1, Math.round(s));
     }
   }
@@ -173,7 +172,7 @@ function drawEdge(ctx, g, view) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = alpha;
   const bottom = Math.round(g.canvas.height - insetBottom * s - 6 * s);
-  chip(g, text, Math.round(g.canvas.width / 2), bottom, font, s, { bg: SHADE, fg: COLORS.mist });
+  chip(g, text, Math.round(g.canvas.width / 2), bottom, font, s, { bg: INK_SCRIM, fg: COLORS.mist });
   g.restore();
 }
 

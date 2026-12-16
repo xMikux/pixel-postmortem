@@ -6,6 +6,7 @@
 /** @import { Fx } from './state.js' */
 import { count } from './levels.js';
 import { TAU, emit, inCam, lerp, mod, splash } from './pool.js';
+import { COLORS } from '../../../engine/palette.js';
 
 /** 原版 motion.json 的畫法名稱 → 這裡的路徑與形狀，場景用了舊的氣氛名稱也畫得出來。 */
 const LEGACY = /** @type {Record<string, { kind: string, shape: string, blink?: boolean }>} */ ({
@@ -47,7 +48,7 @@ function appearance(raw, legacy, kind) {
     n: raw.n ?? 0,
     size: raw.size ?? [1, 2],
     alpha: raw.alpha ?? 0.7,
-    colors: raw.colors ?? ['#f4f4f4'],
+    colors: raw.colors ?? [COLORS.paper],
     ms: raw.ms ?? [8000, 12000],
     over: Boolean(raw.over),
     sway: raw.sway ?? 0,

@@ -4,6 +4,7 @@
 // 這個檔會碰 canvas，只在瀏覽器裡用；排版與時間在 intro.js。
 
 import { PIXEL_FONT_STACK } from '../engine/render-tags.js';
+import { COLORS } from '../engine/palette.js';
 
 const FONT_PX = 12;
 const FONT = `${FONT_PX}px ${PIXEL_FONT_STACK}`;
@@ -13,9 +14,9 @@ export function logoPalette() {
   const css = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
   const pick = (/** @type {string} */ name, /** @type {string} */ fallback) => css?.getPropertyValue(name).trim() || fallback;
   return {
-    ink: pick('--ink', '#1a1c2c'), navy: pick('--navy', '#29366f'), gold: pick('--gold', '#ffcd75'),
-    goldDark: pick('--gold-dark', '#b9893f'), paper: pick('--paper', '#f4f4f4'), mist: pick('--mist', '#94b0c2'),
-    steel: pick('--steel', '#566c86'), cyan: pick('--cyan', '#73eff7'),
+    ink: pick('--ink', COLORS.ink), navy: pick('--navy', COLORS.navy), gold: pick('--gold', COLORS.gold),
+    goldDark: pick('--gold-dark', COLORS.goldDark), paper: pick('--paper', COLORS.paper), mist: pick('--mist', COLORS.mist),
+    steel: pick('--steel', COLORS.steel), cyan: pick('--cyan', COLORS.cyan),
   };
 }
 

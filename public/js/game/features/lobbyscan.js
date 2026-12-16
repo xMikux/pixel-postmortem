@@ -13,6 +13,7 @@ import { defineFeature } from '../registry.js';
 import { inRect } from '../../engine/geom.js';
 import { viewProjector } from '../../engine/render-layout.js';
 import { drawScanCount, drawScanHatch } from '../../engine/render-zones.js';
+import { COLORS } from '../../engine/palette.js';
 
 export const FLAG = 'lobbyscan/done';
 
@@ -128,7 +129,7 @@ function paintFloor(ctx, g, view) {
       g.globalAlpha = 1;
     }
     const border = Math.max(1, Math.round(1.5 * s));
-    g.strokeStyle = '#b13e53';
+    g.strokeStyle = COLORS.red;
     g.lineWidth = border;
     g.strokeRect(x + border / 2, y + border / 2, w - border, h - border);
   } else if (st.scan.phase === 'idle' && !isDone(ctx)) {
@@ -142,7 +143,7 @@ function paintFloor(ctx, g, view) {
     if (age >= 0 && age < c.flashMs) {
       const k = 1 - age / c.flashMs;
       g.globalAlpha = 0.6 * k;
-      g.fillStyle = st.scan.result === 'caught' ? '#f4f4f4' : '#a7f070';
+      g.fillStyle = st.scan.result === 'caught' ? COLORS.paper : COLORS.lime;
       g.fillRect(x, y, w, h);
     }
   }

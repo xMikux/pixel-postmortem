@@ -3,7 +3,7 @@
 // 誰來用由功能模組決定（重播的掃描區在 game/features/replay-draw.js，大廳的抽查在 game/features/lobbyscan.js）。
 /** @import { Frame } from './render.js' */
 import { PIXEL_FONT_STACK } from './render-tags.js';
-import { COLORS } from './palette.js';
+import { COLORS, INK_SCRIM } from './palette.js';
 
 /**
  * 掃描預告的斜線，可加上底色。
@@ -45,7 +45,7 @@ export function drawScanCount(ctx, text, font, x, y, s) {
   ctx.font = `${font}px ${PIXEL_FONT_STACK}`;
   const width = Math.ceil(ctx.measureText(text).width + 12 * s);
   const height = font + Math.round(4 * s);
-  ctx.fillStyle = 'rgba(26, 28, 44, 0.85)';
+  ctx.fillStyle = INK_SCRIM;
   ctx.fillRect(x - Math.floor(width / 2), y - Math.floor(height / 2), width, height);
   ctx.fillStyle = COLORS.paper;
   ctx.fillText(text, x, y);

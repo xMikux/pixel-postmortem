@@ -2,6 +2,7 @@
 // 開發者房間：統計看板的圖（小木桌上的舊螢幕，螢幕裡幾根綠色長條）。用程式一格一格畫，不在合圖裡：
 // 第一次進房間時畫成離屏 canvas，再讓圖庫的 frame() 認得 STATS_SPRITE 這個名字（其他名字照舊）。
 /** @import { Ctx } from '../../../../../types/ctx' */
+import { COLORS } from '../../../engine/palette.js';
 
 export const STATS_SPRITE = 'dr-stats-screen';
 
@@ -15,7 +16,7 @@ const PALETTE = /** @type {Record<string, string>} */ ({
   S: '#223832', // 螢幕上緣的反光
   g: '#7fd18b', // 長條
   G: '#4fa36a', // 長條的暗部
-  y: '#ffcd75', // 螢幕裡的字、抽屜把手
+  y: COLORS.gold, // 螢幕裡的字、抽屜把手
   w: '#ece8dc', // 玻璃反光
   r: '#d66050', // 電源燈
   a: '#a8743f', // 木頭亮面

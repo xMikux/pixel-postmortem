@@ -3,6 +3,8 @@
 // 從 public/assets/atlas/<名字>.json（TexturePacker／Aseprite 的 JSON Hash）找格子，切成跟原本單張圖一樣大小的 canvas。
 // 圖分批載：openSprites 只讀清單，load(鍵…) 才載那幾個鍵所在的合圖或單張圖；合圖的格子第一次用到才切。
 // 還沒載的圖被用到時回 null（畫面上不畫），並在背景補載；載不到的隔 SPRITE_RETRY_MS 再被用到時重試。
+import { COLORS } from './palette.js';
+
 /**
  * @param {unknown} value @returns {string | undefined}
  */
@@ -187,7 +189,7 @@ function buildFallbackCharCanvas(hueDeg) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   const [r, g, b] = hslToRgb(hueDeg, 0.7, 0.6);
-  ctx.fillStyle = '#1a1c2c';
+  ctx.fillStyle = COLORS.ink;
   ctx.fillRect(6, 4, 20, 26);
   ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
   ctx.fillRect(8, 6, 16, 22);

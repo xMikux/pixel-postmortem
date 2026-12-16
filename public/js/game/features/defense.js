@@ -11,7 +11,7 @@ import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
 import { measureTag, viewProjector } from '../../engine/render.js';
 import { blitSprite } from '../../engine/render-layout.js';
-import { COLORS } from '../../engine/palette.js';
+import { COLORS, INK_SCRIM } from '../../engine/palette.js';
 import { roomSolved } from '../progress.js';
 import { persistWithUnlocks } from './achievements.js';
 import { allCombos, comboKey, EXT_ID, readDefense, writeDefense } from '../defense-progress.js';
@@ -547,27 +547,27 @@ function drawWallPlate(ctx, g, p, obj, px) {
   const x0 = Math.round(cx - w / 2);
   const y0 = Math.round(p.y(obj.y + WALL_PLATE_BOTTOM_DY)) - h;
   g.save();
-  g.fillStyle = obj.cleared ? '#ffcd75' : 'rgba(26, 28, 44, 0.85)';
+  g.fillStyle = obj.cleared ? COLORS.gold : INK_SCRIM;
   g.fillRect(x0, y0, w, h);
   g.textAlign = 'left';
   g.textBaseline = 'middle';
-  g.fillStyle = obj.cleared ? '#1a1c2c' : '#f4f4f4';
+  g.fillStyle = obj.cleared ? COLORS.ink : COLORS.paper;
   g.fillText(text, x0 + padX, Math.round(y0 + h / 2));
   const bx = x0 + padX + textW + gap;
   const by = Math.round(y0 + (h - barH) / 2);
-  g.fillStyle = '#1a1c2c';
+  g.fillStyle = COLORS.ink;
   g.fillRect(bx, by, barW, barH);
-  g.fillStyle = obj.cleared ? '#38b764' : '#a7f070';
+  g.fillStyle = obj.cleared ? '#38b764' : COLORS.lime;
   g.fillRect(bx + u, by + u, Math.round((barW - 2 * u) * wallRatio(/** @type {number} */ (obj.hp), /** @type {number} */ (obj.maxHp))), barH - 2 * u);
   g.restore();
 }
 
 const STAMP_COLORS = /** @type {Record<string, [string, string]>} */ ({
-  block: ['#b13e53', '#f4f4f4'],
-  limit: ['#ffcd75', '#1a1c2c'],
-  detect: ['#ef7d57', '#1a1c2c'],
-  none: ['rgba(26, 28, 44, 0.85)', '#94b0c2'],
-  db: ['#b13e53', '#f4f4f4'],
+  block: [COLORS.red, COLORS.paper],
+  limit: [COLORS.gold, COLORS.ink],
+  detect: [COLORS.orange, COLORS.ink],
+  none: [INK_SCRIM, COLORS.mist],
+  db: [COLORS.red, COLORS.paper],
 });
 
 export default defineFeature({
@@ -673,7 +673,7 @@ export default defineFeature({
     for (const obj of ctx.visible) {
       if (obj.measure && obj.built) {
         g.save();
-        g.strokeStyle = '#a7f070';
+        g.strokeStyle = COLORS.lime;
         g.lineWidth = Math.max(1, Math.round(p.s));
         g.strokeRect(Math.round(p.x(obj.x - BUILT_BOX / 2)), Math.round(p.y(obj.y + 3 - BUILT_BOX)), Math.round(BUILT_BOX * p.s), Math.round(BUILT_BOX * p.s));
         g.restore();
@@ -705,7 +705,7 @@ export default defineFeature({
     if (fr) {
       blitSprite(g, fr, p, f.x, { top: f.y - fr.sh - hop });
     } else {
-      g.fillStyle = '#566c86';
+      g.fillStyle = COLORS.steel;
       g.fillRect(Math.round(p.x(f.x - 10)), Math.round(p.y(f.y - 24)), Math.round(20 * p.s), Math.round(24 * p.s));
     }
     g.restore();

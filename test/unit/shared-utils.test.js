@@ -1,9 +1,9 @@
 // 共用小工具：dom.js 的 el／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／clamp、palette.js 跟 tokens.css 是同一套色。
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { el, stopKeys } from '../../public/js/engine/dom.js';
 import { inRect, inRectInclusive, seededRng } from '../../public/js/engine/geom.js';
-import { COLORS } from '../../public/js/engine/palette.js';
+import { COLORS, INK_SCRIM } from '../../public/js/engine/palette.js';
 import { clamp, isObject } from '../../public/js/engine/util.js';
 
 describe('geom.js', () => {
@@ -53,6 +53,23 @@ describe('palette.js', () => {
     }
     // tokens.css 的每個色碼變數（除了字型）都收進來了
     for (const key of Object.keys(tokens)) expect(COLORS, key).toHaveProperty(camel(key), tokens[key]);
+  });
+
+  it('調色盤的色碼只寫在 palette.js 與 tokens.css：其他程式用 COLORS，樣式表用 var(--…)', () => {
+    const root = new URL('../../public/', import.meta.url);
+    // 不查的：調色盤自己、場景編輯器（開發工具，有自己的一套色）
+    const skip = (/** @type {string} */ file) => file === 'js/engine/palette.js' || file === 'css/tokens.css' || file.startsWith('js/tools/');
+    const files = ['js', 'css'].flatMap((dir) => readdirSync(new URL(`${dir}/`, root), { recursive: true }).map((f) => `${dir}/${String(f).replaceAll('\\', '/')}`))
+      .filter((file) => /\.(js|css)$/.test(file) && !skip(file));
+    expect(files.length).toBeGreaterThan(100);
+    const hex = new RegExp(Object.values(COLORS).filter((value) => value !== COLORS.white).join('|'), 'gi');
+    const found = files.flatMap((file) => (readFileSync(new URL(file, root), 'utf8').match(hex) ?? []).map((value) => `${file}: ${value}`));
+    expect(found).toEqual([]);
+  });
+
+  it('INK_SCRIM 是墨色 85%，也只寫在 palette.js', () => {
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(COLORS.ink.slice(i, i + 2), 16));
+    expect(INK_SCRIM).toBe(`rgba(${r}, ${g}, ${b}, 0.85)`);
   });
 });
 

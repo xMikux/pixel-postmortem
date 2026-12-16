@@ -54,7 +54,7 @@
 
 /* 傳說：彩虹流動的框（框是底下的漸層，中間蓋一塊深色底） */
 .ach-icon.tier-legendary {
-  background: linear-gradient(90deg, #ff6b6b, #ffcd75, #a7f070, #73eff7, #8a7bff, #ff7bd5, #ff6b6b);
+  background: linear-gradient(90deg, #ff6b6b, var(--gold), var(--lime), var(--cyan), #8a7bff, #ff7bd5, #ff6b6b);
   background-size: 300% 100%;
   box-shadow: 0 0 0 1px var(--ink);
   animation: ach-rainbow 4s linear infinite;
@@ -127,7 +127,7 @@
 #ach-toast.tier-legendary {
   border: 3px solid transparent;
   background: linear-gradient(var(--ink), var(--ink)) padding-box,
-    linear-gradient(90deg, #ff6b6b, #ffcd75, #a7f070, #73eff7, #8a7bff, #ff7bd5, #ff6b6b) border-box;
+    linear-gradient(90deg, #ff6b6b, var(--gold), var(--lime), var(--cyan), #8a7bff, #ff7bd5, #ff6b6b) border-box;
   box-shadow: 0 0 0 2px var(--ink), 0 0 22px 4px rgba(167, 240, 112, .35);
 }
 

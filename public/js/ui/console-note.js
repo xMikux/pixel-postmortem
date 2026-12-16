@@ -1,8 +1,9 @@
 // @ts-check
 // 瀏覽器主控台：開機時印的招呼，與 globalThis.pixelRpg（自動化測試讀 state；讀 rootKey 只會印一句話）。
 // 字典可能還沒載入，所以字直接寫在這裡，兩種語言並列。
+import { COLORS } from '../engine/palette.js';
 
-export const CONSOLE_STYLE = 'background:#1a1c2c;color:#ffcd75;font:bold 13px monospace;padding:4px 8px';
+export const CONSOLE_STYLE = `background:${COLORS.ink};color:${COLORS.gold};font:bold 13px monospace;padding:4px 8px`;
 export const GREETING = '%c▓▒░ PIXEL POSTMORTEM ░▒▓\n找到主控台了！成就的線索，走進城裡就會遇到。\nYou found the console! The city has a few clues of its own.';
 export const ROOT_KEY_NOTE = '%croot 金鑰不在這裡。它本來就不該放在讀得到的地方。\nThe root key isn\'t here. It was never supposed to be anywhere you could read it.';
 

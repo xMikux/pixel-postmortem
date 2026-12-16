@@ -7,7 +7,7 @@ import { renderFeedbackLink } from '../feedback-link.js';
 import { inspectKey } from '../save.js';
 import { cardOrder } from '../progress.js';
 import { hslToRgb, rgbToHsl } from '../../engine/sprites.js';
-import { COLORS } from '../../engine/palette.js';
+import { COLORS, INK_SCRIM } from '../../engine/palette.js';
 import { viewProjector } from '../../engine/render-layout.js';
 import { measureTag } from '../../engine/render-tags.js';
 import { keepStorage, keepWrite, readKeep, unlock } from './achievements.js';
@@ -518,16 +518,16 @@ function drawLanterns(g, view, still) {
     drawGlow(g, glowSprite('rgb(255, 190, 90)', 'rgba(255, 190, 90, 0)'), wx(x), wy(y), 18 * s, 0.45);
     g.fillStyle = body;
     g.fillRect(Math.round(wx(x - w / 2)), Math.round(wy(y - h / 2)), Math.round(w * s), Math.round(h * s));
-    g.fillStyle = '#ffcd75';
+    g.fillStyle = COLORS.gold;
     g.fillRect(Math.round(wx(x - w / 2)), Math.round(wy(y - h / 2 + h * 0.3)), Math.round(w * s), Math.max(1, Math.round(s)));
-    g.fillStyle = '#333c57';
+    g.fillStyle = COLORS.slate;
     g.fillRect(Math.round(wx(x - w / 2 + 1)), Math.round(wy(y - h / 2 - 1)), Math.round((w - 2) * s), Math.max(1, Math.round(s)));
     g.fillRect(Math.round(wx(x - w / 2 + 1)), Math.round(wy(y + h / 2)), Math.round((w - 2) * s), Math.max(1, Math.round(s)));
   };
   for (let i = 0; i < 16; i += 1) {
     const x = 38 + i * 37.5;
     const sway = still ? 0 : Math.sin(now / 900 + i) * 1.2;
-    lantern(x + sway, ropeY(x) + 9, 10, 13, i % 3 === 1 ? '#ef7d57' : '#b13e53', 1);
+    lantern(x + sway, ropeY(x) + 9, 10, 13, i % 3 === 1 ? COLORS.orange : COLORS.red, 1);
   }
   // 天燈：從廣場慢慢往上飄
   const SKY = 9;
@@ -537,7 +537,7 @@ function drawLanterns(g, view, still) {
     const x = 60 + ((i * 197) % 520) + (still ? 0 : Math.sin(now / 1400 + i * 2) * 6);
     const y = 330 - phase * 360;
     const fade = Math.min(1, phase * 5, (1 - phase) * 4);
-    lantern(x, y, 7, 9, '#ffcd75', 0.85 * fade);
+    lantern(x, y, 7, 9, COLORS.gold, 0.85 * fade);
   }
   g.restore();
 }
@@ -557,7 +557,7 @@ function drawMarks(ctx, g, view) {
       g.textBaseline = 'middle';
       const w = textW + 4 * s;
       const y = wy(obj.y - 16); // 數字刻在紀念碑的碑座上（圖 48×64，碑座正面在腳底上方 10–22 px）
-      g.fillStyle = 'rgba(26, 28, 44, 0.85)';
+      g.fillStyle = INK_SCRIM;
       g.fillRect(Math.round(wx(obj.x) - w / 2), Math.round(y - px / 2 - s), Math.round(w), Math.round(px + 2 * s));
       g.fillStyle = COLORS.gold;
       g.fillText(text, Math.round(wx(obj.x)), Math.round(y));

@@ -20,3 +20,6 @@ export const COLORS = {
   orange: '#ef7d57',   // 只用在偵測：亮起的偵測器光暈
   white: '#ffffff',    // tokens.css 沒有的純白（Canvas 上的高光）
 };
+
+/** 壓在畫面上的深色底（墨色 85%）：倒數字牌、沒亮的標籤、提示字的底。只有數值剛好一樣的地方共用這個。 */
+export const INK_SCRIM = 'rgba(26, 28, 44, 0.85)';

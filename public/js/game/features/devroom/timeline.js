@@ -113,7 +113,7 @@ export function drawBoard(ctx, g, view, board) {
     }
     g.fillStyle = COLORS.ink;
     g.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
-    g.fillStyle = on ? COLORS.gold : '#b13e53';
+    g.fillStyle = on ? COLORS.gold : COLORS.red;
     g.fillRect(x - u, y - u, 2 * u, 2 * u);
   }
   if (S.segment >= 0) {

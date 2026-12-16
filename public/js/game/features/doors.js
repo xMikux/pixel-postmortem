@@ -6,6 +6,7 @@
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { objectHeight } from '../../engine/render.js';
+import { DOOR_TINTS } from '../../engine/render-doors.js';
 import { viewProjector } from '../../engine/render-layout.js';
 import { drawGlow, glowSprite } from '../../engine/glow-sprite.js';
 
@@ -59,8 +60,6 @@ const st = {
   /** 剛出現的門：at 是閃光開始的時間（對話、面板關掉之後才開始） */
   reveal: /** @type {{ id: string, x: number, y: number, mark: string, tint?: string, at: number | null, dy?: number } | null} */ (null),
 };
-
-const TINTS = /** @type {Record<string, string>} */ ({ gold: '#ffcd75', cyan: '#73eff7', lime: '#a7f070', rose: '#ef7d57' });
 
 export default defineFeature({
   id: 'doors',
@@ -117,7 +116,7 @@ export default defineFeature({
     const { s, x, y } = viewProjector(g, view);
     const cx = x(reveal.x);
     const cy = y(reveal.y - (reveal.dy ?? (reveal.mark === 'mat' ? 6 : 11)));
-    const color = TINTS[reveal.tint ?? ''] ?? TINTS.gold;
+    const color = DOOR_TINTS[reveal.tint ?? ''] ?? DOOR_TINTS.gold;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     drawGlow(g, glowSprite(color, 'rgba(255, 205, 117, 0)'), cx, cy, 26 * s, 0.55 * frame.glow);

@@ -3,6 +3,7 @@
 // 走路揚起的小粒子，以及場景的氣氛粒子（沒有特效模組時由核心畫）。
 /** @import { Content, Scene, SceneObject, Sprites, Vec } from '../../../types/ctx' */
 import { clamp } from './util.js';
+import { COLORS } from './palette.js';
 
 /** `motion.json` 的 `motion`（`content.motion`）。 @typedef {NonNullable<Content['motion']>} MotionConfig */
 /** 畫面用的動作設定：`render.js` 的 `frameFor` 在 `content.motion` 加上表情顯示時間。 @typedef {MotionConfig & { emoteDuration: number }} MotionView */
@@ -570,7 +571,7 @@ export function drawBurst(ctx, visual, m, now, wx, wy, scale) {
     ctx.globalAlpha = 1 - clamp(t);
     const R = m.hopPx + t * m.jumpPx * (p.kind === 'egg' ? 2 : 1);
     const x = Math.round(wx(p.x + p.dx * R)), y = Math.round(wy(p.y + p.dy * R));
-    ctx.fillStyle = p.kind === 'dust' ? '#f4e3c3' : p.kind === 'splash' ? (p.dy < 0 ? '#d8fbff' : '#73eff7') : '#ffcd75';
+    ctx.fillStyle = p.kind === 'dust' ? '#f4e3c3' : p.kind === 'splash' ? (p.dy < 0 ? '#d8fbff' : COLORS.cyan) : COLORS.gold;
     const size = Math.max(1, Math.round(scale));
     if (p.kind === 'splash') {
       ctx.fillRect(x, y + Math.round(t * t * m.jumpPx * scale), size, 2 * size);
