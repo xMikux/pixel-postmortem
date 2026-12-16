@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { build, transform } from 'esbuild';
 import { LANGS } from '../public/js/engine/i18n.js';
 import { encodeText } from '../public/js/engine/text-codec.js';
@@ -83,14 +84,16 @@ function stringifyContent(data, phrasePattern) {
 }
 
 /** @param {string} dir @param {string[]} files */
-function sizes(dir, files) {
-  const totals = { JS: 0, CSS: 0, JSON: 0, 總計: 0 };
+function sizes(dir, files, gzip = false) {
+  const totals = { HTML: 0, JS: 0, CSS: 0, JSON: 0, 總計: 0 };
   for (const file of files) {
-    const bytes = statSync(join(dir, file)).size;
+    const bytes = gzip && /\.(html|js|css|json|svg)$/.test(file)
+      ? gzipSync(readFileSync(join(dir, file)), { level: 9 }).length : statSync(join(dir, file)).size;
     totals.總計 += bytes;
+    if (file.endsWith('.html')) totals.HTML += bytes;
     if (file.endsWith('.js')) totals.JS += bytes;
     if (file.endsWith('.css')) totals.CSS += bytes;
-    if (file.startsWith('content/') && file.endsWith('.json')) totals.JSON += bytes;
+    if (file.endsWith('.json')) totals.JSON += bytes;
   }
   return totals;
 }
@@ -477,9 +480,12 @@ export async function buildSite(out = join(root, 'dist')) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { before, after } = await buildSite();
-  console.log('建置完成：dist/（位元組）');
-  for (const name of /** @type {const} */ (['JS', 'CSS', 'JSON', '總計'])) {
-    const saved = ((1 - after[name] / before[name]) * 100).toFixed(1);
-    console.log(`${name.padEnd(4)} ${before[name].toLocaleString('en-US')} → ${after[name].toLocaleString('en-US')}（−${saved}%）`);
+  const dist = join(root, 'dist');
+  const compressed = sizes(dist, filesIn(dist), true);
+  console.log('建置完成：dist/（位元組，gzip -9 逐檔壓文字，圖與字型等二進位照原大小）');
+  for (const name of /** @type {const} */ (['HTML', 'JS', 'CSS', 'JSON', '總計'])) {
+    const change = (after[name] / before[name] - 1) * 100;
+    const percent = `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
+    console.log(`${name.padEnd(4)} ${before[name].toLocaleString('en-US')} → ${after[name].toLocaleString('en-US')}（${percent}） gzip ${compressed[name].toLocaleString('en-US')}`);
   }
 }

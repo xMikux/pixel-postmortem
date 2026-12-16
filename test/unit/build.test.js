@@ -16,6 +16,7 @@ import { chunkSetHash } from '../../scripts/js-chunks.mjs';
 import { buildVersion } from '../../scripts/build-version.mjs';
 import { hasSemiTransparency, samePixels } from '../../scripts/webp.mjs';
 import { hashedAsset } from '../../public/js/engine/assets.js';
+import { firstLoad } from '../helpers/first-load.js';
 import { cspOf, inlineScriptHashes } from '../helpers/csp.js';
 
 const source = fileURLToPath(new URL('../../public/', import.meta.url));
@@ -50,6 +51,28 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => {
   if (temporary) rmSync(temporary, { recursive: true, force: true });
+});
+
+describe('發行版冷啟動預算', () => {
+  it.each([
+    { page: '/index.html', core: 69, ready: 358, first: 434 },
+    { page: '/en/index.html', core: 66, ready: 354, first: 430 },
+  ])('$page 的開機與首次載入', async ({ page, core, ready, first }) => {
+    const { all, kib, uncached, preloads } = await firstLoad(dist, page);
+    expect(uncached, '入口頁資源缺 Cache-Control').toEqual([]);
+    expect(preloads.join(' ')).not.toContain('Cubic_11-other');
+    expect([...all].filter((path) => /^\/audio\/|\.(mp3|ogg|wav|m4a|opus|aac|flac)$/i.test(path))).toEqual([]);
+    expect(kib(/\.html$/), 'HTML（KiB）').toBeLessThanOrEqual(3);
+    expect(kib(/\.css$/), '開機 CSS（KiB）').toBeLessThanOrEqual(10);
+    expect(kib(/\.js$/), '開機 JS（KiB）').toBeLessThanOrEqual(162);
+    expect(kib(/^\/bundle\//), '核心內容（KiB）').toBeLessThanOrEqual(core);
+    expect(kib(/\.woff2$/), '開機字型（KiB）').toBeLessThanOrEqual(69);
+    expect(kib(/^(?!\/assets\/atlas\/).*\.(webp|png|svg|jpg|avif)$/), '標題圖（KiB）').toBeLessThanOrEqual(31);
+    expect(kib(/^\/assets\/atlas\//), '開機合圖（KiB）').toBeLessThanOrEqual(15);
+    expect(kib(/./), '標題可操作前（KiB）').toBeLessThanOrEqual(ready);
+    expect(kib(/./, all), '首次載入（KiB）').toBeLessThanOrEqual(first);
+    expect(all.size, '首次載入請求數').toBeLessThanOrEqual(35);
+  });
 });
 
 /** dist/js 底下的檔名。 */

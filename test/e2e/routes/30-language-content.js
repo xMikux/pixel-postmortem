@@ -21,12 +21,18 @@ async function entries({ browser, url }) {
     const { context, errors, page } = await openGame(browser, url, {
       path, lang: locale, save,
       async setup(ctx) {
+        // harness 預設 ?mute=1 會略過整個播放器。冷啟動時讓它正常初始化，確認點擊前沒有音檔請求。
+        if (!save) await ctx.addInitScript(() => history.replaceState(null, '', location.pathname));
         ctx.on('request', (request) => requests.push(new URL(request.url()).pathname));
       },
     });
     try {
       assert.equal(await page.locator('html').getAttribute('lang'), lang === 'en' ? 'en' : 'zh-Hant-TW');
       const dist = await page.locator('script[type="module"]').getAttribute('src') !== '/js/main.js';
+      if (!save) {
+        await page.waitForLoadState('networkidle');
+        assert.deepEqual(requests.filter((path) => path.startsWith('/audio/')), []);
+      }
       const seen = requests.flatMap((path) => CORE_BUNDLE.exec(path)?.[1] ?? []);
       assert.deepEqual(seen, dist ? bundles : []);
       assert.equal(requests.some((path) => path.startsWith('/content/shared/i18n/')), !dist);
