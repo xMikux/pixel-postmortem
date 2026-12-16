@@ -159,6 +159,7 @@
     "test/unit/creature-draw-calls.test.js",
     "test/unit/boot-errors.test.js",
     "test/unit/boot-fresh-start.test.js",
+    "test/unit/boot-title-sprites.test.js",
     "test/unit/frame-guard.test.js",
     "test/unit/game-loop-errors.test.js",
     "test/unit/save-merge.test.js",

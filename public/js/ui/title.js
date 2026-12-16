@@ -117,7 +117,8 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   const grid = $('kind-grid');
   /** @type {import('../../../types/ctx').Sprites | null} */ let loaded = null;
   const preview = /** @type {HTMLImageElement} */ ($('who-preview'));
-  void sprites.then((assets) => {
+  /** 圖到了：角色格的小圖與預覽換上去（標題的圖逾時之後才到時，main.js 經由 refreshSprites 再叫一次）。 @param {import('../../../types/ctx').Sprites | null} assets */
+  function applySprites(assets) {
     loaded = assets;
     for (const btn of grid.querySelectorAll('.kind-btn')) {
       const kind = /** @type {HTMLElement} */ (btn).dataset.kind;
@@ -128,7 +129,8 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
       else img?.removeAttribute('src');
     }
     renderWho();
-  });
+  }
+  void sprites.then(applySprites);
   for (const kind of KINDS) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -323,5 +325,5 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     $(store.get().scene ? 'btn-continue' : 'btn-start').focus();
   }
 
-  return { render, show, renderNotice };
+  return { render, show, renderNotice, refreshSprites: applySprites };
 }

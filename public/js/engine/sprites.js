@@ -29,6 +29,44 @@ function filename(value) {
 /** 載不到的圖：隔這麼久之後又被用到才再試一次（畫面每一幀都會問，不能每一幀重抓）。 */
 export const SPRITE_RETRY_MS = 5000;
 
+/** 開始遊戲前最多等標題的圖多久（毫秒）。圖一直沒有 load／error 時，逾時先用文字與色塊。 */
+export const TITLE_SPRITE_WAIT_MS = 8000;
+
+/**
+ * 開圖庫並載一批圖，最多等 limit 毫秒。回傳的 Promise 不會 reject，結果是：
+ * - 時間內載完（或載不到，個別的圖照樣由 sprites 合成警告）：圖庫；清單本身載不到是 null（原因交給 warn）。
+ * - 逾時：已經拿到清單就先回傳圖庫（還沒到的圖先不畫，到了自己會畫上去），清單也還沒到就回傳 null。
+ *   之後真的載完時呼叫 onLate(圖庫)，讓 DOM 上用到圖的地方補上。
+ * 計時器在載完時清掉。
+ * @template {{ load: (names: Iterable<string>) => Promise<boolean> }} S
+ * @param {() => Promise<S>} open @param {Iterable<string>} names
+ * @param {{ limit?: number, onLate?: (sprites: S) => void, warn?: (error: unknown) => void }} [o]
+ * @returns {Promise<S | null>}
+ */
+export function openSpritesWithin(open, names, { limit = TITLE_SPRITE_WAIT_MS, onLate = () => {}, warn = () => {} } = {}) {
+  return new Promise((resolve) => {
+    let late = false;
+    /** @type {S | null} */
+    let opened = null;
+    const timer = setTimeout(() => {
+      late = true;
+      resolve(opened);
+    }, limit);
+    Promise.resolve().then(open).then(async (sprites) => {
+      opened = sprites;
+      await sprites.load(names);
+      return sprites;
+    }).catch((error) => {
+      warn(error);
+      return null;
+    }).then((sprites) => {
+      clearTimeout(timer);
+      if (!late) resolve(sprites);
+      else if (sprites) onLate(sprites);
+    });
+  });
+}
+
 /**
  * Parse one manifest.json value: a filename string or an object with optional frame and head position metadata.
  * Objects may also name an atlas (`atlas`: path of the atlas JSON, `frame`: frame name, defaults to the manifest key).

@@ -44,7 +44,10 @@ vi.mock('../../public/js/engine/i18n.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   loadDicts: async () => fake.dicts,
 }));
-vi.mock('../../public/js/engine/sprites.js', () => ({ openSprites: async () => ({ load: async () => true, imageUrl: () => '' }) }));
+vi.mock('../../public/js/engine/sprites.js', async (importOriginal) => ({
+  .../** @type {object} */ (await importOriginal()),
+  openSprites: async () => ({ load: async () => true, imageUrl: () => '' }),
+}));
 vi.mock('../../public/js/game/save.js', async (importOriginal) => ({
   .../** @type {object} */ (await importOriginal()),
   browserStorage: () => fake.storage,

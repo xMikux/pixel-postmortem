@@ -6,7 +6,7 @@
 import { createI18n, DEFAULT_LANG, guessLang, LANGS, loadDicts } from './engine/i18n.js';
 import { assembleContent, coreLangs, dictionaryPaths, fetchJson } from './game/content.js';
 import { contentFetcher, coreFetcher, coreUrls, loadLazyContent, mergeLazyContent } from './game/content-bundle.js';
-import { openSprites } from './engine/sprites.js';
+import { openSprites, openSpritesWithin } from './engine/sprites.js';
 import { browserStorage, createSaveStore, devicePreferences, emptySave, readSaveSnapshot } from './game/save.js';
 import { ensurePixelFont, waitPixelFont } from './engine/render-tags.js';
 import { createSheet } from './ui/sheet.js';
@@ -69,17 +69,22 @@ function showBootError(message = '遊戲載入失敗，請重新整理。The gam
 /**
  * 圖檔清單與標題畫面要的圖（選角色的小圖、證據卡圖示所在的兩張合圖）。其他的圖進遊戲、進場景時才載（game/travel.js）。
  * 清單載不到：沒有圖也照樣能玩（只畫字與色塊），原因印一次；個別圖載不到由 sprites 合成一則警告。
+ * 圖一直沒有回應時最多等 TITLE_SPRITE_WAIT_MS（按「開始」才不會一直停用），晚到時交給 onLate 補上。
+ * @param {(sprites: import('../../types/ctx').Sprites) => void} onLate
  */
-function loadTitleSprites() {
+function loadTitleSprites(onLate) {
   // 發行版的清單在建置時放進程式（__MANIFEST__），不用另外下載；開發版讀 public/assets/manifest.json
   const inlined = typeof __MANIFEST__ === 'undefined' ? undefined : __MANIFEST__;
-  return openSprites('/assets/manifest.json', undefined, inlined).then(async (sprites) => {
-    await sprites.load(TITLE_SPRITES);
-    return sprites;
-  }).catch((error) => {
-    console.warn('[sprites] 圖檔清單載不到，沒有圖照樣玩', error);
-    return null;
+  return openSpritesWithin(() => openSprites('/assets/manifest.json', undefined, inlined), TITLE_SPRITES, {
+    onLate,
+    warn: (error) => console.warn('[sprites] 圖檔清單載不到，沒有圖照樣玩', error),
   });
+}
+
+/** 證據卡圖示（CSS 變數）。 @param {import('../../types/ctx').Sprites | null} sprites */
+function setEvidenceIcon(sprites) {
+  const icon = sprites?.imageUrl('icon-evidence');
+  if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);
 }
 
 async function boot() {
@@ -87,7 +92,12 @@ async function boot() {
   // 標題畫面不等它（標題用 1.4 KB 的標題字型，按鈕的字先用系統字，字型到了自己換上）；進遊戲時才等，最多 2 秒。
   void ensurePixelFont();
   // 標題要的圖也是一開機就開始下載，不等內容檔。
-  const spritesPromise = loadTitleSprites();
+  /** @type {ReturnType<typeof createTitle> | undefined} */
+  let titleView;
+  const spritesPromise = loadTitleSprites((sprites) => {
+    setEvidenceIcon(sprites);
+    titleView?.refreshSprites(sprites);
+  });
   const storage = browserStorage();
   const saveSnapshot = readSaveSnapshot(storage);
   const englishEntry = location.pathname === '/en/' || location.pathname === '/en';
@@ -98,8 +108,6 @@ async function boot() {
   const i18n = createI18n(dicts, lang);
   // 開機之後別的分頁才把存檔升到新版本：下一次寫入時 store 轉成唯讀，標題畫面一樣提示。
   // 標題、遊戲與選單共用主存檔狀態，只有狀態改變時才刷新提示。
-  /** @type {ReturnType<typeof createTitle> | undefined} */
-  let titleView;
   const refreshNotice = () => titleView?.renderNotice();
   // synced：開機讀到的那一份。之後 storage 裡換成別人寫的（另一個分頁），寫入前先合併，不整份蓋掉。
   const store = createSaveStore(storage, { ...(saved ?? emptySave(i18n.lang)), lang: i18n.lang }, {
@@ -177,10 +185,7 @@ async function boot() {
   }
 
   $('loading').textContent = i18n.t('ui.loading');
-  void spritesPromise.then((sprites) => {
-    const icon = sprites?.imageUrl('icon-evidence');
-    if (icon) document.documentElement.style.setProperty('--evidence-icon', `url("${icon}")`);
-  });
+  void spritesPromise.then(setEvidenceIcon);
 
   const sheet = createSheet(i18n, content);
   const game = createGame({
