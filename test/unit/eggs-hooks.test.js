@@ -9,7 +9,7 @@ import { labelOf } from '../../public/js/ui/hud.js';
 import { sceneEggObjects, HIDDEN_LABEL } from '../../public/js/game/eggs.js';
 import eggs, { hintFrame, runnerArmed, runnerFor, runnerPaused } from '../../public/js/game/features/eggs.js';
 import { found, counts, st, worn } from '../../public/js/game/features/egg-state.js';
-import { eggPulse, runnerAt } from '../../public/js/engine/motion.js';
+import { eggPulse, runnerAt } from '../../public/js/game/features/egg-hints.js';
 import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import achievements, { deferredUnlocks, KEEP_KEY, resetToasts } from '../../public/js/game/features/achievements.js';
 import { memoryStorage } from '../helpers/storage.js';

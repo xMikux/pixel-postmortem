@@ -1,9 +1,10 @@
 // @ts-check
 // 畫場景。從 zeabur-rpg 的 public/js/draw.js 與 phone.js 拆出單人用得到的部分：
-// 背景 → 氣氛粒子（下層）→ 掃描區 → 目標框 → 物件、偵測器、管理員與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
-// → 血條 → 標籤 → 掃描倒數 → 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
+// 背景 → 氣氛粒子（下層）→ 地面標示（view.layers）→ 目標框 → 物件、view.layers 加的東西與角色依 y 排前後 → 氣氛粒子（上層）→ 灰塵星星
+// → 血條 → 標籤 → 壓在標籤上的東西（view.layers）→ 提示箭頭 → 浮字 → 暱稱、碎念 → 表情泡泡。
 // 拿掉了魔法陣與別的玩家；原本畫帽子的位置改畫舉在頭上的道具（view.hat，見 drawHat）。
-// drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…），重播專用的步驟在 render-replay.js。
+// drawScene 照上面的步驟拆成具名函式（drawBackground、collectObjects、heroFor、labelPainter…）。
+// 功能模組專屬的畫法（重播的掃描區、偵測器、寶箱）不在這裡：它們把 view.layers 填好，這裡只在固定的步驟呼叫。
 // 字牌的量法與畫法在 render-tags.js，縮放、鏡頭與座標換算在 render-layout.js。
 /** @import { DrawView, Game, SceneObject, Sprites } from '../../../types/ctx' */
 import { actorPose, ambientLayers, drawAmbient, drawBurst, emoteFrame } from './motion.js';
@@ -11,12 +12,9 @@ import { drawBackgroundEffects } from './background-effects.js';
 import { dist } from './geom.js';
 import { DOOR_MAT_W, DOOR_MAT_H, drawDoorMark } from './render-doors.js';
 import { COLORS } from './palette.js';
-import { drawDownloadZone, drawHintTwinkle, drawScanNumbers, drawScanZones, lookOf, pushReplayActors, scanning } from './render-replay.js';
 import { blitSprite, clampSpan, overlayInsets, rectsOverlap, viewProjector } from './render-layout.js';
 import { layoutHeadTags, LABEL_OFFSET_Y, paintHeadTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 
-// 重播專用的畫法搬到 render-replay.js；這三個名字照舊可以從 render.js 匯入
-export { CHEST_LOOK, lookOf } from './render-replay.js';
 // 字牌與版面拆到 render-tags.js、render-layout.js；原本從 render.js 匯入的名字照舊可以從這裡匯入
 export { drawChip, ensurePixelFont, LABEL_OFFSET_Y, measureTag, paintTag, PIXEL_FONT_STACK, tagBox } from './render-tags.js';
 export {
@@ -163,7 +161,7 @@ export function doorLabelShown(obj, pos, focusId) {
  *   ctx: CanvasRenderingContext2D, game: Game, sprites: Sprites | null, view: DrawView,
  *   content: Game['content'], scene: Game['scene'], player: Game['player'], world: Game['content']['world'],
  *   spriteScale: number, now: number, s: number, camX: number, camY: number, viewW: number, viewH: number,
- *   reduced: boolean, objects: SceneObject[], replay: any, rdef: any, scanOn: boolean, motion: any,
+ *   reduced: boolean, objects: SceneObject[], replay: any, layers: DrawView['layers'] | null, motion: any,
  *   wx: (x: number) => number, wy: (y: number) => number, projection: ReturnType<typeof viewProjector>,
  *   fxLayer: DrawView['fxLayer'] | null, ambient: { phone: boolean, budget: number, draws: number },
  * }} Frame
@@ -219,8 +217,7 @@ function frameFor(ctx, game, sprites, view) {
     spriteScale: world.spriteScale ?? 1,
     reduced: view.reduced ?? prefersReducedMotion(),
     objects: view.objects ?? scene.objects,
-    rdef: replay?.def ?? null,
-    scanOn: scanning(replay),
+    layers: view.layers ?? null,
     wx: projection.x, wy: projection.y, projection,
     // 特效模組（features/fx.js）給了 view.fxLayer，就由它畫氣氛粒子與灰塵，核心這兩段不畫
     fxLayer: typeof view.fxLayer === 'function' ? view.fxLayer : null,
@@ -229,7 +226,7 @@ function frameFor(ctx, game, sprites, view) {
 }
 
 /**
- * 畫場景（每一幀）。步驟的順序就是前後層次，拆成具名函式之前是一整段；重播專用的步驟在 render-replay.js。
+ * 畫場景（每一幀）。步驟的順序就是前後層次，拆成具名函式之前是一整段；view.layers 是功能模組插進固定步驟的畫法。
  * @param {CanvasRenderingContext2D} ctx
  * @param {Game} game 執行中的遊戲狀態（game.js 的 game）
  * @param {Sprites | null} sprites 圖還沒載好或載不到時是 null
@@ -240,18 +237,16 @@ export function drawScene(ctx, game, sprites, view, styleLabel) {
   const f = frameFor(ctx, game, sprites, view);
   drawBackground(f); //                              1. 背景
   drawAmbientPass(f, 'under'); //                       氣氛粒子（下層）
-  const scanNumbers = drawScanZones(f); //            1b. 掃描區（重播）
-  drawDownloadZone(f); //                             1c. 下載區（重播）
+  f.layers?.ground?.(f); //                           1b. 地面標示（重播的掃描區、下載區）
   drawMarker(f); //                                   2. 點地板的目標框
-  const { entities, labels, tops, bars } = collectObjects(f, Boolean(styleLabel)); // 3. 物件、偵測器、管理員與角色依 y 排前後
+  const { entities, labels, tops, bars } = collectObjects(f, Boolean(styleLabel)); // 3. 物件、view.layers 加的東西與角色依 y 排前後
   const hero = heroFor(f);
   drawEntities(f, entities, hero);
   drawAmbientPass(f, 'over'); //                        氣氛粒子（上層）與灰塵星星
   drawBars(f, bars); //                               4a. 血條與翻找進度
   const painter = labelPainter(f, hero, labels, styleLabel); // 4b. 標籤（labelOnTop 的留到第 9 步）
   for (const { obj, label } of painter.shown) if (!obj.labelOnTop) painter.paint(obj, label, false);
-  drawScanNumbers(f, scanNumbers); //                 4c. 掃描倒數（重播）
-  drawHintTwinkle(f, tops); //                        5. 重播的提示目標閃星星
+  f.layers?.overLabels?.(f, tops); //                 4c、5. 壓在標籤上的東西（重播的掃描倒數、提示目標的星星）
   drawFocusArrow(f, tops); //                            走得到的那個東西頭上的箭頭
   const stack = headStack(f, hero);
   drawFloats(f, stack.tags.bounds); //                     6. 浮字
@@ -317,7 +312,7 @@ function drawMarker(f) {
  * @param {Frame} f
  */
 function collectObjects(f, includeFarDoors = false) {
-  const { objects, rdef } = f;
+  const { objects, view, layers } = f;
   let list = drawLists.get(f.ctx);
   if (!list) {
     list = { slots: [], entities: [], actors: [], labels: [], tops: new Map(), bars: [] };
@@ -336,10 +331,10 @@ function collectObjects(f, includeFarDoors = false) {
     item.y = y;
     objectDisplay(f, obj, item);
     collectLabel(f, list, item, includeFarDoors);
-    const bar = objectBar(obj, item.topY, rdef?.clicks);
+    const bar = objectBar(obj, item.topY, view.searchClicks);
     if (bar) bars.push(bar);
   }
-  if (rdef) pushReplayActors(f, actors);
+  layers?.actors?.(f, actors);
   if (reorder || actors.length) {
     // 每次重排都從原本的物件順序開始，避免同 y 時沿用上一幀的前後關係。
     entities.length = 0;
@@ -349,17 +344,38 @@ function collectObjects(f, includeFarDoors = false) {
   return list;
 }
 
-/** 只有箭頭與提示目標會查圖頂。 @param {Frame} f @param {DrawList} list @param {Display} item @param {boolean} includeFarDoors */
-function collectLabel({ view, player, replay }, { tops, labels }, item, includeFarDoors) {
+/** 只有箭頭與 view.pinTop 指的那一件會查圖頂。 @param {Frame} f @param {DrawList} list @param {Display} item @param {boolean} includeFarDoors */
+function collectLabel({ view, player }, { tops, labels }, item, includeFarDoors) {
   const { obj } = item;
   const focusId = view.focus?.id;
-  if (obj.id === focusId || obj.id === replay?.hint) tops.set(obj.id, item.topY);
+  if (obj.id === focusId || obj.id === view.pinTop) tops.set(obj.id, item.topY);
   if (item.label && !obj.hideLabel && (includeFarDoors || doorLabelShown(obj, player.pos, focusId))) labels.push(item);
 }
 
+/**
+ * 可以動作的物件現在長什麼樣子：清掉之後換圖、換字，做完或清掉的變暗。
+ * special 是功能模組另外的畫法（view.layers.look，例如重播的寶箱打開的動畫）：有回傳就用它的圖、透明度與 clock（要拿去取格子的時間，沒有就用 now）。
+ * @param {SceneObject} obj @param {number} [now] @param {((name: string) => any) | null} [meta] sprites.meta
+ * @param {NonNullable<DrawView['layers']>['look']} [special]
+ * @returns {{ sprite: string | undefined, label: string | undefined, alpha: number, clock?: number }}
+ */
+export function lookOf(obj, now = 0, meta = null, special) {
+  let sprite = obj.sprite;
+  let label = obj.label;
+  let alpha = 1;
+  /** @type {number | undefined} */
+  let clock;
+  if (obj.cleared && obj.clearedSprite) sprite = obj.clearedSprite;
+  if (obj.cleared && obj.clearedLabel) label = obj.clearedLabel;
+  const changed = special?.(obj, now, meta);
+  if (changed) ({ sprite, alpha, clock } = changed);
+  if (obj.done || (obj.cleared && !obj.target && !obj.node)) alpha = 0.55;
+  return { sprite, label, alpha, ...(clock !== undefined && { clock }) };
+}
+
 /** @param {Frame} f @param {SceneObject} obj @param {Display} item */
-function objectDisplay({ sprites, spriteScale, now }, obj, item) {
-  const look = obj.act ? lookOf(obj, now, sprites?.meta) : null;
+function objectDisplay({ sprites, spriteScale, now, layers }, obj, item) {
+  const look = obj.act ? lookOf(obj, now, sprites?.meta, layers?.look) : null;
   const sprite = look ? look.sprite : obj.sprite;
   item.obj = obj;
   item.label = (look ? look.label : obj.label) ?? '';
@@ -432,7 +448,7 @@ function drawDoorRing(f, obj) {
 }
 
 /**
- * 3. 自己的角色（重播時是半透明的攻擊者影子）：算姿勢、圖、頭頂與舉著的道具，供依深度插入。
+ * 3. 自己的角色（view.kind、view.playerAlpha 可以換外觀與透明度，重播的影子就是這樣畫的）：算姿勢、圖、頭頂與舉著的道具，供依深度插入。
  * @param {Frame} f @returns {Hero & { charFr: ReturnType<Sprites['charFrame']>, hatFr: ReturnType<Sprites['frame']> }}
  */
 function heroFor(f) {
@@ -455,7 +471,7 @@ function heroFor(f) {
   return { px, py, pose, cw, ch, charTop, headY, hatHeight, charFr, hatFr };
 }
 
-/** 玩家原為 tie 2，接在同 y 的重播角色（0）與場景物件（1）之後。
+/** 玩家原為 tie 2，接在同 y 的 view.layers 加的東西（0）與場景物件（1）之後。
  * @param {Frame} f @param {DrawList['entities']} entities @param {ReturnType<typeof heroFor>} hero */
 function drawEntities(f, entities, hero) {
   let i = 0;
@@ -679,26 +695,4 @@ function drawBubble(f, hero, { bubble, tags }) {
   ctx.drawImage(bubble.img, bubble.sx, bubble.sy, bubble.sw, bubble.sh,
     Math.round(wx(px) - w / 2), Math.round(tags.tagTop - h), w, h);
   if (alpha !== 1) ctx.restore();
-}
-
-/**
- * 龍的碎念：靠近線索時「聞到謊言」，不然每 murmurEveryMs 說一句、說 murmurMs 那麼久。回傳鍵名或空字串。
- * @param {any} dragon content.dragon
- * @param {SceneObject[]} objects 這個場景看得到的物件
- * @param {[number, number]} pos
- * @param {number} now
- * @param {(id: string) => boolean} [found] 線索已經調查過了就不再聞
- */
-export function dragonMurmur(dragon, objects, pos, now, found = () => false) {
-  if (!dragon) return '';
-  if (dragon.sniff && dragon.sniffRadius > 0) {
-    for (const obj of objects) {
-      if (obj.dragon && !found(obj.id) && dist(pos, [obj.x, obj.y]) <= dragon.sniffRadius) return dragon.sniff;
-    }
-  }
-  const { murmurs, murmurEveryMs, murmurMs } = dragon;
-  if (!murmurs?.length || !(murmurEveryMs > 0) || !(murmurMs > 0)) return '';
-  const slot = Math.floor(now / murmurEveryMs);
-  if (now % murmurEveryMs >= murmurMs) return '';
-  return murmurs[slot % murmurs.length];
 }

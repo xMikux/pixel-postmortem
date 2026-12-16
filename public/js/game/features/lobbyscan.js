@@ -12,7 +12,7 @@
 import { defineFeature } from '../registry.js';
 import { inRect } from '../../engine/geom.js';
 import { viewProjector } from '../../engine/render-layout.js';
-import { drawScanCount, drawScanHatch } from '../../engine/render-replay.js';
+import { drawScanCount, drawScanHatch } from '../../engine/render-zones.js';
 
 export const FLAG = 'lobbyscan/done';
 

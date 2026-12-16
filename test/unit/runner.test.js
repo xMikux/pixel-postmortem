@@ -1,6 +1,6 @@
-// 亂跑的小蟲（motion.js 的 runnerAt / runnerLane）：場景有多塊可走矩形時也算得出位置，不是 NaN。
+// 亂跑的小蟲（features/egg-hints.js 的 runnerAt / runnerLane）：場景有多塊可走矩形時也算得出位置，不是 NaN。
 import { describe, expect, it } from 'vitest';
-import { runnerAt, runnerLane } from '../../public/js/engine/motion.js';
+import { runnerAt, runnerLane } from '../../public/js/game/features/egg-hints.js';
 import { inWalk } from '../../public/js/engine/world.js';
 import { content } from '../helpers/content.js';
 

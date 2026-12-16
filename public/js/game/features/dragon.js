@@ -4,7 +4,7 @@
 import { defineFeature } from '../registry.js';
 import { DRAGON_KIND, playerKind } from '../progress.js';
 import { inspectKey } from '../save.js';
-import { dragonMurmur } from '../../engine/render.js';
+import { dist } from '../../engine/geom.js';
 
 const ARRIVED = 'dragon/arrived';
 
@@ -12,6 +12,28 @@ const ARRIVED = 'dragon/arrived';
 const isDragon = (ctx) => playerKind(ctx.getSave()) === DRAGON_KIND;
 /** dragon.json 的內容（玩家選得到龍，這份資料就一定在）。 @param {Ctx} ctx */
 const dragonData = (ctx) => /** @type {NonNullable<Ctx['content']['dragon']>} */ (ctx.content.dragon);
+
+/**
+ * 龍的碎念：靠近線索時「聞到謊言」，不然每 murmurEveryMs 說一句、說 murmurMs 那麼久。回傳鍵名或空字串。
+ * @param {any} dragon content.dragon
+ * @param {SceneObject[]} objects 這個場景看得到的物件
+ * @param {[number, number]} pos
+ * @param {number} now
+ * @param {(id: string) => boolean} [found] 線索已經調查過了就不再聞
+ */
+function dragonMurmur(dragon, objects, pos, now, found = () => false) {
+  if (!dragon) return '';
+  if (dragon.sniff && dragon.sniffRadius > 0) {
+    for (const obj of objects) {
+      if (obj.dragon && !found(obj.id) && dist(pos, [obj.x, obj.y]) <= dragon.sniffRadius) return dragon.sniff;
+    }
+  }
+  const { murmurs, murmurEveryMs, murmurMs } = dragon;
+  if (!murmurs?.length || !(murmurEveryMs > 0) || !(murmurMs > 0)) return '';
+  const slot = Math.floor(now / murmurEveryMs);
+  if (now % murmurEveryMs >= murmurMs) return '';
+  return murmurs[slot % murmurs.length];
+}
 
 export default defineFeature({
   id: 'dragon',

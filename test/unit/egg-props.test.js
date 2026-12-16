@@ -1,14 +1,18 @@
 // 彩蛋還原（快取 5 個、製作名單、平台資料庫新彩蛋）、寶箱圖、小蟲多矩形換邊、重播 toast 排隊、九區域叢集點擊數。
 import { describe, expect, it } from 'vitest';
 import { content, readJson } from '../helpers/content.js';
-import { CHEST_LOOK, lookOf } from '../../public/js/engine/render.js';
+import { lookOf as objectLook } from '../../public/js/engine/render.js';
+import { CHEST_LOOK, chestLook } from '../../public/js/game/features/replay-draw.js';
 import { runnerFor } from '../../public/js/game/features/eggs.js';
 import { sceneEggObjects } from '../../public/js/game/eggs.js';
 import { toastSlot, TOAST_GAP_MS } from '../../public/js/game/features/replay.js';
-import { runnerAt, runnerLane } from '../../public/js/engine/motion.js';
+import { runnerAt, runnerLane } from '../../public/js/game/features/egg-hints.js';
 import { createReplay, replayAct, seededRng } from '../../public/js/game/replay.js';
 import { canStand, nearestInteractable, walkRects } from '../../public/js/engine/world.js';
 import { dist } from '../../public/js/engine/geom.js';
+
+/** 重播裡的寶箱：通用的物件樣子（engine）加上重播的寶箱畫法（features/replay-draw.js）。 */
+const lookOf = (obj, now, meta = null) => objectLook(obj, now, meta, chestLook);
 
 const manifest = readJson('assets/manifest.json');
 const metaOf = (name) => {

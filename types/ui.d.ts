@@ -3,6 +3,7 @@
 import type { SceneObject, Vec } from './content';
 import type { createSheet } from '../public/js/ui/sheet.js';
 import type { createDialogBox } from '../public/js/ui/dialog.js';
+import type { Frame } from '../public/js/engine/render.js';
 import type { createSpritesFromLoaded } from '../public/js/engine/sprites.js';
 import type { layoutFor } from '../public/js/engine/render.js';
 import type { createI18n } from '../public/js/engine/i18n.js';
@@ -101,6 +102,21 @@ export interface HeldHat {
  * 每一幀畫場景的選項：`game.js` 先組好，再經過每個模組的 `drawOptions` 掛鉤改，然後交給 `drawScene`、
  * `draw`、`drawOverlay`。世界座標換到畫布：`((x - camX) * s, (y - camY) * s)`，`s = g.canvas.width / viewW`。
  */
+/**
+ * 功能模組插進 `drawScene` 固定步驟的畫法。核心只管在哪一步呼叫，不知道畫的是什麼；每一項都可以不給。
+ * 狀態從 `frame`（`frame.view`、`frame.replay`）讀。
+ */
+export interface SceneLayers {
+  /** 背景與下層氣氛粒子之後、點地板的目標框之前：畫在物件與角色底下的地面標示 */
+  ground?(frame: Frame): void;
+  /** 可以動作的物件（`act`）另外的樣子：回傳圖、透明度、動畫從哪個時間取格子（`clock`，沒有就用 now）；null 照物件自己的 */
+  look?(obj: SceneObject, now: number, meta: ((name: string) => any) | null): { sprite: string; alpha: number; clock: number | undefined } | null;
+  /** 跟物件、角色一起依 y 排前後的東西，加進 `list`（`tie: 0` 畫在同 y 的物件底下） */
+  actors?(frame: Frame, list: { y: number; tie: number; draw: () => void }[]): void;
+  /** 標籤之後、焦點箭頭之前：壓在標籤上面的東西。`tops` 是選到的物件與 `pinTop` 那一件的圖頂（世界 y） */
+  overLabels?(frame: Frame, tops: Map<string, number>): void;
+}
+
 export interface DrawView {
   now: number;
   scale: number;
@@ -119,8 +135,14 @@ export interface DrawView {
   /** 畫在背景上、角色與粒子下的場景專屬效果。 */
   backgroundLayer?: (g: CanvasRenderingContext2D, bg: NonNullable<ReturnType<Sprites['frame']>>, area: import('./content').Rect) => void;
   objects?: SceneObject[];
-  /** 重播中的畫法（`features/replay.js` 填） */
+  /** 重播中的狀態（`features/replay.js` 填）。核心只看有沒有（重播中背景光效調暗），內容由 `layers` 的畫法自己讀 */
   replay?: any;
+  /** 功能模組插進 `drawScene` 固定步驟的畫法（重播的在 `features/replay-draw.js`） */
+  layers?: SceneLayers;
+  /** 多記這件物件的圖頂（世界 y）給 `layers.overLabels` 用（重播的提示目標） */
+  pinTop?: string | null;
+  /** 翻找幾下算翻完：物件 `searched` 進度條的分母（重播的翻找） */
+  searchClicks?: number;
   floats?: Float[];
   /** 玩家的角色 */
   kind?: string;

@@ -1,6 +1,7 @@
 // 物件標籤畫哪些（render.js 的 labelsToDraw）：場景可以設「只在靠近時顯示」。
 import { describe, expect, it } from 'vitest';
 import { drawScene, labelsToDraw } from '../../public/js/engine/render.js';
+import { replayLayers } from '../../public/js/game/features/replay-draw.js';
 import { canvasLog } from '../helpers/fake-canvas.js';
 import { content } from '../helpers/content.js';
 
@@ -48,8 +49,10 @@ it('依深度畫圖，同高依序畫重播角色、原順序物件及玩家，�
   expect(draw()).toEqual(['hero', 'c', 'b', 'a']);
   game.player.pos[1]++;
   view.replay = { kind: 'scan', status: 'playing', def: { sensors: [[0, 90]], adminAt: [5, 90] } };
+  view.layers = replayLayers;
   expect(draw()).toEqual(['detector', 'admin', 'c', 'b', 'a', 'hero']);
   view.replay = null;
+  view.layers = undefined;
   expect(draw()).toEqual(['c', 'b', 'a', 'hero']);
   objects.pop();
   objects[1].door = {};

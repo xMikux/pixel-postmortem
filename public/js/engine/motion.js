@@ -33,15 +33,15 @@ const TAU = Math.PI * 2;
 /** @type {Map<string, { durations: number[], cycle: number }>} */
 const fireworksSchedules = new Map();
 
-/** @param {string} key */
-function hashMotion(key) {
+/** 字串算成固定的 32 位元整數（同一個 key 永遠同一個數），拿來當不用存的亂數。 @param {string} key */
+export function hashMotion(key) {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
-/** @param {string} key */
-function unit(key) { return hashMotion(key) / 2 ** 32; }
+/** 同上，換成 0 到 1 之間。 @param {string} key */
+export function unit(key) { return hashMotion(key) / 2 ** 32; }
 
 /** @param {string | undefined} previous @param {number} dx @param {string} [nativeFacing] */
 function facingFor(previous, dx, nativeFacing = 'left') {
@@ -68,49 +68,6 @@ export function emoteFrame(sprites, show, face) {
   const index = show.emotes?.order.indexOf(face) ?? -1;
   if (index < 0) return null;
   return sprites?.frame?.('emotes', index * 1000 / (sprites.meta?.('emotes')?.fps || 1)) ?? null;
-}
-
-/**
- * 小蟲這一趟跑哪一塊可走矩形。只有一塊（[x, y, w, h]）就是它；
- * 多塊（[[x, y, w, h], …]）時，從寬度至少是最寬那塊一半的矩形裡，照這一趟的 key 挑一塊（同一趟永遠同一塊）。
- * @param {any} walk @param {string} key @returns {number[] | null}
- */
-export function runnerLane(walk, key) {
-  if (!Array.isArray(walk) || !walk.length) return null;
-  if (!Array.isArray(walk[0])) return walk;
-  const rects = walk.filter((r) => Array.isArray(r) && r.length >= 4 && r[2] > 0 && r[3] > 0);
-  if (!rects.length) return null;
-  const widest = Math.max(...rects.map((r) => r[2]));
-  const lanes = rects.filter((r) => r[2] >= widest / 2);
-  return lanes[Math.min(lanes.length - 1, Math.floor(unit(key + ':rect') * lanes.length))];
-}
-
-/** @param {Pick<Content, 'eggs'>} show @param {Pick<Scene, 'walk'>} scene @param {string} sceneId @param {number} now */
-export function runnerAt(show, scene, sceneId, now) {
-  const rules = show.eggs?.runner;
-  if (!rules?.speed || !rules.everyMs || !scene.walk) return null;
-  const key = sceneId + ':' + Math.floor(now / rules.everyMs);
-  const lane = runnerLane(scene.walk, key);
-  if (!lane) return null;
-  const [left, top, width, height] = lane;
-  const elapsed = now % rules.everyMs;
-  const progress = elapsed * rules.speed / (1000 * width);
-  if (progress > 1) return null;
-  const right = unit(key + ':direction') < 0.5;
-  return { x: left + width * (right ? progress : 1 - progress),
-    y: top + height * unit(key + ':lane'), right, sprite: rules.sprite };
-}
-
-// 一次閃爍顯示的時間：twinkle 是 6 格、每秒 10 格，整段 600ms；閃爍間隔改短也照樣播完整段
-const EGG_PULSE_MS = 600;
-
-/** @param {Pick<Content, 'eggs'>} show @param {{ id: string }} obj @param {number} now @param {boolean} reduced */
-export function eggPulse(show, obj, now, reduced) {
-  const period = show.eggs?.hintEveryMs;
-  if (!period) return null;
-  if (reduced) return 0;
-  const phase = (now + hashMotion(obj.id) % period) % period;
-  return phase < Math.min(EGG_PULSE_MS, period) ? phase : null;
 }
 
 /** @param {{ particles: MotionParticle[] }} visual @param {MotionConfig} m @param {boolean} reduced @param {string} kind @param {number} x @param {number} y @param {number} at */

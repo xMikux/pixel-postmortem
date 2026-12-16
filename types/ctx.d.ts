@@ -183,6 +183,6 @@ export interface Ctx extends CtxCore, HudApi, ActionsApi, PanelsApi, TravelApi {
 export type { Feature, Hooks, HookName } from './feature';
 export type { Scene, SceneObject, Card, Vec, Rect, ReplayDef } from './content';
 export type { Content } from './content-runtime';
-export type { DrawView, Sprites, Layout, Translate } from './ui';
+export type { DrawView, SceneLayers, Sprites, Layout, Translate } from './ui';
 export type { Snapshot, BagData } from './feature';
 export type { SaveData };

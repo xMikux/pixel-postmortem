@@ -1,9 +1,52 @@
 // @ts-check
 // 尚未找到的彩蛋提示與跑動小蟲。
 /** @import { Content, Ctx, DrawView, Scene, SceneObject } from '../../../../types/ctx' */
-import { eggPulse, runnerAt, runnerLane } from '../../engine/motion.js';
+import { hashMotion, unit } from '../../engine/motion.js';
 import { dist } from '../../engine/geom.js';
 import { viewProjector } from '../../engine/render-layout.js';
+
+/**
+ * 小蟲這一趟跑哪一塊可走矩形。只有一塊（[x, y, w, h]）就是它；
+ * 多塊（[[x, y, w, h], …]）時，從寬度至少是最寬那塊一半的矩形裡，照這一趟的 key 挑一塊（同一趟永遠同一塊）。
+ * @param {any} walk @param {string} key @returns {number[] | null}
+ */
+export function runnerLane(walk, key) {
+  if (!Array.isArray(walk) || !walk.length) return null;
+  if (!Array.isArray(walk[0])) return walk;
+  const rects = walk.filter((r) => Array.isArray(r) && r.length >= 4 && r[2] > 0 && r[3] > 0);
+  if (!rects.length) return null;
+  const widest = Math.max(...rects.map((r) => r[2]));
+  const lanes = rects.filter((r) => r[2] >= widest / 2);
+  return lanes[Math.min(lanes.length - 1, Math.floor(unit(key + ':rect') * lanes.length))];
+}
+
+/** @param {Pick<Content, 'eggs'>} show @param {Pick<Scene, 'walk'>} scene @param {string} sceneId @param {number} now */
+export function runnerAt(show, scene, sceneId, now) {
+  const rules = show.eggs?.runner;
+  if (!rules?.speed || !rules.everyMs || !scene.walk) return null;
+  const key = sceneId + ':' + Math.floor(now / rules.everyMs);
+  const lane = runnerLane(scene.walk, key);
+  if (!lane) return null;
+  const [left, top, width, height] = lane;
+  const elapsed = now % rules.everyMs;
+  const progress = elapsed * rules.speed / (1000 * width);
+  if (progress > 1) return null;
+  const right = unit(key + ':direction') < 0.5;
+  return { x: left + width * (right ? progress : 1 - progress),
+    y: top + height * unit(key + ':lane'), right, sprite: rules.sprite };
+}
+
+// 一次閃爍顯示的時間：twinkle 是 6 格、每秒 10 格，整段 600ms；閃爍間隔改短也照樣播完整段
+const EGG_PULSE_MS = 600;
+
+/** @param {Pick<Content, 'eggs'>} show @param {{ id: string }} obj @param {number} now @param {boolean} reduced */
+export function eggPulse(show, obj, now, reduced) {
+  const period = show.eggs?.hintEveryMs;
+  if (!period) return null;
+  if (reduced) return 0;
+  const phase = (now + hashMotion(obj.id) % period) % period;
+  return phase < Math.min(EGG_PULSE_MS, period) ? phase : null;
+}
 
 /**
  * 沒找到的彩蛋這一幀要畫閃光的第幾毫秒（null＝不畫）。
@@ -28,7 +71,7 @@ export function runnerFor(content, scene, sceneId, now, spawn) {
   const runner = runnerAt(content, scene, sceneId, now);
   const clearPx = content.eggs?.runner?.clearPx ?? 0;
   if (!runner || !spawn || !clearPx || !content.eggs?.runner?.everyMs) return runner;
-  // 好幾個長方形的場景：用小蟲這一趟實際跑的那一條（motion.js 的 runnerLane，跟 runnerAt 同一個 key）
+  // 好幾個長方形的場景：用小蟲這一趟實際跑的那一條（runnerLane，跟 runnerAt 同一個 key）
   const lane = runnerLane(scene.walk, `${sceneId}:${Math.floor(now / content.eggs.runner.everyMs)}`);
   if (!lane) return runner;
   const [left, , width] = lane;

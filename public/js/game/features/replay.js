@@ -4,6 +4,7 @@
 /** @import { Ctx, DrawView, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from '../replay.js';
+import { replayLayers } from './replay-draw.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
 import { $, coarse, el } from '../../engine/dom.js';
@@ -161,7 +162,7 @@ function handleEvents(ctx, events) {
         break;
       case 'hit': {
         const obj = rp.state.objects.find((/** @type {SceneObject} */ o) => o.id === ev.id);
-        if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now; // 寶箱從這一刻開始播打開的動畫（render.js 的 lookOf）
+        if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now; // 寶箱從這一刻開始播打開的動畫（replay-draw.js 的 chestLook）
         if (obj && content.motion) burst(game.visual, content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 10, now);
         break;
       }
@@ -304,12 +305,16 @@ export default defineFeature({
     return rp ? { ...data, pos: [...rp.returnPos] } : data;
   },
 
-  /** 重播中畫影子：換成影子的外觀、半透明、不顯示暱稱。 @param {Ctx} ctx @param {DrawView} opts */
+  /** 重播中畫影子：換成影子的外觀、半透明、不顯示暱稱；掃描區、偵測器、寶箱這些重播專屬的畫法也在這裡交給 drawScene。 @param {Ctx} ctx @param {DrawView} opts */
   drawOptions(ctx, opts) {
     const rp = ctx.game.replay;
     if (!rp) return opts;
     const ghost = ctx.content.ghost;
-    return { ...opts, replay: rp.state, kind: ghost.kind, playerAlpha: ghost.alpha, name: '' };
+    const { state } = rp;
+    return {
+      ...opts, replay: state, layers: replayLayers, pinTop: state.hint, searchClicks: state.def?.clicks,
+      kind: ghost.kind, playerAlpha: ghost.alpha, name: '',
+    };
   },
 
   /** 上方的重播 HUD：目標、倒數與掃描縮圖。 @param {Ctx} ctx @param {CanvasRenderingContext2D} _g @param {DrawView} view */
