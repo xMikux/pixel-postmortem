@@ -3,6 +3,7 @@
 // 房間的順序與每間要收的證據卡寫在 content.flow；「解完」＝那間房間的證據卡都收齊了。
 
 /** @import { Content } from '../../../types/ctx' */
+import { clampToWalk, spawnPoint } from '../engine/world.js';
 /** 選角色畫面的 12 種角色（原版的 kinds）。 */
 export const KINDS = /** @type {const} */ ([
   'robot', 'bug', 'packet', 'ghost', 'cloud', 'key', 'lock', 'cookie', 'flame', 'bulb', 'shield', 'octopus',
@@ -68,6 +69,31 @@ export function roomUnlocked(content, cards, room) {
   const index = flowIndex(content, room);
   if (index <= 0) return Boolean(content.scenes?.[room]) || index === 0;
   return roomSolved(content, cards, content.flow[index - 1].room);
+}
+
+/**
+ * 這份存檔會從哪個場景開始：存檔的場景還在、也解開了就用它，不然從頭。
+ * @param {Content} content @param {{ scene: string | null, cards?: string[] }} save
+ */
+export function entryScene(content, save) {
+  const sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
+  return roomUnlocked(content, save.cards ?? [], sceneId) ? sceneId : content.start.scene;
+}
+
+/**
+ * 開始遊戲時站在哪：entryScene 的場景，位置用存檔的。存檔沒有位置（或場景換了）時，
+ * 開頭的場景用開頭的位置，其他場景用那一間的入口（entry），沒寫入口就站在可走範圍正中央。
+ * 不管哪一種都再夾回那一間的可走範圍：別的房間的座標（例如大廳的開頭位置）在小房間裡可能是走不到的地方。
+ * @param {Content} content @param {{ scene: string | null, pos: [number, number] | null, cards?: string[] }} save
+ * @returns {{ sceneId: string, pos: [number, number] }}
+ */
+export function entryPoint(content, save) {
+  const sceneId = entryScene(content, save);
+  const scene = content.scenes[sceneId];
+  const valid = save.scene === sceneId && Array.isArray(save.pos) && save.pos.length === 2 && save.pos.every(Number.isFinite);
+  const fallback = sceneId === content.start.scene ? content.start.at : scene.entry ?? spawnPoint(scene);
+  const pos = clampToWalk(valid ? /** @type {[number, number]} */ (save.pos) : fallback, scene);
+  return { sceneId, pos: [pos[0], pos[1]] };
 }
 
 /**

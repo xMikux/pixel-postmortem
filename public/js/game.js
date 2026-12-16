@@ -6,7 +6,7 @@ import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
 import { blockers } from './engine/world.js';
 import { cameraFor, drawScene, layoutFor } from './engine/render.js';
-import { doorOpen, playerKind, roomUnlocked } from './game/progress.js';
+import { doorOpen, entryPoint, entryScene, playerKind } from './game/progress.js';
 import { $, reduced, stylesheetsPending } from './engine/dom.js';
 import { createHud } from './ui/hud.js';
 import { createActions } from './game/actions.js';
@@ -311,12 +311,6 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     return ctx.setSave(next);
   }
 
-  /** 這份存檔會從哪個場景開始：存檔的場景還在、也解開了就用它，不然從頭。 @param {import('./game/save.js').SaveData} save */
-  function entryScene(save) {
-    const sceneId = save.scene && content.scenes[save.scene] ? save.scene : content.start.scene;
-    return roomUnlocked(content, save.cards ?? [], sceneId) ? sceneId : content.start.scene;
-  }
-
   /**
    * 進遊戲前等開場與第一個場景要用的圖、遊戲畫面的樣式表（其他房間的進場景時才載）。載不到的圖先不畫，不算失敗。
    * 存檔停在進去前才載程式與內容的場景（開發者的小房間）時也在這裡等；那一包沒載到就 reject（原因已經印過），
@@ -325,7 +319,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
    */
   async function ready(loadedSprites, save) {
     ctx.sprites = loadedSprites;
-    const sceneId = entryScene(save);
+    const sceneId = entryScene(content, save);
     const entered = await loadSceneAssets(content, loadedSprites, sceneId, { styles: ['game'], chunks });
     if (entered === false) throw new Error(`scene ${sceneId}: 程式或內容還沒載到`);
   }
@@ -350,8 +344,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       features.emit('onStart');
       game.inspected = new Set(save.inspected);
       game.cards = [...save.cards];
-      const sceneId = entryScene(save);
-      const pos = save.scene === sceneId && save.pos ? save.pos : content.start.at;
+      const { sceneId, pos } = entryPoint(content, save);
       setScene(sceneId, pos, 'start');
       ctx.held.clear();
       persist();
