@@ -116,7 +116,9 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   let frameId = null;
   let lastFrame = 0;
   let lastSavedAt = 0;
-  let positionDirty = false;
+  // positionDirty：走動過、位置還沒存。
+  // retryWrite：上一次寫入（任何一種：persist、setFeatureData、合併寫入）沒有寫進去，要照 POSITION_SAVE_MS 的間隔重寫。
+  let positionDirty = false, retryWrite = false;
   /** 正在合併寫入（mergeWrites）的層數。 */
   let merging = 0;
   /** 合併中有只改了記憶體、還沒寫進 storage 的資料。 */
@@ -246,7 +248,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       cards: [...game.cards],
     }));
     lastSavedAt = performance.now();
-    positionDirty = !saved && canRetry(); // 寫入失敗仍要重試，沿用位置存檔間隔。
+    positionDirty = false; // 位置跟著這一筆寫了；寫不進去由 setSave 標記重試
     return saved;
   }
 
@@ -264,10 +266,18 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     return ctx.getSave().ext?.[id];
   }
 
-  /** 寫整份存檔（記憶體與 storage）。合併中先放在記憶體的資料也跟著這一筆寫進去。 @param {import('./game/save.js').SaveData} save */
+  /**
+   * 寫整份存檔（記憶體與 storage）。合併中先放在記憶體的資料也跟著這一筆寫進去。
+   * 所有寫入都經過這裡，所以寫不進去的重試也在這裡標記：遊戲迴圈隔 POSITION_SAVE_MS 用 persist 重寫一次
+   * （記憶體裡已經是最新的，包含這一筆），使用者不再移動也會重寫。
+   * @param {import('./game/save.js').SaveData} save
+   */
   function setSave(save) {
     staged = false;
-    return store.set(save);
+    const saved = store.set(save);
+    retryWrite = !saved && canRetry();
+    if (!saved) lastSavedAt = performance.now();
+    return saved;
   }
 
   /**
@@ -282,7 +292,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       fn();
     } finally {
       merging -= 1;
-      if (!merging && staged) positionDirty = !setSave(ctx.getSave()) && canRetry();
+      if (!merging && staged) setSave(ctx.getSave());
     }
   }
 
@@ -448,7 +458,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     const paused = pausedMs;
     pausedMs = 0;
     update(now, dt, paused);
-    if (positionDirty && now - lastSavedAt > POSITION_SAVE_MS) persist();
+    if ((positionDirty || retryWrite) && now - lastSavedAt > POSITION_SAVE_MS) persist();
     const layout = ctx.layout;
     // 跟 ctx.view() 同一個鏡頭，只是不另外展開成一個 layout 的副本
     const cam = cameraFor(ctx.cameraTarget ?? game.player.pos, layout, ctx.world);
