@@ -2,7 +2,7 @@
 // 標題畫面：選語言、選角色、填暱稱、開始／繼續、設定、關於。
 // 「設定」打開跟遊戲中選單同一個設定面板（panels.js 的 openSettings：特效＋音量），標題上不另外放音量與特效。
 /** @import { Translate } from '../../../types/ctx' */
-import { $, el } from '../engine/dom.js';
+import { $, el, supersedePanels } from '../engine/dom.js';
 import { isLang, LANG_NAMES } from '../engine/i18n.js';
 import { buildInfo } from '../game/build-info.js';
 import { renderFeedbackLink } from '../game/feedback-link.js';
@@ -305,6 +305,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   }
   /** 進場出錯：entryGuard 已經把標題與按鈕還原，這裡印出原因、在標題上顯示載入失敗（可以再按一次）。 @param {boolean} fresh */
   function start(fresh) {
+    supersedePanels(); // 要進遊戲了：標題上還在等樣式表的面板（成就）不再打開
     enter(fresh).then(leaveTitle, (error) => {
       console.error(error);
       $('loading').textContent = i18n.t('ui.loadFailed');

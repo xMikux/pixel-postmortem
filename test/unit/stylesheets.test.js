@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from 'parse5';
 import {
-  ensureStylesheet, ensureStylesheets, STYLE_WAIT_MS, stylesheetsPending, whenStyled,
+  ensureStylesheet, ensureStylesheets, STYLE_WAIT_MS, stylesheetsPending, supersedePanels, whenStyled,
 } from '../../public/js/engine/dom.js';
 import { loadSceneAssets, loadSceneStyles } from '../../public/js/game/travel.js';
 import { content as gameContent } from '../helpers/content.js';
@@ -213,6 +213,35 @@ describe('ensureStylesheets／whenStyled：照入口頁標的時機載', () => {
     expect(show).toHaveBeenCalledTimes(2);
     whenStyled(['game'], show);
     expect(show).toHaveBeenCalledTimes(3); // 都到了：同步
+  });
+
+  it('面板請求亂序：等樣式表的舊請求，在較新的面板已經打開之後不再顯示（只認最新的那一個）', async () => {
+    const { doc, linkOf } = fakeDoc(marks);
+    vi.stubGlobal('document', doc);
+    const achievements = vi.fn();
+    const settings = vi.fn();
+    whenStyled(['game'], achievements); // 冷啟動點成就：遊戲的樣式表還沒到
+    whenStyled([], settings); // 改點設定：不用等，馬上打開
+    expect(settings).toHaveBeenCalledTimes(1);
+    linkOf('/css/hud.css').fire('load');
+    linkOf('/css/toast.css').fire('load');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(achievements).not.toHaveBeenCalled();
+  });
+
+  it('不經 whenStyled 打開的面板（sheet.js 的 open 呼叫 supersedePanels）、離開標題也讓舊請求作廢；最新的照樣顯示', async () => {
+    const { doc, linkOf } = fakeDoc(marks);
+    vi.stubGlobal('document', doc);
+    const stale = vi.fn();
+    const latest = vi.fn();
+    whenStyled(['game'], stale);
+    supersedePanels();
+    whenStyled(['game'], latest);
+    linkOf('/css/hud.css').fire('load');
+    linkOf('/css/toast.css').fire('load');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stale).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledTimes(1);
   });
 });
 

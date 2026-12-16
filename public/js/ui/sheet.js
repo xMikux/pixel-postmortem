@@ -2,7 +2,7 @@
 // 疊在遊戲上的面板：拿到證據卡、背包（證據分頁）、地圖、重播失敗、龍的專屬卡。
 // 只有一個面板元素（#sheet），每次打開時重新填內容。字都從 i18n 讀，網址從內容檔讀。
 /** @import { Content } from '../../../types/ctx' */
-import { $, el } from '../engine/dom.js';
+import { $, el, supersedePanels } from '../engine/dom.js';
 import { cardElement, dragonPage, eggElement, evidencePage, mapRoomButton } from './sheet-views.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
@@ -124,6 +124,7 @@ export function createSheet(i18n, content) {
 
   /** @param {string} name @param {string} heading */
   function open(name, heading) {
+    supersedePanels(); // 還在等樣式表的舊面板請求不會再蓋過這一個
     if (!kind) returnFocus = focusToReturn(/** @type {HTMLElement | null} */ (document.activeElement));
     kind = name;
     openingTouchUntil = -Infinity;

@@ -168,16 +168,26 @@ export function ensureStylesheets(when, doc) {
   return waiting.length ? Promise.all(waiting).then(() => undefined) : null;
 }
 
+/** 面板請求的序號：每一次請求（whenStyled）、打開面板、離開標題都加一，等樣式表的舊請求回來時對不上就不顯示。 */
+let panelRequest = 0;
+
+/** 有更新的面板意圖（打開了別的面板、離開標題）：還在等樣式表的面板請求都作廢。 */
+export function supersedePanels() {
+  panelRequest += 1;
+}
+
 /**
  * 樣式表到了才顯示：入口頁標了這些時機的樣式表都載好了就馬上（同步）呼叫 show，還沒就等載完再呼叫。
  * 給「在別的畫面也開得了」的面板用（例如標題畫面上的成就）；跟著場景走的面板由換場景那邊先等好（game/travel.js）。
+ * 等的時候有更新的面板請求（另一個 whenStyled、打開了別的面板、離開標題，見 supersedePanels），這一次就不顯示：只認最新的那一個。
  * 沒有 document（測試）就直接呼叫。
  * @param {readonly string[]} when @param {() => void} show
  */
 export function whenStyled(when, show) {
+  const request = ++panelRequest;
   const doc = globalThis.document;
   const waiting = typeof doc?.querySelectorAll === 'function' ? ensureStylesheets(when, doc) : null;
-  if (waiting) void waiting.then(show);
+  if (waiting) void waiting.then(() => { if (request === panelRequest) show(); });
   else show();
 }
 
