@@ -49,6 +49,8 @@ export interface ReplayState {
   phase: 'read' | 'connect' | null;
   phaseAt: number;
   lastTick: number;
+  /** download：上一次更新時影子在下載區裡嗎 */
+  inZone?: boolean;
   /** lottery */
   winAt?: number;
   aliveAt?: number[];

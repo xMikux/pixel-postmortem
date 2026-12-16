@@ -11,6 +11,7 @@ import { DRAGON_KIND } from '../../public/js/game/progress.js';
 const fake = vi.hoisted(() => ({
   /** 每一幀依序拿一個：true＝這一幀 drawScene 丟錯 @type {boolean[]} */ drawFails: [],
   /** update 收到的 dt @type {number[]} */ dts: [],
+  /** update 收到的 paused（背景的毫秒） @type {number[]} */ paused: [],
 }));
 
 vi.mock('../../public/js/engine/dom.js', async (importOriginal) => ({
@@ -45,7 +46,10 @@ vi.mock('../../public/js/game/travel.js', () => ({
 }));
 vi.mock('../../public/js/engine/input.js', () => ({ bindInput: () => () => null }));
 vi.mock('../../public/js/game/frame.js', () => ({
-  createUpdate: () => (/** @type {number} */ _now, /** @type {number} */ dt) => { fake.dts.push(dt); },
+  createUpdate: () => (/** @type {number} */ _now, /** @type {number} */ dt, /** @type {number} */ paused = 0) => {
+    fake.dts.push(dt);
+    fake.paused.push(paused);
+  },
 }));
 
 const { createGame, createPlayerLabel } = await import('../../public/js/game.js');
@@ -66,6 +70,7 @@ beforeEach(() => {
   clock = 1000;
   fake.drawFails = [];
   fake.dts = [];
+  fake.paused = [];
   doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   vi.stubGlobal('document', doc);
   vi.stubGlobal('requestAnimationFrame', (/** @type {(now: number) => void} */ fn) => {
@@ -138,6 +143,18 @@ describe('分頁在背景時停掉迴圈', () => {
     expect(fake.dts).toHaveLength(2);
     expect(fake.dts[1]).toBeCloseTo(0.01, 10);
     expect(mostPending).toBe(1);
+  });
+
+  it('在背景的時間交給下一幀的 tick（paused），只交一次', () => {
+    const { step } = setup();
+    step(1016);
+    clock = 1020;
+    setHidden(true);
+    clock = 61_000;
+    setHidden(false);
+    step(61_010);
+    step(61_026);
+    expect(fake.paused).toEqual([0, 59_980, 0]);
   });
 
   it('第一幀的 dt 只扣掉背景的時間：切背景前的那一小段照樣算；同一刻切背景又切回來跟沒切一樣', () => {

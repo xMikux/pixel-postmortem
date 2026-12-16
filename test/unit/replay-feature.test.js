@@ -240,3 +240,20 @@ describe('重播 HUD', () => {
     expect($('hud-time').classList.contains('is-low')).toBe(false);
   });
 });
+
+describe('分頁在背景的時間不算進重播', () => {
+  it('platformdb：開始後在背景 61 秒、回來時人在下載區，不會一次下載完或逾時', () => {
+    const { ctx, start } = setup('platformdb');
+    const { state } = start();
+    const [x, y, w, h] = state.def.zone;
+    ctx.game.player.pos = [x + w / 2, y + h / 2];
+    ctx.world = { ...ctx.world, speed: 112 };
+    const base = state.lastTick;
+    replay.tick(ctx, { now: base + 16, dt: 0.016, frozen: false });
+    replay.tick(ctx, { now: base + 61_016, dt: 0.01, frozen: false, paused: 60_990 });
+    expect(state.status).toBe('playing');
+    expect(state.progress).toBeLessThan(0.01);
+    expect(state.deadline).toBe(base + 60_990 + state.def.timeLimit * 1000);
+  });
+});
+

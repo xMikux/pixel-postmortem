@@ -357,6 +357,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     if (!ctx.running) {
       ctx.running = true;
       lastFrame = performance.now();
+      pausedMs = 0;
       scheduleFrame();
     }
     if (!sheet.isOpen) canvas.focus({ preventScroll: true });
@@ -389,10 +390,13 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
 
   /** 這一次切到背景的時間。 */
   let hiddenAt = 0;
+  /** 還沒交給 tick 的背景時間（毫秒）：下一幀交給功能模組（重播的倒數要扣掉它）。 */
+  let pausedMs = 0;
 
   /**
    * 分頁切到背景就停掉迴圈，回到前景再排。回來時把 lastFrame 往後挪，第一幀的 dt 只扣掉在背景的那段時間
    * （切背景前那一幀之後、切背景之前的時間照樣算），所以背景時間不算進速通計時（以前靠 dt 夾在 0.05 秒）。
+   * 在背景的時間也記下來，下一幀當成 tick 的 paused 交給功能模組（重播用絕對時間算倒數，要自己扣掉）。
    * 背景時的存檔照舊由 engine/input.js 的 visibilitychange／pagehide 負責。
    */
   function onVisibility() {
@@ -402,7 +406,9 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       frameId = null;
     } else if (ctx.running && frameId === null) {
       // 在背景時才開始的話（lastFrame 比 hiddenAt 晚），前面沒有要接著算的時間
-      lastFrame = performance.now() - Math.max(0, hiddenAt - lastFrame);
+      const now = performance.now();
+      pausedMs += Math.max(0, now - Math.max(hiddenAt, lastFrame));
+      lastFrame = now - Math.max(0, hiddenAt - lastFrame);
       scheduleFrame();
     }
   }
@@ -439,7 +445,9 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   function drawFrame(g, now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
-    update(now, dt);
+    const paused = pausedMs;
+    pausedMs = 0;
+    update(now, dt, paused);
     if (positionDirty && now - lastSavedAt > POSITION_SAVE_MS) persist();
     const layout = ctx.layout;
     // 跟 ctx.view() 同一個鏡頭，只是不另外展開成一個 layout 的副本

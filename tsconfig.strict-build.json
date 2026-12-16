@@ -27,7 +27,7 @@
     "test/unit/stylesheets.test.js",
     "test/unit/float-colors.test.js", "test/unit/title-enter-error.test.js", "test/unit/travel-guard.test.js",
     "test/helpers/boot-content.js", "test/helpers/first-load.js", "test/unit/js-chunks.test.js", "test/unit/lazy-content.test.js", "test/unit/lazy-features.test.js",
-    "test/unit/scene-chunks.test.js", "test/unit/scene-chunks-deadline.test.js", "test/unit/game-lazy.test.js", "test/unit/analytics-lazy.test.js",
+    "test/unit/scene-chunks.test.js", "test/unit/scene-chunks-deadline.test.js", "test/unit/replay-deadline.test.js", "test/unit/game-lazy.test.js", "test/unit/analytics-lazy.test.js",
     "test/helpers/csp.js", "test/unit/security-headers.test.js",
     "test/unit/walk-trajectory.test.js", "test/unit/devroom-orb.test.js", "test/unit/title-listeners.test.js", "test/e2e/routes/24-late-font.js", "test/e2e/routes/25-intro-failure.js", "test/e2e/routes/26-font-other.js"
   ]

@@ -481,6 +481,20 @@ function tickScans(state, now, pos, t0, events, speed) {
 }
 
 /**
+ * 下載：在下載區裡的時間累計成進度。回傳下載完了沒。download 玩法的 def 都有 zone 與 seconds。
+ * 跨過期限的那一段（crossing）要上一次與這一次都在區內才算：中間沒有更新，只有兩頭都在才知道真的待在裡面。
+ * @param {ReplayState} state @param {Vec} pos @param {number} dt 毫秒，已經只算到期限為止 @param {boolean} crossing
+ */
+function tickDownload(state, pos, dt, crossing) {
+  const inside = inRectInclusive(pos, /** @type {Rect} */ (state.def.zone));
+  const wasInside = state.inZone ?? false;
+  state.inZone = inside;
+  if (!inside || (crossing && !wasInside)) return false;
+  state.progress = Math.min(1, state.progress + dt / (/** @type {number} */ (state.def.seconds) * 1000));
+  return state.progress >= 1;
+}
+
+/**
  * 每一幀：時間限制、掃描、下載。
  * @param {ReplayState} state @param {number} now @param {Vec} pos 影子的位置
  * @param {{ speed?: number }} [opts]
@@ -491,15 +505,13 @@ export function replayTick(state, now, pos, opts = {}) {
   const events = [];
   if (state.status !== 'playing') return events;
   const speed = opts.speed ?? 112;
-  const dt = Math.max(0, now - state.lastTick);
+  const crossing = state.deadline !== null && now > state.deadline && state.lastTick < state.deadline;
+  // 跨過期限的那一段只算到期限為止
+  const dt = Math.max(0, Math.min(now, state.deadline ?? now) - state.lastTick);
   state.lastTick = now;
   if (state.kind === 'scan') tickScans(state, now, pos, state.startedAt, events, speed);
   if (state.kind === 'octo' && state.phase === 'connect') tickScans(state, now, pos, state.phaseAt, events, speed);
-  // download 玩法的 def 都有 zone 與 seconds
-  if (state.kind === 'download' && inRectInclusive(pos, /** @type {Rect} */ (state.def.zone))) {
-    state.progress = Math.min(1, state.progress + dt / (/** @type {number} */ (state.def.seconds) * 1000));
-    if (state.progress >= 1) return win(state, events);
-  }
+  if (state.kind === 'download' && tickDownload(state, pos, dt, crossing)) return win(state, events);
   if (state.kind === 'hp' && !state.hint && state.def.hintAfterMs && now - state.startedAt >= state.def.hintAfterMs) {
     giveHint(state, events);
   }

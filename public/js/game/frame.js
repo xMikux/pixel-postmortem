@@ -73,12 +73,13 @@ function createFocusUpdater(ctx) {
  * @param {{ ctx: Ctx, sheet: { isOpen: boolean },
  *   sampleJoystick: (frozen: boolean) => import('../engine/geom.js').Vec | null,
  *   markPositionDirty: () => void }} deps
- * @returns {(now: number, dt: number) => void} update(now, dt)：dt 單位是秒
+ * @returns {(now: number, dt: number, paused?: number) => void} update(now, dt, paused)：dt 單位是秒；
+ *   paused 是上一幀之後分頁在背景的毫秒（原樣交給 tick 掛鉤）
  */
 export function createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty }) {
   const { game, world, features } = ctx;
   const updateFocus = createFocusUpdater(ctx);
-  return function update(now, dt) {
+  return function update(now, dt, paused = 0) {
     const player = game.player;
     // 步長與起點要在 freezes 掛鉤之前取好：掛鉤可能改速度或把玩家放到別處，這一幀仍照原本的算
     const step = world.speed * dt;
@@ -95,7 +96,7 @@ export function createUpdate({ ctx, sheet, sampleJoystick, markPositionDirty }) 
       if (moved.reached && withinReach(player.pos, moved.reached, world.reach)) ctx.interact(moved.reached, fromCanvasTouch);
       if (player.moving && !ctx.replaying()) markPositionDirty();
     }
-    features.emit('tick', { now, dt, frozen, distance });
+    features.emit('tick', { now, dt, frozen, distance, paused });
     updateFocus(player.pos);
   };
 }

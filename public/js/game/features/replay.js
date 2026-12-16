@@ -227,6 +227,18 @@ function onLost(ctx, reason) {
   });
 }
 
+/**
+ * 重播的時鐘整個往後推 ms 毫秒（暫停、分頁在背景的時間不算進重播）。
+ * @param {ReplayState} state @param {number} ms
+ */
+function shiftClocks(state, ms) {
+  state.lastTick += ms;
+  if (state.deadline !== null) state.deadline += ms;
+  state.startedAt += ms;
+  state.phaseAt += ms;
+  for (const scan of state.scans) scan.fireAt += ms;
+}
+
 export default defineFeature({
   id: 'replay',
 
@@ -281,20 +293,19 @@ export default defineFeature({
     return Boolean(rp && rp.state.status !== 'playing');
   },
 
-  /** 掃描、下載、時間限制；對話、面板開著的時候暫停（把時間往後推，不讓倒數偷跑）。 @param {Ctx} ctx @param {{ now: number, frozen: boolean }} info */
-  tick(ctx, { now, frozen }) {
+  /**
+   * 掃描、下載、時間限制。對話、面板開著的時候暫停，分頁在背景的時間（paused）也不算：都是把時間往後推，不讓倒數偷跑。
+   * @param {Ctx} ctx @param {{ now: number, frozen: boolean, paused?: number }} info
+   */
+  tick(ctx, { now, frozen, paused = 0 }) {
     const rp = ctx.game.replay;
     if (!rp || rp.state.status !== 'playing') return;
+    if (paused > 0) shiftClocks(rp.state, paused);
     if (!frozen) {
       handleEvents(ctx, replayTick(rp.state, now, ctx.game.player.pos, { speed: ctx.world.speed }));
       return;
     }
-    const pause = now - rp.state.lastTick;
-    rp.state.lastTick = now;
-    if (rp.state.deadline !== null) rp.state.deadline += pause;
-    rp.state.startedAt += pause;
-    rp.state.phaseAt += pause;
-    for (const scan of rp.state.scans) scan.fireAt += pause;
+    shiftClocks(rp.state, now - rp.state.lastTick);
   },
 
   /** @param {Ctx} ctx @param {SceneObject[]} list */

@@ -36,6 +36,8 @@ export interface TickInfo {
   distance?: number;
   /** 這一幀玩家不能動（對話、面板、過場、`freezes`） */
   frozen: boolean;
+  /** 毫秒：上一幀之後分頁在背景的時間（迴圈停著，`now` 卻往前跳了這麼多）。沒有就是 0。 */
+  paused?: number;
 }
 
 /** `intro` 的資訊。 */
