@@ -324,10 +324,14 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     if (entered === false) throw new Error(`scene ${sceneId}: 程式或內容還沒載到`);
   }
 
-  /** 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。 @param {{ fresh: boolean, sprites: Sprites | null }} info */
+  /**
+   * 標題畫面按下開始之後、進場景之前：有「開場動畫」模組就交給它。
+   * save：要開始的那一份（從頭開始時是還沒寫進 store 的新局）；沒給就用目前的存檔。
+   * @param {{ fresh: boolean, sprites: Sprites | null, save?: import('./game/save.js').SaveData }} info
+   */
   async function intro(info) {
     ctx.sprites = info.sprites;
-    await features.takeover('intro', { fresh: info.fresh, save: ctx.getSave() });
+    await features.takeover('intro', { fresh: info.fresh, save: info.save ?? ctx.getSave() });
   }
 
   /** @param {Sprites | null} loadedSprites 圖載不到時是 null（畫面照樣跑） @param {import('./game/save.js').SaveData} save */

@@ -188,34 +188,40 @@ async function boot() {
     lazy: { features: lazyFeatures, loadContent: loadSceneContent },
   });
 
-  /** @param {boolean} fresh 從頭開始 */
+  /**
+   * 從頭開始時，新局先只放在這裡：開場與第一個場景都準備好、真的開始遊戲時才換進 store（由 game.start 的存檔寫進 storage）。
+   * 準備到一半失敗或關頁，storage 與記憶體裡都還是舊進度，再按「繼續」也還在。
+   * @param {boolean} fresh 從頭開始
+   */
   async function enterGame(fresh) {
-    if (fresh) {
-      const save = store.get();
-      if (save.scene) game.ctx.track?.('game_reset');
-      store.set({
-        ...emptySave(i18n.lang, { kind: save.kind, name: save.name }),
-        ext: devicePreferences(save, game.ctx.features.list),
-        scene: content.start.scene,
-        pos: /** @type {[number, number]} */ ([...content.start.at]),
-      });
-    }
+    const previous = store.get();
+    const entry = fresh ? {
+      ...emptySave(i18n.lang, { kind: previous.kind, name: previous.name }),
+      ext: devicePreferences(previous, game.ctx.features.list),
+      scene: content.start.scene,
+      pos: /** @type {[number, number]} */ ([...content.start.at]),
+    } : previous;
+    if (fresh && previous.scene) game.ctx.track?.('game_reset');
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
     $('loading').textContent = i18n.t('ui.loading');
     // 開場與第一個場景的圖這時才載（標題畫面只載了選角色用的）。畫布上的字要用俐方體量：跟圖一起等，
     // 字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）。
     // 存檔停在開發者的小房間時，它的程式與內容也在這裡等；沒載到會丟錯，標題畫面顯示載入失敗，再按一次重新載
     const sprites = await spritesPromise;
-    await Promise.all([game.ready(sprites, store.get()), waitPixelFont()]);
+    await Promise.all([game.ready(sprites, entry), waitPixelFont()]);
     $('loading').textContent = '';
     $('title').hidden = true;
     const app = $('app');
     app.inert = true;
     app.hidden = false;
     try {
-      await game.intro({ fresh, sprites }); // 開場交還控制權時解除背景鎖
+      await game.intro({ fresh, sprites, save: entry }); // 開場交還控制權時解除背景鎖
     } finally {
       app.inert = false;
+    }
+    if (fresh) {
+      // 換進記憶體；同一個同步流程裡 game.start 的存檔會把它寫進 storage（跟各模組開始時的資料合成一筆）
+      store.stage(entry);
     }
     game.start(sprites, store.get());
   }
