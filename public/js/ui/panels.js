@@ -102,7 +102,7 @@ export function createPanels(ctx, changeLanguage) {
   function renderSaveNotice(key) {
     saveNote.textContent = t(key || 'ui.menuSaved');
     const warning = $('save-warning');
-    warning.hidden = key !== 'save.tabOnly' && key !== 'save.otherTab';
+    warning.hidden = !['save.tabOnly', 'save.otherTab', 'save.readFailed'].includes(key);
     warning.textContent = warning.hidden ? '' : saveNote.textContent;
   }
 

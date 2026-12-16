@@ -39,7 +39,7 @@ describe('兩個分頁', () => {
     expect(now.cards).toEqual(['ev-nextchat', 'ev-adminkey']);
     expect(now.inspected).toEqual(['lobby/desk', 'lobby/door']);
     expect(now.name).toBe('小明');
-    expect(b.store.stale).toBe(true);
+    expect(b.store.stale).toBe('tab');
     expect(b.changes()).toBe(1);
   });
 

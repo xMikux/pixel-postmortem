@@ -19,7 +19,7 @@
     "test/e2e/routes/19-dialog-exit.js",
     "test/e2e/routes/20-save-failure.js",
     "test/e2e/routes/23-save-budget.js",
-    "test/unit/save-writes.test.js", "test/unit/save-tabs.test.js", "test/unit/entry-point.test.js", "test/e2e/routes/31-save-tabs.js",
+    "test/unit/save-writes.test.js", "test/unit/save-tabs.test.js", "test/unit/entry-point.test.js", "test/unit/save-boot-read.test.js", "test/e2e/routes/31-save-tabs.js",
     "test/e2e/routes/21-entry-focus.js",
     "test/e2e/routes/22-scan-hud.js",
     "test/unit/a11y-focus.test.js", "test/unit/source-link.test.js", "test/content/en-wording.test.js", "test/unit/travelmap-draw.test.js",

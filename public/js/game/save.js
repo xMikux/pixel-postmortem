@@ -181,6 +181,7 @@ function versionedSave(data) {
 /** 存檔讀寫出錯時的主控台訊息（每種一則）。 */
 const SAVE_WARNINGS = {
   write: '存檔寫不進去（儲存空間可能滿了），進度只留在這個分頁',
+  read: '存檔讀不到，先從空白開始；重新讀到原本的存檔之前不會寫入，讀到之後也不會蓋掉原本的進度',
   parse: '存檔讀不懂，從頭開始（storage 裡的資料先不動，下一次存檔才蓋掉）',
   keep: '本機備份（成就、計數石）寫不進去',
 };
@@ -190,7 +191,7 @@ const warned = new Set();
 /**
  * 存檔讀寫出錯時在主控台警告，附上原本的錯誤；同一種整場只印一次（存不下時每 1.5 秒重試一次，不洗版）。
  * 回傳值照舊由呼叫端決定（寫入失敗回傳 false、讀不懂當作沒有存檔），這裡只負責記錄。
- * 種類：'write' 主存檔寫不進去（多半是容量滿）、'parse' 主存檔讀不懂或轉換失敗、'keep' 本機備份寫不進去。
+ * 種類：'write' 主存檔寫不進去（多半是容量滿）、'read' 開機時讀不到主存檔（getItem 丟錯）、'parse' 主存檔讀不懂或轉換失敗、'keep' 本機備份寫不進去。
  * @param {keyof typeof SAVE_WARNINGS} kind @param {unknown} error
  */
 export function warnSaveOnce(kind, error) {
@@ -324,19 +325,29 @@ export function readSave(storage, content, fallbackLang) {
 }
 
 /** 開機先讀存檔裡的語言以選內容檔。內容到齊後，用同一份存檔做版本轉換和欄位檢查。
+ * status 分開三種「沒有進度可以讀」的情況，處理方式不一樣：
+ * - 'none'：沒有存檔（或沒有 storage）。從頭開始，照常寫。
+ * - 'failed'：getItem 丟錯，不知道裡面有沒有存檔。從空白開始，但 raw 是 undefined：
+ *   createSaveStore 在重新讀到並解碼原檔之前不寫，讀到之後也保留原本的進度（見它的 synced）。
+ * - 'corrupt'：讀得到但讀不懂（JSON 壞掉、不是存檔、版本號壞掉）。從頭開始，下一次存檔蓋掉。
+ * 其他是 'ok'（包含比這個程式新的版本，由 decode 的 newer 處理）。
  * @param {Storage | null | undefined} storage
  */
 export function readSaveSnapshot(storage) {
-  /** @type {unknown} */ let data;
   /** @type {string | null | undefined} 讀到的字串；讀不到（getItem 丟錯）是 undefined */
   let raw;
   try {
     raw = storage ? storage.getItem(SAVE_KEY) : null;
-  } catch { /* 儲存空間讀不到 */ }
-  data = parseSaveData(raw);
+  } catch (error) {
+    warnSaveOnce('read', error);
+  }
+  const data = parseSaveData(raw);
+  /** @type {'none' | 'failed' | 'corrupt' | 'ok'} */
+  const status = raw === undefined ? 'failed' : raw === null || raw === '' ? 'none' : versionedSave(data) ? 'ok' : 'corrupt';
   return {
     /** 開機時 storage 裡的字串（createSaveStore 的 synced 用來分辨之後是不是別人寫的）。讀不到是 undefined。 */
     raw,
+    status,
     lang: versionedSave(data) && data.v <= SAVE_VERSION && isLang(data.lang) ? data.lang : undefined,
     /** @param {Parameters<typeof decodeSave>[1]} content @param {string} [fallbackLang] */
     decode(content, fallbackLang = DEFAULT_LANG) {
@@ -557,7 +568,10 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
   let save = initial;
   let locked = readOnly;
   let writeFailed = false;
-  /** 別的分頁改了進度：這一頁的進度不再寫進 storage。 */
+  /**
+   * 這一頁的進度不再寫進 storage：'tab' 別的分頁改了進度；'read' 開機時讀不到存檔，後來讀到的原檔有進度。
+   * @type {false | 'tab' | 'read'}
+   */
   let stale = false;
   /**
    * 上一次跟 storage 對齊時的字串與存檔。自己寫進去之後 save 先空著，要比較時才解碼那一串
@@ -599,7 +613,7 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
     /** 唯讀（storage 裡是比這個程式新的版本）。 */
     get readOnly() { return locked; },
     get writeFailed() { return writeFailed; },
-    /** 別的分頁更新了進度（或開機時讀不到的存檔後來讀到了）：這一頁只寫設定，要重新整理才會接著存進度。 */
+    /** 別的分頁更新了進度（'tab'），或開機時讀不到的存檔後來讀到了（'read'）：這一頁只寫設定，要重新整理才會接著存進度。 */
     get stale() { return stale; },
     /** 有沒有 storage 可以寫。沒有的話（無痕、被擋掉）每一次 set 都是 false，重試也沒有用。 */
     get hasStorage() { return Boolean(storage); },
@@ -677,7 +691,7 @@ export function createSaveStore(storage, initial, { readOnly = false, onReadOnly
       merged.set(key, mine.get(key) !== before.get(key) ? mine.get(key) : theirs.get(key));
     }
     if (!stale && progressOf(other, features) !== progressOf(synchronized, features)) {
-      stale = true;
+      stale = synced.raw === undefined ? 'read' : 'tab';
       onWriteChange?.();
     }
     save = withSettings(save, merged);
