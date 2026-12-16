@@ -47,7 +47,7 @@ function bookCtx(data = content) {
   const panels = /** @type {any[]} */ ([]);
   const ctx = baseCtx({ save: { inspected, cards: [], ext: {} }, sceneId: 'lobby', content: data });
   Object.assign(ctx, {
-    t: createI18n(dicts, 'zh-TW').t, running: true, busy: false, held: new Set(), dialog: { open: false },
+    t: createI18n(dicts, 'zh-TW').t, running: true, held: new Set(), dialog: { open: false },
     sheet: { isOpen: false, showPanel: (/** @type {any} */ opts) => panels.push(opts), close: vi.fn() },
     sprites: { imageUrl: (/** @type {string} */ s) => `/sprites/${s}.png` },
     persist: vi.fn(() => true), track: vi.fn(),

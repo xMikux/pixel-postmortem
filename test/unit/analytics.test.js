@@ -99,7 +99,7 @@ function setup(url = HOST, { webdriver = false, pixelPerfect = false, save = emp
       if (hook === 'onCards') analytics.onCards?.(ctx, data);
     } },
     replaying: () => Boolean(ctx.game.replay),
-    say: vi.fn(), clearFloats: vi.fn(), addFloat: vi.fn(), refreshObjects: vi.fn(),
+    say: vi.fn(), clearFloats: vi.fn(), addFloat: vi.fn(), refreshObjects: vi.fn(), acquireBusy: () => () => {},
   }));
   ctx.markInspected = createActions(ctx).markInspected;
   analytics.init?.(ctx);

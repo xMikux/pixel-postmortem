@@ -17,7 +17,6 @@ function setup(room = 'services') {
   const ctx = baseCtx({ sceneId: room });
   Object.assign(ctx.game, { replay: null, player: { pos: [300, 260] }, visual: { particles: [] } });
   Object.assign(ctx, {
-    busy: false,
     markInspected: vi.fn(), clearFloats: vi.fn(), addFloat: vi.fn(),
     placePlayer: vi.fn(), refreshObjects: vi.fn(), notifyScene: vi.fn(), showBanner: vi.fn(),
     showToast: vi.fn(), reduced: () => false,

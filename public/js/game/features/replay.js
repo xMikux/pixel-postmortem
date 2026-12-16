@@ -133,10 +133,8 @@ function hideHud() {
 function endReplay(ctx, placeBack = true) {
   const rp = ctx.game.replay;
   if (!rp) return;
-  if (rp.winTimer !== undefined) {
-    clearTimeout(rp.winTimer);
-    ctx.busy = false;
-  }
+  if (rp.winTimer !== undefined) clearTimeout(rp.winTimer);
+  rp.releaseBusy?.();
   ctx.game.replay = null;
   clearToastQueue();
   ctx.clearFloats();
@@ -197,7 +195,7 @@ function onWon(ctx) {
   const def = replay.state.def;
   replay.wonAt = performance.now();
   // 等結尾對話接手前，暫停離開按鈕和上方的選單、地圖等操作。
-  ctx.busy = true;
+  replay.releaseBusy ??= ctx.acquireBusy('replay-won');
   (hud ??= hudElements()).quit.disabled = true;
   ctx.track?.('replay_won', { room });
   replay.winTimer = setTimeout(() => {

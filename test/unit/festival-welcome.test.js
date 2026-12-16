@@ -23,7 +23,6 @@ describe('點燈完成時廣場說一次歡迎的話', () => {
   function travelCtx(opts) {
     if (!globalThis.addEventListener) vi.stubGlobal('addEventListener', () => {});
     const ctx = /** @type {any} */ (fakeCtx(opts));
-    ctx.busy = false;
     ctx.order = /** @type {string[]} */ ([]);
     ctx.say = (lines, speaker) => { ctx.said.push({ lines, speaker }); ctx.order.push('say'); };
     ctx.showToast = (text) => { ctx.toasts.push(text); ctx.order.push('toast'); };

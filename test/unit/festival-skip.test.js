@@ -15,7 +15,6 @@ describe('點燈的跳過：開頭只吃掉、之後快轉、快轉中再按立�
     vi.stubGlobal('addEventListener', keys.addEventListener.bind(keys));
     const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
     const ctx = fakeCtx({ inspected: [FINALE_FLAG], reduced });
-    ctx.busy = false;
     festival.onStart(ctx);
     arriveFromShrine(ctx);
     festival.tick(ctx, { now: 0, frozen: false });

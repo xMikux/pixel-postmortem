@@ -199,7 +199,6 @@ describe('謝幕後還沒讀信不能離開神域', () => {
   /** 用真的掛載點與換場景：只裝 letter 和一個立刻換過去的過場。 */
   function travelCtx(opts) {
     const ctx = /** @type {any} */ (fakeCtx(opts));
-    ctx.busy = false;
     ctx.features = createRegistry([letter, { id: 'walk', transition: async (c, info) => { info.swap(); } }]);
     ctx.setScene = vi.fn((id) => { ctx.game.sceneId = id; ctx.game.scene = content.scenes[id]; });
     ctx.persist = vi.fn();

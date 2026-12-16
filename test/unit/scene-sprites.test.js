@@ -8,6 +8,7 @@ import {
   SPRITE_WAIT_MS, spritePlan,
 } from '../../public/js/game/travel.js';
 import { content, readJson } from '../helpers/content.js';
+import { installBusyLock } from '../../public/js/game/busy.js';
 
 /** @typedef {import('../../types/ctx').Sprites} Sprites */
 
@@ -148,7 +149,7 @@ describe('travel：圖到齊才開始過場', () => {
   /** @param {Sprites} sprites @param {string[]} log */
   function travelCtx(sprites, log) {
     const ctx = /** @type {any} */ ({
-      busy: false, running: true, content, sprites,
+      running: true, content, sprites,
       game: { sceneId: 'lobby', scene: content.scenes.lobby, inspected: new Set(), player: { pos: [0, 0] } },
       dialog: { open: true, show: () => {} },
       t: (/** @type {string} */ key) => key,
@@ -158,6 +159,7 @@ describe('travel：圖到齊才開始過場', () => {
       persist: () => {},
       reduced: () => true,
     });
+    installBusyLock(ctx);
     ctx.features.setContext(ctx);
     Object.assign(ctx, createTravel(ctx));
     return ctx;
@@ -284,7 +286,7 @@ describe('程式與內容進去前才載的場景（game/scene-chunks.js）：�
   /** @param {Sprites} sprites @param {string[]} log @param {ReturnType<typeof fakeChunks>['chunks']} chunks */
   function travelCtx(sprites, log, chunks) {
     const ctx = /** @type {any} */ ({
-      busy: false, running: true, content, sprites, chunks, visible: [],
+      running: true, content, sprites, chunks, visible: [],
       game: { sceneId: 'plaza', scene: content.scenes.plaza, inspected: new Set(), player: { pos: [0, 0] } },
       dialog: { open: true, show: () => {} },
       t: (/** @type {string} */ key) => key,
@@ -294,6 +296,7 @@ describe('程式與內容進去前才載的場景（game/scene-chunks.js）：�
       persist: () => {},
       reduced: () => true,
     });
+    installBusyLock(ctx);
     ctx.features.setContext(ctx);
     Object.assign(ctx, createTravel(ctx));
     return ctx;

@@ -75,6 +75,8 @@ export interface ReplayRun {
   wonAt?: number;
   /** 等待過關對話的計時器 */
   winTimer?: ReturnType<typeof setTimeout>;
+  /** 過關後等結尾對話接手的這段拿著的 busy 鎖 */
+  releaseBusy?: () => void;
 }
 
 /** 玩家。 */
@@ -132,8 +134,10 @@ export interface CtxCore {
   sprites: Sprites | null;
   /** 遊戲迴圈在跑 */
   running: boolean;
-  /** 換場景的過場中 */
-  busy: boolean;
+  /** 有人拿著鎖：換場景的過場、重播過關的結算、點燈。不能走、不能調查、不能開面板 */
+  readonly busy: boolean;
+  /** 拿一把 busy 鎖，回傳放開它的函式（重複放開只算一次）。全部放開 `busy` 才回到 false */
+  acquireBusy(reason: string): () => void;
   /** 按著的方向鍵（`KeyboardEvent.code`） */
   held: Set<string>;
   /** 面對（選到）的物件 */

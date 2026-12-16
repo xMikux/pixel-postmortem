@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRegistry, HOOKS, validateFeatures } from '../../public/js/game/registry.js';
 import features from '../../public/js/game/features/index.js';
 import { createTravel } from '../../public/js/game/travel.js';
+import { installBusyLock } from '../../public/js/game/busy.js';
 
 /** 一個會把每次呼叫記到 log 的模組。 */
 function recorder(id, log, extra = {}) {
@@ -154,7 +155,6 @@ describe('換場景的掛鉤（transition、onLeaveScene、onEnterScene）', () 
   /** 不碰 DOM 的假 ctx：記下每一步。 */
   function fakeCtx(list, log) {
     const ctx = {
-      busy: false,
       game: { sceneId: 'lobby', scene: { name: 'scene.lobby.name' }, inspected: new Set() },
       dialog: { open: false, show: () => log.push('dialog') },
       t: (key) => key,
@@ -167,6 +167,7 @@ describe('換場景的掛鉤（transition、onLeaveScene、onEnterScene）', () 
       persist: () => log.push('persist'),
       reduced: () => true,
     };
+    installBusyLock(ctx);
     ctx.features.setContext(ctx);
     Object.assign(ctx, createTravel(ctx));
     return ctx;

@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ARRIVAL_GUARD_MS, arrivalGuarded, createTravel } from '../../public/js/game/travel.js';
 import { createRegistry } from '../../public/js/game/registry.js';
+import { installBusyLock } from '../../public/js/game/busy.js';
 
 describe('arrivalGuarded（純函式）', () => {
   const arrival = { at: 1000, pos: /** @type {[number, number]} */ ([320, 181]) };
@@ -28,12 +29,13 @@ describe('travel 之後的 ctx.arrivalGuarded', () => {
       const game = { sceneId: 'sanctum', scene: { name: 'x' }, inspected: new Set(), player: { pos: [320, 330] } };
       /** @type {any} */
       const ctx = {
-        busy: false, game, t: (/** @type {string} */ k) => k, reduced: () => true,
+        game, t: (/** @type {string} */ k) => k, reduced: () => true,
         dialog: { open: false, show: () => {} },
         features: createRegistry([{ id: 'instant', transition: async (/** @type {any} */ _c, /** @type {any} */ info) => { info.swap(); } }]),
         setScene: (/** @type {string} */ id, /** @type {[number, number]} */ pos) => { game.sceneId = id; game.player.pos = [...pos]; },
         persist: () => {},
       };
+      installBusyLock(ctx);
       ctx.features.setContext(ctx);
       Object.assign(ctx, createTravel(ctx));
       expect(ctx.arrivalGuarded()).toBe(false);

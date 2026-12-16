@@ -3,12 +3,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTravel } from '../../public/js/game/travel.js';
 import { createRegistry } from '../../public/js/game/registry.js';
+import { installBusyLock } from '../../public/js/game/busy.js';
 
 /** @param {any[]} list 功能模組 @param {string[]} log @param {{ setScene?: (id: string) => void, persist?: () => void }} [over] */
 function fakeCtx(list, log, over = {}) {
   /** @type {any} */
   const ctx = {
-    busy: false,
     game: { sceneId: 'lobby', scene: { name: 'scene.lobby.name' }, inspected: new Set(), player: { pos: [0, 0] } },
     dialog: { open: false, show: () => log.push('dialog') },
     t: (/** @type {string} */ key) => key,
@@ -24,6 +24,7 @@ function fakeCtx(list, log, over = {}) {
     },
     reduced: () => true,
   };
+  installBusyLock(ctx);
   ctx.features.setContext(ctx);
   Object.assign(ctx, createTravel(ctx));
   return ctx;

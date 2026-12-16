@@ -7,6 +7,7 @@ import { LIGHTUP_MS, LIGHTUP_REDUCED_MS, SKIP_FAST_MS } from '../../public/js/ga
 import { FESTIVAL_LIT_FLAG, FINALE_FLAG } from '../../public/js/game/festival-state.js';
 import { content } from '../helpers/content.js';
 import { createFakeAudio, flush } from '../helpers/fake-audio.js';
+import { installBusyLock } from '../../public/js/game/busy.js';
 
 const LANTERN = content.audio.sfx.lantern[1];
 const LANTERN_END = content.audio.sfx['lantern-end'][1];
@@ -32,7 +33,7 @@ async function setup({ inspected = [FINALE_FLAG, ARRIVAL], reduced = false } = {
   };
   const music = createMusicFeature({ ...fake.env, document: /** @type {any} */ (doc), performance });
   let ext = {};
-  const ctx = /** @type {any} */ ({
+  const ctx = /** @type {any} */ (installBusyLock({
     content,
     t: (key) => key,
     game: { sceneId: 'plaza', scene: content.scenes.plaza, inspected: new Set(inspected), cards: [], replay: null },
@@ -40,7 +41,6 @@ async function setup({ inspected = [FINALE_FLAG, ARRIVAL], reduced = false } = {
     visible: [],
     canvas: new EventTarget(),
     held: new Set(),
-    busy: false,
     reduced: () => reduced,
     markInspected: (id) => ctx.game.inspected.add(`plaza/${id}`),
     refreshObjects() { ctx.visible = festival.objects(ctx, [...ctx.game.scene.objects]); },
@@ -48,7 +48,7 @@ async function setup({ inspected = [FINALE_FLAG, ARRIVAL], reduced = false } = {
     showToast() {},
     featureData: (id) => ext[id],
     setFeatureData: (id, value) => { ext = { ...ext, [id]: value }; },
-  });
+  }));
   music.init(ctx);
   for (const fn of [...(listeners.keydown ?? [])]) fn({ type: 'keydown', target: {} });
   await flush();

@@ -108,7 +108,7 @@ describe('update 的最近調查物件', () => {
     update(0, 0.016);
     expect(ctx.focus).toBe(first);
     const initialReads = reads;
-    ctx.busy = true;
+    Object.assign(ctx, { busy: true }); // 假 ctx 的 busy 是普通欄位（真的是唯讀的計數鎖）
     update(16, 0.016);
     expect(reads).toBe(initialReads);
     ctx.game.player.pos[0] = 53;

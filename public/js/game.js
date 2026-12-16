@@ -14,6 +14,7 @@ import { createUpdate } from './game/frame.js';
 import { createPanels } from './ui/panels.js';
 import { createTravel, forgetSpritePlans, loadSceneAssets, preloadDoorScenes, preloadNextRoom } from './game/travel.js';
 import { bindInput } from './engine/input.js';
+import { createBusyLock } from './game/busy.js';
 import { createRegistry } from './game/registry.js';
 import { createSceneChunks } from './game/scene-chunks.js';
 import { playerName } from './ui/title.js';
@@ -144,6 +145,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     doorOpen: (/** @type {SceneObject} */ obj) => doorOpen(content, game.cards, obj.door),
   };
 
+  const busyLock = createBusyLock();
   /**
    * 功能模組與各個檔案共用的 ctx：狀態放在屬性上，服務是函式。完整清單見 types/ctx.d.ts。
    * 先放 createGame 自己的部分，對話框、hud、actions、panels、travel 下面再併進來，所以這裡用型別轉換。
@@ -152,7 +154,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     content, i18n, t, sheet, canvas, world, game, features, chunks, reduced,
     sprites: /** @type {Sprites | null} */ (null),
     running: false,
-    busy: false, // 換場景的過場中
+    get busy() { return busyLock.busy; }, // 過場、重播結算、點燈各拿一把鎖，全部放開才是 false
+    acquireBusy: busyLock.acquire,
     held: /** @type {Set<string>} */ (new Set()),
     focus: /** @type {SceneObject | null} */ (null),
     visible: /** @type {SceneObject[]} */ ([]), // 這個場景（與重播）看得到的物件

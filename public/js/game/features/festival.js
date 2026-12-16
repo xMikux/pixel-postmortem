@@ -23,6 +23,8 @@ let tookShrineDoor = false;
 let welcomePending = false;
 /** @type {number | null} */
 let lightAt = null;
+/** @type {(() => void) | null} 點燈期間拿著的 busy 鎖 */
+let releaseBusy = null;
 // 開始點燈時是不是減少動態；中途切換設定不改這一次的播法
 let lightReduced = false;
 /** @type {number | null} 開始快轉的時間 */
@@ -39,9 +41,9 @@ export function lightupStatus() {
   return status;
 }
 
-/** @param {Ctx} ctx */
-function reset(ctx) {
-  if (lightAt !== null) ctx.busy = false;
+function reset() {
+  releaseBusy?.();
+  releaseBusy = null;
   skipInput?.abort();
   skipInput = null;
   lightAt = null;
@@ -68,7 +70,7 @@ function frameAt(now) {
 
 /** @param {Ctx} ctx */
 function finish(ctx) {
-  reset(ctx);
+  reset();
   ctx.game.inspected.delete(ARRIVAL_FLAG);
   ctx.markInspected(FESTIVAL_LIT);
   ctx.refreshObjects();
@@ -90,7 +92,7 @@ function begin(ctx, now) {
   lightAt = now;
   lightReduced = ctx.reduced();
   Object.assign(status, { lighting: true, reduced: lightReduced, fast: false, startedAt: now });
-  ctx.busy = true;
+  releaseBusy ??= ctx.acquireBusy('lightup');
   ctx.held.clear();
   skipInput = new AbortController();
   const options = { capture: true, signal: skipInput.signal };
@@ -134,10 +136,8 @@ export default defineFeature({
     objects: [PLAZA], enterDialogue: [PLAZA], tick: [PLAZA], drawOptions: [PLAZA],
   },
 
-  /** @param {Ctx} ctx */
-  onStart(ctx) { reset(ctx); welcomePending = false; },
-  /** @param {Ctx} ctx */
-  onStop(ctx) { reset(ctx); welcomePending = false; },
+  onStart() { reset(); welcomePending = false; },
+  onStop() { reset(); welcomePending = false; },
 
   /** @param {Ctx} ctx @param {SceneObject} obj */
   onInteract(ctx, obj) {

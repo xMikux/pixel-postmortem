@@ -48,7 +48,6 @@ function fakeCtx(save = {}) {
   Object.assign(ctx.game, { cards: [], player: { pos: [0, 0] }, visual: { actions: new Map() } });
   Object.assign(ctx, {
     running: true,
-    busy: false,
     held: new Set(),
     dialog: { open: false },
     sheet: { isOpen: false, showPanel: (opts) => panels.push(opts), close: vi.fn() },

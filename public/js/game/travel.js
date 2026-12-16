@@ -329,7 +329,7 @@ export function createTravel(ctx) {
   }
 
   /**
-   * 走到另一個場景。過場期間 ctx.busy 為 true（不能走、不能調查）。
+   * 走到另一個場景。過場期間拿著一把 busy 鎖（不能走、不能調查）。
    * 哪一步出錯都只印到主控台：一定換過去、放開 busy，回傳的 Promise 不會 reject（呼叫端不用 await 也不用 .catch）。
    * 唯一不換過去的情形：目的地是進去前才載程式與內容的場景，而且沒載到；這時留在原地、提示載入失敗，then 不會呼叫。
    * @param {string} sceneId @param {[number, number]} pos 抵達點 @param {() => void} [then] 過場完再做
@@ -337,7 +337,7 @@ export function createTravel(ctx) {
   async function travel(sceneId, pos, then) {
     if (ctx.busy) return;
     if (ctx.features.claim('leaveScene', { sceneId: game.sceneId, to: sceneId })) return; // 有模組不讓走：留在原地
-    ctx.busy = true;
+    const release = ctx.acquireBusy('travel');
     const from = game.sceneId;
     let swapped = false;
     /** 目的地的程式或內容沒載到：不換過去，留在原地 */
@@ -372,7 +372,7 @@ export function createTravel(ctx) {
       document.getElementById('fade')?.classList.remove('is-on'); // 預設過場在淡出時出錯：別讓畫面停在全黑
     } finally {
       if (!stay) swap(); // 過場模組忘了呼叫（或出錯）時，照樣換過去
-      ctx.busy = false;
+      release();
     }
     try {
       const at = game.player?.pos;
