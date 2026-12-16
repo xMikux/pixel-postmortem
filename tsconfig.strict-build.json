@@ -6,6 +6,7 @@
     "scripts/perf.mjs", "scripts/shots.mjs", "scripts/perf-lib/page.mjs", "scripts/perf-lib/scenes.mjs", "scripts/perf-lib/probe.mjs",
     "scripts/perf-lib/stats.mjs", "scripts/perf-lib/heap.mjs", "scripts/perf-lib/image-diff.mjs", "scripts/first-load.mjs",
     "test/unit/background-effects.test.js",
+    "test/unit/panel-classes.test.js",
     "test/unit/feedback.test.js",
     "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",
     "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/assets.test.js", "test/helpers/woff2.js", "test/content/title-font.test.js", "test/content/game-font.test.js", "test/unit/content-bundle.test.js", "test/unit/build-version.test.js",

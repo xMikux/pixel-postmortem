@@ -3,7 +3,7 @@
    三種尺寸都不橫向捲動：桌機、手機直式 390×844、手機橫放 844×390（內容太長就在面板裡上下捲，翻頁列黏在底下）。 */
 
 /* 這個面板比一般面板寬一點，放得下合照與兩欄排行 */
-.sheet-panel:has(.ev1208) {
+.sheet-panel.has-ev1208-body {
   width: min(100%, 780px);
   /* 高度限制用 game.css 共用的 .sheet-panel（視窗高度），內容太長就在裡面捲 */
 }
@@ -129,8 +129,8 @@
 
 /* ── 手機橫放（高度很小）：標題與間距縮一點，數字卡排成一列三個 ── */
 @media (max-height: 480px) {
-  .sheet:has(.ev1208) { padding: 8px; }
-  .sheet-panel:has(.ev1208) { max-height: calc(100dvh - 16px); padding: 10px 16px; gap: 6px; }
+  .sheet.has-ev1208-body { padding: 8px; }
+  .sheet-panel.has-ev1208-body { max-height: calc(100dvh - 16px); padding: 10px 16px; gap: 6px; }
   .ev1208 { --ev-page-h: calc(100dvh - 92px); }
   .ev1208 .slide-title { font-size: 16px; }
   .ev1208[data-page="photo"] .slide-title { display: none; } /* 合照那頁把高度都留給照片 */

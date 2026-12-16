@@ -247,6 +247,7 @@ function makeElement(tag, doc) {
       switch (key) {
         case 'children': return target.childNodes.filter((c) => typeof c !== 'string');
         case 'firstElementChild': return self.children[0] ?? null;
+        case 'parentElement': return target.parentNode;
         case 'childElementCount': return self.children.length;
         case 'id': case 'className': return target.props[key] ?? '';
         case 'hidden': case 'disabled': return Boolean(target.props[key] ?? target.attrs[key] !== undefined);

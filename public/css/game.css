@@ -372,7 +372,7 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
   pointer-events: none;
 }
 #app.is-whole #toast { top: calc(60px + 100px * var(--k, 1)); }
-#replay-hud:has(#hud-scan:not([hidden])) + #toast { width: max-content; text-wrap: balance; }
+#replay-hud.has-scan + #toast { width: max-content; text-wrap: balance; }
 /* 寬螢幕、沒有重播 HUD 時：提示貼在上方列底下，不蓋住場景上半的名牌（例：廣場常駐的「山頂神域」）。
    重播中 HUD 佔著那裡，照舊放在 HUD 下面。 */
 #app.is-whole:not(.has-replay-hud) #toast { top: calc(60px + 8px); }
@@ -472,8 +472,8 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
   .map-chapter { margin: 2px 0 0; font-size: 13px; }
 }
 @media (max-height: 500px) and (min-width: 560px) {
-  #sheet-body:has(> .map-room) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
-  #sheet-body:has(> .map-room) > :not(.map-room) { grid-column: 1 / -1; }
+  .has-map-room > #sheet-body { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+  .has-map-room > #sheet-body > :not(.map-room) { grid-column: 1 / -1; }
 }
 
 /* ── 手機橫放（矮的橫向畫面，hud.js 依 render.js 的 compactBars 加 .is-compact）──
@@ -649,3 +649,5 @@ a.plain-btn { display: inline-flex; align-items: center; justify-content: center
 .book-detail > summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gold); }
 .book-detail-text { display: block; margin-top: 4px; color: var(--paper); font-size: 12px; line-height: 1.5; }
 :is(.egg-cell.is-found, .prize-cell):has(.book-detail[open]) { grid-column: 1 / -1; background: var(--navy); }
+/* 不支援 :has() 的瀏覽器（Firefox 121 以前）：展開時由 panel-controls.js 在格子上加 .is-open。兩條規則要分開寫，併成一條的話不認得 :has() 的瀏覽器會整條丟掉 */
+:is(.egg-cell.is-found, .prize-cell).is-open { grid-column: 1 / -1; background: var(--navy); }

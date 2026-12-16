@@ -81,9 +81,12 @@ function needsScanMap(state, { camX, camY, viewW, viewH }) {
 
 /** @param {ReplayState} state @param {[number, number]} pos @param {DrawView} view */
 function updateScanMap(state, pos, view) {
-  const { map } = hud ??= hudElements();
+  const { map, root } = hud ??= hudElements();
   const hidden = !needsScanMap(state, view);
-  if (map.hidden !== hidden) map.hidden = hidden;
+  if (map.hidden !== hidden) {
+    map.hidden = hidden;
+    root.classList.toggle('has-scan', !hidden); // 樣式表用它讓提示條讓出縮圖的位置
+  }
   const zones = state.def.zones;
   if (hidden || !zones) return;
   if (map.children.length !== zones.length) map.replaceChildren(...zones.map(() => el('span')));
@@ -125,6 +128,7 @@ function hideHud() {
   const ui = hud ??= hudElements();
   ui.root.hidden = true;
   ui.map.hidden = true;
+  ui.root.classList.remove('has-scan');
   setText(ui.time, '');
   ui.quit.disabled = false;
   lastSeconds = undefined;

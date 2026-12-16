@@ -17,6 +17,13 @@ class El {
     this.tagName = tag.toUpperCase(); this.id = ''; this.className = ''; this.hidden = false; this.disabled = false;
     this.children = []; this.parentNode = null; this.dataset = {}; this.listeners = {}; this._t = ''; this.scrollTop = 0;
   }
+  get classList() {
+    const names = () => this.className.split(/\s+/).filter(Boolean);
+    return {
+      add: (...list) => { this.className = [...new Set([...names(), ...list])].join(' '); },
+      remove: (...list) => { this.className = names().filter((name) => !list.includes(name)).join(' '); },
+    };
+  }
   get textContent() { return this._t + this.children.map((c) => c.textContent).join(''); }
   set textContent(v) { this.children = []; this._t = String(v); }
   get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n === doc.body; }

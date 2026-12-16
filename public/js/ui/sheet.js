@@ -45,6 +45,8 @@ export function createSheet(i18n, content) {
   const root = $('sheet');
   const title = $('sheet-title');
   const body = $('sheet-body');
+  /** 外框（.sheet-panel）：#sheet-body 的上一層 */
+  const panel = /** @type {HTMLElement} */ (body.parentNode);
   const tabs = $('sheet-tabs');
   const foot = $('sheet-foot');
   const closeBtn = /** @type {HTMLButtonElement} */ ($('sheet-close'));
@@ -61,6 +63,8 @@ export function createSheet(i18n, content) {
   /** @type {(() => void) | null} 目前這個面板離開時（任何方式關掉，或被下一個面板取代）要做的事 */
   let onRemoved = null;
   let openingTouchUntil = -Infinity;
+  /** @type {string[]} 目前加在 #sheet 與 .sheet-panel 上的面板種類 class */
+  let marks = [];
 
   const openingTouchGuarded = () => kind !== null && performance.now() < openingTouchUntil;
 
@@ -104,6 +108,20 @@ export function createSheet(i18n, content) {
     list[next]?.focus();
   });
 
+  /**
+   * 面板種類的 class 加在 #sheet 與 .sheet-panel 上（`has-<名字>`），樣式表用它調整這種面板的寬高與外距。
+   * 以前用 `.sheet-panel:has(.名字)` 選，Firefox 121 以前不支援 :has()，面板尺寸會錯。
+   * @param {string} names 用空白隔開的名字；空字串＝清掉
+   */
+  function mark(names) {
+    const next = names.split(/\s+/).filter(Boolean).map((name) => `has-${name}`);
+    for (const node of [root, panel]) {
+      if (marks.length) node.classList.remove(...marks);
+      if (next.length) node.classList.add(...next);
+    }
+    marks = next;
+  }
+
   /** @param {string} name @param {string} heading */
   function open(name, heading) {
     if (!kind) returnFocus = focusToReturn(/** @type {HTMLElement | null} */ (document.activeElement));
@@ -119,6 +137,7 @@ export function createSheet(i18n, content) {
     tabs.hidden = true;
     foot.replaceChildren();
     foot.hidden = true;
+    mark('');
     root.hidden = false;
     body.scrollTop = 0;
     removed(); // 上一個面板被這個取代了
@@ -146,6 +165,7 @@ export function createSheet(i18n, content) {
 
   function finish() {
     root.hidden = true;
+    mark('');
     kind = null;
     onDismiss = null;
     defaultBtn = null;
@@ -214,12 +234,14 @@ export function createSheet(i18n, content) {
      * 按鈕被按下或面板被關掉時先關面板，再執行該做的事；第一個按鈕拿到焦點。
      * footLink：在按鈕前放入可見的連結，保留原生導覽與 Tab 順序，不關面板，也不當作出口或預設動作。
      * onRemoved：面板不管怎麼離開（Esc、按鈕、close() 直接收掉、被別的面板取代）都會叫一次。
+     * className：套在內容那一層，也以 `has-<名字>` 套在 #sheet 與 .sheet-panel 上（樣式表依面板種類調整尺寸用）。
      * @param {{ kind: string, title: string, nodes: Node[], className?: string,
      *   buttons?: { label: string, onClick?: () => void, primary?: boolean, escape?: boolean }[], onClose?: () => void,
      *   footLink?: HTMLAnchorElement, onRemoved?: () => void }} opts
      */
     showPanel({ kind: name, title: heading, nodes, className = '', buttons = [], footLink, onClose, onRemoved: leave }) {
       open(name, heading);
+      mark(className);
       onRemoved = leave ?? null;
       const wrap = el('div', `sheet-panel-body ${className}`.trim());
       wrap.append(...nodes);
@@ -246,6 +268,7 @@ export function createSheet(i18n, content) {
      */
     showMap({ groups, onPick }) {
       open('map', t('ui.mapTitle'));
+      mark('map-room');
       onDismiss = finish;
       body.append(el('p', 'sheet-note', t('ui.mapNote')));
       for (const group of groups) {

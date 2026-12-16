@@ -166,6 +166,7 @@ export function openStats(ctx, obj, now = Date.now) {
     status.classList.toggle('is-error', state.status === 'error');
     action.textContent = t('devroom.stats.retry');
     action.hidden = state.status !== 'error';
+    actions.classList.toggle('is-empty', action.hidden); // 沒有按鈕時整列收起來
     action.disabled = state.busy;
     data.classList.toggle('is-stale', state.stale);
     if (state.data) {

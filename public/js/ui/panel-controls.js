@@ -193,5 +193,7 @@ export function bookCellContent(name, description, image = null) {
   summary.append(...nodes);
   const details = el('details', 'book-detail');
   details.append(summary, el('span', 'book-detail-text', description));
+  // 展開的格子橫跨整列：樣式表用 :has() 選，不支援的瀏覽器靠這個 class
+  details.addEventListener('toggle', () => { details.parentElement?.classList.toggle('is-open', details.open); });
   return [details];
 }

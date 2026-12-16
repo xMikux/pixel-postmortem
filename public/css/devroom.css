@@ -2,7 +2,7 @@
    配色用 tokens.css 的變數；圖一律 pixelated、維持比例、寬度填滿。
    手機（寬 600 以下）面板全螢幕；320 寬也不橫向捲動。減少動態效果時翻面、換圖都直接換（tokens.css 已關掉 transition）。 */
 
-.sheet-panel:has(.dr) { width: min(100%, 820px); }
+.sheet-panel.has-dr-body { width: min(100%, 820px); }
 
 .sheet-panel-body.dr-body { align-content: start; }
 .dr { display: grid; gap: 10px; min-width: 0; align-content: start; }
@@ -153,9 +153,9 @@
 
 /* ── 手機：面板全螢幕、圖寬填滿 ── */
 @media (max-width: 600px) {
-  .sheet:has(.dr) { padding: 0; }
-  .sheet-panel:has(.dr) { width: 100%; height: 100dvh; max-height: 100dvh; padding: 10px 10px 12px; }
-  .sheet-panel:has(.dr) #sheet-body { flex: 1; }
+  .sheet.has-dr-body { padding: 0; }
+  .sheet-panel.has-dr-body { width: 100%; height: 100dvh; max-height: 100dvh; padding: 10px 10px 12px; }
+  .sheet-panel.has-dr-body #sheet-body { flex: 1; }
   .dr-figure { margin-inline: -4px; }
   .dr-critters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dr-codex { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -192,7 +192,7 @@
 .dr-stats { display: grid; gap: 10px; }
 .dr .dr-stats-status { margin: 0; padding: 6px 10px; color: var(--paper); font-size: 14px; line-height: 1.6; background: var(--slate); box-shadow: inset 4px 0 0 var(--cyan); }
 .dr .dr-stats-status.is-error { color: var(--gold); box-shadow: inset 4px 0 0 var(--gold); }
-.dr-stats-actions:has(> [hidden]) { display: none; }
+.dr-stats-actions.is-empty { display: none; }
 .dr-stats-action { min-height: 40px; padding: 0 14px; font-size: 14px; }
 .dr-stats-action[hidden] { display: none; }
 .dr-stats-data { display: grid; gap: 10px; }
