@@ -113,6 +113,7 @@
     "public/js/game/features/visits.js",
     "public/js/game/feedback.js",
     "public/js/game/feedback-link.js",
+    "public/js/game/feats.js",
     "public/js/game/festival-state.js",
     "public/js/game/intro-logo.js",
     "public/js/game/intro.js",

@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import feats, {
-  clusterTips, countdownProgress, featProgress, homeworkDone, loadFeats, newRun, observeRun, PROGRESS_IDS,
+  clusterTips, countdownProgress, featProgress, homeworkDone, newRun, observeRun, PROGRESS_IDS,
   recordBest, roomCards, savedUnlocks, serviceIds, union, wonUnlocks,
 } from '../../public/js/game/features/feats.js';
+import { loadFeats } from '../../public/js/game/feats.js';
 import { tryPlace } from '../../public/js/game/features/causes.js';
 import { defenseResult } from '../../public/js/game/features/defense.js';
 import { isStallToy } from '../../public/js/game/features/stalls.js';

@@ -88,6 +88,14 @@ export function foundIds(content, state, inspected) {
 }
 
 /**
+ * 找到幾個彩蛋。
+ * @param {Content} content @param {unknown} raw ext.eggs @param {Set<string>} inspected
+ */
+export function foundCount(content, raw, inspected) {
+  return foundIds(content, loadState(raw), inspected).size;
+}
+
+/**
  * 數量：全部幾種（n），以及每個場景幾種（scenes，道具的「場景限定」用）。
  * @param {Content} content @param {Set<string>} found
  * @returns {{ n: number, scenes: Record<string, number> }}

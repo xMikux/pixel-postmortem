@@ -16,3 +16,13 @@ export const FESTIVAL_LIT_FLAG = inspectKey(PLAZA, FESTIVAL_LIT);
  * @param {ReadonlySet<string>} inspected
  */
 export const festivalLit = (inspected) => inspected.has(FINALE_FLAG) && inspected.has(FESTIVAL_LIT_FLAG);
+
+/**
+ * 有計時（從頭玩的）而且到謝幕停表了，才回傳花的毫秒。
+ * @param {any} raw ext.plaza
+ * @returns {number | undefined}
+ */
+export function timedRunMs(raw) {
+  const run = raw?.run;
+  return run?.done && !run.untimed ? run.ms : undefined;
+}

@@ -16,44 +16,16 @@
 import { defineFeature } from '../registry.js';
 import { inspectKey } from '../save.js';
 import { dist, inRectInclusive } from '../../engine/geom.js';
-import { isObject } from '../../engine/util.js';
 import { createSaveWatch, unlock } from './achievements.js';
 import { foundIds, loadState as loadEggs } from '../eggs.js';
 import { allLit, cleanPlaced } from './causes.js';
 import { comboKey, EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { cleanPrizes, poolItems } from '../prizes.js';
+import { FEATS_ID, loadFeats } from '../feats.js';
 
-export const FEATS_ID = 'feats';
 const CHECK_MS = 1000;
 
 // ── 純函式 ──
-
-/** @param {any} v @returns {string[]} */
-const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
-/** @param {any} v @param {(n: number) => boolean} ok @returns {Record<string, number>} */
-function numbers(v, ok) {
-  /** @type {Record<string, number>} */
-  const out = {};
-  if (!isObject(v)) return out;
-  for (const [k, n] of Object.entries(v)) if (typeof n === 'number' && Number.isFinite(n) && ok(n)) out[k] = n;
-  return out;
-}
-
-/**
- * 存檔裡 ext.feats 整理乾淨（型別不對的欄位用預設值，不丟掉整份）。
- * @param {any} raw
- * @returns {{ best: Record<string, number>, lost: Record<string, number>, svc: string[], tips: string[], flags: string[] }}
- */
-export function loadFeats(raw) {
-  const r = isObject(raw) ? raw : {};
-  return {
-    best: numbers(r.best, (n) => n > 0),
-    lost: numbers(r.lost, (n) => n >= 0),
-    svc: strings(r.svc),
-    tips: strings(r.tips),
-    flags: strings(r.flags),
-  };
-}
 
 /** 記最好成績（毫秒，越小越好）。 @param {Record<string, number>} best @param {string} room @param {number} ms */
 export function recordBest(best, room, ms) {

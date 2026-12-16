@@ -5,8 +5,9 @@ import { DRAGON_KIND, KINDS, playerKind, roomSolved } from '../progress.js';
 import { saveDisabledSwitch, switchSection } from '../../ui/panel-controls.js';
 import { KEY_DIRS } from '../../engine/input.js';
 import { unlockedOf } from './achievements.js';
-import { foundIds, loadState } from '../eggs.js';
-import { FEATS_ID, loadFeats } from './feats.js';
+import { foundCount } from '../eggs.js';
+import { FEATS_ID, lostCount } from '../feats.js';
+import { PLAZA, timedRunMs } from '../festival-state.js';
 import { trackingDisabled } from '../query.js';
 
 /** @typedef {NonNullable<Content['analytics']>} Config */
@@ -247,9 +248,8 @@ function attach(ctx, browser, config) {
 
   /** @param {unknown} achievements */
   function finale(achievements) {
-    const run = ctx.featureData('plaza')?.run;
-    const eggs = foundIds(content, loadState(ctx.featureData('eggs')), ctx.game.inspected);
-    emit('finale_reached', { time: run?.done && !run.untimed ? run.ms : undefined, ach: achievements, eggs: eggs.size });
+    const eggs = foundCount(content, ctx.featureData('eggs'), ctx.game.inspected);
+    emit('finale_reached', { time: timedRunMs(ctx.featureData(PLAZA)), ach: achievements, eggs });
     summary('finale');
   }
 
@@ -265,7 +265,7 @@ function attach(ctx, browser, config) {
     } else if (event === 'replay_won' && typeof fields.room === 'string') {
       const room = fields.room;
       const first = !roomSolved(content, ctx.game.cards, room);
-      const fails = first ? loadFeats(ctx.featureData(FEATS_ID)).lost[room] ?? 0 : undefined;
+      const fails = first ? lostCount(ctx.featureData(FEATS_ID), room) : undefined;
       emit(event, { room, fails });
     } else if (emit(event, fields) && event === 'achievement_unlocked') {
       if (fields.id === 'finale') finale(fields.ach);
