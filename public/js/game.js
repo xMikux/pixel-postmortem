@@ -189,7 +189,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
       next?.();
     },
   });
-  const panels = createPanels(ctx, changeLanguage);
+  // renderSaveNotice 只給公開 API（標題畫面用），不併進 ctx
+  const { renderSaveNotice, ...panels } = createPanels(ctx, changeLanguage);
   Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
   features.setContext(ctx);
 
@@ -519,7 +520,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     ready,
     intro,
     renderText: () => ctx.renderText(),
-    renderSaveNotice: panels.renderSaveNotice,
+    renderSaveNotice,
     snapshot,
     /** 回標題時呼叫（main.js 設定）。 */
     onMenu: () => {},

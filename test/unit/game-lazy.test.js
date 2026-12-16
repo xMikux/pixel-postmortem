@@ -30,7 +30,10 @@ vi.mock('../../public/js/ui/hud.js', () => ({
   }),
 }));
 vi.mock('../../public/js/game/actions.js', () => ({ createActions: () => ({}) }));
-vi.mock('../../public/js/ui/panels.js', () => ({ createPanels: () => ({ renderSaveNotice: () => {} }) }));
+const { panels } = vi.hoisted(() => ({
+  panels: { openMap: () => {}, openBag: () => {}, openMenu: () => {}, openSettings: () => {}, renderSaveNotice: () => {} },
+}));
+vi.mock('../../public/js/ui/panels.js', () => ({ createPanels: () => ({ ...panels }) }));
 vi.mock('../../public/js/engine/input.js', () => ({ bindInput: () => () => null }));
 vi.mock('../../public/js/game/frame.js', () => ({ createUpdate: () => () => {} }));
 
@@ -92,6 +95,14 @@ it('主畫布沒有 2D context 時，顯示錯誤且不啟動遊戲', () => {
   expect(game.onFatal).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('Canvas 2D') }));
   expect(game.ctx.running).toBe(false);
   expect(log).toEqual([]);
+});
+
+it('面板只把公開的 API 併進 ctx；存檔提示只掛在 game 上', () => {
+  const { game } = setup();
+  const { renderSaveNotice, ...shared } = panels;
+  expect(game.ctx).toMatchObject(shared);
+  expect(game.ctx).not.toHaveProperty('renderSaveNotice');
+  expect(game.renderSaveNotice).toBe(renderSaveNotice);
 });
 
 describe('createGame 的 lazy：進場景前才載的程式與內容', () => {
