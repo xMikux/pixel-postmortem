@@ -5,7 +5,7 @@
 //   - 平台資料庫（platformdb，def.edgeNote）：下載數字在跳的時候，畫面下緣出現一行「（現實中，這次讀取沒有觸發任何警示）」
 // 減少動態效果：鏡頭直接看過去（不轉）、那一行字直接出現與消失（不淡入淡出）；字牌本來就是靜態的。
 // 只看不接手：不改物件、不接手調查，掛鉤只做接線；判斷寫成下面 export 的純函式。
-/** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { Ctx, DrawView, ReplayDef, ReplayRun, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { COLORS, INK_SCRIM } from '../../engine/palette.js';
 import { overlayInsets, viewProjector } from '../../engine/render-layout.js';
@@ -110,11 +110,12 @@ function chip(g, text, cx, bottom, font, s, style) {
   return y;
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function drawChips(ctx, g, view) {
-  // 只在重播中、而且這場有 tags 時呼叫（見 drawOverlay）
-  const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay);
-  const tags = /** @type {NonNullable<typeof rp.state.def.tags>} */ (rp.state.def.tags);
+/**
+ * 重播物件頭上的標籤（這場有 tags 時，見 draw）。
+ * @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view
+ * @param {ReplayRun} rp @param {NonNullable<ReplayDef['tags']>} tags
+ */
+function drawChips(ctx, g, view, rp, tags) {
   const p = viewProjector(g, view);
   const { s } = p;
   const font = Math.max(8, Math.round(7 * s));
@@ -132,9 +133,8 @@ function drawChips(ctx, g, view) {
   }
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function drawGlances(ctx, g, view) {
-  const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay); // 只在重播中呼叫
+/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {ReplayRun} rp */
+function drawGlances(ctx, g, view, rp) {
   const sensors = rp.state.def.sensors ?? [];
   const p = viewProjector(g, view);
   const { s } = p;
@@ -159,15 +159,14 @@ function drawGlances(ctx, g, view) {
   }
 }
 
-/** @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view */
-function drawEdge(ctx, g, view) {
-  const rp = /** @type {NonNullable<Ctx['game']['replay']>} */ (ctx.game.replay); // 只在重播中、有 edgeNote 的那場呼叫
+/** 這場有 edgeNote 時畫面下方的提示。 @param {Ctx} ctx @param {CanvasRenderingContext2D} g @param {DrawView} view @param {string} note */
+function drawEdge(ctx, g, view, note) {
   const alpha = edgeAlpha(st.edge, view.now, Boolean(view.reduced));
   if (alpha <= 0) return;
   const { s } = viewProjector(g, view);
   const insetBottom = overlayInsets(view).bottom; // 寬螢幕時下方動作列疊在場景上
   const font = Math.max(8, Math.round(7 * s));
-  const text = ctx.t(/** @type {string} */ (rp.state.def.edgeNote));
+  const text = ctx.t(note);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = alpha;
@@ -192,9 +191,10 @@ export default defineFeature({
     if (!rp || frozen) return;
     const def = rp.state.def;
     if (def.sensorLook && rp.state.status === 'playing') {
-      for (const i of sensorsToLook(def.sensors ?? [], ctx.game.player.pos, def.sensorLook.radius ?? 60, st.looked)) {
+      const sensors = def.sensors ?? [];
+      for (const i of sensorsToLook(sensors, ctx.game.player.pos, def.sensorLook.radius ?? 60, st.looked)) {
         st.looked.set(i, now);
-        const [sx, sy] = /** @type {NonNullable<typeof def.sensors>} */ (def.sensors)[i];
+        const [sx, sy] = sensors[i];
         ctx.addFloat(sx, sy, ctx.t(def.sensorLook.float));
       }
     }
@@ -219,10 +219,10 @@ export default defineFeature({
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    if (def.filter && def.tags) drawChips(ctx, g, view);
-    if (def.sensorLook && st.looked.size) drawGlances(ctx, g, view);
+    if (def.filter && def.tags) drawChips(ctx, g, view, rp, def.tags);
+    if (def.sensorLook && st.looked.size) drawGlances(ctx, g, view, rp);
     g.restore();
-    if (def.edgeNote) drawEdge(ctx, g, view);
+    if (def.edgeNote) drawEdge(ctx, g, view, def.edgeNote);
   },
 
   /** 測試用：pixelRpg.state.pacing。 @param {Ctx} ctx @param {Snapshot} snap @param {number} now */
