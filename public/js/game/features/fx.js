@@ -5,7 +5,7 @@
 // 這個檔只做接線：粒子在 fx-engine.js，等級的規則在 fx-level.js，數值在 content/shared/data/fx.json；
 // 設定面板的那一段在 fx-settings.js，拿到卡的星星在 fx-card.js，從核心接事件（灰塵、重播、門）的比對在 fx-watch.js。
 // 宣告 first（排在所有模組前面），這樣重播接手的調查它也看得到（onInteract 一律回傳 false，不搶別人的）。
-/** @import { Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { createFxEngine } from './fx-engine.js';
 import {
@@ -59,7 +59,7 @@ function createFxState() {
     replayStatus: /** @type {string | null} */ (null),
     replayObjects: /** @type {Map<string, string>} */ (new Map()),
     ghost: /** @type {[number, number] | null} */ (null),
-    card: { shown: /** @type {string | null} */ (null), rect: /** @type {any} */ (null) },
+    card: { shown: /** @type {string | null} */ (null), rect: /** @type {DOMRect | null} */ (null) },
     top: /** @type {HTMLCanvasElement | null} */ (null),
     topDirty: false,
     shaking: false,
@@ -69,7 +69,7 @@ function createFxState() {
     frames: createStats(),
     draws: 0,
     lastDraws: 0,
-    ctx: /** @type {any} */ (null),
+    ctx: /** @type {Ctx | null} */ (null),
   };
 }
 
@@ -86,10 +86,10 @@ export function createFxFeature() {
     return ctx.game.scene.ambient;
   }
 
-  /** 算出現在的等級並套用。 @param {Ctx} ctx */
-  function apply(ctx) {
+  /** 算出現在的等級並套用。force：跟現在的一樣也照樣套用（init 時引擎剛建好）。 @param {Ctx} ctx @param {boolean} [force] */
+  function apply(ctx, force = false) {
     const level = effectiveLevel({ choice: S.choice, auto: S.auto, reduced: reducedNow(ctx) });
-    if (level === S.level && S.engine?.state.level === level) return;
+    if (!force && level === S.level && S.engine?.state.level === level) return;
     S.level = level;
     S.engine?.setLevel(level);
   }
@@ -113,7 +113,7 @@ export function createFxFeature() {
   }
 
   /** 交給 render.js 的 drawScene：在場景裡畫兩層粒子。 */
-  function fxLayer(/** @type {'under' | 'over'} */ pass, /** @type {CanvasRenderingContext2D} */ g, /** @type {any} */ view) {
+  function fxLayer(/** @type {'under' | 'over'} */ pass, /** @type {CanvasRenderingContext2D} */ g, /** @type {DrawView} */ view) {
     const engine = S.engine;
     if (!engine) return;
     const t0 = performance.now();
@@ -134,11 +134,11 @@ export function createFxFeature() {
       const saved = parseFxSetting(ctx.featureData(ID));
       S.choice = saved.choice;
       S.measured = saved.auto !== null;
-      const nav = /** @type {any} */ (globalThis.navigator ?? {});
+      /** @type {{ hardwareConcurrency?: number, deviceMemory?: number }} */
+      const nav = globalThis.navigator ?? {};
       S.auto = initialAutoLevel({ cores: nav.hardwareConcurrency, memory: nav.deviceMemory, saved: saved.auto });
       S.governor = createGovernor(S.auto, { ...ctx.content.fx?.auto, upgrade: saved.auto === null });
-      S.level = /** @type {any} */ ('');
-      apply(ctx);
+      apply(ctx, true);
     },
 
     /** 進場時若存檔與裝置偏好不同，補寫回去。 @param {Ctx} ctx */
