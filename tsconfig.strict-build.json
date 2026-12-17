@@ -1,34 +1,8 @@
+// scripts/ 與 test/ 的型別檢查：加上 node 的型別，跟 tsconfig.json 一樣是 strict。
+// 這裡把 checkJs 關掉：只有第一行寫了 `// @ts-check` 的檔會被檢查，所以新的檔寫上就有作用，不用另外登記。
+// 還沒寫的測試檔被 import 進來也不會報錯（test/unit/strict-list.test.js 列出還沒寫的有幾個）。
 {
-  "extends": "./tsconfig.strict.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": [
-    "scripts/build.mjs", "scripts/js-chunks.mjs", "scripts/build-version.mjs", "scripts/webp.mjs", "scripts/font-chars.mjs", "scripts/og-image.mjs", "scripts/og-page.mjs",
-    "scripts/perf.mjs", "scripts/shots.mjs", "scripts/perf-lib/page.mjs", "scripts/perf-lib/scenes.mjs", "scripts/perf-lib/probe.mjs",
-    "scripts/perf-lib/stats.mjs", "scripts/perf-lib/heap.mjs", "scripts/perf-lib/image-diff.mjs", "scripts/first-load.mjs",
-    "test/unit/background-effects.test.js",
-    "test/unit/panel-classes.test.js",
-    "test/unit/feedback.test.js",
-    "test/unit/devroom-rules.test.js", "test/unit/fx-level.test.js",
-    "test/unit/analytics.test.js", "test/unit/build.test.js", "test/unit/assets.test.js", "test/helpers/woff2.js", "test/content/title-font.test.js", "test/content/game-font.test.js", "test/unit/content-bundle.test.js", "test/unit/build-version.test.js",
-    "test/e2e/routes/05-scene-editor.js", "test/e2e/routes/06-version.js", "test/e2e/routes/07-mobile-joystick.js",
-    "test/e2e/routes/08-english-entry.js", "test/e2e/routes/09-causes-rooftop.js",
-    "test/unit/sanctum.test.js", "test/helpers/png.js", "test/helpers/storage.js", "test/helpers/fake-dom.js", "test/helpers/fake-canvas.js", "test/helpers/fake-ctx.js", "test/unit/title-entry.test.js",
-    "test/unit/arrival-guard.test.js", "test/e2e/routes/10-arrival-guard.js", "test/e2e/routes/11-not-found.js", "test/e2e/routes/12-title-once.js", "test/e2e/routes/13-dict-fallback.js",
-    "test/e2e/routes/14-save-writes.js", "test/e2e/routes/15-mobile-defend-plates.js",
-    "test/e2e/routes/18-entry-reload.js",
-    "test/e2e/routes/19-dialog-exit.js",
-    "test/e2e/routes/20-save-failure.js",
-    "test/e2e/routes/23-save-budget.js",
-    "test/unit/save-writes.test.js", "test/unit/save-tabs.test.js", "test/unit/entry-point.test.js", "test/unit/save-boot-read.test.js", "test/e2e/routes/31-save-tabs.js", "test/e2e/routes/32-panel-pause.js",
-    "test/e2e/routes/21-entry-focus.js",
-    "test/e2e/routes/22-scan-hud.js",
-    "test/unit/a11y-focus.test.js", "test/unit/source-link.test.js", "test/content/en-wording.test.js", "test/unit/travelmap-draw.test.js",
-    "test/e2e/routes/27-staged-assets.js", "test/e2e/routes/28-lazy-styles.js", "test/e2e/routes/29-lazy-devroom.js", "test/e2e/routes/30-language-content.js",
-    "test/unit/stylesheets.test.js",
-    "test/unit/float-colors.test.js", "test/unit/title-enter-error.test.js", "test/unit/travel-guard.test.js",
-    "test/helpers/boot-content.js", "test/helpers/first-load.js", "test/unit/js-chunks.test.js", "test/unit/lazy-content.test.js", "test/unit/lazy-features.test.js",
-    "test/unit/scene-chunks.test.js", "test/unit/scene-chunks-deadline.test.js", "test/unit/replay-deadline.test.js", "test/unit/game-lazy.test.js", "test/unit/analytics-lazy.test.js", "test/unit/analytics-queries.test.js",
-    "test/helpers/csp.js", "test/unit/security-headers.test.js",
-    "test/unit/walk-trajectory.test.js", "test/unit/devroom-orb.test.js", "test/unit/title-listeners.test.js", "test/e2e/routes/24-late-font.js", "test/e2e/routes/25-intro-failure.js", "test/e2e/routes/26-font-other.js"
-  ]
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "checkJs": false, "types": ["node"] },
+  "include": ["types/**/*.d.ts", "scripts/**/*.mjs", "test/**/*.js", "test/**/*.mjs"]
 }

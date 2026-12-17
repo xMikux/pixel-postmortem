@@ -1,3 +1,4 @@
+// public/js 的型別檢查（strict）。scripts/ 與 test/ 在 tsconfig.strict-build.json（延伸這一份，加上 node 的型別）。
 {
   "compilerOptions": {
     "allowJs": true,
@@ -7,7 +8,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true
   },
   "include": ["public/js/**/*.js", "types/**/*.d.ts"]

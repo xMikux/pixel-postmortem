@@ -1,19 +1,24 @@
-// tsconfig.strict.json 的 include 清單跟檔頭的 `// @ts-check` 要一致。
-// strict 設定把 checkJs 關掉，只有寫了 `// @ts-check` 的檔會被檢查；
-// 清單裡有、檔頭沒寫 → 那個檔其實沒檢查；檔頭寫了、清單沒有 → 被 import 進來時才檢查，容易漏看。
+// @ts-check
+// 型別檢查的設定：public/js 全部用 strict（tsconfig.json）；scripts/ 與 test/ 用 tsconfig.strict-build.json，
+// 那裡關掉 checkJs，只有第一行寫了 `// @ts-check` 的檔會被檢查（寫上就有作用，不用登記清單）。
+// 還沒寫 `// @ts-check` 的舊測試檔只能變少：新的測試檔都要寫。
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/** 還沒寫 `// @ts-check` 的 test/ 檔最多幾個。補上之後把這個數字調低，不要調高。 */
+const UNCHECKED_TESTS_MAX = 132;
 
-function readStrictConfig(file) {
+/** @param {string} file */
+function readConfig(file) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
   // tsconfig 可以有 `//` 註解；只拿掉整行的註解（設定值裡沒有 `//`）
   return JSON.parse(text.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'));
 }
 
+/** @param {string} dir @returns {string[]} */
 function listJs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
@@ -22,31 +27,38 @@ function listJs(dir) {
   });
 }
 
-const config = readStrictConfig('tsconfig.strict.json');
-const buildConfig = readStrictConfig('tsconfig.strict-build.json');
-const listed = [...config.include, ...buildConfig.include].filter((p) => /\.m?js$/.test(p));
-const checked = ['public/js', 'scripts', 'test'].flatMap((dir) => listJs(path.join(ROOT, dir)))
-  .filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').startsWith('// @ts-check\n'));
+/** @param {string} file */
+const hasCheck = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').startsWith('// @ts-check\n');
 
-describe('tsconfig.strict.json', () => {
-  it('延伸主設定、開 strict、關掉 checkJs', () => {
-    expect(config.extends).toBe('./tsconfig.json');
-    expect(config.compilerOptions.strict).toBe(true);
-    expect(config.compilerOptions.checkJs).toBe(false);
+const main = readConfig('tsconfig.json');
+const build = readConfig('tsconfig.strict-build.json');
+
+describe('tsconfig.json（public/js）', () => {
+  it('開 strict、checkJs，檢查 public/js 的每一個檔', () => {
+    expect(main.compilerOptions.strict).toBe(true);
+    expect(main.compilerOptions.checkJs).toBe(true);
+    expect(main.include).toEqual(['public/js/**/*.js', 'types/**/*.d.ts']);
   });
 
-  it('清單裡的檔都存在，而且第一行是 // @ts-check', () => {
-    for (const f of listed) {
-      expect(fs.existsSync(path.join(ROOT, f)), f).toBe(true);
-      expect(checked, f).toContain(f);
-    }
+  it('沒有另外一份手動列檔的 strict 設定', () => {
+    expect(fs.existsSync(path.join(ROOT, 'tsconfig.strict.json'))).toBe(false);
   });
 
-  it('寫了 // @ts-check 的檔都在清單裡', () => {
-    for (const f of checked) expect(listed, f).toContain(f);
+  it('public/js 的檔第一行都是 // @ts-check', () => {
+    for (const f of listJs(path.join(ROOT, 'public/js'))) expect(hasCheck(f), f).toBe(true);
+  });
+});
+
+describe('tsconfig.strict-build.json（scripts/ 與 test/）', () => {
+  it('延伸主設定（strict），關掉 checkJs，用 glob 收 scripts/ 與 test/ 的每一個檔', () => {
+    expect(build.extends).toBe('./tsconfig.json');
+    expect(build.compilerOptions.checkJs).toBe(false);
+    expect(build.compilerOptions.types).toEqual(['node']);
+    expect(build.include).toEqual(expect.arrayContaining(['scripts/**/*.mjs', 'test/**/*.js', 'test/**/*.mjs']));
   });
 
-  it('清單沒有重複', () => {
-    expect(new Set(listed).size).toBe(listed.length);
+  it(`還沒寫 // @ts-check 的測試檔不超過 ${UNCHECKED_TESTS_MAX} 個`, () => {
+    const unchecked = listJs(path.join(ROOT, 'test')).filter((f) => !hasCheck(f));
+    expect(unchecked.length, unchecked.join('\n')).toBeLessThanOrEqual(UNCHECKED_TESTS_MAX);
   });
 });

@@ -35,13 +35,14 @@ npm run dev
 改完程式依序跑：
 
 ```sh
-npm run check   # 型別檢查（tsconfig.json、tsconfig.strict.json、tsconfig.strict-build.json）
+npm run check   # 型別檢查，都是 strict（tsconfig.json：public/js；tsconfig.strict-build.json：scripts/ 與 test/）
 npm run lint    # ESLint，error 與 warning 都要維持 0 個（尺寸與複雜度規則也是 error，見 eslint.config.js）
 npm test        # vitest：test/unit/ 與 test/content/，不開瀏覽器
 ```
 
 - `npm test` 只測不碰畫面的部分：`test/unit/` 測程式的規則與行為，`test/content/` 測內容檔、schema、字典、manifest 這類「資料對不對」。共用的 helper 在 `test/helpers/`，範例存檔在 `test/fixtures/`。
-- 新增的 `.js` 檔第一行寫 `// @ts-check`，並加進 `tsconfig.strict.json` 的 `include`（`strict-list.test.js` 會比對）。
+- `public/js/` 的檔全部用 strict 檢查（`tsconfig.json`）。新增的 `.js` 檔第一行照樣寫 `// @ts-check`。
+- `scripts/` 與 `test/` 只檢查第一行寫了 `// @ts-check` 的檔（`tsconfig.strict-build.json`，有 node 的型別），寫上就有作用，不用另外登記。新的測試檔都要寫；還沒寫的舊測試檔只能變少（`strict-list.test.js` 會數）。
 - 隱私測試會從 `PIXEL_POSTMORTEM_DENYLIST` 環境變數讀取私有清單的路徑，也支援舊的 `PIXEL_RPG_DENYLIST` 環境變數。兩者都未設定時，會讀取 repo 根目錄的 `.denylist-path`。此檔已被 Git 忽略，只需填一行清單的絕對路徑，也可用 `~` 代表家目錄。沒有清單檔時，依賴清單的檢查會自動略過。
 - 清單的 `fragments` 欄位是選填的字串陣列。開發者房間測試會比對這些片段與內建的通用樣本。
 
