@@ -2,7 +2,7 @@
 // 開發者小房間：走近時描邊／發光（取代圓圈熱點）。
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { COLORS } from '../../../engine/palette.js';
-import * as R from '../../devroom.js';
+import { SCENE } from '../../devroom/progress.js';
 import { viewport } from './draw.js';
 import { dist, HL_RADIUS, S } from './state.js';
 import { drawGlow, glowSprite } from '../../../engine/glow-sprite.js';
@@ -17,7 +17,7 @@ const BG_KEY = '§bg';
 export function bgPixels(ctx) {
   const key = BG_KEY;
   if (S.hl.has(key)) return S.hl.get(key);
-  const scene = ctx.content.scenes[R.SCENE];
+  const scene = ctx.content.scenes[SCENE];
   const frame = ctx.sprites?.frame?.(scene?.bg, 0);
   if (!(frame?.img?.naturalWidth || frame?.img?.width)) return null; // 合圖切出來的是 canvas
   /** @type {HTMLCanvasElement | null} */
@@ -46,7 +46,7 @@ function shrink(canvas) {
  */
 function releaseBgWhenDone(ctx) {
   if (!S.hl.has(BG_KEY)) return;
-  const objects = ctx.content.scenes[R.SCENE]?.objects ?? [];
+  const objects = ctx.content.scenes[SCENE]?.objects ?? [];
   if (!objects.every((o) => o.hl?.mode !== 'edge' || S.hl.has(`edge:${o.id}`))) return;
   shrink(S.hl.get(BG_KEY));
   S.hl.delete(BG_KEY);
@@ -204,7 +204,7 @@ export function drawHighlights(ctx, g, view) {
     if (!obj.hl && !obj.prop) continue;
     if (!obj.lines?.length && !obj.door) continue;
     const near = obj.id === focusId || dist([px, py], [obj.x, obj.y]) <= HL_RADIUS;
-    const unseen = !ctx.game.inspected.has(`${R.SCENE}/${obj.id}`);
+    const unseen = !ctx.game.inspected.has(`${SCENE}/${obj.id}`);
     if (!near && (!unseen || reduced)) continue;
     if (near) {
       g.save();

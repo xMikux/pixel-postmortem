@@ -3,7 +3,8 @@
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el, stopKeys } from '../../../engine/dom.js';
 import { persistWithUnlocks, unlock } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { clampIndex, holdTarget, spotHit, spotProgress, stepIndex, swipeDir, toImagePoint } from '../../devroom.js';
+import { SPOT_FLAG } from '../../devroom/progress.js';
 import { ACH, ID, isDragon, room, S, store, stored } from './state.js';
 import { button, decodedImage, fmtDate, forgetImage, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';
 
@@ -77,7 +78,7 @@ function buildPagerView(ctx, opts, { step, pick }) {
 export function pager(ctx, exhibit, opts) {
   const t = ctx.t;
   const { sets } = opts;
-  let setIndex = R.clampIndex(opts.set ?? 0, sets.length);
+  let setIndex = clampIndex(opts.set ?? 0, sets.length);
   let pageIndex = opts.page ?? 0;
   let holding = false;
   const { root, dots, setName, figure, picture, textPage, nav, prev, next, count, meta, holdBtn, note } = buildPagerView(ctx, opts, {
@@ -92,7 +93,7 @@ export function pager(ctx, exhibit, opts) {
   const pages = () => sets[setIndex].pages;
   // setIndex／pageIndex 是「想看的頁」；shownSet／shownPage 是畫面上實際顯示的頁。新圖解碼完才讓兩者對上。
   let shownSet = setIndex;
-  let shownPage = R.clampIndex(pageIndex, sets[setIndex].pages.length);
+  let shownPage = clampIndex(pageIndex, sets[setIndex].pages.length);
   /** 換頁與「按住看上一版」各有一條請求：n 每次遞增，晚到的舊請求靠它丟掉。 */
   const makeChannel = () => ({ n: 0, dim: /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), limit: /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined) });
   const flip = makeChannel();
@@ -207,7 +208,7 @@ export function pager(ctx, exhibit, opts) {
     prev.disabled = index === 0;
     next.disabled = index === data.pages.length - 1;
     nav.hidden = data.pages.length <= 1;
-    holdBtn.disabled = R.holdTarget(index) === null;
+    holdBtn.disabled = holdTarget(index) === null;
     const tag = el('p', 'dr-tag', [fmtDate(ctx, page.date, page.time), page.tag ? t(page.tag) : ''].filter(Boolean).join(t('devroom.ui.sep')));
     const caption = page.img ? el('p', 'dr-caption', t(page.caption)) : null;
     const spotBtn = page.spot && exhibit.spot && opts.onSpot
@@ -227,7 +228,7 @@ export function pager(ctx, exhibit, opts) {
   /** 想看的頁變了（或第一次畫）：安排預載，圖到了再整頁換上。 */
   function render() {
     const set = sets[setIndex];
-    pageIndex = R.clampIndex(pageIndex, set.pages.length);
+    pageIndex = clampIndex(pageIndex, set.pages.length);
     const [target, index] = [setIndex, pageIndex];
     endHold(true);
     warm(index);
@@ -238,7 +239,7 @@ export function pager(ctx, exhibit, opts) {
 
   /** @param {number} delta */
   function go(delta) {
-    const target = R.stepIndex(pageIndex, delta, pages().length);
+    const target = stepIndex(pageIndex, delta, pages().length);
     if (target === pageIndex) return;
     pageIndex = target;
     render();
@@ -261,7 +262,7 @@ export function pager(ctx, exhibit, opts) {
       endHold(true);
       return;
     }
-    const back = R.holdTarget(shownPage);
+    const back = holdTarget(shownPage);
     if (holding || back === null) return;
     holding = true;
     figure.classList.add('is-holding');
@@ -275,7 +276,7 @@ export function pager(ctx, exhibit, opts) {
   figure.addEventListener('pointerdown', (e) => { start = [e.clientX, e.clientY]; });
   figure.addEventListener('pointerup', (e) => {
     if (!start) return;
-    const dir = R.swipeDir(e.clientX - start[0], e.clientY - start[1]);
+    const dir = swipeDir(e.clientX - start[0], e.clientY - start[1]);
     start = null;
     if (dir) go(dir);
   });
@@ -384,8 +385,8 @@ export function openSpot(ctx, exhibit, setIndex) {
     fig.append(box, el('figcaption', 'dr-tag', page?.tag ? t(page.tag) : ''));
     box.addEventListener('click', (event) => {
       const rect = picture.getBoundingClientRect();
-      const pt = R.toImagePoint(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height, spot.size);
-      tap(R.spotHit(pt, spot));
+      const pt = toImagePoint(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height, spot.size);
+      tap(spotHit(pt, spot));
     });
     pair.append(fig);
   }
@@ -407,7 +408,7 @@ export function openSpot(ctx, exhibit, setIndex) {
   };
   const list = el('ul', 'dr-spot-list');
   const renderStatus = (/** @type {string} */ extra = '') => {
-    const done = R.spotProgress(found, null, spot).done;
+    const done = spotProgress(found, null, spot).done;
     status.textContent = done ? t(spot.done) : [t('devroom.room.spotFound', { n: found.length, total: spot.spots.length }), extra].filter(Boolean).join(t('devroom.ui.gap'));
     list.replaceChildren(...spot.spots.filter((/** @type {any} */ s) => found.includes(s.id)).map((/** @type {any} */ s) => el('li', '', t(s.label))));
     drawMarks();
@@ -415,10 +416,10 @@ export function openSpot(ctx, exhibit, setIndex) {
   };
   /** @param {string | null} hit */
   const tap = (hit) => {
-    const result = R.spotProgress(found, hit, spot);
+    const result = spotProgress(found, hit, spot);
     found = result.found;
-    const newFlag = result.done && !ctx.game.inspected.has(R.SPOT_FLAG);
-    if (newFlag) ctx.game.inspected.add(R.SPOT_FLAG);
+    const newFlag = result.done && !ctx.game.inspected.has(SPOT_FLAG);
+    if (newFlag) ctx.game.inspected.add(SPOT_FLAG);
     if (result.done && (result.fresh || newFlag)) {
       persistWithUnlocks(ctx, { [ID]: { ...stored(ctx), spot: found } }, [ACH.spot]);
     } else if (result.fresh) store(ctx, { spot: found });

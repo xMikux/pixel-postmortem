@@ -3,10 +3,13 @@
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
-import * as R from '../../devroom.js';
+import { boardMilestones, formatNumber, pinX, timelineFaces, timelineGroups } from '../../devroom.js';
 import { bubble, viewport } from './draw.js';
-import { boardMs as makeBoardMs, room, S } from './state.js';
+import { room, S } from './state.js';
 import { button, fmtDate, kids, openPanel, quoteBlock, sourceLine } from './ui.js';
+
+/** 告示板的分段：making.json 的里程碑＋devroom.json 的 boardSegments。 @param {Ctx} ctx */
+const makeBoardMs = (ctx) => boardMilestones(ctx.content.making?.milestones ?? [], room(ctx)?.boardSegments);
 
 /** @type {{ content: Ctx['content'], values: ReturnType<typeof makeBoardMs> } | undefined} */
 let boardCache;
@@ -29,8 +32,8 @@ export function boardMs(ctx) {
 export function openTimeline(ctx, exhibit, segment) {
   const t = ctx.t;
   const nodes = room(ctx).timeline;
-  const groups = R.timelineGroups(nodes, boardMs(ctx));
-  const faces = R.timelineFaces(groups, ctx.content.making?.phases ?? []);
+  const groups = timelineGroups(nodes, boardMs(ctx));
+  const faces = timelineFaces(groups, ctx.content.making?.phases ?? []);
   const related = new Map([...room(ctx).exhibits, ...(room(ctx).extras ?? [])].map((/** @type {any} */ e) => [e.id, e]));
   const list = el('div', 'dr-timeline');
   const tabs = el('div', 'dr-tl-faces');
@@ -45,7 +48,7 @@ export function openTimeline(ctx, exhibit, segment) {
     section.dataset.milestone = group.id ?? '';
     if (i === segment) section.classList.add('is-here');
     const range = group.start ? `${fmtDate(ctx, group.start)}${group.end && group.end.slice(0, 10) !== group.start.slice(0, 10) ? ` – ${fmtDate(ctx, group.end)}` : ''}` : '';
-    const hours = group.activeHours !== null ? t('devroom.room.segHours', { n: R.formatNumber(group.activeHours) }) : '';
+    const hours = group.activeHours !== null ? t('devroom.room.segHours', { n: formatNumber(group.activeHours) }) : '';
     section.append(el('h3', 'dr-tl-h', group.labelKey ? t(group.labelKey) : ''), el('p', 'dr-tag', [range, hours].filter(Boolean).join(t('devroom.ui.sep'))));
     for (const node of group.nodes) {
       const item = el('article', 'dr-tl-node');
@@ -99,7 +102,7 @@ export function drawBoard(ctx, g, view, board) {
   const n = milestones.length;
   const u = Math.max(1, Math.round(s));
   for (let i = 0; i < n; i++) {
-    const x = Math.round(wx(R.pinX(i, n, board.pins.x)));
+    const x = Math.round(wx(pinX(i, n, board.pins.x)));
     const y = Math.round(wy(board.pins.y));
     const on = i === S.segment;
     if (on) {
@@ -120,7 +123,7 @@ export function drawBoard(ctx, g, view, board) {
     const m = milestones[S.segment];
     const date = fmtDate(ctx, m.start?.slice(0, 10) ?? '');
     const text = ctx.t('devroom.room.enterSegment', { name: ctx.t(m.labelKey), date });
-    const cx = wx(Math.max(board.pins.x[0] + 30, Math.min(board.pins.x[1] - 30, R.pinX(S.segment, n, board.pins.x))));
+    const cx = wx(Math.max(board.pins.x[0] + 30, Math.min(board.pins.x[1] - 30, pinX(S.segment, n, board.pins.x))));
     bubble(g, [{ text, color: COLORS.ink }], cx, wy(board.pins.y + 23), s, { maxW: 220, tail: false, bg: COLORS.gold });
   }
 }

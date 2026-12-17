@@ -4,7 +4,7 @@
 // - 離開房間、回標題時全部釋放；
 // - 再進房間重新算，算出來的像素一模一樣（畫面不變）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import devroomFeature from '../../public/js/game/features/devroom.js';
 import { edgeMask, outlineMask, releaseHighlights } from '../../public/js/game/features/devroom/highlights.js';
 import { S } from '../../public/js/game/features/devroom/state.js';

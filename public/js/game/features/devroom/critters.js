@@ -5,7 +5,9 @@ import { blitSprite, viewProjector } from '../../../engine/render-layout.js';
 import { PIXEL_FONT_STACK } from '../../../engine/render-tags.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock, unlockedOf } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { LIES_HINT_RADIUS, LIE_GAP, apartPoint, eatLie, efinaStart, fleeTarget, lieReaction, lieVars } from '../../devroom.js';
+import { LIES_HINT, SCENE } from '../../devroom/progress.js';
+import { allEaten, liesLeft } from './rules/access.js';
 import { bubble } from './draw.js';
 import { ACH, BODY_INK, BUBBLE_MS, EAT_MS, GUIDE_MS, isDragon, lieDefs, room, S, SHAKE_MS, store, stored, TRUTH_MS, WANDER } from './state.js';
 import { dragonSay } from './ui.js';
@@ -19,7 +21,7 @@ export { lieDefs } from './state.js';
 export function spawnEfina(ctx) {
   const def = room(ctx).efina;
   if (!def || isDragon(ctx)) return null;
-  const st = R.efinaStart(S.rng, ctx.reduced());
+  const st = efinaStart(S.rng, ctx.reduced());
   return { id: 'devroom-efina', sprite: 'char-dragon', solid: false, label: def.label, lines: [def.label], efina: true, ...st };
 }
 
@@ -159,10 +161,10 @@ export function guideTick(ctx, at, pos) {
     ctx.say([t('devroom.efina.guide')], speaker);
     return;
   }
-  if (!S.efina || isDragon(ctx) || ctx.game.inspected.has(R.LIES_HINT)) return;
-  const near = (S.lies ?? []).some((/** @type {SceneObject} */ o) => Math.hypot(o.x - pos[0], o.y - pos[1]) <= R.LIES_HINT_RADIUS);
+  if (!S.efina || isDragon(ctx) || ctx.game.inspected.has(LIES_HINT)) return;
+  const near = (S.lies ?? []).some((/** @type {SceneObject} */ o) => Math.hypot(o.x - pos[0], o.y - pos[1]) <= LIES_HINT_RADIUS);
   if (!near) return;
-  ctx.markInspected('lies-hint', R.SCENE);
+  ctx.markInspected('lies-hint', SCENE);
   ctx.say([t('devroom.efina.liesHint')], speaker);
 }
 
@@ -171,16 +173,16 @@ export function guideTick(ctx, at, pos) {
 /** 這次進房間的謊言物件（沒被吃掉的），隨機放在地板上。 @param {Ctx} ctx */
 export function spawnLies(ctx) {
   const eaten = stored(ctx).eaten;
-  const defs = R.liesLeft(lieDefs(ctx), eaten);
-  // 先放好每一隻的位置（彼此隔 R.LIE_GAP 以上），再挑目標（盡量也隔開）
+  const defs = liesLeft(lieDefs(ctx), eaten);
+  // 先放好每一隻的位置（彼此隔 LIE_GAP 以上），再挑目標（盡量也隔開）
   /** @type {[number, number][]} */
   const spots = [];
-  for (let i = 0; i < defs.length; i++) spots.push(R.apartPoint(WANDER, S.rng, spots, R.LIE_GAP, 60));
+  for (let i = 0; i < defs.length; i++) spots.push(apartPoint(WANDER, S.rng, spots, LIE_GAP, 60));
   /** @type {[number, number][]} */
   const taken = [...spots];
   return defs.map((def, i) => {
     const [x, y] = spots[i];
-    const [tx, ty] = R.apartPoint(WANDER, S.rng, taken);
+    const [tx, ty] = apartPoint(WANDER, S.rng, taken);
     taken.push([tx, ty]);
     return {
       id: `lie-${def.id}`, sprite: def.sprite, x, y, tx, ty, wait: S.rng() * 2, fleeing: false,
@@ -193,18 +195,18 @@ export function spawnLies(ctx) {
 /** 點到一隻謊言。 @param {Ctx} ctx @param {SceneObject} obj @param {number} at */
 export function touchLie(ctx, obj, at) {
   const t = ctx.t;
-  const reaction = R.lieReaction({ dragon: isDragon(ctx), taps: obj.taps ?? 0 }); // spawnLies 一定給了 taps、lie
-  const truth = t(obj.def.truth, R.lieVars(obj.def, ctx.content));
+  const reaction = lieReaction({ dragon: isDragon(ctx), taps: obj.taps ?? 0 }); // spawnLies 一定給了 taps、lie
+  const truth = t(obj.def.truth, lieVars(obj.def, ctx.content));
   if (reaction.action === 'eat') {
     const previous = stored(ctx).eaten;
-    const eaten = R.eatLie(previous, /** @type {string} */ (obj.lie), lieDefs(ctx));
+    const eaten = eatLie(previous, /** @type {string} */ (obj.lie), lieDefs(ctx));
     store(ctx, { eaten });
     if (eaten !== previous) ctx.track?.('lie_eaten', { id: obj.lie });
     S.lies = (S.lies ?? []).filter((l) => l !== obj);
     S.eating.push({ def: obj.def, x: obj.x, y: obj.y, at });
     ctx.refreshObjects();
     dragonSay(ctx, [t(room(ctx).lies.eat), truth], () => {
-      if (R.allEaten(lieDefs(ctx), eaten)) unlock(ctx, ACH.fed);
+      if (allEaten(lieDefs(ctx), eaten)) unlock(ctx, ACH.fed);
     });
     return;
   }
@@ -213,7 +215,7 @@ export function touchLie(ctx, obj, at) {
   obj.shakeUntil = at + SHAKE_MS;
   if (reaction.flee && !ctx.reduced()) {
     obj.fleeAt = at + SHAKE_MS * 0.6;
-    [obj.tx, obj.ty] = R.fleeTarget([obj.x, obj.y], ctx.game.player.pos, 64, WANDER);
+    [obj.tx, obj.ty] = fleeTarget([obj.x, obj.y], ctx.game.player.pos, 64, WANDER);
   }
 }
 

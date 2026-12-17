@@ -7,7 +7,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createI18n, LANGS, lookup } from '../../public/js/engine/i18n.js';
 import { createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';
 import { LAZY_CONTENT } from '../../public/js/game/content-bundle.js';
-import { ENTERED, LANTERN, PLAZA_DOOR } from '../../public/js/game/devroom.js';
+import { ENTERED } from '../../public/js/game/devroom/progress.js';
+import { LANTERN, PLAZA_DOOR } from '../../public/js/game/features/devroom/rules/access.js';
 import { collectionProgress, collectionUnlocks, cratePool } from '../../public/js/game/features/collection.js';
 import door from '../../public/js/game/features/devroom/door.js';
 import shell, { catchUpUnlocks, roomSnapshot, wearDress } from '../../public/js/game/features/devroom/shell.js';
@@ -192,7 +193,7 @@ describe('房間以外讀小房間內容的地方：開機時的內容算出來�
   });
 
   it('留在主程式的小房間模組寫死的字都在開機時的字典裡', () => {
-    const files = ['features/devroom/shell.js', 'features/devroom/state.js', 'features/devroom/about.js', 'features/devroom/door.js', 'devroom.js'];
+    const files = ['features/devroom/shell.js', 'features/devroom/state.js', 'features/devroom/about.js', 'features/devroom/door.js', 'features/devroom/rules/access.js', 'devroom/progress.js', 'devroom.js'];
     const keys = new Set(files.flatMap((file) => {
       const text = readFileSync(new URL(`../../public/js/game/${file}`, import.meta.url), 'utf8');
       return [...text.matchAll(/['"`]((?:devroom|making|scene\.devroom)\.[\w.]+)['"`]/g)].map((match) => match[1]);

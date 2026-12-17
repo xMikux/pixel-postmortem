@@ -22,7 +22,7 @@ import { openBook, registerBookHeader, registerBookPage, spriteUrl } from './egg
 import { cleanPrizes, prizePools } from '../prizes.js';
 import { cleanSeen, PAGES } from './event1208.js';
 import { loadDragonData } from '../lies.js';
-import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../devroom.js';
+import { cleanRoomData, crateState, roomVisited, SCENE as DEVROOM } from '../devroom/progress.js';
 import { featProgress, PROGRESS_IDS } from './feats.js';
 import { festivalLit, PLAZA } from '../festival-state.js';
 

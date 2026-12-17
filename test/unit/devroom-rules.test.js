@@ -3,7 +3,7 @@
 /** @import { Content, Rect, SaveData, SceneObject } from '../../types/ctx' */
 import assert from 'node:assert/strict';
 import { describe, expect, it } from 'vitest';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { inWalk, isInteractable, withinReach } from '../../public/js/engine/world.js';
 import { tapCenter } from '../../public/js/tools/editor/spacing.js';

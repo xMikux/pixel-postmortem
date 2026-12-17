@@ -4,13 +4,14 @@
 // 這個檔跟 shell.js、door.js、about.js 留在主程式（房間以外也要用）；其他的檔進房間前才載，所以這裡不能 import 它們。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { unlock, unlockedOf } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { DOOR_FOUND, cleanRoomData } from '../../devroom/progress.js';
+import { doorState as doorStateRule, isDragonSave, roomUnlocked, seenAll } from './rules/access.js';
 
 export const ID = 'devroom';
 export const ACH = { all: 'devroom-all', spot: 'devroom-spot', nap: 'devroom-nap', fed: 'devroom-fed', crate: 'devroom-crate', dress: 'devroom-dress' };
 /** 謊言能晃的地方：房間中間的地板，避開家具、門口、草稿本、藍圖立牌、衣櫃與牆邊的展示物件（門左邊那塊地板放了資料推車與無人機，後來拿掉）。
  * 左邊 x 130–180 讓給點唱機（街機圖 x 134–170，謊言不飄到它身上）。 */
-export const WANDER = /** @type {R.Rect[]} */ ([[180, 190, 230, 86]]);
+export const WANDER = /** @type {[number, number, number, number][]} */ ([[180, 190, 230, 86]]);
 /** 第一次進房間時小龍的導覽，等開場的對話關掉多久才說（毫秒）。 */
 export const GUIDE_MS = 700;
 export const PRE_MS = { stain: 1100 };
@@ -85,18 +86,16 @@ export const S = {
  */
 export const room = (ctx) => /** @type {NonNullable<Ctx['content']['devroom']>} */ (ctx.content.devroom);
 /** @param {Ctx} ctx */
-export const isDragon = (ctx) => R.isDragonSave(ctx.getSave());
+export const isDragon = (ctx) => isDragonSave(ctx.getSave());
 /** 謝幕了沒。 @param {Ctx} ctx */
-export const finale = (ctx) => R.roomUnlocked(unlockedOf(ctx), room(ctx)?.unlock);
+export const finale = (ctx) => roomUnlocked(unlockedOf(ctx), room(ctx)?.unlock);
 /** 找到後台門了沒（遊戲中看 game.inspected；標題畫面還沒載入時看存檔）。 @param {Ctx} ctx */
-export const doorFound = (ctx) => Boolean(ctx.game?.inspected?.has?.(R.DOOR_FOUND) || ctx.getSave?.()?.inspected?.includes?.(R.DOOR_FOUND));
+export const doorFound = (ctx) => Boolean(ctx.game?.inspected?.has?.(DOOR_FOUND) || ctx.getSave?.()?.inspected?.includes?.(DOOR_FOUND));
 /** @param {Ctx} ctx */
-export const doorState = (ctx) => R.doorState(finale(ctx), doorFound(ctx));
-/** 告示板的分段：making.json 的里程碑＋devroom.json 的 boardSegments。 @param {Ctx} ctx */
-export const boardMs = (ctx) => R.boardMilestones(ctx.content.making?.milestones ?? [], room(ctx)?.boardSegments);
+export const doorState = (ctx) => doorStateRule(finale(ctx), doorFound(ctx));
 /** @param {Ctx} ctx */
-export const stored = (ctx) => R.cleanRoomData(ctx.featureData(ID));
-/** @param {Ctx} ctx @param {Partial<ReturnType<typeof R.cleanRoomData>>} patch */
+export const stored = (ctx) => cleanRoomData(ctx.featureData(ID));
+/** @param {Ctx} ctx @param {Partial<ReturnType<typeof cleanRoomData>>} patch */
 export const store = (ctx, patch) => ctx.setFeatureData(ID, { ...stored(ctx), ...patch });
 export const now = () => performance.now();
 
@@ -128,7 +127,7 @@ export function allFlags(ctx) {
  */
 export function checkAll(ctx, inspected = ctx.game.inspected) {
   const flags = allFlags(ctx);
-  if (R.seenAll(inspected, flags)) unlock(ctx, ACH.all);
+  if (seenAll(inspected, flags)) unlock(ctx, ACH.all);
 }
 
 export { dist } from '../../../engine/geom.js';

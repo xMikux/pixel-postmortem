@@ -50,7 +50,7 @@ declare module './content' {
     snack?: string;
     snackKind?: 'truth' | 'lie';
     top?: number;
-    /** 後台門、燈籠旁的石板（`devroom.js`、`features/doors.js`） */
+    /** 後台門、燈籠旁的石板（`features/devroom/rules/access.js`、`features/doors.js`） */
     devroomDoor?: boolean;
     devroomLantern?: boolean;
     /** 告示板原本的 x（`pins.follow` 移動前） */

@@ -2,7 +2,8 @@
 // 開發者小房間：標題「關於」裡的捷徑。
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { $ } from '../../../engine/dom.js';
-import * as R from '../../devroom.js';
+import { DOOR_FOUND, SCENE } from '../../devroom/progress.js';
+import { aboutButton, enterFromAbout } from './rules/access.js';
 import { ABOUT_BTN, finale } from './state.js';
 
 /**
@@ -14,7 +15,7 @@ export function renderAbout(ctx) {
   if (typeof document === 'undefined') return;
   const btn = /** @type {HTMLButtonElement | null} */ ($(ABOUT_BTN));
   if (!btn) return;
-  const state = R.aboutButton(finale(ctx));
+  const state = aboutButton(finale(ctx));
   btn.textContent = ctx.t(state.label);
   btn.hidden = false;
   btn.disabled = state.disabled;
@@ -29,9 +30,9 @@ export function renderAbout(ctx) {
  */
 export function enterFromTitle(ctx) {
   if (!finale(ctx)) return;
-  const scene = ctx.content.scenes[R.SCENE];
-  ctx.persist(undefined, R.enterFromAbout(ctx.getSave(), /** @type {[number, number]} */ (scene.entry))); // devroom.json 有寫 entry
-  ctx.game?.inspected?.add?.(R.DOOR_FOUND);
+  const scene = ctx.content.scenes[SCENE];
+  ctx.persist(undefined, enterFromAbout(ctx.getSave(), /** @type {[number, number]} */ (scene.entry))); // devroom.json 有寫 entry
+  ctx.game?.inspected?.add?.(DOOR_FOUND);
   $('btn-about-back')?.click();
   $('btn-continue')?.click();
 }

@@ -4,7 +4,7 @@
 import { blitSprite, paintBubbleBox, viewProjector, wrapBubbleLine } from '../../../engine/render-layout.js';
 import { COLORS } from '../../../engine/palette.js';
 import { PIXEL_FONT_STACK } from '../../../engine/render-tags.js';
-import * as R from '../../devroom.js';
+import { DRESS_KIND } from './rules/access.js';
 import { S } from './state.js';
 
 /** @type {WeakMap<ReturnType<typeof viewProjector>, { s: number, wx: (x: number) => number, wy: (y: number) => number }>} */
@@ -88,7 +88,7 @@ export function drawNap(ctx, g, view, zzKey) {
   const { s, wx, wy } = viewport(view, g);
   const [x, y] = ctx.game.player.pos;
   const reduced = ctx.reduced();
-  const frame = ctx.sprites?.frame?.(view.kind === R.DRESS_KIND ? R.DRESS_KIND : 'char-dragon', 0);
+  const frame = ctx.sprites?.frame?.(view.kind === DRESS_KIND ? DRESS_KIND : 'char-dragon', 0);
   if (frame) {
     const breathe = reduced ? 0 : Math.sin(view.now / 700) * 0.04;
     const w = frame.sw * 1.15 * s;

@@ -7,7 +7,9 @@
 import { defineFeature } from '../../registry.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { boardSegment, crateTimeline, efinaStep, inZone, napStep, wanderStep } from '../../devroom.js';
+import { ENTERED, SCENE } from '../../devroom/progress.js';
+import { PLAZA } from './rules/access.js';
 import { renderAbout } from './about.js';
 import { drawCrate, inspectCut, openCrate } from './crate.js';
 import { drawEfina, drawLies, guideTick, spawnEfina, spawnLies, talkEfina, touchLie } from './critters.js';
@@ -79,7 +81,7 @@ function finishRoomAnimations(ctx, at) {
     S.pre = null;
     then();
   }
-  if (S.crate && R.crateTimeline(at - S.crate.at, ctx.reduced()).done) {
+  if (S.crate && crateTimeline(at - S.crate.at, ctx.reduced()).done) {
     const pop = S.crate;
     S.crate = null;
     const exhibit = room(ctx).exhibits.find((/** @type {any} */ e) => e.id === pop.obj.exhibit);
@@ -100,7 +102,7 @@ function moveLies(lies, at, dt, frozen, reduced) {
       obj.fleeing = true;
       obj.wait = 0;
     }
-    if (!frozen || obj.fleeing) R.wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced, others: lieNeighbors.neighbors[i] });
+    if (!frozen || obj.fleeing) wanderStep(obj, { dt, rng: S.rng, rects: WANDER, reduced, others: lieNeighbors.neighbors[i] });
   }
 }
 
@@ -112,7 +114,7 @@ function moveCritters(ctx, at, dt, frozen) {
   // 小龍：走來走去、偶爾回窩睡覺（睡著時不能調查）
   if (S.efina) {
     const o = S.efina;
-    if (!frozen || !o.talking) R.efinaStep(o, { dt: frozen ? 0 : dt, rng: S.rng, reduced: ctx.reduced(), talking: Boolean(o.talking) });
+    if (!frozen || !o.talking) efinaStep(o, { dt: frozen ? 0 : dt, rng: S.rng, reduced: ctx.reduced(), talking: Boolean(o.talking) });
     o.lines = [room(ctx).efina.label];
   }
 }
@@ -145,7 +147,7 @@ function placeProps(ctx, opts) {
 export default defineFeature({
   id: ID,
   // 祭典廣場的後台門是另一個模組（door.js）。換裝（drawOptions）在每個場景都要；onLeaveScene、freezes 收的是小房間的狀態，離開就清掉
-  scenes: { onEnterScene: [R.SCENE], objects: [R.SCENE], onInteract: [R.SCENE], tick: [R.SCENE], draw: [R.SCENE] },
+  scenes: { onEnterScene: [SCENE], objects: [SCENE], onInteract: [SCENE], tick: [SCENE], draw: [SCENE] },
 
   /** 標題「關於」裡加一顆捷徑（謝幕前是停用的「???」，謝幕後可以直接進房間）。測試與截圖可以用 ?seed= 固定亂數。 @param {Ctx} ctx */
   init(ctx) {
@@ -169,8 +171,8 @@ export default defineFeature({
     clearRoomCaches();
     catchUpUnlocks(ctx, ctx.game.inspected);
     // 進過小房間：之後成就面板才提小房間
-    if (ctx.game?.inspected && !ctx.game.inspected.has(R.ENTERED)) {
-      ctx.markInspected('entered', R.SCENE);
+    if (ctx.game?.inspected && !ctx.game.inspected.has(ENTERED)) {
+      ctx.markInspected('entered', SCENE);
       ctx.track?.('devroom_entered');
       // 第一次進門：小龍說一句導覽，告訴玩家房間的三塊
       S.guideAt = now();
@@ -203,8 +205,8 @@ export default defineFeature({
   onInteract(ctx, obj, { now: at, fromCanvasTouch }) {
     if (!room(ctx) || S.pre || S.crate) return false;
     // 回祭典廣場的門一律開著（requires 只是讓地圖照 defend 判斷廣場解開了沒）
-    if (obj.door?.to === R.PLAZA) {
-      ctx.travel(R.PLAZA, /** @type {[number, number]} */ (obj.door.at));
+    if (obj.door?.to === PLAZA) {
+      ctx.travel(PLAZA, /** @type {[number, number]} */ (obj.door.at));
       return true;
     }
     if (obj.lie) {
@@ -268,7 +270,7 @@ export default defineFeature({
       board.homeX ??= board.x;
       const lo = board.pins.follow?.[0] ?? board.pins.x[0] + 6;
       const hi = board.pins.follow?.[1] ?? board.pins.x[1] - 6;
-      S.segment = R.boardSegment(player.pos, board.pins, boardMs(ctx).length);
+      S.segment = boardSegment(player.pos, board.pins, boardMs(ctx).length);
       board.x = S.segment >= 0 ? Math.max(lo, Math.min(hi, player.pos[0])) : board.homeX;
     }
 
@@ -277,8 +279,8 @@ export default defineFeature({
     // 小龍的窩：停 3 秒睡著，一動就醒
     if (nest?.zone && napDef) {
       const moving = player.moving || Boolean(player.target) || ctx.held.size > 0;
-      const result = R.napStep(S.nap, {
-        dragon: isDragon(ctx), inNest: R.inZone(player.pos, nest.zone), moving, busy: frozen && !S.nap.napping, dt, seconds: napDef.seconds,
+      const result = napStep(S.nap, {
+        dragon: isDragon(ctx), inNest: inZone(player.pos, nest.zone), moving, busy: frozen && !S.nap.napping, dt, seconds: napDef.seconds,
       });
       S.nap = result.state;
       if (result.event === 'sleep') S.napAt = at;
@@ -298,7 +300,7 @@ export default defineFeature({
   drawOptions(ctx, opts) {
     if (!room(ctx)) return opts;
     opts = wearDress(ctx, opts);
-    if (ctx.game.sceneId !== R.SCENE) return opts;
+    if (ctx.game.sceneId !== SCENE) return opts;
     const out = { ...opts };
     if (isDragon(ctx) && opts.now - S.enterAt < ENTER_MURMUR_MS && !ctx.replaying()) out.murmur = ctx.t('devroom.dragon.enter');
     if (S.nap.napping) {

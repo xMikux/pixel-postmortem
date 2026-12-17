@@ -14,7 +14,10 @@
 import { defineFeature } from '../../registry.js';
 import { $, el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { seededRng } from '../../../engine/geom.js';
+import { crateTimeline } from '../../devroom.js';
+import { crateState } from '../../devroom/progress.js';
+import { DRESS_KIND, aboutButton, allEaten, crateLeft, seenCount } from './rules/access.js';
 import { enterFromTitle, renderAbout } from './about.js';
 import { ABOUT_BTN, ACH, allFlags, checkAll, cratePool, doorFound, doorState, finale, ID, isDragon, lieDefs, room, S, stored } from './state.js';
 
@@ -24,7 +27,7 @@ import { ABOUT_BTN, ACH, allFlags, checkAll, cratePool, doorFound, doorState, fi
  */
 export function aboutShortcut(ctx) {
   const seed = Number(new URLSearchParams(globalThis.location?.search ?? '').get('seed'));
-  if (Number.isFinite(seed) && seed > 0) S.rng = R.seededRng(seed);
+  if (Number.isFinite(seed) && seed > 0) S.rng = seededRng(seed);
   const body = $('about-body');
   if (body && !$(ABOUT_BTN)) {
     const btn = el('button', 'plain-btn dr-about-btn', '');
@@ -44,7 +47,7 @@ export function aboutShortcut(ctx) {
  */
 export function catchUpUnlocks(ctx, inspected) {
   if (!room(ctx)) return;
-  if (R.allEaten(lieDefs(ctx), stored(ctx).eaten)) unlock(ctx, ACH.fed);
+  if (allEaten(lieDefs(ctx), stored(ctx).eaten)) unlock(ctx, ACH.fed);
   checkAll(ctx, inspected);
 }
 
@@ -67,7 +70,7 @@ export function startOutside(ctx) {
  * @param {Ctx} ctx @param {DrawView} opts
  */
 export function wearDress(ctx, opts) {
-  return isDragon(ctx) && !ctx.replaying() && ctx.featureData(ID)?.dressed === true ? { ...opts, kind: R.DRESS_KIND } : opts;
+  return isDragon(ctx) && !ctx.replaying() && ctx.featureData(ID)?.dressed === true ? { ...opts, kind: DRESS_KIND } : opts;
 }
 
 /** pixelRpg.state 的 devroom 欄位（每個場景都有；房間裡的狀態沒進過房間時是初始值）。 @param {Ctx} ctx @param {Snapshot} snap */
@@ -76,24 +79,24 @@ export function roomSnapshot(ctx, snap) {
   const data = stored(ctx);
   const flags = allFlags(ctx);
   const ids = cratePool(ctx).map((r) => r.id);
-  const crate = R.crateState(data.crate, ids);
+  const crate = crateState(data.crate, ids);
   const at = performance.now();
   return {
     ...snap,
     devroom: {
       unlocked: finale(ctx) && doorFound(ctx),
-      about: R.aboutButton(finale(ctx)).disabled ? 'hidden' : 'open',
+      about: aboutButton(finale(ctx)).disabled ? 'hidden' : 'open',
       guide: S.guideAt !== null,
       door: doorState(ctx),
       dragon: isDragon(ctx),
       panel: S.panel ? { ...S.panel } : null,
       pre: S.pre?.kind ?? null,
-      crateAnim: S.crate ? { id: S.crate.id, img: S.crate.img, fresh: S.crate.fresh, phase: R.crateTimeline(at - S.crate.at, ctx.reduced()).phase } : null,
-      crate: { seen: crate.seen.length, left: R.crateLeft(crate, ids), total: ids.length },
+      crateAnim: S.crate ? { id: S.crate.id, img: S.crate.img, fresh: S.crate.fresh, phase: crateTimeline(at - S.crate.at, ctx.reduced()).phase } : null,
+      crate: { seen: crate.seen.length, left: crateLeft(crate, ids), total: ids.length },
       dressed: data.dressed,
       efina: S.efina ? { x: Math.round(S.efina.x), y: Math.round(S.efina.y), mode: S.efina.mode } : null,
       segment: S.segment,
-      seen: R.seenCount(ctx.game.inspected, flags),
+      seen: seenCount(ctx.game.inspected, flags),
       lies: (S.lies ?? []).map((l) => ({ id: l.lie, x: Math.round(l.x), y: Math.round(l.y), taps: l.taps, bubble: Boolean(l.bubble && at < l.bubble.until) })),
       eaten: data.eaten,
       drawn: data.drawn.length,

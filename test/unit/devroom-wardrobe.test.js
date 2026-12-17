@@ -1,6 +1,6 @@
 // 小龍在衣櫃換上衣服後，玩家角色（站立與走路）換成 32 px 的換裝版，任何場景都穿著，只有回衣櫃換回來才恢復。
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import { bindInput } from '../../public/js/engine/input.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';

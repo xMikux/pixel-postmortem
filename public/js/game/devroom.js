@@ -1,119 +1,17 @@
 // @ts-check
-// 開發者小房間的規則（純函式，features/devroom.js 用；測試在 test/unit/devroom.test.js）。
-// 時間與亂數一律從外面傳進來，這裡不碰 DOM、不讀時鐘。
-/** @import { Content, SaveData } from '../../../types/ctx' */
-import { inRectInclusive, seededRng } from '../engine/geom.js';
-import { clamp, isObject } from '../engine/util.js';
+// 開發者小房間的房內規則（純函式，features/devroom/ 的房內模組用；測試在 test/unit/devroom.test.js）。
+// 時間與亂數一律從外面傳進來，這裡不碰 DOM、不讀時鐘。房間外也會讀的在 devroom/progress.js 與 features/devroom/rules/access.js。
+/** @import { Content } from '../../../types/ctx' */
+import { inRectInclusive } from '../engine/geom.js';
+import { clamp } from '../engine/util.js';
 import { clampToWalk } from '../engine/world.js';
-import { DRAGON_KIND, playerKind } from './progress.js';
+import { crateState } from './devroom/progress.js';
 
 /** @typedef {[number, number]} Vec */
 /** @typedef {[number, number, number, number]} Rect */
 
-export const SCENE = 'devroom';
-export const PLAZA = 'plaza';
-/**
- * 祭典廣場神社右邊、兩座石燈籠之間的後台門（腳底的位置；`plaza` 的 walk 上緣是 185）。
- * x 420：點選中心跟繪馬架（472, 171）、鳥居彩蛋（362, 152）都隔 52 px 以上。
- */
-export const PLAZA_DOOR = /** @type {const} */ ({ id: 'door-devroom', x: 420, y: 184, back: [420, 198] });
-/** 小房間第一版「第一次看到門打開」的旗標（重做之後不再用來開門，留著不刪）。 */
-export const DOOR_SEEN = 'devroom/door-open';
-/** 找到後台門的旗標（記在 game.inspected）：謝幕之後調查左邊那座石燈籠的底座才會記下。 */
-export const DOOR_FOUND = 'devroom/door-found';
-/** 謝幕之後第一次在祭典廣場看到燈籠提示的旗標（只提示一次）。 */
-export const DOOR_HINT = 'devroom/door-hint';
-/**
- * 暗門的線索：兩座石燈籠中間、之後門會出現的那塊石板（透明的點選框，點選中心 (420, 160) 跟門一樣）。
- * 提示是左邊那座石燈籠（火光在 (400, 140)）偶爾晃一下。沒有畫面標籤（寬螢幕會洩漏位置），只有動作列的名字。
- * 位置跟門一樣，是因為燈籠旁邊還有鳥居彩蛋（362, 152）與「假設入侵」柱子：點選框放在燈籠底座時，
- * 鍵盤玩家對到鳥居彩蛋的比例會掉到 55%（間距檢查的算法），放在門的位置三個都在 70% 以上。
- */
-export const LANTERN = /** @type {const} */ ({ id: 'devroom-lantern', x: 420, y: 184, sprite: 'dr-hit-48', flame: [400, 140] });
-export const SPOT_FLAG = 'devroom/spot';
-/** 小龍換上衣櫃的衣服之後，在這間房間裡走路用的圖（manifest 的 key；走路是 `-walk`）。沒換就是 `char-dragon`。 */
-export const DRESS_KIND = 'dr-efina-dress';
-/** 走進過小房間的旗標（記在 game.inspected；還沒進過的玩家，成就面板不提小房間）。 */
-export const ENTERED = 'devroom/entered';
-/** 一般玩家第一次走近謊言小生物時，小龍說明過了（只說一次）。 */
-export const LIES_HINT = 'devroom/lies-hint';
 /** 走到謊言多近，小龍才說明（世界像素）。 */
 export const LIES_HINT_RADIUS = 64;
-/**
- * 玩家進過小房間了沒：有 ENTERED。這個旗標出現之前的存檔（房間裡調查過東西、或 ext.devroom 有資料），
- * 讀檔時由 save.js 的轉換步驟（v1 → v2）補上 ENTERED。
- * @param {Iterable<string> | null | undefined} inspected
- */
-export function roomVisited(inspected) {
-  return new Set(inspected ?? []).has(ENTERED);
-}
-
-// ── 解鎖、玩家 ──
-
-/**
- * 後台門開了沒：解鎖條件的成就（預設 finale）已經解開。
- * @param {Record<string, number> | null | undefined} unlocked 成就 id → 解開時間
- * @param {{ achievement?: string } | null | undefined} [rule] devroom.json 的 unlock
- */
-export function roomUnlocked(unlocked, rule) {
-  const id = rule?.achievement ?? 'finale';
-  return Boolean(unlocked && typeof unlocked[id] === 'number' && unlocked[id] > 0);
-}
-
-/**
- * 祭典廣場的後台門現在是什麼樣子：謝幕前什麼都沒有（hidden）；謝幕後還沒找到，只有燈籠的線索（clue）；找到了就是一扇門（open）。
- * @param {boolean} finale 謝幕的成就解開了沒 @param {boolean} found 找到門了沒（DOOR_FOUND）
- * @returns {'hidden' | 'clue' | 'open'}
- */
-export function doorState(finale, found) {
-  if (!finale) return 'hidden';
-  return found ? 'open' : 'clue';
-}
-
-/** 石板的線索物件（謝幕後、還沒找到門時才放進祭典廣場）。 */
-export function lanternObject() {
-  return {
-    id: LANTERN.id, x: LANTERN.x, y: LANTERN.y, sprite: LANTERN.sprite, solid: false,
-    label: '', focusLabel: 'devroom.door.lantern', lines: ['devroom.door.loose'], devroomLantern: true,
-  };
-}
-
-/** 是不是小龍玩家（暱稱 Efina，規則跟 features/dragon.js 一樣看 progress.js 的 playerKind）。 @param {SaveData} save */
-export function isDragonSave(save) {
-  return playerKind(save) === DRAGON_KIND;
-}
-
-/**
- * 祭典廣場的後台門物件。開著是一般的門（核心處理進門）；鎖著沒有 door，只有一句話（features/devroom.js 接手）。
- * @param {boolean} open @param {[number, number]} entry 小房間的進門點
- */
-export function plazaDoor(open, entry) {
-  const base = { id: PLAZA_DOOR.id, x: PLAZA_DOOR.x, y: PLAZA_DOOR.y, foot: [24, 6], label: 'devroom.door.name', devroomDoor: true };
-  return open
-    ? { ...base, sprite: 'door-open', verb: 'enter', door: { to: SCENE, at: [...entry] } }
-    : { ...base, sprite: 'door-locked', lines: ['devroom.door.locked'] };
-}
-
-// ── 標題「關於」裡的捷徑 ──
-
-/**
- * 「關於」裡那顆按鈕：謝幕之前是停用的「???」（不透露房間名稱）；謝幕之後就算沒找到石板也能按，直接進房間。
- * @param {boolean} finale 謝幕的成就解開了沒
- */
-export function aboutButton(finale) {
-  return finale ? { label: 'devroom.about.shortcut', disabled: false } : { label: 'devroom.about.hidden', disabled: true };
-}
-
-/**
- * 從「關於」直接進房間：存檔的位置改到房間門口，並記下「找到後台門」（之後回廣場，那扇門自己就在）。
- * @param {SaveData} save @param {[number, number]} entry 小房間的進門點
- * @returns {SaveData}
- */
-export function enterFromAbout(save, entry) {
-  const base = save && typeof save === 'object' ? save : /** @type {SaveData} */ ({}); // 壞掉的存檔也照樣處理
-  const inspected = Array.isArray(base.inspected) ? base.inspected.filter((/** @type {unknown} */ f) => typeof f === 'string') : [];
-  return { ...base, scene: SCENE, pos: [entry[0], entry[1]], inspected: inspected.includes(DOOR_FOUND) ? inspected : [...inspected, DOOR_FOUND] };
-}
 
 // ── 翻頁 ──
 
@@ -286,20 +184,6 @@ export function toImagePoint(cx, cy, boxW, boxH, size) {
   return /** @type {Vec} */ ([(cx - ox) / scale, (cy - oy) / scale]);
 }
 
-// ── 成就 ──
-
-/** 幕後花絮：10 件都看過。 @param {Iterable<string>} inspected @param {string[]} flags */
-export function seenAll(inspected, flags) {
-  const have = new Set(inspected);
-  return flags.length > 0 && flags.every((f) => have.has(f));
-}
-
-/** 看過幾件。 @param {Iterable<string>} inspected @param {string[]} flags */
-export function seenCount(inspected, flags) {
-  const have = new Set(inspected);
-  return flags.filter((f) => have.has(f)).length;
-}
-
 // ── 謊言小生物 ──
 
 /**
@@ -342,33 +226,10 @@ export function lieVars(lie, content) {
   return out;
 }
 
-/** 還沒被吃掉的謊言。 @param {{ id: string, [key: string]: any }[]} items @param {Iterable<string>} eaten */
-export function liesLeft(items, eaten) {
-  const gone = new Set(eaten);
-  return items.filter((item) => !gone.has(item.id));
-}
-
-/** 四隻都吃掉了沒。 @param {{ id: string }[]} items @param {Iterable<string>} eaten */
-export function allEaten(items, eaten) {
-  return items.length > 0 && liesLeft(items, eaten).length === 0;
-}
-
 /** 吃掉一隻：回傳新的清單（不重複、只收認得的）。 @param {string[]} eaten @param {string} id @param {{ id: string }[]} items */
 export function eatLie(eaten, id, items) {
   if (eaten.includes(id) || !items.some((item) => item.id === id)) return eaten;
   return [...eaten, id];
-}
-
-/** 存檔裡的 ext.devroom 整理過：只留認得的欄位與型別。 @param {any} raw */
-export function cleanRoomData(raw) {
-  const obj = isObject(raw) ? raw : {};
-  const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? [...new Set(v.filter((s) => typeof s === 'string'))] : []);
-  const crate = isObject(obj.crate) ? obj.crate : {};
-  return {
-    eaten: strings(obj.eaten), drawn: strings(obj.drawn), spot: strings(obj.spot),
-    crate: { order: strings(crate.order), seen: strings(crate.seen) },
-    dressed: obj.dressed === true,
-  };
 }
 
 /**
@@ -538,9 +399,6 @@ export function inZone(pt, rect) {
   return inRectInclusive(pt, rect);
 }
 
-// 可重現的亂數搬到 geom.js 了；這裡轉出去，features/devroom.js 與測試照舊從 R.seededRng 拿。
-export { seededRng };
-
 // ── 木箱：落選角色一隻一隻跳出來 ──
 
 /** 洗牌（不改原陣列）。 @template T @param {T[]} list @param {() => number} rng @returns {T[]} */
@@ -551,16 +409,6 @@ export function shuffle(list, rng) {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
-}
-
-/**
- * 存檔裡的木箱狀態整理過：順序只留卡池裡有的（不重複）、出來過的只留卡池裡有的。
- * @param {{ order?: unknown, seen?: unknown } | null | undefined} raw @param {string[]} ids 卡池
- */
-export function crateState(raw, ids) {
-  const pool = new Set(ids);
-  const keep = (/** @type {unknown} */ v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && pool.has(id)))] : []);
-  return { order: keep(raw?.order), seen: keep(raw?.seen) };
 }
 
 /**
@@ -591,12 +439,6 @@ export function crateSee(raw, ids, id) {
   const state = crateState(raw, ids);
   if (!ids.includes(id) || state.seen.includes(id)) return state;
   return { order: state.order, seen: [...state.seen, id] };
-}
-
-/** 還有幾隻在箱子裡。 @param {{ seen: string[] }} state @param {string[]} ids */
-export function crateLeft(state, ids) {
-  const seen = new Set(state.seen);
-  return ids.filter((id) => !seen.has(id)).length;
 }
 
 /** 這次跳出來的是哪一張圖（一張卡有好幾張圖時隨便挑一張）。 @param {{ img?: string | null, imgs?: string[] }} reject @param {() => number} rng */

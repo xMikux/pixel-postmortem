@@ -6,7 +6,8 @@
 import { defineFeature } from '../../registry.js';
 import { COLORS } from '../../../engine/palette.js';
 import { festivalLit } from '../../festival-state.js';
-import * as R from '../../devroom.js';
+import { DOOR_FOUND, DOOR_HINT, SCENE } from '../../devroom/progress.js';
+import { LANTERN, PLAZA, PLAZA_DOOR, lanternObject, plazaDoor } from './rules/access.js';
 import { renderAbout } from './about.js';
 import { blitSprite, viewProjector } from '../../../engine/render-layout.js';
 import { dist, doorState, HINT_MS, HL_RADIUS, LANTERN_FLICKER_MS, now, REVEAL_MS, room, S, UNLOCK_CHECK_MS } from './state.js';
@@ -16,7 +17,7 @@ import { drawGlow, glowSprite } from '../../../engine/glow-sprite.js';
 export function pushLantern(ctx, obj) {
   const t = ctx.t;
   ctx.say([t('devroom.door.loose'), t('devroom.door.push')], t(/** @type {string} */ (obj.focusLabel)), () => {
-    if (!ctx.game.inspected.has(R.DOOR_FOUND)) ctx.markInspected('door-found', R.SCENE);
+    if (!ctx.game.inspected.has(DOOR_FOUND)) ctx.markInspected('door-found', SCENE);
     S.revealAt = now();
     S.door = doorState(ctx);
     ctx.refreshObjects();
@@ -31,8 +32,8 @@ export function drawPlazaDoor(ctx, g, view) {
   const { s, x: wx, y: wy } = projection;
   const reduced = ctx.reduced();
   if (S.door === 'clue') {
-    const [fx, fy] = R.LANTERN.flame;
-    const near = view.focus?.id === R.LANTERN.id || dist(ctx.game.player.pos, [R.LANTERN.x, R.LANTERN.y]) <= HL_RADIUS;
+    const [fx, fy] = LANTERN.flame;
+    const near = view.focus?.id === LANTERN.id || dist(ctx.game.player.pos, [LANTERN.x, LANTERN.y]) <= HL_RADIUS;
     const phase = (view.now % LANTERN_FLICKER_MS) / LANTERN_FLICKER_MS;
     const flare = reduced ? 0.35 : phase < 0.14 ? Math.sin((phase / 0.14) * Math.PI) : 0;
     const a = Math.min(1, flare + (near ? 0.45 : 0));
@@ -49,7 +50,7 @@ export function drawPlazaDoor(ctx, g, view) {
   if (S.door !== 'open' || since >= REVEAL_MS || reduced) return;
   const p = since / REVEAL_MS;
   const frame = ctx.sprites?.frame?.('door-open', 0);
-  const { x, y } = R.PLAZA_DOOR;
+  const { x, y } = PLAZA_DOOR;
   if (frame) {
     g.save();
     g.globalAlpha = p;
@@ -69,7 +70,7 @@ export function drawPlazaDoor(ctx, g, view) {
 
 export default defineFeature({
   id: 'devroom-door',
-  scenes: [R.PLAZA],
+  scenes: [PLAZA],
   order: { before: ['festival'] }, // festival 的 objects 要看得到這裡加的石板與門（features/festival.js 的 order.after）
 
   onEnterScene(ctx) {
@@ -83,12 +84,12 @@ export default defineFeature({
 
   /** 謝幕後多一塊能調查的石板（燈籠旁），找到之後多一扇後台門。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {
-    if (!room(ctx) || !ctx.content.scenes[R.SCENE] || ctx.replaying()) return list;
+    if (!room(ctx) || !ctx.content.scenes[SCENE] || ctx.replaying()) return list;
     const was = S.door;
     S.door = doorState(ctx);
     if (was === 'hidden' && S.door !== 'hidden') S.plazaAt = now() + 1000; // 剛謝幕：燈籠提示等「祭典開始」的提示（features/festival.js）播完
-    if (S.door === 'clue') return /** @type {SceneObject[]} */ ([...list, R.lanternObject()]);
-    if (S.door === 'open') return /** @type {SceneObject[]} */ ([...list, R.plazaDoor(true, /** @type {[number, number]} */ (ctx.content.scenes[R.SCENE].entry))]);
+    if (S.door === 'clue') return /** @type {SceneObject[]} */ ([...list, lanternObject()]);
+    if (S.door === 'open') return /** @type {SceneObject[]} */ ([...list, plazaDoor(true, /** @type {[number, number]} */ (ctx.content.scenes[SCENE].entry))]);
     return list;
   },
 
@@ -110,8 +111,8 @@ export default defineFeature({
     if (S.plazaAt === Infinity) S.plazaAt = at;
     const state = doorState(ctx);
     if (S.door !== null && state !== S.door) ctx.refreshObjects();
-    if (state === 'clue' && !ctx.game.inspected.has(R.DOOR_HINT) && !ctx.dialog.open && !ctx.sheet.isOpen && at - S.plazaAt > HINT_MS) {
-      ctx.markInspected('door-hint', R.SCENE);
+    if (state === 'clue' && !ctx.game.inspected.has(DOOR_HINT) && !ctx.dialog.open && !ctx.sheet.isOpen && at - S.plazaAt > HINT_MS) {
+      ctx.markInspected('door-hint', SCENE);
       ctx.showToast(ctx.t('devroom.door.hint'));
     }
   },
@@ -120,7 +121,7 @@ export default defineFeature({
   drawOptions(ctx, opts) {
     if (!room(ctx)) return opts;
     if (S.door === 'open' && opts.now - S.revealAt < REVEAL_MS && !ctx.reduced()) {
-      return { ...opts, objects: (opts.objects ?? []).filter((/** @type {SceneObject} */ o) => o.id !== R.PLAZA_DOOR.id) };
+      return { ...opts, objects: (opts.objects ?? []).filter((/** @type {SceneObject} */ o) => o.id !== PLAZA_DOOR.id) };
     }
     return opts;
   },

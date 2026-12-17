@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import { inWalk } from '../../public/js/engine/world.js';
-import { PLAZA_DOOR } from '../../public/js/game/devroom.js';
+import { PLAZA_DOOR } from '../../public/js/game/features/devroom/rules/access.js';
 import feature, {
   ACHIEVEMENT, EVENT_ID, PAGES, addSeen, allSeen, averageEggs, binRows, checkEvent, cleanSeen, eggLabel, flip,
   formatCount, formatPercent, photoFiles, rankEggs, sceneRate,

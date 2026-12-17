@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import { pickObject } from '../../public/js/engine/world.js';
 import { stackFloatY, FLOAT_GAP } from '../../public/js/ui/hud.js';
 import { FLOAT_MS, FLOAT_RISE } from '../../public/js/engine/render.js';

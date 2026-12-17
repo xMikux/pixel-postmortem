@@ -5,7 +5,7 @@ import {
 } from '../harness.js';
 import { lookup } from '../../../public/js/engine/i18n.js';
 import { dicts } from '../../helpers/content.js';
-import { LANTERN, PLAZA_DOOR } from '../../../public/js/game/devroom.js';
+import { LANTERN, PLAZA_DOOR } from '../../../public/js/game/features/devroom/rules/access.js';
 import { REVEAL_MS } from '../../../public/js/game/features/devroom/state.js';
 
 /** 等一下（進場對話會稍微晚一點出現），確認沒有對話框。 */

@@ -11,7 +11,7 @@ import {
 } from '../harness.js';
 import { lookup } from '../../../public/js/engine/i18n.js';
 import { dicts } from '../../helpers/content.js';
-import { PLAZA_DOOR } from '../../../public/js/game/devroom.js';
+import { PLAZA_DOOR } from '../../../public/js/game/features/devroom/rules/access.js';
 
 /** @typedef {{ browser: import('playwright-core').Browser, url: string, dist: boolean }} Env */
 

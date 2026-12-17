@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import { nearestInteractable, pickObject } from '../../public/js/engine/world.js';
 import { bigNumbers, buildMaking } from '../../public/js/game/features/devroom/devroom-making.js';
 import devroomFeature, { door as devroomDoor } from '../../public/js/game/features/devroom.js';

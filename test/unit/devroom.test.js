@@ -2,7 +2,7 @@
 // 以及 features/devroom.js 的掛鉤（假的 ctx）。
 import { createActions } from '../../public/js/game/actions.js';
 import { describe, expect, it, vi } from 'vitest';
-import * as R from '../../public/js/game/devroom.js';
+import * as R from '../helpers/devroom-rules.js';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { approachPoint, blockers, canStand, inWalk, isInteractable, moveToward, nearestInteractable, withinReach } from '../../public/js/engine/world.js';
 import { keyboardShare, KEY_MIN, standingPoints, TAP_MIN, tapCenter, tapShare } from '../../public/js/tools/editor/spacing.js';

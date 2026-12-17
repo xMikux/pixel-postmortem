@@ -4,7 +4,9 @@
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
-import * as R from '../../devroom.js';
+import { crateDraw, crateSee, crateTimeline, popImage } from '../../devroom.js';
+import { crateState } from '../../devroom/progress.js';
+import { crateLeft } from './rules/access.js';
 import { bubble, viewport } from './draw.js';
 import { ACH, cratePool, now, room, S, store, stored } from './state.js';
 
@@ -86,11 +88,11 @@ export function openCrate(ctx, exhibit, popped) {
   const t = ctx.t;
   const pool = cratePool(ctx);
   const ids = pool.map((r) => r.id);
-  const state = R.crateState(stored(ctx).crate, ids);
+  const state = crateState(stored(ctx).crate, ids);
   const seen = new Set(state.seen);
-  const left = R.crateLeft(state, ids);
+  const left = crateLeft(state, ids);
   const cut = new Set(cutIds(ctx));
-  const leftRoom = R.crateLeft(state, ids.filter((id) => cut.has(id)));
+  const leftRoom = crateLeft(state, ids.filter((id) => cut.has(id)));
   const leftCrate = left - leftRoom;
   const { grid, detail, showDetail } = crateGrid(ctx, pool, seen, popped?.id);
   const status = el('p', 'dr-codex-status', left
@@ -124,11 +126,11 @@ export function popCrate(ctx, obj, exhibit, fromCanvasTouch = false) {
   const pool = cratePool(ctx);
   const ids = pool.map((r) => r.id);
   const cut = new Set(cutIds(ctx));
-  const result = R.crateDraw(stored(ctx).crate, ids, S.rng, ids.filter((id) => !cut.has(id)));
+  const result = crateDraw(stored(ctx).crate, ids, S.rng, ids.filter((id) => !cut.has(id)));
   if (!result.id) return openCrate(ctx, exhibit, null);
   store(ctx, { crate: result.state });
   const reject = pool.find((r) => r.id === result.id);
-  const key = R.popImage(reject, S.rng);
+  const key = popImage(reject, S.rng);
   S.crate = { at: now(), id: result.id, reject, img: key, fresh: result.fresh, obj, fromCanvasTouch };
   return undefined;
 }
@@ -143,10 +145,10 @@ export function inspectCut(ctx, obj) {
   const reject = room(ctx).rejects.find((/** @type {any} */ r) => r.id === obj.cut);
   if (!reject) return;
   const ids = cratePool(ctx).map((r) => r.id);
-  const state = R.crateSee(stored(ctx).crate, ids, reject.id);
+  const state = crateSee(stored(ctx).crate, ids, reject.id);
   store(ctx, { crate: state });
   ctx.say([t(reject.reason)], t(reject.name), () => {
-    if (ids.length && !R.crateLeft(state, ids)) unlock(ctx, room(ctx).crate?.achievement ?? ACH.crate);
+    if (ids.length && !crateLeft(state, ids)) unlock(ctx, room(ctx).crate?.achievement ?? ACH.crate);
     checkAll(ctx);
   });
 }
@@ -159,7 +161,7 @@ export function drawCrate(ctx, g, view) {
   if (!pop) return;
   const { s, wx, wy } = viewport(view, g);
   const reduced = ctx.reduced();
-  const tl = R.crateTimeline(view.now - pop.at, reduced);
+  const tl = crateTimeline(view.now - pop.at, reduced);
   if (tl.done) return;
   const [ax, ay] = pop.obj.prop.at;
   const frame = ctx.sprites?.frame?.(`dr-chest-${tl.frame}`, 0);

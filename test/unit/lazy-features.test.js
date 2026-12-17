@@ -72,7 +72,7 @@ describe('主程式與晚載的那一包各有哪些模組', () => {
 
   it('小房間留在主程式的只有薄殼、共用的狀態、「關於」的捷徑、後台門與規則', () => {
     const kept = [...entry].filter((file) => /devroom/.test(file)).sort();
-    expect(kept).toEqual(['game/devroom.js', 'game/features/devroom/about.js', 'game/features/devroom/door.js', 'game/features/devroom/shell.js', 'game/features/devroom/state.js']);
+    expect(kept).toEqual(['game/devroom.js', 'game/devroom/progress.js', 'game/features/devroom/about.js', 'game/features/devroom/door.js', 'game/features/devroom/rules/access.js', 'game/features/devroom/shell.js', 'game/features/devroom/state.js']);
   });
 
   it('主程式裡的 import() 只有 lazyFeatures 那幾個；製作幕後由小房間那一包再晚一點載', () => {

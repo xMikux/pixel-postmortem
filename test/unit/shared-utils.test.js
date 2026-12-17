@@ -34,11 +34,9 @@ describe('geom.js', () => {
     expect(first).not.toEqual(Array.from({ length: 20 }, seededRng(43)));
   });
 
-  it('seededRng：舊的位置（重播規則 features/replay/rules.js、規則檔 devroom.js）轉出去的是同一個函式', async () => {
+  it('seededRng：舊的位置（重播規則 features/replay/rules.js）轉出去的是同一個函式', async () => {
     const replay = await import('../../public/js/game/features/replay/rules.js');
-    const rules = await import('../../public/js/game/devroom.js');
     expect(replay.seededRng).toBe(seededRng);
-    expect(rules.seededRng).toBe(seededRng);
   });
 });
 

@@ -2,11 +2,11 @@
 // 開發者小房間：調查展示物件、其他東西、小龍的角落時開哪個面板；紙簍、水晶球（製作紀錄）。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
-import * as R from '../../devroom.js';
+import { basketEmpty, boardSegment, drawPaper } from '../../devroom.js';
 import { popCrate } from './crate.js';
 import { openFlip, openPages } from './pages.js';
-import { boardMs, isDragon, now, PRE_MS, room, S, store, stored } from './state.js';
-import { openTimeline } from './timeline.js';
+import { isDragon, now, PRE_MS, room, S, store, stored } from './state.js';
+import { boardMs, openTimeline } from './timeline.js';
 import { button, checkAll, dragonSay, fmtDate, imageUrl, img, kids, openPanel, quoteBlock, sourceLine } from './ui.js';
 import { openWardrobe } from './wardrobe.js';
 
@@ -35,7 +35,7 @@ export function openExhibit(ctx, obj, exhibit, fromCanvasTouch = false) {
       const pins = /** @type {NonNullable<SceneObject['pins']>} */ (obj.pins); // 時間軸的物件一定有 pins
       const n = boardMs(ctx).length;
       const pos = ctx.game.player.pos;
-      const seg = R.boardSegment([Math.max(pins.x[0], Math.min(pins.x[1], pos[0])), pins.near], pins, n);
+      const seg = boardSegment([Math.max(pins.x[0], Math.min(pins.x[1], pos[0])), pins.near], pins, n);
       return openTimeline(ctx, exhibit, seg);
     }
     case 'making':
@@ -70,10 +70,10 @@ export function openBasket(ctx, exhibit) {
   };
   const draw = () => {
     const drawn = stored(ctx).drawn;
-    const paper = R.drawPaper(papers, drawn, S.rng);
+    const paper = drawPaper(papers, drawn, S.rng);
     const nextDrawn = paper ? [...drawn, paper.id] : drawn;
     if (paper) store(ctx, { drawn: nextDrawn });
-    const empty = R.basketEmpty(papers, nextDrawn);
+    const empty = basketEmpty(papers, nextDrawn);
     const history = el('details', 'dr-drawn');
     history.append(el('summary', '', t('devroom.room.drawnCount', { n: nextDrawn.length, total: papers.length })));
     for (const id of [...nextDrawn].reverse()) if (byId.get(id) && id !== paper?.id) history.append(paperCard(byId.get(id)));
