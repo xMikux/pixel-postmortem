@@ -1,14 +1,14 @@
 // @ts-check
 // 玩家做的事：調查物件、說話、進門、收證據卡。重播與小龍這些功能模組透過 onInteract 掛鉤接手自己的物件。
-/** @import { Ctx, SceneObject } from '../../../types/ctx' */
-/** @import { ActionsApi } from '../../../types/ui' */
+/** @import { CtxCore, SceneObject } from '../../../types/ctx' */
+/** @import { ActionsApi, HudApi, TravelApi } from '../../../types/ui' */
 import { must } from '../engine/dom.js';
 import { inspectKey } from './save.js';
 import { enterDoor } from '../engine/world.js';
 import { addCard, roomSolved } from './progress.js';
 import { isToy, nextToyLine, toyRandom, toyReady, toySpec } from './toys.js';
 
-/** @param {Ctx} ctx createGame 的 ctx @returns {ActionsApi} */
+/** createGame 在 hud、travel 之後建它。 @param {CtxCore & HudApi & TravelApi} ctx @returns {ActionsApi} */
 export function createActions(ctx) {
   const { content, game, sheet } = ctx;
   const t = ctx.t;

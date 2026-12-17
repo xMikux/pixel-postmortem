@@ -1,6 +1,6 @@
 // @ts-check
 // 畫面上的字與 HUD：上方提示列、下方動作列、提示、大字、浮字、畫布大小。
-/** @import { Ctx, SceneObject } from '../../../types/ctx' */
+/** @import { CtxCore, SceneObject } from '../../../types/ctx' */
 /** @import { HudApi, Layout } from '../../../types/ui' */
 import { coarse, must } from '../engine/dom.js';
 import { cameraFor, fitCanvas, FLOAT_MS, FLOAT_RISE, layoutFor } from '../engine/render.js';
@@ -48,7 +48,10 @@ export function clearHudMessages() {
   hideMessages?.();
 }
 
-/** @param {Ctx} ctx createGame 的 ctx @returns {HudApi} */
+/**
+ * createGame 最先建它：ctx 這時只有核心的部分（cameraTarget 由功能模組之後才設）。
+ * @param {CtxCore & Partial<Pick<HudApi, 'cameraTarget'>>} ctx @returns {HudApi}
+ */
 export function createHud(ctx) {
   const t = ctx.t;
   /** @type {{ x: number, y: number, text: string, at: number, color?: string }[]} */

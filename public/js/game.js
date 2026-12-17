@@ -1,7 +1,7 @@
 // @ts-check
 // 遊戲本體：建立共用的 ctx（狀態＋服務），把 HUD、動作、面板、換場景、輸入與功能模組接起來，跑遊戲迴圈。
 // 每個掛鉤的呼叫方式在 `game/registry.js` 的 HOOKS，參數與呼叫時機在 `types/feature.d.ts` 的 Hooks。
-/** @import { Content, Ctx, DrawView, Feature, Game, ReplayRun, SceneObject, Sprites, Translate } from '../../types/ctx' */
+/** @import { Content, Ctx, CtxCore, DrawView, Feature, Game, ReplayRun, SceneObject, Sprites, Translate } from '../../types/ctx' */
 import { createMotionState } from './engine/motion.js';
 import { createDialogBox } from './ui/dialog.js';
 import { blockers } from './engine/world.js';
@@ -96,6 +96,20 @@ export function createPlayerLabel(t, lang) {
 }
 
 /**
+ * 把 hud、travel、actions、panels 依相依的順序併進 ctx：每個工廠只收建它的當下已經有的那一部分。
+ * renderSaveNotice 只給公開 API（標題畫面用），不併進 ctx。
+ * @param {CtxCore} core @param {Parameters<typeof createPanels>[1]} changeLanguage
+ * @returns {{ ctx: Ctx, renderSaveNotice: (key: string) => void }}
+ */
+function assembleCtx(core, changeLanguage) {
+  const withHud = Object.assign(core, createHud(core));
+  const withTravel = Object.assign(withHud, createTravel(withHud));
+  const withActions = Object.assign(withTravel, createActions(withTravel));
+  const { renderSaveNotice, ...panels } = createPanels(withActions, changeLanguage);
+  return { ctx: Object.assign(withActions, panels), renderSaveNotice };
+}
+
+/**
  * @param {{ content: Content, i18n: ReturnType<typeof import('./engine/i18n.js').createI18n>,
  *   sheet: ReturnType<typeof import('./ui/sheet.js').createSheet>,
  *   store: { get: () => import('./game/save.js').SaveData, set: (save: import('./game/save.js').SaveData) => boolean, writable?: () => boolean,
@@ -155,20 +169,36 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     doorOpen: (/** @type {SceneObject} */ obj) => doorOpen(content, game.cards, obj.door),
   };
 
+  const dialog = createDialogBox({
+    root: $('dialogue'),
+    speaker: $('speaker'),
+    portrait: /** @type {HTMLImageElement} */ ($('portrait')),
+    text: $('dialogue-text'),
+    next: $('dialogue-next'),
+  }, {
+    reduced,
+    onClose: () => {
+      const next = ctx.afterDialog;
+      ctx.afterDialog = null;
+      next?.();
+    },
+  });
+
   /**
    * 功能模組與各個檔案共用的 ctx：狀態放在屬性上，服務是函式。完整清單見 types/ctx.d.ts。
-   * 先放 createGame 自己的部分，對話框、hud、actions、panels、travel 下面再併進來，所以這裡用型別轉換。
+   * 先是 createGame 自己的部分（CtxCore），再由 assembleCtx 依序併進 hud、travel、actions、panels；順序排錯 tsc 會報。
    * busy（唯讀）與 acquireBusy 由 installBusyLock 裝上：過場、重播結算、點燈各拿一把鎖，全部放開 busy 才是 false。
+   * @type {Omit<CtxCore, 'busy' | 'acquireBusy'>}
    */
-  const ctx = installBusyLock(/** @type {Ctx} */ ({
-    content, i18n, t, sheet, canvas, world, game, features, chunks, reduced,
-    sprites: /** @type {Sprites | null} */ (null),
+  const base = {
+    content, i18n, t, sheet, canvas, world, game, features, chunks, reduced, dialog,
+    sprites: null,
     running: false,
-    held: /** @type {Set<string>} */ (new Set()),
-    focus: /** @type {SceneObject | null} */ (null),
-    visible: /** @type {SceneObject[]} */ ([]), // 這個場景（與重播）看得到的物件
+    held: new Set(),
+    focus: null,
+    visible: [], // 這個場景（與重播）看得到的物件
     layout: layoutFor(innerWidth, innerHeight, world),
-    afterDialog: /** @type {(() => void) | null} */ (null),
+    afterDialog: null,
     getSave: store.get,
     setSave,
     playTime: () => loop.playTime(),
@@ -183,25 +213,8 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
     quitToMenu,
     featureData,
     setFeatureData,
-  }));
-
-  ctx.dialog = createDialogBox({
-    root: $('dialogue'),
-    speaker: $('speaker'),
-    portrait: /** @type {HTMLImageElement} */ ($('portrait')),
-    text: $('dialogue-text'),
-    next: $('dialogue-next'),
-  }, {
-    reduced,
-    onClose: () => {
-      const next = ctx.afterDialog;
-      ctx.afterDialog = null;
-      next?.();
-    },
-  });
-  // renderSaveNotice 只給公開 API（標題畫面用），不併進 ctx
-  const { renderSaveNotice, ...panels } = createPanels(ctx, changeLanguage);
-  Object.assign(ctx, createHud(ctx), createActions(ctx), panels, createTravel(ctx));
+  };
+  const { ctx, renderSaveNotice } = assembleCtx(installBusyLock(base), changeLanguage);
   sheet.onChange = loop.wake; // 面板開著時迴圈停著：面板換一個、關掉就再畫（畫面大小變了由 hud.js 的 resize 叫 ctx.redraw）
   features.setContext(ctx);
 

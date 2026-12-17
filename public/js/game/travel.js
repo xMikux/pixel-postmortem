@@ -3,9 +3,9 @@
 // 圖是分批載的（engine/sprites.js）：哪個場景要哪些圖在這裡算，進場景前等它們到齊，閒置時先載主線的下一間。
 // 只有某些場景用的樣式表也是進場景前才載（engine/dom.js 的 ensureStylesheets，時機寫在 index.html 的標記上）。
 // 有些場景的程式與內容也是進去前才載（game/scene-chunks.js）：先等它，再等圖與樣式表；它沒載到就不換場景。
-/** @import { Content, Ctx, Sprites } from '../../../types/ctx' */
+/** @import { Content, CtxCore, Sprites } from '../../../types/ctx' */
 /** @import { SceneChunks } from './scene-chunks.js' */
-/** @import { TravelApi } from '../../../types/ui' */
+/** @import { HudApi, TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
 import { ensureStylesheets, must } from '../engine/dom.js';
 import { prepareBackgroundEffectsSoon } from '../engine/background-effects.js';
@@ -216,7 +216,7 @@ export function nextRoom(content, sceneId) {
 
 /**
  * 預設的過場：畫面淡出 → 換場景 → 淡入。
- * @param {Ctx} ctx
+ * @param {CtxCore} ctx
  * @param {{ swap: () => void }} info
  */
 export async function fadeTransition(ctx, { swap }) {
@@ -231,7 +231,7 @@ export async function fadeTransition(ctx, { swap }) {
 /**
  * 過場一開始就在背景分批準備目的地的背景光效遮罩，進房首幀不必再讀像素。
  * 沒準備完也沒關係：畫的時候會在每幀的預算內補上。
- * @param {Ctx} ctx @param {string} sceneId
+ * @param {CtxCore} ctx @param {string} sceneId
  */
 export function prepareArrival(ctx, sceneId) {
   const scene = ctx.content?.scenes?.[sceneId];
@@ -248,7 +248,7 @@ function whenIdle(run) {
 
 /**
  * 先載某個場景要用的東西（不等、不顯示載入中）：晚載的程式與內容、圖、樣式表。那一包沒載到就算了，真的要進去時會再試。
- * @param {Ctx} ctx @param {Sprites} sprites @param {string} sceneId
+ * @param {CtxCore} ctx @param {Sprites} sprites @param {string} sceneId
  */
 function preloadScene(ctx, sprites, sceneId) {
   const assets = () => {
@@ -265,7 +265,7 @@ const preloadFor = new WeakMap();
 
 /**
  * 瀏覽器閒下來時先載主線下一間的圖與樣式表，走過去就不用等。到了新場景（開始遊戲、換完場景）呼叫一次。
- * @param {Ctx} ctx
+ * @param {CtxCore} ctx
  */
 export function preloadNextRoom(ctx) {
   const sprites = ctx.sprites;
@@ -287,7 +287,7 @@ const doorPreloads = new WeakMap();
 /**
  * 場景裡看得到一扇門，通往程式與內容還沒載的場景（祭典廣場的後台門 → 開發者的小房間）：瀏覽器閒下來時先載，走進去就不用等。
  * 看得到的物件重算時呼叫（game.js 的 refreshObjects：進場景、門剛露出來）。那種場景都載好之後這裡什麼都不做。
- * @param {Ctx} ctx
+ * @param {CtxCore} ctx
  */
 export function preloadDoorScenes(ctx) {
   const chunks = ctx.chunks;
@@ -309,7 +309,7 @@ export function preloadDoorScenes(ctx) {
   }
 }
 
-/** @param {Ctx} ctx createGame 的 ctx @returns {TravelApi} */
+/** createGame 在 hud 之後建它。 @param {CtxCore & HudApi} ctx @returns {TravelApi} */
 export function createTravel(ctx) {
   const { game } = ctx;
   /** @type {{ at: number, pos: [number, number] } | null} */

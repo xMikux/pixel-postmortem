@@ -2,8 +2,8 @@
 // 地圖、背包、遊戲中的選單（設定、回標題，功能模組可以加按鈕）：把目前的進度整理成 sheet.js 要的資料再打開面板。
 // 核心不 import 功能模組：選單的按鈕走 `menu` 掛鉤（成就由 features/achievements.js 加），
 // 設定面板的各段走 `settings` 掛鉤（特效由 features/fx.js、畫面縮放由 features/display.js 加）。
-/** @import { Content, Ctx, SceneObject } from '../../../types/ctx' */
-/** @import { PanelsApi } from '../../../types/ui' */
+/** @import { Content, CtxCore, SceneObject } from '../../../types/ctx' */
+/** @import { PanelsApi, TravelApi } from '../../../types/ui' */
 /** @import { MenuItem, SettingsPanel } from '../../../types/feature' */
 import { el, must } from '../engine/dom.js';
 import { LANG_NAMES, LANGS } from '../engine/i18n.js';
@@ -55,7 +55,7 @@ export function roomVisited(inspected, room, here) {
   return room === here || new Set(inspected).has(`visited/${room}`);
 }
 
-/** @param {Ctx} ctx createGame 的 ctx
+/** createGame 最後建它。 @param {CtxCore & TravelApi} ctx
  * @param {(lang: typeof LANGS[number], active: () => boolean) => Promise<void>} [changeLanguage]
  * @returns {PanelsApi & {renderSaveNotice: (key: string) => void}}
  */
