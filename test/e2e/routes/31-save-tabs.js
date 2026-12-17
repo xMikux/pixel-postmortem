@@ -30,6 +30,7 @@ export default {
       const progress = await readSaveData(a);
 
       await b.fill('#nickname', '分頁B');
+      await b.locator('#nickname').blur(); // 打字時不存，離開欄位才寫
       const after = await readSaveData(b);
       check(after.name === '分頁B', `B 的暱稱寫進去了：${after.name}`);
       check(JSON.stringify(after.pos) === JSON.stringify(progress.pos), `A 的位置沒被 B 蓋掉：${after.pos} / ${progress.pos}`);

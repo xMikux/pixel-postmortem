@@ -158,14 +158,40 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   });
   const nickname = /** @type {HTMLInputElement} */ ($('nickname'));
   nickname.value = store.get().name;
-  nickname.addEventListener('input', () => {
-    store.set({ ...store.get(), name: cleanName(nickname.value) });
-    renderWho();
-  });
+  // 打字時只更新畫面（預覽、說明），不存檔；離開欄位、按 Enter、按開始或繼續、分頁切到背景或關掉時才存
+  nickname.addEventListener('input', renderWho);
+  nickname.addEventListener('change', saveNickname);
+  nickname.addEventListener('blur', saveNickname);
+
+  /** 欄位裡的暱稱跟存檔不一樣才寫一次。 */
+  function saveNickname() {
+    const name = cleanName(nickname.value);
+    if (name !== store.get().name) store.set({ ...store.get(), name });
+  }
+  /** 打到一半就切走或關掉分頁（欄位不一定會先失焦）：趁還來得及存起來。只在標題畫面掛著。 */
+  function onTitleHide() {
+    if (document.visibilityState === 'hidden') saveNickname();
+  }
+  let watching = false;
+  function watchTitle() {
+    if (watching) return; // 進場出錯時 show() 也會叫：不會掛兩次
+    watching = true;
+    addEventListener('keydown', onTitleKey);
+    addEventListener('pagehide', saveNickname);
+    document.addEventListener('visibilitychange', onTitleHide);
+  }
+  function unwatchTitle() {
+    if (!watching) return;
+    watching = false;
+    removeEventListener('keydown', onTitleKey);
+    removeEventListener('pagehide', saveNickname);
+    document.removeEventListener('visibilitychange', onTitleHide);
+  }
 
   function renderWho() {
     const t = i18n.t;
-    const save = store.get();
+    // 預覽照欄位裡正在打的暱稱（還沒存進去）
+    const save = { ...store.get(), name: cleanName(nickname.value) };
     const kind = playerKind(save);
     const dragon = kind === DRAGON_KIND;
     const url = loaded?.imageUrl(`char-${kind}`);
@@ -283,7 +309,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
     event.preventDefault();
     sheet.dismiss();
   }
-  addEventListener('keydown', onTitleKey);
+  watchTitle();
   const entryButtons = /** @type {HTMLButtonElement[]} */ ([$('btn-start'), $('btn-continue')]);
   // #loading 留在可讀區；設定、成就、角色、連結等都跟著進場鎖一起停用。
   const controls = document.querySelectorAll('#title :is(.title-lang, .title-who, .title-actions, #about, .title-credit)');
@@ -299,12 +325,13 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   /** 進了遊戲：標題畫面的 Esc 監聽與回饋入口的計時、監聽都停掉（回到標題時 show() 再掛回來）。 */
   function leaveTitle() {
     if ($('title').hidden === false) return; // 沒真的進去（例如連按兩下的第二下）
-    removeEventListener('keydown', onTitleKey);
+    unwatchTitle();
     stopFeedback?.();
     stopFeedback = undefined;
   }
   /** 進場出錯：entryGuard 已經把標題與按鈕還原，這裡印出原因、在標題上顯示載入失敗（可以再按一次）。 @param {boolean} fresh */
   function start(fresh) {
+    saveNickname(); // 焦點還在暱稱欄位就按了開始（鍵盤、觸控不一定先離開欄位）
     supersedePanels(); // 要進遊戲了：標題上還在等樣式表的面板（成就）不再打開
     enter(fresh).then(leaveTitle, (error) => {
       console.error(error);
@@ -317,8 +344,7 @@ export function createTitle({ i18n, dicts, store, game, sprites, onEnter, notice
   /** 從遊戲回到標題。 */
   function show() {
     clearHudMessages(); // 遊戲畫面上還沒收起的提示條、橫幅不留到下一次進遊戲
-    removeEventListener('keydown', onTitleKey); // 進場出錯時也會叫：先拆再掛，不會掛兩次
-    addEventListener('keydown', onTitleKey);
+    watchTitle();
     $('app').hidden = true;
     $('title').hidden = false;
     setBusy(false);

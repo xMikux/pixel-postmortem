@@ -1,7 +1,7 @@
 // @ts-check
 // 冒煙路線：存檔內容逐字不變，而且讀寫 localStorage 的次數不超過上限。
 // 用假時鐘（Playwright 的 clock）與固定種子的亂數照劇本玩兩段，所以每次跑出來的存檔字串與讀寫次數都一樣：
-// - 新遊戲（主線計時在跑）：開始、走路 60 秒、站著 60 秒、調查、再調查一次、切到背景、回標題、改暱稱、繼續。
+// - 新遊戲（主線計時在跑）：開始、走路 60 秒、站著 60 秒、調查、再調查一次、切到背景、回標題、改暱稱（打完離開欄位）、繼續。
 // - 玩到一半的存檔（不計時）：繼續、扭蛋、調音量、站著、回標題。
 // 檢查兩件事：
 // 1. 主存檔與成就備份跟 test/fixtures/save-budget.json 逐字比對。重複調查沿用前一次存檔；其他檢查點照原樣比對。
@@ -34,7 +34,7 @@ const BUDGET = {
   'new:hide': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // visibilitychange 與 pagehide 合用一次存檔
   'new:before-quit': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
   'new:quit': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
-  'new:nickname': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 暱稱每打一個字存一次（兩個字）
+  'new:nickname': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // 暱稱打了兩個字：離開欄位時存一次
   'new:continue': { saveGet: 1, saveSet: 0, keepGet: 0, keepSet: 0 }, // 內容沒變：不寫
   'new:hide-again': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:boot': { saveGet: 1, saveSet: 1, keepGet: 1, keepSet: 0 }, // 寫的那一次是測試自己放進去的存檔
@@ -176,8 +176,9 @@ async function newGame(browser, url) {
     await s.mark('quit');
     await s.tally('quit');
 
-    // 標題畫面改暱稱（每打一個字存一次），再繼續
+    // 標題畫面改暱稱（打字時不存，離開欄位時存一次），再繼續
     await page.locator('#nickname').pressSequentially('Ab');
+    await page.locator('#nickname').blur();
     await s.mark('nickname');
     await s.tally('nickname');
     await enterGame(d);
