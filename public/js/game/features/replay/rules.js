@@ -102,6 +102,37 @@ function replayObject(state, id) {
   return state.objects.find((/** @type {SceneObject} */ obj) => obj.id === id) ?? null;
 }
 
+/**
+ * 記下物件第一次被擊中的時間（寶箱從這一刻開始播打開的動畫，見 replay/draw.js 的 chestLook）。再擊中不覆蓋。
+ * @param {ReplayState} state @param {string} id @param {number} now
+ * @returns {SceneObject | null} 被擊中的物件（找不到回傳 null）
+ */
+export function markHit(state, id, now) {
+  const obj = replayObject(state, id);
+  if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now;
+  return obj;
+}
+
+/**
+ * 重播的時鐘整個往後推 ms 毫秒：上一幀、期限（有的話）、開始、階段與每一筆掃描的發動時間。
+ * @param {ReplayState} state @param {number} ms
+ */
+export function shiftReplay(state, ms) {
+  state.lastTick += ms;
+  if (state.deadline !== null) state.deadline += ms;
+  state.startedAt += ms;
+  state.phaseAt += ms;
+  for (const scan of state.scans) scan.fireAt += ms;
+}
+
+/**
+ * 暫停中的一幀（對話、面板開著）：上一幀到 now 之間的時間不算進重播，倒數與掃描都不會偷跑。
+ * @param {ReplayState} state @param {number} now
+ */
+export function pauseReplay(state, now) {
+  shiftReplay(state, now - state.lastTick);
+}
+
 /** 剩幾秒（沒有時間限制回傳 null）。 @param {ReplayState} state @param {number} now */
 export function timeLeft(state, now) {
   if (state.deadline === null) return null;

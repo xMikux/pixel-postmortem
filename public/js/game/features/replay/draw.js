@@ -19,7 +19,7 @@ export const CHEST_LOOK = { peek: 'chest-peek', peekHold: 3, peekFps: 10, openin
 
 /**
  * 試過的寶箱現在長什麼樣子（沒試過的回傳 null，照物件自己的）。
- * 點下去的那一刻（hitAt，features/replay.js 記的）開始播動畫；clock 是要拿去取格子的時間（沒有就用 now）。
+ * 點下去的那一刻（hitAt，rules.js 的 markHit 記的）開始播動畫；clock 是要拿去取格子的時間（沒有就用 now）。
  * @param {SceneObject} obj @param {number} now @param {((name: string) => any) | null} meta sprites.meta
  * @returns {{ sprite: string, clock: number | undefined, alpha: number } | null}
  */

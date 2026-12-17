@@ -3,7 +3,7 @@
 // 規則（純函式）在 ../replay.js；這裡只負責接上遊戲：換物件、凍結、HUD、勝負之後的對話與卡。
 /** @import { Ctx, DrawView, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from './replay/rules.js';
+import { createReplay, markHit, pauseReplay, replayAct, replayGoal, replayTick, shiftReplay, timeLeft, zoneAt } from './replay/rules.js';
 import { replayLayers } from './replay/draw.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
@@ -165,8 +165,7 @@ function handleEvents(ctx, events) {
         queueToast(ctx, t(ev.key, ev.vars));
         break;
       case 'hit': {
-        const obj = rp.state.objects.find((/** @type {SceneObject} */ o) => o.id === ev.id);
-        if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now; // 寶箱從這一刻開始播打開的動畫（replay/draw.js 的 chestLook）
+        const obj = markHit(rp.state, ev.id, now);
         if (obj && content.motion) burst(game.visual, content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 10, now);
         break;
       }
@@ -225,18 +224,6 @@ function onLost(ctx, reason) {
     retry: () => startReplay(ctx, room, true),
     leave: () => endReplay(ctx),
   });
-}
-
-/**
- * 重播的時鐘整個往後推 ms 毫秒（暫停、分頁在背景的時間不算進重播）。
- * @param {ReplayState} state @param {number} ms
- */
-function shiftClocks(state, ms) {
-  state.lastTick += ms;
-  if (state.deadline !== null) state.deadline += ms;
-  state.startedAt += ms;
-  state.phaseAt += ms;
-  for (const scan of state.scans) scan.fireAt += ms;
 }
 
 export default defineFeature({
@@ -300,12 +287,12 @@ export default defineFeature({
   tick(ctx, { now, frozen, paused = 0 }) {
     const rp = ctx.game.replay;
     if (!rp || rp.state.status !== 'playing') return;
-    if (paused > 0) shiftClocks(rp.state, paused);
+    if (paused > 0) shiftReplay(rp.state, paused);
     if (!frozen) {
       handleEvents(ctx, replayTick(rp.state, now, ctx.game.player.pos, { speed: ctx.world.speed }));
       return;
     }
-    shiftClocks(rp.state, now - rp.state.lastTick);
+    pauseReplay(rp.state, now);
   },
 
   /** @param {Ctx} ctx @param {SceneObject[]} list */
