@@ -4,20 +4,31 @@ import { clampIndex } from './pages.js';
 
 /** @import { Vec } from './critters.js' */
 /**
+ * 時間軸的一段。id 是里程碑的 id；沒有對應里程碑的節點放在最後一段，那一段的 id 是 null。
+ * @template N
+ * @typedef {{ id: string | null, labelKey: string | null, start: string | null, end: string | null,
+ *   phase: string | null, activeHours: number | null, nodes: N[] }} TimelineGroup
+ */
+
+/**
  * 時間軸節點依里程碑分組，照 making.json 的里程碑順序；沒有對應里程碑的節點放最後一組（id: null）。
- * @param {{ id: string, milestone: string, [key: string]: any }[]} nodes @param {{ id: string, labelKey?: string, start?: string, end?: string }[]} milestones
+ * @template {{ milestone: string }} N
+ * @param {N[]} nodes
+ * @param {{ id: string, labelKey?: string, start?: string, end?: string, phase?: string, activeHours?: unknown }[]} milestones
+ * @returns {TimelineGroup<N>[]}
  */
 export function timelineGroups(nodes, milestones) {
   const known = new Set(milestones.map((m) => m.id));
+  /** @type {TimelineGroup<N>[]} */
   const groups = milestones
     .map((m) => ({
       id: m.id, labelKey: m.labelKey ?? null, start: m.start ?? null, end: m.end ?? null,
-      phase: /** @type {string | null} */ (/** @type {any} */ (m).phase ?? null),
-      activeHours: typeof (/** @type {any} */ (m).activeHours) === 'number' ? /** @type {number} */ (/** @type {any} */ (m).activeHours) : null,
+      phase: m.phase ?? null,
+      activeHours: typeof m.activeHours === 'number' ? m.activeHours : null,
       nodes: nodes.filter((n) => n.milestone === m.id),
     }));
   const rest = nodes.filter((n) => !known.has(n.milestone));
-  if (rest.length) groups.push({ id: /** @type {any} */ (null), labelKey: null, start: null, end: null, phase: null, activeHours: null, nodes: rest });
+  if (rest.length) groups.push({ id: null, labelKey: null, start: null, end: null, phase: null, activeHours: null, nodes: rest });
   return groups;
 }
 
