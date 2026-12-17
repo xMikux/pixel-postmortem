@@ -3,6 +3,7 @@
 // 只依賴存檔的 inspectKey，不碰畫面；廣場、祭典、特效、彩蛋、圖鑑等功能都從這裡讀，不必 import 廣場的 UI 模組。
 // 字面值與 save.js 的 v3→v4 遷移（'sanctum/finale' → 'plaza/festival-lit'）一致，不要改。
 import { inspectKey } from './save.js';
+import { asObject } from '../engine/util.js';
 
 export const PLAZA = 'plaza';
 export const SANCTUM = 'sanctum';
@@ -19,10 +20,10 @@ export const festivalLit = (inspected) => inspected.has(FINALE_FLAG) && inspecte
 
 /**
  * 有計時（從頭玩的）而且到謝幕停表了，才回傳花的毫秒。
- * @param {any} raw ext.plaza
+ * @param {unknown} raw ext.plaza
  * @returns {number | undefined}
  */
 export function timedRunMs(raw) {
-  const run = raw?.run;
-  return run?.done && !run.untimed ? run.ms : undefined;
+  const run = asObject(asObject(raw).run);
+  return run.done && !run.untimed && typeof run.ms === 'number' ? run.ms : undefined;
 }

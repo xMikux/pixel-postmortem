@@ -25,12 +25,12 @@ export function writeEaten(ctx, data, eaten) {
 
 /**
  * 存檔裡 ext.dragon 的資料。型別不對的欄位用預設值，不丟掉整份；其他欄位原樣保留。
- * @param {any} raw
- * @returns {{ eaten: string[] } & Record<string, any>}
+ * @param {unknown} raw
+ * @returns {{ eaten: string[] } & Record<string, unknown>}
  */
 export function loadDragonData(raw) {
   const data = isObject(raw) ? raw : {};
-  const eaten = Array.isArray(data.eaten) ? [...new Set(data.eaten.filter((/** @type {any} */ id) => typeof id === 'string'))] : [];
+  const eaten = Array.isArray(data.eaten) ? [...new Set(data.eaten.filter((/** @type {unknown} */ id) => typeof id === 'string'))] : [];
   return { ...data, eaten };
 }
 

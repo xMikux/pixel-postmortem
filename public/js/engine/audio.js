@@ -2,6 +2,8 @@
 // 音樂與音效：純函式（曲目對照、音量整理、循環範圍）＋ Web Audio 的播放器。
 // 改自原版 zeabur-rpg 的 audio.js：拿掉主持人與場次，音樂與音效分開兩個音量，Web Audio 與 fetch 都能從外面傳入（測試用假的）。
 // 瀏覽器要使用者互動過才准出聲：呼叫 unlock() 之前不會建立 AudioContext，也不會下載任何檔案。
+import { asObject } from './util.js';
+
 const SILENCE_THRESHOLD = 0.002;
 
 /** @param {number} volume */
@@ -27,12 +29,12 @@ export function defaultSettings(audio) {
 /**
  * 把存檔裡的設定整理成合法的樣子：每一欄不對就用預設，不因為一欄壞掉丟掉整份。
  * @typedef {{ music: number, sfx: number, musicMuted: boolean, sfxMuted: boolean }} AudioSettings
- * @param {any} raw @param {AudioSettings} defaults
+ * @param {unknown} raw @param {AudioSettings} defaults
  * @returns {AudioSettings}
  */
 export function normalizeSettings(raw, defaults) {
-  const data = raw && typeof raw === 'object' ? raw : {};
-  const volume = (/** @type {any} */ value, /** @type {number} */ fallback) =>
+  const data = asObject(raw);
+  const volume = (/** @type {unknown} */ value, /** @type {number} */ fallback) =>
     (typeof value === 'number' && Number.isFinite(value) ? roundVolume(value) : fallback);
   return {
     music: volume(data.music, defaults.music),

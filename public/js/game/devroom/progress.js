@@ -24,7 +24,7 @@ export function roomVisited(inspected) {
   return new Set(inspected ?? []).has(ENTERED);
 }
 
-/** 存檔裡的 ext.devroom 整理過：只留認得的欄位與型別。 @param {any} raw */
+/** 存檔裡的 ext.devroom 整理過：只留認得的欄位與型別。 @param {unknown} raw */
 export function cleanRoomData(raw) {
   const obj = isObject(raw) ? raw : {};
   const strings = (/** @type {unknown} */ v) => (Array.isArray(v) ? [...new Set(v.filter((s) => typeof s === 'string'))] : []);

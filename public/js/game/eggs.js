@@ -59,7 +59,7 @@ export function sceneEggObjects(content, sceneId) {
 /**
  * 存檔裡 ext.eggs 的資料：自己放的彩蛋找到了哪些（found）、舉著哪樣道具（hat）、拿過稱號沒（title）。
  * 型別不對的欄位用預設值，不丟掉整份。
- * @param {any} raw
+ * @param {unknown} raw
  * @returns {{ found: string[], hat: string | null, title: boolean }}
  */
 export function loadState(raw) {

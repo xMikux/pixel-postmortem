@@ -15,6 +15,7 @@ import { defineFeature } from '../../registry.js';
 import { $, el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import { seededRng } from '../../../engine/geom.js';
+import { asObject } from '../../../engine/util.js';
 import { crateTimeline } from './rules/crate.js';
 import { crateState } from '../../devroom/progress.js';
 import { DRESS_KIND, aboutButton, allEaten, crateLeft, seenCount } from './rules/access.js';
@@ -70,7 +71,7 @@ export function startOutside(ctx) {
  * @param {Ctx} ctx @param {DrawView} opts
  */
 export function wearDress(ctx, opts) {
-  return isDragon(ctx) && !ctx.replaying() && ctx.featureData(ID)?.dressed === true ? { ...opts, kind: DRESS_KIND } : opts;
+  return isDragon(ctx) && !ctx.replaying() && asObject(ctx.featureData(ID)).dressed === true ? { ...opts, kind: DRESS_KIND } : opts;
 }
 
 /** pixelRpg.state 的 devroom 欄位（每個場景都有；房間裡的狀態沒進過房間時是初始值）。 @param {Ctx} ctx @param {Snapshot} snap */

@@ -120,7 +120,7 @@ function readWalls(data, r) {
   const walls = {};
   for (const wall of data.walls) {
     const v = isObject(r.walls) ? r.walls[wall.id] : undefined;
-    walls[wall.id] = done ? wall.total : Number.isFinite(v) ? Math.max(wall.start, Math.min(wall.total, Math.floor(v))) : wall.start;
+    walls[wall.id] = done ? wall.total : typeof v === 'number' && Number.isFinite(v) ? Math.max(wall.start, Math.min(wall.total, Math.floor(v))) : wall.start;
   }
   return walls;
 }

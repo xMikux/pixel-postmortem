@@ -117,7 +117,7 @@ function addRoomProgress(content, devroom, add) {
 }
 
 /** @param {Content} content @param {Set<string>} inspected @param {Record<string, any>} ext
- * @param {Set<string>} only @param {ReturnType<typeof cleanRoomData>} devroom @param {Record<string, number>} unlocked @param {AddProgress} add */
+ * @param {Set<string>} only @param {ReturnType<typeof cleanRoomData>} devroom @param {Record<string, unknown>} unlocked @param {AddProgress} add */
 function addDragonProgress(content, inspected, ext, only, devroom, unlocked, add) {
   // ── 只有小龍拿得到的 ──
   const spawn = content.start?.scene ?? 'lobby';
@@ -132,7 +132,7 @@ function addDragonProgress(content, inspected, ext, only, devroom, unlocked, add
   }
 }
 
-/** @param {ReturnType<typeof collectionProgress>} out @param {Record<string, number>} unlocked */
+/** @param {ReturnType<typeof collectionProgress>} out @param {Record<string, unknown>} unlocked */
 function fillUnlockedRows(out, unlocked) {
   // 成就已經解開的，那一類當作滿的（不怕別的模組改內部欄位）
   for (const step of DEVOTEE_STEPS) {

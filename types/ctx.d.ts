@@ -175,12 +175,12 @@ export interface CtxCore {
   /** 初次顯示標題並接上按鈕後，記下可操作的時間。 */
   markTitleReady?(): void;
   /** 模組自己的存檔資料（`save.ext[id]`）；沒有資料時是 undefined */
-  featureData(id: string): any;
+  featureData(id: string): unknown;
   /**
    * 值要能轉成 JSON；undefined 表示刪掉。回傳 false：這次沒有完整寫進存檔（例如資料存不下，見 save.js 的 fitExt）。
    * routine：定時存的那一筆（沒有新的事發生）；面板開著時迴圈不用為它多跑一段
    */
-  setFeatureData(id: string, value: any, routine?: boolean): boolean;
+  setFeatureData(id: string, value: unknown, routine?: boolean): boolean;
   /** 虛擬搖桿的本機設定，未設定時預設開啟。 */
   joystickEnabled?: boolean;
   /** 設定面板的「像素完美」開著沒有（`features/display.js` 設） */

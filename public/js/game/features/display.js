@@ -11,16 +11,17 @@
 import { defineFeature } from '../registry.js';
 import { switchSection } from '../../ui/panel-controls.js';
 import { coarse } from '../../engine/dom.js';
+import { isObject } from '../../engine/util.js';
 import { layoutFor } from '../../engine/render.js';
 
 const ID = 'display';
 const hasDom = () => typeof document !== 'undefined';
 
-/** 存檔裡的值 → 設定。看不懂的一律當「填滿」。 @param {any} raw
+/** 存檔裡的值 → 設定。看不懂的一律當「填滿」。 @param {unknown} raw
  * @internal test
  */
 export function parseDisplaySetting(raw) {
-  return { pixelPerfect: Boolean(raw && typeof raw === 'object' && raw.pixelPerfect === true) };
+  return { pixelPerfect: isObject(raw) && raw.pixelPerfect === true };
 }
 
 /** 設定 → 存檔裡的值；預設（填滿）不存。 @param {boolean} pixelPerfect

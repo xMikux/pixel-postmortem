@@ -1,10 +1,10 @@
-// 共用小工具：dom.js 的 el／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／clamp、palette.js 跟 tokens.css 是同一套色。
+// 共用小工具：dom.js 的 el／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／asObject／clamp、palette.js 跟 tokens.css 是同一套色。
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { el, stopKeys } from '../../public/js/engine/dom.js';
 import { inRect, inRectInclusive, seededRng } from '../../public/js/engine/geom.js';
 import { COLORS, INK_SCRIM } from '../../public/js/engine/palette.js';
-import { clamp, isObject } from '../../public/js/engine/util.js';
+import { asObject, clamp, isObject } from '../../public/js/engine/util.js';
 
 describe('geom.js', () => {
   const RECT = [10, 20, 30, 40];
@@ -107,6 +107,12 @@ describe('util.js', () => {
     expect(isObject({})).toBe(true);
     expect(isObject({ a: 1 })).toBe(true);
     for (const v of [null, undefined, [], [1], 'x', 0, 1, true]) expect(isObject(v), String(v)).toBe(false);
+  });
+
+  it('asObject：物件原樣回傳，其他（含陣列）都當空物件', () => {
+    const obj = { a: 1 };
+    expect(asObject(obj)).toBe(obj);
+    for (const v of [null, undefined, [], [1], 'x', 0, true]) expect(asObject(v), String(v)).toEqual({});
   });
 
   it('clamp：預設夾進 0..1，也可以給上下限', () => {

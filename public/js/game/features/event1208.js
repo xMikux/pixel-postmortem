@@ -10,6 +10,7 @@ import { el, stopKeys } from '../../engine/dom.js';
 import { openSlidePanel, slideIndex } from '../../ui/panel-controls.js';
 import { unlock } from './achievements.js';
 import { eggList, eggText, foundIds, loadState } from '../eggs.js';
+import { asObject } from '../../engine/util.js';
 
 /** @internal test */
 export const EVENT_ID = 'event1208';
@@ -496,7 +497,7 @@ function openRecord(ctx, startAt = 0) {
     },
     onPage(id, index) {
       const seen = seenOf(ctx);
-      if (!seen.includes(id)) ctx.setFeatureData?.(EVENT_ID, { ...ctx.featureData?.(EVENT_ID), seen: addSeen(seen, id) });
+      if (!seen.includes(id)) ctx.setFeatureData?.(EVENT_ID, { ...asObject(ctx.featureData?.(EVENT_ID)), seen: addSeen(seen, id) });
       pageIndex = index;
     },
     onDetached() { pageIndex = null; },

@@ -18,7 +18,7 @@ function numbers(v, ok) {
 
 /**
  * 存檔裡 ext.feats 整理乾淨（型別不對的欄位用預設值，不丟掉整份）。
- * @param {any} raw
+ * @param {unknown} raw
  * @returns {{ best: Record<string, number>, lost: Record<string, number>, svc: string[], tips: string[], flags: string[] }}
  */
 export function loadFeats(raw) {

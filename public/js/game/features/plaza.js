@@ -15,6 +15,7 @@ import { EXT_ID as DEFENSE_EXT, lastBuilt } from '../defense-progress.js';
 import { drawPillarLights, GATHER_MS, riseFraction, RISE_MS } from './plaza-effects.js';
 import { FINALE, FINALE_FLAG, festivalLit, PLAZA, SANCTUM } from '../festival-state.js';
 import { drawGlow, glowSprite } from '../../engine/glow-sprite.js';
+import { asObject } from '../../engine/util.js';
 
 export { pillarBreath } from './plaza-effects.js';
 
@@ -331,7 +332,7 @@ function syncRun(ctx) {
 /** @param {Ctx} ctx @param {boolean} [routine] 定時存的那一筆（沒有新的事發生） */
 function saveRun(ctx, routine = false) {
   syncRun(ctx);
-  ctx.setFeatureData(PLAZA, { ...ctx.featureData(PLAZA), run: { ...run } }, routine); // 存檔裡放的是這一刻的一份
+  ctx.setFeatureData(PLAZA, { ...asObject(ctx.featureData(PLAZA)), run: { ...run } }, routine); // 存檔裡放的是這一刻的一份
   lastRunSave = performance.now();
 }
 

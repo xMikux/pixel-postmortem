@@ -1,6 +1,7 @@
 // @ts-check
 /** @import { Ctx } from '../../../types/ctx' */
 import { el, stopKeys } from '../engine/dom.js';
+import { asObject } from '../engine/util.js';
 
 const SWIPE_PX = 56;
 
@@ -179,7 +180,7 @@ export function switchSection(ctx, options) {
 
 /** @param {Ctx} ctx @param {string} id @param {boolean} disabled */
 export function saveDisabledSwitch(ctx, id, disabled) {
-  if ((ctx.featureData(id)?.enabled === false) !== disabled) {
+  if ((asObject(ctx.featureData(id)).enabled === false) !== disabled) {
     ctx.setFeatureData(id, disabled ? { enabled: false } : undefined);
   }
 }

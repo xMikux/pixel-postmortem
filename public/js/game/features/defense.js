@@ -126,7 +126,7 @@ export function toggleBuild(data, built, id) {
 
 /**
  * 存檔裡的 ext.defend 整理乾淨（壞掉的欄位用預設值，不丟掉整份；舊欄位的相容見 defense-progress.js 的 readDefense）。
- * @param {any} data @param {any} raw
+ * @param {any} data @param {unknown} raw
  * @returns {{ built: string[], tried: string[], walls: Record<string, number>, achievement: boolean }}
  */
 export function cleanDefense(data, raw) {

@@ -9,6 +9,7 @@
 /** @import { Ctx } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { $, coarse } from '../../engine/dom.js';
+import { asObject } from '../../engine/util.js';
 
 const ID = 'mobilehints';
 export const HINT_KEY = 'ui.hintTouch';
@@ -51,7 +52,7 @@ function portrait(ctx) {
 
 /** @param {Ctx} ctx */
 function hintShown(ctx) {
-  return Boolean(ctx.featureData?.(ID)?.touchHint);
+  return Boolean(asObject(ctx.featureData?.(ID)).touchHint);
 }
 
 export default defineFeature({
@@ -96,7 +97,7 @@ export default defineFeature({
     if (!shouldShowHint({ pending, shown: hintShown(ctx), portrait: portrait(ctx), sceneId: ctx.game?.sceneId ?? '', blocked })) return;
     pending = false;
     ctx.showToast?.(ctx.t(HINT_KEY));
-    ctx.setFeatureData?.(ID, { ...(ctx.featureData?.(ID) ?? {}), touchHint: true });
+    ctx.setFeatureData?.(ID, { ...asObject(ctx.featureData?.(ID)), touchHint: true });
   },
 
   /** 每一幀：重播 HUD 開著時，#app 加 has-replay-hud，目標抄到 #dock-goal（有變才改 DOM）。 @param {Ctx} ctx */

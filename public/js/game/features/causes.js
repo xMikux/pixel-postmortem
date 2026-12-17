@@ -10,6 +10,7 @@ import { burst } from '../../engine/motion.js';
 import { drawChip, viewProjector } from '../../engine/render.js';
 import { COLORS } from '../../engine/palette.js';
 import { cardOrder, roomSolved } from '../progress.js';
+import { asObject, isObject } from '../../engine/util.js';
 
 export const SCENE = 'causes';
 const FLAG_REVEALED = 'causes/revealed';
@@ -42,7 +43,7 @@ export function cardFits(data, cardId, n) {
 
 /**
  * 存檔裡的 placed 整理乾淨：根因存在、卡對得上、玩家有這張卡、同一張卡只放一座。
- * @param {any} data @param {any} raw @param {Iterable<string>} [owned] 有給就只留玩家手上的卡
+ * @param {any} data @param {unknown} raw @param {Iterable<string>} [owned] 有給就只留玩家手上的卡
  * @returns {Record<string, string>}
  */
 export function cleanPlaced(data, raw, owned) {
@@ -50,7 +51,7 @@ export function cleanPlaced(data, raw, owned) {
   /** @type {Record<string, string>} */
   const out = {};
   const used = new Set();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  if (!isObject(raw)) return out;
   for (const cause of data.list) {
     const key = String(cause.n);
     if (!Object.hasOwn(raw, key)) continue;
@@ -108,7 +109,13 @@ export function pickableCards(content, owned) {
 
 /** @param {Ctx} ctx */
 function state(ctx) {
-  return cleanPlaced(ctx.content.causes, ctx.featureData('causes')?.placed, ctx.game.cards);
+  return cleanPlaced(ctx.content.causes, asObject(ctx.featureData('causes')).placed, ctx.game.cards);
+}
+
+/** 放錯過幾次（存檔裡不是數字就當 0）。 @param {Ctx} ctx */
+function wrongCount(ctx) {
+  const wrong = asObject(ctx.featureData('causes')).wrong;
+  return typeof wrong === 'number' ? wrong : 0;
 }
 
 /** @param {Ctx} ctx @param {number} n */
@@ -197,7 +204,7 @@ export function tryPlace(ctx, n, cardId) {
   if (res.result === 'right') {
     const complete = allLit(data, res.placed);
     const first = complete && !game.inspected.has(FLAG_REVEALED);
-    const progress = { placed: res.placed, wrong: ctx.featureData('causes')?.wrong ?? 0 };
+    const progress = { placed: res.placed, wrong: wrongCount(ctx) };
     if (first) {
       game.inspected.add(FLAG_REVEALED);
       ctx.persist({ causes: progress });
@@ -216,7 +223,7 @@ export function tryPlace(ctx, n, cardId) {
     ctx.say([t('causes.placedOn', { n: /** @type {number} */ (res.on) })], label);
     return;
   }
-  if (res.result === 'wrong') ctx.setFeatureData('causes', { placed: before, wrong: (ctx.featureData('causes')?.wrong ?? 0) + 1 });
+  if (res.result === 'wrong') ctx.setFeatureData('causes', { placed: before, wrong: wrongCount(ctx) + 1 });
   const lines = [t('causes.wrong', { card: cardTitle(ctx, cardId), title: causeTitle(ctx, n) })];
   if (res.other === null) lines.push(t('causes.wrongNone'));
   else lines.push(t('causes.otherHint', { title: causeTitle(ctx, /** @type {number} */ (res.other)) }));

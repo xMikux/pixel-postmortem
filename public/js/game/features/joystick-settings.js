@@ -3,6 +3,7 @@
 import { coarse } from '../../engine/dom.js';
 import { saveDisabledSwitch, switchSection } from '../../ui/panel-controls.js';
 import { defineFeature } from '../registry.js';
+import { asObject } from '../../engine/util.js';
 
 const ID = 'joystick';
 
@@ -28,7 +29,7 @@ function settingsSection(ctx) {
 export default defineFeature({
   id: ID,
   preferences: ['enabled'],
-  init(ctx) { ctx.joystickEnabled = ctx.featureData(ID)?.enabled !== false; },
+  init(ctx) { ctx.joystickEnabled = asObject(ctx.featureData(ID)).enabled !== false; },
   onStart(ctx) { savePreference(ctx); }, // 「從頭開始」清除進度時保留本機偏好。
   settings(ctx, panel) {
     if (!coarse() && !globalThis.navigator?.maxTouchPoints) return panel;

@@ -24,7 +24,7 @@ export function poolItems(def) {
   for (const it of Array.isArray(def?.items) ? def.items : []) {
     if (!isObject(it) || typeof it.id !== 'string' || (it.sprite !== undefined && typeof it.sprite !== 'string')) continue;
     if (out.some((p) => p.id === it.id)) continue;
-    const weight = Number.isFinite(it.weight) && it.weight >= 0 ? it.weight : 0;
+    const weight = typeof it.weight === 'number' && Number.isFinite(it.weight) && it.weight >= 0 ? it.weight : 0;
     out.push({
       id: it.id, ...(typeof it.sprite === 'string' ? { sprite: it.sprite } : {}), weight,
       ...(it.quip ? { quip: true } : {}), ...(it.jackpot ? { jackpot: true } : {}),

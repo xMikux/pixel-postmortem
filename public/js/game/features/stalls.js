@@ -10,6 +10,7 @@
 // 規則是純函式（下面 export 的），掛鉤只做接線。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
+import { asObject } from '../../engine/util.js';
 import { blitSprite, viewProjector } from '../../engine/render-layout.js';
 import { cleanPrizes, drawPrize, poolItems, prizeToast, recordPrize } from '../prizes.js';
 
@@ -73,17 +74,18 @@ export function flyPoint(from, to, t, arc) {
   };
 }
 
-/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組）。壞掉的欄位用預設值。 @param {any} data
+/** 存檔裡 ext.stalls：抽過的籤（依 collect 名稱分組）、拿過的獎品（依獎池分組）。壞掉的欄位用預設值。 @param {unknown} data
  * @internal test
  */
 export function loadStalls(data) {
   /** @type {Record<string, number[]>} */
   const collected = {};
-  const raw = data && typeof data === 'object' && data.collected && typeof data.collected === 'object' ? data.collected : {};
+  const obj = asObject(data);
+  const raw = obj.collected && typeof obj.collected === 'object' ? obj.collected : {};
   for (const [key, list] of Object.entries(raw)) {
     if (Array.isArray(list)) collected[key] = list.filter((n) => Number.isInteger(n) && n >= 0 && n < 100);
   }
-  return { collected, prizes: cleanPrizes(data?.prizes) };
+  return { collected, prizes: cleanPrizes(obj.prizes) };
 }
 
 /** 要寫進存檔的 ext.stalls（沒拿過獎品就不寫 prizes，舊存檔的樣子不變）。 @param {{ collected: Record<string, number[]>, prizes: Record<string, string[]> }} state

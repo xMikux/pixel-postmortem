@@ -9,6 +9,7 @@ import { foundCount } from '../eggs.js';
 import { FEATS_ID, lostCount } from '../feats.js';
 import { PLAZA, timedRunMs } from '../festival-state.js';
 import { trackingDisabled } from '../query.js';
+import { asObject } from '../../engine/util.js';
 
 /** @typedef {NonNullable<Content['analytics']>} Config */
 /** @typedef {Record<string, unknown>} Fields */
@@ -328,7 +329,7 @@ export default defineFeature({
   preferences: ['enabled'], // 要不要送使用統計；其他欄位是這一局的累計
   order: { after: ['display'] },
   init(ctx) {
-    if (ctx.featureData(ID)?.enabled === false) optedOut.add(ctx);
+    if (asObject(ctx.featureData(ID)).enabled === false) optedOut.add(ctx);
     if (pages.has(ctx) || !ctx.content.analytics || typeof window === 'undefined'
       || !trackingAllowed(window.location, window.navigator.webdriver)) return;
     pages.set(ctx, attach(ctx, window, ctx.content.analytics));
