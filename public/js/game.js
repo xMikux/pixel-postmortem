@@ -21,7 +21,13 @@ import { createSceneChunks } from './game/scene-chunks.js';
 import { playerName } from './ui/title.js';
 import { textRevision } from './engine/i18n.js';
 
-const POSITION_SAVE_MS = 1500;
+/**
+ * 走動之後隔多久存一次位置。每個動作（調查、拿卡、換場景、開面板）、分頁切到背景或關掉時本來就會存，
+ * 這個間隔只決定前景當機時最多掉幾秒走過的路。
+ */
+const POSITION_SAVE_MS = 5000;
+/** 存檔寫不進去之後隔多久重寫一次。 */
+const RETRY_SAVE_MS = 1500;
 /**
  * 面板開著時，存檔寫入之後至少再跑這麼久才把迴圈停下來：每秒看一次存檔的檢查（成就、收集、特技，最長 1 秒）都輪得到一次，
  * 面板裡做的事（蓋防線、換道具）解開的成就照樣在面板還開著時解開。
@@ -119,7 +125,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   /** 上一次有東西寫存檔的時間（面板開著時，迴圈停下來之前要等 PANEL_SETTLE_MS）。迴圈自己定時存的不算。 */
   let changedAt = -Infinity;
   // positionDirty：走動過、位置還沒存。
-  // retryWrite：上一次寫入（任何一種：persist、setFeatureData、合併寫入）沒有寫進去，要照 POSITION_SAVE_MS 的間隔重寫。
+  // retryWrite：上一次寫入（任何一種：persist、setFeatureData、合併寫入）沒有寫進去，要照 RETRY_SAVE_MS 的間隔重寫。
   let positionDirty = false, retryWrite = false;
   /** 正在合併寫入（mergeWrites）的層數。 */
   let merging = 0;
@@ -260,7 +266,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
 
   /**
    * 存檔失敗之後重試有沒有用。根本沒有 storage（無痕、被擋掉，store.hasStorage 是 false）時每一次都會失敗，
-   * 所以不標記要重存：不然每隔 POSITION_SAVE_MS 就白跑一次 persist 與所有模組的 onSave。
+   * 所以不標記要重存：不然每隔 RETRY_SAVE_MS 就白跑一次 persist 與所有模組的 onSave。
    * 記憶體裡的存檔照樣在每個動作（調查、拿卡、換場景、回標題）更新。
    */
   function canRetry() {
@@ -274,7 +280,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
 
   /**
    * 寫整份存檔（記憶體與 storage）。合併中先放在記憶體的資料也跟著這一筆寫進去。
-   * 所有寫入都經過這裡，所以寫不進去的重試也在這裡標記：遊戲迴圈隔 POSITION_SAVE_MS 用 persist 重寫一次
+   * 所有寫入都經過這裡，所以寫不進去的重試也在這裡標記：遊戲迴圈隔 RETRY_SAVE_MS 用 persist 重寫一次
    * （記憶體裡已經是最新的，包含這一筆），使用者不再移動也會重寫。
    * @param {import('./game/save.js').SaveData} save
    */
@@ -405,7 +411,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   /**
    * 這一幀畫完可以停了嗎：面板開著，沒有寫不進去、等著重試的存檔，上一次寫存檔之後過了 PANEL_SETTLE_MS，
    * 也沒有模組說還有東西在動（animates：證據卡面板與面板上面的星星）。
-   * 要停下來時，走過還沒存的位置趁現在存；沒寫進去就照常跑，隔 POSITION_SAVE_MS 重試。
+   * 要停下來時，走過還沒存的位置趁現在存；沒寫進去就照常跑，隔 RETRY_SAVE_MS 重試。
    * @param {number} now
    */
   function panelIdle(now) {
@@ -448,7 +454,7 @@ export function createGame({ content, i18n, sheet, store, features: featureList,
   function drawFrame(g, now) {
     const dt = loop.advance(now);
     update(now, dt, loop.paused);
-    if ((positionDirty || retryWrite) && now - lastSavedAt > POSITION_SAVE_MS) savePosition();
+    if ((positionDirty || retryWrite) && now - lastSavedAt > (retryWrite ? RETRY_SAVE_MS : POSITION_SAVE_MS)) savePosition();
     const layout = ctx.layout;
     // 跟 ctx.view() 同一個鏡頭，只是不另外展開成一個 layout 的副本
     const cam = cameraFor(ctx.cameraTarget ?? game.player.pos, layout, ctx.world);

@@ -40,7 +40,7 @@ const litPlazaSave = (fx) => makeSave({
 /**
  * 後期存檔：範例存檔 v4-festival-pending（主線卡全拿）站到廣場，但還沒謝幕（拿掉 sanctum/finale），計時還在跑（ext.plaza.run 沒有 done）。
  * 再把謝幕前去得到的房間的物件（含彩蛋）都記成看過、攤位獎品放進去、成就全部解開（存檔與本機備份都有），
- * 這樣每秒的成就／收集／特技檢查會把「已達成」的每一個都再丟進 unlock() 一次，每 5 秒的計時存檔也會跑。
+ * 這樣每秒的成就／收集／特技檢查會把「已達成」的每一個都再丟進 unlock() 一次，每 30 秒的計時存檔也會跑。
  */
 async function lateSave() {
   const [{ content }, { sceneObjects }] = await Promise.all([import('../../test/helpers/content.js'), import('../../test/helpers/spacing.js')]);

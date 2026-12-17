@@ -4,7 +4,7 @@
 // - 寫進 storage 的字串跟原本的算法（serializeSave：整份 ext 再 cleanExt 一次）逐字相同；cleanExt 改用 fitExt 之後結果不變。
 // - 成就備份（pixel-postmortem-keep）放在記憶體：重複讀不碰 storage；自己寫、別的分頁寫（storage 事件）都會更新。
 // - 已經解開的成就再 unlock 一次：完全不碰 storage。每秒的檢查在存檔沒變時不重算，變了的那一次照樣解開。
-// - 主線計時：onSave 帶出去的是複製的一份，存檔之後 5 秒內不再另外寫一次。
+// - 主線計時：onSave 帶出去的是複製的一份，存檔之後 30 秒內不再另外寫一次。
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -408,7 +408,7 @@ describe('主線計時：原地累加、存檔時才複製', () => {
   beforeEach(() => { vi.stubGlobal('document', undefined); resetKeepCache(); });
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); resetKeepCache(); });
 
-  it('存檔裡的 run 是當下的一份，之後時間繼續走不會改到它；每次存檔之後 5 秒內不另外再寫', () => {
+  it('存檔裡的 run 是當下的一份，之後時間繼續走不會改到它；每次存檔之後 30 秒內不另外再寫', () => {
     let clock = 10_000;
     vi.spyOn(performance, 'now').mockImplementation(() => clock);
     const { storage, take } = countingStorage();
@@ -420,19 +420,19 @@ describe('主線計時：原地累加、存檔時才複製', () => {
     const held = store.get().ext?.plaza.run;
     /** @param {number} ms */
     const tick = (ms) => { clock += ms; plaza.tick?.(ctx, { now: clock, dt: ms / 1000, frozen: false }); };
-    for (let i = 0; i < 4; i += 1) tick(1000);
+    for (let i = 0; i < 20; i += 1) tick(1000);
     expect(held).toEqual({ ms: 0 }); // 記憶體裡的存檔沒有被原地改到
     expect(take(SAVE_KEY).set).toBe(0);
     // 存檔（persist 會經過 onSave）：帶出目前的時間，而且是複製的
     const saved = /** @type {any} */ (plaza.onSave?.(ctx, store.get()));
-    expect(saved.ext.plaza.run).toEqual({ ms: 4000 });
+    expect(saved.ext.plaza.run).toEqual({ ms: 20_000 });
     tick(1000);
-    expect(saved.ext.plaza.run).toEqual({ ms: 4000 });
-    // onSave 之後重新數 5 秒：原本（不重設）再過 1.5 秒就會另外寫一次
-    for (let i = 0; i < 4; i += 1) tick(1000);
+    expect(saved.ext.plaza.run).toEqual({ ms: 20_000 });
+    // onSave 之後重新數 30 秒：原本（不重設）再過 10 秒就會另外寫一次
+    for (let i = 0; i < 29; i += 1) tick(1000);
     expect(take(SAVE_KEY).set).toBe(0);
     tick(1000);
     expect(take(SAVE_KEY).set).toBe(1);
-    expect(store.get().ext?.plaza).toEqual({ run: { ms: 10_000 } });
+    expect(store.get().ext?.plaza).toEqual({ run: { ms: 51_000 } });
   });
 });

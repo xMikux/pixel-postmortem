@@ -20,7 +20,7 @@ export { pillarBreath } from './plaza-effects.js';
 
 const STONE = 'conclusion-stone';
 const RISING_STONE = `${STONE}@rise`;
-const RUN_SAVE_MS = 5000;
+const RUN_SAVE_MS = 30_000;
 const DEFAULT_LANTERN = { month: 12, day: 8, hour: 16, minute: 1 };
 
 // ── 純函式 ──

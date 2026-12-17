@@ -18,15 +18,15 @@ const FIXTURE = path.join(ROOT, 'test/fixtures/save-budget.json');
 
 /**
  * 每一段最多幾次（主存檔與成就備份分開算）。數字是改完之後實際量到的次數；假時鐘下每次都一樣，所以多一次就是退步。
- * 走路與站著各 60 秒：位置每 1.5 秒存一次、計時每 5 秒存一次，其他輪詢不碰 storage。
+ * 走路與站著各 60 秒：位置每 5 秒存一次、計時每 30 秒存一次，其他輪詢不碰 storage。
  * @type {Record<string, { saveGet: number, saveSet: number, keepGet: number, keepSet: number }>}
  */
 const BUDGET = {
   'new:boot': { saveGet: 1, saveSet: 0, keepGet: 1, keepSet: 1 }, // 開機：讀主存檔一次；成就備份讀一次（標題的捷徑鈕），寫的那一次是測試自己放進去的
   'new:start': { saveGet: 3, saveSet: 2, keepGet: 0, keepSet: 0 }, // 新遊戲：清空存檔一筆（開場動畫之前），進場時各模組的資料與位置合成一筆
   'new:settle': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
-  'new:walk-60s': { saveGet: 43, saveSet: 43, keepGet: 0, keepSet: 0 }, // 走路：位置每 1.5 秒一筆（40 筆），加上路上觸發的 3 筆（寶箱、練習掃描區）
-  'new:stand-60s': { saveGet: 12, saveSet: 12, keepGet: 0, keepSet: 0 }, // 站著：主線計時每 5 秒一筆
+  'new:walk-60s': { saveGet: 13, saveSet: 13, keepGet: 0, keepSet: 0 }, // 走路：位置每 5 秒一筆（10 筆；每次存檔之後重新數 5 秒），加上路上觸發的 3 筆（寶箱、練習掃描區）
+  'new:stand-60s': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 站著：主線計時每 30 秒一筆
   'new:walk-to-terminal': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 },
   'new:inspect': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'new:after-inspect': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
@@ -39,7 +39,7 @@ const BUDGET = {
   'new:hide-again': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:boot': { saveGet: 1, saveSet: 1, keepGet: 1, keepSet: 0 }, // 寫的那一次是測試自己放進去的存檔
   'mid:start': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
-  'mid:walk-to-gacha': { saveGet: 3, saveSet: 3, keepGet: 0, keepSet: 0 },
+  'mid:walk-to-gacha': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:gacha-1': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:gacha-2': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // 抽到獎品：獎品與進度同一筆
   'mid:open-settings': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },

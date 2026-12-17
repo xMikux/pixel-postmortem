@@ -3,7 +3,7 @@
 // - 開始遊戲、回標題：各模組在 onStart／onStop 寫的資料跟流程最後的 persist 合成一筆 setItem，
 //   記憶體裡的存檔每一步都跟原本一樣，所以最後寫進去的字串逐字相同。
 // - 合併只在這兩個流程裡；平常的 setFeatureData 照樣馬上寫、回傳寫入結果。
-// - 沒有 storage 時不排重試（不然每 1.5 秒白跑一次 persist 與 onSave）；storage 只是暫時寫不進去時照樣重試。
+// - 沒有 storage 時不排重試（不然定時白跑一次 persist 與 onSave）；storage 只是暫時寫不進去時照樣重試。
 // 周邊（HUD、對話框、面板、輸入、畫面）都換成假的，只留下 createGame 自己的存檔與迴圈。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSaveStore, emptySave, EXT_MAX_CHARS, SAVE_KEY } from '../../public/js/game/save.js';
@@ -203,7 +203,7 @@ describe('開始遊戲、回標題：合成一筆寫入', () => {
 });
 
 describe('存檔失敗的重試', () => {
-  it('沒有 storage：不排重試，走路時也不會每 1.5 秒白跑一次 persist 與 onSave', () => {
+  it('沒有 storage：不排重試，走路時也不會定時白跑一次 persist 與 onSave', () => {
     const { game, store, log, step } = setup({ storage: null });
     game.start(null, store.get());
     expect(store.writeFailed).toBe(true); // 提示照樣出現
@@ -239,16 +239,25 @@ describe('存檔失敗的重試', () => {
     expect(log.onSave).toBe(settled);
   });
 
-  it('有 storage 時走路照原本每 1.5 秒存一次位置', () => {
+  it('有 storage 時走路每 5 秒存一次位置（重試的 1.5 秒只用在寫不進去的時候）', () => {
     const { storage, writes } = recordingStorage();
     const { game, store, step } = setup({ storage });
     game.start(null, store.get());
     writes.length = 0;
-    for (let i = 0; i < 12; i += 1) { // 6 秒，每一幀都在走、位置都不同
-      game.ctx.game.player.pos = [10 + i, 10];
-      fake.markPositionDirty?.();
-      step(500);
-    }
-    expect(writes).toHaveLength(3);
+    /** 每一幀 0.5 秒，都在走、位置都不同。 @param {number} from @param {number} frames */
+    const walk = (from, frames) => {
+      for (let i = from; i < from + frames; i += 1) {
+        game.ctx.game.player.pos = [10 + i, 10];
+        fake.markPositionDirty?.();
+        step(500);
+      }
+    };
+    walk(0, 10); // 前 5 秒：還沒超過間隔，不寫
+    expect(writes).toHaveLength(0);
+    walk(10, 1);
+    expect(writes).toHaveLength(1);
+    expect(JSON.parse(writes[0]).pos).toEqual([20, 10]);
+    walk(11, 13); // 到第 12 秒：再一筆
+    expect(writes).toHaveLength(2);
   });
 });
