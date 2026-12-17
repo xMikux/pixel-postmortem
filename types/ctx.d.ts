@@ -25,6 +25,21 @@ export interface ReplayScan {
 }
 
 /**
+ * `features/replay/rules.js` 的 `replayAct`／`replayTick` 回傳給 `features/replay.js` 的事件。
+ * 字的鍵來自內容檔的選填欄位（`floats`、`hintToast`…），沒寫就是 undefined。
+ */
+export type ReplayEvent =
+  | { type: 'float'; at: Vec; key: string | undefined; vars?: Record<string, string | number> }
+  | { type: 'toast'; key: string | undefined; vars?: Record<string, string | number> }
+  | { type: 'hit'; id: string }
+  | { type: 'phase'; phase: 'connect' }
+  | { type: 'scanWarn'; zones: string[]; banner?: string }
+  | { type: 'scanFire'; zones: string[]; caught: boolean }
+  | { type: 'respawn'; pos: Vec }
+  | { type: 'won' }
+  | { type: 'lost'; reason: string };
+
+/**
  * `features/replay/rules.js` 的 `createReplay`：一場重播的規則狀態。欄位依 `kind` 而不同（後面幾個只有某些 kind 有）。
  * 重播的規則都是純函式，直接改這個物件。
  */

@@ -1,7 +1,7 @@
 // @ts-check
 // 功能模組：重播。調查紀錄碎片 → 操作半透明的影子玩一段小遊戲 → 過關拿證據卡。
 // 規則（純函式）在 ../replay.js；這裡只負責接上遊戲：換物件、凍結、HUD、勝負之後的對話與卡。
-/** @import { Ctx, DrawView, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { Ctx, DrawView, ReplayEvent, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
 import { createReplay, markHit, pauseReplay, replayAct, replayGoal, replayTick, shiftReplay, timeLeft, zoneAt } from './replay/rules.js';
 import { replayLayers } from './replay/draw.js';
@@ -149,7 +149,7 @@ function endReplay(ctx, placeBack = true) {
   if (placeBack) ctx.notifyScene('replay-end');
 }
 
-/** @param {Ctx} ctx @param {any[]} events replay.js 回傳的事件 */
+/** @param {Ctx} ctx @param {ReplayEvent[]} events replay/rules.js 回傳的事件 */
 function handleEvents(ctx, events) {
   const { content, game } = ctx;
   const rp = game.replay;
@@ -159,10 +159,10 @@ function handleEvents(ctx, events) {
   for (const ev of events) {
     switch (ev.type) {
       case 'float':
-        ctx.addFloat(ev.at[0], ev.at[1], t(ev.key, ev.vars));
+        ctx.addFloat(ev.at[0], ev.at[1], t(ev.key ?? '', ev.vars));
         break;
       case 'toast':
-        queueToast(ctx, t(ev.key, ev.vars));
+        queueToast(ctx, t(ev.key ?? '', ev.vars));
         break;
       case 'hit': {
         const obj = markHit(rp.state, ev.id, now);
@@ -354,7 +354,7 @@ export default defineFeature({
         room: rp.room, kind: rp.state.kind, status: rp.state.status, phase: rp.state.phase, hint: rp.state.hint,
         progress: rp.state.progress, counter: rp.state.counter ?? null, timeLeft: timeLeft(rp.state, now),
         zones: rp.state.def.zones ?? null,
-        scans: rp.state.scans.map((/** @type {any} */ scan) => ({ zone: scan.zone, in: scan.fireAt - now, final: scan.final })),
+        scans: rp.state.scans.map((scan) => ({ zone: scan.zone, in: scan.fireAt - now, final: scan.final })),
         zone: rp.state.def.zone ?? null,
       },
     };

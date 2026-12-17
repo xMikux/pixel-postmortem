@@ -10,7 +10,7 @@
 //   { type: 'respawn', pos }                   被掃到，影子回到入口
 //   { type: 'phase', phase }                   換階段（九區域叢集：讀取 → 連線）
 //   { type: 'won' } / { type: 'lost', reason } 結束
-/** @import { ReplayDef, ReplayScan, ReplayState, SceneObject } from '../../../../../types/ctx' */
+/** @import { ReplayDef, ReplayEvent, ReplayScan, ReplayState, SceneObject } from '../../../../../types/ctx' */
 import { inRectInclusive, seededRng } from '../../../engine/geom.js';
 
 export const HIT_COOLDOWN_MS = 250;
@@ -139,21 +139,21 @@ export function timeLeft(state, now) {
   return Math.max(0, Math.ceil((state.deadline - now) / 1000));
 }
 
-/** @param {ReplayState} state @param {any[]} events */
+/** @param {ReplayState} state @param {ReplayEvent[]} events */
 function win(state, events) {
   state.status = 'won';
   events.push({ type: 'won' });
   return events;
 }
 
-/** @param {ReplayState} state @param {any[]} events @param {string} reason */
+/** @param {ReplayState} state @param {ReplayEvent[]} events @param {string} reason */
 function lose(state, events, reason) {
   state.status = 'lost';
   events.push({ type: 'lost', reason });
   return events;
 }
 
-/** @param {SceneObject} obj @param {string | undefined} key 內容的 floats 裡的鍵（每種玩法用到的都有寫） @param {Record<string, any>} [vars] */
+/** @param {SceneObject} obj @param {string | undefined} key 內容的 floats 裡的鍵（每種玩法用到的都有寫） @param {Record<string, string | number>} [vars] @returns {ReplayEvent} */
 function float(obj, key, vars) {
   return { type: 'float', at: [obj.x, obj.y], key, ...(vars && { vars }) };
 }
@@ -161,10 +161,10 @@ function float(obj, key, vars) {
 /**
  * 調查（打、試、翻）一個重播物件。
  * @param {ReplayState} state @param {string} id @param {number} now
- * @returns {any[]} events
+ * @returns {ReplayEvent[]} events
  */
 export function replayAct(state, id, now) {
-  /** @type {any[]} */
+  /** @type {ReplayEvent[]} */
   const events = [];
   if (state.status !== 'playing') return events;
   const obj = replayObject(state, id);
@@ -180,7 +180,7 @@ export function replayAct(state, id, now) {
 }
 
 // ── 打服務的血條（使用者的服務）──
-/** @param {ReplayState} state @param {SceneObject} obj @param {number} now @param {any[]} events */
+/** @param {ReplayState} state @param {SceneObject} obj @param {number} now @param {ReplayEvent[]} events */
 function actHp(state, obj, now, events) {
   if (now < state.hitUntil) return events;
   state.hitUntil = now + HIT_COOLDOWN_MS;
@@ -203,7 +203,7 @@ function actHp(state, obj, now, events) {
   return events;
 }
 
-/** @param {ReplayState} state @param {any[]} events */
+/** @param {ReplayState} state @param {ReplayEvent[]} events */
 function giveHint(state, events) {
   if (state.hint) return;
   const target = state.objects.find((/** @type {SceneObject} */ obj) => obj.target);
@@ -213,7 +213,7 @@ function giveHint(state, events) {
 }
 
 // ── 一把一把試金鑰（路由快取）──
-/** @param {LotteryState} state @param {SceneObject} obj @param {number} now @param {any[]} events */
+/** @param {LotteryState} state @param {SceneObject} obj @param {number} now @param {ReplayEvent[]} events */
 function actLottery(state, obj, now, events) {
   if (obj.tested) {
     events.push(float(obj, floatsOf(state.def).again));
@@ -246,7 +246,7 @@ function actLottery(state, obj, now, events) {
 }
 
 // ── 翻找物件找有用的東西（內部管理服務、共享叢集）──
-/** @param {ReplayState} state @param {SceneObject} obj @param {number} now @param {any[]} events */
+/** @param {ReplayState} state @param {SceneObject} obj @param {number} now @param {ReplayEvent[]} events */
 function actSearch(state, obj, now, events) {
   if (now < state.hitUntil) return events;
   state.hitUntil = now + HIT_COOLDOWN_MS;
@@ -290,7 +290,7 @@ function actSearch(state, obj, now, events) {
  * 共享叢集（def.filter）：要找「連得到私有網路」又「有資料庫憑證」的服務（原版卡 c-cleanup 的兩個條件）。
  * 點第一下就看得出連不連得到私有網路（obj.net）：連不到的到此查完；連得到的再點到 clicks 下查憑證，
  * 只有目標兩個都有（過關），其餘標「沒有資料庫憑證」。沒有門檻、沒有提示，progress 是查過（點過第一下）幾個。
- * @param {ReplayState} state @param {SceneObject} obj @param {any[]} events
+ * @param {ReplayState} state @param {SceneObject} obj @param {ReplayEvent[]} events
  */
 function actFilter(state, obj, events) {
   const { clicks = 3 } = state.def;
@@ -344,7 +344,7 @@ export function revealOne(state, obj) {
 }
 
 // ── 九區域叢集：先讀取到 865，再躲掃描打通內網節點 ──
-/** @param {OctoState} state @param {SceneObject} obj @param {number} now @param {any[]} events */
+/** @param {OctoState} state @param {SceneObject} obj @param {number} now @param {ReplayEvent[]} events */
 function actOcto(state, obj, now, events) {
   const def = state.def;
   if (obj.node) {
@@ -429,12 +429,12 @@ export function pickScanZones(zones, count, pos, reachPx, rng, previous = null) 
   return picked;
 }
 
-/** 影子在哪一塊掃描區（不在任何一塊回傳 null）。 @param {any} def @param {Vec} pos */
+/** 影子在哪一塊掃描區（不在任何一塊回傳 null）。 @param {Pick<ReplayDef, 'zones'>} def @param {Vec} pos */
 export function zoneAt(def, pos) {
-  return (def.zones ?? []).find((/** @type {any} */ zone) => inRectInclusive(pos, zone.rect))?.id ?? null;
+  return (def.zones ?? []).find((zone) => inRectInclusive(pos, zone.rect))?.id ?? null;
 }
 
-/** @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 @param {any[]} events @param {number} speed */
+/** @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 @param {ReplayEvent[]} events @param {number} speed */
 function warnScanWaves(state, now, pos, t0, events, speed) {
   const def = state.def;
   const waves = def.waves ?? [];
@@ -444,12 +444,12 @@ function warnScanWaves(state, now, pos, t0, events, speed) {
     const delay = wave.delay ?? 2000;
     const busy = new Set(state.scans.map((/** @type {ReplayScan} */ scan) => scan.zone));
     const zoneDefs = /** @type {NonNullable<ReplayDef['zones']>} */ (def.zones); // 有掃描（waves）的玩法都有 zones
-    const free = zoneDefs.filter((/** @type {any} */ zone) => !busy.has(zone.id));
+    const free = zoneDefs.filter((zone) => !busy.has(zone.id));
     // 一掃到就失敗的玩法，留 0.5 秒給判斷與起步，再留 0.1 秒跨過安全區邊界。
     const travelMs = state.kind === 'scan' ? Math.max(0, delay - 600) : delay * 0.8;
     const reachPx = speed * travelMs / 1000;
     const zones = wave.zones === 'all'
-      ? zoneDefs.map((/** @type {any} */ zone) => zone.id)
+      ? zoneDefs.map((zone) => zone.id)
       : pickScanZones(free, wave.zones, pos, reachPx, state.rng, state.lastWave);
     if (wave.zones === 'all') state.scans = [];
     state.lastWave = zones;
@@ -462,7 +462,7 @@ function warnScanWaves(state, now, pos, t0, events, speed) {
 /**
  * 掃描的進度：時間到了就預告下一波，預告的時間到了就發動。
  * @param {ReplayState} state @param {number} now @param {Vec} pos @param {number} t0 這段掃描的起點
- * @param {any[]} events
+ * @param {ReplayEvent[]} events
  * @param {number} speed 影子的速度（世界像素／秒）
  */
 function tickScans(state, now, pos, t0, events, speed) {
@@ -529,10 +529,10 @@ function tickDownload(state, pos, dt, crossing) {
  * 每一幀：時間限制、掃描、下載。
  * @param {ReplayState} state @param {number} now @param {Vec} pos 影子的位置
  * @param {{ speed?: number }} [opts]
- * @returns {any[]} events
+ * @returns {ReplayEvent[]} events
  */
 export function replayTick(state, now, pos, opts = {}) {
-  /** @type {any[]} */
+  /** @type {ReplayEvent[]} */
   const events = [];
   if (state.status !== 'playing') return events;
   const speed = opts.speed ?? 112;
