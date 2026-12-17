@@ -1,3 +1,4 @@
+// @ts-check
 // 圖鑑、彩蛋、手機提示、成就這四個功能的樣式表不再由各自的 init 接上去（圖鑑的收集沒有 init，內容用 defineFeature 宣告）：
 // 入口頁的標記列了它們（data-when="game"），進遊戲前一起載好（stylesheets.test.js）。這裡看 init 在不完整的 DOM 上各自的處理沒有變。
 import { afterEach, describe, expect, it, vi } from 'vitest';

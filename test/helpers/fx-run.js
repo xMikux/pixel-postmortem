@@ -1,3 +1,4 @@
+// @ts-check
 // 特效引擎測試共用：場景大小、離得很遠的玩家、只數畫了幾次的假畫布、建引擎、逐幀跑。
 import { createFxEngine } from '../../public/js/game/features/fx-engine.js';
 import { seededRng } from '../../public/js/game/features/replay/rules.js';
@@ -19,7 +20,11 @@ export function engine(level = 'std', type = 'motes', seed = 7) {
   return e;
 }
 
-/** 跑 seconds 秒（預設每秒 60 幀）。 */
+/**
+ * 跑 seconds 秒（預設每秒 60 幀）。actor 可以是固定的玩家，或依時間給玩家的函式。
+ * @param {ReturnType<typeof engine>} e @param {number} seconds
+ * @param {typeof FAR | ((now: number) => typeof FAR)} [actor] @param {number} [from] @param {number} [fps]
+ */
 export function run(e, seconds, actor = FAR, from = 0, fps = 60) {
   let now = from;
   for (let i = 0; i < Math.round(seconds * fps); i++) {

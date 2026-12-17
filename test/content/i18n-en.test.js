@@ -1,3 +1,4 @@
+// @ts-check
 // 英文字典的機械檢查：套用英文校對之後（規則與結果句的列舉）。
 import { describe, it, expect } from 'vitest';
 import { joinList } from '../../public/js/game/features/defense.js';

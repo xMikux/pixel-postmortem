@@ -1,3 +1,4 @@
+// @ts-check
 // 舊版本的存檔：測試裡直接拿第 1 版格式的資料（例如 ext.stalls.collected、只有 devroom/<物件> 的旗標）時，
 // 先經過 save.js 的轉換步驟，跟遊戲讀檔時看到的一樣。舊格式的相容做法只在轉換步驟裡，各模組只認得最新版。
 import { migrateSave } from '../../public/js/game/save.js';

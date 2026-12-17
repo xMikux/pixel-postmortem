@@ -1,3 +1,4 @@
+// @ts-check
 // 觸控展示台後重點同一個螢幕座標，不能把面板上的錯誤證據送出。
 import {
   allCards, check, enter, gameState, makeSave, noErrors, objectPoint, openGame, readSaveData, skipIntro, waitPlayable, waitState, worldPointOnCanvas,

@@ -1,3 +1,4 @@
+// @ts-check
 // 發行素材只靠 manifest、合圖和少數直接載入的單張圖即可使用。
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

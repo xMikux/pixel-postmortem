@@ -1,3 +1,4 @@
+// @ts-check
 // 程式分 engine／game／ui 三層，import 的方向有規定。
 // - engine/  畫面、輸入、尋路、世界、音訊、幾何、縮放、字典（不知道這是什麼遊戲）：只能 import engine/
 // - game/    規則、進度、存檔、內容載入、功能模組（game/features/）：可以 import engine/、game/；功能模組可以共用 ui/panel-controls.js

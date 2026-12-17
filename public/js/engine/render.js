@@ -38,9 +38,11 @@ const DOOR_HINT_RADIUS = 80;
 const LABEL_BEHIND_ALPHA = 0.35;
 const ZERO_OFFSET = [0, 0];
 
+/** 只要圖的寬高時用到的 sprites（Sprites 的一部分）。 @typedef {{ frame?(name: string, now: number): { sw: number, sh: number } | null | undefined }} SpriteSizes */
+
 /**
  * 物件的圖高（世界像素），點選用。`sprite: "none"` 的視覺中心在 (x, y − 11)。
- * @param {SceneObject} obj @param {Sprites | null | undefined} sprites @param {number} [spriteScale]
+ * @param {SceneObject} obj @param {SpriteSizes | null | undefined} sprites @param {number} [spriteScale]
  */
 export function objectHeight(obj, sprites, spriteScale = 1) {
   if (obj.sprite === 'none') return obj.mark === 'mat' ? matSize(obj, sprites, spriteScale)[1] : NONE_ELLIPSE_OFFSET_Y * 2;
@@ -50,7 +52,7 @@ export function objectHeight(obj, sprites, spriteScale = 1) {
 
 /**
  * 地墊的大小（世界像素）：有 `markSprite`（手繪的門標記圖）就用圖的寬高，沒有就是程式畫的 28×12。
- * @param {SceneObject} obj @param {Sprites | null | undefined} sprites @param {number} [spriteScale] @returns {[number, number]}
+ * @param {SceneObject} obj @param {SpriteSizes | null | undefined} sprites @param {number} [spriteScale] @returns {[number, number]}
  */
 function matSize(obj, sprites, spriteScale = 1) {
   const fr = obj.markSprite ? sprites?.frame?.(obj.markSprite, 0) : null;

@@ -1,3 +1,4 @@
+// @ts-check
 import { describe, expect, it } from 'vitest';
 import { cameraFor, clampSpan, compactBars, fillScale, layoutFor, overlayInsets, rectsOverlap } from '../../public/js/engine/render.js';
 

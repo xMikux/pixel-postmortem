@@ -1,3 +1,4 @@
+// @ts-check
 // 測試用：一段固定的單人動作腳本（走路、停下、待機、各種互動動作），逐幀記下 actorPose 的姿勢與小粒子。
 import { createMotionState } from '../../public/js/engine/motion.js';
 
@@ -32,7 +33,12 @@ function stepAt(i) {
   return { now, pos: /** @type {[number, number]} */ ([x, y]), moving, heading, act, object };
 }
 
-/** 跑完整段（450 幀，含 9 秒以上的待機），回傳每幀的姿勢與粒子。 */
+/**
+ * 跑完整段（450 幀，含 9 秒以上的待機），回傳每幀的姿勢與粒子。pose 是要比對的姿勢函式（新舊兩版）。
+ * @template M
+ * @param {(visual: ReturnType<typeof createMotionState>, m: M, frame: ReturnType<typeof stepAt> & { reduced: boolean, speed: number }) => Record<string, unknown>} pose
+ * @param {M} m @param {boolean} reduced
+ */
 export function runMotionScript(pose, m, reduced) {
   const visual = createMotionState();
   const frames = [];

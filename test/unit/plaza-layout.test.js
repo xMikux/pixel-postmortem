@@ -1,3 +1,4 @@
+// @ts-check
 // 祭典廣場的擺位驗收（原本是 scripts/plz1-compare.mjs --final 的檢查，只留跟實際場景檔有關、不用開瀏覽器的部分）。
 // 一般角色與小龍都看：中央通道與上神社的台階不能被擋；每個可互動物件不重疊、鍵盤 ≥ 70%（地上的扳手見 helpers/spacing.js 的例外）、點選 ≥ 90%，
 // 從入口點下去走得到調查範圍，也找得到一個能走到、會選中它的站位。
@@ -13,7 +14,10 @@ import { REACH, TAP_R, drawnImage, heightOf, keyMin, sceneObjects, tapCenter } f
 const scene = content.scenes.plaza;
 const entry = /** @type {[number, number]} */ (scene.entry);
 
-/** 從入口點選 obj：一步一步走過去，停下來時要在調查範圍內。 */
+/**
+ * 從入口點選 obj：一步一步走過去，停下來時要在調查範圍內。
+ * @param {import('../../types/content').SceneObject} obj @param {import('../../types/content').Rect[]} blocks
+ */
 function tapCanReach(obj, blocks) {
   const stepSize = 2;
   const { w, h, standOff } = content.world;

@@ -256,7 +256,10 @@ export function collectionUnlocks(content, save, unlocked) {
 
 // ── 接線 ──
 
-/** 面板與檢查用的存檔：遊戲在跑時用當下的調查旗標與卡（還沒存檔的也算）。 @param {Ctx} ctx @returns {Partial<SaveData>} */
+/**
+ * 面板與檢查用的存檔：遊戲在跑時用當下的調查旗標與卡（還沒存檔的也算）。
+ * @param {Pick<Ctx, 'getSave' | 'running'> & Partial<Pick<Ctx, 'game'>>} ctx @returns {Partial<SaveData>}
+ */
 function liveSave(ctx) {
   /** @type {Partial<SaveData>} */
   const save = ctx.getSave?.() ?? {};
@@ -264,7 +267,7 @@ function liveSave(ctx) {
   return { ...save, inspected: [...(ctx.game.inspected ?? save.inspected ?? [])], cards: [...(ctx.game.cards ?? save.cards ?? [])] };
 }
 
-/** 玩家進過開發者的小房間了沒（看當下的調查旗標）。 @param {Ctx} ctx
+/** 玩家進過開發者的小房間了沒（看當下的調查旗標）。 @param {Parameters<typeof liveSave>[0]} ctx
  * @internal test
  */
 export function devroomVisited(ctx) {

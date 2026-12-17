@@ -1,3 +1,4 @@
+// @ts-check
 // 用固定的操作腳本驅動 createAudioEngine，檢查聲源、接線、淡入淡出、下載和狀態回報。
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAudioEngine } from '../../public/js/engine/audio.js';
@@ -214,6 +215,7 @@ describe('播放器的呼叫記錄（假 Web Audio）', () => {
     expect(recorded(loopSource, 'start')).toEqual(['1 0.5']);
 
     rec.advance(0.5);
+    /** @type {string[]} */
     const endings = [];
     const tail = engine.cue('/audio/original/intro-end.wav', { since: rec.clock.t - 200, onEnd: () => endings.push('tail') });
     await flush();

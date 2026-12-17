@@ -1,3 +1,4 @@
+// @ts-check
 import { describe, expect, it } from 'vitest';
 import { createI18n, format, isLang, loadDicts, lookup } from '../../public/js/engine/i18n.js';
 
@@ -31,7 +32,7 @@ describe('i18n', () => {
       en: { empty: '', label: {}, group: 'Group', n: 0, list: ['one'], 'a.b': 'unreachable' },
     };
     const i18n = createI18n(languages, 'en');
-    for (const lang of ['en', 'zh-TW', 'en']) {
+    for (const lang of /** @type {const} */ (['en', 'zh-TW', 'en'])) {
       i18n.setLang(lang);
       for (const key of ['empty', 'label', 'group', 'group.name', 'n', 'list.0', 'a.b', 'missing']) {
         const own = lookup(languages[lang], key);
@@ -84,7 +85,7 @@ describe('i18n', () => {
   });
 
   it('某個語言的檔案載不到時略過', async () => {
-    const fetcher = async (url) => {
+    const fetcher = async (/** @type {string} */ url) => {
       if (url.endsWith('en.json')) throw new Error('offline');
       return { ok: true, json: async () => dicts['zh-TW'] };
     };

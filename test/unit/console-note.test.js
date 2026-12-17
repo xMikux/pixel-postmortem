@@ -1,3 +1,4 @@
+// @ts-check
 // 瀏覽器主控台：開機的招呼與 globalThis.pixelRpg。
 // - state 照舊唯讀地回傳目前狀態（自動化測試讀它）
 // - 讀 rootKey 只印一句話（兩種語言並列、跟招呼同一個樣式），回傳 undefined；不碰 state

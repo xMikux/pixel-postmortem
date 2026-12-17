@@ -1,3 +1,4 @@
+// @ts-check
 // 測試用：從 public/content/ 讀內容檔與字典（跟遊戲走同一套載入與合併）。
 /** @import { Content, Scene, SceneObject } from '../../types/ctx' */
 import { readFileSync } from 'node:fs';

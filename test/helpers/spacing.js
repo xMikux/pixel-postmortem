@@ -1,3 +1,4 @@
+// @ts-check
 // 測試用：全場景可互動物件的間距檢查（試玩回饋定下的規則）。
 // 規則：world.js 的 nearestInteractable（reach 48）、pickObject（tapRadius 26，含 hitRect）、canStand。
 // 物件清單＝場景檔的物件 ＋ eggs.js 放的彩蛋 ＋（小龍玩家）lies.js 放的謊言與真相 ＋ 廣場的後台門（devroom.js），
@@ -53,6 +54,9 @@ function sheet(path) {
   return sheets.get(path);
 }
 
+/** 圖的像素：合圖那一張，或單張的 PNG；都沒有就是 null。 @param {ReturnType<typeof sheet> | null} atlas @param {string | undefined} file */
+const sourceOf = (atlas, file) => atlas?.png ?? (file ? png(file) : null);
+
 /** 頭一格的尺寸與不透明遮罩，取圖的位置與遊戲一致。 @param {string} name */
 export function spriteImage(name) {
   const cached = images.get(name);
@@ -60,7 +64,8 @@ export function spriteImage(name) {
   const meta = parseManifestEntry(manifest[name]);
   if (!meta) return null;
   const atlas = meta.atlas ? sheet(meta.atlas) : null;
-  const source = atlas?.png ?? png(meta.file);
+  const source = sourceOf(atlas, meta.file);
+  if (!source) return null;
   const cell = atlas && atlasCells(atlas.data, meta.frame ?? name, meta.frames)?.[0];
   if (atlas && !cell) return null;
   const { w, h } = cell?.sourceSize ?? { w: source.width / meta.frames, h: source.height };

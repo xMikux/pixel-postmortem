@@ -17,7 +17,7 @@ export const EPILOGUE = 'epilogue';
 /**
  * 地圖要列的房間：序章（起點）＋ flow 的各章＋最後一組（不在 flow 裡、但有門通往的房間）。
  * 沒解開的照樣列出來，由 sheet.js 畫成鎖住的樣子。
- * @param {Content} content @param {Iterable<string>} cards @param {string} here 目前的場景
+ * @param {Content} content @param {Iterable<string>} cards @param {string | undefined} here 目前的場景（沒有就不算）
  * @param {Iterable<string>} [inspected] 調查旗標（看 `visited/<房間>`）
  * @returns {{ id: string, rooms: { id: string, unlocked: boolean, solved: boolean, here: boolean }[] }[]}
  */

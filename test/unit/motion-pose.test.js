@@ -1,3 +1,4 @@
+// @ts-check
 // 角色動作（engine/motion.js 的 actorPose）：單人的輸入（站在哪、在不在走、往哪走）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -25,10 +26,10 @@ describe('actorPose', () => {
     expect(frames[25].p.lift).toBeGreaterThan(0);
     expect(frames[50].p).toMatchObject({ moving: false, face: 'right' });
     expect(frames[100].p).toMatchObject({ moving: true, face: 'left' });
-    expect([20, 170, 210, 240].map((i) => frames[i].particles.at(-1)[0])).toEqual(['dust', 'impact', 'splash', 'egg']);
+    expect([20, 170, 210, 240].map((i) => frames[i].particles.at(-1)?.[0])).toEqual(['dust', 'impact', 'splash', 'egg']);
     expect([150, 170, 190, 210, 240].map((i) => frames[i].p.bubble)).toEqual(['ask', 'note', 'note', 'heart', 'star']);
     expect(frames[155].p.bubbleAge).toBe(250);
-    expect(frames.at(-1).p).toMatchObject({ moving: false, lift: 0, alpha: 1, bubble: '' });
+    expect(frames.at(-1)?.p).toMatchObject({ moving: false, lift: 0, alpha: 1, bubble: '' });
     expect(frames[430].p.sx).not.toBe(frames[449].p.sx);
   });
 

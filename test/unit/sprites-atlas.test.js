@@ -1,3 +1,4 @@
+// @ts-check
 // manifest 的合圖欄位與從合圖找格子（sprites.js 的 parseManifestEntry、atlasCells）。
 import { describe, expect, it } from 'vitest';
 import { atlasCells, createSpritesFromLoaded, parseManifestEntry } from '../../public/js/engine/sprites.js';
@@ -32,13 +33,13 @@ describe('共用畫格', () => {
     expect(sprites.charFrame('a', 350.2, { moving: true, now: 1000 })).toBe(first);
     expect(sprites.charFrame('a', -10, { moving: true, now: 500 })).toMatchObject({ sx: 16, headTop: 3 });
     expect(sprites.charFrame('a', 0, { moving: true })).not.toBe(first);
-    expect(sprites.charFrame('a', 0).img).toBe(sprites.char('a'));
+    expect(sprites.charFrame('a', 0)?.img).toBe(sprites.char('a'));
     expect(sprites.charFrame('b', 0, { moving: true })).toBe(sprites.charFrame('b', 0));
     expect(sprites.charFrame('b', 0)).toMatchObject({ isWalk: false, headTop: 0 });
   });
 });
 
-const cell = (x, w = 4, h = 3) => ({ frame: { x, y: 0, w, h }, spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w: 4, h: 3 } });
+const cell = (/** @type {number} */ x, w = 4, h = 3) => ({ frame: { x, y: 0, w, h }, spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w: 4, h: 3 } });
 
 describe('parseManifestEntry：合圖欄位', () => {
   it('有 atlas 才留 atlas／frame；字串條目照舊', () => {

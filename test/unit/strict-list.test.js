@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** 還沒寫 `// @ts-check` 的 test/ 檔最多幾個。補上之後把這個數字調低，不要調高。 */
-const UNCHECKED_TESTS_MAX = 132;
+const UNCHECKED_TESTS_MAX = 104;
 
 /** @param {string} file */
 function readConfig(file) {

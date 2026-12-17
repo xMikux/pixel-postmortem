@@ -1,3 +1,4 @@
+// @ts-check
 // 玩家看得到的字：兩個版本的叫法（多人版／單人版），以及金額都標明幣別。
 // 信（letter.*）是製作者自己寫的原文，照原樣保留，不在檢查範圍。
 import { describe, expect, it } from 'vitest';

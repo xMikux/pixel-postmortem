@@ -1,3 +1,4 @@
+// @ts-check
 import {
   check, enter, makeSave, noErrors, openGame, skipIntro, waitPlayable,
 } from '../harness.js';
@@ -11,7 +12,9 @@ async function checkDragonDetails(page, entry) {
   check(await sheet.locator('#sheet-foot button').evaluate((el) => el === document.activeElement), `${entry}：開啟時焦點在關閉鈕`);
   await page.keyboard.press('Shift+Tab');
   check(await summary.evaluate((el) => el === document.activeElement), `${entry}：Shift+Tab 移到小龍區標題`);
-  for (const [key, open] of [['Enter', true], ['Space', false], ['Space', true], ['Enter', false]]) {
+  /** @type {[string, boolean][]} */
+  const presses = [['Enter', true], ['Space', false], ['Space', true], ['Enter', false]];
+  for (const [key, open] of presses) {
     await page.keyboard.press(key);
     check(await sheet.isVisible(), `${entry}：${key} 後面板仍開著`);
     check(await details.evaluate((el) => el.hasAttribute('open')) === open, `${entry}：${key} 切換小龍區`);

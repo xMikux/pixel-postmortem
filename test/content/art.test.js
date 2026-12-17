@@ -1,3 +1,4 @@
+// @ts-check
 // art/raw3 的新圖有沒有接好（manifest 條目、連續圖的格數與尺寸、場景用到的圖、圖示的樣式檔）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -65,7 +66,7 @@ describe('間奏的日曆、設定檔、公告板', () => {
 describe('證據卡圖示', () => {
   it('圖在 manifest 裡，樣式檔有載入、指到同一張圖', () => {
     expect(meta('icon-evidence')?.atlas).toBe('atlas/ui.json');
-    const { width, height } = spriteSize('icon-evidence');
+    const { width, height } = spriteSize('icon-evidence') ?? { width: 0, height: -1 }; // 沒有這張圖就不相等
     expect(width).toBe(height);
     const css = readFileSync(new URL('css/art.css', PUBLIC), 'utf8');
     expect(css).toContain('var(--evidence-icon, none)');

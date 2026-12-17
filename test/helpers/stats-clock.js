@@ -1,3 +1,4 @@
+// @ts-check
 // 統計看板測試用：假的時鐘與計時器、手動回應的讀取函式。
 import { vi } from 'vitest';
 import { MAX_TIMER_MS } from '../../public/js/game/features/devroom/stats-board.js';
@@ -10,13 +11,14 @@ export function fakeClock() {
   const timers = new Map();
   return {
     now: () => t,
-    setTimer: (fn, ms) => {
+    setTimer: (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
       if (!(ms >= 0 && ms <= MAX_TIMER_MS)) throw new Error(`計時器延遲超出範圍：${ms}`);
       timers.set(++id, { at: t + ms, fn });
       return id;
     },
-    clearTimer: (n) => { timers.delete(n); },
+    clearTimer: (/** @type {number} */ n) => { timers.delete(n); },
     get pending() { return [...timers.values()].map((x) => x.at - t).sort((a, b) => a - b); },
+    /** @param {number} ms */
     async tick(ms) {
       const end = t + ms;
       for (;;) {
