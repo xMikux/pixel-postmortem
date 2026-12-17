@@ -7,7 +7,7 @@ import { createReplay, markHit, pauseReplay, replayAct, replayGoal, replayTick, 
 import { replayLayers } from './replay/draw.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
-import { $, coarse, el } from '../../engine/dom.js';
+import { coarse, el, must } from '../../engine/dom.js';
 import { textRevision } from '../../engine/i18n.js';
 import { COLORS } from '../../engine/palette.js';
 
@@ -21,8 +21,8 @@ const toastQueue = { freeAt: 0, timers: [] };
 
 function hudElements() {
   return {
-    root: $('replay-hud'), title: $('hud-title'), goal: $('hud-goal'), time: $('hud-time'), map: $('hud-scan'),
-    quit: /** @type {HTMLButtonElement} */ ($('hud-quit')),
+    root: must('replay-hud'), title: must('hud-title'), goal: must('hud-goal'), time: must('hud-time'), map: must('hud-scan'),
+    quit: /** @type {HTMLButtonElement} */ (must('hud-quit')),
   };
 }
 

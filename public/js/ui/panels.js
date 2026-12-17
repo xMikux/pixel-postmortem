@@ -5,7 +5,7 @@
 /** @import { Content, Ctx, SceneObject } from '../../../types/ctx' */
 /** @import { PanelsApi } from '../../../types/ui' */
 /** @import { MenuItem, SettingsPanel } from '../../../types/feature' */
-import { $, el } from '../engine/dom.js';
+import { el, must } from '../engine/dom.js';
 import { LANG_NAMES, LANGS } from '../engine/i18n.js';
 import { spawnPoint } from '../engine/world.js';
 import { cardOrder, chapters, flowEntry, offFlowUnlocked, roomSolved, roomUnlocked } from '../game/progress.js';
@@ -81,7 +81,7 @@ export function createPanels(ctx, changeLanguage) {
   function openBag() {
     if (ctx.busy || ctx.dialog.open) return;
     ctx.held.clear();
-    $('bag-btn').classList.remove('has-new');
+    must('bag-btn').classList.remove('has-new');
     const order = cardOrder(content);
     const roomOf = (/** @type {string} */ id) => (content.flow.find((/** @type {any} */ entry) => entry.cards.includes(id))?.room);
     // 功能模組可以在背包加東西（例如龍的分頁），見 features 的 bag 掛鉤
@@ -101,7 +101,7 @@ export function createPanels(ctx, changeLanguage) {
   /** @param {string} key */
   function renderSaveNotice(key) {
     saveNote.textContent = t(key || 'ui.menuSaved');
-    const warning = $('save-warning');
+    const warning = must('save-warning');
     warning.hidden = !['save.tabOnly', 'save.otherTab', 'save.readFailed'].includes(key);
     warning.textContent = warning.hidden ? '' : saveNote.textContent;
   }

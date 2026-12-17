@@ -2,7 +2,7 @@
 // 玩家做的事：調查物件、說話、進門、收證據卡。重播與小龍這些功能模組透過 onInteract 掛鉤接手自己的物件。
 /** @import { Ctx, SceneObject } from '../../../types/ctx' */
 /** @import { ActionsApi } from '../../../types/ui' */
-import { $ } from '../engine/dom.js';
+import { must } from '../engine/dom.js';
 import { inspectKey } from './save.js';
 import { enterDoor } from '../engine/world.js';
 import { addCard, roomSolved } from './progress.js';
@@ -42,7 +42,7 @@ export function createActions(ctx) {
       }
     }
     ctx.persist();
-    if (fresh.length) $('bag-btn').classList.add('has-new');
+    if (fresh.length) must('bag-btn').classList.add('has-new');
     if (fresh.length) ctx.features.emit('onCards', { fresh }); // 拿到新卡的那一下（特效、音效接這裡）
     sheet.showCards(fresh, () => then?.(fresh));
   }

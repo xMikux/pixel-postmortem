@@ -2,8 +2,23 @@
 // 共用的 DOM 小工具：用 id 拿元素、建元素、拆面板的鍵盤監聽、使用者要不要少一點動畫、是不是觸控螢幕。
 // 只在函式被呼叫時才碰 document，所以純函式的模組與測試 import 它也不會壞。
 
-/** @param {string} id */
+/**
+ * 用 id 拿元素。型別寫成 HTMLElement，但找不到時其實是 null（呼叫端有些地方靠 `?.` 靜默略過）。
+ * 頁面上一定有的元素用 must。
+ * @param {string} id
+ */
 export const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+
+/**
+ * 用 id 拿一定存在的元素（index.html 寫死的）；找不到就丟錯，不讓 null 一路帶到之後才壞。
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
+export function must(id) {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`#${id}: element missing`);
+  return node;
+}
 
 /**
  * 建一個元素（標籤名寫字面值，回傳的型別就是那個元素：`el('button')` 是 HTMLButtonElement）。

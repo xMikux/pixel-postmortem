@@ -7,7 +7,7 @@
 /** @import { SceneChunks } from './scene-chunks.js' */
 /** @import { TravelApi } from '../../../types/ui' */
 /** @import { TransitionInfo } from '../../../types/feature' */
-import { $, ensureStylesheets } from '../engine/dom.js';
+import { ensureStylesheets, must } from '../engine/dom.js';
 import { prepareBackgroundEffectsSoon } from '../engine/background-effects.js';
 import { inspectKey } from './save.js';
 
@@ -220,7 +220,7 @@ export function nextRoom(content, sceneId) {
  * @param {{ swap: () => void }} info
  */
 export async function fadeTransition(ctx, { swap }) {
-  const fade = $('fade');
+  const fade = must('fade');
   fade.classList.add('is-on');
   await wait(ctx.reduced() ? 0 : FADE_MS);
   swap();

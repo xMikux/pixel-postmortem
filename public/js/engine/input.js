@@ -1,7 +1,7 @@
 // @ts-check
 // 鍵盤、觸控、滑鼠與上下兩條列上的按鈕。走路的按鍵記在 ctx.held，遊戲迴圈每一幀讀。
 /** @import { Ctx } from '../../../types/ctx' */
-import { $ } from './dom.js';
+import { $, must } from './dom.js';
 import { approachPoint, floorTarget, pickObject, withinReach } from './world.js';
 import { objectHeight, toWorldPoint } from './render.js';
 import { bindJoystick } from './joystick.js';
@@ -154,7 +154,7 @@ export function bindInput(ctx) {
   });
 
   // 取消瀏覽器合成的 click，免得同一次點擊按到剛開啟的面板按鈕。
-  const dialogue = $('dialogue');
+  const dialogue = must('dialogue');
   for (const node of [canvas, dialogue]) {
     node.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
   }
@@ -172,7 +172,7 @@ export function bindInput(ctx) {
     else ctx.interact(ctx.focus);
   }
 
-  const act = /** @type {HTMLButtonElement} */ ($('act-btn'));
+  const act = /** @type {HTMLButtonElement} */ (must('act-btn'));
   const clickAct = () => {
     activate();
     act.blur(); // 之後的空白鍵交給對話框
@@ -188,15 +188,15 @@ export function bindInput(ctx) {
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     if (act.contains(hit)) clickAct();
   });
-  $('menu-btn').addEventListener('click', (event) => {
+  must('menu-btn').addEventListener('click', (event) => {
     ctx.openMenu(); // 選單面板：成就、設定、回標題（panels.js）
     /** @type {HTMLElement} */ (event.currentTarget).blur();
   });
-  $('map-btn').addEventListener('click', (event) => {
+  must('map-btn').addEventListener('click', (event) => {
     ctx.openMap();
     /** @type {HTMLElement} */ (event.currentTarget).blur();
   });
-  $('bag-btn').addEventListener('click', (event) => {
+  must('bag-btn').addEventListener('click', (event) => {
     ctx.openBag();
     /** @type {HTMLElement} */ (event.currentTarget).blur();
   });

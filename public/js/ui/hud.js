@@ -2,7 +2,7 @@
 // 畫面上的字與 HUD：上方提示列、下方動作列、提示、大字、浮字、畫布大小。
 /** @import { Ctx, SceneObject } from '../../../types/ctx' */
 /** @import { HudApi, Layout } from '../../../types/ui' */
-import { $, coarse } from '../engine/dom.js';
+import { coarse, must } from '../engine/dom.js';
 import { cameraFor, fitCanvas, FLOAT_MS, FLOAT_RISE, layoutFor } from '../engine/render.js';
 
 const TOAST_MS = 3200;
@@ -62,14 +62,14 @@ export function createHud(ctx) {
 
   /** 依目前的語言與場景重填畫面上的字（換語言、換場景時）。 */
   function renderText() {
-    $('scene-name').textContent = t(ctx.game.scene.name);
-    $('tip').textContent = coarse() ? t('ui.hintTouch') : t('ui.hintKeys');
-    $('menu-btn').textContent = t('ui.menu');
-    $('map-btn').textContent = t('ui.map');
-    $('bag-btn').textContent = t('ui.bag');
-    $('dialogue-next').textContent = t('ui.dialogNext');
-    $('hud-tag').textContent = t('ui.replayTag');
-    $('hud-quit').textContent = t('ui.quit');
+    must('scene-name').textContent = t(ctx.game.scene.name);
+    must('tip').textContent = coarse() ? t('ui.hintTouch') : t('ui.hintKeys');
+    must('menu-btn').textContent = t('ui.menu');
+    must('map-btn').textContent = t('ui.map');
+    must('bag-btn').textContent = t('ui.bag');
+    must('dialogue-next').textContent = t('ui.dialogNext');
+    must('hud-tag').textContent = t('ui.replayTag');
+    must('hud-quit').textContent = t('ui.quit');
     ctx.canvas.setAttribute('aria-label', t('ui.canvasLabel'));
     ctx.features.emit('onRenderText');
     dock = null;
@@ -88,11 +88,11 @@ export function createHud(ctx) {
     if (dock && dock.lang === lang && dock.focusId === focusId && dock.cleared === cleared
       && dock.open === open && dock.verb === verb && dock.sheetOpen === sheetOpen) return;
     dock = { lang, focusId, cleared, open, verb, sheetOpen };
-    const btn = /** @type {HTMLButtonElement} */ ($('act-btn'));
+    const btn = /** @type {HTMLButtonElement} */ (must('act-btn'));
     btn.textContent = t(verb);
     btn.disabled = sheetOpen || (!open && !focus);
-    $('dock-focus').textContent = focus ? t(/** @type {string} */ (labelOf(focus))) : t('ui.nothing');
-    $('dock-focus').style.color = focus ? 'var(--gold)' : 'var(--mist)';
+    must('dock-focus').textContent = focus ? t(/** @type {string} */ (labelOf(focus))) : t('ui.nothing');
+    must('dock-focus').style.color = focus ? 'var(--gold)' : 'var(--mist)';
   }
 
   function resize() {
@@ -101,7 +101,7 @@ export function createHud(ctx) {
     const layout = layoutFor(innerWidth, innerHeight, ctx.world, { pixelPerfect: Boolean(ctx.pixelPerfect), touch: coarse() });
     ctx.layout = layout;
     fitCanvas(ctx.canvas, layout.viewW, layout.viewH, layout.scale);
-    const app = $('app');
+    const app = must('app');
     app.style.setProperty('--bar-w', layout.whole ? `${layout.width}px` : '100%');
     app.style.setProperty('--stage-w', `${Math.round(layout.viewW * layout.scale)}px`);
     app.style.setProperty('--stage-h', `${Math.round(layout.viewH * layout.scale)}px`);
@@ -121,7 +121,7 @@ export function createHud(ctx) {
 
   /** @param {string} text */
   function showToast(text) {
-    const el = $('toast');
+    const el = must('toast');
     el.textContent = text;
     el.hidden = false;
     clearTimeout(toastTimer);
@@ -130,7 +130,7 @@ export function createHud(ctx) {
 
   /** @param {string} text @param {boolean} [red] @param {number} [ms] */
   function showBanner(text, red = false, ms = 1600) {
-    const el = $('banner');
+    const el = must('banner');
     el.textContent = text;
     el.classList.toggle('is-red', red);
     el.hidden = false;
@@ -142,8 +142,8 @@ export function createHud(ctx) {
     clearTimeout(toastTimer);
     clearTimeout(bannerTimer);
     toastTimer = bannerTimer = undefined;
-    $('toast').hidden = true;
-    $('banner').hidden = true;
+    must('toast').hidden = true;
+    must('banner').hidden = true;
   };
 
   /** 場景上的浮字（世界座標）。 @param {number} x @param {number} y @param {string} text @param {string} [color] */

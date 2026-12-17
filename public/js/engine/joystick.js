@@ -1,6 +1,6 @@
 // @ts-check
 /** @import { Ctx } from '../../../types/ctx' */
-import { $ } from './dom.js';
+import { must } from './dom.js';
 
 const DRAG_THRESHOLD = 10; // CSS px；超過才算拖曳
 const FULL_SPEED_RADIUS = 36; // CSS px
@@ -12,7 +12,7 @@ const FULL_SPEED_RADIUS = 36; // CSS px
  */
 export function bindJoystick(ctx, tap) {
   const { canvas } = ctx;
-  const overlay = $('joystick');
+  const overlay = must('joystick');
   /** @type {{ id: number, x: number, y: number, dialog: boolean, dragged: boolean } | null} */
   let touch = null;
   /** @type {[number, number] | null} */

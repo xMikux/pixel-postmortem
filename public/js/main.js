@@ -13,7 +13,7 @@ import { createSheet } from './ui/sheet.js';
 import { createGame } from './game.js';
 import { createTitle, TITLE_SPRITES } from './ui/title.js';
 import { createDebugHandle, printGreeting } from './ui/console-note.js';
-import { $ } from './engine/dom.js';
+import { must } from './engine/dom.js';
 import features, { lazyFeatures } from './game/features/index.js';
 
 const CONTENT_BASE = '/content/';
@@ -82,7 +82,7 @@ function showBootError(message = '遊戲載入失敗，請重新整理。The gam
   retry.className = 'plain-btn';
   retry.textContent = label;
   retry.addEventListener('click', () => location.reload());
-  $('loading').replaceChildren(`⚠ ${message} `, retry);
+  must('loading').replaceChildren(`⚠ ${message} `, retry);
 }
 
 /**
@@ -207,7 +207,7 @@ async function boot() {
     titleView?.render();
   }
 
-  $('loading').textContent = i18n.t('ui.loading');
+  must('loading').textContent = i18n.t('ui.loading');
   void spritesPromise.then(setEvidenceIcon);
 
   const sheet = createSheet(i18n, content);
@@ -231,15 +231,15 @@ async function boot() {
     } : previous;
     if (fresh && previous.scene) game.ctx.track?.('game_reset');
     game.ctx.track?.('game_started', { mode: fresh ? 'new' : 'continue' });
-    $('loading').textContent = i18n.t('ui.loading');
+    must('loading').textContent = i18n.t('ui.loading');
     // 開場與第一個場景的圖這時才載（標題畫面只載了選角色用的）。畫布上的字要用俐方體量：跟圖一起等，
     // 字型最多等 2 秒（逾時先用系統字，字型晚到時量字快取會清空）。
     // 存檔停在開發者的小房間時，它的程式與內容也在這裡等；沒載到會丟錯，標題畫面顯示載入失敗，再按一次重新載
     const sprites = await spritesPromise;
     await Promise.all([game.ready(sprites, entry), waitPixelFont()]);
-    $('loading').textContent = '';
-    $('title').hidden = true;
-    const app = $('app');
+    must('loading').textContent = '';
+    must('title').hidden = true;
+    const app = must('app');
     app.inert = true;
     app.hidden = false;
     try {
@@ -260,19 +260,19 @@ async function boot() {
   // 遊戲迴圈連續出錯停下來（game.js）：回到標題畫面，在開機訊息的位置顯示錯誤與重新整理鈕。
   // 標題的按鈕照樣能按（繼續會從存檔重新開始迴圈）。
   game.onFatal = () => {
-    $('app').hidden = true;
-    $('title').hidden = false;
+    must('app').hidden = true;
+    must('title').hidden = false;
     showBootError(i18n.t('ui.gameStopped'), i18n.t('ui.reload'));
   };
 
-  $('loading').textContent = '';
+  must('loading').textContent = '';
   title.render();
   game.ctx.markTitleReady?.();
   // 標題畫面出來、瀏覽器閒下來之後，先載進遊戲要用的圖（存檔所在的場景），按「開始」就不用再等
   const preload = () => {
-    if ($('title').hidden) return;
+    if (must('title').hidden) return;
     // 先載的東西沒到（存檔那一間的程式或內容）不用在這裡處理：原因已經印過，按「繼續」時會再試
-    void spritesPromise.then((sprites) => { if (!$('title').hidden) return game.ready(sprites, store.get()); }).catch(() => {});
+    void spritesPromise.then((sprites) => { if (!must('title').hidden) return game.ready(sprites, store.get()); }).catch(() => {});
   };
   if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(preload);
   else setTimeout(preload, 750);
@@ -286,7 +286,7 @@ if (new URL(import.meta.url).pathname === '/js/main.js' && new URLSearchParams(l
   const editor = new URL('./tools/editor/index.js', import.meta.url);
   import(editor.href).then(({ openEditor }) => openEditor()).catch((error) => {
     console.error(error);
-    $('loading').textContent = '⚠';
+    must('loading').textContent = '⚠';
   });
 } else {
   // 讀內容、建遊戲或建標題出錯時，都不能卡在「…」。

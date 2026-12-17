@@ -1,7 +1,7 @@
-// 共用小工具：dom.js 的 el／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／asObject／clamp、palette.js 跟 tokens.css 是同一套色。
+// 共用小工具：dom.js 的 el／must／stopKeys（ensureStylesheet 在 stylesheets.test.js）、geom.js 的 inRect／inRectInclusive／seededRng、util.js 的 isObject／asObject／clamp、palette.js 跟 tokens.css 是同一套色。
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { el, stopKeys } from '../../public/js/engine/dom.js';
+import { $, el, must, stopKeys } from '../../public/js/engine/dom.js';
 import { inRect, inRectInclusive, seededRng } from '../../public/js/engine/geom.js';
 import { COLORS, INK_SCRIM } from '../../public/js/engine/palette.js';
 import { asObject, clamp, isObject } from '../../public/js/engine/util.js';
@@ -87,6 +87,14 @@ describe('dom.js', () => {
     expect(el('p', 'a b', 'hi')).toMatchObject({ className: 'a b', textContent: 'hi' });
     expect(el('p', '', '')).toMatchObject({ className: '', textContent: '' }); // 空字串也算給了
     expect(el('button', undefined, 'x')).toMatchObject({ tag: 'button', className: '', textContent: 'x' });
+  });
+
+  it('must：找到就回傳元素，找不到就丟錯；$ 找不到時照舊是 null', () => {
+    const node = { id: 'here' };
+    vi.stubGlobal('document', { getElementById: (/** @type {string} */ id) => (id === 'here' ? node : null) });
+    expect(must('here')).toBe(node);
+    expect(() => must('gone')).toThrow('#gone');
+    expect($('gone')).toBeNull();
   });
 
   it('stopKeys：keydown 與 keyup 都拆（用掛的時候的 capture），holder.keys 清成 null；沒掛過也不出錯', () => {

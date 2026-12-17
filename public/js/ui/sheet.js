@@ -2,7 +2,7 @@
 // 疊在遊戲上的面板：拿到證據卡、背包（證據分頁）、地圖、重播失敗、龍的專屬卡。
 // 只有一個面板元素（#sheet），每次打開時重新填內容。字都從 i18n 讀，網址從內容檔讀。
 /** @import { Content } from '../../../types/ctx' */
-import { $, el, supersedePanels } from '../engine/dom.js';
+import { el, must, supersedePanels } from '../engine/dom.js';
 import { cardElement, dragonPage, eggElement, evidencePage, mapRoomButton } from './sheet-views.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]';
@@ -42,14 +42,14 @@ function focusToReturn(active) {
  */
 export function createSheet(i18n, content) {
   const t = i18n.t;
-  const root = $('sheet');
-  const title = $('sheet-title');
-  const body = $('sheet-body');
+  const root = must('sheet');
+  const title = must('sheet-title');
+  const body = must('sheet-body');
   /** 外框（.sheet-panel）：#sheet-body 的上一層 */
   const panel = /** @type {HTMLElement} */ (body.parentNode);
-  const tabs = $('sheet-tabs');
-  const foot = $('sheet-foot');
-  const closeBtn = /** @type {HTMLButtonElement} */ ($('sheet-close'));
+  const tabs = must('sheet-tabs');
+  const foot = must('sheet-foot');
+  const closeBtn = /** @type {HTMLButtonElement} */ (must('sheet-close'));
   /** @type {string | null} */
   let kind = null;
   /** @type {(() => void) | null} 關掉面板（Esc、關閉鈕）時做的事 */
