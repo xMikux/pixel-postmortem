@@ -4,6 +4,10 @@
 // 數字在 content/rooms/plaza/event1208.json（只有統計與匿名編號，沒有暱稱），字在 i18n 的 event1208 命名空間。
 // 規則是純函式（上半部），掛鉤只做接線；測試在 test/unit/event1208.test.js。
 /** @import { Content, Ctx, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { Event1208Data } from '../../../../types/content' */
+/** event1208.json 的統計。 @typedef {Event1208Data['event1208']} EventStats */
+/** 彩蛋排行的一列：公開版有的寫 id；那天有、公開版拿掉的寫 gone（那天的 id）。 @typedef {{ id?: string, gone?: string, n: number }} EggRow */
+/** 彩蛋頁的「顯示還沒找到的」開關。 @typedef {{ reveal: boolean, toggleReveal: () => void }} PageUi */
 import { defineFeature } from '../registry.js';
 import { assetUrl } from '../../engine/assets.js';
 import { el, stopKeys } from '../../engine/dom.js';
@@ -56,7 +60,7 @@ export function binRows(bins) {
   return bins.counts.map((n, i) => ({ from: i * bins.size, to: (i + 1) * bins.size - 1, n }));
 }
 
-/** 42 位旅人平均找到幾個（全場合計扣掉主持人的）。 @param {any} event
+/** 42 位旅人平均找到幾個（全場合計扣掉主持人的）。 @param {Pick<EventStats, 'eggsFound' | 'travelers'> & { host?: { eggs: number } }} event
  * @internal test
  */
 export function averageEggs(event) {
@@ -109,7 +113,8 @@ export function flip(index, delta, total = PAGES.length) {
 
 /** 存檔裡看過的分頁（只留認得的、照 PAGES 的順序）。 @param {unknown} raw @returns {string[]} */
 export function cleanSeen(raw) {
-  const list = Array.isArray(/** @type {any} */ (raw)?.seen) ? /** @type {any} */ (raw).seen : [];
+  const seen = asObject(raw).seen;
+  const list = Array.isArray(seen) ? seen : [];
   return PAGES.filter((id) => list.includes(id));
 }
 
@@ -127,28 +132,28 @@ export function allSeen(seen) {
   return PAGES.every((id) => seen.includes(id));
 }
 
-/** @param {any} event @param {string[]} problems */
+/** @param {EventStats} event @param {string[]} problems */
 function validateRanking(event, problems) {
-  event.top.forEach((/** @type {any} */ row, /** @type {number} */ i) => {
+  event.top.forEach((row, i) => {
     const prev = event.top[i - 1];
     if (prev && (row.eggs > prev.eggs || row.rank < prev.rank)) problems.push(`前 10 名第 ${i + 1} 列沒有排好`);
-    if (row.rank !== 1 + event.top.filter((/** @type {any} */ r) => r.eggs > row.eggs).length) problems.push(`前 10 名第 ${i + 1} 列的名次不對`);
+    if (row.rank !== 1 + event.top.filter((r) => r.eggs > row.eggs).length) problems.push(`前 10 名第 ${i + 1} 列的名次不對`);
     if (!(row.no >= 1 && row.no <= event.travelers)) problems.push(`前 10 名第 ${i + 1} 列的編號超出範圍`);
   });
-  if (new Set(event.top.map((/** @type {any} */ r) => r.no)).size !== event.top.length) problems.push('前 10 名的編號重複');
+  if (new Set(event.top.map((r) => r.no)).size !== event.top.length) problems.push('前 10 名的編號重複');
 }
 
-/** @param {any} event @param {string[]} problems */
+/** @param {EventStats} event @param {string[]} problems */
 function validateTotals(event, problems) {
   const sum = (/** @type {number[]} */ list) => list.reduce((a, b) => a + b, 0);
   if (event.records - event.host.records !== event.travelers) problems.push('紀錄筆數扣掉主持人不等於旅人數');
   if (sum(event.eggBins.counts) !== event.travelers) problems.push('分布加總不等於旅人數');
-  if (sum(event.kinds.map((/** @type {any} */ k) => k.n)) !== event.travelers) problems.push('角色加總不等於旅人數');
+  if (sum(event.kinds.map((k) => k.n)) !== event.travelers) problems.push('角色加總不等於旅人數');
   if (event.eggs.length !== event.eggKinds) problems.push('彩蛋種數不對');
-  if (sum(event.eggs.map((/** @type {any} */ e) => e.n)) !== event.eggsFound) problems.push('各彩蛋人次加總不等於彩蛋總數');
-  if (sum(event.scenes.map((/** @type {any} */ s) => s.finds)) !== event.eggsFound) problems.push('各場景人次加總不等於彩蛋總數');
-  if (sum(event.scenes.map((/** @type {any} */ s) => s.eggs)) !== event.eggKinds) problems.push('各場景彩蛋數加總不等於種數');
-  if (event.built.length !== event.walls.filter((/** @type {any} */ w) => w.built).length) problems.push('蓋好的防線數不一致');
+  if (sum(event.eggs.map((e) => e.n)) !== event.eggsFound) problems.push('各彩蛋人次加總不等於彩蛋總數');
+  if (sum(event.scenes.map((s) => s.finds)) !== event.eggsFound) problems.push('各場景人次加總不等於彩蛋總數');
+  if (sum(event.scenes.map((s) => s.eggs)) !== event.eggKinds) problems.push('各場景彩蛋數加總不等於種數');
+  if (event.built.length !== event.walls.filter((w) => w.built).length) problems.push('蓋好的防線數不一致');
   for (const w of event.walls) {
     if (w.built !== (w.hp >= w.max)) problems.push(`防線 ${w.id} 的進度與蓋好與否不一致`);
   }
@@ -156,7 +161,7 @@ function validateTotals(event, problems) {
 
 /**
  * 資料檔自己對不對得起來（測試用；開遊戲時有問題也會印在 console）。回傳問題清單，空的＝沒問題。
- * @param {any} event @param {Content} content
+ * @param {EventStats | null | undefined} event @param {Content} content
  * @returns {string[]}
  * @internal test
  */
@@ -167,15 +172,18 @@ export function checkEvent(event, content) {
   validateTotals(event, problems);
   validateRanking(event, problems);
   const eggIds = new Set(eggList(content).map((e) => e.id));
-  for (const e of event.eggs) {
+  /** @type {EggRow[]} */
+  const eggs = event.eggs;
+  for (const e of eggs) {
     if (e.id ? !eggIds.has(e.id) : !e.gone) problems.push(`彩蛋 ${e.id ?? '?'} 不在公開版`);
   }
   const measures = new Set(content.plaza?.measures ?? content.defense?.measures ?? []);
-  for (const id of [...event.built, ...event.walls.map((/** @type {any} */ w) => w.id)]) {
+  for (const id of [...event.built, ...event.walls.map((w) => w.id)]) {
     if (!measures.has(id)) problems.push(`防線 ${id} 不在公開版`);
   }
   for (const s of [...event.scenes, ...event.objects]) {
-    if (!content.scenes?.[s.scene ?? s.id]) problems.push(`場景 ${s.scene ?? s.id} 不在公開版`);
+    const scene = 'scene' in s ? s.scene : s.id;
+    if (!content.scenes?.[scene]) problems.push(`場景 ${scene} 不在公開版`);
   }
   return problems;
 }
@@ -370,17 +378,19 @@ function foundEggs(ctx) {
 
 /**
  * 彩蛋排行：最多人找到、最少人找到。玩家還沒找到的先不寫名字（跟圖鑑一樣），可以按鈕打開。
- * @param {Ctx} ctx @param {{ reveal: boolean, toggleReveal: () => void }} ui
+ * @param {Ctx} ctx @param {PageUi} ui
  */
 function pageEggs(ctx, ui) {
   const t = ctx.t;
   const event = pageEvent(ctx);
   const mine = foundEggs(ctx);
   const found = ui.reveal ? new Set(eggList(ctx.content).map((e) => e.id)) : mine;
-  const { most, least } = rankEggs(event.eggs);
-  const peak = Math.max(1, ...event.eggs.map((/** @type {any} */ e) => e.n));
+  /** @type {EggRow[]} */
+  const eggs = event.eggs;
+  const { most, least } = rankEggs(eggs);
+  const peak = Math.max(1, ...eggs.map((e) => e.n));
   const used = new Set();
-  /** @param {any[]} list @param {string} tone */
+  /** @param {EggRow[]} list @param {string} tone */
   const listOf = (list, tone) => {
     const box = el('ol', 'ev1208-rows');
     for (const entry of list) {
@@ -420,9 +430,9 @@ function pageEggs(ctx, ui) {
 function pageScenes(ctx) {
   const t = ctx.t;
   const event = pageEvent(ctx);
-  const rates = event.scenes.map((/** @type {any} */ s) => ({ ...s, rate: sceneRate(s, event.records) }))
-    .sort((/** @type {any} */ a, /** @type {any} */ b) => b.rate - a.rate);
-  const peak = Math.max(0.0001, ...rates.map((/** @type {any} */ s) => s.rate));
+  const rates = event.scenes.map((s) => ({ ...s, rate: sceneRate(s, event.records) }))
+    .sort((a, b) => b.rate - a.rate);
+  const peak = Math.max(0.0001, ...rates.map((s) => s.rate));
   const list = el('ol', 'ev1208-rows ev1208-scenes');
   for (const s of rates) {
     const name = t('event1208.scenes.row', { name: t(ctx.content.scenes[s.id]?.name ?? s.id), eggs: s.eggs });
@@ -441,7 +451,7 @@ function pageScenes(ctx) {
 function pageCrowd(ctx) {
   const t = ctx.t;
   const event = pageEvent(ctx);
-  const peak = Math.max(1, ...event.objects.map((/** @type {any} */ o) => o.n));
+  const peak = Math.max(1, ...event.objects.map((o) => o.n));
   const objects = el('ol', 'ev1208-rows');
   for (const o of event.objects) {
     const name = t(`event1208.crowd.object.${o.id}`, o.measure ? { name: t(`plaza.measure.${o.measure}`) } : undefined);
@@ -461,9 +471,10 @@ function pageCrowd(ctx) {
   return [objectBox, block(t('event1208.crowd.kinds'), kinds)];
 }
 
-const RENDER = /** @type {Record<string, (ctx: any, ui: any) => Node[]>} */ ({
+/** @type {Record<string, (ctx: Ctx, ui: PageUi) => Node[]>} */
+const RENDER = {
   photo: pagePhoto, numbers: pageNumbers, players: pagePlayers, eggs: pageEggs, scenes: pageScenes, crowd: pageCrowd,
-});
+};
 
 // ── 模組狀態 ──
 
