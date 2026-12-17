@@ -3,7 +3,8 @@
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { el, stopKeys } from '../../../engine/dom.js';
 import { persistWithUnlocks, unlock } from '../achievements.js';
-import { clampIndex, holdTarget, spotHit, spotProgress, stepIndex, swipeDir, toImagePoint } from '../../devroom.js';
+import { spotHit, spotProgress, toImagePoint } from './rules/exhibits.js';
+import { clampIndex, holdTarget, stepIndex, swipeDir } from './rules/pages.js';
 import { SPOT_FLAG } from '../../devroom/progress.js';
 import { ACH, ID, isDragon, room, S, store, stored } from './state.js';
 import { button, decodedImage, fmtDate, forgetImage, imageUrl, img, kids, listenKeys, openPanel, quoteBlock, sourceLine } from './ui.js';

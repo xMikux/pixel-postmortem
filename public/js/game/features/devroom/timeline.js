@@ -3,7 +3,8 @@
 /** @import { Ctx, DrawView, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
-import { boardMilestones, formatNumber, pinX, timelineFaces, timelineGroups } from '../../devroom.js';
+import { boardMilestones, pinX, timelineFaces, timelineGroups } from './rules/board.js';
+import { formatNumber } from './rules/critters.js';
 import { bubble, viewport } from './draw.js';
 import { room, S } from './state.js';
 import { button, fmtDate, kids, openPanel, quoteBlock, sourceLine } from './ui.js';

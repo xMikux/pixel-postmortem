@@ -193,7 +193,7 @@ describe('房間以外讀小房間內容的地方：開機時的內容算出來�
   });
 
   it('留在主程式的小房間模組寫死的字都在開機時的字典裡', () => {
-    const files = ['features/devroom/shell.js', 'features/devroom/state.js', 'features/devroom/about.js', 'features/devroom/door.js', 'features/devroom/rules/access.js', 'devroom/progress.js', 'devroom.js'];
+    const files = ['features/devroom/shell.js', 'features/devroom/state.js', 'features/devroom/about.js', 'features/devroom/door.js', 'features/devroom/rules/access.js', 'devroom/progress.js', 'features/devroom/rules/crate.js'];
     const keys = new Set(files.flatMap((file) => {
       const text = readFileSync(new URL(`../../public/js/game/${file}`, import.meta.url), 'utf8');
       return [...text.matchAll(/['"`]((?:devroom|making|scene\.devroom)\.[\w.]+)['"`]/g)].map((match) => match[1]);

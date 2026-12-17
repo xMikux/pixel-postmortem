@@ -4,7 +4,7 @@
 /** @import { Ctx } from '../../../../../types/ctx' */
 import { hashedAsset } from '../../../engine/assets.js';
 import { el, stopKeys } from '../../../engine/dom.js';
-import { splitDate } from '../../devroom.js';
+import { splitDate } from './rules/pages.js';
 import { checkAll, ID, room, S } from './state.js';
 
 // 「幕後花絮」的檢查搬到 state.js（開始遊戲時補發成就、pixelRpg.state 在房間以外也要用），這裡照舊匯出給面板用。

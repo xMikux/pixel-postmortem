@@ -15,7 +15,7 @@ import { defineFeature } from '../../registry.js';
 import { $, el, stopKeys } from '../../../engine/dom.js';
 import { unlock } from '../achievements.js';
 import { seededRng } from '../../../engine/geom.js';
-import { crateTimeline } from '../../devroom.js';
+import { crateTimeline } from './rules/crate.js';
 import { crateState } from '../../devroom/progress.js';
 import { DRESS_KIND, aboutButton, allEaten, crateLeft, seenCount } from './rules/access.js';
 import { enterFromTitle, renderAbout } from './about.js';

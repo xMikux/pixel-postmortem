@@ -4,7 +4,7 @@
 import { el } from '../../../engine/dom.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
-import { crateDraw, crateSee, crateTimeline, popImage } from '../../devroom.js';
+import { crateDraw, crateSee, crateTimeline, popImage } from './rules/crate.js';
 import { crateState } from '../../devroom/progress.js';
 import { crateLeft } from './rules/access.js';
 import { bubble, viewport } from './draw.js';

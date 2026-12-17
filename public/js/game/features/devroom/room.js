@@ -7,7 +7,10 @@
 import { defineFeature } from '../../registry.js';
 import { COLORS } from '../../../engine/palette.js';
 import { unlock } from '../achievements.js';
-import { boardSegment, crateTimeline, efinaStep, inZone, napStep, wanderStep } from '../../devroom.js';
+import { boardSegment } from './rules/board.js';
+import { crateTimeline } from './rules/crate.js';
+import { wanderStep } from './rules/critters.js';
+import { efinaStep, inZone, napStep } from './rules/efina.js';
 import { ENTERED, SCENE } from '../../devroom/progress.js';
 import { PLAZA } from './rules/access.js';
 import { renderAbout } from './about.js';

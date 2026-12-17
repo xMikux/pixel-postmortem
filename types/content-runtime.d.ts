@@ -68,7 +68,7 @@ declare module './content' {
     tx?: number;
     ty?: number;
     wait?: number;
-    /** 開發者小房間走來走去的小龍（`devroom.js` 的 `efinaStart`） */
+    /** 開發者小房間走來走去的小龍（`features/devroom/rules/efina.js` 的 `efinaStart`） */
     efina?: boolean;
     mode?: 'walk' | 'idle' | 'sleep';
     right?: boolean;

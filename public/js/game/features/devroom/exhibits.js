@@ -2,7 +2,8 @@
 // 開發者小房間：調查展示物件、其他東西、小龍的角落時開哪個面板；紙簍、水晶球（製作紀錄）。
 /** @import { Ctx, SceneObject } from '../../../../../types/ctx' */
 import { el } from '../../../engine/dom.js';
-import { basketEmpty, boardSegment, drawPaper } from '../../devroom.js';
+import { boardSegment } from './rules/board.js';
+import { basketEmpty, drawPaper } from './rules/exhibits.js';
 import { popCrate } from './crate.js';
 import { openFlip, openPages } from './pages.js';
 import { isDragon, now, PRE_MS, room, S, store, stored } from './state.js';
