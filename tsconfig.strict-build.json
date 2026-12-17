@@ -4,5 +4,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "checkJs": false, "types": ["node"] },
-  "include": ["types/**/*.d.ts", "scripts/**/*.mjs", "test/**/*.js", "test/**/*.mjs"]
+  "include": ["types/**/*.d.ts", "scripts/**/*.mjs", "test/**/*.js", "test/**/*.mjs"],
+  "exclude": ["test/e2e/out", "test/perf/out"]
 }

@@ -18,11 +18,16 @@ function readConfig(file) {
   return JSON.parse(text.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'));
 }
 
+// e2e 與效能量測的輸出資料夾不進版本控制，裡面的檔不算測試檔
+const OUTPUT_DIRS = new Set(['test/e2e/out', 'test/perf/out']);
+
 /** @param {string} dir @returns {string[]} */
 function listJs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) return listJs(p);
+    if (e.isDirectory()) {
+      return OUTPUT_DIRS.has(path.relative(ROOT, p).split(path.sep).join('/')) ? [] : listJs(p);
+    }
     return /\.m?js$/.test(e.name) ? [path.relative(ROOT, p).split(path.sep).join('/')] : [];
   });
 }
