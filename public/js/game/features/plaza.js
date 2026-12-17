@@ -310,7 +310,7 @@ let stoneCache = null;
 const stoneClicks = (ctx) => {
   if (stoneCache === null) {
     const n = readKeep(keepStorage(ctx)).stone;
-    stoneCache = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    stoneCache = typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
   return stoneCache;
 };

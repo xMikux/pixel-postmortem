@@ -2,7 +2,7 @@
 // 呼叫方式（emit／claim／pipe／takeover）在 `registry.js` 的 HOOKS，時機寫在下面 Hooks 每個掛鉤的說明。
 // 只給 tsc 看（`npm run check`），不會部署。
 import type { Ctx } from './ctx';
-import type { SceneObject, Vec } from './content';
+import type { AchievementsData, SceneObject, Vec } from './content';
 import type { DrawView, Sheet } from './ui';
 import type { SaveData } from '../public/js/game/save.js';
 
@@ -173,6 +173,9 @@ export interface FeatureOrder {
  */
 export type FeatureScenes = readonly string[] | { readonly [K in SceneHook]?: readonly string[] };
 
+/** 成就清單（`shared/data/achievements.json`）的一個條目。 */
+export type Achievement = AchievementsData['achievements'][number];
+
 /** 成就的進度：沒解開時，成就面板在說明的位置顯示「進度 n / total」與進度條。 */
 export type AchievementProgress = {
   n: number;
@@ -188,7 +191,7 @@ export interface AchievementPanelDecl {
   /** 成就 id → 沒解開時的線索（取代「線索：房間名／任一關都算」）；回傳 null 就照原本的。同一個 id 後面的蓋過前面的 */
   clues?: Readonly<Record<string, (ctx: Ctx) => string | null | undefined>>;
   /** 回傳 true 的成就整個不顯示（不是 ？？？），也不算進「解開了 n / total」與組內的總數 */
-  hidden?: readonly ((ctx: Ctx, achievement: any) => boolean)[];
+  hidden?: readonly ((ctx: Ctx, achievement: Achievement) => boolean)[];
   /** 面板最上面多一塊（例如收集進度） */
   sections?: readonly ((ctx: Ctx, info: { dragon: boolean }) => Node | null | undefined)[];
   /** 「這一刻成就提示先別出來」的規則（回傳 true＝先等），給看 DOM 看不到的情況用；丟錯當作不擋 */

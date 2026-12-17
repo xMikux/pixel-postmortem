@@ -6,7 +6,7 @@
 // 面板：最上面是別的模組宣告的區塊（defineFeature 的 achievementPanel.sections，收集進度）；成就照章節分組，沒 room 的放「跨關」；
 // 沒解開的顯示 room 當線索、有宣告進度（achievementPanel.progress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
-/** @import { AchievementPanelDecl, AchievementProgress, Feature } from '../../../../types/feature' */
+/** @import { Achievement, AchievementPanelDecl, AchievementProgress, Feature } from '../../../../types/feature' */
 import { defineFeature } from '../registry.js';
 import { $, el, whenStyled } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
@@ -29,14 +29,14 @@ const TOAST_GAP_MS = 2200;
 // - 別的分頁寫（window 的 storage 事件）。
 // 要寫、要解開新成就的時候照樣先重新讀一次 storage（refreshKeep），不拿記憶體裡可能慢一步的那份去蓋別的分頁剛寫的。
 
-/** @type {{ storage: Storage, value: Record<string, any> } | null} */
+/** @type {{ storage: Storage, value: Record<string, unknown> } | null} */
 let keepCache = null;
 /** 記憶體那一份每換一次就加一（輪詢用來判斷「本機那份有沒有變」）。 */
 let keepRev = 0;
 /** @type {EventTarget | null} 已經接了 storage 事件的對象（瀏覽器的 window） */
 let keepWatched = null;
 
-/** @param {string | null | undefined} raw @returns {Record<string, any>} */
+/** @param {string | null | undefined} raw @returns {Record<string, unknown>} */
 function decodeKeep(raw) {
   try {
     const value = raw ? JSON.parse(raw) : {};
@@ -46,7 +46,7 @@ function decodeKeep(raw) {
   }
 }
 
-/** @param {Storage} storage @param {Record<string, any>} value */
+/** @param {Storage} storage @param {Record<string, unknown>} value */
 function cacheKeep(storage, value) {
   keepCache = { storage, value };
   keepRev += 1;
@@ -71,7 +71,7 @@ function watchKeep() {
 
 /**
  * 從 storage 重新讀一次，換掉記憶體那一份。讀不到（getItem 丟錯）就當作空的，而且不記下來，下次再讀。
- * @param {Storage | null | undefined} storage @returns {Record<string, any>}
+ * @param {Storage | null | undefined} storage @returns {Record<string, unknown>}
  */
 function refreshKeep(storage) {
   if (!storage) return {};
@@ -90,7 +90,7 @@ function refreshKeep(storage) {
 
 /**
  * 本機那份（解析過的）。同一個 storage 第二次以後直接拿記憶體裡的，不碰 storage。回傳的物件是共用的，不要改它。
- * @param {Storage | null | undefined} storage @returns {Record<string, any>}
+ * @param {Storage | null | undefined} storage @returns {Record<string, unknown>}
  */
 export function readKeep(storage) {
   if (!storage) return {};
@@ -108,7 +108,7 @@ export function resetKeepCache() {
  * 寫之前走主存檔的即時版本守門（save.js 的 probeSave）：同一個 storage 的主存檔是比這個程式新的版本
  * （別的分頁用新版程式寫的），或這次讀不到版本，就不寫，免得舊分頁用它認得的那幾個成就蓋掉新版的備份。
  * 併的對象是這一刻重新從 storage 讀的（不是記憶體那一份）；寫成功之後記憶體那一份換成剛寫進去的。
- * @param {Storage | null | undefined} storage @param {Record<string, any>} patch
+ * @param {Storage | null | undefined} storage @param {Record<string, unknown>} patch
  */
 export function writeKeep(storage, patch) {
   try {
@@ -131,7 +131,7 @@ export function keepStorage(ctx) {
 /**
  * 遊戲裡寫本機那份（成就、計數石）一律走這裡：先問主存檔的 store（ctx.saveWritable，看到新版就轉唯讀並提示），
  * 再交給 writeKeep（它自己也看一次同一個 storage 的版本）。
- * @param {Ctx} ctx @param {Record<string, any>} patch
+ * @param {Ctx} ctx @param {Record<string, unknown>} patch
  */
 export function keepWrite(ctx, patch) {
   if (typeof ctx?.saveWritable === 'function' && !ctx.saveWritable()) return false;
@@ -203,7 +203,7 @@ export function addUnlock(unlocked, id, known, at) {
 
 /**
  * 看存檔就知道該解開的成就（防守房間的）。
- * @param {{ ext?: Record<string, any> }} save @param {Content['defense'] | undefined} defense 內容檔的 content.defense
+ * @param {{ ext?: Record<string, unknown> }} save @param {Content['defense'] | undefined} defense 內容檔的 content.defense
  * @param {number} [combos] 要試過幾種組合才算全部
  * @returns {string[]}
  */
@@ -214,7 +214,7 @@ export function autoUnlocks(save, defense, combos = COMBO_COUNT) {
 // ── 給別的模組用 ──
 
 /** @param {Ctx} ctx */
-const knownIds = (ctx) => (ctx.content?.achievements ?? []).map((/** @type {any} */ a) => a.id);
+const knownIds = (ctx) => (ctx.content?.achievements ?? []).map((a) => a.id);
 
 /** 目前解開的（存檔與本機那份併起來）。 @param {Ctx} ctx @returns {Record<string, number>} */
 export function unlockedOf(ctx) {
@@ -222,7 +222,7 @@ export function unlockedOf(ctx) {
   return mergeUnlocked(cleanUnlocked(ctx.featureData?.(ACH_ID), known), cleanUnlocked(readKeep(keepStorage(ctx)).achievements, known));
 }
 
-/** @type {{ text: string, def: any }[]} */
+/** @type {{ text: string, def: Achievement | undefined }[]} */
 const toastQueue = [];
 let toastBusy = false;
 /** @type {ReturnType<typeof setTimeout> | undefined} 提示被擋住時，下一次回頭看的計時 */
@@ -346,7 +346,8 @@ function pump(ctx) {
     return;
   }
   toastWaiting = false;
-  const item = /** @type {{ text: string, def: any }} */ (toastQueue.shift());
+  const item = toastQueue.shift();
+  if (!item) return;
   toastBusy = true;
   showAchToast(ctx, item.def, item.text);
   toastGap = setTimeout(() => {
@@ -366,7 +367,7 @@ function resumeToasts(ctx) {
 /**
  * 一次解開好幾個時，提示一個一個出來。提示帶方形成就圖（achicons.js 的 showAchToast）；
  * 沒有提示元素（測試）時退回核心的 showToast，只有字。面板開著等擋住畫面的東西（toastBlocker）還在時先排隊。
- * @param {Ctx} ctx @param {string} text @param {any} [def] 成就條目
+ * @param {Ctx} ctx @param {string} text @param {Achievement} [def] 成就條目
  */
 function announce(ctx, text, def) {
   if (typeof ctx.showToast !== 'function') return;
@@ -494,7 +495,7 @@ function retryDeferred(ctx) {
 
 /**
  * 現在要顯示的成就（扣掉宣告為藏起來的；規則丟錯就當作不藏）。例如還沒進過開發者的小房間時，房間裡的成就整個藏起來。
- * @param {Ctx} ctx @param {any[]} list
+ * @param {Ctx} ctx @param {Achievement[]} list
  */
 export function visibleAchievements(ctx, list) {
   const hiders = panelParts(ctx).hidden;
@@ -537,13 +538,13 @@ export function progressOf(ctx, id) {
 
 /**
  * 一般與小龍專屬分開數：一般玩家的「n / total」不算 dragon: true 的。
- * @param {any[]} list @param {Record<string, number>} unlocked
+ * @param {Pick<Achievement, 'id' | 'dragon' | 'platinum'>[]} list @param {Record<string, number>} unlocked
  */
 export function achievementCounts(list, unlocked) {
   // 白金不算進一般的「n / total」：它要連小龍專屬一起解開，一般玩家拿不到，不該讓總數永遠差一個
   const general = list.filter((a) => !a.dragon && !a.platinum);
   const dragon = list.filter((a) => a.dragon);
-  const got = (/** @type {any[]} */ l) => l.filter((a) => a.id in unlocked).length;
+  const got = (/** @type {typeof list} */ l) => l.filter((a) => a.id in unlocked).length;
   return { n: got(general), total: general.length, dragonN: got(dragon), dragonTotal: dragon.length };
 }
 
@@ -562,8 +563,9 @@ export const CROSS = 'cross';
 
 /**
  * 面板的分組：照地圖的章節（序章、第一章、間奏、第二章、事後、尾聲），沒有 room 的放「跨關」。組裡照清單順序。
- * @param {Content} content @param {any[]} list
- * @returns {{ id: string, items: any[] }[]}
+ * @template {{ room?: string }} T
+ * @param {Content} content @param {T[]} list
+ * @returns {{ id: string, items: T[] }[]}
  */
 export function achievementGroups(content, list) {
   /** @type {Map<string, string>} 場景 → 章節 */
@@ -573,7 +575,7 @@ export function achievementGroups(content, list) {
   for (const e of content.flow ?? []) if (!chapterOf.has(e.room)) chapterOf.set(e.room, e.chapter);
   for (const id of Object.keys(content.scenes ?? {})) if (!chapterOf.has(id)) chapterOf.set(id, 'epilogue');
   const order = [...new Set(chapterOf.values()), CROSS];
-  /** @type {Map<string, any[]>} */
+  /** @type {Map<string, T[]>} */
   const groups = new Map();
   for (const a of list) {
     const id = (typeof a.room === 'string' && chapterOf.get(a.room)) || CROSS;
@@ -659,7 +661,7 @@ function showAchievements(ctx) {
   const counts = achievementCounts(list, unlocked);
   /** @type {HTMLElement[]} */
   const nodes = [el('p', 'sheet-note', t('ach.count', { n: counts.n, total: counts.total }))];
-  for (const a of list.filter((/** @type {any} */ x) => x.platinum)) {
+  for (const a of list.filter((x) => x.platinum)) {
     const box = el('section', 'ach-platinum');
     box.append(achItem(ctx, a, a.id in unlocked));
     nodes.push(box);
@@ -672,16 +674,16 @@ function showAchievements(ctx) {
       console.error('[achievements] section', err);
     }
   }
-  for (const group of achievementGroups(ctx.content, list.filter((/** @type {any} */ a) => !a.dragon && !a.platinum))) {
+  for (const group of achievementGroups(ctx.content, list.filter((a) => !a.dragon && !a.platinum))) {
     const box = el('section', 'ach-group');
     box.dataset.group = group.id;
-    const got = group.items.filter((/** @type {any} */ a) => a.id in unlocked).length;
+    const got = group.items.filter((a) => a.id in unlocked).length;
     const head = el('h3', 'ach-group-title', group.id === CROSS ? t('collection.group.cross') : t(`ui.chapter.${group.id}`));
     head.append(el('span', 'ach-group-count', `${got} / ${group.items.length}`));
-    box.append(head, ...group.items.map((/** @type {any} */ a) => achItem(ctx, a, a.id in unlocked, false, group.id)));
+    box.append(head, ...group.items.map((a) => achItem(ctx, a, a.id in unlocked, false, group.id)));
     nodes.push(box);
   }
-  const special = list.filter((/** @type {any} */ a) => a.dragon);
+  const special = list.filter((a) => a.dragon);
   if (special.length) {
     const box = el('details', `ach-dragon${dragon ? ' is-dragon' : ''}`);
     box.open = dragon;

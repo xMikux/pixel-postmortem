@@ -462,7 +462,7 @@ const progress = {
   'stone-100': (c) => {
     const goal = c.content.plaza?.stoneGoal;
     const n = readKeep(keepStorage(c)).stone;
-    return typeof goal === 'number' && Number.isFinite(goal) ? { n: Math.min(goal, Number.isFinite(n) ? Math.floor(n) : 0), total: goal } : null;
+    return typeof goal === 'number' && Number.isFinite(goal) ? { n: Math.min(goal, typeof n === 'number' && Number.isFinite(n) ? Math.floor(n) : 0), total: goal } : null;
   },
   'devroom-all': (c) => {
     const rule = (c.content.devroom?.achievements ?? []).find((/** @type {any} */ a) => a.id === 'devroom-all')?.rule;
