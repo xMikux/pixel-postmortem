@@ -4,21 +4,22 @@
 //   數字全部從資料算（證據卡＝flow 的卡、彩蛋＝圖鑑扣掉小龍格、道具、攤位獎品的 toy.prize、繪馬架頁數、木箱卡池、紙簍），不寫死。
 // - 收藏家 collect-all：一般的每一類都收齊就解開（完全看存檔，可以事後補發）。
 // - 龍龍愛好者 dragon-devotee：只看小龍專屬的五件事（小龍格的旗標＋四個小龍成就已解開），不包含收藏家。
-// - 給成就面板登記進度（achievements.js 的 registerProgress）：自己的兩個、既有的幾個，以及 feats.js 的 featProgress。
+// - 給成就面板的進度（defineFeature 的 achievementPanel.progress，achievements.js 收集）：自己的兩個、既有的幾個，以及 feats.js 的 featProgress。
 // - 成就面板只放一行「收集 n / N」＋「打開圖鑑」；每一類的進度放在圖鑑最上面（祭典獎品四類合成一行），
 //   圖鑑多一頁「祭典獎品」（扭蛋、撈金魚、射擊攤、抽籤四段）。收藏家的算法不變（collectedAll 照樣看每一類）。
 // 字在 i18n 的 collection.*，樣式在 css/collection.css（進遊戲前載好：index.html 的標記 data-when="game"）。
 /** @import { Content, Ctx, SaveData, SceneObject } from '../../../../types/ctx' */
+/** @import { AchievementPanelDecl } from '../../../../types/feature' */
 import { defineFeature } from '../registry.js';
 import { bookCellContent } from '../../ui/panel-controls.js';
 import { el } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
 import {
-  createSaveWatch, keepStorage, progressBar, readKeep, registerClue, registerHidden, registerProgress, registerSection, unlock, unlockedOf,
+  createSaveWatch, keepStorage, progressBar, readKeep, unlock, unlockedOf,
 } from './achievements.js';
 import { EXT_ID as DEFENSE_EXT, readDefense } from '../defense-progress.js';
 import { dragonOnlyIds, eggCounts, eggList, foundIds, loadState as loadEggs, unlockedItems } from '../eggs.js';
-import { openBook, registerBookHeader, registerBookPage, spriteUrl } from './egg-book.js';
+import { openBook, spriteUrl } from './egg-book.js';
 import { cleanPrizes, prizePools } from '../prizes.js';
 import { cleanSeen, PAGES } from './event1208.js';
 import { loadDragonData } from '../lies.js';
@@ -437,49 +438,41 @@ export function renderPrizes(ctx, body) {
   }
 }
 
-/** 登記成就的進度顯示（成就面板沒解開時顯示 n / total）、面板最上面的一行收集，以及圖鑑的收集進度與「祭典獎品」頁。
- * @internal test
- */
-export function registerAll() {
-  registerSection(collectionSection);
-  registerBookHeader((c, o) => collectionSummary(c, o));
-  registerBookPage({ id: PRIZES, label: 'collection.cat.prizes', render: renderPrizes });
-  // 還沒進過小房間：房間裡的成就整個不顯示（不是 ？？？）；收藏家的線索不點名房間
-  registerHidden((c, a) => a?.room === DEVROOM && !devroomVisited(c));
-  registerClue(COLLECT_ALL, (c) => (devroomVisited(c) ? null : c.t('collection.ach.all.clue')));
-  registerProgress(COLLECT_ALL, (c) => collectionTotal(rowsOf(c)));
-  registerProgress(DEVOTEE, (c) => {
+/** 成就面板沒解開時顯示的進度（n / total）。 @type {NonNullable<AchievementPanelDecl['progress']>} */
+const progress = {
+  [COLLECT_ALL]: (c) => collectionTotal(rowsOf(c)),
+  [DEVOTEE]: (c) => {
     const steps = devoteeSteps(liveSave(c).inspected ?? [], unlockedOf(c));
     return { n: steps.filter((s) => s.done).length, total: steps.length };
-  });
-  registerProgress('eggs-all', (c) => rowProgress(c, 'eggs'));
-  registerProgress('eggs-37', (c) => {
+  },
+  'eggs-all': (c) => rowProgress(c, 'eggs'),
+  'eggs-37': (c) => {
     const at = c.content.eggs?.titleAt;
-    if (!Number.isFinite(at)) return null;
+    if (typeof at !== 'number' || !Number.isFinite(at)) return null;
     const save = readSave(liveSave(c));
     return { n: Math.min(at, foundIds(c.content, loadEggs(save.ext.eggs), save.inspected).size), total: at };
-  });
-  registerProgress('record-1208', (c) => rowProgress(c, 'record'));
-  registerProgress('devroom-crate', (c) => rowProgress(c, 'crate'));
-  registerProgress('dragon-snacks', (c) => rowProgress(c, 'dragon-snacks'));
-  registerProgress('devroom-fed', (c) => rowProgress(c, 'dragon-devroom'));
-  registerProgress('lobby-gacha', (c) => rowProgress(c, 'gacha'));
-  registerProgress('plaza-omikuji', (c) => rowProgress(c, 'omikuji'));
-  registerProgress('all-combos', (c) => ({ n: readDefense(c.content.defense, liveSave(c).ext?.[DEFENSE_EXT]).tried.length, total: c.content.plaza?.combos ?? 20 }));
-  registerProgress('stone-100', (c) => {
+  },
+  'record-1208': (c) => rowProgress(c, 'record'),
+  'devroom-crate': (c) => rowProgress(c, 'crate'),
+  'dragon-snacks': (c) => rowProgress(c, 'dragon-snacks'),
+  'devroom-fed': (c) => rowProgress(c, 'dragon-devroom'),
+  'lobby-gacha': (c) => rowProgress(c, 'gacha'),
+  'plaza-omikuji': (c) => rowProgress(c, 'omikuji'),
+  'all-combos': (c) => ({ n: readDefense(c.content.defense, liveSave(c).ext?.[DEFENSE_EXT]).tried.length, total: c.content.plaza?.combos ?? 20 }),
+  'stone-100': (c) => {
     const goal = c.content.plaza?.stoneGoal;
     const n = readKeep(keepStorage(c)).stone;
-    return Number.isFinite(goal) ? { n: Math.min(goal, Number.isFinite(n) ? Math.floor(n) : 0), total: goal } : null;
-  });
-  registerProgress('devroom-all', (c) => {
+    return typeof goal === 'number' && Number.isFinite(goal) ? { n: Math.min(goal, Number.isFinite(n) ? Math.floor(n) : 0), total: goal } : null;
+  },
+  'devroom-all': (c) => {
     const rule = (c.content.devroom?.achievements ?? []).find((/** @type {any} */ a) => a.id === 'devroom-all')?.rule;
     if (!Array.isArray(rule?.flags)) return null;
     const inspected = new Set(liveSave(c).inspected ?? []);
     return { n: rule.flags.filter((/** @type {string} */ f) => inspected.has(f)).length, total: rule.flags.length };
-  });
+  },
   // feats.js 的：跟上台上的倒數、叢集導覽、每扇門都敲過
-  for (const id of PROGRESS_IDS) registerProgress(id, (c) => featProgress(c.content, liveSave(c).ext?.feats, id));
-}
+  ...Object.fromEntries(PROGRESS_IDS.map((id) => [id, (/** @type {Ctx} */ c) => featProgress(c.content, liveSave(c).ext?.feats, id)])),
+};
 
 let lastCheck = 0;
 /** 每秒的檢查只在存檔、旗標、卡、本機那份有變時才重算。 */
@@ -493,8 +486,18 @@ function check(ctx) {
 export default defineFeature({
   id: COLLECTION_ID,
 
-  init() {
-    registerAll();
+  /** 成就面板：最上面一行收集、各成就的進度；還沒進過小房間時，房間裡的成就整個不顯示（不是 ？？？），收藏家的線索不點名房間。 */
+  achievementPanel: {
+    sections: [collectionSection],
+    hidden: [(c, a) => a?.room === DEVROOM && !devroomVisited(c)],
+    clues: { [COLLECT_ALL]: (c) => (devroomVisited(c) ? null : c.t('collection.ach.all.clue')) },
+    progress,
+  },
+
+  /** 圖鑑：最上面的收集進度與「祭典獎品」頁。 */
+  book: {
+    headers: [(c, o) => collectionSummary(c, o)],
+    pages: [{ id: PRIZES, label: 'collection.cat.prizes', render: renderPrizes }],
   },
 
   /** 開始遊戲：下一幀馬上檢查一次（事後補發）。 */

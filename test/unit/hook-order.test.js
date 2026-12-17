@@ -218,6 +218,26 @@ describe('宣告矛盾或循環時丟出錯誤', () => {
       'j: scenes 要是場景 id 的陣列，或 { 掛鉤: [場景 id] }',
     ]);
   });
+
+  it('成就面板與圖鑑的宣告（achievementPanel、book）：形狀對才過', () => {
+    const fn = () => null;
+    expect(validateFeatures([
+      { id: 'ok', achievementPanel: { progress: { x: fn }, clues: { x: fn }, hidden: [fn], sections: [fn], toastBlockers: [fn] },
+        book: { pages: [{ id: 'p', label: 'k', render: fn }], headers: [fn] } },
+    ])).toEqual([]);
+    expect(validateFeatures([
+      { id: 'a', achievementPanel: [] },
+      { id: 'b', achievementPanel: { progres: {} } },
+      { id: 'c', achievementPanel: { progress: { x: 1 }, sections: fn } },
+      { id: 'd', book: { pages: [{ id: 'p', render: fn }] } },
+    ])).toEqual([
+      'a: achievementPanel 要是物件',
+      'b: achievementPanel 不認得 progres (只有 progress / clues / hidden / sections / toastBlockers)',
+      'c: achievementPanel.progress 的形狀不對',
+      'c: achievementPanel.sections 的形狀不對',
+      'd: book.pages 的形狀不對',
+    ]);
+  });
 });
 
 describe('scenes：只在某些場景呼叫', () => {

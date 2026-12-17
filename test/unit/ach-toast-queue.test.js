@@ -2,7 +2,7 @@
 // 頂部提示條先出完；提示往下挪的算法；浮字夾在畫面內（系統管理員那句台詞不會被右邊切掉）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import achievements, {
-  pendingToasts, registerToastBlocker, resetToasts, toastBlocker, TOAST_RETRY_MS, unlock,
+  pendingToasts, resetToasts, toastBlocker, TOAST_RETRY_MS, unlock,
 } from '../../public/js/game/features/achievements.js';
 import { shiftBelow, showAchToast, TOAST_ID } from '../../public/js/game/features/achicons.js';
 import { floatBox } from '../../public/js/engine/render.js';
@@ -194,12 +194,11 @@ describe('回標題時收起畫面上的提示（DOM）', () => {
   });
 });
 
-describe('登記的規則：下一幀才會跳的提示條先出完', () => {
-  it('registerToastBlocker 回傳 true 就先等；丟錯當作不擋', () => {
-    const ctx = fakeCtx();
+describe('宣告的規則：下一幀才會跳的提示條先出完', () => {
+  it('achievementPanel.toastBlockers 回傳 true 就先等；丟錯當作不擋', () => {
     let wait = true;
-    registerToastBlocker(() => wait);
-    registerToastBlocker(() => { throw new Error('壞掉的規則'); });
+    const toastBlockers = [() => wait, () => { throw new Error('壞掉的規則'); }];
+    const ctx = { ...fakeCtx(), features: { list: [{ id: 'test', achievementPanel: { toastBlockers } }] } };
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(toastBlocker(ctx)).toMatch(/^custom-/);
     unlock(ctx, A);

@@ -51,7 +51,7 @@ export const SCENE_HOOKS = Object.freeze(/** @type {SceneHook[]} */ ([
 ]));
 
 /** 模組物件上不是掛鉤的欄位（宣告）。 */
-const DECLARATIONS = new Set(['id', 'order', 'first', 'last', 'scenes', 'preferences']);
+const DECLARATIONS = new Set(['id', 'order', 'first', 'last', 'scenes', 'preferences', 'achievementPanel', 'book']);
 
 /** @param {unknown} value @returns {value is string[]} */
 function isIdList(value) {
@@ -81,8 +81,39 @@ function validatePreferences(name, feature, problems) {
   }
 }
 
+/** @param {unknown} value */
+const isFnList = (value) => Array.isArray(value) && value.every((fn) => typeof fn === 'function');
+/** @param {unknown} value */
+const isFnMap = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+  && Object.values(/** @type {object} */ (value)).every((fn) => typeof fn === 'function');
+/** @param {unknown} value */
+const isPageList = (value) => Array.isArray(value)
+  && value.every((page) => page && typeof page.id === 'string' && typeof page.label === 'string' && typeof page.render === 'function');
+
+/** 給成就面板、圖鑑的宣告：每個欄位要長什麼樣子（types/feature.d.ts 的 AchievementPanelDecl、BookDecl）。 */
+const GROUPS = /** @type {Record<string, Record<string, (value: unknown) => boolean>>} */ ({
+  achievementPanel: { progress: isFnMap, clues: isFnMap, hidden: isFnList, sections: isFnList, toastBlockers: isFnList },
+  book: { pages: isPageList, headers: isFnList },
+});
+
+/** @param {string} name @param {any} feature @param {string[]} problems */
+function validateGroups(name, feature, problems) {
+  for (const [field, keys] of Object.entries(GROUPS)) {
+    if (!(field in feature)) continue;
+    const decl = feature[field];
+    if (!decl || typeof decl !== 'object' || Array.isArray(decl)) {
+      problems.push(`${name}: ${field} 要是物件`);
+      continue;
+    }
+    for (const [key, value] of Object.entries(decl)) {
+      if (!Object.hasOwn(keys, key)) problems.push(`${name}: ${field} 不認得 ${key} (只有 ${Object.keys(keys).join(' / ')})`);
+      else if (!keys[key](value)) problems.push(`${name}: ${field}.${key} 的形狀不對`);
+    }
+  }
+}
+
 /**
- * 宣告欄位（order、first、last、scenes、preferences）的形狀不對時回傳問題。
+ * 宣告欄位（order、first、last、scenes、preferences、achievementPanel、book）的形狀不對時回傳問題。
  * @param {string} name @param {any} feature @returns {string[]}
  */
 function declarationProblems(name, feature) {
@@ -93,6 +124,7 @@ function declarationProblems(name, feature) {
   if (feature.first === true && feature.last === true) problems.push(`${name}: first 和 last 不能同時設`);
   validateOrder(name, feature, problems);
   validatePreferences(name, feature, problems);
+  validateGroups(name, feature, problems);
   if ('scenes' in feature) {
     const scenes = feature.scenes;
     if (Array.isArray(scenes)) {
@@ -123,7 +155,7 @@ export function defineFeature(feature) {
 
 /**
  * 檢查模組清單，回傳問題（空陣列表示沒問題）：要有 id（小寫英數與 -）、id 不重複、
- * 只能有 HOOKS 裡的掛鉤（拼錯的名字會被抓到）、掛鉤要是函式；order、first、last、scenes、preferences 的形狀要對。
+ * 只能有 HOOKS 裡的掛鉤（拼錯的名字會被抓到）、掛鉤要是函式；order、first、last、scenes、preferences、achievementPanel、book 的形狀要對。
  * 順序的矛盾與循環由 sortFeatures 檢查。
  * @param {any[]} list 還沒檢查過的清單（故意是 any：就是要檢查它長什麼樣子）
  * @returns {string[]}

@@ -1,10 +1,11 @@
 // @ts-check
-// 彩蛋圖鑑的畫面：分頁「彩蛋」「道具」＋別的模組登記的分頁（registerBookPage，例如收集的「祭典獎品」），
-// 最上面可以放登記的區塊（registerBookHeader，例如收集進度）。換道具只在這裡。
+// 彩蛋圖鑑的畫面：分頁「彩蛋」「道具」＋別的模組宣告的分頁（defineFeature 的 book.pages，例如收集的「祭典獎品」），
+// 最上面可以放宣告的區塊（book.headers，例如收集進度）。換道具只在這裡。
 // - 彩蛋頁：照場景分組，沒找到的只有 ？？？；還沒去過的房間不寫名字。一般玩家把只有小龍拿得到的格子摺在最後、不算進分母。
 // - 道具頁：通用與場景限定兩組，點一下舉起來／收起來（存進 ext.eggs.hat）。
 // 規則在 ../eggs.js，這一局的狀態在 egg-state.js；發現彩蛋的流程在 eggs.js。
 /** @import { Ctx } from '../../../../types/ctx' */
+/** @import { BookDecl, BookPage, Feature } from '../../../../types/feature' */
 import { bookCellContent } from '../../ui/panel-controls.js';
 import { el } from '../../engine/dom.js';
 import { roomUnlocked } from '../progress.js';
@@ -133,32 +134,39 @@ function renderItems(ctx, body) {
   }
 }
 
-// ── 圖鑑的分頁與最上面的區塊：別的模組登記 ──
+// ── 圖鑑的分頁與最上面的區塊：別的模組在 defineFeature 宣告（book） ──
 
-/** @typedef {{ id: string, label: string, render: (ctx: any, body: HTMLElement) => void }} BookPage */
-/** @type {BookPage[]} */
-const extraPages = [];
-/** @type {((ctx: any, opts: { open: boolean }) => Node | null | undefined)[]} */
-const headers = [];
+/** @typedef {{ pages: BookPage[], headers: NonNullable<BookDecl['headers']>[number][] }} BookParts */
+/** @type {BookParts} */
+const NO_PARTS = Object.freeze({ pages: [], headers: [] });
+/** @type {WeakMap<readonly Feature[], BookParts>} 每份模組清單收一次（晚載的模組換上時清單會換一個新的） */
+const partsCache = new WeakMap();
 
 /**
- * 圖鑑多一個分頁（排在「彩蛋」「道具」後面；同一個 id 後登記的蓋過前面的）。label 是 i18n 的鍵。
- * @param {BookPage} page
+ * 所有模組的 book，照呼叫順序收在一起：分頁排在「彩蛋」「道具」後面，同一個 id 後面的蓋過前面的（位置不變）；
+ * 最上面的區塊照順序排，同一個函式不重複。沒有模組清單（測試的假 ctx）就什麼都沒有。
+ * @param {Ctx} ctx @returns {BookParts}
  */
-export function registerBookPage(page) {
-  if (!page || typeof page.id !== 'string' || typeof page.render !== 'function') return;
-  const at = extraPages.findIndex((p) => p.id === page.id);
-  if (at >= 0) extraPages[at] = page;
-  else extraPages.push(page);
-}
-
-/** 圖鑑最上面（分頁列之上）多一塊，例如收集進度。opts.open：一打開就展開。 @param {(ctx: any, opts: { open: boolean }) => Node | null | undefined} fn */
-export function registerBookHeader(fn) {
-  if (typeof fn === 'function' && !headers.includes(fn)) headers.push(fn);
+function bookParts(ctx) {
+  const list = ctx.features?.list;
+  if (!list) return NO_PARTS;
+  let parts = partsCache.get(list);
+  if (parts) return parts;
+  parts = { pages: [], headers: [] };
+  for (const feature of list) {
+    for (const page of feature.book?.pages ?? []) {
+      const at = parts.pages.findIndex((p) => p.id === page.id);
+      if (at >= 0) parts.pages[at] = page;
+      else parts.pages.push(page);
+    }
+    for (const fn of feature.book?.headers ?? []) if (!parts.headers.includes(fn)) parts.headers.push(fn);
+  }
+  partsCache.set(list, parts);
+  return parts;
 }
 
 /**
- * 打開圖鑑：分頁「彩蛋」「道具」＋登記的分頁（分頁列自己畫在面板裡），最上面是登記的區塊。
+ * 打開圖鑑：分頁「彩蛋」「道具」＋宣告的分頁（分頁列自己畫在面板裡），最上面是宣告的區塊。
  * @param {Ctx} ctx @param {string} [page] @param {{ summary?: boolean }} [opts] summary：最上面的收集進度一打開就展開（從成就面板過來）
  */
 export function openBook(ctx, page = 'book', opts = {}) {
@@ -167,6 +175,7 @@ export function openBook(ctx, page = 'book', opts = {}) {
   const { t } = ctx;
   /** @type {Node[]} */
   const top = [];
+  const { pages: extraPages, headers } = bookParts(ctx);
   for (const fn of headers) {
     try {
       const node = fn(ctx, { open: Boolean(opts.summary) });

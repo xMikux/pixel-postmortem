@@ -7,7 +7,6 @@ import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { inspectKey } from '../save.js';
 import { FINALE_FLAG, SANCTUM } from '../festival-state.js';
-import { registerToastBlocker } from './achievements.js';
 
 export const LETTER = 'letter';
 export const HINT = 'letter-hint';
@@ -77,9 +76,7 @@ export default defineFeature({
   scenes: { objects: [SANCTUM], onInteract: [SANCTUM], leaveScene: [SANCTUM], tick: [SANCTUM] },
 
   /** 提示條還沒出現前，成就提示先等，讓「多了一封信」先講。 */
-  init() {
-    registerToastBlocker(hintPending);
-  },
+  achievementPanel: { toastBlockers: [hintPending] },
 
   /** 謝幕前把信從場景拿掉（不畫、不擋路、不能調查）。 @param {Ctx} ctx @param {SceneObject[]} list */
   objects(ctx, list) {

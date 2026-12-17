@@ -3,9 +3,10 @@
 // 「從頭開始」會清掉 ext，所以另外抄一份到 localStorage 的 pixel-postmortem-keep（計數石的次數也放這裡），開始遊戲時再併回 ext。
 // 別的模組要解開成就：import { unlock } from './achievements.js'; unlock(ctx, 'walls');
 // 防守房間（defend）放在 ext.defend 的資料，這裡也會自己讀（用 game/defense-progress.js）：試過的組合（20 種都試過）、三道牆蓋完。
-// 面板：最上面是別的模組登記的區塊（registerSection，收集進度）；成就照章節分組，沒 room 的放「跨關」；
-// 沒解開的顯示 room 當線索、有登記進度（registerProgress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
+// 面板：最上面是別的模組宣告的區塊（defineFeature 的 achievementPanel.sections，收集進度）；成就照章節分組，沒 room 的放「跨關」；
+// 沒解開的顯示 room 當線索、有宣告進度（achievementPanel.progress）的顯示進度條；dragon: true 的收進小龍區塊，一般玩家的總數不算它們。
 /** @import { Content, Ctx, SceneObject } from '../../../../types/ctx' */
+/** @import { AchievementPanelDecl, AchievementProgress, Feature } from '../../../../types/feature' */
 import { defineFeature } from '../registry.js';
 import { $, el, whenStyled } from '../../engine/dom.js';
 import { isObject } from '../../engine/util.js';
@@ -234,16 +235,45 @@ let toastWaiting = false;
 export const TOAST_RETRY_MS = 250;
 /** 真的有畫面時，解開後先等一下再看有沒有擋著：同一個動作裡後面才跳的別的提示（找到彩蛋）要來得及先出現。 */
 const TOAST_SETTLE_MS = 60;
-/** @type {((ctx: Ctx) => boolean)[]} */
-const blockers = [];
+
+// ── 別的模組在 defineFeature 宣告的 achievementPanel：進度、線索、藏起來的規則、面板上的區塊、擋提示的規則 ──
 
 /**
- * 登記一個「這一刻成就提示先別出來」的規則（回傳 true＝先等）。給「下一幀才會跳提示條」這種看 DOM 看不到的情況用，
- * 例如祭典廣場：謝幕旗標剛記下，「祭典開始了！」要等 tick 才出現。規則丟錯就當作不擋。
- * @param {(ctx: Ctx) => boolean} fn
+ * @typedef {{
+ *   progress: Map<string, NonNullable<AchievementPanelDecl['progress']>[string]>,
+ *   clues: Map<string, NonNullable<AchievementPanelDecl['clues']>[string]>,
+ *   hidden: NonNullable<AchievementPanelDecl['hidden']>[number][],
+ *   sections: NonNullable<AchievementPanelDecl['sections']>[number][],
+ *   toastBlockers: NonNullable<AchievementPanelDecl['toastBlockers']>[number][],
+ * }} PanelParts
  */
-export function registerToastBlocker(fn) {
-  if (typeof fn === 'function' && !blockers.includes(fn)) blockers.push(fn);
+/** @type {PanelParts} */
+const NO_PARTS = Object.freeze({ progress: new Map(), clues: new Map(), hidden: [], sections: [], toastBlockers: [] });
+/** @type {WeakMap<readonly Feature[], PanelParts>} 每份模組清單收一次（晚載的模組換上時清單會換一個新的） */
+const partsCache = new WeakMap();
+
+/**
+ * 所有模組的 achievementPanel，照呼叫順序收在一起：進度與線索以成就 id 為鍵，排在後面的模組蓋過前面的；
+ * 藏起來的規則、區塊、擋提示的規則照順序排，同一個函式不重複。沒有模組清單（測試的假 ctx）就什麼都沒有。
+ * @param {Ctx} ctx @returns {PanelParts}
+ */
+function panelParts(ctx) {
+  const list = ctx.features?.list;
+  if (!list) return NO_PARTS;
+  let parts = partsCache.get(list);
+  if (parts) return parts;
+  parts = { progress: new Map(), clues: new Map(), hidden: [], sections: [], toastBlockers: [] };
+  for (const feature of list) {
+    const decl = feature.achievementPanel;
+    if (!decl) continue;
+    for (const [id, fn] of Object.entries(decl.progress ?? {})) parts.progress.set(id, fn);
+    for (const [id, fn] of Object.entries(decl.clues ?? {})) parts.clues.set(id, fn);
+    for (const fn of decl.hidden ?? []) if (!parts.hidden.includes(fn)) parts.hidden.push(fn);
+    for (const fn of decl.sections ?? []) if (!parts.sections.includes(fn)) parts.sections.push(fn);
+    for (const fn of decl.toastBlockers ?? []) if (!parts.toastBlockers.includes(fn)) parts.toastBlockers.push(fn);
+  }
+  partsCache.set(list, parts);
+  return parts;
 }
 /**
  * 畫面上這些元素顯示著，成就提示就先等：核心的上方提示條（#toast，例如「祭典開始了！」）、
@@ -264,7 +294,8 @@ function nodeShown(id) {
  * - `stopped`：遊戲沒在跑（回標題的收尾途中才解開的，例如被直接收掉的面板在離開時解開）。等下次進遊戲再出來。
  * - `sheet`：面板開著（卡片、背包、地圖、選單、設定、圖鑑、謝幕、開發者房間的告示板與小遊戲…全部走 `ctx.sheet`）。
  * - `busy`：換場景的過場中（淡出淡入、走地圖）。
- * - 上面 BLOCKING_NODES 的其中一個正顯示著，或登記的規則（registerToastBlocker）說先等。
+ * - 上面 BLOCKING_NODES 的其中一個正顯示著，或模組宣告的規則（achievementPanel.toastBlockers）說先等，
+ *   例如祭典廣場：謝幕旗標剛記下，「祭典開始了！」要等 tick 才出現。
  * 底部的對話框不算：提示在畫面上方，對話框在下方，量過各種尺寸都不重疊。
  * @param {Ctx} ctx @returns {string | null}
  */
@@ -274,7 +305,7 @@ export function toastBlocker(ctx) {
   if (ctx.busy) return 'busy';
   const node = BLOCKING_NODES.find(nodeShown);
   if (node) return node;
-  const custom = blockers.findIndex((fn) => {
+  const custom = panelParts(ctx).toastBlockers.findIndex((fn) => {
     try {
       return fn(ctx) === true;
     } catch (err) {
@@ -457,51 +488,16 @@ function retryDeferred(ctx) {
   for (const staged of deferred.splice(0)) commitUnlocks(ctx, staged);
 }
 
-// ── 進度與面板上的區塊：別的模組登記，面板打開時才算 ──
+// ── 進度與面板上的區塊：別的模組宣告（achievementPanel），面板打開時才算 ──
 
-/** @typedef {{ n: number, total: number }} Progress */
-/** @type {Map<string, (ctx: any) => Progress | null | undefined>} */
-const progressFns = new Map();
-/** @type {((ctx: any, info: { dragon: boolean }) => Node | null | undefined)[]} */
-const sections = [];
+/** @typedef {AchievementProgress} Progress */
 
 /**
- * 登記一個成就的進度：沒解開時，面板在說明的位置顯示「進度 n / total」與進度條。同一個 id 後登記的蓋過前面的。
- * @param {string} id @param {(ctx: any) => Progress | null | undefined} fn
+ * 現在要顯示的成就（扣掉宣告為藏起來的；規則丟錯就當作不藏）。例如還沒進過開發者的小房間時，房間裡的成就整個藏起來。
+ * @param {Ctx} ctx @param {any[]} list
  */
-export function registerProgress(id, fn) {
-  if (typeof id === 'string' && typeof fn === 'function') progressFns.set(id, fn);
-}
-
-/** 面板最上面多一塊（例如收集進度）。 @param {(ctx: any, info: { dragon: boolean }) => Node | null | undefined} fn */
-export function registerSection(fn) {
-  if (typeof fn === 'function' && !sections.includes(fn)) sections.push(fn);
-}
-
-/** @type {((ctx: any, a: any) => boolean)[]} */
-const hiders = [];
-/** @type {Map<string, (ctx: any) => string | null | undefined>} */
-const clueFns = new Map();
-
-/**
- * 登記「現在整個不顯示」的規則：回傳 true 的成就不出現在面板上，也不算進「解開了 n / total」與組內的總數。
- * 例如還沒進過開發者的小房間時，房間裡的成就整個藏起來（不是 ？？？）。
- * @param {(ctx: any, a: any) => boolean} fn
- */
-export function registerHidden(fn) {
-  if (typeof fn === 'function' && !hiders.includes(fn)) hiders.push(fn);
-}
-
-/**
- * 沒解開時的線索換成自己的一句（取代「線索：房間名／任一關都算」）。回傳 null 就照原本的。同一個 id 後登記的蓋過前面的。
- * @param {string} id @param {(ctx: any) => string | null | undefined} fn
- */
-export function registerClue(id, fn) {
-  if (typeof id === 'string' && typeof fn === 'function') clueFns.set(id, fn);
-}
-
-/** 現在要顯示的成就（扣掉登記為藏起來的；規則丟錯就當作不藏）。 @param {Ctx} ctx @param {any[]} list */
 export function visibleAchievements(ctx, list) {
+  const hiders = panelParts(ctx).hidden;
   return list.filter((a) => !hiders.some((fn) => {
     try {
       return fn(ctx, a) === true;
@@ -512,9 +508,9 @@ export function visibleAchievements(ctx, list) {
   }));
 }
 
-/** 登記的線索；沒有或出錯就是 null。 @param {Ctx} ctx @param {string} id */
+/** 宣告的線索；沒有或出錯就是 null。 @param {Ctx} ctx @param {string} id */
 export function customClue(ctx, id) {
-  const fn = clueFns.get(id);
+  const fn = panelParts(ctx).clues.get(id);
   if (!fn) return null;
   try {
     const text = fn(ctx);
@@ -525,9 +521,9 @@ export function customClue(ctx, id) {
   }
 }
 
-/** 某個成就現在的進度；沒登記、算錯或不合理就是 null。 @param {Ctx} ctx @param {string} id @returns {Progress | null} */
+/** 某個成就現在的進度；沒宣告、算錯或不合理就是 null。 @param {Ctx} ctx @param {string} id @returns {Progress | null} */
 export function progressOf(ctx, id) {
-  const fn = progressFns.get(id);
+  const fn = panelParts(ctx).progress.get(id);
   if (!fn) return null;
   try {
     const p = fn(ctx);
@@ -668,7 +664,7 @@ function showAchievements(ctx) {
     box.append(achItem(ctx, a, a.id in unlocked));
     nodes.push(box);
   }
-  for (const fn of sections) {
+  for (const fn of panelParts(ctx).sections) {
     try {
       const node = fn(ctx, { dragon });
       if (node) nodes.push(/** @type {HTMLElement} */ (node));
@@ -705,10 +701,13 @@ const watch = createSaveWatch();
 export default defineFeature({
   id: ACH_ID,
 
+  achievementPanel: {
+    clues: { platinum: (c) => c.t('ach.platinum.clue') },
+  },
+
   /** 標題畫面（選單）多一個「成就」按鈕。 @param {Ctx} ctx */
   init(ctx) {
     ensureToast();
-    registerClue('platinum', (c) => c.t('ach.platinum.clue'));
     const about = $('btn-about');
     if (!about || $(BUTTON_ID)) return;
     const btn = el('button', 'plain-btn');

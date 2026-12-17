@@ -185,11 +185,9 @@ describe('開發者房間的時間軸：成就圖示是 Luz 的建議', () => {
 });
 
 describe('白金不顯示進度、stone-100 是一般級', () => {
-  it('白金沒登記進度（progressOf 是 null），只顯示條件說明', async () => {
+  it('白金沒宣告進度（progressOf 是 null），只顯示條件說明', async () => {
     const { progressOf, customClue } = await import('../../public/js/game/features/achievements.js');
-    const ctx = fakeCtx();
-    // init 在登記完之後才碰標題的按鈕（node 環境沒有 document），登記的部分照樣跑完
-    try { achievements.init(ctx); } catch { /* 沒有 document */ }
+    const ctx = { ...fakeCtx(), features: { list: [achievements] } };
     expect(progressOf(ctx, 'platinum')).toBeNull();
     expect(customClue(ctx, 'platinum')).toBe('ach.platinum.clue');
   });

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createI18n, lookup } from '../../public/js/engine/i18n.js';
 import { cleanPrizes, drawPrize, pickWeighted, poolItems, prizePools, prizeToast, recordPrize } from '../../public/js/game/prizes.js';
 import stalls, { setPrizeRandom, toyOutcome } from '../../public/js/game/features/stalls.js';
-import { collectionProgress, registerAll } from '../../public/js/game/features/collection.js';
+import collection, { collectionProgress } from '../../public/js/game/features/collection.js';
 import { progressOf, unlockedOf } from '../../public/js/game/features/achievements.js';
 import { savedUnlocks } from '../../public/js/game/features/feats.js';
 import { spriteImage } from '../helpers/spacing.js';
@@ -248,9 +248,9 @@ describe('收集與成就', () => {
   });
 
   it('成就面板的進度：n / 8、n / 10；已經解開的不收回', () => {
-    registerAll();
     const ext = extFromV1({ stalls: { collected: { gacha: [0, 1, 2, 3], omikuji: [0, 1, 2, 3, 4] } }, achievements: { 'lobby-gacha': 1, 'plaza-omikuji': 2 } });
     const ctx = {
+      features: { list: [collection] },
       content,
       t: zh.t,
       getSave: () => ({ ext, inspected: [], cards: [] }),

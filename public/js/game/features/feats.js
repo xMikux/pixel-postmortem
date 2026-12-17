@@ -57,7 +57,7 @@ export const serviceIds = (content) => (content.scenes?.services?.replay?.object
 export const clusterTips = (content) => (content.scenes?.cluster?.replay?.reveal ?? []).map((/** @type {any} */ r) => r.label);
 
 /**
- * 要顯示進度的成就：{ n, total }；其他回傳 null。給成就面板（registerProgress）用。
+ * 要顯示進度的成就：{ n, total }；其他回傳 null。給成就面板（collection.js 宣告的 achievementPanel.progress）用。
  * @param {Content} content @param {any} raw ext.feats @param {string} id
  */
 export function featProgress(content, raw, id) {

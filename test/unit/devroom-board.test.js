@@ -7,8 +7,8 @@ import { pickObject } from '../../public/js/engine/world.js';
 import { stackFloatY, FLOAT_GAP } from '../../public/js/ui/hud.js';
 import { FLOAT_MS, FLOAT_RISE } from '../../public/js/engine/render.js';
 import { achievementCounts, customClue, progressOf, visibleAchievements } from '../../public/js/game/features/achievements.js';
-import {
-  collectedAll, collectionProgress, collectionTotal, cratePool, registerAll, visibleRows,
+import collection, {
+  collectedAll, collectionProgress, collectionTotal, cratePool, visibleRows,
 } from '../../public/js/game/features/collection.js';
 import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
@@ -36,6 +36,7 @@ function fakeCtx(save, t = zh.t) {
     getSave: () => current,
     featureData: (id) => current.ext?.[id],
     setFeatureData: () => {},
+    features: { list: [collection] },
   };
 }
 
@@ -61,7 +62,6 @@ function fullSave({ devroom = true } = {}) {
   };
 }
 
-registerAll();
 
 describe('還沒進過開發者的小房間，成就面板不提它', () => {
   it('進房間的旗標；舊存檔有房間裡的旗標或 ext.devroom 資料也算進過；只有門的旗標不算', () => {

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { dictionaryPaths } from '../../public/js/game/content.js';
-import { achBody, registerProgress } from '../../public/js/game/features/achievements.js';
+import { achBody } from '../../public/js/game/features/achievements.js';
 import { dicts, index, readJson } from '../helpers/content.js';
 
 /** 攤平成 { 'a.b.c': 字串 }。 */
@@ -85,9 +85,9 @@ describe('繁中字典：清理', () => {
     const zh = createI18n(dicts, 'zh-TW');
     expect(zhAll['ach.devroomAll.body']).toContain('{total}');
     expect(zh.t('ach.devroomAll.body', { n: 3, total: 14 })).toBe('在開發者的小房間裡，把 14 件東西都看過一遍。');
-    // 成就面板顯示的說明：件數從登記的進度帶入
-    registerProgress('devroom-all', () => ({ n: 3, total: 14 }));
-    expect(achBody({ t: zh.t }, { id: 'devroom-all', body: 'ach.devroomAll.body' })).toBe('在開發者的小房間裡，把 14 件東西都看過一遍。');
+    // 成就面板顯示的說明：件數從模組宣告的進度帶入
+    const features = { list: [{ id: 'test', achievementPanel: { progress: { 'devroom-all': () => ({ n: 3, total: 14 }) } } }] };
+    expect(achBody(/** @type {any} */ ({ t: zh.t, features }), { id: 'devroom-all', body: 'ach.devroomAll.body' })).toBe('在開發者的小房間裡，把 14 件東西都看過一遍。');
   });
 });
 

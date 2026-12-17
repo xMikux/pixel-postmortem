@@ -2,11 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import {
-  achievementCounts, achievementGroups, CROSS, progressOf, registerProgress, unlockedOf,
+  achievementCounts, achievementGroups, CROSS, progressOf, unlockedOf,
 } from '../../public/js/game/features/achievements.js';
 import collection, {
   collectedAll, collectionProgress, collectionTotal, collectionUnlocks, cratePool, devoteeDone, devoteeSteps, DEVOTEE_STEPS,
-  orderRooms, registerAll, WHERE,
+  orderRooms, WHERE,
 } from '../../public/js/game/features/collection.js';
 import { dragonOnlyIds, eggList } from '../../public/js/game/eggs.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
@@ -54,6 +54,7 @@ function fakeCtx(save) {
     setFeatureData: (id, value) => { current = { ...current, ext: { ...current.ext, [id]: value } }; },
     showToast: (text) => toasts.push(text),
     toasts,
+    features: { list: [collection] },
   };
 }
 
@@ -198,12 +199,17 @@ describe('成就清單：dragon 與 room 欄位', () => {
   });
 });
 
-describe('進度登記與自動解開', () => {
-  it('registerProgress：不合理的回傳當作沒有、丟錯不弄壞面板', () => {
-    registerProgress('test-a', () => ({ n: 12, total: 10 }));
-    registerProgress('test-b', () => ({ n: 1, total: 0 }));
-    registerProgress('test-c', () => { throw new Error('x'); });
-    const ctx = fakeCtx({});
+describe('進度宣告與自動解開', () => {
+  it('宣告的進度：不合理的回傳當作沒有、丟錯不弄壞面板；同一個 id 排在後面的模組蓋過前面的', () => {
+    const progress = {
+      'test-a': () => ({ n: 12, total: 10 }),
+      'test-b': () => ({ n: 1, total: 0 }),
+      'test-c': () => { throw new Error('x'); },
+      'test-d': () => ({ n: 1, total: 2 }),
+    };
+    const later = { id: 'later', achievementPanel: { progress: { 'test-d': () => ({ n: 2, total: 2 }) } } };
+    const ctx = { ...fakeCtx({}), features: { list: [{ id: 'test', achievementPanel: { progress } }, later] } };
+    expect(progressOf(ctx, 'test-d')).toEqual({ n: 2, total: 2 });
     expect(progressOf(ctx, 'test-a')).toEqual({ n: 10, total: 10 });
     expect(progressOf(ctx, 'test-b')).toBeNull();
     const err = console.error;
@@ -213,8 +219,7 @@ describe('進度登記與自動解開', () => {
     expect(progressOf(ctx, 'nope')).toBeNull();
   });
 
-  it('registerAll 接上的進度：收藏家、龍龍愛好者、feats.js 的三個、既有的幾個', () => {
-    registerAll();
+  it('collection 宣告的進度：收藏家、龍龍愛好者、feats.js 的三個、既有的幾個', () => {
     const ctx = fakeCtx({ ext: { feats: { best: { octgate: 4000 }, tips: ['x'], svc: [] }, defend: { tried: [['m1', 'm4', 'm5']] } } });
     expect(progressOf(ctx, 'collect-all')).toEqual({ n: 0, total: 198 });
     expect(progressOf(ctx, 'dragon-devotee')).toEqual({ n: 0, total: 5 });

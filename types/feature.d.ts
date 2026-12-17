@@ -171,6 +171,43 @@ export interface FeatureOrder {
  */
 export type FeatureScenes = readonly string[] | { readonly [K in SceneHook]?: readonly string[] };
 
+/** 成就的進度：沒解開時，成就面板在說明的位置顯示「進度 n / total」與進度條。 */
+export type AchievementProgress = {
+  n: number;
+  total: number;
+};
+
+/**
+ * 成就面板與成就提示要用的宣告。`features/achievements.js` 用到時從所有模組（`ctx.features.list`，照呼叫順序）收集。
+ */
+export interface AchievementPanelDecl {
+  /** 成就 id → 進度。同一個 id 排在後面的模組蓋過前面的；回傳不合理就當作沒有 */
+  progress?: Readonly<Record<string, (ctx: Ctx) => AchievementProgress | null | undefined>>;
+  /** 成就 id → 沒解開時的線索（取代「線索：房間名／任一關都算」）；回傳 null 就照原本的。同一個 id 後面的蓋過前面的 */
+  clues?: Readonly<Record<string, (ctx: Ctx) => string | null | undefined>>;
+  /** 回傳 true 的成就整個不顯示（不是 ？？？），也不算進「解開了 n / total」與組內的總數 */
+  hidden?: readonly ((ctx: Ctx, achievement: any) => boolean)[];
+  /** 面板最上面多一塊（例如收集進度） */
+  sections?: readonly ((ctx: Ctx, info: { dragon: boolean }) => Node | null | undefined)[];
+  /** 「這一刻成就提示先別出來」的規則（回傳 true＝先等），給看 DOM 看不到的情況用；丟錯當作不擋 */
+  toastBlockers?: readonly ((ctx: Ctx) => boolean)[];
+}
+
+/** 圖鑑的一個分頁（排在「彩蛋」「道具」後面）。`label` 是 i18n 的鍵。 */
+export interface BookPage {
+  id: string;
+  label: string;
+  render: (ctx: Ctx, body: HTMLElement) => void;
+}
+
+/** 彩蛋圖鑑要用的宣告。`features/egg-book.js` 打開圖鑑時從所有模組收集。 */
+export interface BookDecl {
+  /** 多的分頁；同一個 id 後面的模組蓋過前面的 */
+  pages?: readonly BookPage[];
+  /** 圖鑑最上面（分頁列之上）多一塊，例如收集進度。`open`：一打開就展開 */
+  headers?: readonly ((ctx: Ctx, opts: { open: boolean }) => Node | null | undefined)[];
+}
+
 /** 一個功能模組：`id`、呼叫順序與場景的宣告，加上任意幾個掛鉤。 */
 export interface Feature extends Partial<Hooks> {
   /** 小寫英數與 -，不能重複 */
@@ -189,6 +226,10 @@ export interface Feature extends Partial<Hooks> {
    * 進場景前才載的模組要宣告在薄殼上（重新開始時整個模組可能還沒載到）。
    */
   preferences?: readonly string[];
+  /** 給成就面板與成就提示的進度、線索、隱藏規則、區塊與擋提示的規則（見 AchievementPanelDecl） */
+  achievementPanel?: AchievementPanelDecl;
+  /** 給彩蛋圖鑑的分頁與最上面的區塊（見 BookDecl） */
+  book?: BookDecl;
 }
 
 /** 每個掛鉤的呼叫方式。`registry.js` 的 HOOKS 用 `@satisfies` 對它，兩邊不一致 tsc 會報。 */

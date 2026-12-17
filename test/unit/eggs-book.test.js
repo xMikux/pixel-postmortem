@@ -7,9 +7,9 @@ import { inspectKey } from '../../public/js/game/save.js';
 import eggs, { rewardNodes } from '../../public/js/game/features/eggs.js';
 import { bookCount, bookGroups, dragonOnlyIds, eggList, sceneEggObjects } from '../../public/js/game/eggs.js';
 import { openBook } from '../../public/js/game/features/egg-book.js';
-import {
+import collection, {
   collectedAll, collectionProgress, collectionSection, collectionSummary, collectionTotal, collectionUnlocks, COLLECT_ALL,
-  cratePool, mergePrizeRows, PRIZES, registerAll, renderPrizes,
+  cratePool, mergePrizeRows, PRIZES, renderPrizes,
 } from '../../public/js/game/features/collection.js';
 import { PAGES } from '../../public/js/game/features/event1208.js';
 import { prizePools } from '../../public/js/game/prizes.js';
@@ -59,7 +59,7 @@ function fakeCtx(save = {}) {
     }),
     showToast: (text) => toasts.push(text),
     say: (lines, speaker, then) => { dialogs.push({ lines, speaker }); then?.(); },
-    features: { get: () => null },
+    features: { get: () => null, list: [collection] },
     keepStorage: null,
   });
   return { ctx, panels, toasts, dialogs, stored: ctx.getSave };
@@ -212,7 +212,6 @@ describe('背包＝證據卡、圖鑑＝所有收集、成就面板一行', () =
   });
 
   it('圖鑑的分頁：彩蛋、道具、祭典獎品', () => {
-    registerAll();
     const { ctx, panels } = fakeCtx();
     eggs.onStart(ctx);
     openBook(ctx);
@@ -258,7 +257,6 @@ describe('背包＝證據卡、圖鑑＝所有收集、成就面板一行', () =
   });
 
   it('「打開圖鑑」：關掉成就面板、打開圖鑑，最上面的收集進度展開', () => {
-    registerAll();
     const { ctx, panels } = fakeCtx();
     eggs.onStart(ctx);
     const btn = walk(collectionSection(ctx)).find((n) => n.className?.includes('col-open'));
