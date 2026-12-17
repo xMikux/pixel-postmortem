@@ -2,7 +2,7 @@
 // 冒煙路線：存檔內容逐字不變，而且讀寫 localStorage 的次數不超過上限。
 // 用假時鐘（Playwright 的 clock）與固定種子的亂數照劇本玩兩段，所以每次跑出來的存檔字串與讀寫次數都一樣：
 // - 新遊戲（主線計時在跑）：開始、走路 60 秒、站著 60 秒、調查、再調查一次、切到背景、回標題、改暱稱（打完離開欄位）、繼續。
-// - 玩到一半的存檔（不計時）：繼續、扭蛋、調音量、站著、回標題。
+// - 玩到一半的存檔（不計時）：繼續、扭蛋、用鍵盤調音量、站著、回標題、在標題的設定用滑鼠拖音量。
 // 檢查兩件事：
 // 1. 主存檔與成就備份跟 test/fixtures/save-budget.json 逐字比對。重複調查沿用前一次存檔；其他檢查點照原樣比對。
 //    檢查點都緊接在玩家的動作之後（同一個同步流程裡讀），不會讀到定時寫入寫到一半的狀態。
@@ -43,9 +43,12 @@ const BUDGET = {
   'mid:gacha-1': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 },
   'mid:gacha-2': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // 抽到獎品：獎品與進度同一筆
   'mid:open-settings': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
-  'mid:volume': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 音量每調一格存一次（兩格）
+  'mid:volume': { saveGet: 2, saveSet: 2, keepGet: 0, keepSet: 0 }, // 鍵盤調音量：每按一下存一次（兩格）
   'mid:stand-10s': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
   'mid:quit': { saveGet: 1, saveSet: 0, keepGet: 0, keepSet: 0 }, // 不計時、站著沒動：內容沒變，不寫
+  'mid:title-open-settings': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 },
+  'mid:title-volume-dragging': { saveGet: 0, saveSet: 0, keepGet: 0, keepSet: 0 }, // 滑鼠拖過好幾格：還沒放開，不存
+  'mid:title-volume-release': { saveGet: 1, saveSet: 1, keepGet: 0, keepSet: 0 }, // 放開：存一次
 };
 
 /** 頁面一開始就跑：數 localStorage 的讀寫（分鍵），`__budget.read()` 不算在內。 */
@@ -250,6 +253,27 @@ async function midGame(browser, url) {
     await s.quit();
     await s.mark('quit');
     await s.tally('quit');
+
+    // 標題畫面的設定：用滑鼠拖音樂音量。拖的時候音量與數字跟著變、不存檔；放開才存一次
+    await d.click('#btn-settings');
+    const slider = page.locator('#music-vol-music');
+    await slider.waitFor({ state: 'visible' });
+    const box = await slider.boundingBox();
+    if (!box) throw new Error('找不到音樂音量的滑桿');
+    const y = box.y + box.height / 2;
+    const before = await slider.inputValue();
+    await s.tally('title-open-settings');
+    await page.mouse.move(box.x + box.width * 0.5, y);
+    await page.mouse.down();
+    for (const at of [0.6, 0.7, 0.8, 0.9]) await page.mouse.move(box.x + box.width * at, y);
+    const dragged = await slider.inputValue();
+    check(dragged !== before && Number(dragged) >= 80, `拖的時候滑桿跟著動（${before} → ${dragged}）`);
+    check(await page.locator('.music-row output').first().innerText() === `${dragged}%`, '拖的時候百分比跟著變');
+    await s.tally('title-volume-dragging');
+    await page.mouse.up();
+    await s.tally('title-volume-release');
+    const [stored] = await page.evaluate((names) => /** @type {any} */ (globalThis).__budget.read(names), [SAVE_KEY]);
+    check(JSON.parse(stored).ext.music.music === Number(dragged) / 100, `放開之後存的是拖到的音量（${stored}）`);
     noErrors(s.errors);
     return s;
   } finally {

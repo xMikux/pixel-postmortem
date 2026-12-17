@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import music, { createMusicFeature, creditSections, muteRequested } from '../../public/js/game/features/music.js';
 import { validateFeatures } from '../../public/js/game/registry.js';
 import { createSaveStore, parseSave, serializeSave } from '../../public/js/game/save.js';
@@ -391,19 +391,60 @@ describe('音樂模組：設定面板的音量段落（settings 掛鉤）', () =
     expect(root.textContent).toContain(ctx.t('music.sfx'));
   });
 
-  it('拉滑桿會改音量並存檔；按靜音會記下來', () => {
-    const { feature, ctx } = withDoc();
+  it('拉滑桿：拉的時候每一格都套用、不存檔，放開才存一次；按靜音馬上存', () => {
+    const { feature, ctx, store } = withDoc();
+    const writes = vi.spyOn(store, 'set');
     const panel = { sections: [], footer: [], focus: null };
     feature.settings(ctx, panel);
     const slider = panel.footer[0].querySelector('#music-vol-music');
-    slider.value = '25';
-    slider.fire('input');
-    expect(ctx.featureData('music')).toMatchObject({ music: 0.25 });
-    expect(slider.value).toBe('25');
+    const applied = () => feature.snapshot(ctx, {}).music.music;
+    for (const value of ['30', '35', '40']) { // 滑鼠拖過三格
+      slider.value = value;
+      slider.fire('input');
+      expect(applied()).toBe(Number(value) / 100);
+    }
+    expect(writes).not.toHaveBeenCalled();
+    expect(ctx.featureData('music')).toBeUndefined();
+    slider.fire('change'); // 放開
+    expect(writes).toHaveBeenCalledOnce();
+    expect(ctx.featureData('music')).toMatchObject({ music: 0.4 });
+    expect(slider.value).toBe('40');
+    slider.fire('change'); // 沒再動：不寫
+    expect(writes).toHaveBeenCalledOnce();
     const mute = panel.footer[0].querySelector('.music-mute');
     mute.fire('click');
+    expect(writes).toHaveBeenCalledTimes(2);
     expect(ctx.featureData('music')).toMatchObject({ musicMuted: true });
     expect(mute.attrs['aria-pressed']).toBe('true');
+  });
+
+  it('鍵盤調音量（每按一下 input 與 change 都會發）：一格存一次', () => {
+    const { feature, ctx, store } = withDoc();
+    const writes = vi.spyOn(store, 'set');
+    const panel = { sections: [], footer: [], focus: null };
+    feature.settings(ctx, panel);
+    const slider = panel.footer[0].querySelector('#music-vol-sfx');
+    for (const value of ['20', '15']) {
+      slider.value = value;
+      slider.fire('input');
+      slider.fire('change');
+    }
+    expect(writes).toHaveBeenCalledTimes(2);
+    expect(ctx.featureData('music')).toMatchObject({ sfx: 0.15 });
+  });
+
+  it('滑桿拉到一半沒有放開（面板被收掉）：還沒存的音量跟著下一筆存檔寫進去，只帶一次', () => {
+    const { feature, ctx, store } = withDoc();
+    const panel = { sections: [], footer: [], focus: null };
+    feature.settings(ctx, panel);
+    const before = store.get();
+    expect(feature.onSave(ctx, before)).toBe(before); // 沒有還沒存的：原樣交回
+    const slider = panel.footer[0].querySelector('#music-vol-music');
+    slider.value = '60';
+    slider.fire('input');
+    const saved = feature.onSave(ctx, before);
+    expect(saved.ext.music).toMatchObject({ music: 0.6 });
+    expect(feature.onSave(ctx, saved)).toBe(saved);
   });
 
   it('換語言重填字時，開著的音量段落跟著換', () => {

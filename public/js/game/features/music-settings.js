@@ -10,8 +10,9 @@ const KINDS = /** @type {const} */ (['music', 'sfx']);
 /**
  * 建一段新的音量面板（每次打開設定面板建一份）；之後音量、語言變了呼叫 render 更新這一份。
  * @param {Document} doc @param {Ctx} ctx
- * @param {{ settings: () => AudioSettings, change: (patch: Partial<AudioSettings>) => void, preview: () => void }} opts
- *   settings：現在的音量；change：改音量（呼叫端存檔並呼叫 render）；preview：放開音效滑桿時給一聲
+ * @param {{ settings: () => AudioSettings, change: (patch: Partial<AudioSettings>, save?: boolean) => void, preview: () => void }} opts
+ *   settings：現在的音量；change：改音量（呼叫端套用並呼叫 render；save 是 false 時先不存檔，滑桿還在拉）；
+ *   preview：放開音效滑桿時給一聲
  */
 export function createVolumeSection(doc, ctx, { settings, change, preview }) {
   const root = doc.createElement('section');
@@ -39,11 +40,14 @@ export function createVolumeSection(doc, ctx, { settings, change, preview }) {
     const mute = doc.createElement('button');
     mute.type = 'button';
     mute.className = 'plain-btn music-mute';
-    slider.addEventListener('input', () => {
-      change({ [kind]: roundVolume(Number(slider.value) / 100) });
+    const volume = () => ({ [kind]: roundVolume(Number(slider.value) / 100) });
+    // 拉的時候每一格都套用（聽得到、數字跟著變），不存檔；放開（鍵盤是每按一下）才存一次
+    slider.addEventListener('input', () => change(volume(), false));
+    slider.addEventListener('change', () => {
+      change(volume());
+      // 放開滑桿時給一聲，才聽得出音效多大聲（音樂本來就在播）
+      if (kind === 'sfx') preview();
     });
-    // 放開滑桿時給一聲，才聽得出音效多大聲（音樂本來就在播）
-    slider.addEventListener('change', () => { if (kind === 'sfx') preview(); });
     mute.addEventListener('click', () => {
       const key = kind === 'music' ? 'musicMuted' : 'sfxMuted';
       change({ [key]: !settings()[key] });

@@ -4,7 +4,7 @@
 // 畫在 music-settings.js，「關於」裡的素材來源畫在 music-credits.js。
 // 對照表（場景→曲子、事件→音效）在 content/shared/data/audio.json；作者、來源、授權在 content/shared/credits.json。用 public/audio/cc0、public/audio/ccby 的檔案，加上自己合成的 public/audio/original（開場、過場、過關、失敗、祭典點燈）。
 // 瀏覽器要使用者互動過才能出聲：第一次點擊或按鍵之後才建立 AudioContext 開始播。
-/** @import { Ctx, Snapshot } from '../../../../types/ctx' */
+/** @import { Ctx, SaveData, Snapshot } from '../../../../types/ctx' */
 /** @import { AudioFiles } from '../../engine/audio.js' */
 import { defineFeature } from '../registry.js';
 import { createAudioEngine, defaultSettings, normalizeSettings, selectTrack } from '../../engine/audio.js';
@@ -110,16 +110,27 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
     else view?.setTimeout(preload, 750);
   }
 
+  /** 音量套用了、還沒存（滑桿還在拉）。 */
+  let unsaved = false;
+
   /** @param {Ctx} ctx */
   function saveSettings(ctx) {
+    unsaved = false;
     ctx.setFeatureData(ID, { ...settings });
   }
 
-  /** @param {Ctx} ctx @param {Partial<import('../../engine/audio.js').AudioSettings>} patch */
-  function change(ctx, patch) {
-    settings = { ...settings, ...patch };
-    engine?.setSettings(settings);
-    saveSettings(ctx);
+  /**
+   * 改音量：馬上套用、更新面板。save 是 false（滑桿還在拉）時先不存，放開時再叫一次才存；跟上次存的一樣就不寫。
+   * @param {Ctx} ctx @param {Partial<import('../../engine/audio.js').AudioSettings>} patch @param {boolean} [save]
+   */
+  function change(ctx, patch, save = true) {
+    const keys = /** @type {(keyof typeof settings)[]} */ (Object.keys(patch));
+    if (keys.some((key) => patch[key] !== settings[key])) {
+      settings = { ...settings, ...patch };
+      engine?.setSettings(settings);
+      unsaved = true;
+    }
+    if (save && unsaved) saveSettings(ctx);
     ui?.render(ctx);
   }
 
@@ -224,7 +235,7 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
       if (!doc) return panel;
       ui = createVolumeSection(doc, ctx, {
         settings: () => settings,
-        change: (patch) => change(ctx, patch),
+        change: (patch, save) => change(ctx, patch, save),
         preview: () => { void engine?.play('select'); },
       });
       panel.footer.push(ui.root);
@@ -234,6 +245,13 @@ export function createMusicFeature(env = /** @type {any} */ (globalThis)) {
     /** 進場時寫回正規化的音量設定。 @param {Ctx} ctx */
     onStart(ctx) {
       if (audio) saveSettings(ctx);
+    },
+
+    /** 滑桿拉到一半沒有放開就被收掉（面板關了、觸控被系統取消）：還沒存的音量跟著下一筆存檔寫進去。 @param {Ctx} _ctx @param {SaveData} data */
+    onSave(_ctx, data) {
+      if (!unsaved) return data;
+      unsaved = false;
+      return { ...data, ext: { ...data.ext, [ID]: { ...settings } } };
     },
 
     onRenderText(/** @type {Ctx} */ ctx) {

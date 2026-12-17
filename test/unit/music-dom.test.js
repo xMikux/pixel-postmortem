@@ -191,6 +191,10 @@ describe('設定面板：音量那一段', () => {
     const slider = byId(root, 'music-vol-music');
     slider.value = '40';
     slider.fire('input');
+    expect(ctx.store.ext.music).toBeUndefined(); // 還在拉：先不存
+    expect(slider.closest('.music-row').querySelector('output').textContent).toBe('40%'); // 數字照樣跟著變
+    slider.fire('change');
+    expect(ctx.store.ext.music).toMatchObject({ music: 0.4 });
     const sfxSlider = byId(root, 'music-vol-sfx');
     sfxSlider.fire('change');
     const mutes = [];
@@ -215,7 +219,7 @@ describe('設定面板：音量那一段', () => {
 });
 
 describe('設定面板：音效試聽（已解鎖的假播放器）', () => {
-  it('只有音效滑桿放開（change）送一次選單音；兩個滑桿拉動（input）都即時更新設定', async () => {
+  it('只有音效滑桿放開（change）送一次選單音；兩個滑桿拉動（input）都即時套用到播放器，放開才存檔', async () => {
     const doc = fakeDocument();
     /** @type {Record<string, Function[]>} */
     const gestures = {};
@@ -259,11 +263,13 @@ describe('設定面板：音效試聽（已解鎖的假播放器）', () => {
     sfx.value = '60';
     sfx.fire('input');
     await flush();
-    expect(ctx.store.ext.music).toMatchObject({ music: 0.4, sfx: 0.6 });
+    expect(ctx.store.ext.music).toBeUndefined(); // 拉的時候不存
+    expect(feature.snapshot?.(ctx, /** @type {any} */ ({})).music).toMatchObject({ music: 0.4, sfx: 0.6 }); // 播放器已經是新的音量
     expect(plays()).toBe(0);
 
     music.fire('change');
     await flush();
+    expect(ctx.store.ext.music).toMatchObject({ music: 0.4, sfx: 0.6 });
     expect(plays()).toBe(0);
     sfx.fire('change');
     await flush();
