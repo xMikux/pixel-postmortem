@@ -6,6 +6,8 @@
 // 彩蛋：角落三道 12/8 沒蓋完的牆（98／83／147 of 200），點著幫忙蓋完。
 // 規則在 content/rooms/defend/defense.json；步驟與效果照原版 show.replay（verdict.js 的判定順序：擋住 > 縮小範圍 > 提早發現）。
 /** @import { Ctx, DrawView, SceneObject, Snapshot } from '../../../../types/ctx' */
+/** @import { DefenseData, Pair } from '../../../../types/content' */
+/** 防守房間的內容（content.defense）。 @typedef {DefenseData['defense']} Defense */
 import { defineFeature } from '../registry.js';
 import { el } from '../../engine/dom.js';
 import { burst } from '../../engine/motion.js';
@@ -31,12 +33,12 @@ const END_MS = 900; // 全部跑完到跳出結果
 
 /**
  * 每一步的判定（跟原版 verdict.js 一樣，每一步各自算）：有蓋「擋住」的就擋住，再來縮小範圍、提早發現，都沒有就是 none。
- * @param {any} data @param {string[]} chosen
+ * @param {Pick<Defense, 'steps'>} data @param {string[]} chosen
  * @returns {{ n: number, effect: 'block' | 'limit' | 'detect' | 'none', measure?: string }[]}
  */
 export function verdictsFor(data, chosen) {
   const selected = new Set(chosen);
-  return data.steps.map((/** @type {any} */ { n, effects }) => {
+  return data.steps.map(({ n, effects }) => {
     for (const effect of MARK_ORDER) {
       const measure = Object.keys(effects).find((id) => selected.has(id) && effects[id] === effect);
       if (measure) return { n, effect, measure };
@@ -45,30 +47,35 @@ export function verdictsFor(data, chosen) {
   });
 }
 
-/** @param {any} data @param {any} point "sN" 或 [x, y] @returns {{ x: number, y: number, n: number | null }} */
+/**
+ * 路線上的一點：「sN」是第 N 步的位置，不然就是 [x, y]。內容檔裡沒有那一步就是 null（呼叫端略過這一點）。
+ * @param {Pick<Defense, 'steps'>} data @param {Pair | string} point @returns {{ x: number, y: number, n: number | null } | null}
+ */
 function resolvePoint(data, point) {
   if (typeof point === 'string') {
     const n = Number(point.slice(1));
-    const step = data.steps.find((/** @type {any} */ s) => s.n === n);
-    return { x: step.at[0], y: step.at[1], n };
+    const step = data.steps.find((s) => s.n === n);
+    return step ? { x: step.at[0], y: step.at[1], n } : null;
   }
   return { x: point[0], y: point[1], n: null };
 }
 
 /**
  * 結果：每一步的判定、三條路線各自走到哪（第一個「擋住」就停）、加總、你蓋的每一道有沒有派上用場、揭曉的命中數。
- * @param {any} data @param {string[]} chosen
+ * 路線裡寫了內容檔沒有的步驟就略過那一步。
+ * @param {Defense} data @param {string[]} chosen
  */
 export function defenseResult(data, chosen) {
   const verdicts = verdictsFor(data, chosen);
   const byN = new Map(verdicts.map((v) => [v.n, v]));
   const reached = new Set();
-  const lanes = data.lanes.map((/** @type {any} */ lane) => {
+  const lanes = data.lanes.map((lane) => {
     /** @type {{ n: number, effect: string }[]} */
     const passed = [];
     let stopAt = null;
     for (const n of lane.steps) {
-      const v = /** @type {any} */ (byN.get(n));
+      const v = byN.get(n);
+      if (!v) continue;
       passed.push({ n, effect: v.effect });
       reached.add(n);
       if (v.effect === 'block') {
@@ -78,7 +85,7 @@ export function defenseResult(data, chosen) {
     }
     const last = lane.steps.at(-1);
     const leaked = stopAt === null;
-    return { id: lane.id, steps: passed, stopAt, leaked, limited: leaked && byN.get(last)?.effect === 'limit' };
+    return { id: lane.id, steps: passed, stopAt, leaked, limited: leaked && last !== undefined && byN.get(last)?.effect === 'limit' };
   });
   /** @type {Record<string, number>} */
   const counts = { block: 0, limit: 0, detect: 0, none: 0 };
@@ -87,19 +94,19 @@ export function defenseResult(data, chosen) {
   const mine = {};
   for (const m of chosen) {
     // 攻擊者走到的步驟才算；那一步已經被別道防線擋住的話，這一道也用不上（例如 SSH 關了，警報器就沒東西可抓）
-    const counts = (/** @type {any} */ s) => reached.has(s.n) && s.effects[m]
+    const counts = (/** @type {Defense['steps'][number]} */ s) => reached.has(s.n) && s.effects[m]
       && (byN.get(s.n)?.effect !== 'block' || byN.get(s.n)?.measure === m);
-    const effects = data.steps.filter(counts).map((/** @type {any} */ s) => s.effects[m]);
+    const effects = data.steps.filter(counts).map((s) => s.effects[m]);
     mine[m] = MARK_ORDER.find((e) => effects.includes(e)) ?? 'idle';
   }
   return {
     key: comboKey(data, chosen),
-    chosen: data.measures.filter((/** @type {string} */ m) => chosen.includes(m)),
+    chosen: data.measures.filter((m) => chosen.includes(m)),
     verdicts,
     lanes,
     counts,
     mine,
-    safe: lanes.every((/** @type {any} */ lane) => !lane.leaked),
+    safe: lanes.every((lane) => !lane.leaked),
     hits: chosen.filter((m) => data.best.includes(m)).length,
   };
 }
@@ -114,19 +121,19 @@ export function shadowFrame(sprites, reduced, now) {
 
 /**
  * 蓋或拆一道防線。
- * @param {any} data @param {string[]} built @param {string} id
+ * @param {Pick<Defense, 'measures' | 'limit'>} data @param {string[]} built @param {string} id
  * @returns {{ result: 'built' | 'removed' | 'full' | 'unknown', built: string[] }}
  */
 export function toggleBuild(data, built, id) {
   if (!data.measures.includes(id)) return { result: 'unknown', built };
   if (built.includes(id)) return { result: 'removed', built: built.filter((m) => m !== id) };
   if (built.length >= data.limit) return { result: 'full', built };
-  return { result: 'built', built: data.measures.filter((/** @type {string} */ m) => m === id || built.includes(m)) };
+  return { result: 'built', built: data.measures.filter((m) => m === id || built.includes(m)) };
 }
 
 /**
  * 存檔裡的 ext.defend 整理乾淨（壞掉的欄位用預設值，不丟掉整份；舊欄位的相容見 defense-progress.js 的 readDefense）。
- * @param {any} data @param {unknown} raw
+ * @param {Defense | null | undefined} data @param {unknown} raw
  * @returns {{ built: string[], tried: string[], walls: Record<string, number>, achievement: boolean }}
  */
 export function cleanDefense(data, raw) {
@@ -135,7 +142,7 @@ export function cleanDefense(data, raw) {
 
 /**
  * 記下試過的組合：回傳新的清單、是不是第一次試這個組合、是不是剛好 20 種都試過了。
- * @param {any} data @param {string[]} tried @param {string} key
+ * @param {Defense} data @param {string[]} tried @param {string} key
  */
 export function recordTry(data, tried, key) {
   const total = allCombos(data).length;
@@ -144,16 +151,17 @@ export function recordTry(data, tried, key) {
   return { tried: next, fresh: true, complete: next.length >= total, justCompleted: next.length === total };
 }
 
-/** 幫忙蓋牆：加一批磚，不超過總數。 @param {any} data @param {string} id @param {number} now 目前的磚數 */
+/** 幫忙蓋牆：加一批磚，不超過總數。 @param {Pick<Defense, 'walls' | 'brick'>} data @param {string} id @param {number} now 目前的磚數 */
 export function addBricks(data, id, now) {
-  const wall = data.walls.find((/** @type {any} */ w) => w.id === id);
+  const wall = data.walls.find((w) => w.id === id);
   if (!wall) return now;
   return Math.min(wall.total, now + data.brick);
 }
 
 /**
  * 影子重跑的時間軸：三條路線依序跑，每到一步停下蓋章，被擋住就停在那裡；走到底的在終點蓋「資料庫」。
- * @param {any} data @param {ReturnType<typeof defenseResult>} result
+ * 路線上找不到的點（內容檔沒有那一步）略過；整條走不出來的路線不跑。
+ * @param {Pick<Defense, 'steps' | 'lanes'>} data @param {ReturnType<typeof defenseResult>} result
  * @param {{ speed?: number, stampMs?: number, gapMs?: number, endMs?: number }} [opts]
  */
 export function runTimeline(data, result, opts = {}) {
@@ -165,11 +173,13 @@ export function runTimeline(data, result, opts = {}) {
   /** @type {{ t: number, lane: string }[]} */
   const lanes = [];
   let t = 0;
-  data.lanes.forEach((/** @type {any} */ lane, /** @type {number} */ index) => {
+  data.lanes.forEach((lane, index) => {
     const res = result.lanes[index];
-    const points = lane.path.map((/** @type {any} */ p) => resolvePoint(data, p));
-    const cut = res.stopAt === null ? points.length : points.findIndex((/** @type {any} */ p) => p.n === res.stopAt) + 1;
+    const points = lane.path.map((p) => resolvePoint(data, p)).filter((p) => p !== null);
+    const cut = res.stopAt === null ? points.length : points.findIndex((p) => p.n === res.stopAt) + 1;
     const route = points.slice(0, cut);
+    if (!route.length) return;
+    const end = route[route.length - 1];
     lanes.push({ t, lane: lane.id });
     keys.push({ t, x: route[0].x, y: route[0].y, lane: index });
     for (let i = 1; i < route.length; i++) {
@@ -178,20 +188,19 @@ export function runTimeline(data, result, opts = {}) {
       t += Math.hypot(b.x - a.x, b.y - a.y) / speed * 1000;
       keys.push({ t, x: b.x, y: b.y, lane: index });
       if (b.n !== null) {
-        const effect = res.steps.find((/** @type {any} */ s) => s.n === b.n)?.effect ?? 'none';
+        const effect = res.steps.find((s) => s.n === b.n)?.effect ?? 'none';
         stamps.push({ t, x: b.x, y: b.y, lane: index, effect, n: b.n });
         t += stampMs;
         keys.push({ t, x: b.x, y: b.y, lane: index });
       }
     }
     if (res.leaked) {
-      const end = route.at(-1);
       stamps.push({ t, x: end.x, y: end.y, lane: index, effect: 'db', n: null });
       t += stampMs;
       keys.push({ t, x: end.x, y: end.y, lane: index });
     }
     t += gapMs;
-    keys.push({ t, x: route.at(-1).x, y: route.at(-1).y, lane: index });
+    keys.push({ t, x: end.x, y: end.y, lane: index });
   });
   return { keys, stamps, lanes, total: t + endMs };
 }
@@ -452,7 +461,7 @@ function showResult(ctx, result, triedCount, then) {
   });
 }
 
-/** 揭曉（9d-1、9d-2）→ 事後才做／一直缺的 → flow 的卡 → 門開。 @param {Ctx} ctx @param {any} result */
+/** 揭曉（9d-1、9d-2）→ 事後才做／一直缺的 → flow 的卡 → 門開。 @param {Ctx} ctx @param {ReturnType<typeof defenseResult>} result */
 function reveal(ctx, result) {
   const t = ctx.t;
   const first = !ctx.game.inspected.has(FLAG_REVEALED);
@@ -467,7 +476,7 @@ function reveal(ctx, result) {
     const missing = el('ul', 'rv-list');
     for (const i of [1, 2, 3]) missing.append(el('li', 'is-none', t(`defense.reveal.missing${i}`)));
     const grant = () => {
-      const ids = ctx.content.flow.find((/** @type {any} */ e) => e.room === SCENE)?.cards ?? [];
+      const ids = ctx.content.flow.find((e) => e.room === SCENE)?.cards ?? [];
       ctx.grantCards(ids, (/** @type {string[]} */ fresh) => {
         if (fresh.length) ctx.showToast(t('defense.reveal.doorOpen'));
       });

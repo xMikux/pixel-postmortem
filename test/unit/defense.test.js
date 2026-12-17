@@ -175,6 +175,19 @@ describe('影子重跑的時間軸', () => {
       expect(line.total).toBeLessThan(30000);
     }
   });
+
+  it('內容檔裡沒有的步驟：結果與時間軸略過那一步，不丟錯', () => {
+    const broken = structuredClone(data);
+    broken.lanes[1].steps = [...broken.lanes[1].steps, 99];
+    broken.lanes[1].path = [...broken.lanes[1].path, 's99'];
+    broken.lanes[2].path = ['s98'];
+    const chosen = ['m1', 'm4', 'm5'];
+    const result = defenseResult(broken, chosen);
+    expect(result.lanes[1].steps).toEqual(defenseResult(data, chosen).lanes[1].steps);
+    const line = runTimeline(broken, result);
+    expect(line.lanes.map((l) => l.lane)).toEqual(['aug', 'octA']); // 路徑 B 一點都對不上：不跑
+    expect(line.stamps.every((s) => s.n !== 99 && s.n !== 98)).toBe(true);
+  });
 });
 
 /** 假的 ctx：只放 defense 模組用得到的東西（不碰 DOM 的部分）。 */
