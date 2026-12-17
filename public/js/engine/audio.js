@@ -2,7 +2,22 @@
 // 音樂與音效：純函式（曲目對照、音量整理、循環範圍）＋ Web Audio 的播放器。
 // 改自原版 zeabur-rpg 的 audio.js：拿掉主持人與場次，音樂與音效分開兩個音量，Web Audio 與 fetch 都能從外面傳入（測試用假的）。
 // 瀏覽器要使用者互動過才准出聲：呼叫 unlock() 之前不會建立 AudioContext，也不會下載任何檔案。
+/** @import { AudioData } from '../../../types/content' */
 import { asObject } from './util.js';
+
+/**
+ * 播放器與 iOS 處理用到的環境（預設是 globalThis；測試換成假的）。
+ * @typedef {{
+ *   AudioContext?: typeof AudioContext, webkitAudioContext?: typeof AudioContext,
+ *   fetch?: typeof fetch, document?: Document, performance?: { now(): number },
+ *   navigator?: { userAgent?: string, platform?: string, maxTouchPoints?: number, audioSession?: { type: string } },
+ * }} AudioEnv
+ */
+/**
+ * 回報給 onStatus 的狀態（設定面板顯示、測試檢查）。state 在建立 AudioContext 之前是 'locked'。
+ * @typedef {AudioSettings & { available: boolean, unlocked: boolean, state: AudioContextState | 'locked', track: string | null, desired: string | null }} AudioStatus
+ */
+/** 播放中的背景音樂。 @typedef {{ name: string, source: AudioBufferSourceNode, gain: GainNode, startedAt: number }} Playing */
 
 const SILENCE_THRESHOLD = 0.002;
 
@@ -53,17 +68,19 @@ export function effectiveGain(volume, muted) {
  * 這個場景（重播中與否）該放哪一首。標題畫面（沒有場景）用 audio.title。
  * 重播中先看 audio.replay[場景]，再看 audio.replay.default；都沒有就用場景自己的曲子。
  * 找不到、或曲名不在 audio.tracks 裡，就是 null（靜音）。
- * @param {any} audio content.audio @param {string | null | undefined} sceneId @param {boolean} [replaying]
+ * @param {Partial<AudioData['audio']> | null | undefined} audio content.audio @param {string | null | undefined} sceneId @param {boolean} [replaying]
  * @returns {string | null}
  */
 export function selectTrack(audio, sceneId, replaying = false) {
   if (!audio?.tracks) return null;
-  const has = (/** @type {any} */ obj, /** @type {string} */ key) => Object.hasOwn(obj ?? {}, key);
+  const has = (/** @type {object | undefined} */ obj, /** @type {string} */ key) => Object.hasOwn(obj ?? {}, key);
+  const replay = audio.replay ?? {};
+  const scenes = audio.scenes ?? {};
   let name;
   if (!sceneId) name = audio.title;
-  else if (replaying && has(audio.replay, sceneId)) name = audio.replay[sceneId];
-  else if (replaying && has(audio.replay, 'default')) name = audio.replay.default;
-  else if (has(audio.scenes, sceneId)) name = audio.scenes[sceneId];
+  else if (replaying && has(replay, sceneId)) name = replay[sceneId];
+  else if (replaying && has(replay, 'default')) name = replay.default;
+  else if (has(scenes, sceneId)) name = scenes[sceneId];
   return name && name !== 'none' && has(audio.tracks, name) ? name : null;
 }
 
@@ -80,7 +97,7 @@ function trimSilence(samples, threshold) {
   return { start, end };
 }
 
-/** 循環播放的範圍（秒）：去掉頭尾的靜音。 @param {any} buffer @param {number} [threshold] */
+/** 循環播放的範圍（秒）：去掉頭尾的靜音。 @param {Pick<AudioBuffer, 'length' | 'numberOfChannels' | 'sampleRate' | 'getChannelData'>} buffer @param {number} [threshold] */
 export function loopBounds(buffer, threshold = SILENCE_THRESHOLD) {
   let start = buffer.length;
   let end = 0;
@@ -126,7 +143,7 @@ export function audioPath(file) {
   return '/audio/' + ((path.split('/').at(-1) ?? '').includes('.') ? path : path + '.mp3');
 }
 
-/** iPhone／iPad（含偽裝成 Mac 的 iPadOS）：只有這些需要處理「靜音開關會連 Web Audio 一起靜音」。 @param {any} env */
+/** iPhone／iPad（含偽裝成 Mac 的 iPadOS）：只有這些需要處理「靜音開關會連 Web Audio 一起靜音」。 @param {AudioEnv | null | undefined} env */
 export function isIosLike(env) {
   const nav = env?.navigator;
   if (!nav) return false;
@@ -154,11 +171,11 @@ export function silentWavUri() {
  * iOS 的實體靜音開關：Safari 預設把 Web Audio 當成「鈴聲」類，切靜音就沒聲音。要在使用者互動裡呼叫一次。
  * 新的 iOS 有 `navigator.audioSession`，設成 'playback' 就當成媒體播放；舊的用「播一小段無聲 <audio>」讓整個頁面改走媒體通道。
  * 不是 iPhone／iPad 什麼都不做（桌機、Android 行為不變）。回傳做了哪一種（測試用）：'audioSession'、'audio'、或 null。
- * @param {any} env @returns {'audioSession' | 'audio' | null}
+ * @param {AudioEnv} env @returns {'audioSession' | 'audio' | null}
  */
 export function primePlayback(env) {
-  if (!isIosLike(env)) return null;
   const nav = env.navigator;
+  if (!isIosLike(env) || !nav) return null;
   if (nav.audioSession) {
     try {
       nav.audioSession.type = 'playback';
@@ -193,7 +210,7 @@ function duration(buffer) {
 /**
  * 建立並接好四個 bus：音樂與音效直接接到喇叭；背景音樂經過 background（音效壓低）、holdBus（開場、過場壓住）再進音樂 bus。
  * 每個節點一建好就交給 adopt（引擎閉包立刻可用）；held／level 等接線完才用 read 讀。
- * @param {any} ctx AudioContext @param {(name: 'musicBus' | 'sfxBus' | 'background' | 'holdBus', node: any) => any} adopt @param {() => { held: boolean, level: AudioSettings }} read
+ * @param {AudioContext} ctx @param {(name: 'musicBus' | 'sfxBus' | 'background' | 'holdBus', node: GainNode) => GainNode} adopt @param {() => { held: boolean, level: AudioSettings }} read
  */
 function createBuses(ctx, adopt, read) {
   const musicBus = adopt('musicBus', ctx.createGain());
@@ -221,20 +238,21 @@ export function safeStop(source, when) {
 
 /**
  * 一次性的聲音（長音效 voice 與音樂片段 cue 共用）：回傳給呼叫端的把手（可以淡出停掉），加上「接上 buffer 開始播」。
- * @param {() => any} ctxOf 現在的 AudioContext
+ * @param {() => AudioContext} ctxOf 現在的 AudioContext
  */
 function oneShot(ctxOf) {
-  /** @type {any} */ let source = null;
-  /** @type {any} */ let gain = null;
+  /** 開始播之後才有：聲源與它自己的 gain。 @type {{ source: AudioBufferSourceNode, gain: GainNode } | null} */
+  let node = null;
   let stopped = false;
   /** @type {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }} */
   const handle = {
-    get playing() { return Boolean(source) && !stopped; },
+    get playing() { return Boolean(node) && !stopped; },
     /** 淡出後停掉（ms＝淡出長度）。 */
     stop(ms = 0) {
       if (stopped) return;
       stopped = true;
-      if (!source) return;
+      if (!node) return;
+      const { source, gain } = node;
       const now = ctxOf().currentTime;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(gain.gain.value, now);
@@ -250,12 +268,13 @@ function oneShot(ctxOf) {
     stopped: () => stopped,
     /**
      * 從 offset 秒開始播，經過自己的 gain 接到 bus。loop 有給才設（不給就是聲源的預設：不循環）；onEnd 在播完或被停掉時呼叫一次。
-     * @param {any} buffer @param {any} bus @param {{ offset: number, loop?: boolean, onEnd?: () => void }} opts
+     * @param {AudioBuffer} buffer @param {AudioNode} bus @param {{ offset: number, loop?: boolean, onEnd?: () => void }} opts
      */
     start(buffer, bus, { offset, loop, onEnd }) {
       const ctx = ctxOf();
-      source = ctx.createBufferSource();
-      gain = ctx.createGain();
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      node = { source, gain };
       source.buffer = buffer;
       if (loop !== undefined) source.loop = loop;
       source.connect(gain);
@@ -288,13 +307,12 @@ const DUCK_LEVEL = 0.3;
  *   `unlock({ create: false })`：還沒有 AudioContext 時不建立（手機的 pointerdown 用；有了就照常 resume）。
  * - `play(name)` 放音效；沒解鎖或 context 沒在跑就略過。
  * @param {{ tracks: Record<string, AudioFiles>, sfx?: Record<string, AudioFiles>, fadeMs?: number, fullLoopTracks?: string[] }} audio
- * @param {{ settings: AudioSettings, onStatus?: (status: any) => void,
- *   env?: { AudioContext?: any, fetch?: typeof fetch, document?: Document } }} opts
+ * @param {{ settings: AudioSettings, onStatus?: (status: AudioStatus) => void, env?: AudioEnv }} opts
  */
 export function createAudioEngine(audio, { settings, onStatus, env = globalThis }) {
-  const Context = env.AudioContext ?? /** @type {any} */ (env).webkitAudioContext;
+  const Context = env.AudioContext ?? env.webkitAudioContext;
   const fetcher = env.fetch ?? globalThis.fetch;
-  const clock = /** @type {any} */ (env).performance ?? globalThis.performance;
+  const clock = env.performance ?? globalThis.performance;
   const fade = (audio.fadeMs ?? 0) / 1000;
   const clips = new Map();
   const sounds = new Map();
@@ -306,29 +324,41 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   let available = Boolean(Context);
   let unlocked = false;
   let primed = false;
-  /** @type {any} */ let ctx;
-  /** @type {any} */ let musicBus;
-  /** @type {any} */ let sfxBus;
-  /** @type {any} */ let background;
-  /** @type {any} */ let holdBus;
+  /** @type {AudioContext | undefined} */ let ctx;
+  /** @type {GainNode | undefined} */ let musicBus;
+  /** @type {GainNode | undefined} */ let sfxBus;
+  /** @type {GainNode | undefined} */ let background;
+  /** @type {GainNode | undefined} */ let holdBus;
   /** 誰正壓著背景音樂（開場、過場）；有人壓著就不換曲，全部放開才照 desired 換。 @type {Set<string>} */
   const holds = new Set();
-  /** 一次性片段（開場、過場）的音檔：整段照原樣用，不剪靜音。 @type {Map<string, Promise<any>>} */
+  /** 一次性片段（開場、過場）的音檔：整段照原樣用，不剪靜音。 @type {Map<string, Promise<AudioBuffer>>} */
   const cueBuffers = new Map();
   let activeDucks = 0;
   /** @type {Promise<void> | undefined} */ let resuming;
   /** @type {string | null} */ let desired = null;
-  /** @type {any} */ let current = null;
-  /** @type {any} */ let outgoing = null;
+  /** @type {Playing | null} */ let current = null;
+  /** @type {Playing | null} */ let outgoing = null;
   let revision = 0;
   let level = settings;
   let suspended = false;
 
-  /** @param {string} key @param {any} error */
+  /** @param {string} key @param {unknown} error */
   function warn(key, error) {
     if (warned.has(key)) return;
     warned.add(key);
     console.warn(`Audio: ${key}: ${error instanceof Error ? error.message : error}`);
+  }
+
+  /** 建好的 AudioContext；用到它的地方都在 unlock 建好之後才會走到。 */
+  function live() {
+    if (!ctx) throw new Error('AudioContext missing');
+    return ctx;
+  }
+
+  /** createBuses 交出來的四個 bus（建 AudioContext 時一起建好）。 */
+  function buses() {
+    if (!musicBus || !sfxBus || !background || !holdBus) throw new Error('audio buses missing');
+    return { musicBus, sfxBus, background, holdBus };
   }
 
   function report() {
@@ -336,7 +366,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
   }
 
   function updateGain() {
-    if (!ctx) return;
+    if (!ctx || !musicBus || !sfxBus) return;
     musicBus.gain.setTargetAtTime(effectiveGain(level.music, level.musicMuted), ctx.currentTime, 0.015);
     sfxBus.gain.setTargetAtTime(effectiveGain(level.sfx, level.sfxMuted), ctx.currentTime, 0.015);
   }
@@ -352,7 +382,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
 
   /** @param {string} file */
   async function decode(file) {
-    return ctx.decodeAudioData(await download(file));
+    return live().decodeAudioData(await download(file));
   }
 
   /** @param {AudioFiles | undefined} files */
@@ -373,7 +403,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     throw failure ?? new Error('no supported audio source');
   }
 
-  /** @param {Map<string, Promise<any>>} buffers @param {AudioFiles} files @param {boolean} [cache] */
+  /** @param {Map<string, Promise<AudioBuffer>>} buffers @param {AudioFiles} files @param {boolean} [cache] */
   function decodeCached(buffers, files, cache = true) {
     const key = typeof files === 'string' ? files : JSON.stringify(files);
     const existing = buffers.get(key);
@@ -397,7 +427,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
         if (preload) return download(file);
         throw error;
       });
-      const buffer = await ctx.decodeAudioData(bytes);
+      const buffer = await live().decodeAudioData(bytes);
       const bounds = fullLoop ? { start: 0, end: buffer.length / buffer.sampleRate } : loopBounds(buffer);
       if (!bounds) throw new Error('no audible samples');
       if (!fullLoop) smoothLoopSeam(buffer, bounds);
@@ -416,8 +446,9 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     }
   }
 
-  /** @param {string | null} name @param {{ buffer: any, bounds: { start: number, end: number } } | null} clip */
+  /** @param {string | null} name @param {{ buffer: AudioBuffer, bounds: { start: number, end: number } } | null} clip */
   function transition(name, clip) {
+    const ctx = live();
     const now = ctx.currentTime;
     if (outgoing) safeStop(outgoing.source, now);
     if (current) {
@@ -438,7 +469,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
       source.loopStart = clip.bounds.start;
       source.loopEnd = clip.bounds.end;
       source.connect(gain);
-      gain.connect(background);
+      gain.connect(buses().background);
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
@@ -461,15 +492,15 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     if (ctx?.state !== 'running' || holds.size || name === (current?.name ?? null)) return;
     try {
       const clip = name ? await load(name) : null;
-      if (token === revision && ctx.state === 'running') transition(name, clip);
+      if (token === revision && ctx?.state === 'running') transition(name, clip);
     } catch (error) {
       warn(String(name), error);
-      if (token === revision && ctx.state === 'running') transition(null, null);
+      if (token === revision && ctx?.state === 'running') transition(null, null);
     }
   }
 
   function contextChanged() {
-    if (ctx.state === 'running') {
+    if (ctx?.state === 'running') {
       unlocked = true;
       void follow();
     }
@@ -482,7 +513,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
    */
   function resume() {
     if (!ctx || ctx.state === 'running' || suspended) return;
-    const attempt = Promise.resolve(ctx.resume()).then(contextChanged).catch((/** @type {any} */ error) => warn('resume', error)).finally(() => {
+    const attempt = Promise.resolve(ctx.resume()).then(contextChanged).catch((/** @type {unknown} */ error) => warn('resume', error)).finally(() => {
       if (resuming === attempt) resuming = undefined;
     });
     resuming = attempt;
@@ -497,7 +528,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
 
     /** 使用者互動時呼叫（可重複呼叫）。 @param {{ create?: boolean }} [opts] */
     unlock({ create = true } = {}) {
-      if (!available || suspended) return;
+      if (!available || suspended || !Context) return;
       if (!ctx) {
         if (!create) return;
         if (!primed) {
@@ -530,7 +561,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     setHidden(hidden) {
       suspended = hidden;
       if (!ctx) return;
-      if (hidden) void Promise.resolve(ctx.suspend?.()).catch((/** @type {any} */ error) => warn('suspend', error));
+      if (hidden) void Promise.resolve(ctx.suspend?.()).catch((/** @type {unknown} */ error) => warn('suspend', error));
       else resume();
     },
 
@@ -560,23 +591,25 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
     /** 放一個音效（audio.sfx 裡的名字）；放的時候背景音樂短暫壓低。 @param {string} name */
     async play(name) {
       const file = audio.sfx?.[name];
-      if (!file || ctx?.state !== 'running') return;
-      const at = ctx.currentTime;
+      const audioCtx = ctx;
+      if (!file || audioCtx?.state !== 'running') return;
+      const at = audioCtx.currentTime;
       if (at - (lastPlayed.get(name) ?? -Infinity) < ((/** @type {Record<string, number>} */ (SFX_GAP))[name] ?? 0.1)) return;
       lastPlayed.set(name, at);
       try {
         const buffer = await decodeCached(sounds, file);
-        if (ctx.state !== 'running') return;
-        const source = ctx.createBufferSource();
+        if (audioCtx.state !== 'running') return;
+        const { sfxBus: out, background: bg } = buses();
+        const source = audioCtx.createBufferSource();
         source.buffer = buffer;
-        source.connect(sfxBus);
+        source.connect(out);
         const duck = DUCKED.has(name);
         source.onended = () => {
           source.disconnect();
-          if (duck && --activeDucks === 0) background.gain.setTargetAtTime(1, ctx.currentTime, 0.025);
+          if (duck && --activeDucks === 0) bg.gain.setTargetAtTime(1, audioCtx.currentTime, 0.025);
         };
         source.start();
-        if (duck && ++activeDucks === 1) background.gain.setTargetAtTime(DUCK_LEVEL, ctx.currentTime, 0.015);
+        if (duck && ++activeDucks === 1) bg.gain.setTargetAtTime(DUCK_LEVEL, audioCtx.currentTime, 0.015);
       } catch (error) {
         warn(name, error);
       }
@@ -589,16 +622,16 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
     voice(name, { since } = {}) {
-      const shot = oneShot(() => ctx);
+      const shot = oneShot(live);
       const file = audio.sfx?.[name];
       if (!file || ctx?.state !== 'running') return shot.handle;
       shot.handle.ready = (async () => {
         try {
           const buffer = await decodeCached(sounds, file);
-          if (shot.stopped() || ctx.state !== 'running') return false;
+          if (shot.stopped() || ctx?.state !== 'running') return false;
           const offset = elapsed(clock, since);
           if (offset >= duration(buffer)) return false;
-          shot.start(buffer, sfxBus, { offset });
+          shot.start(buffer, buses().sfxBus, { offset });
           return true;
         } catch (error) {
           warn(name, error);
@@ -627,19 +660,19 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * @returns {{ stop: (ms?: number) => void, readonly playing: boolean, ready: Promise<boolean> }}
      */
     cue(file, { since, loop = false, onEnd, cache = true } = {}) {
-      const shot = oneShot(() => ctx);
+      const shot = oneShot(live);
       const waiting = ctx?.state === 'running' ? null : resuming;
       if (!ctx || suspended || (ctx.state !== 'running' && !waiting) || !effectiveGain(level.music, level.musicMuted)) return shot.handle;
       shot.handle.ready = (async () => {
         try {
           await waiting;
           const buffer = await decodeCached(cueBuffers, file, cache);
-          if (shot.stopped() || ctx.state !== 'running') return false;
+          if (shot.stopped() || ctx?.state !== 'running') return false;
           const length = duration(buffer);
           let offset = elapsed(clock, since);
           if (loop) offset %= length;
           else if (offset >= length) return false;
-          shot.start(buffer, musicBus, { offset, loop, onEnd });
+          shot.start(buffer, buses().musicBus, { offset, loop, onEnd });
           return true;
         } catch (error) {
           warn(String(file), error);
@@ -655,7 +688,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      */
     hold(key, ms = 0) {
       holds.add(key);
-      if (!ctx) return;
+      if (!ctx || !holdBus) return;
       const now = ctx.currentTime;
       holdBus.gain.cancelScheduledValues(now);
       holdBus.gain.setValueAtTime(holdBus.gain.value, now);
@@ -668,7 +701,7 @@ export function createAudioEngine(audio, { settings, onStatus, env = globalThis 
      * @param {string} key
      */
     release(key) {
-      if (!holds.delete(key) || holds.size || !ctx) return;
+      if (!holds.delete(key) || holds.size || !ctx || !holdBus) return;
       const now = ctx.currentTime;
       holdBus.gain.cancelScheduledValues(now);
       if (desired === (current?.name ?? null)) {
