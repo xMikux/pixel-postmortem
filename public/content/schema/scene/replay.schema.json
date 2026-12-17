@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "ReplaySceneFields",
-  "description": "重播小遊戲（規則在 `public/js/game/replay.js`，接線在 `game/features/replay.js`）：場景的 `replay`，以及重播物件上的欄位。欄位依 `kind` 而不同。",
+  "description": "重播小遊戲（規則在 `public/js/game/features/replay/rules.js`，接線在 `game/features/replay.js`）：場景的 `replay`，以及重播物件上的欄位。欄位依 `kind` 而不同。",
   "definitions": {
     "replay": {
       "title": "ReplayDef",

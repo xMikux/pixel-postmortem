@@ -6,7 +6,7 @@
 // 所以只改呼叫順序、不改畫面的寫法不會讓這裡變，畫面真的變了才會。
 import { describe, expect, it } from 'vitest';
 import { createFxEngine } from '../../public/js/game/features/fx-engine.js';
-import { seededRng } from '../../public/js/game/replay.js';
+import { seededRng } from '../../public/js/game/features/replay/rules.js';
 import { content } from '../helpers/content.js';
 
 /** @param {unknown} value */

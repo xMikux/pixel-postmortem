@@ -2,11 +2,11 @@
 // 重播的畫法：掃描區、下載區、偵測器與管理員、掃描倒數、提示目標的星星，以及快取寶箱打開的動畫。
 // engine/render.js 的 drawScene 只在固定的步驟呼叫 view.layers（見 types/ui.d.ts 的 SceneLayers），不知道畫的是什麼；
 // features/replay.js 的 drawOptions 在重播中把 replayLayers 放進 view。前後順序跟放在 engine 的時候一樣，畫面逐像素相同。
-/** @import { SceneLayers, SceneObject } from '../../../../types/ctx' */
-/** @import { Frame } from '../../engine/render.js' */
-import { COLORS } from '../../engine/palette.js';
-import { blitSprite } from '../../engine/render-layout.js';
-import { canvasRect, drawScanCount, drawScanHatch } from '../../engine/render-zones.js';
+/** @import { SceneLayers, SceneObject } from '../../../../../types/ctx' */
+/** @import { Frame } from '../../../engine/render.js' */
+import { COLORS } from '../../../engine/palette.js';
+import { blitSprite } from '../../../engine/render-layout.js';
+import { canvasRect, drawScanCount, drawScanHatch } from '../../../engine/render-zones.js';
 
 /** 掃描正在進行嗎（偵測器亮、管理員出現、畫掃描區）。 @param {any} replay */
 export function scanning(replay) {

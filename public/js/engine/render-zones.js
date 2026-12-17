@@ -1,6 +1,6 @@
 // @ts-check
 // 畫區域用的小工具：斜線區、置中的倒數字牌、世界座標的矩形換成畫布像素。
-// 誰來用由功能模組決定（重播的掃描區在 game/features/replay-draw.js，大廳的抽查在 game/features/lobbyscan.js）。
+// 誰來用由功能模組決定（重播的掃描區在 game/features/replay/draw.js，大廳的抽查在 game/features/lobbyscan.js）。
 /** @import { Frame } from './render.js' */
 import { PIXEL_FONT_STACK } from './render-tags.js';
 import { COLORS, INK_SCRIM } from './palette.js';

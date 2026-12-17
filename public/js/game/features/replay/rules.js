@@ -10,8 +10,8 @@
 //   { type: 'respawn', pos }                   被掃到，影子回到入口
 //   { type: 'phase', phase }                   換階段（九區域叢集：讀取 → 連線）
 //   { type: 'won' } / { type: 'lost', reason } 結束
-/** @import { ReplayDef, ReplayScan, ReplayState, SceneObject } from '../../../types/ctx' */
-import { inRectInclusive, seededRng } from '../engine/geom.js';
+/** @import { ReplayDef, ReplayScan, ReplayState, SceneObject } from '../../../../../types/ctx' */
+import { inRectInclusive, seededRng } from '../../../engine/geom.js';
 
 export const HIT_COOLDOWN_MS = 250;
 

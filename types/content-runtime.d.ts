@@ -17,7 +17,7 @@ declare module './content' {
     /** 這一刻不畫標籤（模組在 `objects` 掛鉤加） */
     hideLabel?: boolean;
 
-    // ── 重播的物件（`replay.js` 的 `createReplay` 複製一份再改） ──
+    // ── 重播的物件（`features/replay/rules.js` 的 `createReplay` 複製一份再改） ──
     /** 有動作可以做（重播物件、因果台座） */
     act?: boolean;
     maxHp?: number;

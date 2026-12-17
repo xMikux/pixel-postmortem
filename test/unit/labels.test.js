@@ -1,7 +1,7 @@
 // 物件標籤畫哪些（render.js 的 labelsToDraw）：場景可以設「只在靠近時顯示」。
 import { describe, expect, it } from 'vitest';
 import { drawScene, labelsToDraw } from '../../public/js/engine/render.js';
-import { replayLayers } from '../../public/js/game/features/replay-draw.js';
+import { replayLayers } from '../../public/js/game/features/replay/draw.js';
 import { canvasLog } from '../helpers/fake-canvas.js';
 import { content } from '../helpers/content.js';
 

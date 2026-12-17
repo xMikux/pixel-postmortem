@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBusyLock, installBusyLock } from '../../public/js/game/busy.js';
 import replay from '../../public/js/game/features/replay.js';
-import { HIT_COOLDOWN_MS } from '../../public/js/game/replay.js';
+import { HIT_COOLDOWN_MS } from '../../public/js/game/features/replay/rules.js';
 import { createRegistry } from '../../public/js/game/registry.js';
 import { createTravel } from '../../public/js/game/travel.js';
 import { baseCtx } from '../helpers/fake-ctx.js';

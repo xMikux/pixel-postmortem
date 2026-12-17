@@ -1,4 +1,4 @@
-// 每一關的成就：features/feats.js 的純函式與掛鉤、門檻資料、字、causes.js 放錯次數、replay.js 被掃到次數。
+// 每一關的成就：features/feats.js 的純函式與掛鉤、門檻資料、字、causes.js 放錯次數、replay/rules.js 被掃到次數。
 import { describe, expect, it } from 'vitest';
 import { lookup } from '../../public/js/engine/i18n.js';
 import feats, {
@@ -9,7 +9,7 @@ import { loadFeats } from '../../public/js/game/feats.js';
 import { tryPlace } from '../../public/js/game/features/causes.js';
 import { defenseResult } from '../../public/js/game/features/defense.js';
 import { isStallToy } from '../../public/js/game/features/stalls.js';
-import { createReplay, replayTick, seededRng } from '../../public/js/game/replay.js';
+import { createReplay, replayTick, seededRng } from '../../public/js/game/features/replay/rules.js';
 import { content, dicts } from '../helpers/content.js';
 import { extFromV1 } from '../helpers/old-save.js';
 
@@ -318,7 +318,7 @@ describe('這一場的成就', () => {
     expect(run.left).toBe(true);
   });
 
-  it('replay.js：被掃到會記 state.caught（9 區送回入口、正式資料庫失敗）', () => {
+  it('replay/rules.js：被掃到會記 state.caught（9 區送回入口、正式資料庫失敗）', () => {
     const oc = createReplay(content.scenes.octcluster.replay, { now: 0, rng: seededRng(6) });
     oc.phase = 'connect';
     oc.phaseAt = 0;

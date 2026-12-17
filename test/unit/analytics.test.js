@@ -6,7 +6,7 @@ import { content, dicts } from '../helpers/content.js';
 import { createI18n } from '../../public/js/engine/i18n.js';
 import { createMotionState } from '../../public/js/engine/motion.js';
 import { createActions } from '../../public/js/game/actions.js';
-import { createReplay, HIT_COOLDOWN_MS } from '../../public/js/game/replay.js';
+import { createReplay, HIT_COOLDOWN_MS } from '../../public/js/game/features/replay/rules.js';
 import { emptySave } from '../../public/js/game/save.js';
 import analytics, { trackingAllowed } from '../../public/js/game/features/analytics.js';
 import { unlock } from '../../public/js/game/features/achievements.js';

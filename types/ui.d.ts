@@ -139,7 +139,7 @@ export interface DrawView {
   objects?: SceneObject[];
   /** 重播中的狀態（`features/replay.js` 填）。核心只看有沒有（重播中背景光效調暗），內容由 `layers` 的畫法自己讀 */
   replay?: any;
-  /** 功能模組插進 `drawScene` 固定步驟的畫法（重播的在 `features/replay-draw.js`） */
+  /** 功能模組插進 `drawScene` 固定步驟的畫法（重播的在 `features/replay/draw.js`） */
   layers?: SceneLayers;
   /** 多記這件物件的圖頂（世界 y）給 `layers.overLabels` 用（重播的提示目標） */
   pinTop?: string | null;

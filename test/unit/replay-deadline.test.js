@@ -4,7 +4,7 @@
 //   報告裡的案例：platformdb 開始之後第一次更新就在 61 秒、人在下載區，60 秒的期限要判輸。
 // - 分頁在背景的時間不算：tick 收到的 paused（上一幀之後在背景的毫秒）先從重播的時鐘扣掉。
 import { describe, expect, it } from 'vitest';
-import { createReplay, replayTick, seededRng } from '../../public/js/game/replay.js';
+import { createReplay, replayTick, seededRng } from '../../public/js/game/features/replay/rules.js';
 import { content } from '../helpers/content.js';
 
 const def = content.scenes.platformdb.replay;

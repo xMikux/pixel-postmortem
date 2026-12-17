@@ -8,7 +8,7 @@ import pacing, {
 } from '../../public/js/game/features/pacing.js';
 import {
   createReplay, HIT_COOLDOWN_MS, nodeLocked, replayAct, replayGoal, replayTick, seededRng, zoneAt,
-} from '../../public/js/game/replay.js';
+} from '../../public/js/game/features/replay/rules.js';
 import { lookup } from '../../public/js/engine/i18n.js';
 import features from '../../public/js/game/features/index.js';
 import { sortFeatures } from '../../public/js/game/registry.js';

@@ -1,7 +1,7 @@
 // 關卡手感修正（試玩回饋）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createReplay, HIT_COOLDOWN_MS, replayAct, replayTick, revealOne, seededRng } from '../../public/js/game/replay.js';
+import { createReplay, HIT_COOLDOWN_MS, replayAct, replayTick, revealOne, seededRng } from '../../public/js/game/features/replay/rules.js';
 import { AVOID_DY, NUMBER_DY } from '../../public/js/game/features/causes.js';
 import defenseFeature, { buildWall, WALL_PLATE_BOTTOM_DY, wallRatio } from '../../public/js/game/features/defense.js';
 import { lookup } from '../../public/js/engine/i18n.js';

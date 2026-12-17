@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createReplay, distToRect, HIT_COOLDOWN_MS, pickScanZones, replayAct, replayGoal, replayTick, seededRng, timeLeft, zoneAt,
-} from '../../public/js/game/replay.js';
+} from '../../public/js/game/features/replay/rules.js';
 
 import { content } from '../helpers/content.js';
 const def = (room) => content.scenes[room].replay;

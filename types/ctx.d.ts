@@ -17,7 +17,7 @@ import type { SaveData } from '../public/js/game/save.js';
 export type Registry = ReturnType<typeof createRegistry>;
 /** `motion.js` 的動作狀態（表情、揚塵…）。 */
 export type MotionState = ReturnType<typeof createMotionState>;
-/** 掃描區的一次掃描（共享叢集，`replay.js` 的 `tickScans`）。 */
+/** 掃描區的一次掃描（共享叢集，`features/replay/rules.js` 的 `tickScans`）。 */
 export interface ReplayScan {
   zone: string;
   fireAt: number;
@@ -25,7 +25,7 @@ export interface ReplayScan {
 }
 
 /**
- * `replay.js` 的 `createReplay`：一場重播的規則狀態。欄位依 `kind` 而不同（後面幾個只有某些 kind 有）。
+ * `features/replay/rules.js` 的 `createReplay`：一場重播的規則狀態。欄位依 `kind` 而不同（後面幾個只有某些 kind 有）。
  * 重播的規則都是純函式，直接改這個物件。
  */
 export interface ReplayState {

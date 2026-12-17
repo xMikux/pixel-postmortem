@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import replay from '../../public/js/game/features/replay.js';
-import { HIT_COOLDOWN_MS } from '../../public/js/game/replay.js';
+import { HIT_COOLDOWN_MS } from '../../public/js/game/features/replay/rules.js';
 import { baseCtx } from '../helpers/fake-ctx.js';
 import { $, add, en, fakeDoc, useFakePage, zh } from '../helpers/ui-page.js';
 

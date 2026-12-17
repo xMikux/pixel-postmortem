@@ -3,8 +3,8 @@
 // 規則（純函式）在 ../replay.js；這裡只負責接上遊戲：換物件、凍結、HUD、勝負之後的對話與卡。
 /** @import { Ctx, DrawView, ReplayState, SaveData, SceneObject, Snapshot } from '../../../../types/ctx' */
 import { defineFeature } from '../registry.js';
-import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from '../replay.js';
-import { replayLayers } from './replay-draw.js';
+import { createReplay, replayAct, replayGoal, replayTick, timeLeft, zoneAt } from './replay/rules.js';
+import { replayLayers } from './replay/draw.js';
 import { burst } from '../../engine/motion.js';
 import { flowEntry } from '../progress.js';
 import { $, coarse, el } from '../../engine/dom.js';
@@ -166,7 +166,7 @@ function handleEvents(ctx, events) {
         break;
       case 'hit': {
         const obj = rp.state.objects.find((/** @type {SceneObject} */ o) => o.id === ev.id);
-        if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now; // 寶箱從這一刻開始播打開的動畫（replay-draw.js 的 chestLook）
+        if (obj && !Number.isFinite(obj.hitAt)) obj.hitAt = now; // 寶箱從這一刻開始播打開的動畫（replay/draw.js 的 chestLook）
         if (obj && content.motion) burst(game.visual, content.motion, ctx.reduced(), 'dust', obj.x, obj.y - 10, now);
         break;
       }

@@ -1,6 +1,6 @@
 // 特效引擎測試共用：場景大小、離得很遠的玩家、只數畫了幾次的假畫布、建引擎、逐幀跑。
 import { createFxEngine } from '../../public/js/game/features/fx-engine.js';
-import { seededRng } from '../../public/js/game/replay.js';
+import { seededRng } from '../../public/js/game/features/replay/rules.js';
 import { content } from './content.js';
 import { strictFakeCanvas } from './fake-canvas.js';
 
