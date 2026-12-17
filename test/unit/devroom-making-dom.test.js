@@ -43,7 +43,7 @@ describe('製作紀錄的第三屏（模型與費用）', () => {
     expect(page.querySelectorAll('.dm-models li')).toHaveLength(10);
     expect(page.querySelector('.dm-cost-row.is-estimate strong').textContent).toMatch(/^US\$/);
     expect(page.querySelector('.dm-cost-row.is-actual strong').textContent).toBe('US$12.60');
-    expect(page.querySelector('.dm-cost-total strong').textContent).toBe('US$2,551');
+    expect(page.querySelector('.dm-cost-total strong').textContent).toBe('US$2,663');
     const sources = page.querySelectorAll('.dm-sources a');
     expect(sources.map((/** @type {any} */ a) => a.textContent)).toEqual(['Anthropic', 'OpenAI', 'Google']);
     for (const a of sources) expect([a.target, a.rel]).toEqual(['_blank', 'noopener noreferrer']);

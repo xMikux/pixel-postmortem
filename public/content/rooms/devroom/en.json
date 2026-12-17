@@ -648,7 +648,7 @@
       },
       "board": {
         "name": "Notice board: the timeline",
-        "intro": "Notes pinned across the wooden board on the back wall: the {n} changes this game went through, from the first night to the last commit before it went public."
+        "intro": "Notes pinned across the wooden board on the back wall: the {n} changes this game went through, from the first night to the end of the optimization after release."
       },
       "orb": {
         "name": "Crystal ball: how it was made",
@@ -1270,6 +1270,82 @@
       "scan-map": {
         "title": "The whole floor's red. Which way do I run?",
         "body": "On a phone, the one safe spot in the Production Database could be offscreen. The final review suggested arrows at the edges and keeping the timing as it was. The maker went for a four-square map that only comes up when the camera can't fit it all in. Squares about to be scanned turn red and get diagonal stripes. The maker also cut the scan from 10 waves in about 36 seconds to 7 in about 20. A test script went by the map alone and waited half a second to move. It cleared all four runs."
+      },
+      "feedback-link": {
+        "title": "Anything to say after you finish?",
+        "body": "The maker wanted to hear how the game felt to play: was it fun, where did you get stuck. The form is on Tally, one in Chinese and one in English. \"How far did you get?\" is required, and your thoughts are optional. The title screen and the credits link to the form in your language, and the link hides itself once the feedback period is over. It started as a line of small text. The maker found it easy to miss, so it became a secondary button next to the others."
+      },
+      "measure-first": {
+        "title": "Measure first, then change",
+        "body": "After the release, the maker wanted to know where the code could be simpler and faster. Several AIs reviewed it separately, the findings went into one list, and another model checked the list for gaps. Before touching anything, measuring tools came first. One runs fixed scenes in a headless browser and records the time and memory each frame takes, and how often the save is read and written. Another takes screenshots with a fake clock and fixed random numbers, then compares them pixel by pixel. From then on, every change had to show its numbers, without changing a single pixel."
+      },
+      "frozen-loop": {
+        "title": "One error and it froze for good",
+        "body": "The review turned up a few serious problems. If one frame of the game loop threw an error, the screen froze for good. If a room transition failed halfway, your character could never move again. The floating text in Replay, Root Causes, and Defense was invisible too: the canvas doesn't understand CSS variables, so the words came out in the color of their backing box. Now every frame is guarded. The game only stops after three errors in a row, and the title screen then shows the error and a reload button. A failed transition still finishes the move and gives you back control."
+      },
+      "walk-memory": {
+        "title": "Hundreds of KB per step",
+        "body": "When you tap the floor to walk, the code checks every pixel along the line to see if you can stand there, and it used to build a new array for each point. With a loop that only uses plain numbers, walking in the lobby went from about 363 KB of memory per frame to about 84 KB, and garbage collection from about 380 times a minute to about 100. Before the change, the walking results in 15 scenes were saved as hashes, and afterward they matched bit for bit. The ambient particles got the same treatment: no new object per particle per frame, and 27 screenshots across 13 scenes matched pixel for pixel."
+      },
+      "background-pause": {
+        "title": "Resting in the background",
+        "body": "When you switch to another tab, the game loop now stops completely. When you come back, only the time spent away is skipped, so nothing jumps ahead. The save gets touched less, too. If nothing changed, nothing is written, and the local backup of your achievements now lives in memory: reads of it went from hundreds a minute to zero. Things that were worked out every frame, like the size of text labels, sprite frames, and the arrows on doors, are now worked out once and remembered."
+      },
+      "title-font": {
+        "title": "The title screen stops waiting for fonts",
+        "body": "The title screen now uses only the 1.4 KB title font. Buttons start in your system font and switch once the 60 KB game font arrives. Entering the game waits for it for at most 2 seconds. There are also 11 symbols the game uses that the font doesn't have, like the padlock on the map. Each one used to make the browser download the other 324 KB part of the font, only to find nothing there. Now they are left out from the start."
+      },
+      "say-something": {
+        "title": "If something breaks, at least say so",
+        "body": "When images, sprite sheets, or content files failed to load, or a save couldn't be written or read, there was usually no message at all. Now each one explains itself once in the console. If the canvas isn't available, or the opening animation breaks halfway, its overlay is removed and the screen goes back to the game. Large canvases shrink to 0×0 when they're done. Songs from the jukebox no longer stay in memory after they play. Leaving a room or going back to the title also clears timers that haven't fired yet."
+      },
+      "two-sheets": {
+        "title": "Only two images at startup",
+        "body": "The game used to download 16 room backgrounds and all 7 sprite sheets at startup, and Start waited for every one of them. Now the title screen loads just two: characters and interface. Everything else loads right before you enter the game or change scenes. The same goes for the stylesheets: five are needed up front, and the rest load just before they're used and appear only once they're ready. The homemade music and sound effects are now Opus and MP3, and the loops still join up without a seam."
+      },
+      "lazy-room": {
+        "title": "This room loads last",
+        "body": "You can only get into this room after the finale, yet its code and content used to download at startup. Now startup keeps only the small part that's needed outside the room, and the rest loads as you head for the door. On the release build, a first visit downloads about 353 KB before Start can be pressed, down from about 456 KB. The board you're reading now was downloaded just before you walked in."
+      },
+      "all-clear-count": {
+        "title": "How many got every achievement?",
+        "body": "The maker wanted to know how many people really got every achievement. Unlocking an achievement already sent an anonymous event. But the live stats board counts by event name, so finishing them all was lost in the crowd. Now unlocking the last one sends its own event, and the board has a new row: \"All achievements unlocked.\""
+      },
+      "csp": {
+        "title": "Security headers after all",
+        "body": "Before the release, a Content Security Policy (CSP) was put off. Now it's in. Inline scripts are allowed only by the hash of the analytics snippet, styles don't get unsafe-inline, and no other site can embed the game. The 404 page's styles moved to their own file. Around the same time, comments and the developer guide got a cleanup: paths left over from old moves were fixed, and each test file now opens by saying only what it tests."
+      },
+      "busy-lock": {
+        "title": "Two things, one lock",
+        "body": "\"Busy\" used to be a single switch anyone could flip. The room transition, the end of a replay, and lighting the lanterns in the plaza each turned it on and off on their own. When two of them overlapped, whichever finished first switched it off for the other one too. Now it's a counting lock, and each takes its own. Things that belong only to this game, like the dragon's mumbling and the little bugs, moved out of the engine. Hard-coded colors were all replaced with one shared palette."
+      },
+      "per-language": {
+        "title": "Only the language you read",
+        "body": "The content files used to hold Chinese and English together, so everyone downloaded both. Now there's one per language. At startup the game picks one from your save or the page you came in on, and loads the other only if you switch languages in Settings. Both entry pages now have a performance budget for the first load, and going over it fails the tests. The glow of the lanterns and light pillars is now a small cached image scaled up, instead of a new gradient every frame."
+      },
+      "two-tabs": {
+        "title": "Two tabs, one save",
+        "body": "With the game open in two tabs, saving in the older one overwrote all the newer progress from the other. Now, before writing, the game checks whether someone else changed the save. Settings are merged one by one. If another tab moved your progress forward, the newer progress is kept and you're asked to reload. And if the save can't be read, the game no longer treats it as missing and writes over your progress."
+      },
+      "new-game-late": {
+        "title": "After you press New Game",
+        "body": "Pressing New Game used to write the new run right away. Close the page before the opening finished, and your old progress was already gone. Now the new run is saved only once the opening and the first scene are ready and the game really starts. If the title images never arrive, Start waits at most 8 seconds. Content files that hang have a deadline too, and when it passes the game reads them one at a time instead."
+      },
+      "file-roles": {
+        "title": "Which layer each file belongs in",
+        "body": "The engine shouldn't know which game it's running. The developer guide now spells out what goes in the engine, the game core, the feature modules, and the interface. The rules for the opening animation, Replay, and this room moved into folders of their own. Rules used only inside this room now load right before you enter, which took about 6 KB more off the main program."
+      },
+      "save-less": {
+        "title": "Saving less, losing nothing",
+        "body": "With a panel open, the game now draws one frame and stops, instead of redrawing sixty times a second. While you walk, your position is saved every 5 seconds and the story timer every 30. Investigating, changing scenes, and switching tabs already save on their own. The nickname on the title screen is saved when you finish typing, and the volume when you let go of the slider. Saves per minute dropped from 47 to 18 while walking, and from 12 to 2 while standing still."
+      },
+      "strict-types": {
+        "title": "Getting rid of any",
+        "body": "Type checking used to have two configs, and the strict one needed every file listed by hand. Now all of the game's code is checked in strict mode, and any test file that starts with // @ts-check gets checked too. In audio, achievements, Defense, and Replay, any gave way to real types. That turned up a crash along the way: a Defense route with a step missing from the content would throw an error, and now that step is skipped. Test files still without checks went from 132 to 104."
+      },
+      "final-count": {
+        "title": "Counting the hours one last time",
+        "body": "Most of what happened in this phase is invisible to players. Startup downloads over a fifth less, walking allocates three quarters less memory, the game saves 60% less often, and errors no longer freeze it. When it was done, the maker said, \"Finally, count up the total hours.\" The numbers in the crystal ball stop here, and this side of the board was the last thing added."
       }
     },
     "obj": {
@@ -1622,7 +1698,7 @@
     "phase": {
       "staged": "Multiplayer version (on stage, Dec 8)",
       "public": "Single-player version (this one)",
-      "optimization": "Performance and loading optimization after launch"
+      "optimization": "Optimization after launch: performance, loading, and code cleanup"
     },
     "milestone": {
       "design": "Concept and design spec",
@@ -1647,7 +1723,18 @@
       "tidy": "Code cleanup and lint",
       "review": "Pre-release review: history, code, and a full playthrough",
       "fixes": "Fixes after the review, and a final check: mis-taps, saves, the scan minimap",
-      "final": "One last pass before going public: docs, licenses, and the making stats"
+      "final": "One last pass before going public: docs, licenses, and the making stats",
+      "feedback": "Feedback: a form, plus links on the title screen and in the credits",
+      "measure": "A code audit, performance measurements, and fixes for errors that froze the game",
+      "frames": "Less work per frame: caching, and pausing the loop in the background",
+      "errors": "Errors that don't freeze the game, and freeing what's no longer needed",
+      "lazy": "Loading later: images, styles, music, and the hidden room's code",
+      "headers": "Full-completion stats, docs and comment cleanup, and security headers",
+      "perlang": "One content file per language, a performance budget, and restructuring",
+      "saveload": "Sturdier saving and loading",
+      "restructure": "Restructuring and file roles, the game loop, and when to save",
+      "types": "Stronger types",
+      "optdone": "Wrapping up the optimization phase"
     },
     "model": {
       "fable52": "Claude Fable 5.2",
